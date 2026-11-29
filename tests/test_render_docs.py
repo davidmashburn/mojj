@@ -133,8 +133,8 @@ class PandocTests(unittest.TestCase):
 | J | `+/ x` |
 ''')
         self.assertEqual(parsed.text, ["np.flip(taps)", "reverse taps", "|. taps", "|. taps", "np.sum(x)", "sum x", "+/ x"])
-        self.assertIn(("host-name", "np"), parsed.code[0])
-        self.assertIn(("host-name", "np"), parsed.code[4])
+        self.assertIn(("host-n", "np"), parsed.code[0])
+        self.assertIn(("host-n", "np"), parsed.code[4])
         self.assertIn(("mojj-verb", "reverse"), parsed.code[1])
         self.assertIn(("mojj-verb", "|."), parsed.code[2])
         self.assertIn(("mojj-modifier", "/"), parsed.code[-1])
@@ -154,9 +154,9 @@ class PandocTests(unittest.TestCase):
 | Sum | `jj["sum rank 1"](A).as_ints()` | `jj["+/\\"1"](A)` | `+/"1 A` |
 ''')
         self.assertEqual(parsed.text[0], 'jj["sum rank 1"](A).as_ints()')
-        self.assertIn(("host-name", "jj"), parsed.code[0])
+        self.assertIn(("host-n", "jj"), parsed.code[0])
         self.assertIn(("mojj-verb", "sum"), parsed.code[0])
-        self.assertIn(("host-name", "A"), parsed.code[0])
+        self.assertIn(("host-n", "A"), parsed.code[0])
         self.assertIn(("mojj-modifier", '\\"'), parsed.code[1])
 
     def test_language_fences_and_comparison_labels(self):
@@ -174,10 +174,12 @@ for x in xs:
 | Wolfram Language (Mathematica) | `Dot[x, y]` |
 """)
         self.assertEqual(parsed.text, ["for x in xs:\n    print(x)", "A.'", "var x = 2", "Dot[x, y]", "Dot[x, y]"])
-        self.assertIn(("host-keyword", "for"), parsed.code[0])
-        self.assertIn(("host-operator", "'"), parsed.code[1])
-        self.assertIn(("host-keyword", "var"), parsed.code[2])
-        self.assertIn(("host-name", "Dot"), parsed.code[3])
+        self.assertIn(("host-k", "for"), parsed.code[0])
+        self.assertIn(("host-nb", "print"), parsed.code[0])
+        self.assertIn(("host-ow", "in"), parsed.code[0])
+        self.assertIn(("host-o", "'"), parsed.code[1])
+        self.assertIn(("host-k", "var"), parsed.code[2])
+        self.assertIn(("host-n", "Dot"), parsed.code[3])
         self.assertEqual(parsed.code[3], parsed.code[4])
 
     def test_output_is_offline_mathml_and_rewrites_reader_links(self):

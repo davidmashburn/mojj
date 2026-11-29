@@ -22,8 +22,9 @@ from itertools import groupby
 from operator import itemgetter
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
+from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
-from pygments.token import Comment, Keyword, Name, Number, Operator, String
+from pygments.token import STANDARD_TYPES
 from pygments.util import ClassNotFound
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -129,10 +130,6 @@ HOST_LABELS = {
     "numpy": "python", "python": "python", "matlab": "matlab", "numojo": "mojo",
     "mojo": "mojo", "mojj entry point": "mojo", "wolfram language": "mathematica",
 }
-HOST_STYLES = {
-    Comment: "comment", Keyword: "keyword", String: "string", Number: "number",
-    Name.Builtin: "builtin", Name: "name", Operator: "operator",
-}
 
 
 @lru_cache
@@ -151,10 +148,11 @@ def colored_code(source, language):
     lexer = host_lexer(language)
     if lexer is not None:
         for start, token, text in lexer.get_tokens_unprocessed(source):
-            for category, style in HOST_STYLES.items():
-                if token in category:
-                    styles[start:start + len(text)] = [("host-" + style, start)] * len(text)
-                    break
+            # A lexer may specialize a standard token (e.g. Name.Variable).
+            while token not in STANDARD_TYPES:
+                token = token.parent
+            if short_name := STANDARD_TYPES[token]:
+                styles[start:start + len(text)] = [("host-" + short_name, start)] * len(text)
     offset = 0
     for role, text in code_fragments(source, language):
         if role:
@@ -353,12 +351,6 @@ code { background:var(--panel); border-radius:.2rem; padding:.1rem .25rem; }
 pre { padding:1rem; background:var(--panel); border:1px solid var(--line);
   border-radius:.4rem; overflow:auto; line-height:1.6; tab-size:4; }
 pre code { padding:0; border:0; font-size:1em; background:none; }
-.host-keyword, .host-operator { color:var(--modifier); }
-.host-keyword { font-weight:700; }
-.host-string { color:var(--noun); }
-.host-number, .host-builtin { color:var(--link); }
-.host-name { color:var(--verb); }
-.host-comment { color:var(--muted); font-style:italic; }
 .mojj-noun { color:var(--noun); font-style:italic; }
 .mojj-verb { color:var(--verb); font-weight:700; }
 .mojj-modifier { color:var(--modifier); text-decoration:underline; text-underline-offset:.2em; }
@@ -376,6 +368,13 @@ math[display=block] { overflow-x:auto; padding:.8rem 0; }
 :focus-visible { outline:3px solid var(--link); outline-offset:3px; }
 @media print { body { padding:0; } nav,.legend { display:none; } pre,.table-scroll { overflow:visible; } }
 """
+
+# Only emit token rules, so the page controls panel backgrounds and layout.
+for scheme, theme in (("light", "xcode"), ("dark", "github-dark")):
+    formatter = HtmlFormatter(style=theme, classprefix="host-")
+    rules = "\n".join(formatter.get_token_style_defs("code"))
+    CSS += f"\n@media (prefers-color-scheme: {scheme}) {{\n{rules}\n}}\n"
+
 
 
 def pandoc(arguments, text):
