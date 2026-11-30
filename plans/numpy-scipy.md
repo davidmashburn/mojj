@@ -86,6 +86,16 @@ Pure Mojo remains the implementation baseline during these trials. A persistent 
 
 ## Decisions that change the plan
 
+### First backend implementation after the M4 trials
+
+Keep ordinary J dot's strict reduction order. Add a named scientific matrix product for dense rank-two Float64 inputs whose contract permits normal BLAS rounding. Route it to a native kernel for small products and to an optional macOS Accelerate DGEMM for eligible large products. Discover the library at runtime and keep a native path when it is absent. Measure the crossover through the packaged entry point, including output allocation. Record the measured shape range before adopting a threshold.
+
+Recognize diagonal extraction from a strict matrix product before materializing the full result. Use the guarded right fold established by the experiment, including generic evaluation for observable errors and NaN payloads. Expose diagonal extraction and the scientific operations through Mojj expressions as well as the typed library.
+
+Give dense Float64 square solves their own dispatch. Support vector and matrix right-hand sides, preserve input ownership, report singular pivots, and keep the native pivoted solver for small systems and unsafe numerical ranges. Validate the M4 subnormal counterexample before enabling Accelerate DGESV and compare ordinary solves with the native path. Keep Linux on the native implementation until a native x86-64 OpenBLAS trial establishes its numerical and performance envelope.
+
+The M4 experiments are recorded in implementation commit `4dfb41d`. Verify the initial implementation with the packaged caller, forced native execution, selected backends, numerical edge fixtures and the core test, demo and package-smoke tasks. Cross-platform thresholds and wider dtype support remain open.
+
 | Uncertainty | Smallest discriminating experiment | How the result changes the roadmap |
 | --- | --- | --- |
 | How far does compiler optimization carry ordinary Mojj? | For each wave, write representative phrases first, benchmark the public call, and classify the remaining gap as dispatch, copies, algorithm, or precision. Track newly competitive distinct phrases per rule alongside public aliases. | Expand a lowering when independent callers benefit. Use a named scientific routine for a specialized algorithm. Add language machinery only when multiple families need the same observable capability. |
