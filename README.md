@@ -5,6 +5,11 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+[Full NumPy and SciPy support in Mojj](plans/numpy-scipy.md) starts with a
+reconciled public API inventory and a three-operation array program. It defines
+separate conformance and performance gates and identifies the decisions that
+govern the later numerical, stateful, and interoperability work.
+
 All 28 vocabulary families marked Include through P3 have shipped within their
 documented scope. The [vocabulary roadmap](plans/j-vocabulary.md) records the
 deferred families. [Bounded verb repetition](plans/j-vocabulary.md#post-p3-milestone-bounded-repetition)
