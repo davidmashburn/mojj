@@ -1,0 +1,129 @@
+{
+  "captured_at": "2026-11-30T20:35:20.445040+00:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "hardware": "Apple M4",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "head": "9553384e80ca16eba074eb0542f17fa40ee6b1c6",
+  "dirty_status": " M README.md\n M docs/COMPATIBILITY.md\n M pixi.toml\n M src/mojj/__init__.mojo\n M src/mojj/_session.mojo\n M src/mojj/_syntax.mojo\n M src/mojj/strings.mojo\n?? docs/inventory/\n?? src/mojj/_optimizer.mojo\n?? src/mojj/scientific.mojo\n?? tests/perf/dense/\n?? tests/perf/phrase-optimizer/\n?? tests/test_optimizer.mojo\n?? tests/test_scientific.mojo\n?? tools/inventory_scientific.py\n",
+  "source_sha256": {
+    "tests/perf/dense/diagonal/extended.mojo": "09bc3b7bf259f19905f3a108f1ddcc97eb76082456da6a15480e9705ff55718a",
+    "tests/perf/dense/diagonal/guarded.mojo": "25e895f20cf157e4335aad1cde8f639383a997a3beca59372c2ef42e93b615c2",
+    "tests/perf/dense/diagonal/special.mojo": "2858375730a33180741cf6940fd0666a9975ea5b00a4d06bff5320cbdd1b1c15",
+    "tests/perf/dense/diagonal/trial.mojo": "f114fb2b2c1192dd2120ec3def0f8aca83317c0aa4c488d7b54847c20f40c10c",
+    "tests/perf/dense/diagonal/accelerate.c": "b804acc4984dac4b710da2255b685db16c45b3725dcb2ffb8bcfbf217bc4f3b8",
+    "tests/perf/dense/diagonal/run_extended.py": "805423db628bbef86cf570cf20727d98e815ce03bf34b953de526a11a705bbe6",
+    "src/mojj/__init__.mojo": "0ba075dabf03f5ce313e9c5b7ce209f7e0b8c280f3ee8230b8155805547eeb69",
+    "src/mojj/_atomic.mojo": "7abaae8fd80b7f53f4f80b5898a04cb8112f951697af59c5e55de6cd4607afc1",
+    "src/mojj/_optimizer.mojo": "8736aca8934948e846cfce90fd8b7c91fde67fd34d3117b3d656a1d4dbae0551",
+    "src/mojj/_session.mojo": "861df81524f9913e446217b261d10994943b8ffd2eeccd1475ca6f9e9d4d09db",
+    "src/mojj/_syntax.mojo": "65ba277973e8d772c77d8b240cfb0388ec725e44fa8b4c7b8af68fec64d64c3c",
+    "src/mojj/_verb_base.mojo": "0abc2dc8f23e06fc3f684c1f580af9eafa1912547981b75da6db424b53fc54e1",
+    "src/mojj/array_modifiers.mojo": "5e09e919e2d92e5a455a994a7c3fc5c2db191e3dd421609f16e5999c4b41cf58",
+    "src/mojj/arrays.mojo": "2428f97d37f20e5690df299d36c1ac8580b0fc0b096e164581e40fde22062bb1",
+    "src/mojj/circle.mojo": "463c793fd8142b22cad188fead55d01d6012d16328dbb4e837b4012d86a206aa",
+    "src/mojj/core.mojo": "f62ef10bc18a980c809b833f86773001cba510908844dfd9766b2c00928a6ecd",
+    "src/mojj/modifiers.mojo": "4499458a6032b210d733adc7d5b73b4365a8186009ec380c7af3f5ebbc0f7df5",
+    "src/mojj/nouns.mojo": "7ea0596fe0f23b721b91358bcc20917a9ead26137e2b53fcdd588956183b27b1",
+    "src/mojj/predicates.mojo": "d4b8bb46974b035a984c64f4d1dae47732623c6f5b7eb648aed25ab9b175dbcb",
+    "src/mojj/real_verbs.mojo": "e8ad2d70eff23b626ad8f24f42427c50e051fcfd3e09a52f6417b7eca8fa3a62",
+    "src/mojj/reductions.mojo": "719e18b2b541c6eb247bb818dc99a8b69bcf93bcf4653ece47a202bf4a2a7de4",
+    "src/mojj/scientific.mojo": "47cb263d668af523cdcbb2a0f54c7f69f953bdfe6f2ea75a45b4f64ead0fe94b",
+    "src/mojj/strings.mojo": "3615b0ffb714e434f6a1419f9fafe7b23338ba548765bcd599d6fda38423f90e",
+    "src/mojj/verbs.mojo": "5fafa75cacd26072e0249ea62fbb4b881fb9060bf26f1b02609ade0cc37ffd70",
+    "src/mojj/views.mojo": "7063b3d12be5ed002b261766b8cf91fea350467876521165e0330b3dc21e1bde"
+  },
+  "commands": [
+    [
+      "clang",
+      "-O3",
+      "-dynamiclib",
+      "-framework",
+      "Accelerate",
+      "tests/perf/dense/diagonal/accelerate.c",
+      "-o",
+      "/tmp/mojj-diagonal-extended-imvrlxyb/libmojj_diagonal.dylib"
+    ],
+    [
+      "pixi",
+      "run",
+      "mojo",
+      "build",
+      "--fp-mode",
+      "contract=off",
+      "-I",
+      "src",
+      "-I",
+      "tests/perf/dense/diagonal",
+      "-Xlinker",
+      "/tmp/mojj-diagonal-extended-imvrlxyb/libmojj_diagonal.dylib",
+      "tests/perf/dense/diagonal/extended.mojo",
+      "-o",
+      "/tmp/mojj-diagonal-extended-imvrlxyb/trial"
+    ],
+    [
+      "pixi",
+      "run",
+      "mojo",
+      "build",
+      "--fp-mode",
+      "contract=off",
+      "-I",
+      "src",
+      "-I",
+      "tests/perf/dense/diagonal",
+      "-Xlinker",
+      "/tmp/mojj-diagonal-extended-imvrlxyb/libmojj_diagonal.dylib",
+      "tests/perf/dense/diagonal/special.mojo",
+      "-o",
+      "/tmp/mojj-diagonal-extended-imvrlxyb/special"
+    ]
+  ],
+  "thread_environment": {
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "shapes_m_k_n": [
+    [
+      4,
+      4,
+      4
+    ],
+    [
+      16,
+      16,
+      16
+    ],
+    [
+      64,
+      64,
+      64
+    ],
+    [
+      128,
+      32,
+      64
+    ],
+    [
+      32,
+      128,
+      64
+    ],
+    [
+      256,
+      256,
+      256
+    ],
+    [
+      512,
+      512,
+      512
+    ],
+    [
+      1024,
+      1024,
+      1024
+    ]
+  ],
+  "samples_per_case": 12
+}

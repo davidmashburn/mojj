@@ -1,0 +1,78 @@
+{
+  "sdk_path": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+  "resolved_sdk_path": "/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+  "cblas_dgemm_declared": true,
+  "header_lines_containing_both_gemm_and_batch": [],
+  "bnns_float64_enum_declared": false,
+  "relevant_declarations": [
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns.h",
+      "line": 80,
+      "text": "Currently only BNNSDataTypeFloat32 data type is supported."
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns.h",
+      "line": 1332,
+      "text": "- must be in BNNSDataTypeFloat32 or BNNSDataTypeBFloat16"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns.h",
+      "line": 1340,
+      "text": "- must be in BNNSDataTypeFloat32 or BNNSDataTypeBFloat16"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns.h",
+      "line": 1344,
+      "text": "- must be in BNNSDataTypeFloat32 or BNNSDataTypeBFloat16"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns.h",
+      "line": 1347,
+      "text": "- must be in BNNSDataTypeFloat32 or BNNSDataTypeBFloat16"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns.h",
+      "line": 1758,
+      "text": "* @abstract Returns required workspace size for a call to BNNSMatMul() with the given paramters."
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns.h",
+      "line": 1812,
+      "text": "int BNNSMatMul(const bool transA,"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns_constants.h",
+      "line": 97,
+      "text": "BNNSDataTypeFloat16          __API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = BNNSDataTypeFloatBit | 16,"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns_constants.h",
+      "line": 98,
+      "text": "BNNSDataTypeFloat32          __API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = BNNSDataTypeFloatBit | 32,"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns_constants.h",
+      "line": 99,
+      "text": "BNNSDataTypeBFloat16         __API_AVAILABLE(macos(12.0),  ios(15.0), watchos(8.0), tvos(15.0)) = BNNSDataTypeFloatBit | 0x8000 | 16,"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/thread_api.h",
+      "line": 34,
+      "text": "int BLASSetThreading(const enum BLAS_THREADING threading)"
+    },
+    {
+      "header": "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/thread_api.h",
+      "line": 45,
+      "text": "enum BLAS_THREADING BLASGetThreading()"
+    }
+  ],
+  "header_sha256": {
+    "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/cblas.h": "2af0d4ee95e2ff789bb57462e2e75cde5115833e1dc692401e12ea9dd5d7ad5b",
+    "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/cblas_new.h": "63ed0344da046cb21a273de6a27522e3f2817d51c96773b99132478e357b3617",
+    "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/blas_new.h": "180d53cf9e5ed1416ee031449ca0cdaf2fb9615c0a9059e7780aafa4c56e09cc",
+    "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns_constants.h": "a1cb539208d047c6d8fa33b635c504f7747d698250ef8f3610823e20dcd917d3",
+    "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/BNNS/bnns_graph.h": "cd1fa3c86869499f45c33c971d32b8be57028c6f459a7e3746535f92d58cef87",
+    "System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/thread_api.h": "e44eeadae112b338725a0ad1773149102824500bcd15fdb605680047abfac87d"
+  },
+  "interpretation": "No Float64 batched GEMM interface was found in these BLAS/BNNS headers. BNNS has a true tensor-batched matmul API, but no Float64 type. This trial uses a C loop of ordinary cblas_dgemm calls and does not label it a library batch API."
+}

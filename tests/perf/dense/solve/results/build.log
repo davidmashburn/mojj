@@ -1,0 +1,4 @@
+["clang", "-O3", "-dynamiclib", "tests/perf/dense/solve/accelerate_bridge.c", "-framework", "Accelerate", "-o", "/tmp/mojj-dense-solve/libsolve_bridge.dylib"]
+["clang", "-O3", "tests/perf/dense/solve/subnormal_control.c", "-framework", "Accelerate", "-o", "/tmp/mojj-dense-solve/subnormal-control"]
+["pixi", "run", "mojo", "build", "--fp-mode", "contract=off", "tests/perf/dense/solve/solve.mojo", "-Xlinker", "/tmp/mojj-dense-solve/libsolve_bridge.dylib", "-o", "/tmp/mojj-dense-solve/solve"]
+ld: warning: object file (/tmp/mojo_archive-3298607.a) was built for newer 'macOS' version (27.2) than being linked (27.0)

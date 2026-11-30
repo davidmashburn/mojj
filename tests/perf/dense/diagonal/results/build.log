@@ -1,0 +1,11 @@
+Included from tests/perf/dense/diagonal/trial.mojo:10:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:307:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/perf/dense/diagonal/trial.mojo:10:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:310:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+ld: warning: object file (/tmp/mojo_archive-6e83b08.a) was built for newer 'macOS' version (27.2) than being linked (27.0)

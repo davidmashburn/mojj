@@ -1,0 +1,523 @@
+[
+  {
+    "fixture": "well_4_rhs1",
+    "n": 4,
+    "nrhs": 1,
+    "description": "dense nonsymmetric row-diagonal-dominant",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": 3e-160,
+    "condition_inf_160_digit_reference": 1.2140771913149306,
+    "fixture_sha256": [
+      "42e6bce519985b59ed8201a11870f9d9d6f2b9b11d16189694424de753f26380",
+      "826db36aadeccb99dd42c365344cfd156907a1b2808460f3d31917b57c9eabac"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 0.0,
+        "forward_error": 3e-160,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 0.0,
+        "forward_error": 3e-160,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "well_16_rhs1",
+    "n": 16,
+    "nrhs": 1,
+    "description": "dense nonsymmetric row-diagonal-dominant",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": 5e-160,
+    "condition_inf_160_digit_reference": 1.410062735381888,
+    "fixture_sha256": [
+      "37875981135d58b6a780de1a3440f199ef34bc22e0c9c21eaf97630794ed1461",
+      "05957c793a0f0857c320a5cb40d1dcae18673d5301cc1059128a4094af040df2"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 2.0043248788518195e-16,
+        "forward_error": 4.440892098500626e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 1.0160809163295111e-16,
+        "forward_error": 2.220446049250313e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "well_64_rhs1",
+    "n": 64,
+    "nrhs": 1,
+    "description": "dense nonsymmetric row-diagonal-dominant",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": null,
+    "condition_inf_160_digit_reference": null,
+    "fixture_sha256": [
+      "e17a9eb1eb6689266301271648c9fd3bebfb47e81919b9ede3b22ef4abc44e78",
+      "5c9ae478916de9c846ca84d3d01b9ec0b3771bcb6a7436c148a4db361d0c48de"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 3.945131501263985e-16,
+        "forward_error": 8.881784197001252e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 3.000295946661377e-16,
+        "forward_error": 6.661338147750939e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "well_128_rhs1",
+    "n": 128,
+    "nrhs": 1,
+    "description": "dense nonsymmetric row-diagonal-dominant",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": null,
+    "condition_inf_160_digit_reference": null,
+    "fixture_sha256": [
+      "d04961011d699b435977d724948fd94c169af67fc00c9b3035bf38c7ae448764",
+      "482a13d6ad4f34e4fcfc9d98e0ed20650eb4feb9a95b529a488ff2c78b560889"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 6.552459144742224e-16,
+        "forward_error": 1.4432899320127035e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 5.542026990590554e-16,
+        "forward_error": 1.2212453270876722e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "well_256_rhs1",
+    "n": 256,
+    "nrhs": 1,
+    "description": "dense nonsymmetric row-diagonal-dominant",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": null,
+    "condition_inf_160_digit_reference": null,
+    "fixture_sha256": [
+      "31b89fd772e1c1a631786fce2d88f04b1084654c88c6f0e018222693640b1133",
+      "9f47c39eefd095de24c33897af53bff074b47d6f1abc5a545db5dff8db1dabc0"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 1.2026763684879691e-15,
+        "forward_error": 2.6645352591003757e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 9.025501197558036e-16,
+        "forward_error": 1.9984014443252818e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "well_16_rhs8",
+    "n": 16,
+    "nrhs": 8,
+    "description": "shared factorization, multiple RHS",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": 7e-160,
+    "condition_inf_160_digit_reference": 1.410062735381888,
+    "fixture_sha256": [
+      "37875981135d58b6a780de1a3440f199ef34bc22e0c9c21eaf97630794ed1461",
+      "8361b9a894a6cffd1a687fdcf9420390b4c6e0b884e116f2010f4a2b2312d72e"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 2.567068888124239e-16,
+        "forward_error": 5.551115123125783e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 1.0262960028442625e-16,
+        "forward_error": 2.220446049250313e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "well_64_rhs8",
+    "n": 64,
+    "nrhs": 8,
+    "description": "shared factorization, multiple RHS",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": null,
+    "condition_inf_160_digit_reference": null,
+    "fixture_sha256": [
+      "e17a9eb1eb6689266301271648c9fd3bebfb47e81919b9ede3b22ef4abc44e78",
+      "f44a92808516996a0c9e5f6cbfb0cfbe296fd67e53f1853042c2111a644ea927"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 7.013064674612099e-16,
+        "forward_error": 1.5543122344752192e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 5.005628330842976e-16,
+        "forward_error": 1.1102230246251565e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "well_128_rhs16",
+    "n": 128,
+    "nrhs": 16,
+    "description": "shared factorization, multiple RHS",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": null,
+    "condition_inf_160_digit_reference": null,
+    "fixture_sha256": [
+      "d04961011d699b435977d724948fd94c169af67fc00c9b3035bf38c7ae448764",
+      "9059532a23ce81799ff0c8194db2de80156b97760e868ed5bb0e00f1a0117ca8"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 1.2956663814517942e-15,
+        "forward_error": 2.886579864025407e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 1.2960820203430413e-15,
+        "forward_error": 2.886579864025407e-15,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "forced_swaps_16_rhs4",
+    "n": 16,
+    "nrhs": 4,
+    "description": "reversed rows force partial-pivot row swaps",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": 8,
+    "reference_160_vs_240_max_absolute_difference": 5e-160,
+    "condition_inf_160_digit_reference": 1.410062735381888,
+    "fixture_sha256": [
+      "9943b90fcc96294dcae419c85bf7a606e9236a48a3ff8ad99253c82ea8c35785",
+      "ca026641273a1e03336ac93135b3182080850fd62d7458adacb7a53203e80a06"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 2.0165962981431139e-16,
+        "forward_error": 4.440892098500626e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 1.0160809163295111e-16,
+        "forward_error": 2.220446049250313e-16,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "singular_consistent_3",
+    "n": 3,
+    "nrhs": 2,
+    "description": "duplicate dependent row",
+    "singular": true,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": null,
+    "reference_160_vs_240_max_absolute_difference": null,
+    "condition_inf_160_digit_reference": null,
+    "fixture_sha256": [
+      "0c908878bc6ceff70b4f81059b5791f1c00de29e98cedc4f4a2586c0ac3fbe90",
+      "e7a539a99ac41b29ef97a100fba3621783250580f5629e56080239fadf348974"
+    ],
+    "backends": {
+      "native": {
+        "info": 3,
+        "pass": true,
+        "scaled_residual": null,
+        "forward_error": null,
+        "reason": "singularity must be reported; no solution is assessed"
+      },
+      "accelerate": {
+        "info": 3,
+        "pass": true,
+        "scaled_residual": null,
+        "forward_error": null,
+        "reason": "singularity must be reported; no solution is assessed"
+      }
+    },
+    "timing_eligible": false
+  },
+  {
+    "fixture": "singular_inconsistent_3",
+    "n": 3,
+    "nrhs": 1,
+    "description": "dependent rows, inconsistent RHS",
+    "singular": true,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-10,
+    "reference_swaps": null,
+    "reference_160_vs_240_max_absolute_difference": null,
+    "condition_inf_160_digit_reference": null,
+    "fixture_sha256": [
+      "0c908878bc6ceff70b4f81059b5791f1c00de29e98cedc4f4a2586c0ac3fbe90",
+      "282fad19f338d61941dcee8d6792624fb2cce8295ed7e06e7760efbe1d24133a"
+    ],
+    "backends": {
+      "native": {
+        "info": 3,
+        "pass": true,
+        "scaled_residual": null,
+        "forward_error": null,
+        "reason": "singularity must be reported; no solution is assessed"
+      },
+      "accelerate": {
+        "info": 3,
+        "pass": true,
+        "scaled_residual": null,
+        "forward_error": null,
+        "reason": "singularity must be reported; no solution is assessed"
+      }
+    },
+    "timing_eligible": false
+  },
+  {
+    "fixture": "row_scaled_8_rhs3",
+    "n": 8,
+    "nrhs": 3,
+    "description": "row scales from 2^-400 through 2^400",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-09,
+    "reference_swaps": 3,
+    "reference_160_vs_240_max_absolute_difference": 1.239e-156,
+    "condition_inf_160_digit_reference": 7.225477293284755e+240,
+    "fixture_sha256": [
+      "005a196c85350329aed7c90ad97c0f617d6a822985a9e935407687bd11eea7e8",
+      "4b5e6c8422171c70ae5cd4d134f59764c3f665d8a9baa1d3eab704b53c032403"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 2.4589143462237873e-17,
+        "forward_error": 3.114175584073564e-13,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 4.0711270543609627e-17,
+        "forward_error": 3.816946758661288e-13,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "hilbert_8_rhs2",
+    "n": 8,
+    "nrhs": 2,
+    "description": "ill-conditioned Float64 Hilbert system",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 1e-06,
+    "reference_swaps": 4,
+    "reference_160_vs_240_max_absolute_difference": 1.9200928838276792e-152,
+    "condition_inf_160_digit_reference": 33872791001.155113,
+    "fixture_sha256": [
+      "a4ee96083260e536beb2784309aa1e6afdad2c1dcc50a4fc13a837fa867ca005",
+      "1503ebcbb822b81086ec5760c55e334a5a007aabc1d70673f4f9d72503b53330"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 1.57460069705736e-17,
+        "forward_error": 5.073019486959721e-08,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": 1.3411087361766113e-17,
+        "forward_error": 8.43411942284029e-08,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      }
+    },
+    "timing_eligible": true
+  },
+  {
+    "fixture": "hilbert_12_rhs2",
+    "n": 12,
+    "nrhs": 2,
+    "description": "ill-conditioned Float64 Hilbert system",
+    "singular": false,
+    "residual_budget": 5e-14,
+    "forward_budget": 0.0001,
+    "reference_swaps": 9,
+    "reference_160_vs_240_max_absolute_difference": 3.9501402389393434e-146,
+    "condition_inf_160_digit_reference": 4.040211722258572e+16,
+    "fixture_sha256": [
+      "12f5de4505c2d2fb0c93073289cc4ddd09bd54e0b6ac0847bd2b0fcfaedcc308",
+      "382d73ee4619685f09bd4f06fd9a6abfdb830cc113cb550435518eb68afcf6d8"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 5.0207826075964684e-17,
+        "forward_error": 0.06929049170628104,
+        "finite": true,
+        "info": 0,
+        "pass": false,
+        "reason": "accuracy budget failed"
+      },
+      "accelerate": {
+        "scaled_residual": 2.883598406302872e-17,
+        "forward_error": 0.07690905025758607,
+        "finite": true,
+        "info": 0,
+        "pass": false,
+        "reason": "accuracy budget failed"
+      }
+    },
+    "timing_eligible": false
+  },
+  {
+    "fixture": "subnormal_pivots_2_rhs2",
+    "n": 2,
+    "nrhs": 2,
+    "description": "uniform 2^-1030 scale; reciprocal would overflow",
+    "singular": false,
+    "residual_budget": 1e-11,
+    "forward_budget": 1e-10,
+    "reference_swaps": 0,
+    "reference_160_vs_240_max_absolute_difference": 1e-160,
+    "condition_inf_160_digit_reference": 3.0,
+    "fixture_sha256": [
+      "31138c31b2198dfc023f8d0ce127325bd5f0a311bb8d1c1812347ceeacdb8c5f",
+      "2b7fcddb261af93ebe4d848d606198c6c7628a90aa4dca16cae49d76e7020293"
+    ],
+    "backends": {
+      "native": {
+        "scaled_residual": 1.407391286837284e-161,
+        "forward_error": 1.6e-160,
+        "finite": true,
+        "info": 0,
+        "pass": true,
+        "reason": "within fixed budgets"
+      },
+      "accelerate": {
+        "scaled_residual": null,
+        "forward_error": null,
+        "finite": false,
+        "info": 0,
+        "pass": false,
+        "reason": "accuracy budget failed"
+      }
+    },
+    "timing_eligible": false
+  }
+]

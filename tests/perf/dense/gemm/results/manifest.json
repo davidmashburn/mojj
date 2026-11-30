@@ -1,0 +1,73 @@
+{
+  "started_at_utc": "2026-11-30T20:32:53.398122+00:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M4",
+  "logical_cpus": "10",
+  "memory_bytes": "34359738368",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "git_head": "9553384e80ca16eba074eb0542f17fa40ee6b1c6",
+  "git_experiment_status": "?? tests/perf/dense/gemm/",
+  "build_commands": [
+    [
+      "xcrun",
+      "clang",
+      "-O3",
+      "-c",
+      "tests/perf/dense/gemm/accelerate.c",
+      "-o",
+      "/tmp/mojj-dense-gemm/accelerate.o"
+    ],
+    [
+      "pixi",
+      "run",
+      "mojo",
+      "build",
+      "--fp-mode",
+      "contract=off",
+      "-O3",
+      "tests/perf/dense/gemm/trials.mojo",
+      "-Xlinker",
+      "/tmp/mojj-dense-gemm/accelerate.o",
+      "-Xlinker",
+      "-framework",
+      "-Xlinker",
+      "Accelerate",
+      "-o",
+      "/tmp/mojj-dense-gemm/trials"
+    ]
+  ],
+  "source_sha256": {
+    "trials.mojo": "699acb90c78f5378d89f15f6b94540972e25460c9c430a6a5882f0175a77c075",
+    "accelerate.c": "2878bb910d672f5f8bdd2b878f1ab0f13e0dbe331d1e596576f5bbba42a479d8",
+    "run.py": "50c6b5c34c2dfb63ccd710e2da594b833bb33f1185568a3ba52ef89e29bd7d7a"
+  },
+  "binary_sha256": "529bd12c5bbfc8f8e7eca2a2c6dfa6eef1917e9cff8abd4f5d2d32a3ad245d59",
+  "threading": "Mojo synchronous single thread; Accelerate BLASSetThreading(SINGLE_THREADED) and BLASGetThreading checked in each process; VECLIB_MAXIMUM_THREADS=1 also supplied",
+  "data_type": "Float64",
+  "scalars": {
+    "alpha": 1,
+    "beta": 0
+  },
+  "layout": "AoS row-major batch of independent matrices; SoA candidate explicitly packs matrix cells across padded batches into width-4 SIMD",
+  "scopes": {
+    "prepared": "Already allocated output and already packed inputs/output for SoA. Writes all output. Library-internal setup/packing remains inside cblas_dgemm.",
+    "allocating_aos_wrapper": "Experiment wrapper accepts AoS inputs, allocates fresh output, computes, returns owned AoS output; SoA additionally allocates and packs two inputs plus scratch output and unpacks. Previous output destruction is included. This is not a shipped mojj API.",
+    "pack_two_inputs": "Two AoS-to-SoA transforms into preallocated buffers including padding writes; no allocations.",
+    "unpack_output": "SoA-to-AoS transform into preallocated output; no allocations."
+  },
+  "validation": "Exact equality to independent scalar i,j,k reference for every final sample output element. Bounded dyadic inputs make all tested products/sums exactly representable. Extra guard checks use unaligned pointers and batch tails 1,2,3,4,5,7,8,9,17, for both 3x3 and 8x8.",
+  "order": "Each sample is a fresh process. Kernel and scope order rotates with sample index; two warmup calls per path before each sample timer.",
+  "timer": "std.time.perf_counter_ns; amortized repeated calls; raw elapsed and repetition count retained. Smoke timings are not used for performance claims.",
+  "environment": {
+    "OMP_NUM_THREADS": null,
+    "VECLIB_MAXIMUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "phase": "measure",
+  "samples": 9,
+  "finished_at_utc": "2026-11-30T20:33:27.781176+00:00",
+  "validated_rows": 1332,
+  "validated_elements_across_rows": 177043752
+}

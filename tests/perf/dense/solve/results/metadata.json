@@ -1,0 +1,35 @@
+{
+  "captured_utc": "2026-11-30T20:34:06Z",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu": "Apple M4",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "revision": "9553384e80ca16eba074eb0542f17fa40ee6b1c6",
+  "git_status": "M README.md\n M docs/COMPATIBILITY.md\n M pixi.toml\n M src/mojj/__init__.mojo\n M src/mojj/_session.mojo\n M src/mojj/_syntax.mojo\n M src/mojj/strings.mojo\n?? docs/inventory/\n?? src/mojj/_optimizer.mojo\n?? src/mojj/scientific.mojo\n?? tests/perf/dense/\n?? tests/perf/phrase-optimizer/\n?? tests/test_optimizer.mojo\n?? tests/test_scientific.mojo\n?? tools/inventory_scientific.py",
+  "precision_decimal_digits": 160,
+  "thread_environment": {
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "thread_limit_verified": false,
+  "compiler_flags": [
+    "-O3 (default)",
+    "--fp-mode contract=off"
+  ],
+  "accelerate_abi": "ACCELERATE_NEW_LAPACK, LP64 dgesv_",
+  "linked_symbols": "_dgesv$NEWLAPACK\n_fclose\n_fgetc\n_fopen\n_fread",
+  "source_sha256": {
+    "solve.mojo": "64f0abc7d5835b92b5d41bd4be561930c2473f9251735f0a558a7617cb62ff36",
+    "accelerate_bridge.c": "bba279ba3a304393e2458b455002e2d5f081636a765f7e5048cce700310063b7",
+    "subnormal_control.c": "f3675a088a8e32896865490c1bbe482c5a5811aef0c9fbf778d1c9a53ebd604f",
+    "run.py": "fe164df4cc8053b10e40faa54880ff7290b0d3de4d4488354e377c7dcb2033c4"
+  },
+  "binary_sha256": "2618dfeeb32d8371dfb716e505575e9e86c782000066649e1dffd1bbfa1ef7a9",
+  "bridge_sha256": "feb9f74f681f232d16bcaf6ce3775084847e531bfbff8c98a88d3bcecf4ae211",
+  "timing_requested": true,
+  "blocks": 9,
+  "target_batch_ms": 20.0,
+  "timing_scope": "copy A/B into preallocated workspace + pivoted solve, no allocation/packing",
+  "work_directory": "/tmp/mojj-dense-solve"
+}

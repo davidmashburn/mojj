@@ -1,0 +1,1591 @@
+{
+  "method": "Sum the preflight solution components in the exact timed access order using Python Float64; compare each recorded batch sink at rel/abs tolerance 1e-12. This checks an aggregate, not each component after timing.",
+  "checked_batches": 198,
+  "all_pass": true,
+  "checks": [
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_4_rhs1",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -8750.0,
+      "observed_sink": -8750.0,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -209.625,
+      "observed_sink": -209.625,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs1",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -78.49999999999999,
+      "observed_sink": -78.49999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -1.3750000000000346,
+      "observed_sink": -1.3750000000000346,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs1",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -0.8750000000000053,
+      "observed_sink": -0.8750000000000053,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -1.1250000000000004,
+      "observed_sink": -1.1250000000000004,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs1",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -2.8750000000000098,
+      "observed_sink": -2.8750000000000098,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -0.375,
+      "observed_sink": -0.375,
+      "pass": true
+    },
+    {
+      "fixture": "well_256_rhs1",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -1.125,
+      "observed_sink": -1.125,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -146.5,
+      "observed_sink": -146.5,
+      "pass": true
+    },
+    {
+      "fixture": "well_16_rhs8",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -58.99999999999999,
+      "observed_sink": -58.99999999999999,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -4.749999999999993,
+      "observed_sink": -4.749999999999993,
+      "pass": true
+    },
+    {
+      "fixture": "well_64_rhs8",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -1.249999999999998,
+      "observed_sink": -1.249999999999998,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -0.25000000000000033,
+      "observed_sink": -0.25000000000000033,
+      "pass": true
+    },
+    {
+      "fixture": "well_128_rhs16",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -3.0000000000000044,
+      "observed_sink": -3.0000000000000044,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -88.25,
+      "observed_sink": -88.25,
+      "pass": true
+    },
+    {
+      "fixture": "forced_swaps_16_rhs4",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -175.75,
+      "observed_sink": -175.75,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -2603.6249999991005,
+      "observed_sink": -2603.6249999991005,
+      "pass": true
+    },
+    {
+      "fixture": "row_scaled_8_rhs3",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -2603.6250000005075,
+      "observed_sink": -2603.6250000005075,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 0,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 0,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 1,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 1,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 2,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 2,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 3,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 3,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 4,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 4,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 5,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 5,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 6,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 6,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 7,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 7,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "accelerate",
+      "block": 8,
+      "expected_sink": -2812.500000008756,
+      "observed_sink": -2812.500000008756,
+      "pass": true
+    },
+    {
+      "fixture": "hilbert_8_rhs2",
+      "backend": "native",
+      "block": 8,
+      "expected_sink": -2812.5000000030523,
+      "observed_sink": -2812.5000000030523,
+      "pass": true
+    }
+  ]
+}

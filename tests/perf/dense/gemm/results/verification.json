@@ -1,0 +1,50 @@
+{
+  "capture_started_utc": "2026-11-30T20:32:53.398122+00:00",
+  "capture_finished_utc": "2026-11-30T20:33:27.781176+00:00",
+  "git_head": "9553384e80ca16eba074eb0542f17fa40ee6b1c6",
+  "source_sha256": {
+    "trials.mojo": "699acb90c78f5378d89f15f6b94540972e25460c9c430a6a5882f0175a77c075",
+    "accelerate.c": "2878bb910d672f5f8bdd2b878f1ab0f13e0dbe331d1e596576f5bbba42a479d8",
+    "run.py": "50c6b5c34c2dfb63ccd710e2da594b833bb33f1185568a3ba52ef89e29bd7d7a"
+  },
+  "scenarios": [
+    {
+      "name": "Float64 3x3/8x8 guards and batch tails",
+      "steps": "Each fresh process executes guarded_check for both sizes and batch counts 1,2,3,4,5,7,8,9,17; packed input/output pointers and AoS output pointer offset by one Float64",
+      "expected": "Exact equality to independent scalar reference and unchanged guards",
+      "observed": "All 9 measured processes and smoke process exited successfully",
+      "outcome": "pass",
+      "evidence": "samples.csv; ../smoke-evidence/smoke.csv"
+    },
+    {
+      "name": "Small fixed matrices across batch sizes, including allocating output",
+      "steps": "Run fixed AoS, packed SoA, and Accelerate loop in both scopes; compare every final result entry outside the timer; time packing and unpacking separately",
+      "expected": "All cells equal independent scalar reference",
+      "observed": "128 rows per process, all validated; 9 processes",
+      "outcome": "pass",
+      "evidence": "samples.csv"
+    },
+    {
+      "name": "Large square and rectangular generic matrices",
+      "steps": "Run 128/512/1024 square and 64x1024x128,512x64x768 dynamic controls against Accelerate in both scopes",
+      "expected": "All cells equal independent scalar reference",
+      "observed": "20 rows per process, all validated; 9 processes",
+      "outcome": "pass",
+      "evidence": "samples.csv"
+    },
+    {
+      "name": "Irregular generic dimensions and tile tails",
+      "steps": "Smoke 3x5x7 and 33x35x37 in prepared and allocating scopes for generic Mojo and Accelerate",
+      "expected": "All cells equal scalar reference",
+      "observed": "8 rows validated",
+      "outcome": "pass",
+      "evidence": "../smoke-evidence/smoke.csv"
+    }
+  ],
+  "skipped": [
+    "Full production test/demo/package-smoke suites: no production changes",
+    "Browser verification: no UI changes",
+    "Float32 and true-library-batched Float64: no compatible Float64 API exposed by inspected BLAS/BNNS headers",
+    "Cold-cache, multithreaded, other machine/toolchain, arbitrary strides, exceptional floats, public mojj API integration"
+  ]
+}

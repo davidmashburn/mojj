@@ -1,0 +1,1 @@
+ld: warning: object file (/tmp/mojo_archive-40fde86.a) was built for newer 'macOS' version (27.2) than being linked (27.0)

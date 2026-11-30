@@ -1,0 +1,16 @@
+extended_finite_accuracy,4,4,4,0,7,0.0,0.0
+extended_finite_accuracy,4,4,4,1,7,4.440892098500626e-16,1.1086336897900668e-16
+extended_finite_accuracy,16,16,16,0,7,0.0,0.0
+extended_finite_accuracy,16,16,16,1,7,1.7763568394002505e-15,4.2774960426462206e-16
+extended_finite_accuracy,64,64,64,0,7,0.0,0.0
+extended_finite_accuracy,64,64,64,1,7,6.217248937900877e-15,1.1576981654624616e-15
+extended_finite_accuracy,128,32,64,0,7,0.0,0.0
+extended_finite_accuracy,128,32,64,1,7,1.7763568394002505e-15,9.60523246099025e-16
+extended_finite_accuracy,32,128,64,0,7,0.0,0.0
+extended_finite_accuracy,32,128,64,1,7,4.884981308350689e-15,2.355627632431903e-15
+extended_finite_accuracy,256,256,256,0,7,0.0,0.0
+extended_finite_accuracy,256,256,256,1,7,2.4868995751603507e-14,3.3322478737816186e-15
+extended_finite_accuracy,512,512,512,0,7,0.0,0.0
+extended_finite_accuracy,512,512,512,1,7,1.1368683772161603e-13,1.6695204096964744e-14
+extended_finite_accuracy,1024,1024,1024,0,7,0.0,0.0
+extended_finite_accuracy,1024,1024,1024,1,7,1.2789769243681803e-13,6.767767064187235e-15
