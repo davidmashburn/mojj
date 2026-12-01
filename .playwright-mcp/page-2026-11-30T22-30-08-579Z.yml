@@ -1,0 +1,50 @@
+- main [ref=e2]:
+  - heading "Mojj expression" [level=1] [ref=e3]
+  - paragraph [ref=e4]: Colors show token roles; nested underlines show parser groups.
+  - generic "Mojj source" [ref=e5]:
+    - code [ref=e6]:
+      - generic "Monad group" [ref=e8]:
+        - generic "Fork group" [ref=e9]:
+          - text: ((
+          - generic "Hook group" [ref=e10]: sqrt of mean
+          - text: ) of square)
+        - text: readings
+      - generic "Monad group" [ref=e12]:
+        - text: sum rank 1 (
+        - generic "Dyad group" [ref=e13]: 2 3 reshape 1 2 3 4 5 6
+        - text: )
+      - generic "Monad group" [ref=e15]: sum (1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28)
+      - generic "Fork group" [ref=e17]:
+        - text: (
+        - generic "Dyad group" [ref=e18]: 2 3 reshape
+      - generic "Fork group" [ref=e20]:
+        - generic "Dyad group" [ref=e21]: 1 2 3
+      - generic "Fork group" [ref=e24]:
+        - generic "Dyad group" [ref=e25]: 4 5 6
+        - text: )
+      - generic "Monad group" [ref=e27]: sum long_readings_long_readings_long_readings_long_readings_long_readings_long_readings_long_readings_long_readings_long_readings_long_readings_long_readings_long_readings_
+  - region "Legend" [ref=e29]:
+    - heading "Legend" [level=2] [ref=e30]
+    - list "Token roles" [ref=e31]:
+      - listitem [ref=e32]:
+        - generic [aria-hidden] [ref=e33]: Aa
+        - text: Verb
+      - listitem [ref=e34]:
+        - generic [aria-hidden] [ref=e35]: Aa
+        - text: Noun
+      - listitem [ref=e36]:
+        - generic [aria-hidden] [ref=e37]: Aa
+        - text: Modifier
+      - listitem [ref=e38]:
+        - generic [aria-hidden] [ref=e39]: Aa
+        - text: Axis
+      - listitem [ref=e40]:
+        - generic [aria-hidden] [ref=e41]: Aa
+        - text: Grouping punctuation
+    - list "Parser groups" [ref=e42]:
+      - listitem [ref=e43]: Monad (solid)
+      - listitem [ref=e45]: Dyad (double)
+      - listitem [ref=e47]: Hook (dashed)
+      - listitem [ref=e49]: Fork (dotted)
+    - group [ref=e51]:
+      - generic "Inspect 9 parser groups" [ref=e52] [cursor=pointer]
