@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 
 INSTALL = Path(sys.argv.pop(1)).resolve()
+REFERENCE = Path(sys.argv.pop(1))
 sys.path.insert(0, str(INSTALL))
 
 
@@ -106,6 +107,59 @@ class PlainPythonTests(unittest.TestCase):
         self.assertEqual(jj.square(2), 4)
 
 
+class PreparedTests(unittest.TestCase):
+    def test_compiled_parity(self):
+        prepared = {}
+        rows = REFERENCE.read_text().splitlines()
+        self.assertEqual(len(rows), 90)
+        errors = 0
+        for row in rows:
+            phrase, source, expected = row.split("\t")
+            if phrase not in prepared:
+                prepared[phrase] = jj.prepare(phrase)
+            with self.subTest(phrase=phrase, source=source):
+                values = [float(x) for x in source[1:-1].split(",") if x.strip()]
+                if expected.startswith("error "):
+                    errors += 1
+                    with self.assertRaises(ValueError) as caught:
+                        prepared[phrase](values)
+                    self.assertEqual(str(caught.exception), expected.removeprefix("error "))
+                    self.assertEqual(prepared[phrase]([]), 0.0)
+                    continue
+                observed = prepared[phrase](values)
+                answer = float(expected)
+                if math.isnan(answer):
+                    self.assertTrue(math.isnan(observed))
+                else:
+                    self.assertEqual(observed.hex(), answer.hex())
+        self.assertGreater(errors, 0)
+
+    def test_prepare_diagnostics(self):
+        for phrase, pattern in [
+            ("sum of )", "Mojj syntax at byte"),
+            ("sum of sqrt", "byte 7: 'sqrt'.*unsupported as a monad"),
+            ("sum equal tally", "byte 4: 'equal'.*unsupported as a dyad"),
+            ("minus insert", "byte 0: 'minus'.*unsupported as an insertion operand"),
+            ("square", "scalar result"), ("1 2", "noun sentence"),
+            ("sum of café", "expected ASCII"), (" " * 513, "512 ASCII bytes"),
+        ]:
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, pattern):
+                jj.prepare(phrase)
+        with self.assertRaises(TypeError):
+            jj.prepare(b"sum")
+
+    def test_reuse_and_layout(self):
+        reduction = jj.prepare("sum minus tally")
+        other = jj.prepare("times insert")
+        data = array("d", [8, 2, 4, -3])
+        self.assertEqual(reduction(memoryview(data)[::-2]), -3.0)
+        self.assertEqual(other([]), 1.0)
+        with self.assertRaisesRegex(ValueError, "rank-one"):
+            reduction(2.0)
+        self.assertEqual(reduction([]), 0.0)
+        self.assertEqual(other([3, 4]), 12.0)
+
+
 class NativeContractTests(unittest.TestCase):
     def setUp(self):
         self.source = (ctypes.c_double * 2)(2, 3)
@@ -114,7 +168,7 @@ class NativeContractTests(unittest.TestCase):
         self.function = _native.library.mojj_python_square_vector
 
     def test_wire_contract(self):
-        self.assertEqual(_native.library.mojj_python_abi_version(), 1)
+        self.assertEqual(_native.library.mojj_python_abi_version(), 2)
         for wire, member in ((0, _native.Status.OK), (1, _native.Status.INVALID_ARGUMENT),
                              (2, _native.Status.SIZE_OVERFLOW), (3, _native.Status.DOMAIN_ERROR),
                              (4, _native.Status.NATIVE_ERROR)):
@@ -177,18 +231,43 @@ class NativeContractTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "unknown native status 99"):
             _native.check_status(99, self.diagnostic)
 
+    def test_prepared_buffers_are_transactional(self):
+        program = (ctypes.c_uint8 * 8)(*[17] * 8)
+        size = ctypes.c_ssize_t(-1)
+        prepare = _native.library.mojj_python_prepare
+        for source, capacity in [(b"sum of )", 8), (b"sum", 0)]:
+            status = prepare(source, len(source), program, capacity, ctypes.byref(size),
+                             self.diagnostic, len(self.diagnostic))
+            self.assertNotEqual(status, 0)
+            self.assertEqual(list(program), [17] * 8)
+            self.assertEqual(size.value, -1)
+        status = prepare(b"sum", 3, program, 8, ctypes.byref(size), self.diagnostic, 128)
+        self.assertEqual(status, 0)
+        run = _native.library.mojj_python_run_prepared
+        for invalid in [b"", b"\xff", bytes(program[:size.value]) * 193]:
+            status = run(invalid, len(invalid), self.source, 2, self.output, 2, self.diagnostic, 128)
+            self.assertNotEqual(status, 0)
+            self.assertEqual(list(self.output), [123, 456])
+
     def test_loader_diagnostics(self):
         with patch.object(ctypes, "PyDLL", side_effect=OSError("synthetic runtime missing")):
             with self.assertRaisesRegex(ImportError, "synthetic runtime missing"):
                 _native._load()
         version = lambda: 99
         with patch.object(ctypes, "PyDLL", return_value=SimpleNamespace(mojj_python_abi_version=version)):
-            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 1, got 99"):
+            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 2, got 99"):
                 _native._load()
 
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    def test_prepared_views(self):
+        reduce = jj.prepare("sum of square")
+        base = np.array([1., -2., 4., 3.])
+        for view in [base[::-2], base[:0], np.broadcast_to(base[1:2], (4,))]:
+            self.assertEqual(reduce(view), np.square(view).sum())
+
+
     def test_scalar_singleton_and_strides(self):
         base = np.arange(12, dtype=np.float64)
         cases = [np.array(-2.5), base[:1], base[::3], base[::-2], base[:0],

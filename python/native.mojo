@@ -1,4 +1,4 @@
-"""Private C ABI, version 1. Never lets a Mojo error cross the C boundary."""
+"""Private C ABI, version 2. Never lets a Mojo error cross the C boundary."""
 import mojj as jj
 from std.collections import List
 
@@ -102,7 +102,7 @@ def _validate(
 
 @export
 def mojj_python_abi_version() abi("C") -> UInt32:
-    return 1
+    return 2
 
 
 @export
@@ -216,3 +216,61 @@ def mojj_python_mean_vector(
         return _fail(
             Status.NATIVE_ERROR, String(error), diagnostic, diagnostic_capacity
         )
+
+
+@export
+def mojj_python_prepare(
+    source: Optional[Pointer[UInt8, ImmutAnyOrigin]], length: Int,
+    program: Optional[Pointer[UInt8, MutAnyOrigin]], capacity: Int,
+    written: Optional[Pointer[Int, MutAnyOrigin]],
+    diagnostic: Optional[Pointer[UInt8, MutAnyOrigin]], diagnostic_capacity: Int,
+) abi("C") -> Int32:
+    from phrase_runtime import prepare_reduction
+
+    if diagnostic_capacity < 0 or (diagnostic_capacity > 0 and not diagnostic):
+        return Status.INVALID_ARGUMENT.code
+    if length < 0 or (length > 0 and not source) or not written or not program or capacity < 0:
+        return _fail(Status.INVALID_ARGUMENT, "invalid preparation buffer", diagnostic, diagnostic_capacity)
+    if length > 512:
+        return _fail(Status.DOMAIN_ERROR, "Mojj syntax at byte 512: expression exceeds 512 ASCII bytes", diagnostic, diagnostic_capacity)
+    var bytes = List[UInt8]()
+    for i in range(length):
+        var byte = source.value()[unsafe_offset=i]
+        if byte > 127:
+            return _fail(Status.DOMAIN_ERROR, "Mojj syntax at byte " + String(i) + ": expected ASCII", diagnostic, diagnostic_capacity)
+        bytes.append(byte)
+    try:
+        var steps = prepare_reduction(String(from_utf8=bytes))
+        if len(steps) > capacity:
+            return _fail(Status.INVALID_ARGUMENT, "insufficient prepared program capacity", diagnostic, diagnostic_capacity)
+        for i in range(len(steps)):
+            program.value()[unsafe_offset=i] = steps[i]
+        written.value()[] = len(steps)
+        return Status.OK.code
+    except error:
+        return _fail(Status.DOMAIN_ERROR, String(error), diagnostic, diagnostic_capacity)
+
+
+@export
+def mojj_python_run_prepared(
+    program: Optional[Pointer[UInt8, ImmutAnyOrigin]], size: Int,
+    src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
+    dst: Optional[Pointer[Float64, MutAnyOrigin]], capacity: Int,
+    diagnostic: Optional[Pointer[UInt8, MutAnyOrigin]], diagnostic_capacity: Int,
+) abi("C") -> Int32:
+    from phrase_runtime import MAX_PROGRAM, evaluate_program
+
+    var status = _validate(src, count, dst, capacity, 1, diagnostic, diagnostic_capacity)
+    if status != Status.OK.code:
+        return status
+    if not program or size <= 0 or size > MAX_PROGRAM:
+        return _fail(Status.INVALID_ARGUMENT, "invalid prepared program size", diagnostic, diagnostic_capacity)
+    try:
+        var values = List[Float64](capacity=count)
+        for i in range(count):
+            values.append(src.value()[unsafe_offset=i])
+        var result = evaluate_program(program.value(), size, jj.Noun.from_owned_float64(values^))
+        dst.value()[] = result
+        return Status.OK.code
+    except error:
+        return _fail(Status.DOMAIN_ERROR, String(error), diagnostic, diagnostic_capacity)

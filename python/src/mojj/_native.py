@@ -25,7 +25,8 @@ class Status(IntEnum):
     NATIVE_ERROR = 4
 
 
-ABI_VERSION = 1
+ABI_VERSION = 2
+PROGRAM_CAPACITY = 3 * 64  # At most three instructions per Mojj syntax node.
 DIAGNOSTIC_CAPACITY = 1024
 DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)
 BYTE_POINTER = ctypes.POINTER(ctypes.c_uint8)
@@ -56,6 +57,13 @@ def _load() -> ctypes.PyDLL:
                 function = getattr(library, f"mojj_python_{operation.value}_{form.value}")
                 function.argtypes = arguments
                 function.restype = ctypes.c_int32
+        library.mojj_python_prepare.argtypes = [
+            ctypes.c_char_p, ctypes.c_ssize_t, BYTE_POINTER, ctypes.c_ssize_t,
+            ctypes.POINTER(ctypes.c_ssize_t), BYTE_POINTER, ctypes.c_ssize_t,
+        ]
+        library.mojj_python_prepare.restype = ctypes.c_int32
+        library.mojj_python_run_prepared.argtypes = [ctypes.c_char_p, ctypes.c_ssize_t, *vector_arguments]
+        library.mojj_python_run_prepared.restype = ctypes.c_int32
         return library
     except (OSError, AttributeError) as error:
         raise ImportError(

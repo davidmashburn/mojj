@@ -1,7 +1,7 @@
 # Mojj from Python
 
 This optional package runs ahead-of-time Mojo code in the calling Python
-process. It exposes two named operations:
+process. Use the named operations or prepare your own scalar reduction.
 
 ```python
 import mojj as jj
@@ -10,11 +10,38 @@ jj.square(-2.5)          # 6.25
 jj.square([1, -2, 3])    # [1.0, 4.0, 9.0]
 jj.mean([1, 2, 3, 4])    # 2.5
 jj.mean([])             # nan
+
+energy = jj.prepare("sum of square")
+energy([3, 4])           # 25.0
+energy([])               # 0.0
 ```
 
 The native library specializes Mojj `Expr["*:"]` and `Expr["mean"]` at build time.
 Importing and calling the installed package needs neither a compiler invocation
 nor a child process. The Mojo-only library remains independently consumable.
+
+## Prepare a phrase
+
+`prepare(source)` parses an ASCII Mojj verb in process and returns a reusable
+callable. Pass a flat sequence or rank-one native Float64 buffer to the callable
+to get a Python float. The standard input conversion rules below also apply to
+strided views. Each call takes a fresh copy of its input.
+
+| Role | Supported forms |
+|---|---|
+| Unary operations | Square, negation and tally |
+| Reduction | Sum (`plus insert`) and product (`times insert`) |
+| Dyad in a hook or fork | Addition, subtraction, multiplication and division |
+| Composition | Whole-result composition (`of` or `@:`), hooks and forks |
+
+The parser supplies the usual word and ASCII glyph aliases. For example,
+`sum divide tally` and `mean` both produce NaN on an empty vector. Preparation
+checks the entire expression and requires its result on a vector to be scalar.
+`prepare("square")` raises `ValueError` because the result would be a vector.
+Use `square(values)` for elementwise square. A malformed phrase or unsupported
+operand raises `ValueError` before the first call. Syntax and unsupported-operand
+diagnostics report a zero-based byte offset. Runtime domain errors apply only
+to the input that triggered them. The callable remains usable for another input.
 
 ## Local installation
 
@@ -108,6 +135,9 @@ wire values, capacity/count overflow, null/alignment failures, bounded caller
 error storage, unchanged output on validation failure, recovery after failure,
 loader diagnostics and repeated in-process calls. NumPy adds rank-zero,
 broadcast, unaligned, wrong-dtype/endian/rank and ndarray ownership checks.
+A separate Mojo executable specializes 15 phrases at compile time. The installed
+package runs each against six vectors and checks its result or error against
+that executable, including right-fold rounding, signed zero, NaN and overflow.
 
 Verified locally on Darwin arm64 with pinned Mojo 1.1.0, CPython 3.15.2 without
 NumPy and CPython 3.13.11 with NumPy 2.5.5. Linux builds, other Python minors,
@@ -117,9 +147,11 @@ binary compatibility or redistribution support is established.
 
 ## Private ABI
 
-`native.mojo` exports ABI version 1 and four evaluation functions: scalar and
-vector forms of square and mean. C-compatible optional Mojo pointers represent
-nullable C double/byte pointers. Counts and capacities are signed native index
+`native.mojo` exports ABI version 2, scalar and vector forms of square and mean,
+and functions for preparing and running a reduction. The preparation function
+writes the validated program into caller-owned storage. The Python callable
+retains its immutable bytes for the lifetime of the callable. C-compatible
+optional Mojo pointers represent nullable C double/byte pointers. Counts and capacities are signed native index
 integers; statuses are Int32 and the version is UInt32. The wrapper declares
 these widths explicitly and checks the ABI version at import.
 

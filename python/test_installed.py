@@ -25,12 +25,16 @@ def main():
         wheel, = wheels.glob("*.whl")
         subprocess.run([uv, "pip", "install", "--python", sys.executable,
                         "--target", str(install), str(wheel)], check=True)
-        suite = str(root / "tests" / "test_api.py")
+        reference = work / "prepared-reference.tsv"
+        with reference.open("w") as stream:
+            subprocess.run(["mojo", "run", "--fp-mode", "contract=off", "-I", str(root.parent / "src"),
+                            str(root / "tests" / "prepared_reference.mojo")], stdout=stream, check=True)
+        suite = [str(root / "tests" / "test_api.py"), str(install), str(reference)]
         # -I and -S exclude checkout imports, environment overrides, site packages
         # and therefore NumPy. Import and all evaluations disable process launch.
-        subprocess.run([sys.executable, "-I", "-S", suite, str(install)], cwd=work, check=True)
+        subprocess.run([sys.executable, "-I", "-S", *suite], cwd=work, check=True)
         if arguments.numpy_python:
-            subprocess.run([arguments.numpy_python, "-I", suite, str(install)], cwd=work, check=True)
+            subprocess.run([arguments.numpy_python, "-I", *suite], cwd=work, check=True)
 
 
 if __name__ == "__main__":

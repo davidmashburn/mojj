@@ -1,4 +1,4 @@
-"""Ahead-of-time Mojj square and mean over scalars and native Float64 data.
+"""Compiled square and mean, and runtime-prepared reductions over Float64 data.
 
 Calls copy input in logical order and run compiled Mojj in this Python process.
 NumPy is optional. See python/README.md for the supported local installation.
@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import ctypes
 import sys
+from collections.abc import Callable
 from typing import NamedTuple
 
 from . import _native
 from ._native import Operation as _Operation
 
-__all__ = ["square", "mean"]
+__all__ = ["square", "mean", "prepare"]
 
 
 class _Input(NamedTuple):
@@ -120,3 +121,35 @@ def mean(value: object) -> float:
     follows :func:`square`. Mojj's right-fold sum determines rounding order.
     """
     return _evaluate(_Operation.MEAN, value)
+
+
+def prepare(source: str) -> Callable[[object], float]:
+    """Prepare a Mojj reduction once and return a callable on Float64 vectors."""
+    if not isinstance(source, str):
+        raise TypeError("Mojj prepare requires a string")
+    if len(source) > 512:
+        raise ValueError("Mojj syntax at byte 512: expression exceeds 512 ASCII bytes")
+    encoded = source.encode("utf-8")
+    buffer = (ctypes.c_uint8 * _native.PROGRAM_CAPACITY)()
+    written = ctypes.c_ssize_t()
+    diagnostic = (ctypes.c_uint8 * _native.DIAGNOSTIC_CAPACITY)()
+    status = _native.library.mojj_python_prepare(
+        encoded, len(encoded), buffer, len(buffer), ctypes.byref(written), diagnostic, len(diagnostic)
+    )
+    _native.check_status(status, diagnostic)
+    program = bytes(buffer[:written.value])
+
+    def reduce(value: object) -> float:
+        data = _prepare(value)
+        if data.scalar:
+            raise ValueError("a prepared reduction requires a rank-one vector")
+        output = ctypes.c_double()
+        diagnostic = (ctypes.c_uint8 * _native.DIAGNOSTIC_CAPACITY)()
+        status = _native.library.mojj_python_run_prepared(
+            program, len(program), data.storage, len(data.storage), ctypes.byref(output), 1,
+            diagnostic, len(diagnostic),
+        )
+        _native.check_status(status, diagnostic)
+        return output.value
+
+    return reduce
