@@ -12,7 +12,21 @@ def reference[phrase: StringLiteral](values: List[Float64]):
         print("error ", error, sep="")
 
 
+def vector_reference[phrase: StringLiteral](values: List[Float64]):
+    print(String(phrase), end="\t")
+    print(values, end="\t")
+    try:
+        print(Expr[phrase].map(values))
+    except error:
+        print("error ", error, sep="")
+
+
 def fixture(values: List[Float64]):
+    vector_reference["minus of square"](values)
+    vector_reference["square of minus"](values)
+    vector_reference["minus of square of minus of minus of square"](values)
+    vector_reference["minus sum"](values)
+    vector_reference["square minus tally"](values)
     reference["sum"](values)
     reference["mean"](values)
     reference["sum divide tally"](values)

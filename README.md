@@ -96,7 +96,7 @@ performance for the compiled `Expr` API.
 
 The optional Python package runs `mojj.square` and `mojj.mean` in process using
 compiled Mojj expressions. Use `mojj.prepare("sum of square")` to create a
-reusable vector reduction at runtime. See the [local installation and Float64 input contract](python/README.md).
+reusable reduction at runtime, or `mojj.prepare("minus of square")` to return an elementwise result. See the [local installation and Float64 input contract](python/README.md).
 
 From Mojo, import `mojj.tables` to decode CSV fields as text, apply a schema,
 look up keys, and select rows. Extract numeric columns to use them in ordinary

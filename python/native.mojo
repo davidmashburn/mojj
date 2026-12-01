@@ -1,4 +1,4 @@
-"""Private C ABI, version 2. Never lets a Mojo error cross the C boundary."""
+"""Private C ABI, version 3. Never lets a Mojo error cross the C boundary."""
 import mojj as jj
 from std.collections import List
 
@@ -102,7 +102,7 @@ def _validate(
 
 @export
 def mojj_python_abi_version() abi("C") -> UInt32:
-    return 2
+    return 3
 
 
 @export
@@ -225,7 +225,7 @@ def mojj_python_prepare(
     written: Optional[Pointer[Int, MutAnyOrigin]],
     diagnostic: Optional[Pointer[UInt8, MutAnyOrigin]], diagnostic_capacity: Int,
 ) abi("C") -> Int32:
-    from phrase_runtime import prepare_reduction
+    from phrase_runtime import prepare_phrase
 
     if diagnostic_capacity < 0 or (diagnostic_capacity > 0 and not diagnostic):
         return Status.INVALID_ARGUMENT.code
@@ -240,7 +240,7 @@ def mojj_python_prepare(
             return _fail(Status.DOMAIN_ERROR, "Mojj syntax at byte " + String(i) + ": expected ASCII", diagnostic, diagnostic_capacity)
         bytes.append(byte)
     try:
-        var steps = prepare_reduction(String(from_utf8=bytes))
+        var steps = prepare_phrase(String(from_utf8=bytes))
         if len(steps) > capacity:
             return _fail(Status.INVALID_ARGUMENT, "insufficient prepared program capacity", diagnostic, diagnostic_capacity)
         for i in range(len(steps)):
@@ -252,20 +252,38 @@ def mojj_python_prepare(
 
 
 @export
+def mojj_python_prepared_is_vector(
+    program: Optional[Pointer[UInt8, ImmutAnyOrigin]], size: Int,
+) abi("C") -> Int32:
+    from phrase_runtime import Step
+    return Int32(Bool(program) and size > 0 and Step(program.value()[]) == Step.VECTOR)
+
+
+@export
 def mojj_python_run_prepared(
     program: Optional[Pointer[UInt8, ImmutAnyOrigin]], size: Int,
     src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
     dst: Optional[Pointer[Float64, MutAnyOrigin]], capacity: Int,
     diagnostic: Optional[Pointer[UInt8, MutAnyOrigin]], diagnostic_capacity: Int,
 ) abi("C") -> Int32:
-    from phrase_runtime import MAX_PROGRAM, evaluate_buffer
+    from phrase_runtime import MAX_PROGRAM, evaluate_buffer, evaluate_vector
 
-    var status = _validate(src, count, dst, capacity, 1, diagnostic, diagnostic_capacity)
-    if status != Status.OK.code:
-        return status
     if not program or size <= 0 or size > MAX_PROGRAM:
         return _fail(Status.INVALID_ARGUMENT, "invalid prepared program size", diagnostic, diagnostic_capacity)
+    var vector = mojj_python_prepared_is_vector(program, size) != 0
+    var status = _validate(src, count, dst, capacity, count if vector else 1, diagnostic, diagnostic_capacity)
+    if status != Status.OK.code:
+        return status
+    if vector and count:
+        var input_start = UInt(src.value())
+        var output_start = UInt(dst.value())
+        var byte_count = UInt(count) * 8
+        if input_start < output_start + byte_count and output_start < input_start + byte_count:
+            return _fail(Status.INVALID_ARGUMENT, "overlapping prepared vector buffers", diagnostic, diagnostic_capacity)
     try:
+        if vector:
+            evaluate_vector(program.value().unsafe_offset(1), size - 1, src, count, dst)
+            return Status.OK.code
         var result = evaluate_buffer(program.value(), size, src, count)
         dst.value()[] = result
         return Status.OK.code

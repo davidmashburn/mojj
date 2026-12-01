@@ -1,4 +1,4 @@
-"""Compiled square and mean, and runtime-prepared reductions over Float64 data.
+"""Compiled square and mean, and runtime-prepared phrases over Float64 data.
 
 Calls run compiled Mojj in this Python process.
 NumPy is optional. See python/README.md for the supported local installation.
@@ -123,8 +123,26 @@ def mean(value: object) -> float:
     return _evaluate(_Operation.MEAN, value)
 
 
-def prepare(source: str) -> Callable[[object], float]:
-    """Prepare a Mojj reduction once and return a callable on Float64 vectors."""
+def _vector_storage(value: object) -> ctypes.Array:
+    data = _prepare(value)
+    if data.scalar:
+        raise ValueError("a prepared phrase requires a rank-one vector")
+    return data.storage
+
+
+def _vector_output(value: object, count: int):
+    numpy = sys.modules.get("numpy")
+    if numpy is not None and isinstance(value, numpy.ndarray):
+        return numpy.empty(count, dtype=numpy.float64), False
+    return (ctypes.c_double * count)(), True
+
+
+def prepare(source: str) -> Callable[[object], object]:
+    """Prepare a Mojj verb on Float64 vectors. Reductions return a float.
+
+    Vector results are owned Float64 ndarrays for ndarray inputs and fresh
+    lists of floats for other inputs.
+    """
     if not isinstance(source, str):
         raise TypeError("Mojj prepare requires a string")
     if len(source) > 512:
@@ -140,16 +158,14 @@ def prepare(source: str) -> Callable[[object], float]:
     program = bytes(buffer[:written.value])
 
     def convert_and_reduce(value: object) -> float:
-        data = _prepare(value)
-        if data.scalar:
-            raise ValueError("a prepared reduction requires a rank-one vector")
+        storage = _vector_storage(value)
         output = ctypes.c_double()
         diagnostic = (ctypes.c_uint8 * _native.DIAGNOSTIC_CAPACITY)()
         status = _native.library.mojj_python_run_prepared(
-            program, len(program), data.storage, len(data.storage), ctypes.byref(output), 1,
+            program, len(program), storage, len(storage), ctypes.byref(output), 1,
             diagnostic, len(diagnostic),
         )
         _native.check_status(status, diagnostic)
         return output.value
 
-    return _prepared.bind(program, convert_and_reduce, _native.check_status)
+    return _prepared.bind(program, convert_and_reduce, _native.check_status, _vector_storage, _vector_output)

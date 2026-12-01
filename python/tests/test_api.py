@@ -111,7 +111,7 @@ class PreparedTests(unittest.TestCase):
     def test_compiled_parity(self):
         prepared = {}
         rows = REFERENCE.read_text().splitlines()
-        self.assertEqual(len(rows), 102)
+        self.assertEqual(len(rows), 132)
         errors = 0
         for row in rows:
             phrase, source, expected = row.split("\t")
@@ -129,6 +129,12 @@ class PreparedTests(unittest.TestCase):
                     self.assertEqual(str(caught.exception), expected.removeprefix("error "))
                     self.assertEqual(prepared[phrase]([]), 0.0)
                     continue
+                if expected.startswith("["):
+                    vector = [float(x) for x in expected[1:-1].split(",") if x.strip()]
+                    for value in (values, array("d", values)):
+                        self.assertEqual([x.hex() for x in prepared[phrase](value)],
+                                         [x.hex() for x in vector])
+                    continue
                 observed = prepared[phrase](values)
                 answer = float(expected)
                 if math.isnan(answer):
@@ -137,13 +143,35 @@ class PreparedTests(unittest.TestCase):
                     self.assertEqual(observed.hex(), answer.hex())
         self.assertGreater(errors, 0)
 
+    def test_prepared_vector_phrases(self):
+        values = [-2., 0., 3.]
+        for phrase, expected in [
+            ("square", [4., 0., 9.]), ("minus", [2., -0., -3.]),
+            ("minus of square", [-4., -0., -9.]), ("square of minus", [4., 0., 9.]),
+            ("square of square of minus", [16., 0., 81.]),
+            ("minus sum", [-3., -1., 2.]), ("square minus tally", [1., -3., 6.]),
+        ]:
+            fn = jj.prepare(phrase)
+            for value in (values, tuple(values), array("d", values), memoryview(array("d", values))):
+                with self.subTest(phrase=phrase, kind=type(value)):
+                    result = fn(value=value)
+                    self.assertIs(type(result), list)
+                    self.assertEqual([x.hex() for x in result], [x.hex() for x in expected])
+                    self.assertIsNot(result, fn(value))
+            self.assertEqual(fn([]), [])
+        with self.assertRaisesRegex(ValueError, "rank-one"):
+            fn(1.)
+        with self.assertRaises(TypeError):
+            fn(array("f", values))
+        self.assertEqual(fn(values), [1., -3., 6.])
+
     def test_prepare_diagnostics(self):
         for phrase, pattern in [
             ("sum of )", "Mojj syntax at byte"),
             ("sum of sqrt", "byte 7: 'sqrt'.*unsupported as a monad"),
             ("sum equal tally", "byte 4: 'equal'.*unsupported as a dyad"),
             ("minus insert", "byte 0: 'minus'.*unsupported as an insertion operand"),
-            ("square", "scalar result"), ("1 2", "noun sentence"),
+            ("1 2", "noun sentence"),
             ("sum of café", "expected ASCII"), (" " * 513, "512 ASCII bytes"),
         ]:
             with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, pattern):
@@ -184,7 +212,7 @@ class NativeContractTests(unittest.TestCase):
         self.function = _native.library.mojj_python_square_vector
 
     def test_wire_contract(self):
-        self.assertEqual(_native.library.mojj_python_abi_version(), 2)
+        self.assertEqual(_native.library.mojj_python_abi_version(), 3)
         for wire, member in ((0, _native.Status.OK), (1, _native.Status.INVALID_ARGUMENT),
                              (2, _native.Status.SIZE_OVERFLOW), (3, _native.Status.DOMAIN_ERROR),
                              (4, _native.Status.NATIVE_ERROR)):
@@ -267,13 +295,29 @@ class NativeContractTests(unittest.TestCase):
             self.assertNotEqual(status, 0)
             self.assertEqual(list(self.output), [123, 456])
 
+    def test_prepared_vector_buffers(self):
+        program = (ctypes.c_uint8 * 8)()
+        size = ctypes.c_ssize_t()
+        prepare = _native.library.mojj_python_prepare
+        self.assertEqual(prepare(b"square", 6, program, 8, ctypes.byref(size), self.diagnostic, 128), 0)
+        valid = bytes(program[:size.value])
+        run = _native.library.mojj_python_run_prepared
+        self.assertEqual(run(valid, len(valid), None, 0, None, 0, None, 0), 0)
+        self.assertNotEqual(run(valid, len(valid), self.output, 2, self.output, 2,
+                                self.diagnostic, 128), 0)
+        self.assertEqual(list(self.output), [123, 456])
+        for code, capacity in [(valid, 1), (valid[:1], 2), (valid + b"\xff", 2)]:
+            self.assertNotEqual(run(code, len(code), self.source, 2, self.output, capacity,
+                                    self.diagnostic, 128), 0)
+            self.assertEqual(list(self.output), [123, 456])
+
     def test_loader_diagnostics(self):
         with patch.object(ctypes, "PyDLL", side_effect=OSError("synthetic runtime missing")):
             with self.assertRaisesRegex(ImportError, "synthetic runtime missing"):
                 _native._load()
         version = lambda: 99
         with patch.object(ctypes, "PyDLL", return_value=SimpleNamespace(mojj_python_abi_version=version)):
-            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 2, got 99"):
+            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 3, got 99"):
                 _native._load()
 
 
@@ -290,6 +334,40 @@ class NumpyTests(unittest.TestCase):
                      np.broadcast_to(base[1:2], (4,))]:
             self.assertEqual(reduce(view), np.square(view).sum())
 
+
+    def test_prepared_ndarray_output(self):
+        fn = jj.prepare("minus of square")
+        base = np.array([float("inf"), -0., 1.5, float("nan"), -2.])
+        base.flags.writeable = False
+        unaligned = np.ndarray(base.shape, dtype=np.float64, buffer=bytearray(base.nbytes + 1), offset=1)
+        unaligned[:] = base
+        for value in (base, base[::2], base[::-1], base[:0], base[:1],
+                      np.broadcast_to(base[1:2], (4,)), unaligned):
+            with self.subTest(shape=value.shape, strides=value.strides):
+                output = fn(value)
+                expected = -(value * value)
+                self.assertIs(type(output), np.ndarray)
+                self.assertEqual(output.dtype, np.dtype("float64"))
+                self.assertTrue(output.flags.owndata)
+                self.assertFalse(np.shares_memory(value, output))
+                np.testing.assert_array_equal(output, expected)
+                np.testing.assert_array_equal(np.signbit(output[output == 0]), np.signbit(expected[expected == 0]))
+        # An eight-byte offset and a scalar tail exercise the SIMD map passes.
+        offset = np.arange(20, dtype=np.float64)[1:]
+        chain = jj.prepare("minus of square of square")
+        np.testing.assert_array_equal(chain(offset), -np.square(np.square(offset)))
+        with patch.object(jj, "_prepare", side_effect=AssertionError("unexpected input copy")):
+            output = fn(base)
+            self.assertIs(type(fn(memoryview(base))), list)
+        self.assertIsNot(output, fn(base))
+        del base
+        gc.collect()
+        output[1] = 7.
+        self.assertEqual(output[1], 7.)
+        with self.assertRaises(ValueError):
+            fn(np.asarray(1.))
+        with self.assertRaises(TypeError):
+            fn(np.zeros(4, dtype=np.int64))
 
     def test_scalar_singleton_and_strides(self):
         base = np.arange(12, dtype=np.float64)

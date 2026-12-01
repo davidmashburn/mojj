@@ -25,8 +25,8 @@ class Status(IntEnum):
     NATIVE_ERROR = 4
 
 
-ABI_VERSION = 2
-PROGRAM_CAPACITY = 3 * 64  # At most three instructions per Mojj syntax node.
+ABI_VERSION = 3
+PROGRAM_CAPACITY = 1 + 3 * 64  # Optional vector prefix and up to three instructions per syntax node.
 DIAGNOSTIC_CAPACITY = 1024
 DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)
 BYTE_POINTER = ctypes.POINTER(ctypes.c_uint8)

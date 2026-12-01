@@ -1,7 +1,7 @@
 # Mojj from Python
 
 This optional package runs ahead-of-time Mojo code in the calling Python
-process. Use the named operations or prepare your own scalar reduction.
+process. Use the named operations or prepare a phrase that returns a scalar or vector.
 
 ```python
 import mojj as jj
@@ -14,6 +14,9 @@ jj.mean([])             # nan
 energy = jj.prepare("sum of square")
 energy([3, 4])           # 25.0
 energy([])               # 0.0
+
+negative_squares = jj.prepare("minus of square")
+negative_squares([3, 4]) # [-9.0, -16.0]
 ```
 
 The native library specializes Mojj `Expr["*:"]` and `Expr["mean"]` at build time.
@@ -24,9 +27,20 @@ nor a child process. The Mojo-only library remains independently consumable.
 
 `prepare(source)` parses an ASCII Mojj verb in process and returns a reusable
 callable. Pass a flat sequence or rank-one native Float64 buffer to the callable
-to get a Python float. The standard input conversion rules below also apply to
-strided views. Prepared calls borrow aligned, contiguous Float64 buffers (including read-only buffers) through
-a native CPython callable. Other layouts use aligned scratch storage.
+as its sole argument. A reduction returns a Python float. A vector-valued
+phrase returns a fresh Float64 ndarray for ndarray input and a fresh list
+of floats for other supported inputs.
+
+```python
+import numpy as np
+
+values = np.array([3., 4.])
+jj.prepare("minus of square")(values)  # array([ -9., -16.])
+```
+
+Prepared calls borrow aligned, contiguous Float64 buffers (including read-only
+buffers) through a native CPython callable. Other layouts use aligned scratch
+storage.
 
 | Role | Supported forms |
 |---|---|
@@ -37,10 +51,9 @@ a native CPython callable. Other layouts use aligned scratch storage.
 
 The parser supplies the usual word and ASCII glyph aliases. For example,
 `sum divide tally` and `mean` both produce NaN on an empty vector. Preparation
-checks the entire expression and requires its result on a vector to be scalar.
-`prepare("square")` raises `ValueError` because the result would be a vector.
-Use `square(values)` for elementwise square. A malformed phrase or unsupported
-operand raises `ValueError` before the first call. Syntax and unsupported-operand
+checks the expression and infers its result rank from the parsed operators.
+For example, `minus sum` subtracts the sum of the input from each element. A malformed
+phrase or unsupported operand raises `ValueError` before the first call. Syntax and unsupported-operand
 diagnostics report a zero-based byte offset. Runtime domain errors apply only
 to the input that triggered them. The callable remains usable for another input.
 
@@ -90,7 +103,7 @@ read-only, empty and unaligned native Float64 arrays. Other buffer exporters
 such as `array('d')`, `memoryview` and ctypes double arrays produce lists for
 rank-one input. Passing a `memoryview` of an ndarray also produces a list.
 
-Prepared reductions pin borrowed buffers until the synchronous native call
+Prepared calls pin borrowed buffers until the synchronous native call
 returns. Named operations and copy-based inputs use aligned storage in logical
 element order, following signed and zero byte strides. Results are independently
 owned. The binding retains the GIL. Callers must prevent concurrent native writes
@@ -110,8 +123,11 @@ mean is NaN. Mean uses Mojj's right-fold sum, so rounding order can differ from
 NumPy or other reduction implementations. Finite input can overflow to infinity.
 For prepared sums and means, the planner recognizes the reduction alone or
 composed with square or negation. It selects a compiled Mojo fold that reads the
-input once in reverse order. A standalone tally reads the length. Other prepared
-phrases use the whole-array evaluator.
+input once in reverse order. A standalone tally reads the length.
+Chains of square and negation write into the result buffer. Each pair of
+operations takes one traversal, with later pairs updating the same buffer.
+Other phrases, including vector-valued hooks and forks, use the whole-array
+evaluator and may allocate intermediate arrays.
 
 ## Repeatable installed-package checks
 
@@ -138,8 +154,8 @@ wire values, capacity/count overflow, null/alignment failures, bounded caller
 error storage, unchanged output on validation failure, recovery after failure,
 loader diagnostics and repeated in-process calls. NumPy adds rank-zero,
 broadcast, unaligned, wrong-dtype/endian/rank and ndarray ownership checks.
-A separate Mojo executable specializes 17 phrases at compile time. The installed
-package runs each against six vectors and checks its result or error against
+A separate Mojo executable specializes 17 scalar phrases and five vector phrases
+at compile time. The installed package runs each against six vectors and checks its result or error against
 that executable, including right-fold rounding, signed zero, NaN and overflow.
 
 Verified locally on Darwin arm64 with pinned Mojo 1.1.0, CPython 3.15.2 without
@@ -150,9 +166,9 @@ binary compatibility or redistribution support is established.
 
 ## Private ABI
 
-`native.mojo` exports ABI version 2, scalar and vector forms of square and mean,
-and functions for preparing and running a reduction. The preparation function
-writes the validated program into caller-owned storage. The Python callable
+`native.mojo` exports ABI version 3, scalar and vector forms of square and mean,
+and functions for preparing, inspecting the result form of, and running a phrase.
+The preparation function writes the validated program into caller-owned storage. The Python callable
 retains its immutable bytes for the lifetime of the callable. C-compatible
 optional Mojo pointers represent nullable C double/byte pointers. Counts and capacities are signed native index
 integers; statuses are Int32 and the version is UInt32. The wrapper declares
@@ -167,7 +183,9 @@ are NUL-terminated and truncated when storage is available. Diagnostic storage
 must be disjoint from input/output. Native callers remain responsible for the
 actual allocation lengths and valid memory behind non-null addresses.
 
-Evaluation completes into Mojo-owned temporary values before output is copied.
+Prepared vector calls require disjoint input and output storage. Compiled map
+kernels write directly into that output. The whole-array evaluator copies its
+completed vector into the caller’s buffer.
 Mojo errors are caught inside the export; no borrowed pointers or shared
 last-error state escape. Status values are `OK=0`, `INVALID_ARGUMENT=1`,
 `SIZE_OVERFLOW=2`, `DOMAIN_ERROR=3`, `NATIVE_ERROR=4`; the Python tests independently

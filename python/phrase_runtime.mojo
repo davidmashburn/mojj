@@ -1,8 +1,8 @@
-"""Prepare scalar reductions on rank-one Float64 data with the Mojj parser."""
+"""Prepare phrases on rank-one Float64 data with the Mojj parser."""
 
 from mojj._syntax import Kind, Node, Part, Syntax, parse
 from mojj._optimizer import _is_mean, _is_sum, _mapped_sum
-from mojj.core import Identity, Negate, ScalarOp, Square
+from mojj.core import Compose, Identity, Negate, ScalarOp, Square
 from mojj.nouns import Noun
 from mojj.verbs import Divide, Insert, Minus, Plus, Squared, Tally, Times
 
@@ -33,11 +33,12 @@ struct Step(ImplicitlyCopyable, Equatable):
     comptime STREAM = Self(12)
     comptime IDENTITY = Self(13)
     comptime MEAN = Self(14)
+    comptime VECTOR = Self(15)
 
 
 # The parser permits 64 syntax nodes. A fork contributes at most three
 # instructions of its own, and every other supported node contributes fewer.
-comptime MAX_PROGRAM = 3 * 64
+comptime MAX_PROGRAM = 1 + 3 * 64  # Optional vector-result prefix.
 
 
 def unsupported(tree: Syntax, node: Node, role: String) -> Error:
@@ -45,7 +46,7 @@ def unsupported(tree: Syntax, node: Node, role: String) -> Error:
     if token == "" and node.position < tree.source.byte_length():
         token = chr(tree.byte(node.position))
     return Error("Mojj prepare at byte " + String(node.position) + ": '" + token
-                 + "' is unsupported as " + role + " in a prepared reduction")
+                 + "' is unsupported as " + role + " in a prepared phrase")
 
 
 def binary_step(tree: Syntax, index: Int) raises -> Step:
@@ -100,7 +101,7 @@ def emit(tree: Syntax, index: Int, scalar: Bool, mut steps: List[UInt8]) raises 
     raise unsupported(tree, node, "a monad")
 
 
-def prepare_reduction(source: String) raises -> List[UInt8]:
+def prepare_phrase(source: String) raises -> List[UInt8]:
     var tree = parse(source)
     if tree.error != "":
         raise Error(tree.error)
@@ -108,7 +109,8 @@ def prepare_reduction(source: String) raises -> List[UInt8]:
         raise Error("Mojj prepare expects a verb; the source is a noun sentence")
     var steps = List[UInt8]()
     if not emit(tree, tree.root, False, steps):
-        raise Error("Mojj prepare expects a scalar result for a vector input")
+        steps.insert(0, Step.VECTOR.code)
+        return steps^
     # Select kernels by parsed operators, shared with compile-time Expr.
     # All other validated trees retain their ordinary stack program.
     var fold = tree.root
@@ -131,10 +133,14 @@ def prepare_reduction(source: String) raises -> List[UInt8]:
 
 
 def evaluate_program(
-    program: Pointer[UInt8, ImmutAnyOrigin], size: Int, var y: Noun
-) raises -> Float64:
+    program: Pointer[UInt8, ImmutAnyOrigin], size: Int,
+    src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
+) raises -> Noun:
     var stack = List[Noun]()
-    stack.append(y^)
+    var values = List[Float64](capacity=count)
+    for i in range(count):
+        values.append(src.value()[unsafe_offset=i])
+    stack.append(Noun.from_owned_float64(values^))
     for i in range(size):
         var op = Step(program[unsafe_offset=i])
         if not len(stack):
@@ -172,7 +178,8 @@ def evaluate_program(
                 raise Error("invalid prepared program: unknown instruction")
     if len(stack) != 1:
         raise Error("invalid prepared program: expected one result")
-    return stack.pop().as_float()
+    return stack.pop()
+
 
 def _reduce[Op: ScalarOp](
     fold: Step, src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
@@ -206,7 +213,66 @@ def evaluate_buffer(
         if mapping == Step.NEGATE:
             return _reduce[Negate](fold, src, count)
         raise Error("invalid prepared map")
-    var values = List[Float64](capacity=count)
+    return evaluate_program(program, size, src, count).as_float()
+
+
+def _map[Op: ScalarOp](
+    src: Pointer[Float64, ImmutAnyOrigin], dst: Pointer[Float64, MutAnyOrigin], count: Int,
+):
+    comptime width = 4
+    var end = count - count % width
+    for i in range(0, end, width):
+        var chunk = src.unsafe_load[width=width](i)
+        comptime for lane in range(width):
+            chunk[lane] = Op.apply(chunk[lane])
+        dst.unsafe_store[width=width](i, chunk)
+    for i in range(end, count):
+        dst[unsafe_offset=i] = Op.apply(src[unsafe_offset=i])
+
+
+def _map_pair[Inner: ScalarOp](
+    outer: Step, src: Pointer[Float64, ImmutAnyOrigin],
+    dst: Pointer[Float64, MutAnyOrigin], count: Int,
+):
+    if outer == Step.IDENTITY:
+        _map[Inner](src, dst, count)
+    elif outer == Step.SQUARE:
+        _map[Compose[Square, Inner]](src, dst, count)
+    else:
+        _map[Compose[Negate, Inner]](src, dst, count)
+
+
+def evaluate_vector(
+    program: Pointer[UInt8, ImmutAnyOrigin], size: Int,
+    src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
+    dst: Optional[Pointer[Float64, MutAnyOrigin]],
+) raises:
+    if size < 1:
+        raise Error("empty prepared vector program")
+    var unary = True
+    for i in range(size):
+        var op = Step(program[unsafe_offset=i])
+        if op != Step.SQUARE and op != Step.NEGATE:
+            unary = False
+            break
+    if unary:
+        if not count:
+            return
+        # Fuse adjacent maps. Longer chains reuse the destination for each pair.
+        var source = src.value()
+        for i in range(0, size, 2):
+            var inner = Step(program[unsafe_offset=i])
+            var outer = Step.IDENTITY
+            if i + 1 < size:
+                outer = Step(program[unsafe_offset=i + 1])
+            if inner == Step.SQUARE:
+                _map_pair[Square](outer, source, dst.value(), count)
+            else:
+                _map_pair[Negate](outer, source, dst.value(), count)
+            source = dst.value()
+        return
+    var result = evaluate_program(program, size, src, count)
+    if not result.is_vector() or not result.is_float64() or result.length() != count:
+        raise Error("invalid prepared vector result")
     for i in range(count):
-        values.append(src.value()[unsafe_offset=i])
-    return evaluate_program(program, size, Noun.from_owned_float64(values^))
+        dst.value()[unsafe_offset=i] = result.float_values[i]
