@@ -1,6 +1,6 @@
 # One Mojj across phrases, Python and tabular data
 
-Adopt one pre-alpha Mojj default. Keep the J train grammar and its ability to compose verbs. Choose the meanings of individual verbs on their merits. Make a user-defined average the first test of those choices, make user-authored phrases the goal of the Python API, and use a small sales analysis to decide how much table support belongs in the language. The average experiment has a local implementation. The vocabulary, Python and table milestones remain proposals.
+Adopt one pre-alpha Mojj default. Keep the J train grammar and its ability to compose verbs. Choose the meanings of individual verbs on their merits. Make a user-defined average the first test of those choices, make user-authored phrases the goal of the Python API, and use a small sales analysis to decide how much table support belongs in the language. The average, two Python calls and the library sales workflow have local implementations. The phrase runtime and host-loaded table prompt are experiments. The vocabulary changes are under study.
 
 ## 1. Make the user's average the contract
 
@@ -12,11 +12,15 @@ Local result on macOS arm64: the Mojj CLI returned `3.0` for `avg 1 2 3 4 5`, `n
 
 Keep both meanings of minus. The same `minus bind square` uses negation with one argument and subtraction with two. Give `sign` and `times` distinct roles, likewise `square` and `nand`. Before changing aliases, enumerate implicit uses in trains, choose the corresponding glyph roles, and try the revised phrases with readers. Update diagnostics, Explain, completion and vocabulary examples with the accepted roles. Reopen the case for a J dialect if a real consumer needs to run existing J source unchanged. [Valence study](../research/verb-valence.md)
 
+A manual trace of the reference corpus found 26 cases using the affected glyphs. The proposed split preserves the required roles in 24. Two need different spellings, and reserving `sign` would also take a name that users can currently bind. The [reader trial](../research/valence-reader-trial.md) pairs runnable examples with reader cards. Collect human responses before adopting the split. Keep the current vocabulary while that evidence is missing.
+
 ## 2. Give Python a path to user-authored phrases
 
 Ship a Pixi-local, in-process `mojj.square` first to settle library loading, owned results, logical buffer order and Python exceptions. Test an installed package from outside the checkout with a scalar and empty, reversed and zero-stride Float64 vectors. Then expose a precompiled mean to check the new numerical contract across the boundary. The macOS probe already exercised copied square inputs. Installation and native failures need their own checks. [Python API scope and probe](python-api.md)
 
 Before adding a catalog of wrappers, prototype a Python caller preparing a phrase once and applying it to several inputs. Use `sum divide tally` and a second, previously unregistered composition. Compare an explicit compilation step with evaluation over the parsed expression. Check answers and diagnostics against Mojj, and measure preparation and repeated-call cost separately. Choose the public API after that comparison. Treat Linux packaging, standalone wheels and zero-copy buffers as later commitments driven by callers.
+
+The local binding in `3a91feb` now runs `mojj.square` and `mojj.mean` on copied Float64 data. A separate Python experiment in `ba1bde9` prepares both example reductions and agrees on empty and signed inputs. Start the next slice with runtime preparation for interactive callers. Require parser diagnostics, explicit rejection of unsupported nodes at preparation, and conformance against the compiled path before exposing a public prepared-phrase object. Keep explicit compilation available for comparison on batch workloads. [Experiment and measurements](python-api.md#prepared-phrase-experiment)
 
 ## 3. Let one dataset set the table scope
 
@@ -24,6 +28,8 @@ Start in the Mojo library. Parse CSV into whole text fields, then convert named 
 
 Next, try that analysis from the Mojj prompt with a host-loaded table. Use it to decide which operations need bindings and what a quoted field name means. The library can treat a key as a complete field while leaving the rank and indexing of language string literals open. Require lookup, selection, assignment/readback and Explain to work on the example before generalizing the value model.
 
+The local `mojj.tables` implementation in `6484cad` runs the sales workflow. In `tests/trials/table_prompt.py`, the host reads the CSV, looks up a family for each SKU and binds its hardware mask and the units to a real Mojj session. The prompt computes `keep =: hardware and (units greater 0)`. Mojo selects the rows and exports their numeric columns. The prompt assigns `revenue =: sum (units times price)`, reads back **16.0**, and Explain groups both right-hand sides. Explain currently sees only the numeric phrases. Try a named table and named-column access next, then repeat this workflow and check diagnostic spans on unknown names before deciding on literal syntax or first-class dictionary values.
+
 ## Where the evidence ends
 
-Confidence is high that changing division alone would split mean behavior, and that copied Float64 interop is feasible in the tested macOS environment. Confidence is moderate in the proposed vocabulary and table surface. Reader results, a J compatibility workload, or a prompt-first data workflow could change those choices. The sales total has an independent reference calculation. A working Mojj table pipeline, arbitrary Python phrases and portable Python installation are still milestones.
+Confidence is high that changing division alone would split mean behavior, and that copied Float64 interop is feasible in the tested macOS environment. Confidence is moderate in the proposed vocabulary and table surface. Reader results, a J compatibility workload, or a prompt-first data workflow could change those choices. The sales total matches an independent reference calculation. General Python phrase evaluation, compiler-free distribution, and editing a complete table expression in the prompt remain open.

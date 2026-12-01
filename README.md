@@ -6,7 +6,7 @@ proposals and design reasoning only; never merge it into implementation history.
 ## Current plan
 
 [One Mojj across phrases, Python and tabular data](plans/integrated-roadmap.md)
-connects the numerical semantics trial, Python API proposal and CSV sales workflow.
+tracks the local IEEE mean, installed Python binding, prepared-phrase experiment and CSV sales workflow.
 
 [Full NumPy and SciPy support in Mojj](plans/numpy-scipy.md) starts with a
 reconciled public API inventory and a three-operation array program. It defines
@@ -67,6 +67,7 @@ including the 14 repetition fixtures.
 ## Research notes
 
 - [Language improvement rubric](research/language-improvements.md) sets criteria for proposals and applies them to naming sliding windows.
+- [Valence reader trial](research/valence-reader-trial.md) includes the compatibility audit and reader cards for the proposed times/sign and square/NAND split.
 - [Verb valence](research/verb-valence.md) examines when one spelling should accept one or two arguments, using existing Mojj programs and parser behavior.
 - [Glyph inventory and confusion tests](research/unicode-inventory.md) screens candidate symbols and emoji. The [initial notation sketch](research/unicode-notation.md) records the original motivation.
 

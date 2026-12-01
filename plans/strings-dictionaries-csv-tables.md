@@ -2,6 +2,12 @@
 
 Design proposal, 2026-12-01. The first deliverable should be a pure Mojo library pipeline that reads a sales extract, keeps SKU identity, enriches rows by key, and reduces selected numeric columns using Mojj verbs. A caller can exercise that entire pipeline before Mojj gains a quoted literal. Approve the character model separately before extending the expression language.
 
+## Local implementation result
+
+On 2026-12-01 implementation commit `6484cad` completed the host-library sales workflow on macOS arm64. It preserves the two leading-zero SKU keys, rejects missing and duplicate dictionary keys, selects the first and third rows, and totals 16.0. The same example passed against a precompiled Mojo package. An independent comparison with Python's CSV reader matched 598 headers and fields across 72 valid fixtures. See `docs/TABLES.md` and `tests/test_tables.mojo` at that commit.
+
+The host-loaded prompt trial at `tests/trials/table_prompt.py` also produced 16.0. The host still performs lookup, column access and row selection. The Mojj session owns the Boolean and numeric nouns and evaluates the mask and revenue phrases. Named tables, key access, literal syntax and Explain for table operations remain proposals. The historical baseline and design below explain the chosen contracts.
+
 ## Starting point
 
 Inspected the dirty implementation worktree on `main` at `4dfb41df8dd9fee4ff12c89c555853f0c5024525` and the existing planning worktree on `project-planning` at `fd3db41cb2b93b70de37bd02093fbe6064a9fda9`. The implementation revision alone cannot reproduce the observations about the modified compiler, prompt and untracked editor. The planning index had local edits and the module idea was untracked. This design builds on the [vocabulary decisions](j-vocabulary.md), the [expression plan and its historical grammar](expression-strings.md), and the [module proposal](../ideas/modules.md). Modules could eventually organize names. The library slices have no dependency on a module system.
