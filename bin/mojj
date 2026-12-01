@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Evaluate Mojj sentences using the repository's pinned Mojo REPL."""
+"""Evaluate or explain Mojj sentences using the pinned Mojo toolchain."""
+import argparse
+import errno
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 from importlib.util import find_spec
 from pathlib import Path
+
+from mojj_prompt import expand_verbs
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSIGN = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)\s*=:(.*)$", re.DOTALL)
 DONE = "__MOJJ_REPL_DONE__"
 OK = "__MOJJ_REPL_OK__"
 ERROR = "__MOJJ_REPL_ERROR__"
+VERB = "__MOJJ_VERB__"
 
 
 def exchange(proc, code):
@@ -38,9 +45,10 @@ def exchange(proc, code):
     for line in lines:
         if line.startswith("result> "):
             print(line.removeprefix("result> "), flush=True)
+    return lines
 
 
-def submit(proc, sentence):
+def submit(proc, sentence, verbs):
     assignment = ASSIGN.fullmatch(sentence)
     if assignment:
         name, sentence = assignment.groups()
@@ -48,15 +56,26 @@ def submit(proc, sentence):
     # phrases. Quoting also keeps input inside a literal at the REPL boundary.
     if any(not c.isascii() or (ord(c) < 32 and c not in "\t\n\r") for c in sentence):
         raise ValueError("expected an ASCII Mojj phrase")
-    expr = f'evaluate[{json.dumps(sentence)}](env)'
-    action = (f'env.assign("{name}", value^)' if assignment else
-              'print("result> ", end="")\n    display(value)')
-    exchange(proc, f'try:\n    var value = {expr}\n    {action}\nexcept e:\n    print("{ERROR}", e, sep="")')
+    sentence = expand_verbs(sentence, verbs).strip()
+    literal = json.dumps(sentence)
+    if assignment:
+        action = (f'if assign_phrase[{literal}](env, "{name}"):\n'
+                  f'        print("{VERB}")')
+    else:
+        action = (f'var value = evaluate[{literal}](env)\n'
+                  '    print("result> ", end="")\n    display(value)')
+    lines = exchange(proc, f'try:\n    {action}\nexcept e:\n    print("{ERROR}", e, sep="")')
+    if assignment:
+        if VERB in lines:
+            verbs[name] = sentence
+        else:
+            verbs.pop(name, None)
 
 
 def interact(proc):
     interactive = sys.stdin.isatty()
     failed = False
+    verbs = {}
     pending = []
     read_line = input
     if interactive:
@@ -69,7 +88,7 @@ def interact(proc):
         ):
             from mojj_prompt import highlighted_prompt
 
-            read_line = highlighted_prompt()
+            read_line = highlighted_prompt(verbs)
     while True:
         try:
             if interactive:
@@ -92,19 +111,81 @@ def interact(proc):
             pending.clear()
             if sentence:
                 try:
-                    submit(proc, sentence)
+                    submit(proc, sentence, verbs)
                 except ValueError as exc:
                     print(exc, file=sys.stderr, flush=True)
                     failed = True
     return int(failed and not interactive)
 
 
+def explain_parser():
+    # Hash the source and pinned environment so a changed grammar or toolchain
+    # can never use a binary from an earlier version of this checkout.
+    digest = hashlib.sha256(os.uname().machine.encode())
+    inputs = [ROOT / "pixi.toml", ROOT / "pixi.lock", ROOT / "bin/explain.mojo"]
+    for source in inputs + sorted((ROOT / "src").rglob("*.mojo")):
+        digest.update(str(source.relative_to(ROOT)).encode() + b"\0")
+        digest.update(hashlib.sha256(source.read_bytes()).digest())
+    cache = ROOT / "build" / "explain-parser"
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        if not os.access(cache, os.W_OK):
+            raise PermissionError(errno.EACCES, "cache is read-only")
+    except OSError as exc:
+        if exc.errno not in (errno.EROFS, errno.EACCES):
+            raise
+        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "mojj" / "explain-parser"
+        cache.mkdir(parents=True, exist_ok=True)
+        digest.update(os.fsencode(ROOT))
+    binary = cache / digest.hexdigest()
+    if not binary.exists():
+        # Publish only a complete build, even when two editor windows start together.
+        with tempfile.TemporaryDirectory(dir=cache) as staging:
+            output = Path(staging) / "parser"
+            subprocess.run(["pixi", "run", "mojo", "build", "-I", "src", "bin/explain.mojo",
+                            "-o", str(output)], cwd=ROOT, check=True, stdout=sys.stderr)
+            output.replace(binary)
+    return binary
+
+
+def explain(argv):
+    parser = argparse.ArgumentParser(prog="mojj explain", description=(
+        "Parse one Mojj phrase and print its source ranges as JSON or standalone HTML."
+    ))
+    parser.add_argument("--html", action="store_true", help="write a self-contained HTML view to stdout")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--stdin", action="store_true", help="read the phrase from standard input")
+    source.add_argument("phrase", nargs="?", help="one quoted Mojj phrase")
+    args = parser.parse_args(argv)
+    phrase = sys.stdin.buffer.read().decode("utf-8") if args.stdin else args.phrase
+
+    result = subprocess.run(
+        [explain_parser()],
+        cwd=ROOT, input=phrase, capture_output=True, text=True,
+    )
+    if result.returncode:
+        print(result.stderr.rstrip(), file=sys.stderr)
+        return 1
+    ranges = json.loads(result.stdout)
+    if args.html:
+        from mojj_explain_html import render_html
+
+        print(render_html(phrase, ranges["tokens"], ranges["groups"]))
+    else:
+        print(json.dumps({"source": phrase, **ranges}))
+    return 0
+
+
 def main():
+    if sys.argv[1:2] == ["explain"]:
+        return explain(sys.argv[2:])
     if sys.argv[1:] in (["--help"], ["-h"]):
-        print(__doc__, "\nUsage: mojj < script.mojj   (or run interactively)")
+        print(__doc__)
+        print("Usage: mojj < script.mojj   (or run interactively)")
+        print("       mojj explain [--html] (PHRASE | --stdin)")
         return 0
     if sys.argv[1:]:
-        print("usage: mojj [--help]", file=sys.stderr)
+        print("usage: mojj [--help] [explain ...]", file=sys.stderr)
         return 2
     with subprocess.Popen(
         ["pixi", "run", "mojo", "repl"], cwd=ROOT / "src",
@@ -112,7 +193,7 @@ def main():
         text=True, errors="replace",
     ) as proc:
         try:
-            exchange(proc, "from mojj._session import Session, evaluate, display\nvar env = Session()")
+            exchange(proc, "from mojj._session import Session, assign_phrase, evaluate, display\nvar env = Session()")
             return interact(proc)
         finally:
             if proc.poll() is None:
@@ -127,7 +208,7 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, RuntimeError, ValueError) as exc:
+    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
     except KeyboardInterrupt:
         sys.exit(130)

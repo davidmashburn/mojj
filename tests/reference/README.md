@@ -37,7 +37,7 @@ other development dependencies resolve through `pixi.lock`.
 
 ## Conformance scope
 
-`cases.json` contains 142 expectations covering trains, scalar and shaped arithmetic, comparisons, Boolean operations, rank, segment operators, tables, dot products, and fixed-count repetition. The corpus includes deliberate domain differences for checked integer overflow and complex-producing square root. The original 33-case report remains available in [results.json](results.json). Run the command above to verify the current corpus.
+`cases.json` contains 142 expectations covering trains, scalar and shaped arithmetic, comparisons, Boolean operations, rank, segment operators, tables, dot products, and fixed-count repetition. The corpus includes deliberate differences for checked integer overflow, complex-producing square root, zero over zero and the empty mean. The original 33-case report remains available in [results.json](results.json). Run the command above to verify the current corpus.
 
 Repetition fixtures exercise both valences, zero-count identity, changes in
 shape, operand errors, modifier grouping, and the identity for empty insertion.
@@ -55,8 +55,8 @@ sum/product have equal numeric identities but J returns Boolean and Mojj returns
 Float64. Expected success/error status is explicit for each runtime, so a shared
 unexpected failure cannot pass as an agreement. Error messages/categories are
 not compared. Complex values are recorded only to demonstrate the unsupported
-domain. NaN, infinity, signed zero, cancellation-sensitive sums and
-other unlisted J features are outside this corpus.
+domain. NaN results are recorded as the JSON string `"NaN"`. Infinity,
+signed-zero distinctions and cancellation-sensitive sums are outside this corpus.
 
 ## Performance method
 
@@ -86,7 +86,7 @@ and their median. A fast workload can reach the repetition cap before 50 ms.
 All Mojj workloads run first, then all J workloads, without concurrency. These
 are warm-cache measurements from one machine/session; there is no randomized
 order, CPU affinity control, distribution study, or cross-platform validation.
-Small workloads are especially sensitive to harness overhead. The legacy lazy
+Small workloads are especially sensitive to harness overhead. The typed lazy
 `core.mojo` API is not benchmarked.
 
 Mojj is compiled with the pinned Mojo toolchain and `--fp-mode contract=off`;

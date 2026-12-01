@@ -1,0 +1,85 @@
+"""Check written source ranges through the same CLI used by the editor."""
+from html import unescape
+import json
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
+
+
+class ExplainTest(unittest.TestCase):
+    def ranges(self, source):
+        output = subprocess.run(
+            [CLI, "explain", "--stdin"], input=source.encode(), capture_output=True,
+            check=True, timeout=60,
+        )
+        result = json.loads(output.stdout)
+        self.assertEqual(result["source"], source)
+        return result
+
+    def test_compiled_parser_reused_until_dependency_changes(self):
+        parser = runpy.run_path(str(CLI))["explain_parser"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ["pixi.toml", "pixi.lock", "bin/explain.mojo", "src/mojj/_syntax.mojo"]:
+                source = root / name
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text(name)
+
+            def build(command, **kwargs):
+                Path(command[-1]).write_bytes(b"built")
+
+            with patch.dict(parser.__globals__, ROOT=root), patch("subprocess.run", side_effect=build) as compiler:
+                first = parser()
+                self.assertEqual(first.read_bytes(), b"built")
+                self.assertEqual(parser(), first)
+                compiler.assert_called_once()
+                (root / "src/mojj/_syntax.mojo").write_text("updated grammar")
+                self.assertNotEqual(parser(), first)
+                self.assertEqual(compiler.call_count, 2)
+
+    def test_nested_numpy_calls(self):
+        phrase = "  numpy_sum axis 1\r\n numpy_diff\taxis _1 A numpy_add offset  "
+        ranges = self.ranges(phrase)
+        groups = [(role, phrase[start:end]) for role, start, end in ranges["groups"]]
+        self.assertEqual(groups, [
+            ("dyad", "A numpy_add offset"),
+            ("monad", "numpy_diff\taxis _1 A numpy_add offset"),
+            ("monad", phrase.strip()),
+        ])
+        tokens = [(role, phrase[start:end]) for role, start, end in ranges["tokens"]]
+        self.assertEqual(tokens, [
+            ("verb", "numpy_sum"), ("axis", "axis 1"), ("verb", "numpy_diff"),
+            ("axis", "axis _1"), ("noun", "A"), ("verb", "numpy_add"), ("noun", "offset"),
+        ])
+
+    def test_written_trains_and_parentheses(self):
+        for source, expected in [
+            ("(+ *:) 3", [("hook", "+ *:"), ("monad", "(+ *:) 3")]),
+            ("X group + * - end Y", [("fork", "+ * -"), ("dyad", "X group + * - end Y")]),
+            ("([: + *:) y", [("fork", "[: + *:"), ("monad", "([: + *:) y")]),
+            ("mean (sqrt _1)", [("monad", "sqrt _1"), ("monad", "mean (sqrt _1)")]),
+            ("(+/ 1  2) + A", [("monad", "+/ 1  2"), ("dyad", "(+/ 1  2) + A")]),
+        ]:
+            with self.subTest(source=source):
+                self.assertEqual([(role, source[start:end]) for role, start, end
+                                  in self.ranges(source)["groups"]], expected)
+
+    def test_html_through_editor_command(self):
+        source = "missing < other"
+        result = subprocess.run([CLI, "explain", "--html", "--stdin"], input=source,
+                                text=True, capture_output=True, check=True, timeout=60)
+        code = re.search(r"<pre\b[^>]*>(.*?)</pre>", result.stdout, re.DOTALL).group(1)
+        self.assertEqual(unescape(re.sub(r"<[^>]+>", "", code)), source)
+        self.assertIn("kind-dyad", code)
+
+    def test_bad_phrase_has_no_html(self):
+        result = subprocess.run([CLI, "explain", "--html", "(A"], capture_output=True, timeout=60)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"Mojj syntax at byte 2: unclosed group", result.stderr)

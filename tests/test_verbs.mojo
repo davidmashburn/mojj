@@ -1,4 +1,5 @@
 from std.collections import List
+from std.math import inf, isnan
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj.nouns import (
@@ -116,7 +117,13 @@ def test_numeric_bool_promotion_and_agreement() raises:
     assert_int_scalar(Plus.dyad(Noun(True), Noun(True)), 2)
     assert_int_scalar(Minus.dyad(Noun(False), Noun(True)), -1)
     assert_int_scalar(Times.dyad(Noun(True), Noun(True)), 1)
-    assert_float_scalar(Divide.dyad(Noun(False), Noun(False)), 0.0)
+    assert_true(isnan(Divide.dyad(Noun(False), Noun(False)).as_float()))
+    for zero in List[Float64]([0.0, -0.0]):
+        for other in List[Float64]([0.0, -0.0]):
+            assert_true(isnan(Divide.dyad(Noun(zero), Noun(other)).as_float()))
+    var infinity = inf[DType.float64]()
+    assert_equal(Divide.dyad(Noun(1.0), Noun(-0.0)).as_float(), -infinity)
+    assert_equal(Divide.dyad(Noun(-1.0), Noun(-0.0)).as_float(), infinity)
 
     var booleans: List[Bool] = [True, False, True]
     assert_int_vector(
@@ -149,7 +156,7 @@ def test_hooks_forks_composition_and_reductions() raises:
     var mean_values: List[Int] = [1, 2, 3, 4]
     comptime Mean = Fork[Insert[Plus], Divide, Tally]
     assert_float_scalar(Mean.monad(Noun(mean_values)), 2.5)
-    assert_float_scalar(Mean.monad(Noun(List[Int]())), 0.0)
+    assert_true(isnan(Mean.monad(Noun(List[Int]())).as_float()))
 
     with assert_raises(contains="negative real"):
         _ = Root.monad(Noun(-1))

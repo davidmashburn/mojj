@@ -201,7 +201,7 @@
     "id": "empty-mean",
     "expression": "+/ % #",
     "mode": "monad",
-    "expected": "match",
+    "expected": "different",
     "y": {
       "dtype": "Float64",
       "rank": 1,
@@ -494,7 +494,7 @@
     "id": "zero-division",
     "expression": "0 % 0",
     "mode": "value",
-    "expected": "match",
+    "expected": "different",
     "j_status": "value",
     "mojj_status": "value"
   },

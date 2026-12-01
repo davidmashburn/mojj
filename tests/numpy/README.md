@@ -1,0 +1,77 @@
+# Bounded NumPy oracle replay
+
+This corpus records NumPy **2.5.5** results for the Float64 pilot:
+`numpy.add`, first `numpy.diff`, and `numpy.sum`. It contains 38 value cases,
+8 inputs NumPy rejects, and one composed literal expression. Results are
+checked through Mojj's public `Expr` API, including the packaged library.
+The corpus establishes agreement on these cases, not full NumPy compatibility.
+
+## Replay offline
+
+From the repository root, with the pinned Pixi toolchain installed:
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/numpy/replay.mojo
+pixi run package
+pixi run mojo run --fp-mode contract=off -I build tests/numpy/replay.mojo
+```
+
+`replay.mojo` and `_checks.mojo` use Mojo and Mojj only. Python, NumPy, the
+generator, and network access are not required for replay. The `-I build`
+invocation resolves Mojj from the built package rather than `src`.
+
+## Regenerate or check the oracle
+
+NumPy is a development-only oracle. The generator refuses any version other
+than the exact pin in `requirements-oracle.txt`.
+
+```sh
+uv run --python 3.13 --with numpy==2.5.5 python tests/numpy/generate.py
+uv run --python 3.13 --with numpy==2.5.5 python tests/numpy/generate.py --check
+```
+
+An existing environment with that version can run the script directly.
+
+`fixtures.json` contains logical input shapes, exact binary64 input and output
+bits, expected dtype, error categories, and per-result numerical bounds.
+`replay.mojo` is generated from the same records. `--check` compares both files
+byte for byte and performs no writes. `--output-dir` can regenerate into a
+separate directory for comparison. No timestamp or platform path is embedded
+in either generated file.
+
+## Coverage and numerical policy
+
+Cases cover scalar and trailing-axis broadcasting, rank-3 arrays, positive and
+negative axes, empty and singleton dimensions, and logical values from
+transposed or reversed NumPy views. Those views are serialized in C logical
+order and become owned contiguous Mojj nouns; this does not test arbitrary
+Mojo strides or zero-copy view interoperability.
+
+Every successful result checks the exact Float64 dtype, rank, shape, and atom
+count. Add and diff compare finite result bits exactly, including signed zero
+and subnormals. Infinities compare sign and value. NaNs compare classification;
+their payload and sign are deliberately unspecified.
+
+Finite sums permit an absolute error of
+`4 * gamma_n * sum(abs(x)) + 2 * n * min_subnormal`, with
+`gamma_n = n * eps / (1 - n * eps)` and binary64 `eps = 2**-52`.
+The bound covers rounding in both NumPy's and Mojj's addition orders without
+requiring identical reduction trees. It is intentionally loose for severe
+cancellation. Empty, scalar, singleton, and all-zero sums have zero bounds;
+when both answers are zero their signs must match. The corpus uses finite
+magnitudes for this bound and checks NaN or infinity results separately.
+
+The pipeline checks actual intermediate values after broadcasting and after
+differences, then checks the final `[23.0, 25.0]`. The same operations also run
+as one literal sentence, with an exact description assertion:
+
+```text
+numpy_sum axis 1 numpy_diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy_add 10.0 20.0 30.0
+```
+
+Rejection cases require the corresponding Mojj error category, checked by a
+message fragment, for incompatible broadcast shapes, out-of-range axes, and
+scalar diff. Exact error text is not compared to NumPy's Python-specific
+messages. Other dtypes, optional NumPy arguments,
+random/exhaustive testing, NaN payloads, performance, and other toolchains or
+platforms are outside this corpus.

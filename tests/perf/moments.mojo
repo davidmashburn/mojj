@@ -100,6 +100,8 @@ def shared_kernel(data: List[Float64]) raises -> Moments:
 def corrected_population_variance(
     centered_total: Float64, residual_total: Float64, count: Int,
 ) raises -> Float64:
+    if count == 0:
+        raise Error("population variance requires nonempty input")
     if not isfinite(centered_total) or not isfinite(residual_total):
         raise Error("two-pass moments require finite values and intermediates")
     var centered_average = centered_total / Float64(count)
@@ -125,7 +127,7 @@ def corrected_population_variance(
 
 @no_inline
 def two_pass_kernel(data: List[Float64]) raises -> Moments:
-    # Reuse the existing left-to-right Mean exactly, then traverse the lazy
+    # Compute the typed Mean, then traverse the lazy
     # mapped source again without allocating a mapped or centered temporary.
     var mean = Mean[Source].evaluate(data)
     if not isfinite(mean):
@@ -151,13 +153,13 @@ def verify(data: List[Float64]) raises:
     assert_close(shared.mean, expected[0], "shared mean")
     assert_close(shared.variance, expected[1], "shared variance")
     if two_pass.mean != independent_mean:
-        raise Error("two-pass mean must preserve existing Mean rounding")
+        raise Error("two-pass mean must match typed Mean")
     assert_close(two_pass.variance, expected[1], "two-pass variance")
 
 
 def verify_two_pass_numerics() raises:
     # Every mapped observation is exactly 1e16. A naive second pass around
-    # the rounded left-to-right Mean reports 720815104 instead of zero.
+    # the rounded Mean reports 720815104 instead of zero.
     var constant = List[Float64](length=LARGE_SIZE, fill=1.0e8)
     var online = shared_kernel(constant)
     var centered = two_pass_kernel(constant)

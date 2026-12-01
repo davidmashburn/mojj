@@ -1,6 +1,6 @@
 from std.collections import List
-from std.math import sqrt
-from std.testing import assert_equal, assert_raises, assert_true
+from std.math import copysign, isnan, sqrt
+from std.testing import assert_equal, assert_true
 
 import mojj as jj
 
@@ -123,7 +123,7 @@ def test_sum_mean_and_rms() raises:
     comptime RMS = jj.After[jj.Sqrt, SquaredMean]
 
     var data: List[Float64] = [1.0, -2.0, 3.0, -4.0]
-    # Independent left-to-right expectations: sum=-2, square sum=30.
+    # Independent expectations: sum=-2, square sum=30.
     var sum = jj.evaluate[jj.Sum[jj.Input]](data)
     var mean = jj.evaluate[SquaredMean](data)
     var rms = jj.evaluate[RMS](data)
@@ -146,23 +146,26 @@ def test_negation_and_default_reductions() raises:
     assert_equal(jj.Scale[-3].apply(0.5), -1.5)
 
 
-def test_left_to_right_naive_accumulation() raises:
+def test_right_fold_accumulation() raises:
     comptime PlainSum = jj.Sum[jj.Input]
-    # At Float64 precision, left-to-right naive addition loses the middle 1.
-    var data: List[Float64] = [9007199254740992.0, 1.0, -9007199254740992.0]
-    var value = jj.evaluate[PlainSum](data)
-    assert_equal(value, 0.0)
+    # (a + b) + c gives one, while a + (b + c) gives zero.
+    var data: List[Float64] = [1.0e16, -1.0e16, 1.0]
+    assert_equal(jj.evaluate[PlainSum](data), 0.0)
+    assert_equal(jj.evaluate[jj.Mean[]](data), 0.0)
+    assert_equal(jj.Expr["sum"].reduce(data), jj.evaluate[PlainSum](data))
+    assert_equal(jj.Expr["mean"].reduce(data), jj.evaluate[jj.Mean[]](data))
+    var singleton: List[Float64] = [-0.0]
+    assert_equal(copysign(1.0, jj.evaluate[PlainSum](singleton)), -1.0)
 
 
-def test_empty_map_sum_and_mean_error() raises:
+def test_empty_map_sum_and_mean() raises:
     comptime EmptyMap = jj.Map[jj.Square]
     var empty: List[Float64] = []
     var mapped = jj.materialize[EmptyMap](empty)
 
     assert_equal(len(mapped), 0)
     assert_equal(jj.evaluate[jj.Sum[jj.Input]](empty), 0.0)
-    with assert_raises(contains="mean requires nonempty input"):
-        _ = jj.evaluate[jj.Mean[jj.Input]](empty)
+    assert_true(isnan(jj.evaluate[jj.Mean[jj.Input]](empty)))
 
 
 def test_runtime_lengths_reuse_compile_time_plans() raises:
@@ -270,9 +273,9 @@ def main() raises:
     groups += 1
     test_negation_and_default_reductions()
     groups += 1
-    test_left_to_right_naive_accumulation()
+    test_right_fold_accumulation()
     groups += 1
-    test_empty_map_sum_and_mean_error()
+    test_empty_map_sum_and_mean()
     groups += 1
     test_runtime_lengths_reuse_compile_time_plans()
     groups += 1

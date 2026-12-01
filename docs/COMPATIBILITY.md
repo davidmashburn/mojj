@@ -30,13 +30,32 @@ dyadic repeated-application meaning remains outside the supported vocabulary.
 Insertion is grouped from the right, including for non-associative operations.
 The empty identities for retained arithmetic are zero for addition/subtraction
 and one for multiplication/division. Unsupported identity inference raises.
-The derived mean is a fork, and its empty result is zero because J defines
-zero divided by zero as zero.
+Mojj uses IEEE Float64 division. Zero divided by either sign of zero yields
+NaN. A finite nonzero dividend divided by zero yields signed infinity.
+Consequently, `sum divide tally` on an empty vector and `1 log 1` both yield
+NaN. J returns zero for zero over zero.
 
-The typed composition API in `core.mojo` has a separate contract. Its lazy Float64 `Sum`
-and `Mean` accumulate left to right; its empty `Mean` raises. Its tree
-representations and policies must not be used as a description of the new
-J verb API.
+Typed Float64 `Sum` and `Mean` use the same right grouping as the phrases.
+On an empty vector, the sum is zero and the mean is NaN.
+
+## Compiled phrase optimization
+
+On Float64 vectors, `sum suffix` computes all suffix sums in one backward pass.
+Each element uses the right-fold result for the suffix that follows it. If the
+first suffix sums to NaN, the evaluator uses the generic folds to preserve
+their NaN payload selection.
+The first differences phrase `(behead x) - curtail x` reads adjacent elements
+directly when both slices refer to the same session name. Its verb form
+`behead minus curtail` also accepts a runtime noun.
+
+A sum or mean of square, magnitude, or reciprocal can run the scalar operation
+inside the right fold. The same path handles a preceding subtraction of a
+Float64 scalar or an equal-length Float64 vector. A sum of two-sample window
+means, as in `sum 2 mean prefix x`, reads each pair directly. Other shapes
+and dtypes use the existing verbs, as do pair means whose sum is NaN.
+Descriptions retain the source expression.
+The [phrase benchmark](../tests/perf/phrase-optimizer/README.md) measures these
+rules against both the earlier evaluator and handwritten Mojo.
 
 ## Numerical evidence and limitations
 
@@ -59,6 +78,6 @@ The locked Mojo 1.1.0 toolchain passed the full test suite, demo, and compiled-p
 
 ## Reference execution
 
-The reference corpus contains 142 expectations against pinned J 9.6.3 for macOS arm64 and Linux x86-64. It compares every result axis, checks integer and Boolean values exactly, and records dtype differences separately. It exercises vector and matrix products, zero-length axes, negative windows, prefix frame agreement, shape errors, and fixed-count repetition. Two expected differences cover checked integer overflow and complex-producing square root. See the [cases and reproduction command](../tests/reference/README.md).
+The reference corpus contains 142 expectations against pinned J 9.6.3 for macOS arm64 and Linux x86-64. It compares every result axis, checks integer and Boolean values exactly, and records dtype differences separately. It exercises vector and matrix products, zero-length axes, negative windows, prefix frame agreement, shape errors, and fixed-count repetition. Expected differences cover checked integer overflow, complex-producing square root, zero over zero and the empty mean. See the [cases and reproduction command](../tests/reference/README.md).
 
 The [historical performance report](../tests/reference/RESULTS.md) used the original 33 fixtures. J is a development reference and is independent of the library runtime.

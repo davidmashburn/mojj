@@ -319,7 +319,7 @@ struct Times(Verb):
 
 
 struct Divide(Verb):
-    """Reciprocal as a monad and J-compatible real division as a dyad."""
+    """Reciprocal as a monad and IEEE Float64 division as a dyad."""
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:

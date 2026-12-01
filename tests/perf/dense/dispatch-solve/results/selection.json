@@ -1,0 +1,235 @@
+{
+  "initial_threshold": 16,
+  "selected_threshold": 48,
+  "reason": "Whole packaged calls lose at n32 for one RHS and win at sampled n48 for both one and eight RHS. Preserve native below n48.",
+  "metadata": {
+    "captured_at": "2026-11-30T20:50:11.040248+00:00",
+    "revision": "4dfb41df8dd9fee4ff12c89c555853f0c5024525",
+    "dirty_status": " M README.md\n M bin/mojj_prompt.py\n M docs/COMPATIBILITY.md\n M docs/SYNTAX.md\n M pixi.toml\n M src/mojj/__init__.mojo\n M src/mojj/_session.mojo\n M src/mojj/_syntax.mojo\n M src/mojj/strings.mojo\n M tests/test_cli.py\n?? docs/inventory/\n?? src/mojj/_accelerate.mojo\n?? src/mojj/_optimizer.mojo\n?? src/mojj/dense.mojo\n?? src/mojj/diagonal.mojo\n?? src/mojj/matmul.mojo\n?? src/mojj/scientific.mojo\n?? src/mojj/solve.mojo\n?? tests/perf/dense/dispatch-matmul/\n?? tests/perf/dense/dispatch-solve/\n?? tests/perf/phrase-optimizer/\n?? tests/test_dense.mojo\n?? tests/test_diagonal_dense.mojo\n?? tests/test_matmul_backend.mojo\n?? tests/test_optimizer.mojo\n?? tests/test_scientific.mojo\n?? tests/test_solve_backend.mojo\n?? tools/inventory_scientific.py\n",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "Apple M4",
+    "mojo": "Mojo 1.1.0 (8189361e)",
+    "thread_environment": {
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "blocks": 7,
+    "target_ms": 15.0,
+    "seed": 271828,
+    "package_sha256": "898faf0a3584c85e1f9e468c237d5ac4797731e4f3f5bf99eef5ff43da2931cb",
+    "executable_sha256": "868c440453ed76964baebcd6d4d0006b9148194a416034076aaa99046916bde4",
+    "source_sha256": {
+      "src/mojj/__init__.mojo": "12d54e3a5946db35fd9d86380fdb98ca260572e90484896cff100c8933a5cc80",
+      "src/mojj/_accelerate.mojo": "8cf46291ab637d59d006add93742f33f1d134660c56b2c45213c397873d4deb0",
+      "src/mojj/_atomic.mojo": "7abaae8fd80b7f53f4f80b5898a04cb8112f951697af59c5e55de6cd4607afc1",
+      "src/mojj/_optimizer.mojo": "803db5bd0b86d77d7e6b94019db425f80f718bd3f443d552d982d3a2d2c727c6",
+      "src/mojj/_session.mojo": "861df81524f9913e446217b261d10994943b8ffd2eeccd1475ca6f9e9d4d09db",
+      "src/mojj/_syntax.mojo": "c68d6ed2340bb79b4725602711de73e925d229b6244bc90783207cb66026dadd",
+      "src/mojj/_verb_base.mojo": "0abc2dc8f23e06fc3f684c1f580af9eafa1912547981b75da6db424b53fc54e1",
+      "src/mojj/array_modifiers.mojo": "5e09e919e2d92e5a455a994a7c3fc5c2db191e3dd421609f16e5999c4b41cf58",
+      "src/mojj/arrays.mojo": "2428f97d37f20e5690df299d36c1ac8580b0fc0b096e164581e40fde22062bb1",
+      "src/mojj/circle.mojo": "463c793fd8142b22cad188fead55d01d6012d16328dbb4e837b4012d86a206aa",
+      "src/mojj/core.mojo": "f62ef10bc18a980c809b833f86773001cba510908844dfd9766b2c00928a6ecd",
+      "src/mojj/dense.mojo": "9599d0b0b1a81f32231e20d096d148661f67bfc5004de769615c82fa5d2d4e51",
+      "src/mojj/diagonal.mojo": "c5ed6f656bff4476b86533e18faabff2d0919113c3d8cd6320f6147404da8cba",
+      "src/mojj/matmul.mojo": "ef7957a1aa75e72433f7e9b1129e9d2e07d7f4ee40f30ba2db6b1601326d10fa",
+      "src/mojj/modifiers.mojo": "4499458a6032b210d733adc7d5b73b4365a8186009ec380c7af3f5ebbc0f7df5",
+      "src/mojj/nouns.mojo": "7ea0596fe0f23b721b91358bcc20917a9ead26137e2b53fcdd588956183b27b1",
+      "src/mojj/predicates.mojo": "d4b8bb46974b035a984c64f4d1dae47732623c6f5b7eb648aed25ab9b175dbcb",
+      "src/mojj/real_verbs.mojo": "e8ad2d70eff23b626ad8f24f42427c50e051fcfd3e09a52f6417b7eca8fa3a62",
+      "src/mojj/reductions.mojo": "719e18b2b541c6eb247bb818dc99a8b69bcf93bcf4653ece47a202bf4a2a7de4",
+      "src/mojj/scientific.mojo": "47cb263d668af523cdcbb2a0f54c7f69f953bdfe6f2ea75a45b4f64ead0fe94b",
+      "src/mojj/solve.mojo": "20520db015e61dfc2fd2ae36d5397a15cf442f19850b8075bf9bf4196eec8ff4",
+      "src/mojj/strings.mojo": "3b0b0225e37ef835358c7d8ecce2ee094ef285d566d429d592a270c96d4a8ee9",
+      "src/mojj/verbs.mojo": "5fafa75cacd26072e0249ea62fbb4b881fb9060bf26f1b02609ade0cc37ffd70",
+      "src/mojj/views.mojo": "7063b3d12be5ed002b261766b8cf91fea350467876521165e0330b3dc21e1bde",
+      "tests/perf/dense/dispatch-solve/bench.mojo": "c58f7df30c0a93cc7422b641e63b71b62d2c5000cb5eedc978b148c37e423a39",
+      "tests/perf/dense/dispatch-solve/run.py": "483be2acea0cd9e23b234ae5563b4732bc67b276dbd49dfdd94ecb99509e98b9"
+    },
+    "timing_includes": "package boundary, validation, finite/range scans, packing, allocation, factorization, solution, result packing, library/symbol lookup when selected, ownership cleanup",
+    "timing_excludes": "compilation, process startup, fixture generation, correctness preflight, warmup"
+  },
+  "summary": [
+    {
+      "n": 4,
+      "rhs": 1,
+      "native_median_us": 0.30256666666666665,
+      "accelerate_median_us": 14.226792009400706,
+      "auto_median_us": 0.3043333333333333,
+      "native_over_accelerate_paired_median": 0.021276151057728725,
+      "paired_min": 0.01031525562867563,
+      "paired_max": 0.021714961760402
+    },
+    {
+      "n": 8,
+      "rhs": 1,
+      "native_median_us": 0.7466499999999999,
+      "accelerate_median_us": 14.433,
+      "auto_median_us": 0.73505,
+      "native_over_accelerate_paired_median": 0.05202048352260851,
+      "paired_min": 0.0492264124879127,
+      "paired_max": 0.05256138116465011
+    },
+    {
+      "n": 16,
+      "rhs": 1,
+      "native_median_us": 3.3390898483080513,
+      "accelerate_median_us": 15.781659388646288,
+      "auto_median_us": 15.774647887323942,
+      "native_over_accelerate_paired_median": 0.21158040267364242,
+      "paired_min": 0.20738605842355778,
+      "paired_max": 0.21535276731718747
+    },
+    {
+      "n": 24,
+      "rhs": 1,
+      "native_median_us": 9.719789842381786,
+      "accelerate_median_us": 18.297794117647058,
+      "auto_median_us": 18.296251511487302,
+      "native_over_accelerate_paired_median": 0.5262230779976684,
+      "paired_min": 0.41335805347460375,
+      "paired_max": 0.5514581979650206
+    },
+    {
+      "n": 32,
+      "rhs": 1,
+      "native_median_us": 21.153521126760563,
+      "accelerate_median_us": 24.68350168350168,
+      "auto_median_us": 24.88888888888889,
+      "native_over_accelerate_paired_median": 0.8457071985128423,
+      "paired_min": 0.8331966058875525,
+      "paired_max": 0.8772586668843532
+    },
+    {
+      "n": 48,
+      "rhs": 1,
+      "native_median_us": 66.11504424778761,
+      "accelerate_median_us": 32.11231101511879,
+      "auto_median_us": 32.21132897603486,
+      "native_over_accelerate_paired_median": 2.0559651747414645,
+      "paired_min": 1.0874014307498179,
+      "paired_max": 2.2323514029134004
+    },
+    {
+      "n": 64,
+      "rhs": 1,
+      "native_median_us": 150.08080808080808,
+      "accelerate_median_us": 41.74635568513119,
+      "auto_median_us": 41.5042492917847,
+      "native_over_accelerate_paired_median": 3.5980061964722143,
+      "paired_min": 3.490014723506249,
+      "paired_max": 3.6279110549943883
+    },
+    {
+      "n": 96,
+      "rhs": 1,
+      "native_median_us": 483.4516129032258,
+      "accelerate_median_us": 68.8394495412844,
+      "auto_median_us": 67.56481481481482,
+      "native_over_accelerate_paired_median": 6.9264229503748185,
+      "paired_min": 6.7968985146895236,
+      "paired_max": 7.505213023288663
+    },
+    {
+      "n": 128,
+      "rhs": 1,
+      "native_median_us": 1140.6153846153845,
+      "accelerate_median_us": 102.77852348993288,
+      "auto_median_us": 102.67567567567568,
+      "native_over_accelerate_paired_median": 11.121037318917177,
+      "paired_min": 10.91744755471198,
+      "paired_max": 11.66544084715905
+    },
+    {
+      "n": 4,
+      "rhs": 8,
+      "native_median_us": 0.67545,
+      "accelerate_median_us": 14.239795918367346,
+      "auto_median_us": 0.67435,
+      "native_over_accelerate_paired_median": 0.04730502403846154,
+      "paired_min": 0.040273076107695566,
+      "paired_max": 0.04922472232174848
+    },
+    {
+      "n": 8,
+      "rhs": 8,
+      "native_median_us": 1.7332866643332165,
+      "accelerate_median_us": 15.022564102564104,
+      "auto_median_us": 1.7255862793139656,
+      "native_over_accelerate_paired_median": 0.11427604219700299,
+      "paired_min": 0.10470866116844153,
+      "paired_max": 0.11633649202438451
+    },
+    {
+      "n": 16,
+      "rhs": 8,
+      "native_median_us": 6.600265017667844,
+      "accelerate_median_us": 16.72612197928654,
+      "auto_median_us": 16.536036036036034,
+      "native_over_accelerate_paired_median": 0.3910167792862604,
+      "paired_min": 0.38697244804832287,
+      "paired_max": 0.3994498382823278
+    },
+    {
+      "n": 24,
+      "rhs": 8,
+      "native_median_us": 16.5375,
+      "accelerate_median_us": 24.528,
+      "auto_median_us": 24.366834170854272,
+      "native_over_accelerate_paired_median": 0.6674389128989362,
+      "paired_min": 0.6251047635011582,
+      "paired_max": 0.6934267602331345
+    },
+    {
+      "n": 32,
+      "rhs": 8,
+      "native_median_us": 33.28322440087146,
+      "accelerate_median_us": 27.79074074074074,
+      "auto_median_us": 28.028865979381443,
+      "native_over_accelerate_paired_median": 1.188800410994092,
+      "paired_min": 1.0763619898617933,
+      "paired_max": 1.2347132713500528
+    },
+    {
+      "n": 48,
+      "rhs": 8,
+      "native_median_us": 90.10303030303031,
+      "accelerate_median_us": 35.65165876777251,
+      "auto_median_us": 35.55348837209302,
+      "native_over_accelerate_paired_median": 2.5310420290210103,
+      "paired_min": 2.4742318301366346,
+      "paired_max": 2.5599967217817117
+    },
+    {
+      "n": 64,
+      "rhs": 8,
+      "native_median_us": 198.94871794871793,
+      "accelerate_median_us": 46.58620689655172,
+      "auto_median_us": 44.7669616519174,
+      "native_over_accelerate_paired_median": 4.372511183229541,
+      "paired_min": 4.166216269832523,
+      "paired_max": 6.090240720977114
+    },
+    {
+      "n": 96,
+      "rhs": 8,
+      "native_median_us": 580.8,
+      "accelerate_median_us": 72.46082949308756,
+      "auto_median_us": 70.45673076923076,
+      "native_over_accelerate_paired_median": 8.006532688883237,
+      "paired_min": 6.270378712377915,
+      "paired_max": 8.312077116070249
+    },
+    {
+      "n": 128,
+      "rhs": 8,
+      "native_median_us": 1299.5454545454545,
+      "accelerate_median_us": 103.9931506849315,
+      "auto_median_us": 104.3111111111111,
+      "native_over_accelerate_paired_median": 12.517423333314195,
+      "paired_min": 12.399935372684189,
+      "paired_max": 15.675787649279423
+    }
+  ]
+}

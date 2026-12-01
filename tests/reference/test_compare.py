@@ -78,6 +78,13 @@ class ComparisonTests(unittest.TestCase):
         self.assertTrue(expectation_met(case, value, error))
         self.assertFalse(expectation_met(case, error, value))
 
+    def test_nan_result_is_preserved_in_json(self):
+        mojo = parse_results('RESULT|x|Float64|0|-nan', False)['x']
+        j = parse_results('RESULT|x|8|0|_.', True)['x']
+        self.assertEqual(json.loads(json.dumps(mojo, allow_nan=False))['values'], ['NaN'])
+        self.assertTrue(equal_values(j, mojo))
+        self.assertFalse(equal_values({**j, 'values': [0.0]}, mojo))
+
     def test_j_negative_exponent(self):
         result = parse_results('RESULT|x|8|1|_3.5e_1 2.5', True)['x']
         self.assertEqual(result['values'], [-0.35, 2.5])

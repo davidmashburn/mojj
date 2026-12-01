@@ -24,10 +24,10 @@ def main() raises:
     assert_equal(nearby.mean, 1.0e16)
     assert_equal(nearby.variance, 1.0)
 
-    # Reusing Welford's mean changes the rounding of the existing Mean API.
-    var rounding: List[Float64] = [1.0e16, 1.0, 1.0]
-    assert_equal(Mean[Input].evaluate(rounding), 3333333333333333.5)
-    assert_equal(PopulationMoments[].evaluate(rounding).mean, 3333333333333334.0)
+    # The right-folded sum loses the final one before the large terms cancel.
+    var rounding: List[Float64] = [1.0e16, -1.0e16, 1.0]
+    assert_equal(Mean[Input].evaluate(rounding), 0.0)
+    assert_equal(PopulationMoments[].evaluate(rounding).mean, 1.0 / 3.0)
 
     var single: List[Float64] = [7.0]
     var one = PopulationMoments[].evaluate(single)

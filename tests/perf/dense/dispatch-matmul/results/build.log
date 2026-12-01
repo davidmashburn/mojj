@@ -1,0 +1,22 @@
+src/mojj/strings.mojo:294:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+src/mojj/strings.mojo:304:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:307:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:315:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:318:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:326:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+src/mojj/strings.mojo:329:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+ld: warning: object file (/private<tmp>/mojo_archive-f05b288.a) was built for newer 'macOS' version (27.2) than being linked (27.0)

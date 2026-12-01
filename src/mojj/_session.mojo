@@ -1,5 +1,5 @@
 """Noun bindings for the CLI's persistent Mojo REPL."""
-from ._syntax import Kind, Part, Syntax, parse, _letter, _digit
+from ._syntax import Kind, Part, parse
 from .strings import _Syntax, _Value, _Verb
 from .nouns import Noun, NounDType
 
@@ -19,9 +19,7 @@ struct Session:
         raise Error("undefined name: " + name)
 
     def assign(mut self, name: String, var value: Noun) raises:
-        var ast = parse(name, True)
-        if ast.error != "" or ast.nodes[ast.root].kind != Kind.NAME:
-            raise Error("reserved or invalid name: " + name)
+        validate_name(name)
         for i in range(len(self.names)):
             if self.names[i] == name:
                 self.values[i] = value^
@@ -30,21 +28,39 @@ struct Session:
         self.values.append(value^)
 
 
-def _name_at(ast: Syntax, var i: Int) -> String:
-    var name = String()
-    while _letter(ast.byte(i)) or _digit(ast.byte(i)) or ast.byte(i) == 95:
-        name += String(chr(ast.byte(i)))
-        i += 1
-    return name
+def validate_name(name: String) raises:
+    var ast = parse(name, True)
+    if ast.error != "" or ast.nodes[ast.root].kind != Kind.NAME:
+        raise Error("reserved or invalid name: " + name)
+
+
+def assign_phrase[source: StringLiteral](mut env: Session, name: String) raises -> Bool:
+    comptime ast = _Syntax[source, True].ast
+    comptime assert ast.error == "", ast.error
+    comptime if ast.part == Part.VERB:
+        validate_name(name)
+        comptime for i in range(len(ast.nodes)):
+            comptime if ast.nodes[i].kind == Kind.NAME:
+                raise Error("session names in a derived verb require a literal operand")
+        for i in range(len(env.names)):
+            if env.names[i] == name:
+                _ = env.names.pop(i)
+                _ = env.values.pop(i)
+                break
+        return True
+    else:
+        var value = evaluate[source](env)
+        env.assign(name, value^)
+        return False
 
 
 struct _Read[source: StringLiteral, node: Int]:
     @staticmethod
     def value(env: Session) raises -> Noun:
-        comptime ast = _Syntax[Self.source, True].ast
+        comptime ast = _Syntax[Self.source, True].lowered
         comptime n = ast.nodes[Self.node]
         comptime if n.kind == Kind.NAME:
-            comptime name = _name_at(ast, n.position)
+            comptime name = ast.name_at(n.position)
             return env.lookup(name)
         elif n.kind == Kind.MONAD:
             return _Verb[Self.source, n.a, True].monad(_Read[Self.source, n.b].value(env))

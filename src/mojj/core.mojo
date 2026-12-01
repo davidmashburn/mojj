@@ -143,7 +143,7 @@ struct Map[Op: ScalarOp, Source: SeriesExpr = Input](SeriesExpr):
 
 
 trait ReductionExpr:
-    """A lazy reduction evaluated in input order over a runtime-length list."""
+    """A lazy reduction over a runtime-length list."""
 
     @staticmethod
     def evaluate(data: List[Float64]) raises -> Float64:
@@ -155,13 +155,15 @@ trait ReductionExpr:
 
 
 struct Sum[Source: SeriesExpr = Input](ReductionExpr):
-    """Sum a source series with a left-to-right Float64 accumulator."""
+    """Sum a source series by grouping addition from the right."""
 
     @staticmethod
     def evaluate(data: List[Float64]) raises -> Float64:
-        var total: Float64 = 0.0
-        for index in range(len(data)):
-            total += Self.Source.read(data, index)
+        if len(data) == 0:
+            return 0.0
+        var total = Self.Source.read(data, len(data) - 1)
+        for index in reversed(range(len(data) - 1)):
+            total = Self.Source.read(data, index) + total
         return total
 
     @staticmethod
@@ -170,16 +172,11 @@ struct Sum[Source: SeriesExpr = Input](ReductionExpr):
 
 
 struct Mean[Source: SeriesExpr = Input](ReductionExpr):
-    """Average a source series with a left-to-right Float64 accumulator."""
+    """Divide the right-folded sum by the count. An empty mean is NaN."""
 
     @staticmethod
     def evaluate(data: List[Float64]) raises -> Float64:
-        if len(data) == 0:
-            raise Error("mean requires nonempty input")
-        var total: Float64 = 0.0
-        for index in range(len(data)):
-            total += Self.Source.read(data, index)
-        return total / Float64(len(data))
+        return Sum[Self.Source].evaluate(data) / Float64(len(data))
 
     @staticmethod
     def describe() -> String:

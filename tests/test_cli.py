@@ -1,4 +1,6 @@
 """End-to-end coverage through one real Mojo REPL, including recovery."""
+import json
+import math
 import re
 import subprocess
 import sys
@@ -8,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
-from mojj_prompt import GROUP_WORDS, MODIFIER_WORDS, VERB_WORDS, Role, highlight
+from mojj_prompt import GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, highlight
 
 
 class HighlightTest(unittest.TestCase):
@@ -29,6 +31,12 @@ class HighlightTest(unittest.TestCase):
             ("v", Role.NOUN), ("dot", Role.VERB), ("w", Role.NOUN),
         ])
 
+    def test_numpy_words(self):
+        self.check_roles("numpy_sum axis _1 X numpy_add axis_data", [
+            ("numpy_sum", Role.VERB), ("axis", Role.MODIFIER), ("_1", Role.NOUN),
+            ("X", Role.NOUN), ("numpy_add", Role.VERB), ("axis_data", Role.NOUN),
+        ])
+
     def test_symbols_and_numbers(self):
         self.check_roles('(+/ . *)i.2', [
             ("+", Role.VERB), ("/", Role.MODIFIER), (".", Role.MODIFIER),
@@ -42,6 +50,14 @@ class HighlightTest(unittest.TestCase):
             ("_1.2e_3", Role.NOUN), (".5", Role.NOUN), ("_", Role.NOUN), ("__", Role.NOUN),
         ])
         self.check_roles(":quit", [])
+
+    def test_extension_vocabulary_matches_prompt(self):
+        vocabulary = json.loads((ROOT / "editors/vscode/vocabulary.json").read_text())
+        self.assertEqual(vocabulary, {
+            "verbs": sorted(VERB_WORDS), "modifiers": sorted(MODIFIER_WORDS),
+            "grouping": sorted(GROUP_WORDS), "verbSymbols": sorted(VERB_SYMBOLS),
+            "modifierSymbols": sorted(MODIFIER_SYMBOLS),
+        })
 
     def test_all_parser_word_aliases_have_a_role(self):
         source = (ROOT / "src/mojj/_syntax.mojo").read_text()
@@ -67,15 +83,82 @@ sum v
 unknown
 sum =: 9
 3 = 3
+M =: 2 2 reshape 0.0 2.0 1.0 1.0
+M solve 4.0 3.0
+diagonal M dot M
+M matmul M
 """
         cli = Path(__file__).resolve().parents[1] / "bin" / "mojj"
         result = subprocess.run([cli], input=commands, text=True, capture_output=True, timeout=180)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
             "20", "[1, 2, 3, 4]", "shape [2, 2] [2, 4, 6, 8]", "[6, 14]", "20", "True",
+            "[1.0, 2.0]", "[2.0, 3.0]", "shape [2, 2] [2.0, 2.0, 1.0, 3.0]",
         ], result.stderr)
         for message in ("negative", "Mojj syntax", "undefined name: unknown", "reserved or invalid name: sum"):
             self.assertIn(message, result.stderr)
+
+    def test_named_verbs(self):
+        commands = """avg =: sum divide tally
+avg 1 2 3 4 5
+avg (i. 0)
+mean (i. 0)
+sum (i. 0)
+avg 9223372036854775807 1
+operation =: plus
+3 operation 4
+saved =: operation
+operation =: times
+3 saved 4
+3 operation 4
+avg =: sqrt _1
+avg 2 4
+avg =: 9
+avg
+avg =: sum
+avg 3 4
+sum =: plus
+"""
+        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
+                                capture_output=True, timeout=180)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Int overflow", result.stderr)
+        output = result.stdout.splitlines()
+        self.assertTrue(all(math.isnan(float(value)) for value in output[1:3]))
+        self.assertEqual(output[:1] + output[3:], ["3.0", "0", "7", "7", "12", "3.0", "9", "7"],
+                         result.stderr)
+        self.assertIn("negative", result.stderr)
+        self.assertIn("reserved or invalid name: sum", result.stderr)
+
+    def test_numpy_session(self):
+        commands = """A =: 2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0
+offset =: 10.0 20.0 30.0
+A numpy_add offset
+numpy_diff axis 1 A numpy_add offset
+numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset
+numpy_sum axis 0 A
+numpy_sum A
+numpy_diff A
+numpy_sum axis 2 A
+numpy_sum axis _1 2.0 3.0
+axis =: 4.0
+1.0 numpy_add axis
+numpy_sum axis 1 transpose A
+numpy_diff axis 0 reverse A
+numpy_diff A numpy_add 1.0
+sum A
+"""
+        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True, capture_output=True, timeout=180)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("numpy axis out of range", result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "shape [2, 3] [11.0, 22.0, 34.0, 13.0, 25.0, 38.0]",
+            "shape [2, 2] [11.0, 12.0, 12.0, 13.0]", "[23.0, 25.0]",
+            "[4.0, 7.0, 12.0]", "23.0", "shape [2, 2] [1.0, 2.0, 2.0, 3.0]", "5.0", "5.0",
+            "[4.0, 7.0, 12.0]", "shape [1, 3] [-2.0, -3.0, -4.0]",
+            "shape [2, 2] [1.0, 2.0, 2.0, 3.0]",
+            "[4.0, 7.0, 12.0]",
+        ], result.stderr)
 
 
 if __name__ == "__main__":

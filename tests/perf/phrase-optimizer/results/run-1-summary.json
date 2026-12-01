@@ -1,0 +1,203 @@
+{
+  "corpus_names": 71,
+  "distinct_phrases": 67,
+  "matched_names": 11,
+  "matched_distinct_phrases": 9,
+  "accuracy": "142/142 initial shape, dtype and element checks; 142/142 perturbed checks",
+  "sizes": {
+    "4": {
+      "1.25": {
+        "before_count": 0,
+        "after_count": 0,
+        "newly_competitive": [],
+        "no_longer_competitive": [],
+        "after_sample_range_spans_threshold": [
+          "numpy.diff"
+        ]
+      },
+      "2.0": {
+        "before_count": 6,
+        "after_count": 7,
+        "newly_competitive": [
+          "numpy.diff"
+        ],
+        "no_longer_competitive": [],
+        "after_sample_range_spans_threshold": [
+          "numpy.positive",
+          "numpy.negative",
+          "numpy.square",
+          "numpy.sqrt",
+          "numpy.sign",
+          "numpy.reciprocal",
+          "numpy.diff"
+        ]
+      }
+    },
+    "1024": {
+      "1.25": {
+        "before_count": 9,
+        "after_count": 12,
+        "newly_competitive": [
+          "numpy.diff",
+          "numpy.var",
+          "numpy.std"
+        ],
+        "no_longer_competitive": [],
+        "after_sample_range_spans_threshold": [
+          "numpy.mean",
+          "numpy.diff",
+          "numpy.std",
+          "scipy.stats.hmean"
+        ]
+      },
+      "2.0": {
+        "before_count": 11,
+        "after_count": 18,
+        "newly_competitive": [
+          "numpy.diff",
+          "numpy.var",
+          "numpy.std",
+          "scipy.spatial.distance.euclidean",
+          "scipy.spatial.distance.sqeuclidean",
+          "scipy.spatial.distance.cityblock",
+          "scipy.stats.hmean"
+        ],
+        "no_longer_competitive": [],
+        "after_sample_range_spans_threshold": [
+          "numpy.std",
+          "numpy.trapezoid"
+        ]
+      }
+    }
+  },
+  "matched_11": {
+    "4": {
+      "names": [
+        "numpy.diff",
+        "numpy.var",
+        "numpy.std",
+        "numpy.linalg.norm",
+        "scipy.linalg.norm",
+        "scipy.integrate.trapezoid",
+        "numpy.trapezoid",
+        "scipy.spatial.distance.euclidean",
+        "scipy.spatial.distance.sqeuclidean",
+        "scipy.spatial.distance.cityblock",
+        "scipy.stats.hmean"
+      ],
+      "before_over_hand": [
+        17.874430805764625,
+        39.47974432364103,
+        37.57171021200344,
+        18.092337775888574,
+        18.827309651092726,
+        124.92979251943402,
+        121.52047446476129,
+        45.80699538666698,
+        43.01590249253262,
+        60.99155129705058,
+        20.42601788149483
+      ],
+      "after_over_hand": [
+        1.825028576152971,
+        14.421202784727065,
+        14.558212716828116,
+        10.284430617352616,
+        10.346254479945097,
+        8.209121670391912,
+        8.204465291647463,
+        14.802094318311054,
+        12.918112316142246,
+        12.724513961841762,
+        9.11046531968862
+      ],
+      "speedup": [
+        9.81678651869476,
+        2.723520311745114,
+        2.5932935085058393,
+        1.7621200326895334,
+        1.825155266795411,
+        15.084211968858082,
+        14.81895247469173,
+        3.1059613939459503,
+        3.323129978438164,
+        4.781244568372008,
+        2.2523358560256765
+      ],
+      "before_ratio_median": 39.47974432364103,
+      "before_ratio_min": 17.874430805764625,
+      "before_ratio_max": 124.92979251943402,
+      "after_ratio_median": 10.346254479945097,
+      "after_ratio_min": 1.825028576152971,
+      "after_ratio_max": 14.802094318311054,
+      "speedup_median": 3.1059613939459503,
+      "speedup_min": 1.7621200326895334,
+      "speedup_max": 15.084211968858082,
+      "regressions": []
+    },
+    "1024": {
+      "names": [
+        "numpy.diff",
+        "numpy.var",
+        "numpy.std",
+        "numpy.linalg.norm",
+        "scipy.linalg.norm",
+        "scipy.integrate.trapezoid",
+        "numpy.trapezoid",
+        "scipy.spatial.distance.euclidean",
+        "scipy.spatial.distance.sqeuclidean",
+        "scipy.spatial.distance.cityblock",
+        "scipy.stats.hmean"
+      ],
+      "before_over_hand": [
+        59.82733568980554,
+        16.632621803267618,
+        16.604538117459075,
+        1.9797087716905661,
+        1.9883883581443302,
+        408.38036272957794,
+        397.04225937897627,
+        37.22746402362881,
+        37.457569062637404,
+        68.0060281950528,
+        2.468873554437713
+      ],
+      "after_over_hand": [
+        1.136811728364998,
+        1.1398972593182388,
+        1.151455454046098,
+        1.4700776205932502,
+        1.4736569984350902,
+        2.170459787066756,
+        2.1512852637544295,
+        1.4943177623521102,
+        1.469078966302998,
+        1.5817451800223172,
+        1.2964595344840557
+      ],
+      "speedup": [
+        52.50932769795775,
+        14.510160554653847,
+        14.466276011084668,
+        1.3573010012116344,
+        1.3506233474899965,
+        187.89704281516447,
+        184.67300664975556,
+        24.9751446131598,
+        25.449281323331263,
+        42.884223829827086,
+        1.905827251606142
+      ],
+      "before_ratio_median": 37.22746402362881,
+      "before_ratio_min": 1.9797087716905661,
+      "before_ratio_max": 408.38036272957794,
+      "after_ratio_median": 1.4700776205932502,
+      "after_ratio_min": 1.136811728364998,
+      "after_ratio_max": 2.170459787066756,
+      "speedup_median": 24.9751446131598,
+      "speedup_min": 1.3506233474899965,
+      "speedup_max": 187.89704281516447,
+      "regressions": []
+    }
+  }
+}

@@ -1,0 +1,30 @@
+$ pixi run mojo precompile src/mojj -o <tmp>/mojj-packaged-solve-3270crbj/mojj.mojoc
+src/mojj/strings.mojo:294:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+src/mojj/strings.mojo:304:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:307:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:315:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:318:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:326:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+src/mojj/strings.mojo:329:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+exit=0
+$ pixi run mojo build --fp-mode contract=off -I <tmp>/mojj-packaged-solve-3270crbj tests/perf/dense/dispatch-solve/bench.mojo -o <tmp>/mojj-packaged-solve-3270crbj/bench
+ld: warning: object file (/private<tmp>/mojo_archive-89a3dfb.a) was built for newer 'macOS' version (27.2) than being linked (27.0)
+exit=0
+$ pixi run mojo run --fp-mode contract=off -I <tmp>/mojj-packaged-solve-3270crbj tests/test_solve_backend.mojo
+Accelerate generated-subnormal control: (True, 0) nonfinite: True
+PASS scientific solve; Accelerate solve available: True
+exit=0

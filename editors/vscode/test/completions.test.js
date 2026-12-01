@@ -1,0 +1,63 @@
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const { registerCompletions } = require("../completions");
+
+function fixture(...lines) {
+  let complete, invalidate;
+  const document = { lineAt: line => ({ text: lines[line] }) };
+  const kinds = { Function: 2, Variable: 5, Keyword: 13, Operator: 23 };
+  registerCompletions({
+    CompletionItemKind: kinds,
+    CompletionItem: class { constructor(label, kind) { Object.assign(this, { label, kind }); } },
+    Range: class { constructor(line, start, endLine, end) { Object.assign(this, { line, start, endLine, end }); } },
+    languages: { registerCompletionItemProvider(id, provider, trigger) {
+      assert.equal(id, "mojj");
+      assert.equal(trigger, " ");
+      complete = provider.provideCompletionItems;
+    } },
+    workspace: { onDidChangeTextDocument(listener) { invalidate = listener; } },
+  }, { subscriptions: [] });
+  return {
+    items(line, character = lines[line].length, triggerCharacter) {
+      return complete(document, { line, character }, {}, { triggerCharacter });
+    },
+    change(line, text) {
+      lines[line] = text;
+      invalidate({ document, contentChanges: [{ range: { start: { line } } }] });
+    },
+    kinds,
+  };
+}
+
+test("replaces the whole identifier including an existing suffix", () => {
+  const h = fixture("A numpy_sZZ B");
+  const items = h.items(0, 9);
+  assert.deepEqual(items.map(i => i.label), ["numpy_sum"]);
+  assert.equal(items[0].kind, h.kinds.Function);
+  assert.deepEqual([items[0].range.start, items[0].range.end], [2, 11]);
+});
+
+test("offers axis after supported verbs across whitespace and only there", () => {
+  const h = fixture("numpy_diff", "  ax", "numpy_sum ", "numpy_add ", "mynumpy_sum ax");
+  assert.equal(h.items(1)[0].label, "axis");
+  assert.deepEqual(h.items(2, 10, " ").map(i => i.label), ["axis"]);
+  assert.deepEqual(h.items(3, 10, " "), []);
+  assert.deepEqual(h.items(4), []);
+});
+
+test("earlier assignments are case-sensitive, deduplicated and updated after edits", () => {
+  const h = fixture("Offset =: 2", "other =: 3", "Offset =: 4", "Of", "Omitted =: 6");
+  const items = h.items(3);
+  assert.deepEqual(items.map(i => i.label), ["Offset"]);
+  assert.equal(items[0].kind, h.kinds.Variable);
+  h.change(0, "new =: 2");
+  h.change(2, "new =: 4");
+  assert.deepEqual(h.items(3), []);
+});
+
+test("offers symbolic forms at the cursor and skips numeric literals", () => {
+  const h = fixture("A |", "1e3", "A +/");
+  assert.deepEqual(h.items(0).map(i => i.label), ["|", "|.", "|:"]);
+  assert.deepEqual(h.items(1), []);
+  assert.equal(h.items(2)[0].range.start, 3);
+});

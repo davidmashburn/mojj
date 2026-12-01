@@ -65,9 +65,7 @@ answer. The NuMojo diagnostic records a cancellation-sensitive input on which
 its sum and Mojj's strict sum differ. Comparing their elapsed times does not
 make them interchangeable implementations of one numerical contract.
 
-The typed composition API is separate: `Sum` and `Mean` accumulate from left
-to right, and typed `Mean` rejects empty input. Derived J mean returns zero on
-an empty vector. See the [compatibility ledger](../../docs/COMPATIBILITY.md)
+See the [compatibility ledger](../../docs/COMPATIBILITY.md)
 for supported domains and intentional differences from J.
 
 A blocked reduction could trade strict ordering for parallel accumulation,

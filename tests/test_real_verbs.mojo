@@ -85,7 +85,7 @@ def _test_power_logarithm_and_root() raises:
     _assert_close(Logarithm.dyad(Noun(2), Noun(8)).as_float(), 3.0)
     assert_equal(Logarithm.monad(Noun(0)).as_float(), -infinity)
     assert_equal(Logarithm.monad(Noun(infinity)).as_float(), infinity)
-    assert_equal(Logarithm.dyad(Noun(1), Noun(1)).as_float(), 0.0)
+    assert_true(isnan(Logarithm.dyad(Noun(1), Noun(1)).as_float()))
     with assert_raises(contains="infinite logarithms"):
         _ = Logarithm.dyad(Noun(0), Noun(0))
     with assert_raises(contains="requires Complex"):

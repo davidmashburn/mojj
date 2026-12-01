@@ -1,0 +1,121 @@
+{
+  "description": "Two successive 24-sample runs of the same final-source binary; 71 named phrases at each of two fixture sizes.",
+  "baseline_recipe": "git archive 9553384 src, then copy tested src/mojj/scientific.mojo and src/mojj/__init__.mojo into the baseline src/mojj directory.",
+  "baseline_recipe_verified": "All 18 recreated module hashes equal the preserved baseline.",
+  "build_captured_utc": "2026-11-30T18:49:15.635118+00:00",
+  "git_head": "9553384e80ca16eba074eb0542f17fa40ee6b1c6",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "compiler_flags": [
+    "--fp-mode",
+    "contract=off"
+  ],
+  "binary_sha256": "894d94c45ae4964efb435f17a8438e769b103b2acd66a136ef2afaaaa69ed749",
+  "generated_benchmark_sha256": "f1f70a9c5315653f242b8bf512916c0581c2d9751a3ddf4119a0d7582bc4b586",
+  "harness_sha256": {
+    "generate.py": "0c56229ae4f996fbb1a03d9f079675f6cdc1e608f496a68245b716df0667c0d9",
+    "harness.mojo.in": "da36781ece7d9c3b372c4c3c087648db9d9dfb65f4c48ff7661cb4098f684bc9",
+    "run.py": "40dc400bef486f7f3d7596b11bd97f6bea5f7dc32780e22634fc0d6b9c830238",
+    "cases.json": "93578214583d7aa73aacf11fcd92eb314e44cf00aa6c039f503e55b12ce610d1"
+  },
+  "before_files": {
+    "__init__.mojo": "0ba075dabf03f5ce313e9c5b7ce209f7e0b8c280f3ee8230b8155805547eeb69",
+    "_atomic.mojo": "7abaae8fd80b7f53f4f80b5898a04cb8112f951697af59c5e55de6cd4607afc1",
+    "_session.mojo": "1fe554964377b07590f383dd6b16c0d9f68423ce05f7095ead3115b0707ef5cc",
+    "_syntax.mojo": "bd4fbf3698336b251754e7be461016da0c1b69f3605eb820cf6563b1cf1752f6",
+    "_verb_base.mojo": "0abc2dc8f23e06fc3f684c1f580af9eafa1912547981b75da6db424b53fc54e1",
+    "array_modifiers.mojo": "5e09e919e2d92e5a455a994a7c3fc5c2db191e3dd421609f16e5999c4b41cf58",
+    "arrays.mojo": "2428f97d37f20e5690df299d36c1ac8580b0fc0b096e164581e40fde22062bb1",
+    "circle.mojo": "463c793fd8142b22cad188fead55d01d6012d16328dbb4e837b4012d86a206aa",
+    "core.mojo": "f62ef10bc18a980c809b833f86773001cba510908844dfd9766b2c00928a6ecd",
+    "modifiers.mojo": "4499458a6032b210d733adc7d5b73b4365a8186009ec380c7af3f5ebbc0f7df5",
+    "nouns.mojo": "7ea0596fe0f23b721b91358bcc20917a9ead26137e2b53fcdd588956183b27b1",
+    "predicates.mojo": "d4b8bb46974b035a984c64f4d1dae47732623c6f5b7eb648aed25ab9b175dbcb",
+    "real_verbs.mojo": "e8ad2d70eff23b626ad8f24f42427c50e051fcfd3e09a52f6417b7eca8fa3a62",
+    "reductions.mojo": "719e18b2b541c6eb247bb818dc99a8b69bcf93bcf4653ece47a202bf4a2a7de4",
+    "scientific.mojo": "47cb263d668af523cdcbb2a0f54c7f69f953bdfe6f2ea75a45b4f64ead0fe94b",
+    "strings.mojo": "17ecce64a5eaefb41748a55517ea0e03cbbdecf72d6e6eafde0fd840df12f7c6",
+    "verbs.mojo": "5fafa75cacd26072e0249ea62fbb4b881fb9060bf26f1b02609ade0cc37ffd70",
+    "views.mojo": "7063b3d12be5ed002b261766b8cf91fea350467876521165e0330b3dc21e1bde"
+  },
+  "after_files": {
+    "__init__.mojo": "0ba075dabf03f5ce313e9c5b7ce209f7e0b8c280f3ee8230b8155805547eeb69",
+    "_atomic.mojo": "7abaae8fd80b7f53f4f80b5898a04cb8112f951697af59c5e55de6cd4607afc1",
+    "_optimizer.mojo": "8736aca8934948e846cfce90fd8b7c91fde67fd34d3117b3d656a1d4dbae0551",
+    "_session.mojo": "861df81524f9913e446217b261d10994943b8ffd2eeccd1475ca6f9e9d4d09db",
+    "_syntax.mojo": "65ba277973e8d772c77d8b240cfb0388ec725e44fa8b4c7b8af68fec64d64c3c",
+    "_verb_base.mojo": "0abc2dc8f23e06fc3f684c1f580af9eafa1912547981b75da6db424b53fc54e1",
+    "array_modifiers.mojo": "5e09e919e2d92e5a455a994a7c3fc5c2db191e3dd421609f16e5999c4b41cf58",
+    "arrays.mojo": "2428f97d37f20e5690df299d36c1ac8580b0fc0b096e164581e40fde22062bb1",
+    "circle.mojo": "463c793fd8142b22cad188fead55d01d6012d16328dbb4e837b4012d86a206aa",
+    "core.mojo": "f62ef10bc18a980c809b833f86773001cba510908844dfd9766b2c00928a6ecd",
+    "modifiers.mojo": "4499458a6032b210d733adc7d5b73b4365a8186009ec380c7af3f5ebbc0f7df5",
+    "nouns.mojo": "7ea0596fe0f23b721b91358bcc20917a9ead26137e2b53fcdd588956183b27b1",
+    "predicates.mojo": "d4b8bb46974b035a984c64f4d1dae47732623c6f5b7eb648aed25ab9b175dbcb",
+    "real_verbs.mojo": "e8ad2d70eff23b626ad8f24f42427c50e051fcfd3e09a52f6417b7eca8fa3a62",
+    "reductions.mojo": "719e18b2b541c6eb247bb818dc99a8b69bcf93bcf4653ece47a202bf4a2a7de4",
+    "scientific.mojo": "47cb263d668af523cdcbb2a0f54c7f69f953bdfe6f2ea75a45b4f64ead0fe94b",
+    "strings.mojo": "3615b0ffb714e434f6a1419f9fafe7b23338ba548765bcd599d6fda38423f90e",
+    "verbs.mojo": "5fafa75cacd26072e0249ea62fbb4b881fb9060bf26f1b02609ade0cc37ffd70",
+    "views.mojo": "7063b3d12be5ed002b261766b8cf91fea350467876521165e0330b3dc21e1bde"
+  },
+  "build_seconds": 37.59981979208533,
+  "runs": [
+    {
+      "captured_utc": "2026-11-30T18:52:06.620691+00:00",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "cpu": "Apple M4",
+      "load_average": [
+        5.9169921875,
+        9.888671875,
+        12.17529296875
+      ],
+      "git_head": "9553384e80ca16eba074eb0542f17fa40ee6b1c6",
+      "mojo": "Mojo 1.1.0 (8189361e)",
+      "flags": [
+        "--fp-mode",
+        "contract=off"
+      ],
+      "samples": 24,
+      "target_ns": 5000000,
+      "run_seconds": 78.77827491704375,
+      "ending_load_average": [
+        5.82080078125,
+        8.90234375,
+        11.58935546875
+      ],
+      "binary_sha256": "894d94c45ae4964efb435f17a8438e769b103b2acd66a136ef2afaaaa69ed749",
+      "data_rows": 10224
+    },
+    {
+      "captured_utc": "2026-11-30T18:53:25.587105+00:00",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "cpu": "Apple M4",
+      "load_average": [
+        5.82080078125,
+        8.90234375,
+        11.58935546875
+      ],
+      "git_head": "9553384e80ca16eba074eb0542f17fa40ee6b1c6",
+      "mojo": "Mojo 1.1.0 (8189361e)",
+      "flags": [
+        "--fp-mode",
+        "contract=off"
+      ],
+      "samples": 24,
+      "target_ns": 5000000,
+      "run_seconds": 79.6190479589859,
+      "ending_load_average": [
+        4.958984375,
+        7.96484375,
+        10.99169921875
+      ],
+      "binary_sha256": "894d94c45ae4964efb435f17a8438e769b103b2acd66a136ef2afaaaa69ed749",
+      "data_rows": 10224
+    }
+  ],
+  "checks": "Each run exited successfully after 142 preflight checks, 142 repeated initial checks, and 142 perturbed checks. Each comparison checked every element with exact rank/shape/dtype and abs error <= 1e-12*(1+abs(reference)).",
+  "notes": "Source snapshots and the executable were retained locally; portable source reconstruction is documented in the parent README. The host was shared and not CPU-pinned.",
+  "after_source_verified_against_current_tree": true
+}

@@ -165,18 +165,19 @@ the selection rule, paired measurements and reproduction command.
 Run `pixi run perf-moments` to check numerical fixtures and time three ways
 to compute the mean and population variance of a lazy Float64 square map.
 
-- **Independent** runs the existing left-to-right `Mean`, then reads the source again for the variance from `PopulationMoments`.
+- **Independent** runs the typed `Mean`, then reads the source again for the variance from `PopulationMoments`.
 - **Shared** calls the public `PopulationMoments[Source].evaluate(data)` once. Welford's recurrence retains the rounding residual of each mean update. For adjacent values `1e16` and `1e16 + 2`, the returned mean rounds to `1e16` and the variance is exactly one.
 - **Corrected two-pass** calls the existing `Mean`, then sums squared deviations and residuals in a second pass. Subtracting the squared average residual corrects the variance around the rounded mean. The method is a benchmark control. Its subtraction can lose precision when the variance is small relative to the correction.
 
 All three read the same inputs and return both outputs. The independent and
-two-pass means match the existing `Mean` rounding. For `[1e16, 1, 1]`, that
-mean is `3333333333333333.5` and the shared mean is `3333333333333334.0`.
+two-pass means match the typed `Mean` rounding. For mapped values
+`[1e16, 1, 1]`, the right fold adds the two ones first. All three methods give
+`3333333333333334.0` on that input.
 The benchmark checks a shifted reference and analytical constant, cluster and
 outlier fixtures. Each timed call perturbs one input and consumes both outputs.
 Each size has 12 matched samples covering all six orders twice.
 
-Median microseconds per call on Apple M4, macOS 27.2 arm64, Mojo 1.1.0
+The recorded trial used a left-to-right typed mean. Median microseconds per call on Apple M4, macOS 27.2 arm64, Mojo 1.1.0
 (8189361e), main at `7233ced` plus these changes, with contraction disabled:
 
 | Run (seed) | Elements | Independent | Shared | Corrected two-pass |

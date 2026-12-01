@@ -47,7 +47,7 @@ means J was faster:
 All nine benchmark outputs agreed before timing in every run. Inputs are Float64
 vectors. Timings include mutation, API evaluation, allocation/destruction, and
 checksum consumption; compilation, startup, input setup, and serialization are
-excluded. This is the compiled `Expr` API, not the legacy lazy API or a general
+excluded. This is the compiled `Expr` API, not the typed lazy API or a general
 Mojo-versus-J comparison. No profiling or assembly audit establishes the cause.
 
 [Final raw samples and conformance outputs](results.json) and
@@ -70,5 +70,5 @@ assertion branches.
 
 For this recorded comparison, no Linux execution, remote CI, exhaustive IEEE tests, full-J suite, memory
 profiling, assembly audit, or quiet-host timing study was performed. General
-arrays, additional J grammar, other J versions, and the legacy API remain
+arrays, additional J grammar, other J versions, and the typed composition API remain
 outside this comparison. See [method and reproduction steps](README.md).

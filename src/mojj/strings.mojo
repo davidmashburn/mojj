@@ -1,5 +1,11 @@
 """Compile literal J phrases into the same typed verbs used by Mojo callers."""
 from std.collections import List
+from std.math import isnan
+from ._optimizer import (
+    _lower, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
+    _reduce_map, _sum_pair_means,
+)
+from .scientific import diff
 from ._syntax import Kind, NumberKind, Part, parse
 from .array_modifiers import Dot, Prefix, Rank, Suffix
 from .arrays import (
@@ -7,6 +13,9 @@ from .arrays import (
     Drop, Curtail, ReverseRotate, Transpose,
 )
 from .circle import Circle
+from ._numpy_verbs import NumpyVerb
+from .dense import Diagonal, Matmul, Solve
+from .diagonal import diagonal_dot
 from .modifiers import BondVerbs, Reflex, Repeat
 from .nouns import Noun, NounDType, NounProvider
 from .predicates import (
@@ -23,12 +32,13 @@ from .verbs import (
 
 struct _Syntax[source: StringLiteral, session: Bool = False]:
     comptime ast = parse(String(Self.source), Self.session)
+    comptime lowered = _lower(Self.ast)
 
 
 struct _Value[source: StringLiteral, node: Int, session: Bool = False](NounProvider):
     @staticmethod
     def value() raises -> Noun:
-        comptime ast = _Syntax[Self.source, Self.session].ast
+        comptime ast = _Syntax[Self.source, Self.session].lowered
         comptime current = ast.nodes[Self.node]
         comptime if current.kind == Kind.LITERAL:
             comptime first = current.a
@@ -103,10 +113,14 @@ struct _VerbAt[index: Int, *candidates: Verb]:
 
 
 struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
-    comptime ast = _Syntax[Self.source, Self.session].ast
+    comptime ast = _Syntax[Self.source, Self.session].lowered
     comptime current = Self.ast.nodes[Self.node]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
+    comptime has_axis = Self.current.a != 0 and (
+        Self.current.kind == Kind.NUMPY_DIFF or Self.current.kind == Kind.NUMPY_SUM
+    )
+    comptime axis = Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0
     # Match Kind's indices. Parser-only kinds occupy slots but never execute as
     # verbs. Each selected type keeps its own ranks, kernels, and description.
     comptime Implementation = _VerbAt[
@@ -174,14 +188,54 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         Suffix[_Verb[Self.source, Self.current.a, Self.session]],
         Dot[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
         Repeat[_Verb[Self.source, Self.current.a, Self.session], Self.repeat_count],
+        Right,  # NAME
+        Diagonal,
+        Matmul,
+        Solve,
+        NumpyVerb[Kind.NUMPY_ADD],
+        NumpyVerb[Kind.NUMPY_DIFF, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_SUM, Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:
+        comptime n = Self.current
+        comptime ast = Self.ast
+        comptime if n.kind == Kind.SUFFIX and _is_sum(ast, n.a):
+            if y.is_vector() and y.is_float64():
+                var sums = _suffix_sum(y)
+                # A NaN anywhere propagates to the first suffix. The generic
+                # fold determines payload selection when two NaNs meet.
+                if sums.length() == 0 or not isnan(sums.float_values[0]):
+                    return sums^
+                return Suffix[Insert[Plus]].monad(y)
+        elif n.kind == Kind.FORK and ast.nodes[n.a].kind == Kind.DROP and ast.nodes[n.b].kind == Kind.MINUS and ast.nodes[n.c].kind == Kind.CURTAIL:
+            if y.is_vector() and y.is_float64():
+                return Noun.from_owned_float64(diff(y.float_values))
+        elif _mapped_reduction(ast, Self.node):
+            if y.is_vector() and y.is_float64():
+                return _reduce_map[ast.nodes[n.b].kind.code, False, _is_mean(ast, n.a)](y, y)
         return Self.Implementation.monad(y)
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
+        comptime n = Self.current
+        comptime ast = Self.ast
+        comptime if n.kind == Kind.COMPOSE and ast.nodes[n.a].kind == Kind.DIAGONAL and _is_sum_product(ast, n.b):
+            return diagonal_dot(x, y)
+        elif n.kind == Kind.COMPOSE and _mapped_reduction(ast, n.a) and ast.nodes[n.b].kind == Kind.MINUS:
+            if (
+                x.is_vector() and x.is_float64() and y.is_float64()
+                and (y.is_scalar() or (y.is_vector() and x.length() == y.length()))
+            ):
+                comptime op = ast.nodes[ast.nodes[n.a].b].kind
+                comptime mean = _is_mean(ast, ast.nodes[n.a].a)
+                return _reduce_map[op.code, True, mean](x, y)
+        elif n.kind == Kind.COMPOSE and _is_sum(ast, n.a) and _is_pair_mean(ast, n.b):
+            if x.is_scalar() and x.is_int() and x.as_int() == 2 and y.is_float64() and y.is_vector():
+                var total = _sum_pair_means(y)
+                if not isnan(total.float_value):
+                    return total^
         return Self.Implementation.dyad(x, y)
 
     @staticmethod

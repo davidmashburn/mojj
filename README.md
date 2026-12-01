@@ -1,6 +1,6 @@
 # Mojj
 
-Inspectable numerical composition in Mojo.
+A pre-alpha experiment in inspectable numerical composition in Mojo.
 
 Mojj builds calculations from small, typed operations. The same expression can
 describe its structure and evaluate runtime data. It is a deliberately small,
@@ -53,6 +53,8 @@ var output = jj.materialize[Pipeline](data)  # (x + 2) * 3
 
 `materialize` creates a fresh result list. The source list is not changed.
 
+The [NumPy and SciPy subset](docs/inventory/README.md) includes scalar operators for these pipelines, vector integration and differences, and byte and text conversions. Native Float64 array words support broadcasting addition, first differences, and axis sums in a single expression. See the [worked NumPy example](docs/SYNTAX.md#numpy-array-words). Mojj also exposes dense Float64 matrix products and pivoted solves, with optional Apple Accelerate dispatch. See [dense linear algebra](docs/SYNTAX.md#dense-linear-algebra) for the supported shapes and rounding contracts.
+
 ## Compiled J phrases
 
 Readable words and J symbols share one bounded grammar and typed verb model:
@@ -63,7 +65,7 @@ var rms = Words.reduce(data)</code></pre>
 
 Bare verb sequences form J trains. `Expr["minus square"].apply(3.0)` is -6;
 `Expr["minus of square"].apply(3.0)` is -9. Composition requires `of` or `@:`.
-Mean is the derived fork `(+/ % #)`, and its empty-vector result is zero.
+Mean is the derived fork `(+/ % #)`. An empty vector has sum and tally zero, so its mean is NaN.
 
 The showcase imports the shorthand with `from mojj import jj`. Wrap Mojo data
 with `jj(3)` or `jj([2, 4])`. For a scalar or typed list `x`, the explicit
@@ -85,8 +87,7 @@ transfers its storage into evaluation. Pass a temporary directly, or use
 inspectable structure through `describe()`. See the
 [input ownership probe](tests/perf/ownership.md).
 
-See [syntax and migration](docs/SYNTAX.md) for the breaking changes from the
-prototype and [compatibility](docs/COMPATIBILITY.md) for supported valences,
+See [phrase syntax](docs/SYNTAX.md) for trains and composition and [compatibility](docs/COMPATIBILITY.md) for supported valences,
 numerical policies, reference evidence, and limits. A bounded
 [live comparison with J](tests/reference/RESULTS.md) records conformance and
 performance for the compiled `Expr` API.
@@ -128,8 +129,7 @@ repository's `src` or precompiled `build` directory to Mojo's import path with `
   `After[Operation, Reduction]`.
 - `evaluate[Reduction](data)` returns a scalar;
   `materialize[Series](data)` returns a new list.
-- Empty maps produce an empty list; empty sums return zero; empty means raise
-  `mean requires nonempty input`.
+- An empty map produces an empty list. An empty sum returns zero. An empty mean returns NaN.
 - Descriptions retain the authored tree. They do not reflect arbitrary Mojo
   function bodies or represent a runtime-editable graph.
 
@@ -155,8 +155,8 @@ var pair = Pair.evaluate(selected)
 print(pair[0], pair[1])  # 8.0, 17.0
 ```
 
-`SharedReduce` applies the shared transform once per input, then updates the
-left and right folds in order. Each evaluation starts with fresh state.
+`SharedReduce` visits inputs from last to first in logical view order. For each
+input it applies the shared transform once and updates the left fold before the right. Each evaluation starts with fresh state.
 Implement `StreamingFold` to supply a custom accumulator. Errors propagate
 from the first failing update or finish. J expression forks continue to use
 their ordinary branch evaluation rules.
@@ -184,8 +184,8 @@ traversal interface whose index must already be valid.
 
 ## Scope and numerical behavior
 
-Typed `Sum` and `Mean` accumulate left to right with ordinary Float64
-arithmetic, without compensated summation or overflow protection.
+Typed `Sum` and `Mean` group Float64 additions from the right. For three
+values the sum is `a + (b + c)`.
 `PopulationMoments` has its own checked, compensated recurrence, described
 above. Mojj has no algebraic rewrite engine or general automatic fusion pass.
 The tasks disable floating-point contraction;

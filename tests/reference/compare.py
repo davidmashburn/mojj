@@ -229,6 +229,8 @@ def emit(id: String, value: Noun) raises:
 
 
 def number(token: str) -> int | float | str:
+    if token.lower() in ("nan", "-nan", "+nan") or token == "_.":
+        return "NaN"  # Preserve the result in strict JSON.
     if "j" in token:
         return token  # Complex is an intentionally unsupported domain.
     token = token.replace("_", "-")

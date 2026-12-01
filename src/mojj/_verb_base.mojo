@@ -130,8 +130,4 @@ def _checked_neg(value: Int) raises -> Int:
 
 
 def _float_divide(numerator: Float64, denominator: Float64) -> Float64:
-    # J specifies the indeterminate 0%0 case as 0.  Other zero denominators
-    # retain IEEE division behavior (signed infinity where supported).
-    if numerator == 0.0 and denominator == 0.0:
-        return 0.0
     return numerator / denominator

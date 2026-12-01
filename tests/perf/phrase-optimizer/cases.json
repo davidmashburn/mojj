@@ -1,0 +1,682 @@
+[
+  {
+    "id": 0,
+    "name": "numpy.positive",
+    "phrase": "plus x",
+    "expected": [
+      1.0,
+      4.0,
+      2.0,
+      8.0
+    ]
+  },
+  {
+    "id": 1,
+    "name": "numpy.negative",
+    "phrase": "negate x",
+    "expected": [
+      -1.0,
+      -4.0,
+      -2.0,
+      -8.0
+    ]
+  },
+  {
+    "id": 2,
+    "name": "numpy.square",
+    "phrase": "square x",
+    "expected": [
+      1.0,
+      16.0,
+      4.0,
+      64.0
+    ]
+  },
+  {
+    "id": 3,
+    "name": "numpy.sqrt",
+    "phrase": "sqrt x",
+    "expected": [
+      1.0,
+      2.0,
+      1.4142135623730951,
+      2.8284271247461903
+    ]
+  },
+  {
+    "id": 4,
+    "name": "numpy.absolute",
+    "phrase": "abs x",
+    "expected": [
+      1.0,
+      4.0,
+      2.0,
+      8.0
+    ]
+  },
+  {
+    "id": 5,
+    "name": "numpy.sign",
+    "phrase": "times x",
+    "expected": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "id": 6,
+    "name": "numpy.reciprocal",
+    "phrase": "divide x",
+    "expected": [
+      1.0,
+      0.25,
+      0.5,
+      0.125
+    ]
+  },
+  {
+    "id": 7,
+    "name": "numpy.exp",
+    "phrase": "power x",
+    "expected": [
+      2.718281828459045,
+      54.598150033144236,
+      7.38905609893065,
+      2980.9579870417283
+    ]
+  },
+  {
+    "id": 8,
+    "name": "numpy.log",
+    "phrase": "log x",
+    "expected": [
+      0.0,
+      1.3862943611198906,
+      0.6931471805599453,
+      2.0794415416798357
+    ]
+  },
+  {
+    "id": 9,
+    "name": "numpy.sin",
+    "phrase": "sin x",
+    "expected": [
+      0.8414709848078965,
+      -0.7568024953079283,
+      0.9092974268256817,
+      0.9893582466233818
+    ]
+  },
+  {
+    "id": 10,
+    "name": "numpy.cos",
+    "phrase": "cos x",
+    "expected": [
+      0.5403023058681398,
+      -0.6536436208636119,
+      -0.4161468365471424,
+      -0.14550003380861354
+    ]
+  },
+  {
+    "id": 11,
+    "name": "numpy.tan",
+    "phrase": "3 circle x",
+    "expected": [
+      1.557407724654902,
+      1.1578212823495775,
+      -2.185039863261519,
+      -6.799711455220378
+    ]
+  },
+  {
+    "id": 12,
+    "name": "numpy.sinh",
+    "phrase": "5 circle x",
+    "expected": [
+      1.1752011936438014,
+      27.289917197127753,
+      3.6268604078470186,
+      1490.4788257895502
+    ]
+  },
+  {
+    "id": 13,
+    "name": "numpy.cosh",
+    "phrase": "6 circle x",
+    "expected": [
+      1.5430806348152437,
+      27.308232836016487,
+      3.7621956910836314,
+      1490.479161252178
+    ]
+  },
+  {
+    "id": 14,
+    "name": "numpy.tanh",
+    "phrase": "7 circle x",
+    "expected": [
+      0.7615941559557649,
+      0.999329299739067,
+      0.9640275800758169,
+      0.9999997749296758
+    ]
+  },
+  {
+    "id": 15,
+    "name": "numpy.arcsinh",
+    "phrase": "_5 circle x",
+    "expected": [
+      0.881373587019543,
+      2.0947125472611012,
+      1.4436354751788103,
+      2.7764722807237177
+    ]
+  },
+  {
+    "id": 16,
+    "name": "numpy.arctan",
+    "phrase": "_3 circle x",
+    "expected": [
+      0.7853981633974483,
+      1.3258176636680326,
+      1.1071487177940906,
+      1.446441332248135
+    ]
+  },
+  {
+    "id": 17,
+    "name": "numpy.arccosh",
+    "phrase": "_6 circle x",
+    "expected": [
+      0.0,
+      2.0634370688955608,
+      1.3169578969248166,
+      2.7686593833135738
+    ]
+  },
+  {
+    "id": 18,
+    "name": "numpy.floor",
+    "phrase": "floor x",
+    "expected": [
+      1.0,
+      4.0,
+      2.0,
+      8.0
+    ]
+  },
+  {
+    "id": 19,
+    "name": "numpy.ceil",
+    "phrase": "ceil x",
+    "expected": [
+      1.0,
+      4.0,
+      2.0,
+      8.0
+    ]
+  },
+  {
+    "id": 20,
+    "name": "numpy.sum",
+    "phrase": "sum x",
+    "expected": 15.0
+  },
+  {
+    "id": 21,
+    "name": "numpy.mean",
+    "phrase": "mean x",
+    "expected": 3.75
+  },
+  {
+    "id": 22,
+    "name": "numpy.min",
+    "phrase": "min insert x",
+    "expected": 1.0
+  },
+  {
+    "id": 23,
+    "name": "numpy.max",
+    "phrase": "max insert x",
+    "expected": 8.0
+  },
+  {
+    "id": 24,
+    "name": "numpy.prod",
+    "phrase": "times insert x",
+    "expected": 64.0
+  },
+  {
+    "id": 25,
+    "name": "numpy.cumsum",
+    "phrase": "sum prefix x",
+    "expected": [
+      1.0,
+      5.0,
+      7.0,
+      15.0
+    ]
+  },
+  {
+    "id": 26,
+    "name": "numpy.cumprod",
+    "phrase": "(times insert) prefix x",
+    "expected": [
+      1.0,
+      4.0,
+      8.0,
+      64.0
+    ]
+  },
+  {
+    "id": 27,
+    "name": "numpy.arcsin",
+    "phrase": "_1 circle a",
+    "expected": [
+      -0.5235987755982988,
+      0.25268025514207865,
+      0.848062078981481
+    ]
+  },
+  {
+    "id": 28,
+    "name": "numpy.arccos",
+    "phrase": "_2 circle a",
+    "expected": [
+      2.0943951023931957,
+      1.318116071652818,
+      0.7227342478134157
+    ]
+  },
+  {
+    "id": 29,
+    "name": "numpy.arctanh",
+    "phrase": "_7 circle a",
+    "expected": [
+      -0.5493061443340549,
+      0.2554128118829953,
+      0.9729550745276566
+    ]
+  },
+  {
+    "id": 30,
+    "name": "numpy.add",
+    "phrase": "x plus y",
+    "expected": [
+      3.0,
+      5.0,
+      5.0,
+      12.0
+    ]
+  },
+  {
+    "id": 31,
+    "name": "numpy.subtract",
+    "phrase": "x minus y",
+    "expected": [
+      -1.0,
+      3.0,
+      -1.0,
+      4.0
+    ]
+  },
+  {
+    "id": 32,
+    "name": "numpy.multiply",
+    "phrase": "x times y",
+    "expected": [
+      2.0,
+      4.0,
+      6.0,
+      32.0
+    ]
+  },
+  {
+    "id": 33,
+    "name": "numpy.divide",
+    "phrase": "x divide y",
+    "expected": [
+      0.5,
+      4.0,
+      0.6666666666666666,
+      2.0
+    ]
+  },
+  {
+    "id": 34,
+    "name": "numpy.power",
+    "phrase": "x power y",
+    "expected": [
+      1.0,
+      4.0,
+      8.0,
+      4096.0
+    ]
+  },
+  {
+    "id": 35,
+    "name": "numpy.remainder",
+    "phrase": "y residue x",
+    "expected": [
+      1.0,
+      0.0,
+      2.0,
+      0.0
+    ]
+  },
+  {
+    "id": 36,
+    "name": "numpy.minimum",
+    "phrase": "x min y",
+    "expected": [
+      1.0,
+      1.0,
+      2.0,
+      4.0
+    ]
+  },
+  {
+    "id": 37,
+    "name": "numpy.maximum",
+    "phrase": "x max y",
+    "expected": [
+      2.0,
+      4.0,
+      3.0,
+      8.0
+    ]
+  },
+  {
+    "id": 38,
+    "name": "numpy.equal",
+    "phrase": "x equal y",
+    "expected": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": 39,
+    "name": "numpy.not_equal",
+    "phrase": "x unequal y",
+    "expected": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": 40,
+    "name": "numpy.less",
+    "phrase": "x less y",
+    "expected": [
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  {
+    "id": 41,
+    "name": "numpy.greater",
+    "phrase": "x greater y",
+    "expected": [
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  {
+    "id": 42,
+    "name": "numpy.less_equal",
+    "phrase": "x less_equal y",
+    "expected": [
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  {
+    "id": 43,
+    "name": "numpy.greater_equal",
+    "phrase": "x greater_equal y",
+    "expected": [
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  {
+    "id": 44,
+    "name": "numpy.dot",
+    "phrase": "x dot y",
+    "expected": 44.0
+  },
+  {
+    "id": 45,
+    "name": "numpy.inner",
+    "phrase": "x dot y",
+    "expected": 44.0
+  },
+  {
+    "id": 46,
+    "name": "numpy.matmul",
+    "phrase": "x dot y",
+    "expected": 44.0
+  },
+  {
+    "id": 47,
+    "name": "numpy.diff",
+    "phrase": "(behead x) - curtail x",
+    "expected": [
+      3.0,
+      -2.0,
+      6.0
+    ]
+  },
+  {
+    "id": 48,
+    "name": "numpy.ptp",
+    "phrase": "(max insert x) - min insert x",
+    "expected": 7.0
+  },
+  {
+    "id": 49,
+    "name": "numpy.var",
+    "phrase": "mean square x - mean x",
+    "expected": 7.1875
+  },
+  {
+    "id": 50,
+    "name": "numpy.std",
+    "phrase": "sqrt mean square x - mean x",
+    "expected": 2.680951323690902
+  },
+  {
+    "id": 51,
+    "name": "numpy.flip",
+    "phrase": "reverse x",
+    "expected": [
+      8.0,
+      2.0,
+      4.0,
+      1.0
+    ]
+  },
+  {
+    "id": 52,
+    "name": "numpy.roll",
+    "phrase": "1 rotate x",
+    "expected": [
+      4.0,
+      2.0,
+      8.0,
+      1.0
+    ]
+  },
+  {
+    "id": 53,
+    "name": "numpy.ravel",
+    "phrase": "ravel (2 2 reshape x)",
+    "expected": [
+      1.0,
+      4.0,
+      2.0,
+      8.0
+    ]
+  },
+  {
+    "id": 54,
+    "name": "numpy.reshape",
+    "phrase": "2 2 reshape x",
+    "expected": [
+      [
+        1.0,
+        4.0
+      ],
+      [
+        2.0,
+        8.0
+      ]
+    ]
+  },
+  {
+    "id": 55,
+    "name": "numpy.transpose",
+    "phrase": "transpose (2 2 reshape x)",
+    "expected": [
+      [
+        1.0,
+        2.0
+      ],
+      [
+        4.0,
+        8.0
+      ]
+    ]
+  },
+  {
+    "id": 56,
+    "name": "numpy.arange",
+    "phrase": "iota 4",
+    "expected": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": 57,
+    "name": "numpy.concatenate",
+    "phrase": "x append y",
+    "expected": [
+      1.0,
+      4.0,
+      2.0,
+      8.0,
+      2.0,
+      1.0,
+      3.0,
+      4.0
+    ]
+  },
+  {
+    "id": 58,
+    "name": "numpy.take",
+    "phrase": "0 2 gather x",
+    "expected": [
+      1.0,
+      2.0
+    ]
+  },
+  {
+    "id": 59,
+    "name": "numpy.linalg.norm",
+    "phrase": "sqrt sum square x",
+    "expected": 9.219544457292887
+  },
+  {
+    "id": 60,
+    "name": "scipy.linalg.norm",
+    "phrase": "sqrt sum square x",
+    "expected": 9.219544457292887
+  },
+  {
+    "id": 61,
+    "name": "scipy.integrate.trapezoid",
+    "phrase": "sum 2 mean prefix x",
+    "expected": 10.5
+  },
+  {
+    "id": 62,
+    "name": "numpy.trapezoid",
+    "phrase": "sum 2 mean prefix x",
+    "expected": 10.5
+  },
+  {
+    "id": 63,
+    "name": "scipy.integrate.cumulative_trapezoid",
+    "phrase": "sum prefix 2 mean prefix x",
+    "expected": [
+      2.5,
+      5.5,
+      10.5
+    ]
+  },
+  {
+    "id": 64,
+    "name": "scipy.special.expit",
+    "phrase": "divide 1 + power negate a",
+    "expected": [
+      0.3775406687981454,
+      0.5621765008857981,
+      0.679178699175393
+    ]
+  },
+  {
+    "id": 65,
+    "name": "scipy.spatial.distance.euclidean",
+    "phrase": "sqrt sum square x - y",
+    "expected": 5.196152422706632
+  },
+  {
+    "id": 66,
+    "name": "scipy.spatial.distance.sqeuclidean",
+    "phrase": "sum square x - y",
+    "expected": 27.0
+  },
+  {
+    "id": 67,
+    "name": "scipy.spatial.distance.cityblock",
+    "phrase": "sum abs x - y",
+    "expected": 9.0
+  },
+  {
+    "id": 68,
+    "name": "scipy.spatial.distance.chebyshev",
+    "phrase": "max insert abs x - y",
+    "expected": 4.0
+  },
+  {
+    "id": 69,
+    "name": "scipy.stats.gmean",
+    "phrase": "power mean log x",
+    "expected": 2.82842712474619
+  },
+  {
+    "id": 70,
+    "name": "scipy.stats.hmean",
+    "phrase": "divide mean divide x",
+    "expected": 2.1333333333333333
+  }
+]

@@ -1,0 +1,52 @@
+# NumPy and SciPy in Mojj
+
+Import the nine original ports with `import mojj as jj`. The scalar operators work inside inspectable expressions. For example, `jj.evaluate[jj.Mean[jj.Map[jj.Expit]]](samples)` computes the mean logistic response of a Float64 vector. The other six functions take ordinary Mojo values directly.
+
+| Fit | Upstream function | Mojj call | Supported contract |
+| --- | --- | --- | --- |
+| Great | numpy.expm1 | `jj.Expm1.apply(x)` | Float64 exponential minus one, including values near zero |
+| Great | numpy.log1p | `jj.Log1p.apply(x)` | Float64 natural log of one plus x, including values near zero |
+| Great | scipy.special.expit | `jj.Expit.apply(x)` | Float64 logistic sigmoid |
+| Middle | numpy.diff | `jj.diff(y)` | First differences of a Float64 vector |
+| Middle | scipy.integrate.trapezoid | `jj.trapezoid(y, dx=1.0)` | Scalar integral for uniformly spaced Float64 samples, accumulated in input order |
+| Middle | scipy.integrate.cumulative_trapezoid | `jj.cumulative_trapezoid(y, dx=1.0)` | One partial integral per interval, initial omitted. Empty input raises. |
+| Terrible | numpy.packbits | `jj.packbits(bits)` | Int vector to UInt8 vector, nonzero means one, MSB first, final byte zero-padded |
+| Terrible | numpy.unpackbits | `jj.unpackbits(data)` | UInt8 vector to eight UInt8 bits per byte, MSB first, including padding |
+| Terrible | numpy.binary_repr | `jj.binary_repr(value)` | Machine Int to unpadded signed binary text |
+
+The fit measures how naturally the operation composes in Mojj. A unary real kernel can plug directly into `Map`. Differences and integration need access to neighboring samples. Packing and formatting work as standalone Mojo utilities, but UInt8 buffers and text cannot feed the existing Float64 expression pipeline. API compatibility is limited to the signatures above. In particular, the integration helpers take spacing as their second argument. Use `dx=` when translating SciPy code, where the second positional argument is a coordinate array.
+
+## Native Float64 array words
+
+| Upstream name | Mojj phrase and typed entry point | Verified slice | Remaining options include |
+| --- | --- | --- | --- |
+| numpy.add | `x numpy_add y`, `jj.numpy_add(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.diff | `numpy_diff y`, `jj.numpy_diff(y, axis=k)` | First differences, default last axis or one signed axis | Higher orders, prepend/append, Boolean and unsigned inputs |
+| numpy.sum | `numpy_sum y`, `jj.numpy_sum(y, axis=k)` | Whole-array or single-axis reduction, including empty and scalar input | Axis tuples, dtype, keepdims, initial, masks and supplied output |
+
+The [worked phrase](../SYNTAX.md#numpy-array-words) composes all three.
+The [offline replay](../../tests/numpy/replay.mojo) checks results against
+fixtures from NumPy 2.5.5. Compatibility here covers value, dtype, shape and
+the listed failure cases for owned Float64 nouns.
+
+## Inventory
+
+The [searchable CSV](scientific.csv) records one qualified name, its discovery kind, its fit, and the reason for the rating. These are rule-based estimates for porting the core operation. The middle category includes unreviewed entries that have no more specific rule. Assignment to a category does not establish upstream compatibility.
+
+| Release | Great | Middle | Terrible | Total |
+| --- | ---: | ---: | ---: | ---: |
+| NumPy 2.5.5 | 113 | 1,298 | 1,076 | 2,487 |
+| SciPy 1.18.0 | 67 | 2,191 | 1,458 | 3,716 |
+
+Coverage combines public Python function and method entries from each project's Sphinx inventory with non-class callable exports of the documented public modules. The generator also follows canonical submodules in explicit export lists. Runtime discovery captures ufuncs, distribution objects, aliases and generated BLAS/LAPACK wrappers. Qualified aliases have separate rows. Classes, undocumented instance methods, private names, C/Cython-only APIs and the optional NumPy mypy plugin are outside this census. See the [NumPy reference](https://numpy.org/doc/2.5/reference/) and [SciPy reference](https://docs.scipy.org/doc/scipy-1.18.0/reference/).
+
+To reproduce from the repository root with a temporary Python environment, run the commands below. The Python packages are inventory tools only. Mojj builds and runs with its existing Mojo dependencies.
+
+```sh
+api_dir=$(mktemp -d)
+curl -fsSL https://numpy.org/doc/2.5/objects.inv -o "$api_dir/numpy.inv"
+curl -fsSL https://docs.scipy.org/doc/scipy-1.18.0/objects.inv -o "$api_dir/scipy.inv"
+uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0 \
+  python tools/inventory_scientific.py "$api_dir" "$api_dir/scientific.csv"
+cmp docs/inventory/scientific.csv "$api_dir/scientific.csv"
+```

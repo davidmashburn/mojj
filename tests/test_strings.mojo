@@ -1,6 +1,6 @@
 """J semantic fixtures through the public compile-time string facade."""
 from std.collections import List
-from std.math import abs, sqrt
+from std.math import abs, isnan, sqrt
 from std.memory import bitcast
 from std.testing import assert_equal, assert_true, assert_raises
 from mojj import jj
@@ -54,8 +54,8 @@ def test_reductions_and_rms() raises:
         _ = Expr["sqrt mean square"].reduce(data)
     var empty = List[Float64]()
     assert_equal(Expr["sum"].reduce(empty), 0.0)
-    assert_equal(Expr["mean"].reduce(empty), 0.0)
-    assert_equal(Expr["sqrt of mean of square"].reduce(empty), 0.0)
+    assert_true(isnan(Expr["mean"].reduce(empty)))
+    assert_true(isnan(Expr["sqrt of mean of square"].reduce(empty)))
 
 
 def test_binding_and_sentences() raises:
@@ -93,7 +93,7 @@ def test_rank_and_modifier_binding() raises:
 
 
 def test_domains_and_reuse() raises:
-    assert_equal(Expr["0 % 0"].value().as_float(), 0.0)
+    assert_true(isnan(Expr["0 % 0"].value().as_float()))
     with assert_raises():
         _ = Expr["%:"].apply(-1.0)
     var short: List[Float64] = [1.0, -2.0]

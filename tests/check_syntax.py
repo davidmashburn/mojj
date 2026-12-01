@@ -161,6 +161,9 @@ def _negative_cases() -> list[tuple[str, str, str, str]]:
     cases = [
         ("empty", "", "describe", "Mojj syntax at byte 0:"),
         ("unknown-word", "mystery", "apply", "Mojj syntax at byte 0:"),
+        ("dotted-numpy-name", "numpy.add", "describe", "unknown word 'numpy'"),
+        ("missing-axis", "numpy_sum axis", "describe", "axis requires an integer literal"),
+        ("real-axis", "numpy_diff axis 1.0", "describe", "axis requires an integer literal"),
         ("trailing-junk", "square ?", "map", "Mojj syntax at byte 7:"),
         ("dangling-of", "square of", "reduce", "Mojj syntax at byte"),
         ("dangling-at-colon", "square @:", "describe", "Mojj syntax at byte"),

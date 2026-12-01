@@ -1,4 +1,4 @@
-"""Bounded J parse-table subset, evaluated only at compile time.
+"""Bounded J parse-table subset for compilation and source inspection.
 
 Words normalize to the same terms as symbols. Reductions build syntax nodes;
 no user noun sentence is executed by the parser.
@@ -97,6 +97,12 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime DOT = Self(56)
     comptime REPEAT = Self(57)
     comptime NAME = Self(58)  # Session noun reference
+    comptime DIAGONAL = Self(59)
+    comptime MATMUL = Self(60)
+    comptime SOLVE = Self(61)
+    comptime NUMPY_ADD = Self(62)
+    comptime NUMPY_DIFF = Self(63)
+    comptime NUMPY_SUM = Self(64)
 
     def __eq__(self, other: Self) -> Bool:
         return self.code == other.code
@@ -156,11 +162,29 @@ struct Term(ImplicitlyCopyable):
     var kind: Kind
     var position: Int
 
+    # Written extent, tracked only when explaining a phrase. position stays
+    # anchored at the operator for diagnostics, even after a reduction.
+    var start: Int
+    var end: Int
+
     def __init__(out self, part: Part, position: Int = 0, node: Int = 0, kind: Kind = Kind.RIGHT):
         self.part = part
         self.node = node
         self.kind = kind
         self.position = position
+        self.start = position
+        self.end = position
+
+
+struct WrittenGroup(ImplicitlyCopyable):
+    var kind: Kind
+    var start: Int
+    var end: Int
+
+    def __init__(out self, kind: Kind, start: Int, end: Int):
+        self.kind = kind
+        self.start = start
+        self.end = end
 
 
 def _digit(ch: Int) -> Bool:
@@ -194,20 +218,31 @@ struct Syntax:
     var numbers: List[Number]
     var tokens: List[Term]
     var stack: List[Term]
+    var groups: List[WrittenGroup]
+    var trace: Bool
     var root: Int
     var part: Part
     var error: String
 
-    def __init__(out self, var source: String):
+    def __init__(out self, var source: String, trace: Bool = False):
         self.source = source^
         self.position = 0
         self.nodes = [Node(Kind.RIGHT, 0)]
         self.numbers = List[Number]()
         self.tokens = [Term(Part.MARK)]
         self.stack = [Term(Part.MARK), Term(Part.MARK), Term(Part.MARK), Term(Part.MARK)]
+        self.groups = List[WrittenGroup]()
+        self.trace = trace
         self.root = 0
         self.part = Part.VERB
         self.error = ""
+
+    def name_at(self, var i: Int) -> String:
+        var name = String()
+        while _letter(self.byte(i)) or _digit(self.byte(i)) or self.byte(i) == 95:
+            name += String(chr(self.byte(i)))
+            i += 1
+        return name
 
     def byte(self, index: Int) -> Int:
         if index < 0 or index >= self.source.byte_length():
@@ -388,6 +423,27 @@ struct Syntax:
         else:
             self.tokens.append(Term(Part.NOUN, position, node))
 
+    def verb_with_axis(mut self, kind: Kind, start: Int):
+        self.skip()
+        var axis = 0
+        if self.name_at(self.position) == "axis":
+            self.position += 4
+            self.skip()
+            var position = self.position
+            if not self.number_start():
+                self.fail(position, "axis requires an integer literal")
+                return
+            var index = len(self.numbers)
+            self.number()
+            if self.error != "":
+                return
+            if self.numbers[index].kind == NumberKind.REAL:
+                self.fail(position, "axis requires an integer literal")
+                return
+            axis = self.add(Kind.LITERAL, position, index, 1)
+        var node = self.add(kind, start, axis)
+        self.tokens.append(Term(Part.VERB, start, node, kind))
+
     def tokenize(mut self, session: Bool):
         var nesting = 0
         while self.error == "":
@@ -462,6 +518,9 @@ struct Syntax:
                         Term(Part.ADVERB, start, kind=Kind.SUFFIX)
                     )
                     continue
+                elif word == "numpy_diff" or word == "numpy_sum":
+                    self.verb_with_axis(Kind.NUMPY_DIFF if word == "numpy_diff" else Kind.NUMPY_SUM, start)
+                    continue
                 elif word == "dot":
                     self.dot(start)
                     continue
@@ -484,6 +543,14 @@ struct Syntax:
                         kind = Kind.PLUS
                     elif word == "minus" or word == "negate":
                         kind = Kind.MINUS
+                    elif word == "numpy_add":
+                        kind = Kind.NUMPY_ADD
+                    elif word == "diagonal":
+                        kind = Kind.DIAGONAL
+                    elif word == "matmul":
+                        kind = Kind.MATMUL
+                    elif word == "solve":
+                        kind = Kind.SOLVE
                     elif word == "times":
                         kind = Kind.TIMES
                     elif word == "divide":
@@ -724,10 +791,19 @@ struct Syntax:
     def top(self, offset: Int) -> Term:
         return self.stack[len(self.stack) - 1 - offset]
 
-    def replace(mut self, offset: Int, count: Int, result: Term):
+    def replace(
+        mut self, offset: Int, count: Int, var result: Term,
+        written: Optional[Kind] = None,
+    ):
         var next = List[Term]()
         var first = len(self.stack) - offset - count
         var last = len(self.stack) - offset
+        if self.trace:
+            # Stack order is the reverse of source order.
+            result.start = self.stack[last - 1].start
+            result.end = self.stack[first].end
+            if written:
+                self.groups.append(WrittenGroup(written.value(), result.start, result.end))
         for index in range(len(self.stack)):
             if index == first:
                 next.append(result)
@@ -808,7 +884,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.MONAD, q.position, q.node, r.node)
-            self.replace(1, 2, Term(Part.NOUN, q.position, node))
+            self.replace(1, 2, Term(Part.NOUN, q.position, node), Kind.MONAD)
         elif (
             _edge_avn(p.part)
             and q.part == Part.VERB
@@ -821,7 +897,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.MONAD, r.position, r.node, s.node)
-            self.replace(2, 2, Term(Part.NOUN, r.position, node))
+            self.replace(2, 2, Term(Part.NOUN, r.position, node), Kind.MONAD)
         elif (
             _edge_avn(p.part)
             and q.part == Part.NOUN
@@ -834,7 +910,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.DYAD, r.position, r.node, q.node, s.node)
-            self.replace(1, 3, Term(Part.NOUN, r.position, node))
+            self.replace(1, 3, Term(Part.NOUN, r.position, node), Kind.DYAD)
         elif _edge_avn(p.part) and _vn(q.part) and r.part == Part.ADVERB:
             if q.part != Part.VERB or self.is_cap(q):
                 if r.kind == Kind.INSERT:
@@ -914,7 +990,7 @@ struct Syntax:
                 if q.part == Part.NOUN:
                     left = self.add(Kind.CONSTANT, q.position, q.node)
                 node = self.add(Kind.FORK, q.position, left, r.node, s.node)
-            self.replace(1, 3, Term(Part.VERB, q.position, node))
+            self.replace(1, 3, Term(Part.VERB, q.position, node), Kind.FORK)
         elif _edge(p.part) and q.part == Part.VERB and r.part == Part.VERB:
             if self.is_cap(q) or self.is_cap(r):
                 self.fail(
@@ -922,7 +998,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.HOOK, q.position, q.node, r.node)
-            self.replace(1, 2, Term(Part.VERB, q.position, node))
+            self.replace(1, 2, Term(Part.VERB, q.position, node), Kind.HOOK)
         elif p.part == Part.OPEN and _vn(q.part) and r.part == Part.CLOSE:
             self.replace(0, 3, q)
         else:
@@ -940,6 +1016,15 @@ struct Syntax:
         self.tokenize(session)
         if len(self.tokens) == 1:
             self.fail(0, "expected an expression")
+        if self.trace:
+            # The scanner sometimes consumes trailing whitespace (e.g. after
+            # a numeric vector). Exclude it from the written token extent.
+            var end = self.source.byte_length()
+            for i in reversed(range(1, len(self.tokens))):
+                while end > self.tokens[i].position and _space(self.byte(end - 1)):
+                    end -= 1
+                self.tokens[i].end = end
+                end = self.tokens[i].position
         var next = len(self.tokens) - 1
         while self.error == "":
             if self.reduce_once():
@@ -961,7 +1046,7 @@ struct Syntax:
         self.part = result.part
 
 
-def parse(var source: String, session: Bool = False) -> Syntax:
-    var result = Syntax(source^)
+def parse(var source: String, session: Bool = False, trace: Bool = False) -> Syntax:
+    var result = Syntax(source^, trace)
     result.parse(session)
     return result^

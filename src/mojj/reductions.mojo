@@ -6,7 +6,7 @@ from .views import StridedView
 
 
 trait StreamingFold(Deinitable):
-    """Per-evaluation state for a left-to-right Float64 reduction."""
+    """Fold state receiving elements from last to first in logical view order."""
 
     def __init__(out self):
         ...
@@ -23,15 +23,22 @@ trait StreamingFold(Deinitable):
 
 
 struct SumFold[Op: ScalarOp = Identity](StreamingFold):
-    """Accumulate mapped values in order, starting at positive zero."""
+    """Prepend each mapped value to the right-folded sum."""
 
+    var _started: Bool
     var _total: Float64
 
     def __init__(out self):
+        self._started = False
         self._total = 0.0
 
     def update(mut self, value: Float64):
-        self._total += Self.Op.apply(value)
+        var item = Self.Op.apply(value)
+        if self._started:
+            self._total = item + self._total
+        else:
+            self._total = item
+            self._started = True
 
     def finish(self, count: Int) -> Float64:
         return self._total
@@ -53,8 +60,6 @@ struct MeanFold[Op: ScalarOp = Identity](StreamingFold):
         self._sum.update(value)
 
     def finish(self, count: Int) raises -> Float64:
-        if count == 0:
-            raise Error("mean requires nonempty input")
         return self._sum.finish(count) / Float64(count)
 
     @staticmethod
@@ -75,7 +80,7 @@ struct SharedReduce[Left: StreamingFold, Right: StreamingFold, Op: ScalarOp = Id
     ) raises -> Tuple[Float64, Float64]:
         var left = Self.Left()
         var right = Self.Right()
-        for index in range(len(view)):
+        for index in reversed(range(len(view))):
             var value = Self.Op.apply(view[index])
             left.update(value)
             right.update(value)

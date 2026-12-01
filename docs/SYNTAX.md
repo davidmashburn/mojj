@@ -4,12 +4,9 @@
 words and symbols produce the same typed verbs. Runtime inputs are `Noun` values;
 there is no runtime string parser or language interpreter.
 
-<a id="migration-from-01"></a>
-
 ## Trains and composition
 
-**Breaking change from the prototype:** bare verb sequences form J trains.
-Whitespace no longer means composition. Use `of` or `@:` explicitly:
+Bare verb sequences form J trains. Use `of` or `@:` for composition.
 
 | Phrase | At 3 | Structure |
 | --- | --- | --- |
@@ -19,13 +16,10 @@ Whitespace no longer means composition. Use `of` or `@:` explicitly:
 
 RMS is `sqrt of mean of square`. `sqrt mean square` is a fork whose middle
 verb applies mean dyadically. This has different domain and shape requirements.
-`negate` is retained as an alias for the ambivalent verb `minus`.
+`negate` is an alias for the ambivalent verb `minus`.
 
-Descriptions now expose J verb trees instead of the old map/reduction lowering.
-`apply` and `map` can raise domain or result-rank errors and callers need `raises`
-or error handling. Empty derived mean returns zero. The original typed
-`Mean[Source]` still rejects empty inputs, and `Sum[Source]` still accumulates
-left to right. Those legacy APIs keep their original contract.
+Descriptions show the J verb tree. `apply` and `map` can raise domain or
+result-rank errors. An empty sum returns zero. An empty mean returns NaN.
 
 ## Vocabulary and valences
 
@@ -36,7 +30,7 @@ left to right. Those legacy APIs keep their original contract.
 | <code data-mojj><strong>plus</strong></code> | <code data-mojj><strong>+</strong></code> | Identity for real nouns | Addition |
 | <code data-mojj><strong>minus</strong></code>, <code data-mojj><strong>negate</strong></code> | <code data-mojj><strong>-</strong></code> | Negation | Subtraction |
 | <code data-mojj><strong>times</strong></code> | <code data-mojj><strong>&#42;</strong></code> | Sign | Multiplication |
-| <code data-mojj><strong>divide</strong></code> | <code data-mojj><strong>%</strong></code> | Reciprocal | Division; zero divided by zero is zero |
+| <code data-mojj><strong>divide</strong></code> | <code data-mojj><strong>%</strong></code> | Reciprocal | Float64 division (0 ÷ 0 yields NaN) |
 | <code data-mojj><strong>square</strong></code> | <code data-mojj><strong>&#42;:</strong></code> | Square | Boolean NAND |
 | <code data-mojj><strong>double</strong></code> | <code data-mojj><strong>+:</strong></code> | Double | Boolean NOR |
 | <code data-mojj><strong>sqrt</strong></code> | <code data-mojj><strong>%:</strong></code> | Real square root | Principal real nth root |
@@ -131,7 +125,79 @@ constant branch. Noun binding supports scalar/vector nouns and noun sentences:
 Words are lowercase whole tokens. Space, tab, CR, and LF are whitespace;
 a triple-quoted Mojo string can span several lines within one phrase. Punctuation delimits words. Words and symbols may be mixed. Unsupported
 operators, names, assignments, Unicode, and arbitrary
-modifier trains are rejected in standalone phrase literals. The [Mojj CLI](CLI.md) adds session noun names and assignment.
+modifier trains are rejected in standalone phrase literals. The [Mojj CLI](CLI.md) adds assignment and session names for nouns and verbs.
+
+## NumPy array words
+
+The `numpy_` prefix marks native Mojj words that follow NumPy array semantics.
+These words accept Float64 nouns and return Float64 nouns. A
+single integer literal after `axis` selects a dimension. Axes count from zero,
+and negative axes count back from the end (`_1` selects the last dimension).
+
+| Phrase | Default | Supported shapes and options |
+| --- | --- | --- |
+| <code data-mojj><em>x</em> <strong>numpy&#95;add</strong> <em>y</em></code> | Add elementwise | Align trailing dimensions, extending missing and length-one dimensions. Incompatible lengths raise an error. |
+| <code data-mojj><strong>numpy&#95;diff</strong> <em>y</em></code> | First differences along the last axis | `numpy_diff axis k` subtracts adjacent values along axis `k`. An axis of length zero or one gives an empty axis. A scalar raises an error. |
+| <code data-mojj><strong>numpy&#95;sum</strong> <em>y</em></code> | Sum all elements into a scalar | `numpy_sum axis k` removes that dimension. An empty reduction yields positive zero. A scalar accepts axis `0` or `_1`. |
+
+For the table, `k` stands for a literal such as `0` or `_1`. In a session:
+
+<pre data-mojj="mojj"><code><em>A</em> =: <em>2</em> <em>3</em> <strong>reshape</strong> <em>1.0</em> <em>2.0</em> <em>4.0</em> <em>3.0</em> <em>5.0</em> <em>8.0</em>
+<em>offset</em> =: <em>10.0</em> <em>20.0</em> <em>30.0</em>
+<strong>numpy_sum</strong> <ins>axis</ins> <em>1</em> <strong>numpy_diff</strong> <ins>axis</ins> <em>1</em> <em>A</em> <strong>numpy_add</strong> <em>offset</em></code></pre>
+
+Adding the offset gives rows `[11, 22, 34]` and `[13, 25, 38]`. Their adjacent
+differences are `[11, 12]` and `[12, 13]`, so the sentence returns `[23, 25]`.
+The same words work in packaged `mojj.Expr` phrases. Typed Mojo callers can use
+`mojj.numpy_add(x, y)`, `mojj.numpy_diff(y, axis=-1)`, and `mojj.numpy_sum(y)`
+or `mojj.numpy_sum(y, axis=k)`.
+
+The kernels read owned row-major nouns, including values produced by Mojj
+transpose and reverse. Each array result owns fresh storage. For the example
+above, add, diff, and sum allocate element buffers of 48, 32, and 16 bytes.
+The next kernel borrows each intermediate, so crossing those two boundaries
+copies zero element bytes. The CLI separately copies 72 bytes of input elements
+when it reads the two named bindings. These counts follow the storage operations
+and exclude shape metadata, allocator overhead, and input construction.
+
+Contiguous sums use pairwise addition. A reduction across strided elements of
+a row-major noun adds them in input order. Floating-point grouping can change
+the low bits of a sum, particularly after cancellation.
+
+Axis and shape errors raise Mojo errors. Arithmetic produces IEEE Float64
+values, including infinities and NaNs. The kernels do not issue Python warnings.
+Current options cover first differences and a single reduction axis. Dtype
+promotion, masks, writable output buffers, `keepdims`, and arbitrary borrowed
+NumPy-style views remain open.
+
+## Dense linear algebra
+
+| Phrase | Inputs | Result |
+| --- | --- | --- |
+| <code data-mojj><strong>diagonal</strong> <em>A</em></code> | Rank-two matrix of any supported dtype | Vector of the main diagonal, with the same dtype and length equal to the shorter axis |
+| <code data-mojj><em>A</em> <strong>matmul</strong> <em>B</em></code> | Float64 matrices of shapes `[m,k]` and `[k,n]` | Float64 matrix of shape `[m,n]`. A zero-length contraction produces zeros. |
+| <code data-mojj><em>A</em> <strong>solve</strong> <em>b</em></code> | Finite Float64 square matrix and a Float64 right-hand side of shape `[n]` or `[n,r]` | Owned solution to `A x = b`, with the shape of `b` |
+
+For example, after `A =: 2 2 reshape 0.0 2.0 1.0 1.0`, the sentence
+`A solve 4.0 3.0` gives `1.0 2.0`. The typed functions are
+`mojj.diagonal(A)`, `mojj.matmul(A, B)`, and `mojj.solve(A, b)`.
+Each returns a fresh noun. The CLI reserves all three operation names.
+
+Use `A dot B` (or `A +/ . * B`) for Mojj’s right-grouped reduction.
+The compiler recognizes `diagonal A dot B` and computes only the requested
+entries on eligible Float64 matrices. It evaluates the ordinary product when
+needed to preserve errors or the bits of a NaN. Use `A matmul B` when
+BLAS-style rounding is acceptable. Its reduction order and last bits can
+vary by backend. `mojj.matmul_native(A, B)` explicitly selects the Mojo kernel.
+
+Eligible matrix products and solves can use Apple Accelerate on macOS.
+Each operation has its own size policy and a native fallback. The solve uses
+partial pivoting. It rejects nonfinite inputs and reports a zero pivot on
+singular systems. A right-hand side with zero columns returns an empty result
+without factorization. Extreme input scales use native direct division.
+A small residual alone cannot guarantee an accurate solution for an
+ill-conditioned matrix. The two backend policies were measured separately on
+the M4. [Dense numerical experiments](../tests/perf/dense/README.md)
 
 ## Consumers
 

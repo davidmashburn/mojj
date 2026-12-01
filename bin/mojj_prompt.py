@@ -2,11 +2,6 @@
 import re
 from enum import Enum
 
-from prompt_toolkit import PromptSession, print_formatted_text
-from prompt_toolkit.formatted_text import FormattedText
-from prompt_toolkit.lexers import Lexer
-from prompt_toolkit.styles import Style
-
 
 class Role(Enum):
     PLAIN = ""
@@ -18,13 +13,13 @@ class Role(Enum):
 # Spellings from Syntax.tokenize. In particular, the word 'dot' is a
 # derived verb, while the symbol '.' is a conjunction that takes two verbs.
 VERB_WORDS = frozenset("""
-    abs and append behead cap ceil ceiling circle complement copy cos curtail
+    abs and append behead cap ceil ceiling circle complement copy cos curtail diagonal
     decrement divide dot double drop eq equal filter floor gather ge greater
     greater_equal gt halve head identity increment iota laminate le left less
     less_equal logarithm log lt match max maximum mean min minimum minus nand
     ne negate nor not or plus pow power ravel reshape residue reverse right
-    root rotate shape sin sqrt square stitch sum tail take tally times transpose
-    unequal
+    matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
+    unequal numpy_add numpy_diff numpy_sum
 """.split())
 MODIFIER_WORDS = frozenset("""
     atop bind infix insert of outfix prefix rank reflex repeat scan suffix table
@@ -48,18 +43,34 @@ _TOKEN = re.compile(
     rf"|(?P<symbol>{_SYMBOL_PATTERN})"
     r"|(?P<word>[a-zA-Z][a-zA-Z0-9_]*)|\s+|."
 )
-STYLE = Style.from_dict({
-    "noun": "ansigreen",
-    "verb": "ansicyan bold",
-    "modifier": "ansimagenta underline",
-})
 
 
-def highlight(line):
+def expand_verbs(sentence, verbs):
+    """Group each previously parsed verb as one operand in the new phrase."""
+    if not verbs:
+        return sentence
+    if sentence.strip() in verbs:
+        return verbs[sentence.strip()]
+    fragments = []
+    previous = None
+    for match in _TOKEN.finditer(sentence):
+        token = match[0]
+        axis = token == "axis" and previous in {"numpy_diff", "numpy_sum"}
+        if match.lastgroup == "word" and token in verbs and not axis:
+            fragments.append("(" + verbs[token] + ")")
+        else:
+            fragments.append(token)
+        if not token.isspace():
+            previous = token
+    return "".join(fragments)
+
+
+def highlight(line, verbs=()):
     """Color lexical roles even while a sentence is incomplete."""
     if line.strip() == ":quit":
         return [(Role.PLAIN.value, line)]
     fragments = []
+    previous = None
     for match in _TOKEN.finditer(line):
         token = match[0]
         role = Role.PLAIN
@@ -68,27 +79,38 @@ def highlight(line):
         elif match.lastgroup == "symbol":
             role = SYMBOLS[token]
         elif match.lastgroup == "word":
-            if token in VERB_WORDS:
-                role = Role.VERB
-            elif token in MODIFIER_WORDS:
+            if token in MODIFIER_WORDS or (token == "axis" and previous in {"numpy_diff", "numpy_sum"}):
                 role = Role.MODIFIER
+            elif token in VERB_WORDS or token in verbs:
+                role = Role.VERB
             elif token not in GROUP_WORDS:
                 role = Role.NOUN
         fragments.append((role.value, token))
+        if not token.isspace():
+            previous = token
     return fragments
 
 
-class MojjLexer(Lexer):
-    def lex_document(self, document):
-        lines = document.lines
-        return lambda index: highlight(lines[index]) if 0 <= index < len(lines) else []
+def highlighted_prompt(verbs):
+    from prompt_toolkit import PromptSession, print_formatted_text
+    from prompt_toolkit.formatted_text import FormattedText
+    from prompt_toolkit.lexers import Lexer
+    from prompt_toolkit.styles import Style
 
+    class MojjLexer(Lexer):
+        def lex_document(self, document):
+            lines = document.lines
+            return lambda i: highlight(lines[i], verbs) if 0 <= i < len(lines) else []
 
-def highlighted_prompt():
+    style = Style.from_dict({
+        "noun": "ansigreen",
+        "verb": "ansicyan bold",
+        "modifier": "ansimagenta underline",
+    })
     legend = FormattedText([
         (Role.VERB.value, "verbs"), ("", "   "),
         (Role.NOUN.value, "nouns"), ("", "   "),
         (Role.MODIFIER.value, "modifiers"),
     ])
-    print_formatted_text(legend, style=STYLE)
-    return PromptSession(lexer=MojjLexer(), style=STYLE).prompt
+    print_formatted_text(legend, style=style)
+    return PromptSession(lexer=MojjLexer(), style=style).prompt
