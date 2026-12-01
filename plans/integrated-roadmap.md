@@ -1,6 +1,6 @@
 # One Mojj across phrases, Python and tabular data
 
-Adopt one pre-alpha Mojj default. Keep the J train grammar and its ability to compose verbs. Choose the meanings of individual verbs on their merits. Make a user-defined average the first test of those choices, make user-authored phrases the goal of the Python API, and use a small sales analysis to decide how much table support belongs in the language. The average, two Python calls and the library sales workflow have local implementations. The phrase runtime and host-loaded table prompt are experiments. The vocabulary changes are under study.
+Adopt one pre-alpha Mojj default. Keep the J train grammar and its ability to compose verbs. Choose the meanings of individual verbs on their merits. Make a user-defined average the first test of those choices, make user-authored phrases the goal of the Python API, and use a small sales analysis to decide how much table support belongs in the language. The average, two Python calls and the library sales workflow have local implementations. Python now supports runtime-prepared scalar reductions. The host-loaded table prompt remains an experiment. The vocabulary changes are under study.
 
 ## 1. Make the user's average the contract
 
@@ -20,7 +20,7 @@ Ship a Pixi-local, in-process `mojj.square` first to settle library loading, own
 
 Before adding a catalog of wrappers, prototype a Python caller preparing a phrase once and applying it to several inputs. Use `sum divide tally` and a second, previously unregistered composition. Compare an explicit compilation step with evaluation over the parsed expression. Check answers and diagnostics against Mojj, and measure preparation and repeated-call cost separately. Choose the public API after that comparison. Treat Linux packaging, standalone wheels and zero-copy buffers as later commitments driven by callers.
 
-The local binding in `3a91feb` now runs `mojj.square` and `mojj.mean` on copied Float64 data. A separate Python experiment in `ba1bde9` prepares both example reductions and agrees on empty and signed inputs. Start the next slice with runtime preparation for interactive callers. Require parser diagnostics, explicit rejection of unsupported nodes at preparation, and conformance against the compiled path before exposing a public prepared-phrase object. Keep explicit compilation available for comparison on batch workloads. [Experiment and measurements](python-api.md#prepared-phrase-experiment)
+The local binding in `3a91feb` now runs `mojj.square` and `mojj.mean` on copied Float64 data. A separate Python experiment in `ba1bde9` prepares both example reductions and agrees on empty and signed inputs. Commit `462ea28` adds `mojj.prepare(source)` for supported scalar reductions over a rank-one Float64 input. The installed binding matched compiled results and errors on 15 phrases and six input vectors, and rejected unsupported operands during preparation. Next, exercise a concrete vector-returning phrase such as `square of minus` to decide how prepared calls should allocate and return array results. Measure the installed interface before extending optimizer coverage. Keep explicit compilation available for comparison on batch workloads. [Experiment and measurements](python-api.md#prepared-phrase-experiment)
 
 ## 3. Let one dataset set the table scope
 

@@ -75,3 +75,16 @@ Implementation commit `3a91feb` adds in-process `mojj.square` and `mojj.mean` ov
 The local M4 experiment in `tests/perf/python-phrases/run.py` let a Python caller prepare two scalar reductions and reuse each on three vectors. Compiling a fresh specialization took about 2.3–2.7 seconds per phrase. With the runtime library already loaded, preparing the same source took 14–353 microseconds. For 32-element inputs, median repeated calls took 0.36–0.59 microseconds through the compiled specialization and 0.54–0.82 through the runtime prototype. These are observations from three local runs, including ctypes dispatch and native input copying. Each run used one preparation observation per phrase and the samples establish no deployment-wide crossover.
 
 Both approaches gave the expected empty, ordinary and signed-input results for `sum divide tally` and `sum of square`. Both rejected malformed syntax. The runtime prototype evaluates only the nodes those examples require and reports a status code. Full diagnostics, dyads, array results, optimized lowering and error-order parity remain open. For a second experiment, prioritize runtime preparation with actionable diagnostics for interactive callers. The existing compiler is already suitable for explicitly preparing a known phrase ahead of repeated batch work.
+
+## Runtime preparation for scalar reductions
+
+Commit `462ea28` adds `mojj.prepare(source)` to the local binding. It parses
+once, validates the operand roles and scalar result, and returns a reusable
+callable for rank-one Float64 input. Compiled Mojj and the installed runtime
+agreed on all 90 phrase/input pairs, including an integer overflow inside a
+phrase and the empty mean. Source errors report a byte offset. Tests covered
+independent callables, recovery after failure and reversed or zero-stride
+buffers. The wheel ran outside the checkout with and without NumPy on macOS
+arm64. The timings above describe the earlier prototype. Call cost for the
+installed prepared API, Linux, vector results and general dyadic calls remain
+open. Try vector results with an owned output before expanding the grammar.
