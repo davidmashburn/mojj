@@ -4,9 +4,9 @@ import subprocess
 import sys
 import tomllib
 
-from setuptools import Distribution, setup
+from setuptools import Extension, setup
 from setuptools.command.build_py import build_py
-from wheel.bdist_wheel import bdist_wheel
+from setuptools.command.build_ext import build_ext
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,16 +38,23 @@ class BuildPy(build_py):
         ], check=True)
 
 
-class PlatformDistribution(Distribution):
-    def has_ext_modules(self):
-        return True
+class BuildExt(build_ext):
+    def get_ext_filename(self, fullname):
+        # CPython 3.11–3.14 also recognize this stable-ABI suffix.
+        return str(Path(*fullname.split(".")).with_suffix(".abi3.so"))
+
+    def build_extensions(self):
+        for extension in self.extensions:
+            extension.library_dirs.append(str(Path(self.build_lib) / "mojj"))
+        super().build_extensions()
 
 
-class PlatformWheel(bdist_wheel):
-    def get_tag(self):
-        _, _, platform = super().get_tag()
-        return "py3", "none", platform
-
-
-setup(cmdclass={"build_py": BuildPy, "bdist_wheel": PlatformWheel},
-      distclass=PlatformDistribution)
+setup(
+    cmdclass={"build_py": BuildPy, "build_ext": BuildExt},
+    ext_modules=[Extension(
+        "mojj._prepared", ["prepared.c"], libraries=["mojj_python"],
+        define_macros=[("Py_LIMITED_API", "0x030B0000")], py_limited_api=True,
+        extra_link_args=["-Wl,-rpath,@loader_path" if sys.platform == "darwin" else "-Wl,-rpath,$ORIGIN"],
+    )],
+    options={"bdist_wheel": {"py_limited_api": "cp311"}},
+)

@@ -25,7 +25,8 @@ nor a child process. The Mojo-only library remains independently consumable.
 `prepare(source)` parses an ASCII Mojj verb in process and returns a reusable
 callable. Pass a flat sequence or rank-one native Float64 buffer to the callable
 to get a Python float. The standard input conversion rules below also apply to
-strided views. Each call takes a fresh copy of its input.
+strided views. Prepared calls borrow aligned, contiguous Float64 buffers (including read-only buffers) through
+a native CPython callable. Other layouts use aligned scratch storage.
 
 | Role | Supported forms |
 |---|---|
@@ -46,7 +47,7 @@ to the input that triggered them. The callable remains usable for another input.
 ## Local installation
 
 Build from the **complete source checkout** using its pinned Pixi environment.
-The optional Python build uses `uv`, setuptools and wheel; it does not add Python
+The optional Python build uses a C compiler, CPython headers, `uv`, setuptools and wheel; it does not add Python
 packaging dependencies to the pure Mojo library. With `uv` installed, run from
 the repository root:
 
@@ -89,12 +90,11 @@ read-only, empty and unaligned native Float64 arrays. Other buffer exporters
 such as `array('d')`, `memoryview` and ctypes double arrays produce lists for
 rank-one input. Passing a `memoryview` of an ndarray also produces a list.
 
-Inputs are copied in logical element order, following signed and zero **byte**
-strides. Python keeps the exporter alive during copying, owns aligned scratch
-storage through the synchronous native call, and publishes an independently
-owned result. The initial binding retains the GIL. Callers must prevent
-concurrent native writes to the input while it is being copied; the GIL cannot
-stop another native thread from mutating shared storage. Free-threaded Python is
+Prepared reductions pin borrowed buffers until the synchronous native call
+returns. Named operations and copy-based inputs use aligned storage in logical
+element order, following signed and zero byte strides. Results are independently
+owned. The binding retains the GIL. Callers must prevent concurrent native writes
+to the input for the duration of the call. Free-threaded Python is
 not a supported execution mode for this slice.
 
 The contract intentionally rejects bool, nested/ragged sequences, nonnumeric
@@ -108,7 +108,10 @@ unexpected native failures raise `RuntimeError`.
 Float64 signed zero, NaN and infinity follow Mojj's current semantics. The empty
 mean is NaN. Mean uses Mojj's right-fold sum, so rounding order can differ from
 NumPy or other reduction implementations. Finite input can overflow to infinity.
-No automatic optimization or call-overhead improvement is claimed.
+For prepared sums and means, the planner recognizes the reduction alone or
+composed with square or negation. It selects a compiled Mojo fold that reads the
+input once in reverse order. A standalone tally reads the length. Other prepared
+phrases use the whole-array evaluator.
 
 ## Repeatable installed-package checks
 
@@ -135,7 +138,7 @@ wire values, capacity/count overflow, null/alignment failures, bounded caller
 error storage, unchanged output on validation failure, recovery after failure,
 loader diagnostics and repeated in-process calls. NumPy adds rank-zero,
 broadcast, unaligned, wrong-dtype/endian/rank and ndarray ownership checks.
-A separate Mojo executable specializes 15 phrases at compile time. The installed
+A separate Mojo executable specializes 17 phrases at compile time. The installed
 package runs each against six vectors and checks its result or error against
 that executable, including right-fold rounding, signed zero, NaN and overflow.
 

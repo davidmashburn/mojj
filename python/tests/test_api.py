@@ -111,7 +111,7 @@ class PreparedTests(unittest.TestCase):
     def test_compiled_parity(self):
         prepared = {}
         rows = REFERENCE.read_text().splitlines()
-        self.assertEqual(len(rows), 90)
+        self.assertEqual(len(rows), 102)
         errors = 0
         for row in rows:
             phrase, source, expected = row.split("\t")
@@ -120,6 +120,9 @@ class PreparedTests(unittest.TestCase):
             with self.subTest(phrase=phrase, source=source):
                 values = [float(x) for x in source[1:-1].split(",") if x.strip()]
                 if expected.startswith("error "):
+                    with self.assertRaisesRegex(ValueError, ".+") as native_error:
+                        prepared[phrase](array("d", values))
+                    self.assertEqual(str(native_error.exception), expected.removeprefix("error "))
                     errors += 1
                     with self.assertRaises(ValueError) as caught:
                         prepared[phrase](values)
@@ -147,6 +150,19 @@ class PreparedTests(unittest.TestCase):
                 jj.prepare(phrase)
         with self.assertRaises(TypeError):
             jj.prepare(b"sum")
+
+    def test_borrowed_buffer_lifetime(self):
+        data = array("d", [3, 4])
+        energy = jj.prepare("sum of square")
+        with patch.object(jj, "_prepare", side_effect=AssertionError("unexpected copy")):
+            self.assertEqual(energy(data), 25)
+            with memoryview(data).toreadonly() as readonly:
+                self.assertEqual(energy(value=readonly), 25)
+        data.append(5)
+        self.assertEqual(energy(data), 50)
+        data[0] = 1
+        self.assertEqual(energy(data), 42)
+        data.append(6)
 
     def test_reuse_and_layout(self):
         reduction = jj.prepare("sum minus tally")
@@ -244,7 +260,9 @@ class NativeContractTests(unittest.TestCase):
         status = prepare(b"sum", 3, program, 8, ctypes.byref(size), self.diagnostic, 128)
         self.assertEqual(status, 0)
         run = _native.library.mojj_python_run_prepared
-        for invalid in [b"", b"\xff", bytes(program[:size.value]) * 193]:
+        valid = bytes(program[:size.value])
+        for invalid in [b"", b"\xff", valid * 193, valid[:1],
+                        valid[:1] + b"\xff" + valid[2:], valid[:-1] + b"\xff"]:
             status = run(invalid, len(invalid), self.source, 2, self.output, 2, self.diagnostic, 128)
             self.assertNotEqual(status, 0)
             self.assertEqual(list(self.output), [123, 456])
@@ -264,7 +282,12 @@ class NumpyTests(unittest.TestCase):
     def test_prepared_views(self):
         reduce = jj.prepare("sum of square")
         base = np.array([1., -2., 4., 3.])
-        for view in [base[::-2], base[:0], np.broadcast_to(base[1:2], (4,))]:
+        readonly = base.copy()
+        readonly.flags.writeable = False
+        unaligned = np.ndarray((4,), dtype=np.float64, buffer=bytearray(33), offset=1)
+        unaligned[:] = base
+        for view in [base, readonly, unaligned, base[::-2], base[:0],
+                     np.broadcast_to(base[1:2], (4,))]:
             self.assertEqual(reduce(view), np.square(view).sum())
 
 

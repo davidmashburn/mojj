@@ -1,6 +1,8 @@
 """Prepare scalar reductions on rank-one Float64 data with the Mojj parser."""
 
 from mojj._syntax import Kind, Node, Part, Syntax, parse
+from mojj._optimizer import _is_mean, _is_sum, _mapped_sum
+from mojj.core import Identity, Negate, ScalarOp, Square
 from mojj.nouns import Noun
 from mojj.verbs import Divide, Insert, Minus, Plus, Squared, Tally, Times
 
@@ -28,6 +30,9 @@ struct Step(ImplicitlyCopyable, Equatable):
     comptime SUBTRACT = Self(9)
     comptime MULTIPLY = Self(10)
     comptime DIVIDE = Self(11)
+    comptime STREAM = Self(12)
+    comptime IDENTITY = Self(13)
+    comptime MEAN = Self(14)
 
 
 # The parser permits 64 syntax nodes. A fork contributes at most three
@@ -104,6 +109,24 @@ def prepare_reduction(source: String) raises -> List[UInt8]:
     var steps = List[UInt8]()
     if not emit(tree, tree.root, False, steps):
         raise Error("Mojj prepare expects a scalar result for a vector input")
+    # Select kernels by parsed operators, shared with compile-time Expr.
+    # All other validated trees retain their ordinary stack program.
+    var fold = tree.root
+    var root = tree.nodes[fold]
+    var mapping = Step.IDENTITY
+    if root.kind == Kind.COMPOSE:
+        var inner = tree.nodes[root.b].kind
+        if inner == Kind.SQUARE:
+            mapping = Step.SQUARE
+        elif inner == Kind.MINUS:
+            mapping = Step.NEGATE
+        else:
+            return steps^
+        fold = root.a
+    if _is_sum(tree, fold):
+        return [Step.STREAM.code, mapping.code, Step.SUM.code]
+    if _is_mean(tree, fold):
+        return [Step.STREAM.code, mapping.code, Step.MEAN.code]
     return steps^
 
 
@@ -150,3 +173,40 @@ def evaluate_program(
     if len(stack) != 1:
         raise Error("invalid prepared program: expected one result")
     return stack.pop().as_float()
+
+def _reduce[Op: ScalarOp](
+    fold: Step, src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
+) raises -> Float64:
+    if fold != Step.SUM and fold != Step.MEAN:
+        raise Error("invalid prepared reduction")
+    var total = Float64(0)
+    if count:
+        total = _mapped_sum[Op](src.value(), count)
+    if fold == Step.MEAN:
+        return total / Float64(count)
+    return total
+
+
+def evaluate_buffer(
+    program: Pointer[UInt8, ImmutAnyOrigin], size: Int,
+    src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
+) raises -> Float64:
+    var first = Step(program[])
+    if first == Step.COUNT and size == 1:
+        return Float64(count)
+    if first == Step.STREAM:
+        if size != 3:
+            raise Error("invalid prepared reduction length")
+        var mapping = Step(program[unsafe_offset=1])
+        var fold = Step(program[unsafe_offset=2])
+        if mapping == Step.IDENTITY:
+            return _reduce[Identity](fold, src, count)
+        if mapping == Step.SQUARE:
+            return _reduce[Square](fold, src, count)
+        if mapping == Step.NEGATE:
+            return _reduce[Negate](fold, src, count)
+        raise Error("invalid prepared map")
+    var values = List[Float64](capacity=count)
+    for i in range(count):
+        values.append(src.value()[unsafe_offset=i])
+    return evaluate_program(program, size, Noun.from_owned_float64(values^))

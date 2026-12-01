@@ -21,6 +21,8 @@ def fixture(values: List[Float64]):
     reference["times insert"](values)
     reference["tally"](values)
     reference["sum of minus"](values)
+    reference["mean of square"](values)
+    reference["mean of minus"](values)
     reference["square of sum"](values)
     reference["sum minus tally"](values)
     reference["tally divide sum"](values)

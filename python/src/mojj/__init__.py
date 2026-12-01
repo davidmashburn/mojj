@@ -1,6 +1,6 @@
 """Compiled square and mean, and runtime-prepared reductions over Float64 data.
 
-Calls copy input in logical order and run compiled Mojj in this Python process.
+Calls run compiled Mojj in this Python process.
 NumPy is optional. See python/README.md for the supported local installation.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ import sys
 from collections.abc import Callable
 from typing import NamedTuple
 
-from . import _native
+from . import _native, _prepared
 from ._native import Operation as _Operation
 
 __all__ = ["square", "mean", "prepare"]
@@ -74,7 +74,7 @@ def _prepare(value: object) -> _Input:
             raise ValueError("Float64 buffer has inconsistent byte strides")
         # memoryview follows signed/zero byte strides and supports unaligned data.
         # Keep the exporter alive until this copy into aligned caller storage ends.
-        storage = (ctypes.c_double * count).from_buffer_copy(view.tobytes(order="C"))
+        storage = (ctypes.c_double * count).from_buffer_copy(view if view.c_contiguous else view.tobytes(order="C"))
         numpy = sys.modules.get("numpy")
         if numpy is None or not isinstance(value, numpy.ndarray):
             numpy = None
@@ -139,7 +139,7 @@ def prepare(source: str) -> Callable[[object], float]:
     _native.check_status(status, diagnostic)
     program = bytes(buffer[:written.value])
 
-    def reduce(value: object) -> float:
+    def convert_and_reduce(value: object) -> float:
         data = _prepare(value)
         if data.scalar:
             raise ValueError("a prepared reduction requires a rank-one vector")
@@ -152,4 +152,4 @@ def prepare(source: str) -> Callable[[object], float]:
         _native.check_status(status, diagnostic)
         return output.value
 
-    return reduce
+    return _prepared.bind(program, convert_and_reduce, _native.check_status)

@@ -258,7 +258,7 @@ def mojj_python_run_prepared(
     dst: Optional[Pointer[Float64, MutAnyOrigin]], capacity: Int,
     diagnostic: Optional[Pointer[UInt8, MutAnyOrigin]], diagnostic_capacity: Int,
 ) abi("C") -> Int32:
-    from phrase_runtime import MAX_PROGRAM, evaluate_program
+    from phrase_runtime import MAX_PROGRAM, evaluate_buffer
 
     var status = _validate(src, count, dst, capacity, 1, diagnostic, diagnostic_capacity)
     if status != Status.OK.code:
@@ -266,10 +266,7 @@ def mojj_python_run_prepared(
     if not program or size <= 0 or size > MAX_PROGRAM:
         return _fail(Status.INVALID_ARGUMENT, "invalid prepared program size", diagnostic, diagnostic_capacity)
     try:
-        var values = List[Float64](capacity=count)
-        for i in range(count):
-            values.append(src.value()[unsafe_offset=i])
-        var result = evaluate_program(program.value(), size, jj.Noun.from_owned_float64(values^))
+        var result = evaluate_buffer(program.value(), size, src, count)
         dst.value()[] = result
         return Status.OK.code
     except error:

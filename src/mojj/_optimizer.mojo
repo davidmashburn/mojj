@@ -3,6 +3,7 @@
 from std.collections import List
 
 from ._syntax import Kind, Node, Syntax
+from .core import ScalarOp, Square
 from .nouns import Noun
 from ._verb_base import _float_divide
 
@@ -125,13 +126,27 @@ def _mapped[op: Int, subtract: Bool](x: Noun, y: Noun, i: Int) -> Float64:
         return -value if value < 0.0 else value
 
 
+def _mapped_sum[origin: Origin[mut=False], //, Op: ScalarOp](
+    values: Pointer[Float64, origin], count: Int,
+) -> Float64:
+    if count == 0:
+        return 0.0
+    var total = Op.apply(values[unsafe_offset=count - 1])
+    for i in range(count - 2, -1, -1):
+        total = Op.apply(values[unsafe_offset=i]) + total
+    return total
+
+
 def _reduce_map[op: Int, subtract: Bool, mean: Bool](x: Noun, y: Noun) -> Noun:
-    var i = x.length() - 1
     var total = Float64(0)
-    if i >= 0:
-        total = _mapped[op, subtract](x, y, i)
-        for j in range(i - 1, -1, -1):
-            total = _mapped[op, subtract](x, y, j) + total
+    comptime if op == Kind.SQUARE.code and not subtract:
+        total = _mapped_sum[Square](x.float_values.unsafe_ptr(), x.length())
+    else:
+        var i = x.length() - 1
+        if i >= 0:
+            total = _mapped[op, subtract](x, y, i)
+            for j in range(i - 1, -1, -1):
+                total = _mapped[op, subtract](x, y, j) + total
     comptime if mean:
         return Noun(total / Float64(x.length()))
     return Noun(total)
