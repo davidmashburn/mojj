@@ -92,6 +92,15 @@ numerical policies, reference evidence, and limits. A bounded
 [live comparison with J](tests/reference/RESULTS.md) records conformance and
 performance for the compiled `Expr` API.
 
+## Working with Python and tables
+
+The optional Python package runs `mojj.square` and `mojj.mean` in process using
+compiled Mojj expressions. See the [local installation and Float64 input contract](python/README.md).
+
+From Mojo, import `mojj.tables` to decode CSV fields as text, apply a schema,
+look up keys, and select rows. Extract numeric columns to use them in ordinary
+Mojj expressions. See the [sales example and table API](docs/TABLES.md).
+
 ## Run locally
 
 Install [Pixi](https://pixi.sh/), then run these commands from this checkout:
