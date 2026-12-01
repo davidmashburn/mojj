@@ -5,6 +5,9 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+[One Mojj across phrases, Python and tabular data](plans/integrated-roadmap.md)
+connects the numerical semantics trial, Python API proposal and CSV sales workflow.
+
 [Full NumPy and SciPy support in Mojj](plans/numpy-scipy.md) starts with a
 reconciled public API inventory and a three-operation array program. It defines
 separate conformance and performance gates and identifies the decisions that
@@ -69,6 +72,7 @@ including the 14 repetition fixtures.
 
 ## Ideas
 
+- [Modules for Mojj vocabularies](ideas/modules.md) explores local names for scientific verbs and when user-defined modules would help.
 - [One expression, two textual forms](ideas/expression-frontends.md) — shared
   word/symbol model and branching shipped; separate pipeline DSL remains an idea.
 - [Inspect a Mojj expression](ideas/expression-inspection.md) explores what a reader
