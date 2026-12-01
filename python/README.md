@@ -1,0 +1,139 @@
+# Mojj from Python
+
+This optional package runs ahead-of-time Mojo code in the calling Python
+process. It exposes two named operations:
+
+```python
+import mojj as jj
+
+jj.square(-2.5)          # 6.25
+jj.square([1, -2, 3])    # [1.0, 4.0, 9.0]
+jj.mean([1, 2, 3, 4])    # 2.5
+jj.mean([])             # nan
+```
+
+The native library specializes Mojj `Expr["*:"]` and `Expr["mean"]` at build time.
+Importing and calling the installed package needs neither a compiler invocation
+nor a child process. The Mojo-only library remains independently consumable.
+
+## Local installation
+
+Build from the **complete source checkout** using its pinned Pixi environment.
+The optional Python build uses `uv`, setuptools and wheel; it does not add Python
+packaging dependencies to the pure Mojo library. With `uv` installed, run from
+the repository root:
+
+```sh
+pixi run uv pip install --reinstall --no-cache --python .pixi/envs/default/bin/python ./python
+pixi run python3 -c 'import mojj as jj; print(jj.square([1, -2, 3]))'
+```
+
+The build checks the Mojo version against `pixi.toml`, compiles one platform
+library, and installs it alongside the Python modules. Reinstall after changing
+the Mojo sources. Building uses the package index for build dependencies unless
+those dependencies are already cached. Import and evaluation use no network.
+
+This is a **local Pixi-runtime installation**, not a standalone wheel release.
+The resulting library depends on the build environment's Mojo runtime. Keep the
+Pixi environment at its build location; moving or deleting it can make import
+fail. Darwin builds use a package-relative library load and an `@rpath` install
+name; the Mojo toolchain supplies the runtime rpath. The current Darwin linker
+warns that a runtime object targets macOS 27.2 while linking for 27.0. Platform
+wheel tags describe the local build, not a tested deployment baseline. Do not
+publish these wheels as portable distributions or bundle runtime files without
+checking the dependency closure, deployment target and redistribution terms.
+
+Direct source imports are unsupported: `python/src/mojj` does not contain the
+compiled library. A missing library, missing runtime, missing ABI symbol or
+incompatible ABI version produces `ImportError` with a loader diagnostic.
+
+## Input and result contract
+
+| Input | `square` result | `mean` result |
+| --- | --- | --- |
+| Built-in `int` or `float` | `float` | `float` |
+| Flat list or tuple of built-in numbers | Fresh list of floats | `float` |
+| Native Float64 rank-zero buffer | `float` | `float` |
+| Native Float64 rank-one buffer | Fresh list of floats | `float` |
+| Native Float64 rank-one NumPy ndarray | Fresh Float64 ndarray | `float` |
+
+NumPy is optional. If present, this accepts sliced, reversed, broadcast,
+read-only, empty and unaligned native Float64 arrays. Other buffer exporters
+such as `array('d')`, `memoryview` and ctypes double arrays produce lists for
+rank-one input. Passing a `memoryview` of an ndarray also produces a list.
+
+Inputs are copied in logical element order, following signed and zero **byte**
+strides. Python keeps the exporter alive during copying, owns aligned scratch
+storage through the synchronous native call, and publishes an independently
+owned result. The initial binding retains the GIL. Callers must prevent
+concurrent native writes to the input while it is being copied; the GIL cannot
+stop another native thread from mutating shared storage. Free-threaded Python is
+not a supported execution mode for this slice.
+
+The contract intentionally rejects bool, nested/ragged sequences, nonnumeric
+values, integers that cannot round-trip exactly through Float64, higher-rank
+buffers, non-native byte order, Float32, integer, complex, object, structured and
+indirect buffers. There is no implicit array flattening or dtype promotion.
+Invalid types/dtypes raise `TypeError`; unsupported shape/domain raises
+`ValueError`; size or integer-conversion overflow raises `OverflowError`;
+unexpected native failures raise `RuntimeError`.
+
+Float64 signed zero, NaN and infinity follow Mojj's current semantics. The empty
+mean is NaN. Mean uses Mojj's right-fold sum, so rounding order can differ from
+NumPy or other reduction implementations. Finite input can overflow to infinity.
+No automatic optimization or call-overhead improvement is claimed.
+
+## Repeatable installed-package checks
+
+```sh
+pixi run python3 python/test_installed.py
+```
+
+This builds a wheel, installs into a temporary directory, and runs the suite
+from outside the checkout with isolated Python and site packages disabled.
+NumPy is absent from that run, and process-launch functions are disabled before
+importing Mojj and throughout all evaluation checks. The temporary installation
+is removed afterward; the existing Python environment is not mutated.
+
+To also test a Python interpreter that already has NumPy:
+
+```sh
+pixi run python3 python/test_installed.py --numpy-python /path/to/numpy-env/bin/python
+```
+
+Checks cover scalar/list/tuple results, empty and singleton inputs, positive and
+negative strides, read-only buffers, special floats, integer conversion, output
+ownership after mutation and garbage collection, invalid types and shapes, ABI
+wire values, capacity/count overflow, null/alignment failures, bounded caller
+error storage, unchanged output on validation failure, recovery after failure,
+loader diagnostics and repeated in-process calls. NumPy adds rank-zero,
+broadcast, unaligned, wrong-dtype/endian/rank and ndarray ownership checks.
+
+Verified locally on Darwin arm64 with pinned Mojo 1.1.0, CPython 3.15.2 without
+NumPy and CPython 3.13.11 with NumPy 2.5.5. Linux builds, other Python minors,
+threaded calls, actual memory exhaustion, malformed/indirect exporters and
+relocation to a clean machine without Pixi have not been verified. No broad
+binary compatibility or redistribution support is established.
+
+## Private ABI
+
+`native.mojo` exports ABI version 1 and four evaluation functions: scalar and
+vector forms of square and mean. C-compatible optional Mojo pointers represent
+nullable C double/byte pointers. Counts and capacities are signed native index
+integers; statuses are Int32 and the version is UInt32. The wrapper declares
+these widths explicitly and checks the ABI version at import.
+
+Every call takes caller-owned output and bounded diagnostic storage. Vector
+calls also take input count and output capacity. Counts, byte-count overflow,
+capacity, null pointers, Float64 alignment and address-range overflow are checked
+before access. Zero-length square accepts null input/output. Zero-length mean
+requires one output slot. Diagnostics may be null when capacity is zero; they
+are NUL-terminated and truncated when storage is available. Diagnostic storage
+must be disjoint from input/output. Native callers remain responsible for the
+actual allocation lengths and valid memory behind non-null addresses.
+
+Evaluation completes into Mojo-owned temporary values before output is copied.
+Mojo errors are caught inside the export; no borrowed pointers or shared
+last-error state escape. Status values are `OK=0`, `INVALID_ARGUMENT=1`,
+`SIZE_OVERFLOW=2`, `DOMAIN_ERROR=3`, `NATIVE_ERROR=4`; the Python tests independently
+check these wire values and exception translation.
