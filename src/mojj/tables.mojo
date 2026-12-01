@@ -80,6 +80,9 @@ struct TextColumn(Sized):
 
     def take(self, indices: Noun) raises -> Self:
         var positions = _checked_indices(indices, len(self))
+        return self._take(positions)
+
+    def _take(self, positions: Noun) -> Self:
         var result = List[String]()
         for i in range(positions.length()):
             result.append(self._values[positions.int_values[i]])
@@ -153,8 +156,11 @@ struct Column(Sized):
 
     def take(self, indices: Noun) raises -> Self:
         var positions = _checked_indices(indices, len(self))
+        return self._take(positions)
+
+    def _take(self, positions: Noun) raises -> Self:
         if self._type == ColumnType.TEXT:
-            return Self(self._text.take(positions))
+            return Self(self._text._take(positions))
         return Self(Gather.dyad(positions, self._noun))
 
 
@@ -200,7 +206,7 @@ struct KeyDictionary:
         var positions = List[Int]()
         for i in range(len(query)):
             positions.append(self._position(query._values[i], i))
-        return self._values.take(Noun(positions))
+        return self._values._take(Noun(positions))
 
     def text_at(self, key: String) raises -> String:
         """Return a scalar Text hit, rejecting a numeric dictionary."""
@@ -286,7 +292,7 @@ struct Table:
         var positions = _checked_indices(indices, self._row_count)
         var columns = List[Column]()
         for i in range(len(self._columns)):
-            columns.append(self._columns[i].take(positions))
+            columns.append(self._columns[i]._take(positions))
         return Self(self._names, columns, positions.length())
 
     def rows_where(self, mask: Noun) raises -> Self:

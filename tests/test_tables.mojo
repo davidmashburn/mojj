@@ -62,6 +62,12 @@ def sales_text() -> String:
     )
 
 
+def returned_dictionary() raises -> KeyDictionary:
+    var local_keys: List[String] = ["key"]
+    var local_values: List[String] = ["value"]
+    return KeyDictionary(TextColumn(local_keys), Column(TextColumn(local_values)))
+
+
 def check_sales(sales: Table) raises:
     var family = KeyDictionary(
         TextColumn(["0007", "0012", "12"]),
@@ -111,6 +117,7 @@ def test_sales() raises:
 
 
 def test_text_and_dictionary() raises:
+    assert_equal(returned_dictionary().text_at("key"), "value")
     var source: List[String] = ["", "x", "0012", "12", "é", "é", " x "]
     var cells = TextColumn(source)
     source[2] = "changed"
@@ -150,6 +157,12 @@ def test_text_and_dictionary() raises:
     text(empty.lookup(TextColumn(List[String]())).as_text(), List[String]())
     with assert_raises(contains="query position 0"):
         _ = empty.lookup(TextColumn([""]))
+    var empty_int = KeyDictionary(TextColumn(List[String]()), Column(Noun(List[Int]())))
+    ints(empty_int.lookup(TextColumn(List[String]())).as_noun(), List[Int]())
+    var empty_float = KeyDictionary(TextColumn(List[String]()), Column(Noun(List[Float64]())))
+    floats(empty_float.lookup(TextColumn(List[String]())).as_noun(), List[Float64]())
+    var empty_bool = KeyDictionary(TextColumn(List[String]()), Column(Noun(List[Bool]())))
+    bools(empty_bool.lookup(TextColumn(List[String]())).as_noun(), List[Bool]())
     var text_dict = KeyDictionary(TextColumn(["x"]), Column(TextColumn([""])))
     assert_equal(text_dict.text_at("x"), "")
     var float_dict = KeyDictionary(TextColumn(["x", "y"]), Column(Noun(List[Float64]([0.0, 2.5]))))
@@ -195,6 +208,9 @@ def test_tables() raises:
     assert_equal(zero.rows_at(Noun(List[Int]([-1, -1]))).row_count(), 2)
     var empty = Table(List[String](), List[Column](), 0)
     assert_equal(empty.rows_where(Noun(List[Bool]())).row_count(), 0)
+    var one = Table(["n"], [Column(Noun(List[Int]([1])))], 1)
+    with assert_raises(contains="rank-one Bool"):
+        _ = one.rows_where(Noun(True))
     with assert_raises(contains="rank one"):
         _ = Column(Noun(1))
     with assert_raises(contains="rank one"):
@@ -227,6 +243,8 @@ def test_tables() raises:
         _ = table.rows_where(Noun(List[Bool]([True])))
     with assert_raises(contains="rank-one Int"):
         _ = table.rows_at(Noun(List[Float64]([1.0])))
+    with assert_raises(contains="rank-one Int"):
+        _ = table.rows_at(Noun(List[Int]([0, 1])).with_shape([1, 2]))
     with assert_raises(contains="out of range at selector position 1"):
         _ = table.rows_at(Noun(List[Int]([0, -4])))
     with assert_raises(contains="out of range"):
