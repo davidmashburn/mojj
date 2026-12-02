@@ -126,8 +126,8 @@ numpy_all B
         explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
                                  capture_output=True, check=True)
         self.assertEqual(json.loads(explain.stdout), {
-            "source": phrase, "tokens": [["verb", 0, 12], ["axis", 13, 20], ["noun", 21, 22]],
-            "groups": [["monad", 0, 22]],
+            "source": phrase, "tokens": [["verb", 0, 12], ["conjunction", 13, 17], ["noun", 18, 20], ["noun", 21, 22]],
+            "groups": [["derived-verb", 0, 20], ["monad", 0, 22]],
         })
 
     def test_predicate_composition(self):
@@ -145,7 +145,7 @@ numpy_any axis 0 of numpy_signbit A
         explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
                                  capture_output=True, check=True)
         self.assertEqual(json.loads(explain.stdout)["tokens"],
-                         [["verb", 0, 19], ["modifier", 20, 22], ["verb", 23, 36], ["noun", 37, 38]])
+                         [["verb", 0, 19], ["conjunction", 20, 22], ["verb", 23, 36], ["noun", 37, 38]])
 
     def test_named_verbs(self):
         commands = """avg =: sum divide tally

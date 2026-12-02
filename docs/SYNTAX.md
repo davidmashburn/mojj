@@ -79,19 +79,37 @@ noun sentences, hooks, forks, longer verb trains, parentheses, adverbs, and
 conjunctions. It has no conventional arithmetic precedence: `10 % 3 + 2` is 2.
 A train used in a sentence needs grouping: `(- *:) 3` is -6, while `- *: 3` is -9.
 
-| Word | Symbol | Meaning |
-| --- | --- | --- |
-| <code data-mojj><ins>of</ins></code> | <code data-mojj><ins>@:</ins></code> | Whole-result composition, with infinite ranks |
-| <code data-mojj><ins>atop</ins></code> | <code data-mojj><ins>@</ins></code> | Composition at the right verb's ranks |
-| <code data-mojj><ins>insert</ins></code> | <code data-mojj><ins>/</ins></code> | Right-grouped reduction or dyadic table |
-| <code data-mojj><ins>bind</ins></code> | <code data-mojj><ins>&amp;</ins></code> | Bind a noun, or apply the right verb to each argument of the left verb |
-| <code data-mojj><ins>repeat</ins></code> | <code data-mojj><ins>^:</ins></code> | Apply a verb a fixed number of times |
-| <code data-mojj><ins>reflex</ins></code> | <code data-mojj><ins>&#126;</ins></code> | Apply a dyad to the same argument twice, or swap its arguments |
-| <code data-mojj><ins>rank</ins></code> | <code data-mojj><ins>"</ins></code> | Apply a verb to cells of specified ranks |
-| <code data-mojj><ins>prefix</ins></code> | <code data-mojj><ins>&#92;</ins></code> | Prefixes, sliding windows, or disjoint blocks |
-| <code data-mojj><ins>suffix</ins></code> | <code data-mojj><ins>&#92;.</ins></code> | Suffixes or complements of windows |
-| <code data-mojj><strong>dot</strong></code> | <code data-mojj><strong>+</strong><ins>/</ins> <ins>.</ins> <strong>&#42;</strong></code> | Contract the last left and first right axes |
-| `group … end` | `( … )` | Group a phrase |
+A **noun** denotes data. A **verb** takes one noun argument in a **monadic
+application** or two in a **dyadic application**. Both applications produce a noun.
+
+**Modifier** is the collective term for **adverbs** and **conjunctions**. An
+adverb takes one operand on its left. For example, `+ insert` derives the sum
+verb from `+`. A conjunction takes a left and a right operand. In
+`numpy_sum axis 0`, the left operand is the verb `numpy_sum`, the conjunction
+is `axis`, and the right operand is the noun `0`. The whole phrase is a
+**derived verb**. In `numpy_sum axis 0 A`, that verb takes one argument, `A`.
+
+A **train** forms a verb by juxtaposition. Two verbs form a **hook**,
+as in `(- square)`. Three verbs form a **fork**, as in `sum divide tally`. The three tokens in `numpy_sum axis 0`
+form a verb by conjunction.
+
+| Word | Symbol | Grammatical role | Meaning |
+| --- | --- | --- | --- |
+| <code data-mojj><ins>of</ins></code> | <code data-mojj><ins>@:</ins></code> | Conjunction | Whole-result composition, with infinite ranks |
+| <code data-mojj><ins>atop</ins></code> | <code data-mojj><ins>@</ins></code> | Conjunction | Composition at the right verb's ranks |
+| <code data-mojj><ins>insert</ins></code> | <code data-mojj><ins>/</ins></code> | Adverb | Right-grouped reduction or dyadic table |
+| <code data-mojj><ins>bind</ins></code> | <code data-mojj><ins>&amp;</ins></code> | Conjunction | Bind a noun, or apply the right verb to each argument of the left verb |
+| <code data-mojj><ins>repeat</ins></code> | <code data-mojj><ins>^:</ins></code> | Conjunction | Apply a verb a fixed number of times |
+| <code data-mojj><ins>reflex</ins></code> | <code data-mojj><ins>&#126;</ins></code> | Adverb | Apply a dyad to the same argument twice, or swap its arguments |
+| <code data-mojj><ins>rank</ins></code> | <code data-mojj><ins>"</ins></code> | Conjunction | Apply a verb to cells of specified ranks |
+| <ins>axis</ins> | — | Conjunction | Select a dimension for a supported array verb |
+| <code data-mojj><ins>prefix</ins></code> | <code data-mojj><ins>&#92;</ins></code> | Adverb | Prefixes, sliding windows, or disjoint blocks |
+| <code data-mojj><ins>suffix</ins></code> | <code data-mojj><ins>&#92;.</ins></code> | Adverb | Suffixes or complements of windows |
+| <code data-mojj><strong>dot</strong></code> | <code data-mojj><strong>+</strong><ins>/</ins> <ins>.</ins> <strong>&#42;</strong></code> | Verb | Contract the last left and first right axes |
+| `group … end` | `( … )` | Grouping punctuation | Group a phrase |
+
+In the spelling `+/ . *`, the adverb `/` derives `+/` and the conjunction
+`.` combines `+/` and `*`. The single word `dot` names the resulting verb.
 
 Use `u ^: n`, `u repeat n`, or the typed `jj.Repeat[Op, n]` for a literal integer
 from 0 through 1024. Each step uses the noun produced by the previous step.
@@ -133,8 +151,11 @@ modifier trains are rejected in standalone phrase literals. The [Mojj CLI](CLI.m
 ## NumPy array words
 
 The `numpy_` prefix marks native Mojj words that follow NumPy array semantics.
-These words accept Float64 nouns and return Float64 nouns. A
-single integer literal after `axis` selects a dimension. Axes count from zero,
+The `axis` conjunction takes a supported array verb on its left and one integer
+literal on its right. In `numpy_sum axis 0`, the noun `0` selects the first
+dimension. In `sum rank 1`, the noun `1` specifies the rank of each cell
+passed to `sum`. On a matrix, the first phrase sums down each column and
+the second sums across each row. Axes count from zero,
 and negative axes count back from the end (`_1` selects the last dimension).
 
 | Phrase | Default | Supported shapes and options |

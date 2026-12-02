@@ -32,9 +32,9 @@ The interactive prompt highlights each token as you type. Try `totals =: sum ran
 | --- | --- | --- |
 | Bold cyan | Verb (an operation) | <code data-mojj><strong>sum</strong></code> adds the items |
 | Green | Noun (data or a name for data) | <code data-mojj><em>readings</em></code> supplies the array, <code data-mojj><em>1</em></code> the rank, and <code data-mojj><em>totals</em></code> names the result |
-| Underlined magenta | Modifier (changes how an operation applies) | <code data-mojj><ins>rank</ins></code> applies <code data-mojj><strong>sum</strong></code> to rank-1 cells |
+| Underlined magenta | Modifier (adverb or conjunction) | <code data-mojj><ins>rank</ins></code> is a conjunction that applies <code data-mojj><strong>sum</strong></code> to rank-1 cells |
 
-The same colors apply to symbols. In `+/ readings`, `+` is a verb and `/` modifies it to add across the items. Saved verbs take the verb color. New names take the noun color as you type. Pressing Enter evaluates the sentence and reports any undefined names.
+The same colors apply to symbols. In `+/ readings`, `+` is a verb and the adverb `/` modifies it to add across the items. Saved verbs take the verb color. New names take the noun color as you type. Pressing Enter evaluates the sentence and reports any undefined names.
 
 Set `NO_COLOR=1` for plain input. Scripts, redirected output, and terminals with `TERM=dumb` also use plain text. The colors belong to the Mojj prompt started by `pixi run mojj`; the underlying Mojo REPL has its own display.
 
@@ -46,7 +46,9 @@ To see which arguments belong to each verb, save the parser’s view as an HTML 
 pixi run mojj explain --html 'numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset' > phrase.html
 ```
 
-The line closest to the text covers `A numpy_add offset`. The next line starts at `numpy_diff`, and the outer line starts at `numpy_sum`. Try `(+ *:) 3` to see a hook inside a monad call, or `X (+ * -) Y` to see a fork inside a dyad call. Only the written phrase is analyzed. Names can stand for data you have yet to define.
+In the preview, `numpy_sum` has the verb color, `axis` the conjunction color, and `1` the noun color. A thin underline joins them into one derived verb. Read the applications from the right. First, `A numpy_add offset` is a dyadic application. Then `numpy_diff axis 1` applies to its result, and `numpy_sum axis 1` applies to that result. Each monadic application has its own underline. Open **Inspect** to read the group names and their exact source text.
+
+Try `(+ *:) 3` to see a hook inside a monadic application, or `X (+ * -) Y` to see a fork inside a dyadic application. Only the written phrase is analyzed. Names can stand for data you have yet to define.
 
 Use `--stdin` to read a selection or multiline phrase. For an assignment, select the expression to the right of `=:`. Omit `--html` for JSON containing the original source, token roles, and groups in reduction order. Each range is a triple of role, start byte (inclusive), and end byte (exclusive).
 

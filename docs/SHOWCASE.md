@@ -10,7 +10,7 @@ For a guided introduction using the word spellings, start with [Learn Mojj with 
 
 Each call returns a noun, so you can pass its result straight into another call. If you prefer explicit names, import `Noun` and `Expr` from `mojj`. Write `Noun(x)` for an `Int`, `Float64`, `Bool`, or a list of any one of those types. For a phrase, spell the three calls `Expr[phrase].value()`, `Expr[phrase].monad(y)`, and `Expr[phrase].dyad(x, y)`.
 
-In the comparison tables, read <code><strong>sum</strong> <ins>rank</ins> <em>1</em></code> as a verb, a modifier, and a noun. GitHub uses bold, underline, and italics for those roles. The HTML edition also highlights Python, MATLAB, and Mojo in their own columns. To read it with Mojj’s prompt colors, run `pixi run docs` and open `build/docs/docs/SHOWCASE.html`.
+In the comparison tables, read <code><strong>sum</strong> <ins>rank</ins> <em>1</em></code> as a verb, a conjunction, and a noun. Together they form a derived verb. GitHub uses bold, underline, and italics for those roles. The HTML edition also highlights Python, MATLAB, and Mojo in their own columns. To read it with Mojj’s prompt colors, run `pixi run docs` and open `build/docs/docs/SHOWCASE.html`.
 
 ## Try it in the Mojo REPL
 
@@ -35,7 +35,7 @@ How do you sum each row of a matrix? In NumPy and NuMojo you choose an axis. In 
 | --- | --- | --- | --- | --- | --- |
 | `A.sum(axis=1)` | `sum(A,2)` | `nm.sum(A, axis=1)` | <code data-mojj>jj&#91;"<strong>sum</strong> <ins>rank</ins> <em>1</em>"&#93;(A)</code> | <code data-mojj>jj&#91;'<strong>+</strong><ins>/</ins><ins>"</ins><em>1</em>'&#93;(A)</code> | <code data-mojj>(<strong>+</strong><ins>/</ins><ins>"</ins><em>1</em>) <em>A</em></code> |
 
-The `1` in `rank 1` means “give sum a vector.” Each row is one trailing vector, so the result has one total per row. To add the rows together, drop the rank modifier. That result is the three column totals `3 5 7`.
+The `1` in `rank 1` means “give sum a vector.” Each row is one trailing vector, so the result has one total per row. To add the rows together, drop `rank 1`. That result is the three column totals `3 5 7`.
 
 [Build and select arrays](#build-and-select-arrays) · [Calculate and compare](#calculate-and-compare) · [Reduce and combine](#reduce-and-combine) · [Windows and blocks](#windows-and-blocks) · [Compose a calculation](#compose-a-calculation) · [Replace a loop or callback](#replace-a-loop-or-callback) · [Use runtime data](#use-runtime-data) · [Where J and Mojj differ](#where-j-and-mojj-differ)
 
@@ -131,7 +131,7 @@ Read the last row as “pair each left item with one right row.” Mojj matches 
 | Inner product | `np.dot([1,2,3],[4,5,6])` | `dot([1 2 3],[4 5 6])` | `nm.dot(nm.array[i64]("[1,2,3]"), nm.array[i64]("[4,5,6]"))` | <code data-mojj>jj&#91;"<em>1</em> <em>2</em> <em>3</em> <strong>dot</strong> <em>4</em> <em>5</em> <em>6</em>"&#93;()</code> | <code data-mojj>jj&#91;"<em>1</em> <em>2</em> <em>3</em> <strong>+</strong><ins>/</ins> <ins>.</ins> <strong>&#42;</strong> <em>4</em> <em>5</em> <em>6</em>"&#93;()</code> | <code data-mojj><em>1</em> <em>2</em> <em>3</em> <strong>+</strong><ins>/</ins> <ins>.</ins> <strong>&#42;</strong> <em>4</em> <em>5</em> <em>6</em></code> |
 | Matrix times vector | `A @ np.array([1,2,3])` | `A*[1;2;3]` | `A @ nm.array[i64]("[1,2,3]")` | <code data-mojj>jj&#91;"<strong>dot</strong>"&#93;(A, jj(&#91;1, 2, 3&#93;))</code> | <code data-mojj>jj&#91;"<strong>+</strong><ins>/</ins> <ins>.</ins> <strong>&#42;</strong>"&#93;(A, jj(&#91;1, 2, 3&#93;))</code> | <code data-mojj><em>A</em> <strong>+</strong><ins>/</ins> <ins>.</ins> <strong>&#42;</strong> <em>1</em> <em>2</em> <em>3</em></code> |
 
-For the last row the two inner products are `0×1 + 1×2 + 2×3 = 8` and `3×1 + 4×2 + 5×3 = 26`. MATLAB returns a column. Mojj returns a length-two vector. The `table` modifier keeps both axes, so its two-by-three result above contains six separate products.
+For the last row the two inner products are `0×1 + 1×2 + 2×3 = 8` and `3×1 + 4×2 + 5×3 = 26`. MATLAB returns a column. Mojj returns a length-two vector. The `table` adverb keeps both axes, so its two-by-three result above contains six separate products.
 
 Insertion groups from the right. For example, `minus insert 10 3 2` means `10 - (3 - 2)`, giving 9. The same order matters for floating-point sums. On an empty vector, `sum divide tally` divides zero by zero and returns NaN.
 

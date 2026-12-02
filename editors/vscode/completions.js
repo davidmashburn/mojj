@@ -62,7 +62,7 @@ function registerCompletions(vscode, context) {
         items.push(item);
       }
       const axis = allowsAxis(document, position.line, line.slice(0, start));
-      if (axis) suggest("axis", "Select an array axis", kind.Keyword, "0");
+      if (axis) suggest("axis", "Mojj conjunction · select an array axis", kind.Operator, "0");
       if (completionContext.triggerCharacter === " ") return items;
       for (const name of precedingNames(document, position.line)) {
         if (!entries.has(name) && !(axis && name === "axis")) {

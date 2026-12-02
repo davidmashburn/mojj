@@ -48,15 +48,32 @@ class ExplainTest(unittest.TestCase):
         ranges = self.ranges(phrase)
         groups = [(role, phrase[start:end]) for role, start, end in ranges["groups"]]
         self.assertEqual(groups, [
+            ("derived-verb", "numpy_sum axis 1"),
+            ("derived-verb", "numpy_diff\taxis _1"),
             ("dyad", "A numpy_add offset"),
             ("monad", "numpy_diff\taxis _1 A numpy_add offset"),
             ("monad", phrase.strip()),
         ])
         tokens = [(role, phrase[start:end]) for role, start, end in ranges["tokens"]]
         self.assertEqual(tokens, [
-            ("verb", "numpy_sum"), ("axis", "axis 1"), ("verb", "numpy_diff"),
-            ("axis", "axis _1"), ("noun", "A"), ("verb", "numpy_add"), ("noun", "offset"),
+            ("verb", "numpy_sum"), ("conjunction", "axis"), ("noun", "1"), ("verb", "numpy_diff"),
+            ("conjunction", "axis"), ("noun", "_1"), ("noun", "A"), ("verb", "numpy_add"), ("noun", "offset"),
         ])
+
+    def test_axis_conjunction_and_session_noun(self):
+        phrase = "numpy_sum axis 0"
+        ranges = self.ranges(phrase)
+        self.assertEqual(ranges["groups"], [["derived-verb", 0, len(phrase)]])
+        self.assertEqual(self.ranges("axis")["tokens"], [["noun", 0, 4]])
+
+    def test_adverb_then_conjunction(self):
+        phrase = "+ insert rank 1 A"
+        ranges = self.ranges(phrase)
+        self.assertEqual([role for role, _, _ in ranges["tokens"]],
+                         ["verb", "adverb", "conjunction", "noun", "noun"])
+        self.assertEqual([(role, phrase[start:end]) for role, start, end in ranges["groups"]],
+                         [("derived-verb", "+ insert"), ("derived-verb", "+ insert rank 1"),
+                          ("monad", phrase)])
 
     def test_written_trains_and_parentheses(self):
         for source, expected in [
@@ -64,7 +81,7 @@ class ExplainTest(unittest.TestCase):
             ("X group + * - end Y", [("fork", "+ * -"), ("dyad", "X group + * - end Y")]),
             ("([: + *:) y", [("fork", "[: + *:"), ("monad", "([: + *:) y")]),
             ("mean (sqrt _1)", [("monad", "sqrt _1"), ("monad", "mean (sqrt _1)")]),
-            ("(+/ 1  2) + A", [("monad", "+/ 1  2"), ("dyad", "(+/ 1  2) + A")]),
+            ("(+/ 1  2) + A", [("derived-verb", "+/"), ("monad", "+/ 1  2"), ("dyad", "(+/ 1  2) + A")]),
         ]:
             with self.subTest(source=source):
                 self.assertEqual([(role, source[start:end]) for role, start, end

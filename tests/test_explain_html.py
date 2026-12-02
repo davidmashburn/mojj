@@ -80,10 +80,10 @@ class RenderHtmlTest(unittest.TestCase):
         return html, page
 
     def test_every_token_role_and_uncolored_gaps(self):
-        source = '(sum rank 1 [0]) x, y'
-        tokens = [("group", 0, 1), ("verb", 1, 4), ("modifier", 5, 9),
-                  ("noun", 10, 11), ("axis", 12, 15), ("group", 15, 16),
-                  ("noun", 17, 18), ("noun", 20, 21)]
+        source = "(+ insert rank 1) A"
+        tokens = [("group", 0, 1), ("verb", 1, 2), ("adverb", 3, 9),
+                  ("conjunction", 10, 14), ("noun", 15, 16), ("group", 16, 17),
+                  ("noun", 18, 19)]
         _, page = self.page(source, tokens)
         self.assertEqual(
             [(attrs["class"].split()[1], "".join(parts)) for attrs, parts in page.tokens],
@@ -94,7 +94,7 @@ class RenderHtmlTest(unittest.TestCase):
     def test_nested_equal_and_disjoint_groups_follow_reduction_order(self):
         source = "abcdefgh ij"
         groups = [("monad", 2, 4), ("dyad", 1, 5), ("hook", 0, 8),
-                  ("fork", 0, 8), ("monad", 9, 11)]
+                  ("fork", 0, 8), ("derived-verb", 9, 11)]
         _, page = self.page(source, groups=groups)
         self.assertEqual(
             [(attrs["data-group"], "".join(parts)) for attrs, parts in page.groups],
@@ -162,7 +162,7 @@ class RenderHtmlTest(unittest.TestCase):
         self.assertIn('aria-label="Parser reductions, innermost first"', html)
         self.assertIn("characters 1–5", html)
         self.assertIn("<code>sum x</code>", html)
-        self.assertIn("Monad (solid)", html)
+        self.assertIn("Monadic application (solid)", html)
 
     def test_invalid_metadata_is_rejected(self):
         cases = [

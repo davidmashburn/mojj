@@ -250,12 +250,28 @@ struct Term(ImplicitlyCopyable):
         self.end = position
 
 
+struct GroupKind(ImplicitlyCopyable, Equatable):
+    var code: Int
+
+    def __init__(out self, code: Int):
+        self.code = code
+
+    comptime MONAD = Self(0)
+    comptime DYAD = Self(1)
+    comptime HOOK = Self(2)
+    comptime FORK = Self(3)
+    comptime DERIVED_VERB = Self(4)
+
+    def __eq__(self, other: Self) -> Bool:
+        return self.code == other.code
+
+
 struct WrittenGroup(ImplicitlyCopyable):
-    var kind: Kind
+    var kind: GroupKind
     var start: Int
     var end: Int
 
-    def __init__(out self, kind: Kind, start: Int, end: Int):
+    def __init__(out self, kind: GroupKind, start: Int, end: Int):
         self.kind = kind
         self.start = start
         self.end = end
@@ -975,7 +991,7 @@ struct Syntax:
 
     def replace(
         mut self, offset: Int, count: Int, var result: Term,
-        written: Optional[Kind] = None,
+        written: Optional[GroupKind] = None,
     ):
         var next = List[Term]()
         var first = len(self.stack) - offset - count
@@ -1066,7 +1082,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.MONAD, q.position, q.node, r.node)
-            self.replace(1, 2, Term(Part.NOUN, q.position, node), Kind.MONAD)
+            self.replace(1, 2, Term(Part.NOUN, q.position, node), GroupKind.MONAD)
         elif (
             _edge_avn(p.part)
             and q.part == Part.VERB
@@ -1079,7 +1095,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.MONAD, r.position, r.node, s.node)
-            self.replace(2, 2, Term(Part.NOUN, r.position, node), Kind.MONAD)
+            self.replace(2, 2, Term(Part.NOUN, r.position, node), GroupKind.MONAD)
         elif (
             _edge_avn(p.part)
             and q.part == Part.NOUN
@@ -1092,7 +1108,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.DYAD, r.position, r.node, q.node, s.node)
-            self.replace(1, 3, Term(Part.NOUN, r.position, node), Kind.DYAD)
+            self.replace(1, 3, Term(Part.NOUN, r.position, node), GroupKind.DYAD)
         elif _edge_avn(p.part) and _vn(q.part) and r.part == Part.ADVERB:
             if q.part != Part.VERB or self.is_cap(q):
                 if r.kind == Kind.INSERT:
@@ -1104,7 +1120,7 @@ struct Syntax:
                         r.position, "prefix or suffix requires a supported verb"
                     )
             var node = self.add(r.kind, r.position, q.node)
-            self.replace(1, 2, Term(Part.VERB, r.position, node))
+            self.replace(1, 2, Term(Part.VERB, r.position, node), GroupKind.DERIVED_VERB)
         elif (
             _edge_avn(p.part)
             and _vn(q.part)
@@ -1152,7 +1168,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(kind, r.position, q.node, s.node)
-            self.replace(1, 3, Term(Part.VERB, r.position, node))
+            self.replace(1, 3, Term(Part.VERB, r.position, node), GroupKind.DERIVED_VERB)
         elif (
             _edge_avn(p.part)
             and _vn(q.part)
@@ -1172,7 +1188,7 @@ struct Syntax:
                 if q.part == Part.NOUN:
                     left = self.add(Kind.CONSTANT, q.position, q.node)
                 node = self.add(Kind.FORK, q.position, left, r.node, s.node)
-            self.replace(1, 3, Term(Part.VERB, q.position, node), Kind.FORK)
+            self.replace(1, 3, Term(Part.VERB, q.position, node), GroupKind.FORK)
         elif _edge(p.part) and q.part == Part.VERB and r.part == Part.VERB:
             if self.is_cap(q) or self.is_cap(r):
                 self.fail(
@@ -1180,7 +1196,7 @@ struct Syntax:
                     "cap is only supported as the left verb of a fork",
                 )
             var node = self.add(Kind.HOOK, q.position, q.node, r.node)
-            self.replace(1, 2, Term(Part.VERB, q.position, node), Kind.HOOK)
+            self.replace(1, 2, Term(Part.VERB, q.position, node), GroupKind.HOOK)
         elif p.part == Part.OPEN and _vn(q.part) and r.part == Part.CLOSE:
             self.replace(0, 3, q)
         else:

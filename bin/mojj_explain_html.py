@@ -15,16 +15,26 @@ from html import escape
 class TokenRole(Enum):
     VERB = "verb"
     NOUN = "noun"
-    MODIFIER = "modifier"
-    AXIS = "axis"
+    ADVERB = "adverb"
+    CONJUNCTION = "conjunction"
     GROUP = "group"
 
 
 class GroupKind(Enum):
+    DERIVED_VERB = "derived-verb"
     MONAD = "monad"
     DYAD = "dyad"
     HOOK = "hook"
     FORK = "fork"
+
+
+_GROUP_LABELS = {
+    GroupKind.DERIVED_VERB: "Verb derived by a modifier",
+    GroupKind.MONAD: "Monadic application",
+    GroupKind.DYAD: "Dyadic application",
+    GroupKind.HOOK: "Hook",
+    GroupKind.FORK: "Fork",
+}
 
 
 @dataclass(frozen=True)
@@ -45,8 +55,8 @@ _STYLE = """
   --edge: #ccd4e0;
   --verb: #1658ac;
   --noun: #00676b;
-  --modifier: #806000;
-  --axis: #344f7a;
+  --adverb: #806000;
+  --conjunction: #344f7a;
   --punctuation: #526078;
   --monad: #7438a5;
   --dyad: #b14f00;
@@ -62,8 +72,8 @@ _STYLE = """
     --edge: #49566b;
     --verb: #8ec3ff;
     --noun: #70dedb;
-    --modifier: #ffe183;
-    --axis: #c0d3f5;
+    --adverb: #ffe183;
+    --conjunction: #c0d3f5;
     --punctuation: #b4c0d4;
     --monad: #c6a1ff;
     --dyad: #ffad66;
@@ -79,8 +89,8 @@ body.vscode-dark, body.vscode-high-contrast {
   --edge: #49566b;
   --verb: #8ec3ff;
   --noun: #70dedb;
-  --modifier: #ffe183;
-  --axis: #c0d3f5;
+  --adverb: #ffe183;
+  --conjunction: #c0d3f5;
   --punctuation: #b4c0d4;
   --monad: #c6a1ff;
   --dyad: #ffad66;
@@ -95,8 +105,8 @@ body.vscode-light, body.vscode-high-contrast-light {
   --edge: #ccd4e0;
   --verb: #1658ac;
   --noun: #00676b;
-  --modifier: #806000;
-  --axis: #344f7a;
+  --adverb: #806000;
+  --conjunction: #344f7a;
   --punctuation: #526078;
   --monad: #7438a5;
   --dyad: #b14f00;
@@ -134,8 +144,8 @@ p { margin: 0 0 1rem; color: var(--muted); }
 }
 .token-verb { color: var(--verb); }
 .token-noun { color: var(--noun); }
-.token-modifier { color: var(--modifier); }
-.token-axis { color: var(--axis); }
+.token-adverb { color: var(--adverb); }
+.token-conjunction { color: var(--conjunction); }
 .token-group { color: var(--punctuation); }
 .parse-group, .group-swatch {
   border-bottom: 2px solid;
@@ -146,6 +156,7 @@ p { margin: 0 0 1rem; color: var(--muted); }
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+.kind-derived-verb { --group-color: var(--conjunction); border-bottom-width: 1px; }
 .kind-monad { --group-color: var(--monad); }
 .kind-dyad { --group-color: var(--dyad); border-bottom-style: double; border-bottom-width: 3px; }
 .kind-hook { --group-color: var(--hook); border-bottom-style: dashed; }
@@ -237,7 +248,7 @@ def _line_html(source, start, end, tokens, groups):
         for group in opens.get(position, []):
             parts.append(
                 f'<span class="parse-group kind-{group.kind.value} level-{levels[group.index]}" '
-                f'data-group="{group.index}" title="{group.kind.value.capitalize()} group">'
+                f'data-group="{group.index}" title="{_GROUP_LABELS[group.kind]}">'
             )
         if point_index + 1 == len(points):
             continue
@@ -260,8 +271,8 @@ def render_html(
 ) -> str:
     """Return a complete offline page, preserving source text and whitespace.
 
-    Token roles are verb, noun, modifier, axis, and group. Parse group kinds
-    are monad, dyad, hook, and fork. Invalid offsets, overlapping tokens,
+    Token roles are verb, noun, adverb, conjunction, and group. Parse group kinds
+    include modifier derivations, applications, and trains. Invalid offsets, overlapping tokens,
     crossing groups, unsupported roles/kinds, and non-ASCII source raise
     ValueError. No user input is interpolated into CSS or executable markup.
     """
@@ -296,16 +307,17 @@ def render_html(
         for role in TokenRole
     )
     patterns = {
+        GroupKind.DERIVED_VERB: "thin solid",
         GroupKind.MONAD: "solid", GroupKind.DYAD: "double",
         GroupKind.HOOK: "dashed", GroupKind.FORK: "dotted",
     }
     group_legend = "".join(
         f'<li><span class="group-swatch kind-{kind.value}" aria-hidden="true"></span>'
-        f'{kind.value.capitalize()} ({patterns[kind]})</li>'
+        f'{_GROUP_LABELS[kind]} ({patterns[kind]})</li>'
         for kind in GroupKind
     )
     group_details = "".join(
-        f'<li><span class="group-name kind-{group.kind.value}">{group.kind.value.capitalize()}</span> '
+        f'<li><span class="group-name kind-{group.kind.value}">{_GROUP_LABELS[group.kind]}</span> '
         f'<span class="group-range">characters {group.start + 1}–{group.end}</span><br>'
         f'<code>{_escape_source(source[group.start:group.end])}</code></li>'
         for group in group_spans
@@ -328,7 +340,7 @@ def render_html(
 <body>
 <main>
 <h1>Mojj expression</h1>
-<p id="expression-help">Colors show token roles; nested underlines show parser groups.</p>
+<p id="expression-help">Colors show the role of each token. Nested underlines show how the phrase is built.</p>
 <pre class="expression" aria-label="Mojj source" aria-describedby="expression-help"><code id="mojj-source">{''.join(rendered)}</code></pre>
 <section class="legend" aria-labelledby="legend-title">
 <h2 id="legend-title">Legend</h2>

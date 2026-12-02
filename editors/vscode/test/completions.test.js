@@ -39,7 +39,10 @@ test("replaces the whole identifier including an existing suffix", () => {
 
 test("offers axis after supported verbs across whitespace and only there", () => {
   const h = fixture("numpy_diff", "  ax", "numpy_sum ", "numpy_add ", "mynumpy_sum ax");
-  assert.equal(h.items(1)[0].label, "axis");
+  const axis = h.items(1)[0];
+  assert.equal(axis.label, "axis");
+  assert.equal(axis.kind, h.kinds.Operator);
+  assert.match(axis.detail, /conjunction/);
   assert.deepEqual(h.items(2, 10, " ").map(i => i.label), ["axis"]);
   assert.deepEqual(h.items(3, 10, " "), []);
   assert.deepEqual(h.items(4), []);

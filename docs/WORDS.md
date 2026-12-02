@@ -2,7 +2,7 @@
 
 Start with four readings. By the end of this walkthrough, you’ll have used the same readings to select a subset, total batches, slide a window, and build a reusable root mean square calculation.
 
-Inside the phrase quotes, **bold** marks verbs, *italics* mark nouns, and <ins>underlining</ins> marks modifiers. You can select and copy each expression directly.
+Inside the phrase quotes, **bold** marks verbs, *italics* mark nouns, and <ins>underlining</ins> marks modifiers (adverbs and conjunctions). You can select and copy each expression directly.
 
 From the repository root, start the Mojo REPL. Paste each Mojo block in order and press Enter on a blank line to run it. For a complete source file, see [Run it as a program](#run-it-as-a-program).
 
@@ -14,13 +14,13 @@ cd src && pixi run mojo repl
 var readings = jj([1, 2, 3, 4])
 print(jj["<strong>sum</strong>"](readings).as_int())  # 10</code></pre>
 
-`jj(data)` wraps Mojo data as a **noun**, Mojj’s name for a scalar or array. `jj["sum"]` names a calculation. The parentheses after the brackets run it, and their argument count determines whether it is a complete sentence, a monad, or a dyad.
+`jj(data)` wraps Mojo data as a **noun**, Mojj’s name for a scalar or array. `jj["sum"]` names a calculation. The parentheses after the brackets run it, either to evaluate a noun sentence or to apply a verb to one or two arguments.
 
 <pre data-mojj="mojo"><code>print(jj["<em>10</em> <strong>-</strong> <em>3</em>"]().as_int())             # 7
 print(jj["<strong>square</strong>"](jj(3)).as_int())        # 9
 print(jj["<strong>-</strong>"](jj(10), jj(3)).as_int())     # 7</code></pre>
 
-With zero arguments the phrase supplies its own data. With one argument the verb acts on that input (a **monad**). With two it takes a left and a right input (a **dyad**). Every call returns a noun. Keep it in that form to feed another verb, and use accessors like `.as_int()` or `.as_ints()` when you want a Mojo value to print. The explicit forms are `Noun(data)`, `Expr[phrase].value()`, `Expr[phrase].monad(y)`, and `Expr[phrase].dyad(x, y)`.
+With zero arguments the phrase supplies its own data. Applying a verb to one argument is a **monadic application**. Applying it to a left and a right argument is a **dyadic application**. Every call returns a noun. Keep it in that form to feed another verb, and use accessors like `.as_int()` or `.as_ints()` when you want a Mojo value to print. The explicit forms are `Noun(data)`, `Expr[phrase].value()`, `Expr[phrase].monad(y)`, and `Expr[phrase].dyad(x, y)`.
 
 ## Work with the readings
 
@@ -31,7 +31,7 @@ var keep = jj["<strong>greater</strong>"](doubled, jj(5))
 print(doubled.as_ints())                       # [2, 4, 6, 8]
 print(jj["<strong>filter</strong>"](keep, doubled).as_ints())   # [6, 8]</code></pre>
 
-For two-input arithmetic, `+`, `-`, and `*` mean add, subtract, and multiply. Write `divide` for division. In a Mojj phrase, `/` is a modifier. Inside a phrase, Mojj evaluates from right to left. Parenthesize a step when its grouping matters.
+For two-input arithmetic, `+`, `-`, and `*` mean add, subtract, and multiply. Write `divide` for division. In a Mojj phrase, `/` is the insert adverb. Inside a phrase, Mojj evaluates from right to left. Parenthesize a step when its grouping matters.
 
 <pre data-mojj="mojo"><code>print(jj["<strong>divide</strong>"](readings, jj(2)).as_floats())  # [0.5, 1.0, 1.5, 2.0]
 print(jj["<em>2</em> <strong>*</strong> <em>3</em> <strong>+</strong> <em>4</em>"]().as_int())                 # 14
