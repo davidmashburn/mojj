@@ -5,6 +5,7 @@ from std.memory import bitcast
 
 from mojj.nouns import Noun
 from mojj.numpy_take import NumpyTakeMode, numpy_take
+from mojj.numpy_take_along_axis import numpy_take_along_axis
 
 
 def ints(field: StringSlice) raises -> List[Int]:
@@ -47,7 +48,8 @@ def main() raises:
         elif fields[5] == "clip":
             mode = NumpyTakeMode.CLIP
         try:
-            var output = numpy_take(a, indices, axis, mode=mode)
+            var output = (numpy_take_along_axis(a, indices, axis) if fields[5] == "along"
+                          else numpy_take(a, indices, axis, mode=mode))
             var dims = List[String]()
             for item in output.dims():
                 dims.append(String(item))

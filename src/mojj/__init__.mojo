@@ -38,6 +38,7 @@ from .numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
 from .numpy_where import numpy_where
 from .numpy_searchsorted import NumpySearchSide, numpy_searchsorted
 from .numpy_take import NumpyTakeMode, numpy_take
+from .numpy_take_along_axis import numpy_take_along_axis
 from .sparse_csr import scipy_sparse_csr_matvec
 from .numpy_interp import numpy_interp
 from .numpy_gradient import numpy_gradient

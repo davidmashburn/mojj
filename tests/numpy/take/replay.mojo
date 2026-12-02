@@ -5,6 +5,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Noun, NumpyTakeMode, numpy_take
+from mojj import numpy_argsort, numpy_sort, numpy_take_along_axis
 from _checks import check
 
 
@@ -108,3 +109,34 @@ def main() raises:
     indices.float_values.append(0.)
     with assert_raises(contains="malformed Int64 noun storage"):
         _ = numpy_take(a, indices)
+
+    # Each row uses its own ordering. Selection keeps complete Float64 bits.
+    var payload = bitcast[DType.float64](UInt64(0x7ff0000000000059))
+    var matrix = vector([payload, -0., 5., 0., -2., -0.]).with_shape([2, 3])
+    for along in [-1, 0]:
+        var sorted_copy = numpy_take_along_axis(matrix, numpy_argsort(matrix, along), along)
+        exact("argsort then gather", sorted_copy, numpy_sort(matrix, along))
+    var lanes = Noun(List[Int]([5, 7, 11, 13])).with_shape([2, 1, 2])
+    var subs = Noun(List[Int]([1, -2, -1])).with_shape([1, 3, 1])
+    var per_lane = numpy_take_along_axis(lanes, subs)
+    assert_equal(per_lane.dims(), [2, 3, 1])
+    assert_equal(per_lane.int_values, [7, 5, 7, 13, 11, 13])
+    per_lane.int_values[0] = -17
+    assert_equal(lanes.int_values, [5, 7, 11, 13])
+    var deep = List[Int](length=64, fill=1)
+    var deepest = numpy_take_along_axis(Noun(True).with_shape(deep), Noun(0).with_shape(deep))
+    assert_equal(deepest.dims(), deep)
+    assert_true(deepest.bool_values[0])
+    deep.append(1)
+    with assert_raises(contains="at most 64"):
+        _ = numpy_take_along_axis(Noun(True).with_shape(deep), Noun(0).with_shape(deep))
+    with assert_raises(contains="broadcast"):
+        _ = numpy_take_along_axis(lanes, Noun(List[Int]([1, 0, 1])).with_shape([3, 1, 1]))
+    with assert_raises(contains="out of bounds"):
+        _ = numpy_take_along_axis(lanes, Noun(Int.MIN).with_shape([1, 1, 1]))
+    var no_rows = vector([]).with_shape([0, 0])
+    var skip_bad = numpy_take_along_axis(no_rows, Noun(Int.MAX).with_shape([1, 1]))
+    assert_equal(skip_bad.dims(), [0, 1])
+    var huge_shape = vector([]).with_shape([0, 1 << 60])
+    with assert_raises(contains="byte count"):
+        _ = numpy_take_along_axis(huge_shape, Noun(0).with_shape([1, 1]))

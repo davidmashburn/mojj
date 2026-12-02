@@ -89,6 +89,13 @@ Choose `NumpyTakeMode.RAISE` (the default), `WRAP`, or `CLIP` to handle
 out-of-range indices. Clip maps negative indices to zero. Arrays support up to
 64 dimensions.
 
+`jj.numpy_take_along_axis(a, indices, axis=-1)` gathers with a separate Int64
+index vector for each lane. Other axes may broadcast. For example, passing
+`jj.numpy_argsort(a)` as the indices returns each row in stable sorted order.
+With `axis=None`, the data flattens and the indices must be a vector. Signed
+axes work through rank 64, including the case where NumPy 2.5.5 reaches its
+63-index-array limit. [Gather checks](../../tests/numpy/take/along.py)
+
 `jj.numpy_searchsorted(sorted, keys)` returns Int64 insertion indices with
 the shape of `keys`. Supply a sorted vector and keys of the same type
 (Float64 or Int64). NaNs sort last. Use `NumpySearchSide.RIGHT` as the third
