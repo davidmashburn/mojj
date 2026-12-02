@@ -1,0 +1,102 @@
+# Entry-point inventory (implementation `main`, planning snapshot 2026-12-02)
+
+Reconcile of typed Mojo exports ([`/Users/davmash/code/mojj/src/mojj/__init__.mojo`](/Users/davmash/code/mojj/src/mojj/__init__.mojo)), Mojj phrase words (`Kind.accepts_axis` / `axis_name`, `UnaryRegistry`, `REDUCTIONS`, `PREDICATES`, dyads in [`_syntax.mojo`](/Users/davmash/code/mojj/src/mojj/_syntax.mojo), [`VERB_WORDS` / `AXIS_VERBS`](/Users/davmash/code/mojj/bin/mojj_prompt.py)), and prepared Python array calls ([`python/README.md`](/Users/davmash/code/mojj/python/README.md), [`array_runtime.mojo`](/Users/davmash/code/mojj/python/array_runtime.mojo), [`python/tests/test_api.py`](/Users/davmash/code/mojj/python/tests/test_api.py)) against shipped slices in [`docs/inventory/README.md`](/Users/davmash/code/mojj/docs/inventory/README.md).
+
+Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` where `accepts_axis` or `REDUCTIONS` allow). Python prepare = `jj.prepare(...)` array sentence or tested unary/reduction word (rank 0–2 Float64; not rank-one `prepare(verb)` J pilot unless the row is List-only).
+
+| operation | typed function | phrase spelling | Python prepare | missing options |
+| --- | --- | --- | --- | --- |
+| `numpy.expm1` | `jj.Expm1.apply` / `jj.numpy_expm1` | `numpy_expm1` | yes (elementwise) | complex dtype, masks, `out=` |
+| `numpy.log1p` | `jj.Log1p.apply` / `jj.numpy_log1p` | `numpy_log1p` | yes | same as expm1 row |
+| `scipy.special.expit` | `jj.Expit.apply` / `jj.scipy_special_expit` | `scipy_special_expit` | yes | other dtypes, `out=` |
+| `numpy.diff` (1-D list) | `jj.diff` | — | — | orders, prepend/append, axis (list API) |
+| `numpy.diff` (array) | `jj.numpy_diff` | `numpy_diff` / `numpy_diff axis k` | yes | higher orders, prepend/append, Bool/unsigned inputs |
+| `scipy.integrate.trapezoid` (list) | `jj.trapezoid` | — | — | array-axis API, broadcast coordinates |
+| `scipy.integrate.cumulative_trapezoid` (list) | `jj.cumulative_trapezoid` | — | — | shaped-array contract (see array row) |
+| `numpy.packbits` | `jj.packbits` | — | — | ndarray entry, non-Int inputs |
+| `numpy.unpackbits` | `jj.unpackbits` | — | — | ndarray entry |
+| `numpy.binary_repr` | `jj.binary_repr` | — | — | width/prefix controls |
+| `numpy.absolute` | `jj.numpy_absolute` | `numpy_absolute` | yes | complex, dtype, masks, `out=` |
+| `numpy.sqrt` | `jj.numpy_sqrt` | `numpy_sqrt` | yes | same |
+| `numpy.exp` | `jj.numpy_exp` | `numpy_exp` | yes | same |
+| `numpy.log` | `jj.numpy_log` | `numpy_log` | yes | same |
+| `numpy.sin` | `jj.numpy_sin` | `numpy_sin` | yes | same |
+| `numpy.cos` | `jj.numpy_cos` | `numpy_cos` | yes | same |
+| `numpy.tanh` | `jj.numpy_tanh` | `numpy_tanh` | yes | same |
+| `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
+| `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
+| `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
+| `scipy.special.ndtr` | `jj.scipy_special_ndtr` | `scipy_special_ndtr` | yes | same |
+| `numpy.add` | `jj.numpy_add` | `numpy_add` (dyad) | yes | promotion, casting, masks, `out=` |
+| `numpy.subtract` | `jj.numpy_subtract` | `numpy_subtract` | yes | same |
+| `numpy.multiply` | `jj.numpy_multiply` | `numpy_multiply` | yes | same |
+| `numpy.divide` | `jj.numpy_divide` | `numpy_divide` | yes | promotion, casting, masks, `out=` |
+| `numpy.sum` | `jj.numpy_sum` | `numpy_sum` / `numpy_sum axis k` | yes | axis tuples, dtype, masks, `out=`; phrase/Python lack `keepdims` |
+| `numpy.mean` | `jj.numpy_mean` | `numpy_mean` / `numpy_mean axis k` | yes | same; empty mean semantics differ in vector pilot |
+| `numpy.prod` | `jj.numpy_prod` | `numpy_prod` / `numpy_prod axis k` | yes | same |
+| `numpy.cumsum` | `jj.numpy_cumsum` | `numpy_cumsum` / `numpy_cumsum axis k` | yes | dtype selection, Bool, `out=` |
+| `numpy.cumprod` | `jj.numpy_cumprod` | `numpy_cumprod` / `numpy_cumprod axis k` | yes | same |
+| `numpy.var` | `jj.numpy_var` | `numpy_var` / `numpy_var axis k` | yes | axis tuples, masks, `out=`; Python uses population `ddof`; phrase/Python lack `keepdims` |
+| `numpy.std` | `jj.numpy_std` | `numpy_std` / `numpy_std axis k` | yes | same |
+| `numpy.min` | `jj.numpy_min` | `numpy_min` / `numpy_min axis k` | yes | masks, `out=`, `initial`; phrase/Python lack `keepdims` |
+| `numpy.max` | `jj.numpy_max` | `numpy_max` / `numpy_max axis k` | yes | same |
+| `numpy.argmin` | `jj.numpy_argmin` | `numpy_argmin` / `numpy_argmin axis k` | no (prepare rejects) | masks; phrase lacks `keepdims` |
+| `numpy.argmax` | `jj.numpy_argmax` | `numpy_argmax` / `numpy_argmax axis k` | no | same |
+| `numpy.any` | `jj.numpy_any` | `numpy_any` / `numpy_any axis k` | no | phrase lacks `keepdims`; closed predicate–reduce fusion not in prepare |
+| `numpy.all` | `jj.numpy_all` | `numpy_all` / `numpy_all axis k` | no | same |
+| `numpy.count_nonzero` | `jj.numpy_count_nonzero` | `numpy_count_nonzero` / `… axis k` | no | same |
+| `numpy.isfinite` | `jj.numpy_isfinite` | `numpy_isfinite` | no | prepare rejects; fusion with `numpy_any`/`numpy_all` not prepared |
+| `numpy.isinf` | `jj.numpy_isinf` | `numpy_isinf` | no | same |
+| `numpy.isnan` | `jj.numpy_isnan` | `numpy_isnan` | no | same |
+| `numpy.signbit` | `jj.numpy_signbit` | `numpy_signbit` | no | same |
+| `numpy.where` | `jj.numpy_where` | — | — | masks, optional `out`, full broadcast table |
+| `numpy.transpose` | `jj.numpy_transpose` | — | — | phrase axes list syntax |
+| `numpy.swapaxes` | `jj.numpy_swapaxes` | — | — | — |
+| `numpy.moveaxis` | `jj.numpy_moveaxis` | — | — | — |
+| `numpy.flip` | `jj.numpy_flip` | — | — | phrase words; dtype beyond Bool/Int64/Float64 |
+| `numpy.flipud` | `jj.numpy_flipud` | — | — | — |
+| `numpy.fliplr` | `jj.numpy_fliplr` | — | — | — |
+| `numpy.take` | `jj.numpy_take` | — | — | phrase `take`; modes beyond RAISE/WRAP/CLIP |
+| `numpy.take_along_axis` | `jj.numpy_take_along_axis` | — | — | phrase gather syntax |
+| `numpy.searchsorted` | `jj.numpy_searchsorted` | — | — | phrase; `side` only via typed enum |
+| `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
+| `numpy.gradient` | `jj.numpy_gradient` | — | — | N-D, `edge_order` only on typed API |
+| `numpy.convolve` | `jj.numpy_convolve` | — | — | phrase; complex / long signals |
+| `numpy.correlate` | `jj.numpy_correlate` | — | — | same |
+| `numpy.sort` | `jj.numpy_sort` | — | — | phrase stable sort; kind= parameter |
+| `numpy.argsort` | `jj.numpy_argsort` | — | — | same |
+| `numpy.concatenate` | `jj.numpy_concatenate` | — | — | phrase join; tuples, casting policy |
+| `numpy.stack` | `jj.numpy_stack` | — | — | same |
+| `numpy.average` | `jj.numpy_average` | — | — | weighted phrase; returned weights, complex weights |
+| `scipy.special.entr` | `jj.scipy_special_entr` | `scipy_special_entr` | yes | `out=`; map–reduce fusion is phrase-only composition |
+| `scipy.special.rel_entr` | `jj.scipy_special_rel_entr` | — | — | phrase dyad |
+| `scipy.special.xlogy` | `jj.scipy_special_xlogy` | — | — | phrase dyad |
+| `scipy.special.xlog1py` | `jj.scipy_special_xlog1py` | — | — | phrase dyad |
+| `scipy.special.logsumexp` | `jj.scipy_special_logsumexp` | — | — | phrase; axis tuples, weights |
+| `scipy.special.softmax` | `jj.scipy_special_softmax` | — | — | phrase |
+| `scipy.special.log_softmax` | `jj.scipy_special_log_softmax` | — | — | phrase |
+| `scipy.integrate.simpson` | `jj.scipy_integrate_simpson` | — | — | nonuniform `dx`, even panel rules on phrase |
+| `scipy.integrate.cumulative_trapezoid` (array) | `jj.scipy_integrate_cumulative_trapezoid` | — | — | broadcast coordinate grids; `initial` only typed |
+| `scipy.sparse.csr_matvec` | `jj.scipy_sparse_csr_matvec` | — | — | sparse dtype, transpose |
+| `scipy.spatial.distance.cityblock` | `jj.scipy_spatial_distance_cityblock` | — | — | batch / ndarray |
+| `scipy.spatial.distance.euclidean` | `jj.scipy_spatial_distance_euclidean` | — | — | same |
+| `scipy.spatial.distance.sqeuclidean` | `jj.scipy_spatial_distance_sqeuclidean` | — | — | same |
+| `scipy.spatial.distance.chebyshev` | `jj.scipy_spatial_distance_chebyshev` | — | — | same |
+| `scipy.spatial.distance.canberra` | `jj.scipy_spatial_distance_canberra` | — | — | same |
+| `scipy.spatial.distance.braycurtis` | `jj.scipy_spatial_distance_braycurtis` | — | — | same |
+
+Registry reference (phrase words enumerated by [`tests/registered_words.mojo`](/Users/davmash/code/mojj/tests/registered_words.mojo)): axis verbs `numpy_diff`, `numpy_sum`, `numpy_cumsum`, `numpy_cumprod`, `numpy_mean`, `numpy_prod`, `numpy_var`, `numpy_std`, `numpy_min`, `numpy_max`; reductions `numpy_all`, `numpy_any`, `numpy_argmax`, `numpy_argmin`, `numpy_count_nonzero`; unaries in `UnaryRegistry`; predicates `numpy_isfinite`, `numpy_isinf`, `numpy_isnan`, `numpy_signbit`; dyads `numpy_add`, `numpy_subtract`, `numpy_multiply`, `numpy_divide`.
+
+Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`array_runtime.mojo`](/Users/davmash/code/mojj/python/array_runtime.mojo)); higher rank or axis falls back or errors per tests.
+
+## Largest gaps a follow-up could close (no new dtype or language construct)
+
+1. **Phrase + Python for index and predicate reductions** — `numpy_argmin`, `numpy_argmax`, `numpy_any`, `numpy_all`, `numpy_count_nonzero`, and shape-preserving predicates already parse and type-check; Python prepare explicitly rejects them ([`test_api.py`](/Users/davmash/code/mojj/python/tests/test_api.py)). Wiring them through `array_runtime` would align the three surfaces for a large everyday NumPy subset.
+
+2. **`keepdims` on phrase and prepare** — Typed `numpy_sum`, `numpy_mean`, `numpy_prod`, `numpy_min`, `numpy_max`, `numpy_var`, `numpy_std`, and truth/index reductions already accept keyword-only `keepdims=True` (inventory A2); phrase and Python paths do not. Exposing the existing typed flag in the emitter would close a contract gap without new kernels.
+
+3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_sort`, `numpy_argsort`, `numpy_concatenate`, `numpy_stack`, `numpy_average`, and `numpy_flip*` are typed-verified slices with no parser words. Adding phrase spellings (or documented compositions) plus `emit_array` steps would let Python callers reuse the same fixtures as native replay.
+
+4. **Binary entropy family phrases** — `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are typed and tested; only `scipy_special_entr` is a unary phrase today. Dyad registration mirroring `numpy_add` would unlock prepared sentences for common SciPy statistics without new math.
+
+5. **Predicate–reduce fusion in Python** — Native fusion (`numpy_any of numpy_isnan`, etc.) is documented and measured; prepare rejects it. Extending the closed region in [`array_runtime.mojo`](/Users/davmash/code/mojj/python/array_runtime.mojo) to classifier-tagged lanes would match eager phrase behavior already shipped in Mojo.
