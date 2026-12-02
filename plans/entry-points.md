@@ -58,7 +58,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.fliplr` | `jj.numpy_fliplr` | — | — | — |
 | `numpy.take` | `jj.numpy_take` | — | — | phrase `take`; modes beyond RAISE/WRAP/CLIP |
 | `numpy.take_along_axis` | `jj.numpy_take_along_axis` | — | — | phrase gather syntax |
-| `numpy.searchsorted` | `jj.numpy_searchsorted` | `sorted numpy_searchsorted keys` | phrase only | side LEFT; Int64 indices with the shape of the keys; RIGHT stays typed; a non-vector search array is an error |
+| `numpy.searchsorted` | `jj.numpy_searchsorted` | `sorted numpy_searchsorted keys` | yes | side LEFT; Int64 indices with the shape of the keys; RIGHT stays typed; a non-vector search array is an error |
 | `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
 | `numpy.gradient` | `jj.numpy_gradient` | `numpy_gradient y` | yes | spacing 1 and edge order 1; coordinates, edge order 2, and N-D stay typed; fewer than two samples is an error |
 | `numpy.convolve` | `jj.numpy_convolve` | `x numpy_convolve y` | yes | full mode; nonempty Float64 vectors; same and valid stay typed |
