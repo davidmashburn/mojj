@@ -12,6 +12,7 @@ from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_average import numpy_average
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
 from .numpy_gradient import numpy_gradient
+from .numpy_searchsorted import numpy_searchsorted
 from .numpy_signal import numpy_convolve, numpy_correlate
 from .scipy_logsumexp import scipy_special_logsumexp
 from .scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
@@ -116,6 +117,8 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             return numpy_convolve(x, y)
         elif Self.kind == Kind.NUMPY_CORRELATE:
             return numpy_correlate(x, y)
+        elif Self.kind == Kind.NUMPY_SEARCHSORTED:
+            return numpy_searchsorted(x, y)
         elif Self.kind == Kind.NUMPY_AVERAGE:
             comptime if Self.has_axis:
                 return numpy_average(x, Self.axis, weights=y)
@@ -141,6 +144,8 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             name = "numpy_correlate"
         elif Self.kind == Kind.NUMPY_GRADIENT:
             name = "numpy_gradient"
+        elif Self.kind == Kind.NUMPY_SEARCHSORTED:
+            name = "numpy_searchsorted"
         else:
             name = Self.kind.axis_name()
         comptime if Self.has_axis:

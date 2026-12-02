@@ -133,6 +133,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_CONVOLVE = Self(87)
     comptime NUMPY_CORRELATE = Self(88)
     comptime NUMPY_GRADIENT = Self(89)
+    comptime NUMPY_SEARCHSORTED = Self(90)
 
     def is_statistic(self) -> Bool:
         return (
@@ -772,6 +773,8 @@ struct Syntax:
                         kind = Kind.NUMPY_CORRELATE
                     elif word == "numpy_gradient":
                         kind = Kind.NUMPY_GRADIENT
+                    elif word == "numpy_searchsorted":
+                        kind = Kind.NUMPY_SEARCHSORTED
                     elif word == "numpy_convolve":
                         kind = Kind.NUMPY_CONVOLVE
                     elif word == "numpy_subtract":

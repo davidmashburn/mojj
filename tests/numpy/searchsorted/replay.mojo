@@ -5,7 +5,7 @@ from std.math import inf
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Noun, NumpySearchSide, numpy_searchsorted
+from mojj import Expr, Noun, NumpySearchSide, numpy_searchsorted
 
 
 def expect(result: Noun, expected: Noun) raises:
@@ -47,3 +47,20 @@ def main() raises:
     ints.bool_values.append(True)
     with assert_raises(contains="malformed Int64 noun storage"):
         _ = numpy_searchsorted(ints, empty)
+    var sorted_vec = Noun(List[Float64]([1., 2., 2., 3.]))
+    var probe = Noun(List[Float64]([2., 3.]))
+    var phrase = Expr["numpy_searchsorted"].dyad(sorted_vec, probe)
+    expect(phrase, numpy_searchsorted(sorted_vec, probe))
+    assert_equal(phrase.int_values[0], 1)
+    var right = numpy_searchsorted(sorted_vec, probe, NumpySearchSide.RIGHT)
+    expect(right, Noun(List[Int]([3, 4])))
+    assert_equal(right.int_values[0], 3)
+    var isolated = Expr["numpy_searchsorted"].dyad(sorted_vec, probe)
+    isolated.int_values[0] = 99
+    assert_equal(sorted_vec.float_values[0], 1.)
+    assert_equal(Expr["numpy_searchsorted"].describe(), "numpy_searchsorted")
+    with assert_raises(contains="requires two arguments"):
+        _ = Expr["numpy_searchsorted"].monad(sorted_vec)
+    with assert_raises(contains="one-dimensional"):
+        _ = Expr["numpy_searchsorted"].dyad(sorted_vec.with_shape([1, 4]), probe)
+    comptime assert Expr["numpy_searchsorted axis 0"].ast.error != ""

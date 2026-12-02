@@ -83,6 +83,7 @@
     "numpy_min",
     "numpy_multiply",
     "numpy_prod",
+    "numpy_searchsorted",
     "numpy_signbit",
     "numpy_sin",
     "numpy_sort",
