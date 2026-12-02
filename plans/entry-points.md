@@ -56,7 +56,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.flip` | `jj.numpy_flip` | `numpy_flip` / `numpy_flip axis k` | yes | Float64 only; ranks 0–2; axes −2…1 |
 | `numpy.flipud` | `jj.numpy_flipud` | `numpy_flipud y` | yes | reverses axis 0; a scalar raises |
 | `numpy.fliplr` | `jj.numpy_fliplr` | `numpy_fliplr y` | yes | reverses axis 1; a vector or a scalar raises |
-| `numpy.take` | `jj.numpy_take` | — | — | phrase `take`; modes beyond RAISE/WRAP/CLIP |
+| `numpy.take` | `jj.numpy_take` | `data numpy_take indices` | phrase only | flattens and uses RAISE; indices are Int64, so Python prepare does not run it; a selected axis and the other modes stay typed; the J verb `take` is unchanged |
 | `numpy.take_along_axis` | `jj.numpy_take_along_axis` | — | — | phrase gather syntax |
 | `numpy.searchsorted` | `jj.numpy_searchsorted` | `sorted numpy_searchsorted keys` | yes | side LEFT; Int64 indices with the shape of the keys; RIGHT stays typed; a non-vector search array is an error |
 | `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
