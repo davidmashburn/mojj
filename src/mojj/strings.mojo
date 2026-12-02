@@ -205,6 +205,10 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         UnaryRegistry.words[Self.unary_index],
         NumpyVerb[Kind.NUMPY_MEAN, Self.has_axis, Self.axis],
         NumpyVerb[Kind.NUMPY_PROD, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_VAR, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_STD, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_MIN, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_MAX, Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod

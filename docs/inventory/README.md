@@ -16,17 +16,20 @@ Import the nine original ports with `import mojj as jj`. The scalar operators wo
 
 The fit measures how naturally the operation composes in Mojj. A unary real kernel can plug directly into `Map`. Differences and integration need access to neighboring samples. Packing and formatting work as standalone Mojo utilities. The integration helpers take either a spacing or a coordinate vector as their second argument. Repeated and decreasing coordinates are processed in the supplied order.
 
-## Native Float64 array words
+## Native array words
 
 | Upstream name | Mojj phrase and typed entry point | Verified slice | Remaining options include |
 | --- | --- | --- | --- |
 | numpy.absolute, numpy.sqrt, numpy.exp, numpy.expm1, numpy.log, numpy.log1p, numpy.sin, numpy.cos, numpy.tanh | Corresponding `numpy_` verbs and typed functions | Elementwise Float64 at every rank, including empty axes | Complex domains, dtype, masks and supplied output |
+| scipy.special.erf, erfc, log_expit, ndtr | `scipy_special_ndtr y` and corresponding typed functions | Elementwise Float64, including pinned tail cutoffs | Other dtypes and supplied output. [Accuracy](../../tests/scipy/special/README.md) |
 | scipy.special.expit | `scipy_special_expit y`, `jj.scipy_special_expit(y)` | Elementwise Float64 logistic sigmoid, including exceptional values | Other dtypes and supplied output |
 | numpy.add | `x numpy_add y`, `jj.numpy_add(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.subtract | `x numpy_subtract y`, `jj.numpy_subtract(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.multiply | `x numpy_multiply y`, `jj.numpy_multiply(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.divide | `x numpy_divide y`, `jj.numpy_divide(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.diff | `numpy_diff y`, `jj.numpy_diff(y, axis=k)` | First differences, default last axis or one signed axis | Higher orders, prepend/append, Boolean and unsigned inputs |
+| numpy.min, numpy.max | `numpy_max axis 1 y` and corresponding typed functions | Float64, global or signed axis, typed `keepdims`, deterministic IEEE zero ties and NaN selection | Masks, supplied output, `initial` |
+| numpy.var, numpy.std | `numpy_std axis 1 y` and corresponding typed functions | Two-pass Float64 reductions, signed axis, typed integer `ddof` and `keepdims` | Axis tuples, masks and supplied output |
 | numpy.sum, numpy.mean, numpy.prod | `numpy_mean axis 1 y`, corresponding typed functions | Whole-array and signed-axis reductions, empty lanes, typed `keepdims` | Axis tuples, dtype, masks and supplied output |
 | numpy.cumsum, numpy.cumprod | `numpy_cumsum y`, `numpy_cumprod axis k y`, corresponding typed functions | Flattened or signed-axis inclusive scans, first-value seed, scalar promotion | Dtype, supplied output |
 

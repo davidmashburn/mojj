@@ -2,12 +2,12 @@
 
 from std.ffi import external_call
 
-from ._verb_base import ATOM_RANK, Verb
+from ._unary_word import _UnaryWord
+from ._verb_base import Verb
 from .core import ScalarOp, Sqrt
 from .nouns import Noun
-from .numpy_arrays import _validate_float64
+from .scipy_special import _WordErf, _WordErfc, _WordLogExpit, _WordNdtr
 from .scientific import Expm1, Log1p
-from .verbs import _map_float64_vector
 
 
 struct _Libm[symbol: StringLiteral](ScalarOp):
@@ -39,46 +39,6 @@ struct _ScipyExpit(ScalarOp):
     @staticmethod
     def describe() -> String:
         return "expit"
-
-
-struct _UnaryWord[word: StringLiteral, Op: ScalarOp](Verb):
-    @staticmethod
-    def monad(y: Noun) raises -> Noun:
-        _validate_float64(y)
-        if y.is_scalar():
-            return Noun(Self.Op.apply(y.float_value))
-        var result = _map_float64_vector[Self](y.float_values)
-        if not y.is_vector():
-            result.set_shape(y.dims())
-        return result^
-
-    @staticmethod
-    def has_float64_monad() -> Bool:
-        return True
-
-    @staticmethod
-    def float64_monad(value: Float64) -> Float64:
-        return Self.Op.apply(value)
-
-    @staticmethod
-    def dyad(x: Noun, y: Noun) raises -> Noun:
-        raise Error(Self.describe() + " requires one argument")
-
-    @staticmethod
-    def describe() -> String:
-        return String(Self.word)
-
-    @staticmethod
-    def monad_rank() -> Int:
-        return ATOM_RANK
-
-    @staticmethod
-    def left_rank() -> Int:
-        return ATOM_RANK
-
-    @staticmethod
-    def right_rank() -> Int:
-        return ATOM_RANK
 
 
 comptime _WordExpm1 = _UnaryWord["numpy_expm1", Expm1]
@@ -120,6 +80,7 @@ comptime UnaryRegistry = _Registry[
     _WordCos,
     _WordTanh,
     _WordExpit,
+    _WordErf, _WordErfc, _WordLogExpit, _WordNdtr,
 ]
 
 

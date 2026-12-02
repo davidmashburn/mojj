@@ -21,10 +21,11 @@ VERB_WORDS = frozenset("""
     matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
     unequal numpy_absolute numpy_add numpy_cos numpy_divide numpy_exp numpy_expm1
     numpy_log numpy_log1p numpy_multiply numpy_sin numpy_sqrt numpy_subtract
-    numpy_tanh scipy_special_expit
+    numpy_tanh scipy_special_expit scipy_special_erf scipy_special_erfc
+    scipy_special_log_expit scipy_special_ndtr
 """.split())
 AXIS_VERBS = frozenset({
-    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_mean", "numpy_prod", "numpy_sum",
+    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_max", "numpy_mean", "numpy_min", "numpy_prod", "numpy_std", "numpy_sum", "numpy_var",
 })
 VERB_WORDS = VERB_WORDS | AXIS_VERBS
 MODIFIER_WORDS = frozenset("""

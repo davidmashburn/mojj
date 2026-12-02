@@ -113,18 +113,72 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_MEAN = Self(71)
     comptime NUMPY_PROD = Self(72)
 
-    def accepts_axis(self) -> Bool:
+    comptime NUMPY_VAR = Self(73)
+    comptime NUMPY_STD = Self(74)
+    comptime NUMPY_MIN = Self(75)
+    comptime NUMPY_MAX = Self(76)
+
+    def is_statistic(self) -> Bool:
         return (
-            self == Self.NUMPY_DIFF or self == Self.NUMPY_SUM
-            or self == Self.NUMPY_CUMSUM or self == Self.NUMPY_CUMPROD
-            or self == Self.NUMPY_MEAN or self == Self.NUMPY_PROD
+            self == Self.NUMPY_VAR or self == Self.NUMPY_STD
+            or self == Self.NUMPY_MIN or self == Self.NUMPY_MAX
         )
+
+    def accepts_axis(self) -> Bool:
+        return _AxisRegistry.contains(self)
+
+    def axis_name(self) -> String:
+        if self == Self.NUMPY_DIFF:
+            return "numpy_diff"
+        if self == Self.NUMPY_SUM:
+            return "numpy_sum"
+        if self == Self.NUMPY_CUMSUM:
+            return "numpy_cumsum"
+        if self == Self.NUMPY_CUMPROD:
+            return "numpy_cumprod"
+        if self == Self.NUMPY_MEAN:
+            return "numpy_mean"
+        if self == Self.NUMPY_PROD:
+            return "numpy_prod"
+        if self == Self.NUMPY_MIN:
+            return "numpy_min"
+        if self == Self.NUMPY_MAX:
+            return "numpy_max"
+        if self == Self.NUMPY_VAR:
+            return "numpy_var"
+        if self == Self.NUMPY_STD:
+            return "numpy_std"
+        return ""
 
     def __eq__(self, other: Self) -> Bool:
         return self.code == other.code
 
     def __ne__(self, other: Self) -> Bool:
         return not self == other
+
+
+struct _AxisWords[*kinds: Kind]:
+    @staticmethod
+    def lookup(word: String) -> Optional[Kind]:
+        comptime for i in range(len(Self.kinds)):
+            comptime kind = Self.kinds[i]
+            if word == kind.axis_name():
+                return kind
+        return None
+
+    @staticmethod
+    def contains(kind: Kind) -> Bool:
+        comptime for i in range(len(Self.kinds)):
+            if kind == Self.kinds[i]:
+                return True
+        return False
+
+
+comptime _AxisRegistry = _AxisWords[
+    Kind.NUMPY_DIFF, Kind.NUMPY_SUM, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD,
+    Kind.NUMPY_MEAN, Kind.NUMPY_PROD, Kind.NUMPY_VAR, Kind.NUMPY_STD,
+    Kind.NUMPY_MIN, Kind.NUMPY_MAX,
+]
 
 
 struct NumberKind(ImplicitlyCopyable, Equatable):
@@ -576,6 +630,11 @@ struct Syntax:
                 ):
                     word += String(chr(self.byte(self.position)))
                     self.position += 1
+                if word.startswith("numpy_"):
+                    var axis_kind = _AxisRegistry.lookup(word)
+                    if axis_kind:
+                        self.verb_with_axis(axis_kind.value(), start)
+                        continue
                 if word == "group":
                     ch = 40
                 elif word == "end":
@@ -624,15 +683,6 @@ struct Syntax:
                     self.tokens.append(
                         Term(Part.ADVERB, start, kind=Kind.SUFFIX)
                     )
-                    continue
-                elif word == "numpy_cumsum" or word == "numpy_cumprod":
-                    self.verb_with_axis(Kind.NUMPY_CUMSUM if word == "numpy_cumsum" else Kind.NUMPY_CUMPROD, start)
-                    continue
-                elif word == "numpy_mean" or word == "numpy_prod":
-                    self.verb_with_axis(Kind.NUMPY_MEAN if word == "numpy_mean" else Kind.NUMPY_PROD, start)
-                    continue
-                elif word == "numpy_diff" or word == "numpy_sum":
-                    self.verb_with_axis(Kind.NUMPY_DIFF if word == "numpy_diff" else Kind.NUMPY_SUM, start)
                     continue
                 elif word == "dot":
                     self.dot(start)

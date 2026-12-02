@@ -1,0 +1,101 @@
+"""Real Float64 special functions with Float64 noun mapping."""
+
+from std.ffi import external_call
+from std.math import fma
+
+from ._unary_word import _UnaryWord
+from .core import ScalarOp
+from .nouns import Noun
+from .scientific import Log1p
+
+
+# Largest binary64 argument for which SciPy 1.18's erfc exponent
+# (-x*x) remains inside its Cephes exponential cutoff.
+comptime _MAX_ERFC_ARGUMENT: Float64 = 26.641747557046326
+comptime _INV_SQRT_TWO: Float64 = 0.7071067811865476
+comptime _INV_SQRT_TWO_LOW: Float64 = -4.833646656726457e-17
+comptime _INV_SQRT_PI: Float64 = 0.5641895835477563
+
+
+struct LogExpit(ScalarOp):
+    """Natural log of the logistic sigmoid, including its small negative tail."""
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        var correction = Log1p.apply(external_call["exp", Float64](-abs(x)))
+        return x - correction if x < 0 else -correction
+
+    @staticmethod
+    def describe() -> String:
+        return "log_expit"
+
+
+struct Erf(ScalarOp):
+    """Real error function."""
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return external_call["erf", Float64](x)
+
+    @staticmethod
+    def describe() -> String:
+        return "erf"
+
+
+struct Erfc(ScalarOp):
+    """Complementary error function with SciPy 1.18's positive-tail cutoff."""
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if x > _MAX_ERFC_ARGUMENT:
+            return 0.
+        return external_call["erfc", Float64](x)
+
+    @staticmethod
+    def describe() -> String:
+        return "erfc"
+
+
+struct Ndtr(ScalarOp):
+    """Standard normal CDF with SciPy 1.18's negative-tail cutoff."""
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        var z = -x * _INV_SQRT_TWO
+        if z > _MAX_ERFC_ARGUMENT:
+            return 0.
+        var tail = 0.5 * external_call["erfc", Float64](z)
+        if z <= 0:
+            return tail
+        # Multiplying by a rounded 1/sqrt(2) perturbs the left tail by
+        # hundreds of ULP. Recover the argument residual and apply the
+        # derivative of erfc(z)/2, -exp(-z*z)/sqrt(pi), at the rounded z.
+        var residual = fma(-x, _INV_SQRT_TWO, -z) - x * _INV_SQRT_TWO_LOW
+        var derivative = -_INV_SQRT_PI * external_call["exp", Float64](-z * z)
+        return fma(derivative, residual, tail)
+
+    @staticmethod
+    def describe() -> String:
+        return "ndtr"
+
+
+comptime _WordLogExpit = _UnaryWord["scipy_special_log_expit", LogExpit]
+comptime _WordErf = _UnaryWord["scipy_special_erf", Erf]
+comptime _WordErfc = _UnaryWord["scipy_special_erfc", Erfc]
+comptime _WordNdtr = _UnaryWord["scipy_special_ndtr", Ndtr]
+
+
+def scipy_special_log_expit(y: Noun) raises -> Noun:
+    return _WordLogExpit.monad(y)
+
+
+def scipy_special_erf(y: Noun) raises -> Noun:
+    return _WordErf.monad(y)
+
+
+def scipy_special_erfc(y: Noun) raises -> Noun:
+    return _WordErfc.monad(y)
+
+
+def scipy_special_ndtr(y: Noun) raises -> Noun:
+    return _WordNdtr.monad(y)

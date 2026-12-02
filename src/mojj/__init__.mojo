@@ -16,13 +16,19 @@ from .spatial_distance import (
     scipy_spatial_distance_euclidean, scipy_spatial_distance_sqeuclidean,
 )
 
-from .numpy_gradient import numpy_gradient
-from .numpy_interp import numpy_interp
-from .numpy_signal import NumpySignalMode, numpy_convolve, numpy_correlate
 from .numpy_unary import (
     numpy_absolute, numpy_cos, numpy_exp, numpy_expm1, numpy_log, numpy_log1p,
     numpy_sin, numpy_sqrt, numpy_tanh, scipy_special_expit,
 )
+from .scipy_special import (
+    Erf, Erfc, LogExpit, Ndtr, scipy_special_erf, scipy_special_erfc,
+    scipy_special_log_expit, scipy_special_ndtr,
+)
+from .numpy_extrema import numpy_max, numpy_min
+from .numpy_interp import numpy_interp
+from .numpy_gradient import numpy_gradient
+from .numpy_signal import NumpySignalMode, numpy_convolve, numpy_correlate
+from .numpy_statistics import numpy_std, numpy_var
 from .numpy_scans import numpy_cumprod, numpy_cumsum
 from .numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum

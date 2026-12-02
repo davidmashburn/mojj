@@ -168,7 +168,8 @@ offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 
 The shape-preserving unary words are `numpy_absolute`, `numpy_sqrt`,
 `numpy_exp`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_sin`,
-`numpy_cos`, `numpy_tanh`, and `scipy_special_expit`. For example,
+`numpy_cos`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`,
+`scipy_special_erf`, `scipy_special_erfc`, and `scipy_special_ndtr`. For example,
 `numpy_log1p numpy_absolute y` applies both operations to each Float64 value.
 The same names are available as typed Mojo functions.
 
@@ -187,7 +188,15 @@ multiplies each lane in order, with empty product one. Typed callers can use
 `keepdims=True` with sum, mean and product to retain reduced axes at size one. Floating-point
 grouping can change the low bits of a sum, particularly after cancellation.
 
-Axis and shape errors raise Mojo errors. Arithmetic produces IEEE Float64
+`numpy_min` and `numpy_max` reduce all elements or one signed axis. An empty
+reduced dimension raises an error. With equal zeros, minimum prefers −0.0 and
+maximum prefers +0.0. With multiple NaNs, Mojj returns the first in the lane.
+
+`numpy_var` and `numpy_std` take the population variance and standard
+deviation using two passes. A signed axis selects the reduction dimension.
+Typed callers can pass an integer `ddof` and `keepdims=True`.
+
+Axis and shape errors raise Mojo errors. Float64 arithmetic produces IEEE Float64
 values, including infinities and NaNs. The kernels do not issue Python warnings.
 The scan words `numpy_cumsum` and `numpy_cumprod` flatten the input in
 row-major order unless a signed axis is supplied. A scalar gives a length-one

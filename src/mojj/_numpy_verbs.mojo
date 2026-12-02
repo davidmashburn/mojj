@@ -3,9 +3,23 @@
 from ._syntax import Kind
 from ._verb_base import Verb, WHOLE_NOUN_RANK
 from .nouns import Noun
+from .numpy_extrema import numpy_max, numpy_min
+from .numpy_statistics import numpy_var, numpy_std
 from .numpy_scans import numpy_cumprod, numpy_cumsum
 from .numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
+
+
+def _statistic(kind: Kind, y: Noun, axis: Optional[Int]) raises -> Noun:
+    if kind == Kind.NUMPY_VAR:
+        return numpy_var(y, axis)
+    if kind == Kind.NUMPY_STD:
+        return numpy_std(y, axis)
+    if kind == Kind.NUMPY_MIN:
+        return numpy_min(y, axis)
+    if kind == Kind.NUMPY_MAX:
+        return numpy_max(y, axis)
+    raise Error("invalid scientific reduction")
 
 
 struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
@@ -23,16 +37,19 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
                 return numpy_cumprod(y, Self.axis)
             else:
                 return numpy_cumprod(y)
-        elif Self.kind == Kind.NUMPY_MEAN:
+        elif (
+            Self.kind == Kind.NUMPY_MEAN or Self.kind == Kind.NUMPY_PROD
+            or Self.kind.is_statistic()
+        ):
+            var axis: Optional[Int] = None
             comptime if Self.has_axis:
-                return numpy_mean(y, Self.axis)
+                axis = Self.axis
+            comptime if Self.kind == Kind.NUMPY_MEAN:
+                return numpy_mean(y, axis)
+            elif Self.kind == Kind.NUMPY_PROD:
+                return numpy_prod(y, axis)
             else:
-                return numpy_mean(y)
-        elif Self.kind == Kind.NUMPY_PROD:
-            comptime if Self.has_axis:
-                return numpy_prod(y, Self.axis)
-            else:
-                return numpy_prod(y)
+                return _statistic(Self.kind, y, axis)
         elif Self.kind == Kind.NUMPY_SUM:
             comptime if Self.has_axis:
                 return numpy_sum(y, Self.axis)
@@ -65,18 +82,8 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             name = "numpy_multiply"
         elif Self.kind == Kind.NUMPY_DIVIDE:
             name = "numpy_divide"
-        elif Self.kind == Kind.NUMPY_DIFF:
-            name = "numpy_diff"
-        elif Self.kind == Kind.NUMPY_CUMSUM:
-            name = "numpy_cumsum"
-        elif Self.kind == Kind.NUMPY_CUMPROD:
-            name = "numpy_cumprod"
-        elif Self.kind == Kind.NUMPY_MEAN:
-            name = "numpy_mean"
-        elif Self.kind == Kind.NUMPY_PROD:
-            name = "numpy_prod"
         else:
-            name = "numpy_sum"
+            name = Self.kind.axis_name()
         comptime if Self.has_axis:
             name += " axis " + String(Self.axis).replace("-", "_")
         return name^
