@@ -115,6 +115,7 @@
     "numpy_power",
     "numpy_prod",
     "numpy_rad2deg",
+    "numpy_real",
     "numpy_reciprocal",
     "numpy_rint",
     "numpy_searchsorted",
