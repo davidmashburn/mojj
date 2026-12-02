@@ -63,8 +63,8 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.gradient` | `jj.numpy_gradient` | — | — | N-D, `edge_order` only on typed API |
 | `numpy.convolve` | `jj.numpy_convolve` | — | — | phrase; complex / long signals |
 | `numpy.correlate` | `jj.numpy_correlate` | — | — | same |
-| `numpy.sort` | `jj.numpy_sort` | — | — | phrase stable sort; kind= parameter |
-| `numpy.argsort` | `jj.numpy_argsort` | — | — | same |
+| `numpy.sort` | `jj.numpy_sort` | `numpy_sort` / `numpy_sort axis k` | — | stable; no `kind=`; phrase default is the last axis; typed `axis=None` still flattens; Python prepare |
+| `numpy.argsort` | `jj.numpy_argsort` | `numpy_argsort` / `numpy_argsort axis k` | — | same; indices are Int64 |
 | `numpy.concatenate` | `jj.numpy_concatenate` | — | — | phrase join; tuples, casting policy |
 | `numpy.stack` | `jj.numpy_stack` | — | — | same |
 | `numpy.average` | `jj.numpy_average` | — | — | weighted phrase; returned weights, complex weights |
@@ -95,7 +95,7 @@ Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`arr
 
 2. **`keepdims` on phrase and prepare** — Typed `numpy_sum`, `numpy_mean`, `numpy_prod`, `numpy_min`, `numpy_max`, `numpy_var`, `numpy_std`, and truth/index reductions already accept keyword-only `keepdims=True` (inventory A2); phrase and Python paths do not. Exposing the existing typed flag in the emitter would close a contract gap without new kernels.
 
-3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_sort`, `numpy_argsort`, `numpy_concatenate`, `numpy_stack`, and `numpy_average` are typed-verified slices with no parser words. `numpy_flip` is a phrase and Python prepare accepts it for Float64 ranks 0–2 ([`a7d2560`](https://github.com/davidmashburn/mojj/commit/a7d2560)). `numpy_flipud` and `numpy_fliplr` stay typed. Adding the missing phrase spellings plus `emit_array` steps would let Python callers reuse the same fixtures as native replay.
+3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_concatenate`, `numpy_stack`, and `numpy_average` are typed-verified slices with no parser words. `numpy_sort` and `numpy_argsort` are phrases along the last axis by default ([`ed2e58f`](https://github.com/davidmashburn/mojj/commit/ed2e58f)); Python prepare does not accept them yet, and typed `axis=None` still flattens. `numpy_flip` is prepared for Float64 ranks 0–2 ([`a7d2560`](https://github.com/davidmashburn/mojj/commit/a7d2560)). `numpy_flipud` and `numpy_fliplr` stay typed.
 
 4. **Done — entropy dyad phrases and prepare.** `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are dyadic phrases ([`76de5c4`](https://github.com/davidmashburn/mojj/commit/76de5c4)). Python prepare calls the same typed kernels at ranks 0–2 ([`0f1b0f3`](https://github.com/davidmashburn/mojj/commit/0f1b0f3)). A one-argument phrase is rejected.
 
