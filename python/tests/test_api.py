@@ -1290,6 +1290,56 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("numpy_correlate A")
 
+    def test_prepared_matmul(self):
+        matmul = jj.prepare("A matmul B")
+        left = np.array([[0., 2.], [1., 1.]], dtype=np.float64)
+        right = np.array([[1., 2.], [3., 4.]], dtype=np.float64)
+        expected = np.matmul(left, right)
+        actual = matmul(A=left, B=right)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_allclose(actual, [[6., 8.], [4., 6.]], rtol=0, atol=0)
+
+        swapped_left = np.array([[1., 2.], [3., 4.]], dtype=np.float64)
+        swapped_right = np.array([[0., 2.], [1., 1.]], dtype=np.float64)
+        expected_swapped = np.matmul(swapped_left, swapped_right)
+        actual_swapped = matmul(A=swapped_left, B=swapped_right)
+        self.assertTrue(actual_swapped.flags.owndata)
+        np.testing.assert_allclose(actual_swapped, expected_swapped, rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_allclose(actual_swapped, [[2., 4.], [4., 10.]], rtol=0, atol=0)
+
+        wide = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
+        column = np.array([[1.], [0.], [1.]], dtype=np.float64)
+        expected_rect = np.matmul(wide, column)
+        actual_rect = matmul(A=wide, B=column)
+        self.assertTrue(actual_rect.flags.owndata)
+        np.testing.assert_allclose(actual_rect, expected_rect, rtol=0, atol=0, equal_nan=True)
+        self.assertEqual(actual_rect.shape, (2, 1))
+        np.testing.assert_allclose(actual_rect, [[4.], [10.]], rtol=0, atol=0)
+
+        vector = np.array([1., 2., 3.], dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "rank-two"):
+            matmul(A=vector, B=right)
+        with self.assertRaisesRegex(ValueError, "rank-two"):
+            matmul(A=left, B=vector)
+
+        bad_left = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
+        bad_right = np.array([[1., 2.], [3., 4.]], dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "inner dimensions"):
+            matmul(A=bad_left, B=bad_right)
+
+        empty_inner_left = np.zeros((2, 0), dtype=np.float64)
+        empty_inner_right = np.zeros((0, 3), dtype=np.float64)
+        expected_empty = np.matmul(empty_inner_left, empty_inner_right)
+        actual_empty = matmul(A=empty_inner_left, B=empty_inner_right)
+        self.assertTrue(actual_empty.flags.owndata)
+        np.testing.assert_allclose(actual_empty, expected_empty, rtol=0, atol=0, equal_nan=True)
+        self.assertEqual(actual_empty.shape, (2, 3))
+
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("matmul A")
+
     def test_prepared_numpy_searchsorted(self):
         searchsorted = jj.prepare("A numpy_searchsorted B")
         sorted_vec = np.array([1, 2, 2, 3], dtype=np.float64)

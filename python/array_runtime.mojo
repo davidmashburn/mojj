@@ -19,6 +19,7 @@ from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
 from mojj.numpy_average import numpy_average
 from mojj.scipy_logsumexp import scipy_special_logsumexp
 from mojj.scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
+from mojj.matmul import matmul
 from mojj.numpy_signal import numpy_convolve, numpy_correlate
 from mojj.numpy_searchsorted import numpy_searchsorted
 from mojj.numpy_gradient import numpy_gradient
@@ -79,6 +80,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_FLIPLR = Self(54)
     comptime NUMPY_TRANSPOSE = Self(55)
     comptime DIAGONAL = Self(56)
+    comptime MATMUL = Self(57)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -160,6 +162,8 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.NUMPY_CONVOLVE.code)
         elif op.kind == Kind.NUMPY_CORRELATE:
             steps.append(ArrayStep.NUMPY_CORRELATE.code)
+        elif op.kind == Kind.MATMUL:
+            steps.append(ArrayStep.MATMUL.code)
         elif op.kind == Kind.NUMPY_SEARCHSORTED:
             steps.append(ArrayStep.NUMPY_SEARCHSORTED.code)
         elif op.kind == Kind.SCIENTIFIC_DYAD:
@@ -783,6 +787,8 @@ def run_array(
                 stack.append(numpy_convolve(x, y))
             elif op == ArrayStep.NUMPY_CORRELATE:
                 stack.append(numpy_correlate(x, y))
+            elif op == ArrayStep.MATMUL:
+                stack.append(matmul(x, y))
             elif op == ArrayStep.NUMPY_SEARCHSORTED:
                 stack.append(numpy_searchsorted(x, y))
             else:
