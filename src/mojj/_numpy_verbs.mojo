@@ -8,6 +8,7 @@ from .numpy_statistics import numpy_var, numpy_std
 from .numpy_scans import numpy_cumprod, numpy_cumsum
 from .numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from .numpy_flip import numpy_flip, numpy_fliplr, numpy_flipud
+from .numpy_permutations import numpy_transpose
 from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_average import numpy_average
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
@@ -104,6 +105,8 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             return numpy_flipud(y)
         elif Self.kind == Kind.NUMPY_FLIPLR:
             return numpy_fliplr(y)
+        elif Self.kind == Kind.NUMPY_TRANSPOSE:
+            return numpy_transpose(y)
         else:
             raise Error(Self.describe() + " requires two arguments")
 
@@ -154,6 +157,8 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             name = "numpy_flipud"
         elif Self.kind == Kind.NUMPY_FLIPLR:
             name = "numpy_fliplr"
+        elif Self.kind == Kind.NUMPY_TRANSPOSE:
+            name = "numpy_transpose"
         else:
             name = Self.kind.axis_name()
         comptime if Self.has_axis:

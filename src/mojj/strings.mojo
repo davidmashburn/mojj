@@ -233,6 +233,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_SEARCHSORTED],
         NumpyVerb[Kind.NUMPY_FLIPUD],
         NumpyVerb[Kind.NUMPY_FLIPLR],
+        NumpyVerb[Kind.NUMPY_TRANSPOSE],
     ].Type
 
     @staticmethod

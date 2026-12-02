@@ -94,6 +94,7 @@
     "numpy_subtract",
     "numpy_sum",
     "numpy_tanh",
+    "numpy_transpose",
     "numpy_var",
     "or",
     "plus",
