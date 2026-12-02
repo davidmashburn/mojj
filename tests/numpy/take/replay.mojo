@@ -1,0 +1,94 @@
+"""Python-free tests for typed NumPy take, including zero-byte shapes."""
+
+from std.collections import List
+from std.memory import bitcast
+from std.testing import assert_raises, assert_true
+
+from mojj import Noun, NumpyTakeMode, numpy_take
+from _checks import check
+
+
+def vector(var values: List[Float64]) -> Noun:
+    return Noun.from_owned_float64(values^)
+
+
+def exact(name: String, result: Noun, expected: Noun) raises:
+    check(name, result, expected, List[Float64](length=expected.length(), fill=0.))
+
+
+def main() raises:
+    var a = vector([0., 1., 10., 11., 20., 21., 100., 101., 110., 111., 120., 121.])
+    a.set_shape([2, 3, 2])
+    var indices = Noun(List[Int]([-1, 0, 1, 1])).with_shape([2, 2])
+    # Each source cell encodes its coordinates as 100*i + 10*j + k.
+    var wanted = vector([20., 21., 0., 1., 10., 11., 10., 11.,
+                         120., 121., 100., 101., 110., 111., 110., 111.])
+    exact("insert index dimensions", numpy_take(a, indices, -2), wanted.with_shape([2, 2, 2, 2]))
+    exact("remove selected axis", numpy_take(a, Noun(-1), 1),
+          vector([20., 21., 120., 121.]).with_shape([2, 2]))
+    exact("flatten", numpy_take(a, indices), vector([121., 0., 1., 1.]).with_shape([2, 2]))
+    exact("scalar index", numpy_take(a, Noun(-12)), Noun(0.))
+    exact("scalar data", numpy_take(Noun(3.), Noun(List[Int]([-1, 0])), -1), vector([3., 3.]))
+
+    var three = vector([-0., 5., 1.])
+    var ends = Noun(List[Int]([Int.MIN, -4, -3, -2, -1, 0, 2, 3, 4, Int.MAX]))
+    # 2^63 mod 3 = 2, so Int.MIN and Int.MAX both select index 1 under WRAP.
+    exact("wrap", numpy_take(three, ends, mode=NumpyTakeMode.WRAP),
+          vector([5., 1., -0., 5., 1., -0., 1., -0., 5., 5.]))
+    exact("clip", numpy_take(three, ends, mode=NumpyTakeMode.CLIP),
+          vector([-0., -0., -0., -0., -0., -0., 1., 1., 1., 1.]))
+    for bad in [Int.MIN, -4, 3, Int.MAX]:
+        with assert_raises(contains="out of bounds"):
+            _ = numpy_take(three, Noun(bad))
+    var snan = UInt64(0xfff0000000000001)
+    var sample = Noun(bitcast[DType.float64](snan))
+    var copied = numpy_take(sample, Noun(-1), 0)
+    assert_true(bitcast[DType.uint64](copied.float_value) == snan)
+
+    var empty = vector([]).with_shape([2, 0, 3])
+    var no_indices = Noun(List[Int]()).with_shape([0, 2])
+    for mode in [NumpyTakeMode.RAISE, NumpyTakeMode.WRAP, NumpyTakeMode.CLIP]:
+        exact("empty indices", numpy_take(empty, no_indices, 1, mode=mode),
+              vector([]).with_shape([2, 0, 2, 3]))
+        exact("empty prefix", numpy_take(empty, Noun(99), 2, mode=mode),
+              vector([]).with_shape([2, 0]))
+        with assert_raises(contains="non-empty take"):
+            _ = numpy_take(empty, Noun(0), 1, mode=mode)
+    with assert_raises(contains="out of bounds"):
+        _ = numpy_take(empty, Noun(99), 0)
+    exact("zero width", numpy_take(empty, Noun(-2), 0), vector([]).with_shape([0, 3]))
+    var twice_empty = vector([]).with_shape([0, 0])
+    for mode in [NumpyTakeMode.WRAP, NumpyTakeMode.CLIP]:
+        exact("empty selected and trailing axis", numpy_take(twice_empty, Noun(7), 0, mode=mode),
+              vector([]))
+    with assert_raises(contains="out of bounds"):
+        _ = numpy_take(twice_empty, Noun(0), 0)
+
+    # Zero axes cannot hide an overflowing byte stride. Each input fits the
+    # pinned oracle separately, but the requested output shape does not.
+    var huge_data = vector([]).with_shape([0, 1 << 59])
+    with assert_raises(contains="shape byte count overflows"):
+        _ = numpy_take(huge_data, Noun(List[Int]([0, 0])), 0)
+    var wide = vector([]).with_shape([1 << 58, 0])
+    with assert_raises(contains="shape byte count overflows"):
+        _ = numpy_take(wide, Noun(List[Int]()).with_shape([0, 8]), 1)
+    var beyond = vector([]).with_shape([Int.MAX, 0])
+    with assert_raises(contains="shape byte count overflows"):
+        _ = numpy_take(beyond, no_indices)
+    var full_rank = vector([1.]).with_shape(List[Int](length=64, fill=1))
+    exact("64 dimensions", numpy_take(full_rank, Noun(List[Int]([0])), -1), full_rank)
+    with assert_raises(contains="at most 64 dimensions"):
+        _ = numpy_take(full_rank, Noun(List[Int]([0])).with_shape([1, 1]), -1)
+
+    for bad_axis in [-4, 3, Int.MIN, Int.MAX]:
+        with assert_raises(contains="axis out of range"):
+            _ = numpy_take(a, Noun(0), bad_axis)
+    with assert_raises(contains="unknown NumPy take mode"):
+        _ = numpy_take(a, Noun(0), mode=NumpyTakeMode(99))
+    with assert_raises(contains="require Float64"):
+        _ = numpy_take(Noun(42), Noun(0))
+    with assert_raises(contains="requires an Int64"):
+        _ = numpy_take(a, Noun(True))
+    indices.float_values.append(0.)
+    with assert_raises(contains="malformed Int64 noun storage"):
+        _ = numpy_take(a, indices)

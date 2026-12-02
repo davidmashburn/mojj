@@ -38,6 +38,20 @@ The [offline replay](../../tests/numpy/replay.mojo) checks results against
 fixtures from NumPy 2.5.5. Compatibility here covers value, dtype, shape and
 the listed failure cases for owned Float64 nouns.
 
+## Indexed selection
+
+`jj.numpy_take(a, indices)` gathers Float64 values in flattened order using
+Int64 indices. With a signed axis, the index shape replaces that axis.
+Choose `NumpyTakeMode.RAISE` (the default), `WRAP`, or `CLIP` to handle
+out-of-range indices. Clip maps negative indices to zero. Arrays support up to
+64 dimensions.
+
+`jj.numpy_searchsorted(sorted, keys)` returns Int64 insertion indices with
+the shape of `keys`. Supply a sorted vector and keys of the same type
+(Float64 or Int64). NaNs sort last. Use `NumpySearchSide.RIGHT` as the third
+argument to insert after equal values. The binary search assumes sorted input
+and takes logarithmic time per key.
+
 ## One-dimensional interpolation
 
 `jj.numpy_interp(x, xp, fp)` preserves the shape of Float64 queries. The knot
@@ -95,3 +109,12 @@ uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0 \
   python tools/inventory_scientific.py "$api_dir" "$api_dir/scientific.csv"
 cmp docs/inventory/scientific.csv "$api_dir/scientific.csv"
 ```
+
+## Sparse matrix–vector products
+
+`jj.scipy_sparse_csr_matvec(data, indices, indptr, x, rows=m, cols=n)`
+multiplies a Float64 CSR matrix by a dense Float64 vector. Each stored entry,
+including duplicates and explicit zeros, contributes one fused multiply-add
+in row storage order. SciPy wheels using separate multiplication and addition
+can differ on rounding-sensitive rows. The final row offset determines the used capacity.
+The result contains one value per row, including zero for an empty row.

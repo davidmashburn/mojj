@@ -25,6 +25,9 @@ from .scipy_special import (
     scipy_special_log_expit, scipy_special_ndtr,
 )
 from .numpy_extrema import numpy_max, numpy_min
+from .numpy_searchsorted import NumpySearchSide, numpy_searchsorted
+from .numpy_take import NumpyTakeMode, numpy_take
+from .sparse_csr import scipy_sparse_csr_matvec
 from .numpy_interp import numpy_interp
 from .numpy_gradient import numpy_gradient
 from .numpy_signal import NumpySignalMode, numpy_convolve, numpy_correlate
