@@ -66,6 +66,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.imag` | `jj.numpy_imag` | `numpy_imag A` | yes | shape-preserving Float64 unary; imaginary part of every real value is +0, including NaN and −0 |
 | `numpy.nanmin` | `jj.numpy_nanmin` | `numpy_nanmin` / `numpy_nanmin axis k` | yes | Float64 reduction; skips NaNs when a finite value is present; mixed zeros become −0; an all-NaN lane returns the first NaN with quiet bit 51 set |
 | `numpy.nanmax` | `jj.numpy_nanmax` | `numpy_nanmax` / `numpy_nanmax axis k` | yes | Float64 reduction; skips NaNs when a finite value is present; mixed zeros become +0; an all-NaN lane returns the first NaN with quiet bit 51 set |
+| `numpy.nansum` | `jj.numpy_nansum` | `numpy_nansum` / `numpy_nansum axis k` | yes | Float64 reduction; starts at +0 and skips NaNs; a lone −0 becomes +0; an empty or all-NaN lane stays +0 |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
