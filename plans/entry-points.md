@@ -64,6 +64,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.conjugate` | `jj.numpy_conjugate` | `numpy_conjugate A` | yes | shape-preserving Float64 unary; real conjugate is the identity, including signed zeros and NaN payloads |
 | `numpy.real` | `jj.numpy_real` | `numpy_real A` | yes | shape-preserving Float64 unary; real part of a real value is the identity, including signed zeros and NaN payloads |
 | `numpy.imag` | `jj.numpy_imag` | `numpy_imag A` | yes | shape-preserving Float64 unary; imaginary part of every real value is +0, including NaN and −0 |
+| `numpy.nanmin` | `jj.numpy_nanmin` | `numpy_nanmin` / `numpy_nanmin axis k` | yes | Float64 reduction; skips NaNs when a finite value is present; mixed zeros become −0; an all-NaN lane returns the first NaN with quiet bit 51 set |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
