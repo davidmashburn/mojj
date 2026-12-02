@@ -22,6 +22,7 @@ from mojj.scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 from mojj.numpy_signal import numpy_convolve, numpy_correlate
 from mojj.numpy_searchsorted import numpy_searchsorted
 from mojj.numpy_gradient import numpy_gradient
+from mojj.diagonal import diagonal
 from mojj.numpy_permutations import numpy_transpose
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
@@ -77,6 +78,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_FLIPUD = Self(53)
     comptime NUMPY_FLIPLR = Self(54)
     comptime NUMPY_TRANSPOSE = Self(55)
+    comptime DIAGONAL = Self(56)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -218,6 +220,9 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             return
         elif op.kind == Kind.NUMPY_TRANSPOSE:
             steps.append(ArrayStep.NUMPY_TRANSPOSE.code)
+            return
+        elif op.kind == Kind.DIAGONAL:
+            steps.append(ArrayStep.DIAGONAL.code)
             return
         elif op.kind == Kind.NUMPY_AVERAGE:
             steps.append(ArrayStep.NUMPY_AVERAGE.code)
@@ -737,6 +742,8 @@ def run_array(
             stack.append(numpy_fliplr(y))
         elif op == ArrayStep.NUMPY_TRANSPOSE:
             stack.append(numpy_transpose(y))
+        elif op == ArrayStep.DIAGONAL:
+            stack.append(diagonal(y))
         elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")

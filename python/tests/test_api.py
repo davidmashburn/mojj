@@ -1405,6 +1405,36 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A numpy_transpose B")
 
+    def test_prepared_diagonal(self):
+        diagonal = jj.prepare("diagonal A")
+        matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
+        expected = np.diagonal(matrix)
+        self.assertEqual(expected.flat[0], 1.)
+        self.assertEqual(list(expected), [1., 5.])
+        actual = diagonal(A=matrix)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_array_equal(actual, expected)
+
+        tall = np.array([[1., 2.], [3., 4.], [5., 6.]], dtype=np.float64)
+        np.testing.assert_array_equal(diagonal(A=tall), np.diagonal(tall))
+        np.testing.assert_array_equal(diagonal(A=tall), [1., 4.])
+
+        with self.assertRaisesRegex(ValueError, "rank-two"):
+            diagonal(A=np.array([1., 2., 3.], dtype=np.float64))
+        with self.assertRaisesRegex(ValueError, "rank-two"):
+            diagonal(A=np.array(1., dtype=np.float64))
+
+        empty_rows = np.empty((2, 0), dtype=np.float64)
+        empty_cols = np.empty((0, 3), dtype=np.float64)
+        np.testing.assert_array_equal(diagonal(A=empty_rows), np.diagonal(empty_rows))
+        np.testing.assert_array_equal(diagonal(A=empty_cols), np.diagonal(empty_cols))
+        self.assertEqual(diagonal(A=empty_rows).shape, (0,))
+        self.assertEqual(diagonal(A=empty_cols).shape, (0,))
+
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("A diagonal B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")

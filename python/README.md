@@ -102,6 +102,7 @@ one signed axis from −2 through 1.
 `numpy_flipud A` reverses the first axis.
 `numpy_fliplr A` reverses the second axis.
 `numpy_transpose A` reverses the axis order.
+`diagonal A` returns the main diagonal of a rank-2 array.
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
 An empty sum is zero, an empty mean is NaN, and an empty product is one.
 `numpy_cumsum` and `numpy_cumprod` accumulate in flattened C order by default.

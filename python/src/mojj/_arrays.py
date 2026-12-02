@@ -44,6 +44,7 @@ class Step(IntEnum):
     NUMPY_FLIPUD = 53
     NUMPY_FLIPLR = 54
     NUMPY_TRANSPOSE = 55
+    DIAGONAL = 56
 
 
 _AXIS_OPERAND_MAX = 4
