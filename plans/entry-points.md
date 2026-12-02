@@ -74,7 +74,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `scipy.special.xlog1py` | `jj.scipy_special_xlog1py` | `scipy_special_xlog1py` | yes | same |
 | `scipy.special.logsumexp` | `jj.scipy_special_logsumexp` | `scipy_special_logsumexp` / `scipy_special_logsumexp axis k` | yes | no axis reduces every element; an empty lane is negative infinity, including a rank-2 empty whole-array reduction; axis tuples and weights stay typed |
 | `scipy.special.softmax` | `jj.scipy_special_softmax` | `scipy_special_softmax` / `scipy_special_softmax axis k` | yes | no axis normalizes every element; the result keeps its shape; an empty reduction axis is an error |
-| `scipy.special.log_softmax` | `jj.scipy_special_log_softmax` | — | — | phrase |
+| `scipy.special.log_softmax` | `jj.scipy_special_log_softmax` | `scipy_special_log_softmax` / `scipy_special_log_softmax axis k` | phrase only | no axis normalizes every element in log space; the result keeps its shape; an empty reduction axis is an error |
 | `scipy.integrate.simpson` | `jj.scipy_integrate_simpson` | — | — | nonuniform `dx`, even panel rules on phrase |
 | `scipy.integrate.cumulative_trapezoid` (array) | `jj.scipy_integrate_cumulative_trapezoid` | — | — | broadcast coordinate grids; `initial` only typed |
 | `scipy.sparse.csr_matvec` | `jj.scipy_sparse_csr_matvec` | — | — | sparse dtype, transpose |
@@ -85,7 +85,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `scipy.spatial.distance.canberra` | `jj.scipy_spatial_distance_canberra` | — | — | same |
 | `scipy.spatial.distance.braycurtis` | `jj.scipy_spatial_distance_braycurtis` | — | — | same |
 
-Registry reference (phrase words enumerated by [`tests/registered_words.mojo`](/Users/davmash/code/mojj/tests/registered_words.mojo)): axis verbs `numpy_diff`, `numpy_sum`, `numpy_cumsum`, `numpy_cumprod`, `numpy_mean`, `numpy_prod`, `numpy_var`, `numpy_std`, `numpy_min`, `numpy_max`, `numpy_flip`, `numpy_sort`, `numpy_argsort`, `numpy_average`, `scipy_special_logsumexp`, `scipy_special_softmax`; reductions `numpy_all`, `numpy_any`, `numpy_argmax`, `numpy_argmin`, `numpy_count_nonzero`; unaries in `UnaryRegistry`; predicates `numpy_isfinite`, `numpy_isinf`, `numpy_isnan`, `numpy_signbit`; dyads `numpy_add`, `numpy_subtract`, `numpy_multiply`, `numpy_divide`, `scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`. Weighted `numpy_average` is the same dyad with the right noun as weights.
+Registry reference (phrase words enumerated by [`tests/registered_words.mojo`](/Users/davmash/code/mojj/tests/registered_words.mojo)): axis verbs `numpy_diff`, `numpy_sum`, `numpy_cumsum`, `numpy_cumprod`, `numpy_mean`, `numpy_prod`, `numpy_var`, `numpy_std`, `numpy_min`, `numpy_max`, `numpy_flip`, `numpy_sort`, `numpy_argsort`, `numpy_average`, `scipy_special_logsumexp`, `scipy_special_softmax`, `scipy_special_log_softmax`; reductions `numpy_all`, `numpy_any`, `numpy_argmax`, `numpy_argmin`, `numpy_count_nonzero`; unaries in `UnaryRegistry`; predicates `numpy_isfinite`, `numpy_isinf`, `numpy_isnan`, `numpy_signbit`; dyads `numpy_add`, `numpy_subtract`, `numpy_multiply`, `numpy_divide`, `scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`. Weighted `numpy_average` is the same dyad with the right noun as weights.
 
 Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`array_runtime.mojo`](/Users/davmash/code/mojj/python/array_runtime.mojo)); higher rank or axis falls back or errors per tests.
 
