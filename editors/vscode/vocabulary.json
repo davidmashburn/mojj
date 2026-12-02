@@ -98,6 +98,7 @@
     "numpy_mean",
     "numpy_min",
     "numpy_multiply",
+    "numpy_nan_to_num",
     "numpy_negative",
     "numpy_positive",
     "numpy_prod",

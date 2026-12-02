@@ -118,6 +118,26 @@ struct _Spacing(ScalarOp):
         return "spacing"
 
 
+struct _NanToNum(ScalarOp):
+    comptime _PosZero = bitcast[DType.float64](UInt64(0x0))
+    comptime _LargestFinite = bitcast[DType.float64](UInt64(0x7fefffffffffffff))
+    comptime _MostNegativeFinite = bitcast[DType.float64](UInt64(0xffefffffffffffff))
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if isnan(x):
+            return Self._PosZero
+        if isinf(x):
+            if x > 0.0:
+                return Self._LargestFinite
+            return Self._MostNegativeFinite
+        return x
+
+    @staticmethod
+    def describe() -> String:
+        return "nan_to_num"
+
+
 struct _Negative(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -195,6 +215,7 @@ comptime _WordDeg2Rad = _UnaryWord["numpy_deg2rad", _Deg2Rad]
 comptime _WordRad2Deg = _UnaryWord["numpy_rad2deg", _Rad2Deg]
 comptime _WordSinc = _UnaryWord["numpy_sinc", _Sinc]
 comptime _WordSpacing = _UnaryWord["numpy_spacing", _Spacing]
+comptime _WordNanToNum = _UnaryWord["numpy_nan_to_num", _NanToNum]
 
 
 struct _Registry[*words: Verb]:
@@ -252,6 +273,7 @@ comptime UnaryRegistry = _Registry[
     _WordRad2Deg,
     _WordSinc,
     _WordSpacing,
+    _WordNanToNum,
 ]
 
 
@@ -313,6 +335,10 @@ def numpy_sign(y: Noun) raises -> Noun:
 
 def numpy_floor(y: Noun) raises -> Noun:
     return _WordFloor.monad(y)
+
+
+def numpy_nan_to_num(y: Noun) raises -> Noun:
+    return _WordNanToNum.monad(y)
 
 
 def numpy_ceil(y: Noun) raises -> Noun:

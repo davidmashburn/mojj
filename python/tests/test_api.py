@@ -600,6 +600,44 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_tan B")
 
+    def test_prepared_numpy_nan_to_num(self):
+        evaluate = jj.prepare("numpy_nan_to_num A")
+        subnormal = np.frombuffer((0x1).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        signaling = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        largest_finite = np.frombuffer((0x7FEFFFFFFFFFFFFF).to_bytes(8, "little"), dtype=np.float64)[0]
+        matrix = np.array([[np.nan, -1.5], [np.inf, subnormal]], dtype=np.float64)
+        empty = matrix[:, :0]
+        pos_zero_bits = 0x0
+        for value in (-0.0, 0.0):
+            with self.subTest(zero=value):
+                observed = evaluate(A=np.array(value))
+                expected = np.nan_to_num(value)
+                np.testing.assert_array_equal(observed, expected)
+                self.assertEqual(observed.view(np.uint64).item(), np.array(value).view(np.uint64).item())
+        for value in (-1.5, np.inf, -np.inf, quiet_nan, signaling, largest_finite, subnormal):
+            with self.subTest(value=value):
+                observed = evaluate(A=np.array(value))
+                expected = np.nan_to_num(value)
+                np.testing.assert_array_equal(observed, expected)
+                if np.isnan(value):
+                    self.assertEqual(observed.view(np.uint64).item(), pos_zero_bits)
+        for array in (matrix, matrix.T, empty):
+            with self.subTest(shape=array.shape):
+                expected = np.nan_to_num(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                np.testing.assert_array_equal(observed, expected)
+                nan_mask = np.isnan(array)
+                if nan_mask.any():
+                    np.testing.assert_array_equal(
+                        observed[nan_mask].view(np.uint64),
+                        np.zeros(nan_mask.sum(), dtype=np.uint64),
+                    )
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_nan_to_num B")
+
     def test_prepared_numpy_negative(self):
         evaluate = jj.prepare("numpy_negative A")
         vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)

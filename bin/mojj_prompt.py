@@ -20,7 +20,7 @@ VERB_WORDS = frozenset("""
     ne negate nor not or plus pow power ravel reshape residue reverse right
     matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
     unequal numpy_absolute numpy_acosh numpy_add numpy_arccos numpy_arcsin numpy_arctan numpy_asinh numpy_atanh numpy_correlate numpy_convolve numpy_cos numpy_cosh numpy_deg2rad numpy_divide numpy_exp numpy_exp2 numpy_expm1 numpy_fliplr numpy_flipud numpy_gradient
-    numpy_isfinite numpy_isinf numpy_isnan numpy_log numpy_log1p numpy_log10 numpy_log2 numpy_multiply numpy_negative numpy_positive numpy_rad2deg numpy_reciprocal numpy_rint numpy_cbrt numpy_searchsorted numpy_sign numpy_signbit numpy_sin numpy_sinc numpy_sinh numpy_spacing numpy_ceil numpy_floor numpy_trunc numpy_sqrt numpy_square numpy_subtract
+    numpy_isfinite numpy_isinf numpy_isnan numpy_log numpy_log1p numpy_log10 numpy_log2 numpy_multiply numpy_nan_to_num numpy_negative numpy_positive numpy_rad2deg numpy_reciprocal numpy_rint numpy_cbrt numpy_searchsorted numpy_sign numpy_signbit numpy_sin numpy_sinc numpy_sinh numpy_spacing numpy_ceil numpy_floor numpy_trunc numpy_sqrt numpy_square numpy_subtract
     numpy_transpose numpy_take numpy_tan numpy_tanh scipy_special_expit scipy_special_erf scipy_special_erfc
     scipy_special_entr scipy_special_log_expit scipy_special_log_softmax scipy_special_logsumexp scipy_special_ndtr scipy_special_rel_entr
     scipy_special_softmax scipy_special_xlog1py scipy_special_xlogy
