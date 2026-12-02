@@ -4,7 +4,7 @@ from std.memory import bitcast
 from std.sys import argv
 from std.testing import assert_equal, assert_raises, assert_true
 from mojj import (
-    Expr, Noun, numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_sin,
+    Expr, Noun, numpy_absolute, numpy_add, numpy_cos, numpy_diff, numpy_divide, numpy_multiply, numpy_sin, numpy_sqrt,
     numpy_subtract, numpy_sum,
 )
 from mojj.numpy_unary import UnaryRegistry
@@ -92,6 +92,17 @@ def main() raises:
             var x = Noun(List[Float64]([a, b, a, b, a]))
             same(Expr["numpy_diff of (numpy_diff of numpy_sin)"].monad(x),
                  numpy_diff(numpy_diff(numpy_sin(x))))
+
+    # Straight maps preserve every eager bit across empty, short and odd tails.
+    for n in [0, 1, 2, 63, 64, 65, 257]:
+        var values = List[Float64](capacity=n)
+        for i in range(n):
+            values.append(special.float_values[i % len(special.float_values)])
+        var y = Noun.from_owned_float64(values^)
+        same(Expr["numpy_cos of (numpy_absolute of numpy_sin)"].monad(y),
+             numpy_cos(numpy_absolute(numpy_sin(y))))
+        same(Expr["numpy_absolute of (numpy_sqrt of numpy_absolute)"].monad(y),
+             numpy_absolute(numpy_sqrt(numpy_absolute(y))))
 
     comptime wrong_axis = "numpy_diff axis 1 of numpy_sin"
     comptime assert not _Verb[wrong_axis, Expr[wrong_axis].ast.root].Region.supported

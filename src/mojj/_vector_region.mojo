@@ -167,8 +167,18 @@ struct _VectorRegion[ast: Syntax, node: Int]:
     def pull(y: Noun) raises -> Noun:
         var length = max(0, len(y.float_values) - Self.differences)
         var result = List[Float64](length=length, fill=0.0)
-        for i in range(length):
-            result[i] = Self.element[len(Self.stages)](y.float_values, i)
+        comptime if Self.differences == 0:
+            # Both buffers span exactly length atoms. Each stage maps one atom.
+            var source = y.float_values.unsafe_ptr()
+            var target = result.unsafe_ptr()
+            for i in range(length):
+                var value = source[unsafe_offset=i]
+                comptime for stage in range(len(Self.stages)):
+                    value = Self.point[stage](value)
+                target[unsafe_offset=i] = value
+        else:
+            for i in range(length):
+                result[i] = Self.element[len(Self.stages)](y.float_values, i)
         return Noun.from_owned_float64(result^)
 
     @staticmethod
