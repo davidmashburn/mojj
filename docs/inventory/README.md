@@ -27,11 +27,11 @@ The fit measures how naturally the operation composes in Mojj. A unary real kern
 | numpy.subtract | `x numpy_subtract y`, `jj.numpy_subtract(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.multiply | `x numpy_multiply y`, `jj.numpy_multiply(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.divide | `x numpy_divide y`, `jj.numpy_divide(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
-| numpy.diff | `numpy_diff y`, `jj.numpy_diff(y, axis=k)` | First differences, default last axis or one signed axis | Higher orders, prepend/append, Boolean and unsigned inputs |
+| numpy.diff | `numpy_diff y`, `jj.numpy_diff(y, axis=k)` | Float64 or wrapping Int64 first differences, default last axis or one signed axis | Higher orders, prepend/append, Boolean and unsigned inputs |
 | numpy.min, numpy.max | `numpy_max axis 1 y` and corresponding typed functions | Float64, global or signed axis, typed `keepdims`, deterministic IEEE zero ties and NaN selection | Masks, supplied output, `initial` |
 | numpy.var, numpy.std | `numpy_std axis 1 y` and corresponding typed functions | Two-pass Float64 reductions, signed axis, typed integer `ddof` and `keepdims` | Axis tuples, masks and supplied output |
 | numpy.sum, numpy.mean, numpy.prod | `numpy_mean axis 1 y`, corresponding typed functions | Whole-array and signed-axis reductions, empty lanes, typed `keepdims` | Axis tuples, dtype, masks and supplied output |
-| numpy.cumsum, numpy.cumprod | `numpy_cumsum y`, `numpy_cumprod axis k y`, corresponding typed functions | Flattened or signed-axis inclusive scans, first-value seed, scalar promotion | Dtype, supplied output |
+| numpy.cumsum, numpy.cumprod | `numpy_cumsum y`, `numpy_cumprod axis k y`, corresponding typed functions | Float64 or wrapping Int64, flattened or signed-axis inclusive scans, scalar promotion | Dtype selection, Bool, supplied output |
 
 The [worked phrase](../SYNTAX.md#numpy-array-words) composes add, diff, and sum.
 The [offline replay](../../tests/numpy/replay.mojo) checks results against

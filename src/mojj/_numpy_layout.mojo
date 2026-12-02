@@ -52,6 +52,14 @@ def _owned_array(var data: List[Float64], dims: List[Int]) raises -> Noun:
     return result^
 
 
+def _owned_array(var data: List[Int], dims: List[Int]) raises -> Noun:
+    var result = Noun(0)
+    result.rank = VECTOR_RANK
+    result.int_values = data^
+    result.set_shape(dims)
+    return result^
+
+
 def _axis(rank: Int, axis: Int) raises -> Int:
     if axis < -rank or axis >= rank:
         raise Error("numpy axis out of range")

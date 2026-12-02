@@ -38,11 +38,7 @@ def _numeric_broadcast[Op: Verb, int_op: def(Int, Int) raises thin -> Int](
         var data = _broadcast_arrays[Int, int_op](
             x, y, x.int_value, y.int_value, x.int_values, y.int_values, 0, dims
         )
-        var result = Noun(0)
-        result.rank = VECTOR_RANK
-        result.int_values = data^
-        result.set_shape(dims)
-        return result^
+        return _owned_array(data^, dims)
     if not x.is_float64() or not y.is_float64():
         raise Error("NumPy arithmetic operands require Float64 or Int64 nouns of the same dtype")
     return _broadcast[Op](x, y)
@@ -152,26 +148,35 @@ def _broadcast_arrays[T: ImplicitlyCopyable & Deinitable, op: def(T, T) raises t
     return data^
 
 
+def _difference_values[T: ImplicitlyCopyable & Deinitable, subtract: def(T, T) raises thin -> T](
+    values: List[T], dims: List[Int], selected: Int, zero: T,
+) raises -> List[T]:
+    var count = _output_size(dims)
+    var data = List[T](length=count, fill=zero)
+    if count:
+        var inner = 1
+        for trailing in range(selected + 1, len(dims)):
+            inner *= dims[trailing]
+        var output_block = dims[selected] * inner
+        for flat in range(count):
+            var source = flat + (flat // output_block) * inner
+            data[flat] = subtract(values[source + inner], values[source])
+    return data^
+
+
 def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
     """Return the first forward difference along one signed axis."""
-    _validate_float64(y)
+    if y.is_int():
+        _validate_int64(y)
+    else:
+        _validate_float64(y)
     if y.is_scalar():
         raise Error("numpy_diff requires an array with at least one axis")
-    var normalized = _axis(y.rank, axis)
-    if y.is_vector():
+    var selected = _axis(y.rank, axis)
+    if y.is_vector() and y.is_float64():
         return Noun.from_owned_float64(diff(y.float_values))
     var dims = y.dims()
-    var extent = dims[normalized]
-    dims[normalized] = max(extent - 1, 0)
-    var count = _output_size(dims)
-    var data = List[Float64](length=count, fill=0.0)
-    if count == 0:
-        return _owned_array(data^, dims)
-    var inner = 1
-    for trailing in range(normalized + 1, y.rank):
-        inner *= dims[trailing]
-    var output_block = dims[normalized] * inner
-    for flat in range(count):
-        var source = flat + (flat // output_block) * inner
-        data[flat] = y.float_values[source + inner] - y.float_values[source]
-    return _owned_array(data^, dims)
+    dims[selected] = max(dims[selected] - 1, 0)
+    if y.is_int():
+        return _owned_array(_difference_values[Int, _subtract_int64](y.int_values, dims, selected, 0), dims)
+    return _owned_array(_difference_values[Float64, Minus.float64_dyad](y.float_values, dims, selected, 0.0), dims)
