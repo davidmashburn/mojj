@@ -82,6 +82,7 @@
     "numpy_isinf",
     "numpy_isnan",
     "numpy_log",
+    "numpy_log10",
     "numpy_log1p",
     "numpy_log2",
     "numpy_max",

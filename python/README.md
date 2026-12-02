@@ -128,7 +128,7 @@ compose with those four predicates, with or without one axis from −2 through 1
 `numpy_argmin`, a non-predicate producer such as `numpy_sqrt`, or another
 reduction such as `numpy_sum`, are rejected.
 
-The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_log2`, `numpy_exp`, `numpy_log`,
+The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_log10`, `numpy_log2`, `numpy_exp`, `numpy_log`,
 `numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`,
 `numpy_sign`, `numpy_ceil`, `numpy_floor`, `numpy_trunc`, `numpy_rint`, `numpy_cbrt`, and `scipy_special_expit` preserve the input shape. The same
 applies to `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`,
