@@ -123,6 +123,7 @@ comptime _WordSinh = _UnaryWord["numpy_sinh", _Libm["sinh"]]
 comptime _WordCosh = _UnaryWord["numpy_cosh", _Libm["cosh"]]
 comptime _WordAsinh = _UnaryWord["numpy_asinh", _Libm["asinh"]]
 comptime _WordAtanh = _UnaryWord["numpy_atanh", _Libm["atanh"]]
+comptime _WordAcosh = _UnaryWord["numpy_acosh", _Libm["acosh"]]
 
 
 struct _Registry[*words: Verb]:
@@ -171,6 +172,7 @@ comptime UnaryRegistry = _Registry[
     _WordCosh,
     _WordAsinh,
     _WordAtanh,
+    _WordAcosh,
 ]
 
 
@@ -280,3 +282,7 @@ def numpy_asinh(y: Noun) raises -> Noun:
 
 def numpy_atanh(y: Noun) raises -> Noun:
     return _WordAtanh.monad(y)
+
+
+def numpy_acosh(y: Noun) raises -> Noun:
+    return _WordAcosh.monad(y)

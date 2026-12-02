@@ -54,6 +54,7 @@
     "nor",
     "not",
     "numpy_absolute",
+    "numpy_acosh",
     "numpy_add",
     "numpy_all",
     "numpy_any",
