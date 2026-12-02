@@ -1,7 +1,7 @@
 """Float64 reductions over all atoms or a single signed axis in C order."""
 
 from std.collections import List
-from std.math import nan
+from std.math import isnan, nan
 
 from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64
 from ._pairwise_sum import _Float64Source, _ListSource, _pairwise_sum
@@ -129,3 +129,26 @@ def numpy_mean(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) r
 def numpy_prod(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Multiply all atoms or each axis lane in order, with empty product one."""
     return _reduce(_Product(), y, axis, keepdims)
+
+
+@fieldwise_init
+struct _Nansum(_Reduction):
+    comptime accepts_scalar_axis = True
+
+    def scalar(self, value: Float64) -> Float64:
+        if isnan(value):
+            return 0.0
+        return 0.0 + value
+
+    def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
+        var total = Float64(0.0)
+        for coordinate in range(extent):
+            var value = values[start + coordinate * inner]
+            if not isnan(value):
+                total += value
+        return total
+
+
+def numpy_nansum(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
+    """Sum finite values, skipping NaNs. The empty sum and all-NaN lanes are positive zero."""
+    return _reduce(_Nansum(), y, axis, keepdims)

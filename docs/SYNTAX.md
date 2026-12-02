@@ -236,6 +236,9 @@ maximum prefers +0.0. With multiple NaNs, Mojj returns the first in the lane.
 present; an all-NaN lane returns the first NaN with the quiet bit set.
 `numpy_nanmax` behaves the same way for maximum, with mixed signed-zero ties
 resolving to positive zero.
+`numpy_nansum` adds finite values and skips NaNs. Each lane starts at positive
+zero, so an empty lane, an all-NaN lane, and a lone NaN or negative zero become
+positive zero.
 
 `numpy_var` and `numpy_std` take the population variance and standard
 deviation using two passes. A signed axis selects the reduction dimension.

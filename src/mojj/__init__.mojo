@@ -50,7 +50,7 @@ from .numpy_signal import NumpySignalMode, numpy_convolve, numpy_correlate
 from .numpy_statistics import numpy_std, numpy_var
 from .numpy_scans import numpy_cumprod, numpy_cumsum
 from .numpy_arrays import numpy_add, numpy_arctan2, numpy_copysign, numpy_diff, numpy_divide, numpy_fmod, numpy_heaviside, numpy_hypot, numpy_logaddexp, numpy_maximum, numpy_minimum, numpy_multiply, numpy_nextafter, numpy_power, numpy_subtract
-from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
+from .numpy_reductions import numpy_mean, numpy_nansum, numpy_prod, numpy_sum
 from .nouns import Noun
 from .views import StridedView
 from .reductions import MeanFold, SharedReduce, StreamingFold, SumFold

@@ -3,6 +3,7 @@ from ._verb_base import Verb, WHOLE_NOUN_RANK
 from .nouns import Noun
 from .numpy_argextrema import numpy_argmax, numpy_argmin
 from .numpy_extrema import numpy_nanmax, numpy_nanmin
+from .numpy_reductions import numpy_nansum
 from .numpy_truth import _Truth, numpy_all, numpy_any, numpy_count_nonzero
 
 
@@ -24,6 +25,7 @@ comptime REDUCTIONS = List[_ReductionEntry]([
     _ReductionEntry("numpy_count_nonzero", numpy_count_nonzero, _Truth.COUNT),
     _ReductionEntry("numpy_nanmin", numpy_nanmin, None),
     _ReductionEntry("numpy_nanmax", numpy_nanmax, None),
+    _ReductionEntry("numpy_nansum", numpy_nansum, None),
 ])
 
 
