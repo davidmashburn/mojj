@@ -121,6 +121,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_MAX = Self(76)
     comptime SCIENTIFIC_REDUCTION = Self(77)
     comptime SCIENTIFIC_PREDICATE = Self(78)
+    comptime NUMPY_FLIP = Self(79)
 
     def is_statistic(self) -> Bool:
         return (
@@ -152,6 +153,8 @@ struct Kind(ImplicitlyCopyable, Equatable):
             return "numpy_var"
         if self == Self.NUMPY_STD:
             return "numpy_std"
+        if self == Self.NUMPY_FLIP:
+            return "numpy_flip"
         return ""
 
     def __eq__(self, other: Self) -> Bool:
@@ -181,7 +184,7 @@ struct _AxisWords[*kinds: Kind]:
 comptime _AxisRegistry = _AxisWords[
     Kind.NUMPY_DIFF, Kind.NUMPY_SUM, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD,
     Kind.NUMPY_MEAN, Kind.NUMPY_PROD, Kind.NUMPY_VAR, Kind.NUMPY_STD,
-    Kind.NUMPY_MIN, Kind.NUMPY_MAX,
+    Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.NUMPY_FLIP,
 ]
 
 

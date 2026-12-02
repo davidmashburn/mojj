@@ -1,7 +1,18 @@
-"""Owned axis flips leave the input storage unchanged."""
+"""Owned axis flips and the numpy_flip monadic phrase leave input storage unchanged."""
 
 from std.testing import assert_equal, assert_raises, assert_true
-from mojj import Noun, numpy_flip, numpy_fliplr, numpy_flipud
+from mojj import Expr, Noun, numpy_flip, numpy_fliplr, numpy_flipud
+
+
+def _same(x: Noun, y: Noun) raises:
+    assert_equal(x.dims(), y.dims())
+    assert_true(x.dtype == y.dtype)
+    if x.is_bool():
+        assert_equal(x.bool_values, y.bool_values)
+    elif x.is_int():
+        assert_equal(x.int_values, y.int_values)
+    else:
+        assert_equal(x.float_values, y.float_values)
 
 
 def main() raises:
@@ -27,4 +38,22 @@ def main() raises:
         _ = numpy_flip(a, [0, 0])
     var scalar = numpy_flip(Noun(7))
     assert_true(scalar.is_scalar() and scalar.int_value == 7)
+
+    assert_equal(Expr["numpy_flip"].describe(), "numpy_flip")
+    assert_equal(Expr["numpy_flip axis 0"].describe(), "numpy_flip axis 0")
+    assert_equal(Expr["numpy_flip axis _1"].describe(), "numpy_flip axis _1")
+    _same(Expr["numpy_flip"].monad(a), numpy_flip(a))
+    _same(Expr["numpy_flip axis 0"].monad(a), numpy_flip(a, 0))
+    _same(Expr["numpy_flip axis _1"].monad(a), numpy_flip(a, -1))
+    _same(Expr["numpy_flip axis 1"].monad(cube), numpy_flip(cube, 1))
+    var from_phrase = Expr["numpy_flip"].monad(a)
+    from_phrase.int_values[0] = 55
+    assert_equal(a.int_values[0], 1)
+
+    var empty = Noun(List[Int]()).with_shape([0, 3])
+    _same(Expr["numpy_flip"].monad(empty), numpy_flip(empty))
+    _same(Expr["numpy_flip axis 0"].monad(empty), numpy_flip(empty, 0))
+    assert_true(Expr["numpy_flip"].monad(Noun(9)).is_scalar())
+    assert_true(Expr["numpy_flip axis 0"].monad(Noun(List[Int]([8])).with_shape([1])).is_vector())
+
     print("owned numpy flip replay passed")

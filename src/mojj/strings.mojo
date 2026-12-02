@@ -217,6 +217,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_MAX, Self.has_axis, Self.axis],
         _AxisReduction[REDUCTIONS[Self.reduction], Self.has_axis, Self.axis],
         _PredicateWord[PREDICATES[Self.predicate]],
+        NumpyVerb[Kind.NUMPY_FLIP, Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod

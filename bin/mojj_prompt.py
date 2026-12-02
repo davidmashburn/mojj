@@ -26,7 +26,7 @@ VERB_WORDS = frozenset("""
 """.split())
 AXIS_VERBS = frozenset({
     "numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero",
-    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_max", "numpy_mean", "numpy_min",
+    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_flip", "numpy_max", "numpy_mean", "numpy_min",
     "numpy_prod", "numpy_std", "numpy_sum", "numpy_var",
 })
 VERB_WORDS = VERB_WORDS | AXIS_VERBS

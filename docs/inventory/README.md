@@ -63,7 +63,8 @@ noun, including for an identity permutation.
 ## Axis reversal
 
 `jj.numpy_flip(a)` reverses every axis. Pass one signed axis, a list, or a
-tuple to reverse those axes. `jj.numpy_flipud(a)` reverses axis 0, and
+tuple to reverse those axes. The phrase `numpy_flip` reverses every axis, and
+`numpy_flip axis k` reverses one signed axis. `jj.numpy_flipud(a)` reverses axis 0, and
 `jj.numpy_fliplr(a)` reverses axis 1. The result is an owned Bool, Int64, or
 Float64 noun. The input storage is left unchanged. Duplicate axes raise.
 [NumPy comparisons](../../tests/numpy/flip/holdout.py)

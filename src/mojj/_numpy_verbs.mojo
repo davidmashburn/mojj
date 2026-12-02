@@ -7,6 +7,7 @@ from .numpy_extrema import numpy_max, numpy_min
 from .numpy_statistics import numpy_var, numpy_std
 from .numpy_scans import numpy_cumprod, numpy_cumsum
 from .numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
+from .numpy_flip import numpy_flip
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
 
 
@@ -27,6 +28,11 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
     def monad(y: Noun) raises -> Noun:
         comptime if Self.kind == Kind.NUMPY_DIFF:
             return numpy_diff(y, Self.axis if Self.has_axis else -1)
+        elif Self.kind == Kind.NUMPY_FLIP:
+            comptime if Self.has_axis:
+                return numpy_flip(y, Self.axis)
+            else:
+                return numpy_flip(y)
         elif Self.kind == Kind.NUMPY_CUMSUM:
             comptime if Self.has_axis:
                 return numpy_cumsum(y, Self.axis)
