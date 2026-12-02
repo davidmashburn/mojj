@@ -62,6 +62,19 @@ def test_add_broadcasting() raises:
         _ = numpy_add(empty, _array([], [4, 0, 3]))
 
 
+def test_alternating_broadcast_axes() raises:
+    var left = Noun(List[Int]([5, 6, 7, 8, 9, 10])).with_shape([2, 1, 3, 1])
+    var right = Noun(List[Int]([1, 2, 3, 4])).with_shape([2, 1, 2])
+    var difference = numpy_subtract(left, right)
+    assert_equal(difference.dims(), [2, 2, 3, 2])
+    for i in range(2):
+        for j in range(2):
+            for k in range(3):
+                for m in range(2):
+                    var offset = ((i * 2 + j) * 3 + k) * 2 + m
+                    assert_equal(difference.int_values[offset], 5 + 3 * i + k - (1 + 2 * j + m))
+
+
 def test_diff_axes() raises:
     var y = _array([1., 3., 8., 10., 14., 20.], [2, 3])
     _assert_array(numpy_diff(y), [2, 2], [2., 5., 4., 6.])
@@ -251,6 +264,7 @@ def test_public_field_validation() raises:
 
 def main() raises:
     test_add_broadcasting()
+    test_alternating_broadcast_axes()
     test_broadcast_expression()
     test_diff_axes()
     test_sum_axes_and_empty_identity()

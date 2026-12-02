@@ -7,7 +7,7 @@ from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64,
 from ._verb_base import Verb
 from .verbs import Divide, Minus, Plus, Times
 from .scientific import diff
-from .nouns import Noun, VECTOR_RANK
+from .nouns import Noun
 from .numpy_reductions import _Float64Source, _source_axis_sum, numpy_sum
 
 
@@ -76,6 +76,14 @@ def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     return _owned_array(data^, dims)
 
 
+@fieldwise_init
+struct _BroadcastAxis(ImplicitlyCopyable):
+    var extent: Int
+    var left: Int
+    var right: Int
+    var coordinate: Int
+
+
 def _broadcast_arrays[T: ImplicitlyCopyable & Deinitable, op: def(T, T) raises thin -> T](
     x: Noun, y: Noun, x_scalar: T, y_scalar: T, left_data: List[T], right_data: List[T], zero: T,
     mut dims: List[Int],
@@ -113,38 +121,55 @@ def _broadcast_arrays[T: ImplicitlyCopyable & Deinitable, op: def(T, T) raises t
         for flat in range(count):
             data[flat] = op(left_data[flat], right_data[flat])
         return data^
-    if x.is_vector() and y.rank > VECTOR_RANK:
-        if left_dims[0] == right_dims[y.rank - 1]:
-            for flat in range(count):
-                data[flat] = op(left_data[flat % left_dims[0]], right_data[flat])
-            return data^
-    if y.is_vector() and x.rank > VECTOR_RANK:
-        if right_dims[0] == left_dims[x.rank - 1]:
-            for flat in range(count):
-                data[flat] = op(left_data[flat], right_data[flat % right_dims[0]])
-            return data^
-    for flat in range(count):
-        var remaining = flat
-        var left_index = 0
-        var right_index = 0
-        var left_stride = 1
-        var right_stride = 1
-        for axis in range(rank - 1, -1, -1):
-            var coordinate = remaining % dims[axis]
-            remaining //= dims[axis]
-            var left_axis = axis - (rank - x.rank)
-            if left_axis >= 0:
-                var extent = left_dims[left_axis]
-                if extent != 1:
-                    left_index += coordinate * left_stride
-                left_stride *= extent
-            var right_axis = axis - (rank - y.rank)
-            if right_axis >= 0:
-                var extent = right_dims[right_axis]
-                if extent != 1:
-                    right_index += coordinate * right_stride
-                right_stride *= extent
-        data[flat] = op(left_data[left_index], right_data[right_index])
+    if count == 1:
+        data[0] = op(left_data[0], right_data[0])
+        return data^
+    # Iterate contiguous inner runs. Carry source offsets over the remaining
+    # dimensions once per run. Singleton dimensions consume no coordinates.
+    var axes = List[_BroadcastAxis](capacity=rank)
+    var left_stride = 1
+    var right_stride = 1
+    for k in range(rank - 1, -1, -1):
+        var li = k - (rank - x.rank)
+        var ri = k - (rank - y.rank)
+        var le = left_dims[li] if li >= 0 else 1
+        var re = right_dims[ri] if ri >= 0 else 1
+        if dims[k] > 1:
+            var ls = left_stride if le > 1 else 0
+            var rs = right_stride if re > 1 else 0
+            var merge = False
+            if len(axes):
+                var last = axes[len(axes) - 1]
+                merge = ls == last.left * last.extent and rs == last.right * last.extent
+            if merge:
+                axes[len(axes) - 1].extent *= dims[k]
+            else:
+                axes.append(_BroadcastAxis(dims[k], ls, rs, 0))
+        left_stride *= le
+        right_stride *= re
+    var inner = axes[0]
+    var left = 0
+    var right = 0
+    for offset in range(0, count, inner.extent):
+        if inner.left == 0:
+            for j in range(inner.extent):
+                data[offset + j] = op(left_data[left], right_data[right + j])
+        elif inner.right == 0:
+            for j in range(inner.extent):
+                data[offset + j] = op(left_data[left + j], right_data[right])
+        else:
+            for j in range(inner.extent):
+                data[offset + j] = op(left_data[left + j], right_data[right + j])
+        for i in range(1, len(axes)):
+            var axis = axes[i]
+            if axis.coordinate + 1 < axis.extent:
+                axes[i].coordinate += 1
+                left += axis.left
+                right += axis.right
+                break
+            left -= axis.coordinate * axis.left
+            right -= axis.coordinate * axis.right
+            axes[i].coordinate = 0
     return data^
 
 
