@@ -19,6 +19,11 @@ round to positive Float64 subnormals.
 [SciPy ndtr](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.ndtr.html)
 and [SciPy 1.18.0 tail logic](https://github.com/scipy/xsf/blob/f7b85f505a94fd398024478d2e747b01dd2d7a6d/include/xsf/cephes/ndtr.h).
 
+Adjacent Float64 arguments can reverse the rounded CDF by one ULP. On the
+tested arm64 build this occurs at `-0x1.c494f353775fep-1` and its next
+larger Float64 neighbor. Algorithms that require a sorted table need to
+account for this rounding behavior.
+
 ## Verification
 
 The offline replay checks 17 inputs against 100-decimal-digit references
