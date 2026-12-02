@@ -57,14 +57,27 @@ Descriptions retain the source expression.
 The [phrase benchmark](../tests/perf/phrase-optimizer/README.md) measures these
 rules against both the earlier evaluator and handwritten Mojo.
 
-Whole-result compositions of scalar addition and first differences can also
-share one output loop on Float64 vectors. For example,
+Whole-result compositions of scalar-bound addition, subtraction, multiplication,
+division and first differences can share one output loop on Float64 vectors. For example,
 `numpy_diff of (2.5 bind numpy_add)` reads and offsets adjacent input
 elements as it computes their difference. The compiler also recognizes the
 `behead minus curtail` train and scalar literals bound on either side of
 `plus`. Each fused region admits at most two differences to bound repeated
 input reads. Rank, dtype and axis guards preserve ordinary evaluation for
 other inputs. [Held-out composition and timings](../tests/perf/fusion-research/automatic/README.md)
+
+Composing one of the scientific unary words with `numpy_diff` can reuse its
+value in adjacent outputs. For example, `numpy_diff of numpy_sin` evaluates
+each required sine once. The planner uses a small rolling buffer for the
+measured expensive unary producers and up to two differences. [Schedule comparisons and limits](../tests/perf/fusion-research/scientific/README.md)
+
+The window inner product `((# @ [) ]\ ]) (+/ . *) (|. @ [)` takes a kernel
+on the left and a signal on the right. For Float64 vectors and a nonempty
+kernel, it can compute each output directly from the signal. Replacing
+`(|. @ [)` with `[` selects correlation. Both forms round each product
+and sum from the right. A kernel longer than the signal has zero placements.
+Empty kernels and results containing NaNs use ordinary evaluation.
+[Window semantics and M4 measurements](../tests/perf/convolution/fused/README.md)
 
 ## Numerical evidence and limitations
 

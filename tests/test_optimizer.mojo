@@ -5,9 +5,12 @@ from std.testing import assert_equal, assert_true, assert_raises
 
 from mojj import Expr, Noun
 from mojj.strings import _Verb
-from mojj.numpy_arrays import numpy_add, numpy_diff
+from mojj.numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from mojj._session import Session, evaluate
-from mojj.array_modifiers import Prefix, Suffix
+from mojj.array_modifiers import Dot, Prefix, Suffix
+from mojj._window_product import _is_window_product, _window_vector
+from mojj.arrays import ReverseRotate
+from mojj.verbs import Atop, Left, Right, Times
 from mojj.arrays import Drop, Curtail
 from mojj.real_verbs import MagnitudeResidue
 from mojj.verbs import Plus, Minus, Squared, Insert, Fork, Divide, Tally
@@ -63,6 +66,21 @@ def check_exceptional_triples() raises:
                 same(evaluate["sum abs x - y"](env), Sum.monad(MagnitudeResidue.monad(delta)))
 
 
+def check_intermediate_rounding() raises:
+    var env = Session()
+    # Take the operands from runtime so constant folding cannot hide contraction.
+    var tenth = Float64("0.1" if len(argv()) else "0.2")
+    var three_tenths = Float64("0.3" if len(argv()) else "0.4")
+    env.assign("y", Noun(List[Float64]([0., 0.])))
+    for values in [List[Float64]([tenth, three_tenths]), List[Float64]([three_tenths, tenth])]:
+        env.assign("x", Noun(values.copy()))
+        same(evaluate["sum square x"](env), Noun(0.1))
+        same(evaluate["sum square x - y"](env), Noun(0.1))
+    # The first pair mean is exactly half the smallest subnormal and rounds to zero.
+    env.assign("x", Noun(List[Float64]([0., 5e-324, 5e-324])))
+    same(evaluate["sum 2 mean prefix x"](env), Noun(5e-324))
+
+
 def check_vector_region() raises:
     comptime source = "numpy_diff axis 0 of (2.0 bind numpy_add)"
     comptime V = _Verb[source, Expr[source].ast.root]
@@ -107,24 +125,94 @@ def check_vector_region() raises:
         _ = Expr[source].monad(malformed)
 
 
-def check_intermediate_rounding() raises:
-    var env = Session()
-    # Take the operands from runtime so constant folding cannot hide contraction.
-    var tenth = Float64("0.1" if len(argv()) else "0.2")
-    var three_tenths = Float64("0.3" if len(argv()) else "0.4")
-    env.assign("y", Noun(List[Float64]([0., 0.])))
-    for values in [List[Float64]([tenth, three_tenths]), List[Float64]([three_tenths, tenth])]:
-        env.assign("x", Noun(values.copy()))
-        same(evaluate["sum square x"](env), Noun(0.1))
-        same(evaluate["sum square x - y"](env), Noun(0.1))
-    # The first pair mean is exactly half the smallest subnormal and rounds to zero.
-    env.assign("x", Noun(List[Float64]([0., 5e-324, 5e-324])))
-    same(evaluate["sum 2 mean prefix x"](env), Noun(5e-324))
+def check_scalar_dyad_regions() raises:
+    comptime left = "(0.0 bind numpy_divide) of ((0.0 bind numpy_multiply) of (_0.0 bind numpy_subtract))"
+    comptime right = "(numpy_divide bind _0.0) of ((numpy_multiply bind _2.0) of (numpy_subtract bind 0.0))"
+    comptime L = _Verb[left, Expr[left].ast.root]
+    comptime R = _Verb[right, Expr[right].ast.root]
+    comptime assert L.Region.supported and len(L.Region.stages) == 3
+    comptime assert R.Region.supported and len(R.Region.stages) == 3
+    for values in [
+        List[Float64](), List[Float64]([-0., 0., 5e-324, 2., -3.]),
+        List[Float64]([inf[DType.float64](), -inf[DType.float64](),
+                       bitcast[DType.float64](UInt64(0xfff8000000005678))]),
+    ]:
+        var x = Noun(values.copy())
+        same(Expr[left].monad(x), numpy_divide(Noun(0.), numpy_multiply(
+            Noun(0.), numpy_subtract(Noun(-0.), x))))
+        same(Expr[right].monad(x), numpy_divide(numpy_multiply(
+            numpy_subtract(x, Noun(0.)), Noun(-2.)), Noun(-0.)))
+    # The separately rounded product is one, even though exact 10 * Float64(0.1) exceeds one.
+    var tenths = Noun(List[Float64]([0.1]))
+    same(Expr["(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply)"].monad(tenths),
+         Noun(List[Float64]([0.])))
+    comptime bad = "(numpy_multiply bind 2) of (numpy_divide bind 3.0)"
+    comptime assert not _Verb[bad, Expr[bad].ast.root].Region.supported
+    with assert_raises(contains="require Float64"):
+        _ = Expr[bad].monad(tenths)
+    with assert_raises(contains="require Float64"):
+        _ = Expr[left].monad(Noun(List[Int]([2])))
+    var malformed = Noun(List[Float64]([1.]))
+    malformed._dimensions.append(1)
+    assert_true(not R.Region.accepts(malformed))
+    with assert_raises(contains="malformed Float64 noun shape"):
+        _ = Expr[right].monad(malformed)
 
+
+comptime Conv = Expr["((# @ [) ]\\ ]) (+/ . *) (|. @ [)"]
+comptime EagerConv = Fork[
+    Fork[Atop[Tally, Left], Prefix[Right], Right],
+    Dot[Insert[Plus], Times], Atop[ReverseRotate, Left],
+]
+
+
+def check_window_product() raises:
+    comptime assert _is_window_product(Conv.ast, Conv.ast.root)
+    comptime Correlation = Expr["((# @ [) ]\\ ]) (+/ . *) ["]
+    comptime OtherCell = Expr["((# @ [) ]\\ ]) (+/ . +) (|. @ [)"]
+    comptime OtherWindows = Expr["((# @ [) +\\ ]) (+/ . *) (|. @ [)"]
+    comptime assert _is_window_product(Correlation.ast, Correlation.ast.root)
+    comptime assert not _is_window_product(OtherCell.ast, OtherCell.ast.root)
+    comptime assert not _is_window_product(OtherWindows.ast, OtherWindows.ast.root)
+    assert_equal(Conv.describe(), EagerConv.describe())
+    var kernel = Noun(List[Float64]([1., 1., 1.]))
+    var signal = Noun(List[Float64]([1e16, -1e16, 1., -0., 5e-324]))
+    var asymmetric = Noun(List[Float64]([2., -3.]))
+    comptime EagerCorrelation = Fork[Fork[Atop[Tally, Left], Prefix[Right], Right], Dot[Sum, Times], Left]
+    same(Correlation.dyad(asymmetric, signal), EagerCorrelation.dyad(asymmetric, signal))
+    same(Conv.dyad(kernel, signal), EagerConv.dyad(kernel, signal))
+    same(Conv.dyad(Noun(List[Float64]([1.])), Noun(List[Float64]([-0.]))), Noun(List[Float64]([-0.])))
+    # Rounding the first product before addition gives zero; an FMA retains a residue.
+    var epsilon = Float64(1.) / Float64(1 << 27)
+    var fma_signal = Noun(List[Float64]([1. + epsilon, -1.]))
+    var fma_weights = Noun(List[Float64]([1., 1. - epsilon]))
+    same(Conv.dyad(fma_weights, fma_signal), Noun(List[Float64]([0.])))
+    var payloads = Noun(List[Float64]([
+        bitcast[DType.float64](UInt64(0x7ff8000000000001)),
+        inf[DType.float64](), bitcast[DType.float64](UInt64(0xfff8000000000002)),
+    ]))
+    same(Conv.dyad(kernel, payloads), EagerConv.dyad(kernel, payloads))
+    var empty = Noun(List[Float64]())
+    same(Conv.dyad(empty, signal), EagerConv.dyad(empty, signal))
+    same(Conv.dyad(kernel, empty), EagerConv.dyad(kernel, empty))
+    same(Conv.dyad(signal, kernel), EagerConv.dyad(signal, kernel))
+    var scalar = Noun(2.)
+    same(Conv.dyad(scalar, signal), EagerConv.dyad(scalar, signal))
+    var ints = Noun(List[Int]([2, 3]))
+    same(Conv.dyad(ints, signal), EagerConv.dyad(ints, signal))
+    var matrix = Noun(List[Float64]([1., 2., 3., 4., 5., 6.])).with_shape([2, 3])
+    assert_true(not _window_vector(matrix))
+    with assert_raises(contains="contracted axes"):
+        _ = Conv.dyad(ints, matrix)
+    with assert_raises(contains="contracted axes"):
+        _ = EagerConv.dyad(ints, matrix)
+    same(Conv.dyad(kernel, matrix), EagerConv.dyad(kernel, matrix))
 
 
 def main() raises:
+    check_window_product()
     check_vector_region()
+    check_scalar_dyad_regions()
     check(Noun(List[Float64]()))
     check(Noun(List[Float64]([-0.0])))
     check(Noun(List[Float64]([1e16, -1e16, 1.0, -0.0])))

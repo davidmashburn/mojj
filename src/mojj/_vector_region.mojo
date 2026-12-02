@@ -1,7 +1,13 @@
 """Extract strict Float64 vector pipelines from whole-result composition."""
 
 from ._syntax import Kind, NumberKind, Syntax
+from ._float64 import _rounded_product
 from .nouns import Noun
+from .numpy_unary import (
+    UnaryRegistry, _Registry, _WordCos, _WordExp, _WordExpit, _WordExpm1, _WordLog,
+    _WordLog1p, _WordSin, _WordTanh,
+)
+from .verbs import Divide, Minus, Plus
 
 
 def _collect(ast: Syntax, index: Int, mut stages: List[Int]) -> Bool:
@@ -23,11 +29,14 @@ def _collect(ast: Syntax, index: Int, mut stages: List[Int]) -> Bool:
         var op = ast.nodes[n.b if left else n.a].kind
         if lit.kind != Kind.LITERAL or lit.b != 1:
             return False
-        if op != Kind.PLUS and op != Kind.NUMPY_ADD:
-            return False
-        if op == Kind.NUMPY_ADD and ast.numbers[lit.a].kind != NumberKind.REAL:
-            return False
-    else:
+        if op != Kind.PLUS:
+            if op not in (
+                Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY, Kind.NUMPY_DIVIDE
+            ):
+                return False
+            if ast.numbers[lit.a].kind != NumberKind.REAL:
+                return False
+    elif n.kind != Kind.SCIENTIFIC_UNARY:
         return False
     stages.append(index)
     return True
@@ -38,6 +47,24 @@ def _stages(ast: Syntax, index: Int) -> List[Int]:
     if not _collect(ast, index, stages):
         return List[Int]()
     return stages^
+
+
+# Scalar kernels for which repeated evaluation lost to rolling reuse in the
+# public phrase trials. Newly registered unary words keep the pull schedule.
+comptime _RollingWords = _Registry[
+    _WordCos, _WordExp, _WordExpit, _WordExpm1, _WordLog, _WordLog1p, _WordSin, _WordTanh
+]
+
+
+def _should_roll(ast: Syntax, stages: List[Int]) -> Bool:
+    var reused = False
+    for index in stages:
+        var n = ast.nodes[index]
+        if n.kind == Kind.SCIENTIFIC_UNARY and _RollingWords.index(ast.name_at(n.position)) >= 0:
+            reused = True
+        if reused and (n.kind == Kind.NUMPY_DIFF or n.kind == Kind.FORK):
+            return True
+    return False
 
 
 def _difference_count(ast: Syntax, stages: List[Int]) -> Int:
@@ -52,8 +79,13 @@ def _difference_count(ast: Syntax, stages: List[Int]) -> Int:
 struct _VectorRegion[ast: Syntax, node: Int]:
     comptime stages = _stages(Self.ast, Self.node)
     comptime differences = _difference_count(Self.ast, Self.stages)
-    # Each nested difference doubles the number of source reads per output.
-    comptime supported = len(Self.stages) > 0 and Self.differences <= 2
+    # Keep ordinary unary calls on their native map. Bound pull recomputation
+    # and rolling state to two differences; deeper compositions split naturally.
+    comptime supported = (
+        len(Self.stages) > 0 and Self.differences <= 2
+        and Self.ast.nodes[Self.node].kind != Kind.SCIENTIFIC_UNARY
+    )
+    comptime uses_rolling = Self.differences > 0 and _should_roll(Self.ast, Self.stages)
 
     @staticmethod
     def accepts(y: Noun) -> Bool:
@@ -65,7 +97,31 @@ struct _VectorRegion[ast: Syntax, node: Int]:
 
     @staticmethod
     @always_inline
-    def element[count: Int](values: List[Float64], i: Int) -> Float64:
+    def point[stage: Int](inner: Float64) raises -> Float64:
+        comptime n = Self.ast.nodes[Self.stages[stage]]
+        comptime if n.kind == Kind.SCIENTIFIC_UNARY:
+            comptime index = UnaryRegistry.index(Self.ast.name_at(n.position))
+            return UnaryRegistry.words[index].float64_monad(inner)
+        else:
+            comptime left = n.kind == Kind.BIND_LEFT
+            comptime literal = Self.ast.nodes[n.a if left else n.b]
+            comptime number = Self.ast.numbers[literal.a]
+            comptime value = number.real if number.kind == NumberKind.REAL else Float64(number.integer)
+            comptime op = Self.ast.nodes[n.b if left else n.a].kind
+            var x = value if left else inner
+            var y = inner if left else value
+            comptime if op == Kind.NUMPY_MULTIPLY:
+                return _rounded_product(x, y)
+            else:
+                comptime Op = (
+                    Minus if op == Kind.NUMPY_SUBTRACT else
+                    Divide if op == Kind.NUMPY_DIVIDE else Plus
+                )
+                return Op.float64_dyad(x, y)
+
+    @staticmethod
+    @always_inline
+    def element[count: Int](values: List[Float64], i: Int) raises -> Float64:
         comptime if count == 0:
             return values[i]
         else:
@@ -73,19 +129,51 @@ struct _VectorRegion[ast: Syntax, node: Int]:
             comptime if n.kind == Kind.NUMPY_DIFF or n.kind == Kind.FORK:
                 return Self.element[count - 1](values, i + 1) - Self.element[count - 1](values, i)
             else:
-                comptime left = n.kind == Kind.BIND_LEFT
-                comptime literal = Self.ast.nodes[n.a if left else n.b]
-                comptime number = Self.ast.numbers[literal.a]
-                comptime value = number.real if number.kind == NumberKind.REAL else Float64(number.integer)
-                comptime if left:
-                    return value + Self.element[count - 1](values, i)
-                else:
-                    return Self.element[count - 1](values, i) + value
+                return Self.point[count - 1](Self.element[count - 1](values, i))
 
     @staticmethod
-    def run(y: Noun) -> Noun:
+    @always_inline
+    def push[stage: Int, slot: Int](
+        value: Float64, i: Int, mut previous: SIMD[DType.float64, 2],
+    ) raises -> Float64:
+        # Each difference remembers its previous input. On its first input it
+        # only initializes that slot; later stages have no value to consume yet.
+        comptime if stage == len(Self.stages):
+            return value
+        else:
+            comptime n = Self.ast.nodes[Self.stages[stage]]
+            comptime if n.kind == Kind.NUMPY_DIFF or n.kind == Kind.FORK:
+                var before = previous[slot]
+                previous[slot] = value
+                if i == slot:
+                    return 0.0
+                return Self.push[stage + 1, slot + 1](value - before, i, previous)
+            else:
+                return Self.push[stage + 1, slot](Self.point[stage](value), i, previous)
+
+    @staticmethod
+    def rolling(y: Noun) raises -> Noun:
+        var size = max(0, len(y.float_values) - Self.differences)
+        var result = List[Float64](length=size, fill=0.0)
+        if size:
+            var previous = SIMD[DType.float64, 2](0.0)
+            for i in range(len(y.float_values)):
+                var value = Self.push[0, 0](y.float_values[i], i, previous)
+                if i >= Self.differences:
+                    result[i - Self.differences] = value
+        return Noun.from_owned_float64(result^)
+
+    @staticmethod
+    def pull(y: Noun) raises -> Noun:
         var length = max(0, len(y.float_values) - Self.differences)
         var result = List[Float64](length=length, fill=0.0)
         for i in range(length):
             result[i] = Self.element[len(Self.stages)](y.float_values, i)
         return Noun.from_owned_float64(result^)
+
+    @staticmethod
+    def run(y: Noun) raises -> Noun:
+        comptime if Self.uses_rolling:
+            return Self.rolling(y)
+        else:
+            return Self.pull(y)

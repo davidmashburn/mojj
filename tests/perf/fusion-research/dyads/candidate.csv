@@ -1,0 +1,169 @@
+source,n,block,expr,reps,total_ns,sink
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,0,False,6250,9686000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,0,True,6250,1214000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,1,True,6250,1208000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,1,False,6250,9657000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,2,False,6250,9666000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,2,True,6250,1220000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,3,True,6250,1218000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,3,False,6250,9834000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,4,False,6250,9679000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,4,True,6250,1211000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,5,True,6250,1210000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,5,False,6250,9729000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,6,False,6250,9777000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),32,6,True,6250,1194000,4666204949157647526
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,0,False,195,2064000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,0,True,195,624000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,1,True,195,624000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,1,False,195,2065000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,2,False,195,2069000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,2,True,195,625000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,3,True,195,625000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,3,False,195,2142000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,4,False,195,2064000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,4,True,195,645000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,5,True,195,624000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,5,False,195,2063000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,6,False,195,2062000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),1024,6,True,195,626000,4643839793654708636
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,0,False,30,3526000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,0,True,30,747000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,1,True,30,749000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,1,False,30,2259000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,2,False,30,2255000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,2,True,30,749000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,3,True,30,748000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,3,False,30,2258000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,4,False,30,3071000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,4,True,30,748000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,5,True,30,747000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,5,False,30,2258000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,6,False,30,2258000,4632786196685764623
+(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract)),8192,6,True,30,748000,4632786196685764623
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,0,False,6250,16471000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,0,True,6250,2093000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,1,True,6250,1451000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,1,False,6250,16667000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,2,False,6250,12576000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,2,True,6250,2898000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,3,True,6250,2466000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,3,False,6250,11251000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,4,False,6250,11112000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,4,True,6250,1434000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,5,True,6250,1443000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,5,False,6250,11269000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,6,False,6250,10956000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),32,6,True,6250,1022000,4670530562453956825
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,0,False,195,2206000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,0,True,195,374000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,1,True,195,372000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,1,False,195,2339000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,2,False,195,2745000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,2,True,195,485000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,3,True,195,519000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,3,False,195,2159000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,4,False,195,2306000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,4,True,195,435000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,5,True,195,436000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,5,False,195,2313000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,6,False,195,2133000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),1024,6,True,195,374000,4647923947045757427
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,0,False,30,2388000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,0,True,30,442000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,1,True,30,445000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,1,False,30,2884000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,2,False,30,2367000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,2,True,30,440000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,3,True,30,441000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,3,False,30,2673000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,4,False,30,2377000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,4,True,30,440000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,5,True,30,487000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,5,False,30,2961000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,6,False,30,2975000,4635039824913452638
+(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125))),8192,6,True,30,443000,4635039824913452638
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,0,False,6250,8047000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,0,True,6250,858000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,1,True,6250,850000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,1,False,6250,8806000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,2,False,6250,8050000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,2,True,6250,936000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,3,True,6250,840000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,3,False,6250,8784000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,4,False,6250,7682000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,4,True,6250,877000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,5,True,6250,1104000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,5,False,6250,8832000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,6,False,6250,7622000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),32,6,True,6250,861000,13905659486062323200
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,0,False,195,1757000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,0,True,195,370000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,1,True,195,368000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,1,False,195,1836000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,2,False,195,1756000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,2,True,195,370000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,3,True,195,370000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,3,False,195,1770000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,4,False,195,1758000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,4,True,195,370000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,5,True,195,368000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,5,False,195,1761000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,6,False,195,1758000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),1024,6,True,195,370000,13882987769818813017
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,0,False,30,1940000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,0,True,30,436000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,1,True,30,436000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,1,False,30,1937000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,2,False,30,1934000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,2,True,30,438000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,3,True,30,440000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,3,False,30,2170000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,4,False,30,2497000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,4,True,30,489000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,5,True,30,435000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,5,False,30,1932000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,6,False,30,1933000,13870377510228122481
+(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add)),8192,6,True,30,436000,13870377510228122481
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,0,False,6250,7883000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,0,True,6250,2141000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,1,True,6250,1775000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,1,False,6250,6244000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,2,False,6250,7230000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,2,True,6250,2799000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,3,True,6250,2790000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,3,False,6250,7686000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,4,False,6250,6845000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,4,True,6250,2894000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,5,True,6250,2074000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,5,False,6250,8143000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,6,False,6250,7145000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),32,6,True,6250,2099000,13902007210309696278
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,0,False,195,1831000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,0,True,195,773000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,1,True,195,878000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,1,False,195,2148000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,2,False,195,2195000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,2,True,195,742000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,3,True,195,742000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,3,False,195,2291000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,4,False,195,2212000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,4,True,195,775000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,5,True,195,950000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,5,False,195,2025000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,6,False,195,1816000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),1024,6,True,195,792000,13879334131947985759
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,0,False,30,2698000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,0,True,30,1044000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,1,True,30,1043000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,1,False,30,2505000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,2,False,30,2479000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,2,True,30,1077000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,3,True,30,1102000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,3,False,30,2140000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,4,False,30,2125000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,4,True,30,864000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,5,True,30,1000000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,5,False,30,2079000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,6,False,30,2057000,13866751635025896593
+numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply))),8192,6,True,30,953000,13866751635025896593

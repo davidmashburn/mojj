@@ -6,6 +6,7 @@ from ._optimizer import (
     _reduce_map, _sum_pair_means,
 )
 from ._vector_region import _VectorRegion
+from ._window_product import _is_window_product, _window_product
 from ._syntax import Kind, NumberKind, Part, parse
 from .array_modifiers import Dot, Prefix, Rank, Suffix
 from .arrays import (
@@ -230,7 +231,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     def dyad(x: Noun, y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
-        comptime if n.kind == Kind.COMPOSE and ast.nodes[n.a].kind == Kind.DIAGONAL and _is_sum_product(ast, n.b):
+        comptime if _is_window_product(ast, Self.node):
+            return _window_product[Self.Implementation, ast.nodes[n.c].kind != Kind.LEFT](x, y)
+        elif n.kind == Kind.COMPOSE and ast.nodes[n.a].kind == Kind.DIAGONAL and _is_sum_product(ast, n.b):
             return diagonal_dot(x, y)
         elif n.kind == Kind.COMPOSE and _mapped_reduction(ast, n.a) and ast.nodes[n.b].kind == Kind.MINUS:
             if (

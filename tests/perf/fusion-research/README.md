@@ -7,6 +7,12 @@ Recorded on Apple M4, macOS 27.2.1, Mojo 1.1.0 (8189361e), on the local checkout
 The follow-up implementation now selects eligible regions automatically through
 native Expr and installed Python prepare. See the [held-out Expr benchmark](automatic/README.md),
 [axis oracle](axis/README.md), and [installed row-reduction benchmark](prepared/README.md).
+The [window product comparison](../convolution/fused/README.md) exercises the
+public convolution and correlation expressions. A separate
+[storage experiment](storage/README.md) compares recomputation, rolling storage
+and a full buffer for adjacent differences. The [scientific word measurements](scientific/README.md)
+exercise that choice through compiled expressions. [Broadcast arithmetic measurements](dyads/README.md)
+cover scalar-bound arithmetic in a vector pipeline.
 
 ## Reuse across compositions
 

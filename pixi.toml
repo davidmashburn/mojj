@@ -20,7 +20,7 @@ test-cli = "python3 tests/test_cli.py"
 test-explain = "python3 -m unittest discover -s tests -p 'test_explain*.py'"
 test-python = "python python/test_installed.py"
 test-tables = "mojo run --fp-mode contract=off -I src tests/test_tables.mojo"
-test = { depends-on = ["test-tables", "test-numpy", "test-dense", "test-optimizer", "test-scientific", "test-cli", "test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-syntax", "test-reference-harness"] }
+test = { depends-on = ["test-tables", "test-numpy", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-cli", "test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-syntax", "test-reference-harness"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
 test-circle = "mojo run --fp-mode contract=off -I src tests/test_circle.mojo"
 test-predicates = "mojo run --fp-mode contract=off -I src tests/test_predicates.mojo"
@@ -38,6 +38,7 @@ test-views = "mojo run --fp-mode contract=off -I src tests/test_views.mojo"
 test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_diagonal_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_matmul_backend.mojo && mojo run --fp-mode contract=off -I src tests/test_solve_backend.mojo"
 test-numpy = "mojo run --fp-mode contract=off -I src tests/test_numpy_kernels.mojo && mojo run --fp-mode contract=off -I src tests/numpy/replay.mojo && mojo run --fp-mode contract=off -I src tests/numpy/scans/replay.mojo && mojo run --fp-mode contract=off -I src tests/numpy/unary/replay.mojo && mojo run --fp-mode contract=off -I src -I tests/numpy tests/numpy/reductions/replay.mojo"
 test-optimizer = "mojo run -I src tests/test_optimizer.mojo && mojo run --fp-mode contract=off -I src tests/test_optimizer.mojo"
+test-scientific-fusion = "mojo run -I src tests/test_scientific_fusion.mojo && mojo run --fp-mode contract=off -I src tests/test_scientific_fusion.mojo"
 test-scientific = "mojo run --fp-mode contract=off -I src tests/test_scientific.mojo && mojo run -I src tests/spatial/replay.mojo && mojo run --fp-mode contract=off -I src tests/spatial/replay.mojo"
 test-core = "mojo run --fp-mode contract=off -I src tests/test_core.mojo"
 test-strings = "mojo run --fp-mode contract=off -I src tests/test_strings.mojo"
