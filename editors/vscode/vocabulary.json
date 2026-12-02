@@ -114,6 +114,7 @@
     "numpy_subtract",
     "numpy_sum",
     "numpy_take",
+    "numpy_tan",
     "numpy_tanh",
     "numpy_transpose",
     "numpy_trunc",

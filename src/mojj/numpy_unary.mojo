@@ -127,6 +127,7 @@ comptime _WordAcosh = _UnaryWord["numpy_acosh", _Libm["acosh"]]
 comptime _WordArctan = _UnaryWord["numpy_arctan", _Libm["atan"]]
 comptime _WordArcsin = _UnaryWord["numpy_arcsin", _Libm["asin"]]
 comptime _WordArccos = _UnaryWord["numpy_arccos", _Libm["acos"]]
+comptime _WordTan = _UnaryWord["numpy_tan", _Libm["tan"]]
 
 
 struct _Registry[*words: Verb]:
@@ -179,6 +180,7 @@ comptime UnaryRegistry = _Registry[
     _WordArctan,
     _WordArcsin,
     _WordArccos,
+    _WordTan,
 ]
 
 
@@ -204,6 +206,10 @@ def numpy_sqrt(y: Noun) raises -> Noun:
 
 def numpy_square(y: Noun) raises -> Noun:
     return _WordSquare.monad(y)
+
+
+def numpy_tan(y: Noun) raises -> Noun:
+    return _WordTan.monad(y)
 
 
 def numpy_absolute(y: Noun) raises -> Noun:

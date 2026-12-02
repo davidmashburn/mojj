@@ -566,6 +566,40 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_square B")
 
+    def test_prepared_numpy_tan(self):
+        evaluate = jj.prepare("numpy_tan A")
+        vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
+        matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
+        empty = matrix[:, :0]
+        for array in (
+            vector,
+            matrix,
+            matrix.T,
+            np.array(np.inf),
+            np.array(-np.inf),
+            np.array(np.nan),
+            empty,
+        ):
+            with self.subTest(shape=array.shape), np.errstate(over="ignore", invalid="ignore"):
+                expected = np.tan(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                finite_nonzero = np.isfinite(expected) & (expected != 0.0)
+                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
+                zeros = expected == 0.0
+                np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
+                if finite_nonzero.any():
+                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+        for value in (-0.0, 0.0):
+            with self.subTest(zero=value), np.errstate(over="ignore", invalid="ignore"):
+                observed = evaluate(A=np.array(value))
+                expected = np.tan(value)
+                np.testing.assert_array_equal(observed, expected)
+                np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_tan B")
+
     def test_prepared_numpy_negative(self):
         evaluate = jj.prepare("numpy_negative A")
         vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)
