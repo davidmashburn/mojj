@@ -106,6 +106,7 @@
     "numpy_multiply",
     "numpy_nan_to_num",
     "numpy_negative",
+    "numpy_nextafter",
     "numpy_positive",
     "numpy_prod",
     "numpy_rad2deg",
