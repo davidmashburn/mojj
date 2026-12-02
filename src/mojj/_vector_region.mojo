@@ -101,7 +101,12 @@ struct _VectorRegion[ast: Syntax, node: Int]:
         comptime n = Self.ast.nodes[Self.stages[stage]]
         comptime if n.kind == Kind.SCIENTIFIC_UNARY:
             comptime index = UnaryRegistry.index(Self.ast.name_at(n.position))
-            return UnaryRegistry.words[index].float64_monad(inner)
+            # A folded unary composition can change a NaN's sign. For example,
+            # glibc cos preserves its argument's NaN sign in cos(abs(x)).
+            comptime if stage > 0:
+                return UnaryRegistry.words[index].float64_monad(_rounded_intermediate(inner))
+            else:
+                return UnaryRegistry.words[index].float64_monad(inner)
         else:
             comptime left = n.kind == Kind.BIND_LEFT
             comptime literal = Self.ast.nodes[n.a if left else n.b]

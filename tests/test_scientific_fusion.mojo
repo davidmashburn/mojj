@@ -97,6 +97,13 @@ def main() raises:
             same(Expr["numpy_diff of (numpy_diff of numpy_sin)"].monad(x),
                  numpy_diff(numpy_diff(numpy_sin(x))))
 
+    # glibc cos preserves a NaN sign. Folding cos(abs(x)) into cos(x)
+    # removes the eager sign clear on Linux x86_64.
+    var witness = bitcast[DType.float64](UInt64(0xfff8000000000000) + UInt64(len(argv())))
+    var signed = Noun(List[Float64]([witness, -3.]))
+    same(Expr["numpy_cos of (numpy_absolute of numpy_sin)"].monad(signed),
+         numpy_cos(numpy_absolute(numpy_sin(signed))))
+
     # Straight maps preserve every eager bit across empty, short and odd tails.
     for n in [0, 1, 2, 63, 64, 65, 257]:
         var values = List[Float64](capacity=n)
