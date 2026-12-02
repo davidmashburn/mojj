@@ -5,6 +5,7 @@ from std.math import isnan
 from mojj._axis_reductions import reduction_index
 from mojj._predicate_words import predicate_index
 from mojj.numpy_argextrema import numpy_argmax, numpy_argmin
+from mojj.numpy_extrema import numpy_nanmin
 from mojj.numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
 from mojj._scientific_dyad_words import dyad_index
 from mojj._syntax import Kind, Node, Syntax
@@ -92,7 +93,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
 comptime _NO_AXIS = UInt8(255)
 comptime _DYAD_COUNT = 13
 comptime _AXIS_OPERAND_MAX = UInt8(4)
-comptime _REDUCTION_COUNT = 5
+comptime _REDUCTION_COUNT = 6
 comptime _PREDICATE_COUNT = 4
 
 
@@ -551,7 +552,7 @@ comptime _STORAGE_INT64 = 2
 def _scientific_reduction(index: Int, y: Noun, axis: Optional[Int]) raises -> Noun:
     if index < 0 or index >= _REDUCTION_COUNT:
         raise Error("invalid scientific reduction")
-    if index == 2 or index == 3:
+    if index == 2 or index == 3 or index == 5:
         if not y.is_float64():
             raise Error("scientific reductions require a Float64 noun")
     elif not y.is_float64() and not y.is_bool():
@@ -564,6 +565,8 @@ def _scientific_reduction(index: Int, y: Noun, axis: Optional[Int]) raises -> No
         return numpy_argmax(y, axis, keepdims=False)
     if index == 3:
         return numpy_argmin(y, axis, keepdims=False)
+    if index == 5:
+        return numpy_nanmin(y, axis, keepdims=False)
     return numpy_count_nonzero(y, axis, keepdims=False)
 
 

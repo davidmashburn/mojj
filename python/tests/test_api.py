@@ -1587,6 +1587,40 @@ class NumpyTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             evaluate(A=values[:0])
 
+    def test_prepared_numpy_nanmin(self):
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        snan = np.frombuffer((0xFFF0000000012345).to_bytes(8, "little"), dtype=np.float64)[0]
+        shaped = np.array([[quiet_nan, 1.0], [neg_zero, pos_zero]], dtype=np.float64)
+        mixed = np.array([[quiet_nan, quiet_nan], [1.0, -2.0]], dtype=np.float64)
+        for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+            with self.subTest(suffix=suffix, axis=axis):
+                evaluate = jj.prepare(f"numpy_nanmin{suffix} A")
+                with np.errstate(all="ignore"):
+                    expected = np.nanmin(np.ascontiguousarray(shaped), axis=axis)
+                actual = evaluate(A=shaped)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_array_equal(actual, expected)
+        with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
+            evaluate = jj.prepare("numpy_nanmin axis 1 A")
+            expected = np.nanmin(mixed, axis=1)
+            actual = evaluate(A=mixed)
+            np.testing.assert_array_equal(actual, expected)
+        with self.subTest(case="scalars"), np.errstate(all="ignore"):
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_nanmin A")(A=np.array([3.0, quiet_nan, 1.0])),
+                np.nanmin([3.0, quiet_nan, 1.0]),
+            )
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_nanmin A")(A=np.array([1.0, snan])),
+                np.nanmin([1.0, snan]),
+            )
+        with self.assertRaises(TypeError):
+            jj.prepare("numpy_nanmin A")(A=np.array([1, 2]))
+        with self.assertRaises(ValueError):
+            jj.prepare("numpy_nanmin A")(A=shaped[:0])
+
     def test_prepared_special_functions(self):
         try:
             from scipy import special

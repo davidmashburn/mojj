@@ -232,6 +232,8 @@ grouping can change the low bits of a sum, particularly after cancellation.
 `numpy_min` and `numpy_max` reduce all elements or one signed axis. An empty
 reduced dimension raises an error. With equal zeros, minimum prefers −0.0 and
 maximum prefers +0.0. With multiple NaNs, Mojj returns the first in the lane.
+`numpy_nanmin` reduces finite values and skips NaNs when any finite value is
+present; an all-NaN lane returns the first NaN with the quiet bit set.
 
 `numpy_var` and `numpy_std` take the population variance and standard
 deviation using two passes. A signed axis selects the reduction dimension.
