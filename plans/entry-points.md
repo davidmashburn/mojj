@@ -34,6 +34,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.exp2` | `jj.numpy_exp2` | `numpy_exp2` | yes | small integers are exact; both zeros become positive one; negative infinity becomes positive zero |
 | `numpy.square` | `jj.numpy_square` | `numpy_square` | yes | both zeros become positive zero; both infinities become positive infinity |
 | `numpy.reciprocal` | `jj.numpy_reciprocal` | `numpy_reciprocal` | yes | signed zeros become signed infinities; signed infinities become signed zeros |
+| `numpy.negative` | `jj.numpy_negative` | `numpy_negative` | yes | both zero sign bits flip; both infinities change sign |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
