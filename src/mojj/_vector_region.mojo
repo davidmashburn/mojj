@@ -1,7 +1,7 @@
 """Extract strict Float64 vector pipelines from whole-result composition."""
 
 from ._syntax import Kind, NumberKind, Syntax
-from ._float64 import _rounded_product
+from ._float64 import _rounded_intermediate, _rounded_product
 from .nouns import Noun
 from .numpy_unary import (
     UnaryRegistry, _Registry, _WordCos, _WordExp, _WordExpit, _WordExpm1, _WordLog,
@@ -108,8 +108,15 @@ struct _VectorRegion[ast: Syntax, node: Int]:
             comptime number = Self.ast.numbers[literal.a]
             comptime value = number.real if number.kind == NumberKind.REAL else Float64(number.integer)
             comptime op = Self.ast.nodes[n.b if left else n.a].kind
-            var x = value if left else inner
-            var y = inner if left else value
+            # An identity folded to its input (or a sign flip) can preserve
+            # an sNaN that the actual eager arithmetic would have quieted.
+            comptime identity = (
+                (op in (Kind.PLUS, Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT) and value == 0.0)
+                or (op in (Kind.NUMPY_MULTIPLY, Kind.NUMPY_DIVIDE) and abs(value) == 1.0)
+            )
+            var operand = _rounded_intermediate(value) if identity else value
+            var x = operand if left else inner
+            var y = inner if left else operand
             comptime if op == Kind.NUMPY_MULTIPLY:
                 return _rounded_product(x, y)
             else:
