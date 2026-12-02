@@ -1341,6 +1341,25 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A numpy_gradient B")
 
+    def test_prepared_numpy_flipud(self):
+        flipud = jj.prepare("numpy_flipud A")
+        matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
+        expected = np.flipud(matrix)
+        self.assertEqual(expected.flat[0], 4.)
+        actual = flipud(A=matrix)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_array_equal(actual, expected)
+
+        vector = np.array([1., 2., 3.], dtype=np.float64)
+        np.testing.assert_array_equal(flipud(A=vector), np.flipud(vector))
+        np.testing.assert_array_equal(flipud(A=vector), [3., 2., 1.])
+
+        with self.assertRaisesRegex(ValueError, "axis out of range"):
+            flipud(A=np.array(1., dtype=np.float64))
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("A numpy_flipud B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")
