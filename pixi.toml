@@ -38,7 +38,7 @@ test-views = "mojo run --fp-mode contract=off -I src tests/test_views.mojo"
 test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_diagonal_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_matmul_backend.mojo && mojo run --fp-mode contract=off -I src tests/test_solve_backend.mojo"
 test-numpy = "mojo run --fp-mode contract=off -I src tests/test_numpy_kernels.mojo && mojo run --fp-mode contract=off -I src tests/numpy/replay.mojo"
 test-optimizer = "mojo run -I src tests/test_optimizer.mojo && mojo run --fp-mode contract=off -I src tests/test_optimizer.mojo"
-test-scientific = "mojo run --fp-mode contract=off -I src tests/test_scientific.mojo"
+test-scientific = "mojo run --fp-mode contract=off -I src tests/test_scientific.mojo && mojo run -I src tests/spatial/replay.mojo && mojo run --fp-mode contract=off -I src tests/spatial/replay.mojo"
 test-core = "mojo run --fp-mode contract=off -I src tests/test_core.mojo"
 test-strings = "mojo run --fp-mode contract=off -I src tests/test_strings.mojo"
 test-syntax = "python3 tests/check_syntax.py && mojo run -I src tests/test_numeric_literals.mojo"
@@ -46,7 +46,8 @@ demo = "mojo run --fp-mode contract=off -I src examples/rms.mojo"
 strings-demo = "mojo run --fp-mode contract=off -I src examples/strings.mojo"
 package = "mkdir -p build && mojo precompile src/mojj -o build/mojj.mojoc"
 package-tables-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_tables.mojo", depends-on = ["package"] }
-package-smoke = { depends-on = ["package-tables-smoke", "package-numpy-smoke", "package-dense-smoke", "package-core-smoke", "package-strings-smoke"] }
+package-scientific-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_scientific.mojo && mojo run --fp-mode contract=off -I build tests/spatial/replay.mojo", depends-on = ["package"] }
+package-smoke = { depends-on = ["package-scientific-smoke", "package-tables-smoke", "package-numpy-smoke", "package-dense-smoke", "package-core-smoke", "package-strings-smoke"] }
 package-numpy-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/numpy/replay.mojo", depends-on = ["package"] }
 package-dense-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_dense.mojo && mojo run -I build tests/test_diagonal_dense.mojo", depends-on = ["package"] }
 package-core-smoke = { cmd = "mojo run --fp-mode contract=off -I build examples/rms.mojo && mojo run --fp-mode contract=off -I build tests/test_moments.mojo && mojo run --fp-mode contract=off -I build tests/test_shared_reduce.mojo", depends-on = ["package"] }

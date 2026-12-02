@@ -2,14 +2,16 @@
 
 from std.collections import List
 from std.ffi import external_call
+from std.math import expm1
 
+from ._pairwise_sum import _Float64Source, _pairwise_sum
 from .core import ScalarOp
 
 
 struct Expm1(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
-        return external_call["expm1", Float64](x)
+        return expm1(x)
 
     @staticmethod
     def describe() -> String:
@@ -48,28 +50,90 @@ def diff(y: List[Float64]) -> List[Float64]:
     return result^
 
 
-def _panel(left: Float64, right: Float64, dx: Float64) -> Float64:
-    return dx * (left + right) / 2.0
+@fieldwise_init
+struct _UniformSpacing(_Float64Source, ImplicitlyCopyable):
+    var dx: Float64
+
+    def at(self, index: Int) -> Float64:
+        return self.dx
+
+
+@fieldwise_init
+struct _CoordinateSpacing[o: Origin[mut=False]](_Float64Source, ImplicitlyCopyable):
+    var x: Pointer[Float64, Self.o]
+
+    def at(self, index: Int) -> Float64:
+        return self.x[unsafe_offset=index + 1] - self.x[unsafe_offset=index]
+
+
+@fieldwise_init
+struct _Panels[
+    o: Origin[mut=False], S: _Float64Source & ImplicitlyCopyable & Deinitable
+](_Float64Source):
+    """Borrow adjacent samples. Callers bound indices to the validated intervals."""
+    var y: Pointer[Float64, Self.o]
+    var spacing: Self.S
+
+    def at(self, index: Int) -> Float64:
+        var adjacent = self.y[unsafe_offset=index + 1] + self.y[unsafe_offset=index]
+        return self.spacing.at(index) * adjacent / 2.0
+
+
+def _total_area[S: _Float64Source](panels: S, count: Int) -> Float64:
+    return 0.0 + _pairwise_sum(panels, 0, max(0, count))
 
 
 def trapezoid(y: List[Float64], dx: Float64 = 1.0) -> Float64:
     """Trapezoidal integral of uniformly spaced samples."""
-    var total: Float64 = 0.0
-    for i in range(1, len(y)):
-        total += _panel(y[i - 1], y[i], dx)
-    return total
+    return _total_area(_Panels(y.unsafe_ptr(), _UniformSpacing(dx)), len(y) - 1)
 
 
-def cumulative_trapezoid(y: List[Float64], dx: Float64 = 1.0) raises -> List[Float64]:
-    """One partial integral per interval, matching SciPy's initial=None."""
-    if len(y) == 0:
+def _check_coordinates(y: List[Float64], x: List[Float64]) raises:
+    if len(x) != len(y):
+        raise Error("trapezoid needs one coordinate per sample")
+
+
+def trapezoid(y: List[Float64], x: List[Float64]) raises -> Float64:
+    """Integrate in coordinate order, including repeated or decreasing coordinates.
+
+    Requires one coordinate per sample.
+    """
+    _check_coordinates(y, x)
+    return _total_area(_Panels(y.unsafe_ptr(), _CoordinateSpacing(x.unsafe_ptr())), len(y) - 1)
+
+
+def _partial_areas[S: _Float64Source](
+    count: Int, panels: S, initial: Optional[Float64]
+) raises -> List[Float64]:
+    if count == 0:
         raise Error("cumulative_trapezoid needs at least one sample")
-    var result = List[Float64]()
-    var total: Float64 = 0.0
-    for i in range(1, len(y)):
-        total += _panel(y[i - 1], y[i], dx)
+    var result = List[Float64](capacity=count)
+    if initial:
+        if initial.value() != 0.0:
+            raise Error("cumulative_trapezoid initial must be zero or None")
+        result.append(initial.value())
+    if count > 1:
+        var total = panels.at(0)
         result.append(total)
+        for i in range(1, count - 1):
+            total += panels.at(i)
+            result.append(total)
     return result^
+
+
+def cumulative_trapezoid(
+    y: List[Float64], dx: Float64 = 1.0, *, initial: Optional[Float64] = None
+) raises -> List[Float64]:
+    """Return a partial integral per interval. Pass initial=0.0 to prepend zero."""
+    return _partial_areas(len(y), _Panels(y.unsafe_ptr(), _UniformSpacing(dx)), initial)
+
+
+def cumulative_trapezoid(
+    y: List[Float64], x: List[Float64], *, initial: Optional[Float64] = None
+) raises -> List[Float64]:
+    """Accumulate panels in supplied coordinate order, optionally prepending zero."""
+    _check_coordinates(y, x)
+    return _partial_areas(len(y), _Panels(y.unsafe_ptr(), _CoordinateSpacing(x.unsafe_ptr())), initial)
 
 
 def packbits(bits: List[Int]) -> List[UInt8]:

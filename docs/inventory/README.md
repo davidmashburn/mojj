@@ -8,8 +8,8 @@ Import the nine original ports with `import mojj as jj`. The scalar operators wo
 | Great | numpy.log1p | `jj.Log1p.apply(x)` | Float64 natural log of one plus x, including values near zero |
 | Great | scipy.special.expit | `jj.Expit.apply(x)` | Float64 logistic sigmoid |
 | Middle | numpy.diff | `jj.diff(y)` | First differences of a Float64 vector |
-| Middle | scipy.integrate.trapezoid | `jj.trapezoid(y, dx=1.0)` | Scalar integral for uniformly spaced Float64 samples, accumulated in input order |
-| Middle | scipy.integrate.cumulative_trapezoid | `jj.cumulative_trapezoid(y, dx=1.0)` | One partial integral per interval, initial omitted. Empty input raises. |
+| Middle | scipy.integrate.trapezoid | `jj.trapezoid(y, dx=1.0)`, `jj.trapezoid(y, x)` | Scalar integral from uniform spacing or one Float64 coordinate per sample |
+| Middle | scipy.integrate.cumulative_trapezoid | `jj.cumulative_trapezoid(y, x, initial=0.0)` | Accepts coordinates or uniform spacing. Omit initial for one partial integral per interval. Empty input raises. |
 | Terrible | numpy.packbits | `jj.packbits(bits)` | Int vector to UInt8 vector, nonzero means one, MSB first, final byte zero-padded |
 | Terrible | numpy.unpackbits | `jj.unpackbits(data)` | UInt8 vector to eight UInt8 bits per byte, MSB first, including padding |
 | Terrible | numpy.binary_repr | `jj.binary_repr(value)` | Machine Int to unpadded signed binary text |
@@ -28,6 +28,14 @@ The [worked phrase](../SYNTAX.md#numpy-array-words) composes all three.
 The [offline replay](../../tests/numpy/replay.mojo) checks results against
 fixtures from NumPy 2.5.5. Compatibility here covers value, dtype, shape and
 the listed failure cases for owned Float64 nouns.
+
+## Spatial distances
+
+The typed Mojo functions `scipy_spatial_distance_cityblock`,
+`scipy_spatial_distance_euclidean`, `scipy_spatial_distance_chebyshev`,
+`scipy_spatial_distance_canberra`, and `scipy_spatial_distance_braycurtis`
+take two equal-length `List[Float64]` vectors and return a scalar. See the
+[distance contracts and pinned edge cases](../../tests/spatial/README.md).
 
 ## Inventory
 
