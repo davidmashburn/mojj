@@ -9,6 +9,7 @@ from .numpy_scans import numpy_cumprod, numpy_cumsum
 from .numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from .numpy_flip import numpy_flip
 from .numpy_sort import numpy_argsort, numpy_sort
+from .numpy_average import numpy_average
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
 
 
@@ -44,6 +45,11 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
                 return numpy_argsort(y, Self.axis)
             else:
                 return numpy_argsort(y)
+        elif Self.kind == Kind.NUMPY_AVERAGE:
+            comptime if Self.has_axis:
+                return numpy_average(y, Self.axis)
+            else:
+                return numpy_average(y)
         elif Self.kind == Kind.NUMPY_CUMSUM:
             comptime if Self.has_axis:
                 return numpy_cumsum(y, Self.axis)

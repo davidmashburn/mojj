@@ -4,7 +4,22 @@ from std.math import inf, isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 from mojj.nouns import Noun
-from mojj import numpy_average
+from mojj import Expr, numpy_average
+
+
+def _same(x: Noun, y: Noun) raises:
+    assert_equal(x.dims(), y.dims())
+    assert_true(x.dtype == y.dtype)
+    if x.is_scalar():
+        assert_equal(
+            bitcast[DType.uint64](x.float_value), bitcast[DType.uint64](y.float_value)
+        )
+        return
+    assert_equal(len(x.float_values), len(y.float_values))
+    for i in range(len(x.float_values)):
+        assert_equal(
+            bitcast[DType.uint64](x.float_values[i]), bitcast[DType.uint64](y.float_values[i])
+        )
 
 
 def main() raises:
@@ -65,4 +80,19 @@ def main() raises:
     bad.int_values.append(3)
     with assert_raises(contains="malformed"):
         _ = numpy_average(y, weights=bad)
+
+    assert_equal(Expr["numpy_average"].describe(), "numpy_average")
+    assert_equal(Expr["numpy_average axis 0"].describe(), "numpy_average axis 0")
+    assert_equal(Expr["numpy_average axis _1"].describe(), "numpy_average axis _1")
+    _same(Expr["numpy_average"].monad(y), numpy_average(y))
+    _same(Expr["numpy_average axis 0"].monad(y), numpy_average(y, 0))
+    _same(Expr["numpy_average axis _1"].monad(y), numpy_average(y, -1))
+    var from_phrase = Expr["numpy_average axis 0"].monad(y)
+    from_phrase.float_values[0] = 42.
+    assert_equal(y.float_values[0], 1.)
+    with assert_raises(contains="division by zero"):
+        _ = Expr["numpy_average axis 1"].monad(empty)
+    with assert_raises(contains="one argument"):
+        _ = Expr["numpy_average"].dyad(y, y)
+
     print("owned weighted average replay passed")

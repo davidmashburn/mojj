@@ -26,7 +26,8 @@ VERB_WORDS = frozenset("""
     scipy_special_xlog1py scipy_special_xlogy
 """.split())
 AXIS_VERBS = frozenset({
-    "numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_argsort", "numpy_count_nonzero",
+    "numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_argsort", "numpy_average",
+    "numpy_count_nonzero",
     "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_flip", "numpy_max", "numpy_mean", "numpy_min",
     "numpy_prod", "numpy_sort", "numpy_std", "numpy_sum", "numpy_var",
 })

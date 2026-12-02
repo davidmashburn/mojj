@@ -170,6 +170,7 @@ and negative axes count back from the end (`_1` selects the last dimension).
 | <code data-mojj><strong>numpy&#95;cumprod</strong> <em>y</em></code> | Cumulative products of the flattened values | The axis, shape and scalar rules are the same as for `numpy_cumsum`. |
 | <code data-mojj><strong>numpy&#95;sort</strong> <em>y</em></code> | Stable ascending sort along the last axis | `numpy_sort axis k` sorts each lane along axis `k`. The result is an owned copy. |
 | <code data-mojj><strong>numpy&#95;argsort</strong> <em>y</em></code> | Stable index sort along the last axis | `numpy_argsort axis k` returns Int64 indices along axis `k`. NaNs sort last with stable ties. |
+| <code data-mojj><strong>numpy&#95;average</strong> <em>y</em></code> | Unweighted mean of all elements | With no `axis`, average every element. `numpy_average axis k` averages along axis `k`. An empty output is an error. |
 
 For the table, `k` stands for a literal such as `0` or `_1`. In a session:
 
