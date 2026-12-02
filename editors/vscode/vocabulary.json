@@ -58,6 +58,7 @@
     "numpy_add",
     "numpy_all",
     "numpy_any",
+    "numpy_arccos",
     "numpy_arcsin",
     "numpy_arctan",
     "numpy_argmax",
