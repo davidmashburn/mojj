@@ -65,6 +65,16 @@ struct _Negative(ScalarOp):
         return "negative"
 
 
+struct _Positive(ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return x
+
+    @staticmethod
+    def describe() -> String:
+        return "positive"
+
+
 struct _Reciprocal(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -108,6 +118,7 @@ comptime _WordExp2 = _UnaryWord["numpy_exp2", _Libm["exp2"]]
 comptime _WordSquare = _UnaryWord["numpy_square", _Square]
 comptime _WordReciprocal = _UnaryWord["numpy_reciprocal", _Reciprocal]
 comptime _WordNegative = _UnaryWord["numpy_negative", _Negative]
+comptime _WordPositive = _UnaryWord["numpy_positive", _Positive]
 
 
 struct _Registry[*words: Verb]:
@@ -151,6 +162,7 @@ comptime UnaryRegistry = _Registry[
     _WordSquare,
     _WordReciprocal,
     _WordNegative,
+    _WordPositive,
 ]
 
 
@@ -220,6 +232,10 @@ def numpy_reciprocal(y: Noun) raises -> Noun:
 
 def numpy_negative(y: Noun) raises -> Noun:
     return _WordNegative.monad(y)
+
+
+def numpy_positive(y: Noun) raises -> Noun:
+    return _WordPositive.monad(y)
 
 
 def numpy_rint(y: Noun) raises -> Noun:
