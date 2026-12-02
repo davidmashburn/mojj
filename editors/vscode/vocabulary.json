@@ -93,6 +93,7 @@
     "numpy_std",
     "numpy_subtract",
     "numpy_sum",
+    "numpy_take",
     "numpy_tanh",
     "numpy_transpose",
     "numpy_var",

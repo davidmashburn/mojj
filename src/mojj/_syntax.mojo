@@ -137,6 +137,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_FLIPUD = Self(91)
     comptime NUMPY_FLIPLR = Self(92)
     comptime NUMPY_TRANSPOSE = Self(93)
+    comptime NUMPY_TAKE = Self(94)
 
     def is_statistic(self) -> Bool:
         return (
@@ -778,6 +779,8 @@ struct Syntax:
                         kind = Kind.NUMPY_FLIPLR
                     elif word == "numpy_transpose":
                         kind = Kind.NUMPY_TRANSPOSE
+                    elif word == "numpy_take":
+                        kind = Kind.NUMPY_TAKE
                     elif word == "numpy_flipud":
                         kind = Kind.NUMPY_FLIPUD
                     elif word == "numpy_gradient":

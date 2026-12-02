@@ -4,7 +4,7 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Noun, NumpyTakeMode, numpy_take
+from mojj import Expr, Noun, NumpyTakeMode, numpy_take
 from mojj import numpy_argsort, numpy_sort, numpy_take_along_axis
 from _checks import check
 
@@ -140,3 +140,22 @@ def main() raises:
     var huge_shape = vector([]).with_shape([0, 1 << 60])
     with assert_raises(contains="byte count"):
         _ = numpy_take_along_axis(huge_shape, Noun(0).with_shape([1, 1]))
+
+    var phrase_matrix = vector([1., 2., 3., 4., 5., 6.]).with_shape([2, 3])
+    var phrase_indices = Noun(List[Int]([-1, 0]))
+    var phrase = Expr["numpy_take"].dyad(phrase_matrix, phrase_indices)
+    exact("phrase flatten", phrase, numpy_take(phrase_matrix, phrase_indices))
+    assert_equal(phrase.float_values, [6., 1.])
+    assert_equal(numpy_take(phrase_matrix, phrase_indices, 0).float_values[0], 4.)
+    assert_equal(phrase.float_values[0], 6.)
+    with assert_raises(contains="out of bounds"):
+        _ = Expr["numpy_take"].dyad(phrase_matrix, Noun(6))
+    with assert_raises(contains="requires an Int64"):
+        _ = Expr["numpy_take"].dyad(phrase_matrix, Noun(True))
+    var isolated = Expr["numpy_take"].dyad(phrase_matrix, phrase_indices)
+    isolated.float_values[0] = 99.
+    assert_equal(phrase_matrix.float_values[5], 6.)
+    assert_equal(Expr["numpy_take"].describe(), "numpy_take")
+    with assert_raises(contains="requires two arguments"):
+        _ = Expr["numpy_take"].monad(phrase_matrix)
+    comptime assert Expr["numpy_take axis 0"].ast.error != ""
