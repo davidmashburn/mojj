@@ -99,6 +99,7 @@
     "numpy_sign",
     "numpy_signbit",
     "numpy_sin",
+    "numpy_sinh",
     "numpy_sort",
     "numpy_sqrt",
     "numpy_square",
