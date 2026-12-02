@@ -32,6 +32,7 @@ from .scipy_entropy import scipy_special_entr, scipy_special_rel_entr, scipy_spe
 from .scipy_cumulative_trapezoid import scipy_integrate_cumulative_trapezoid
 from .numpy_extrema import numpy_max, numpy_min
 from .numpy_permutations import numpy_moveaxis, numpy_swapaxes, numpy_transpose
+from .numpy_flip import numpy_flip, numpy_fliplr, numpy_flipud
 from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_join import numpy_concatenate, numpy_stack
 from .numpy_average import numpy_average
