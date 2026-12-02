@@ -30,6 +30,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.rint` | `jj.numpy_rint` | `numpy_rint` | yes | round-half-to-even; keeps the sign bit of a zero |
 | `numpy.cbrt` | `jj.numpy_cbrt` | `numpy_cbrt` | yes | keeps the sign bit of a zero; negative inputs stay negative |
 | `numpy.log2` | `jj.numpy_log2` | `numpy_log2` | yes | powers of two are exact; both zeros become negative infinity |
+| `numpy.log10` | `jj.numpy_log10` | `numpy_log10` | yes | powers of ten are exact; both zeros become negative infinity |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
