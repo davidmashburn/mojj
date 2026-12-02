@@ -67,7 +67,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.argsort` | `jj.numpy_argsort` | `numpy_argsort` / `numpy_argsort axis k` | yes | same; indices are Int64; a scalar returns index 0 |
 | `numpy.concatenate` | `jj.numpy_concatenate` | — | — | phrase join; tuples, casting policy |
 | `numpy.stack` | `jj.numpy_stack` | — | — | same |
-| `numpy.average` | `jj.numpy_average` | — | — | weighted phrase; returned weights, complex weights |
+| `numpy.average` | `jj.numpy_average` | `numpy_average` / `numpy_average axis k` | — | unweighted phrase averages every element when no axis is written; weights, `keepdims`, and Python prepare stay typed |
 | `scipy.special.entr` | `jj.scipy_special_entr` | `scipy_special_entr` | yes | `out=`; map–reduce fusion is phrase-only composition |
 | `scipy.special.rel_entr` | `jj.scipy_special_rel_entr` | `scipy_special_rel_entr` | yes | ranks 0–2; `out=` |
 | `scipy.special.xlogy` | `jj.scipy_special_xlogy` | `scipy_special_xlogy` | yes | same |
@@ -95,7 +95,7 @@ Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`arr
 
 2. **`keepdims` on phrase and prepare** — Typed `numpy_sum`, `numpy_mean`, `numpy_prod`, `numpy_min`, `numpy_max`, `numpy_var`, `numpy_std`, and truth/index reductions already accept keyword-only `keepdims=True` (inventory A2); phrase and Python paths do not. Exposing the existing typed flag in the emitter would close a contract gap without new kernels.
 
-3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_concatenate`, `numpy_stack`, and `numpy_average` are typed-verified slices with no parser words. `numpy_sort` and `numpy_argsort` are phrases and Python prepare accepts them for Float64 ranks 0–2 ([`ed2e58f`](https://github.com/davidmashburn/mojj/commit/ed2e58f), [`ebc2dba`](https://github.com/davidmashburn/mojj/commit/ebc2dba)). The default axis is the last one. Typed `axis=None` still flattens. A scalar `numpy_sort` is invalid; a scalar `numpy_argsort` returns index 0. `numpy_flip` is prepared for Float64 ranks 0–2 ([`a7d2560`](https://github.com/davidmashburn/mojj/commit/a7d2560)). `numpy_flipud` and `numpy_fliplr` stay typed.
+3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_concatenate`, and `numpy_stack` are typed-verified slices with no parser words. Unweighted `numpy_average` is a phrase ([`310f6d9`](https://github.com/davidmashburn/mojj/commit/310f6d9)): no axis averages every element, and an empty lane is an error. Weights and Python prepare are still typed. `numpy_sort` and `numpy_argsort` are prepared for Float64 ranks 0–2 ([`ed2e58f`](https://github.com/davidmashburn/mojj/commit/ed2e58f), [`ebc2dba`](https://github.com/davidmashburn/mojj/commit/ebc2dba)). `numpy_flip` is prepared for Float64 ranks 0–2 ([`a7d2560`](https://github.com/davidmashburn/mojj/commit/a7d2560)).
 
 4. **Done — entropy dyad phrases and prepare.** `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are dyadic phrases ([`76de5c4`](https://github.com/davidmashburn/mojj/commit/76de5c4)). Python prepare calls the same typed kernels at ranks 0–2 ([`0f1b0f3`](https://github.com/davidmashburn/mojj/commit/0f1b0f3)). A one-argument phrase is rejected.
 
