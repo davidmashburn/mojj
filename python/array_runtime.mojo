@@ -16,6 +16,7 @@ from mojj.numpy_flip import numpy_flip
 from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
 from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
+from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
 from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
 
@@ -55,6 +56,8 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime SCIENTIFIC_PREDICATE = Self(39)
     comptime FLIP = Self(40)
     comptime SCIENTIFIC_DYAD = Self(41)
+    comptime NUMPY_SORT = Self(42)
+    comptime NUMPY_ARGSORT = Self(43)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -168,6 +171,10 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
                 return
         elif op.kind == Kind.NUMPY_DIFF:
             steps.append(ArrayStep.DIFF.code)
+        elif op.kind == Kind.NUMPY_SORT:
+            steps.append(ArrayStep.NUMPY_SORT.code)
+        elif op.kind == Kind.NUMPY_ARGSORT:
+            steps.append(ArrayStep.NUMPY_ARGSORT.code)
         elif op.kind == Kind.NUMPY_FLIP:
             steps.append(ArrayStep.FLIP.code)
             if not op.a:
@@ -187,7 +194,10 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.CUMPROD_AXIS.code if op.a else ArrayStep.CUMPROD.code)
         else:
             raise Error("unsupported scientific operation at byte " + String(op.position))
-        if not op.a and op.kind != Kind.NUMPY_DIFF:
+        if (
+            not op.a and op.kind != Kind.NUMPY_DIFF and op.kind != Kind.NUMPY_SORT
+            and op.kind != Kind.NUMPY_ARGSORT
+        ):
             return
         var axis = tree.numbers[tree.nodes[op.a].a].integer if op.a else -1
         # For supported ranks all axes outside [-2,1] are equivalent errors.
@@ -584,13 +594,21 @@ def run_array(
                 stack.append(numpy_flip(y, Int(encoded) - 2))
             else:
                 stack.append(numpy_flip(y))
-        elif op == ArrayStep.DIFF or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
+        elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")
-            var axis = Int(program[unsafe_offset=pc]) - 2
+            var encoded = Int(program[unsafe_offset=pc])
             pc += 1
+            if op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT:
+                if encoded >= 4:
+                    raise Error("axis out of range for scientific reduction")
+            var axis = encoded - 2
             if op == ArrayStep.DIFF:
                 stack.append(numpy_diff(y, axis))
+            elif op == ArrayStep.NUMPY_SORT:
+                stack.append(numpy_sort(y, axis))
+            elif op == ArrayStep.NUMPY_ARGSORT:
+                stack.append(numpy_argsort(y, axis))
             elif op == ArrayStep.CUMSUM_AXIS:
                 stack.append(numpy_cumsum(y, axis))
             elif op == ArrayStep.CUMPROD_AXIS:

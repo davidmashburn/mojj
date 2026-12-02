@@ -872,6 +872,60 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate(scale=scale, A=matrix)
 
+    def test_prepared_numpy_sort(self):
+        sort_default = jj.prepare("numpy_sort A")
+        sort_axis0 = jj.prepare("numpy_sort axis 0 A")
+        sort_axis_1 = jj.prepare("numpy_sort axis _1 A")
+        argsort_default = jj.prepare("numpy_argsort A")
+        argsort_axis0 = jj.prepare("numpy_argsort axis 0 A")
+        argsort_axis_1 = jj.prepare("numpy_argsort axis _1 A")
+        cases = [
+            np.array(-0.),
+            np.array([-0., 0., -0., 1.5, 1.5, float("nan"), 2.]),
+            np.arange(12., dtype=np.float64).reshape(3, 4),
+        ]
+        for array in cases:
+            if array.ndim == 0:
+                with self.assertRaises(ValueError):
+                    sort_default(A=array)
+                actual_argsort = argsort_default(A=array)
+                np.testing.assert_array_equal(actual_argsort, np.argsort(array, kind="stable"))
+                self.assertEqual(actual_argsort.dtype, np.int64)
+                self.assertTrue(actual_argsort.flags.owndata)
+                continue
+            if array.ndim == 1:
+                variants = [array, array[:0]]
+            else:
+                variants = [array, array.T, array[:0], array[:, :0]]
+            for values in variants:
+                for axis, sort_fn, argsort_fn, expected_axis in (
+                    (None, sort_default, argsort_default, -1),
+                    (0, sort_axis0, argsort_axis0, 0),
+                    (-1, sort_axis_1, argsort_axis_1, -1),
+                ):
+                    with self.subTest(shape=values.shape, axis=axis):
+                        expected_sort = np.sort(values, axis=expected_axis, kind="stable")
+                        expected_argsort = np.argsort(values, axis=expected_axis, kind="stable")
+                        actual_sort = sort_fn(A=values)
+                        actual_argsort = argsort_fn(A=values)
+                        self.assertEqual(actual_sort.dtype, np.float64)
+                        self.assertEqual(actual_argsort.dtype, np.int64)
+                        self.assertTrue(actual_sort.flags.owndata)
+                        self.assertTrue(actual_argsort.flags.owndata)
+                        np.testing.assert_array_equal(
+                            actual_sort.view(np.uint64), expected_sort.view(np.uint64)
+                        )
+                        np.testing.assert_array_equal(actual_argsort, expected_argsort)
+        for phrase, array in (
+            ("numpy_sort axis 2 A", np.array([1., 2.])),
+            ("numpy_sort axis _3 A", np.ones((2, 3))),
+            ("numpy_argsort axis 2 A", np.array([1., 2.])),
+            ("numpy_argsort axis _3 A", np.ones((2, 3))),
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=array)
+
     def test_prepared_numpy_flip(self):
         flip_all = jj.prepare("numpy_flip A")
         flip_axis0 = jj.prepare("numpy_flip axis 0 A")

@@ -79,6 +79,10 @@ The expression adds the offset to each row, takes adjacent differences across
 columns, and sums each resulting row. The native Mojj parser handles grouping
 and evaluation order. `numpy_add`, `numpy_subtract`, `numpy_multiply`, and `numpy_divide` use trailing-axis broadcasting.
 `numpy_diff` takes first differences along the last axis by default.
+`numpy_sort` and `numpy_argsort` stable-sort along the last axis by default.
+Each accepts one signed axis from −2 through 1. `numpy_sort` returns Float64.
+`numpy_argsort` returns Int64. On a scalar, `numpy_argsort` returns the index
+zero and `numpy_sort` without an explicit axis is invalid.
 `numpy_flip` reverses every axis by default. `numpy_flip axis k` reverses
 one signed axis from −2 through 1.
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
