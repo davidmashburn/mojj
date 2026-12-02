@@ -2,6 +2,16 @@
 
 On 2026-12-01 the implementation baseline was local `main` at [b4eac7b](https://github.com/davidmashburn/mojj/tree/b4eac7b). This is a menu of independently reviewable changes and experiments. A dependency means the next package consumes a particular result. The order within a group implies no release date or authorization.
 
+## Where to resume after the December 2 five-hour stop
+
+Local `main` is [`7dd15b7`](https://github.com/davidmashburn/mojj/commit/7dd15b7) and has not been pushed. `pixi run test`, `pixi run demo`, and `pixi run package-smoke` passed on that commit. No delegated task was still running, including the already-landed `numpy_flip` phrase and the Python prepare path for index reductions and predicates. Main has no uncommitted diff.
+
+The table below records the Float64 unaries through `numpy_imag`, the broadcasting dyads through `numpy_power`, and the reductions `numpy_nanmin`, `numpy_nanmax`, `numpy_nansum`, `numpy_nanprod`, `numpy_nanmean`, and `numpy_ptp`.
+
+Do not start from a sum of squares for `numpy_nanvar` or `numpy_nanstd`. On 400 random NumPy 2.5.5 lanes that formula missed 23 variances and 16 standard deviations. Earlier checks also rejected `logaddexp2`, `remainder`, `floor_divide`, `fmax`, `logit`, and `gamma`/`gammaln` as bit-exact wrappers. Those measurements have no implementation files. Keepdims phrase syntax, native x86 timings, valence readers, nonuniform Simpson, and `numpy_take` prepare were not started.
+
+Composer worktrees under `/Users/davmash/.t3/worktrees/mojj/` still hold the uncommitted copies of packages already committed on `main`. Do not apply those diffs again.
+
 ## Where to resume after the December 2 feature run
 
 The feature branch is 42 commits beyond the December 1 baseline. Review its bounded APIs against the inventory before counting additional coverage. A typed Mojo call, a compiled phrase and an installed Python call are three different entry points. The typed library now includes stable sort and argsort, per-lane gather, promoted concatenate and stack, weighted average, four entropy and logarithmic product functions, uniform Simpson integration and signed-axis cumulative trapezoids. Each has a narrower contract than the corresponding upstream API. [Feature snapshot](https://github.com/davidmashburn/mojj/tree/33c55fb) · [Supported calls and limits](https://github.com/davidmashburn/mojj/blob/33c55fb/docs/inventory/README.md)
