@@ -57,6 +57,7 @@
     "numpy_acosh",
     "numpy_add",
     "numpy_all",
+    "numpy_angle",
     "numpy_any",
     "numpy_arccos",
     "numpy_arcsin",

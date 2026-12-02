@@ -205,7 +205,7 @@ and an Int64 together raise a dtype error. The literals
 `0` and `1` are Boolean in Mojj expressions. Use `1.0` for a Float64
 offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 
-The shape-preserving unary words are `numpy_absolute`, `numpy_acosh`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sqrt`, `numpy_square`,
+The shape-preserving unary words are `numpy_absolute`, `numpy_acosh`, `numpy_angle`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sqrt`, `numpy_square`,
 `numpy_exp`, `numpy_exp2`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_log10`, `numpy_log2`, `numpy_sin`, `numpy_sinc`, `numpy_sinh`, `numpy_spacing`,
 `numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`,
 `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_ndtr`,

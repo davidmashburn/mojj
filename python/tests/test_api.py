@@ -998,6 +998,47 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_acosh B")
 
+    def test_prepared_numpy_angle(self):
+        evaluate = jj.prepare("numpy_angle A")
+        pi = np.frombuffer((0x400921FB54442D18).to_bytes(8, "little"), dtype=np.float64)[0]
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        payload_nan = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_nan = np.frombuffer((0xFFF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        matrix = np.array([[0.0, 1.0], [-0.0, -1.0]], dtype=np.float64)
+        empty = matrix[:, :0]
+        for value in (0.0, -0.0, 1.0, -1.0, np.inf, -np.inf, np.nan, payload_nan, neg_nan):
+            with self.subTest(value=value), np.errstate(over="ignore", invalid="ignore"):
+                observed = evaluate(A=np.array(value))
+                expected = np.angle(value)
+                np.testing.assert_array_equal(observed, expected)
+        with self.subTest(case="negative zero bits"):
+            observed = evaluate(A=np.array(-0.0))
+            self.assertEqual(observed.view(np.uint64).item(), 0x400921FB54442D18)
+        with self.subTest(case="quiet NaN bits"):
+            observed = evaluate(A=np.array(np.nan))
+            self.assertTrue(np.isnan(observed.item()))
+        with self.subTest(case="payload NaN bits"):
+            observed = evaluate(A=np.array(payload_nan))
+            self.assertEqual(observed.view(np.uint64).item(), 0x7FF8000000000021)
+        with self.subTest(case="negative NaN bits"):
+            observed = evaluate(A=np.array(neg_nan))
+            self.assertEqual(observed.view(np.uint64).item(), 0xFFF8000000000000)
+        with self.subTest(case="positive zero bits"):
+            observed = evaluate(A=np.array(0.0))
+            self.assertEqual(observed.view(np.uint64).item(), 0x0)
+        with self.subTest(case="pi reference"):
+            self.assertEqual(pi.view(np.uint64).item(), 0x400921FB54442D18)
+            self.assertEqual(pos_zero.view(np.uint64).item(), 0x0)
+        for array in (matrix, matrix.T, empty):
+            with self.subTest(shape=array.shape), np.errstate(over="ignore", invalid="ignore"):
+                expected = np.angle(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                np.testing.assert_array_equal(observed, expected)
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_angle B")
+
     def test_prepared_numpy_arccos(self):
         evaluate = jj.prepare("numpy_arccos A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)

@@ -138,6 +138,23 @@ struct _NanToNum(ScalarOp):
         return "nan_to_num"
 
 
+struct _Angle(ScalarOp):
+    comptime _Pi = bitcast[DType.float64](UInt64(0x400921fb54442d18))
+    comptime _PosZero = bitcast[DType.float64](UInt64(0x0))
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if isnan(x):
+            return x
+        if bitcast[DType.uint64](x) >> 63:
+            return Self._Pi
+        return Self._PosZero
+
+    @staticmethod
+    def describe() -> String:
+        return "angle"
+
+
 struct _Negative(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -216,6 +233,7 @@ comptime _WordRad2Deg = _UnaryWord["numpy_rad2deg", _Rad2Deg]
 comptime _WordSinc = _UnaryWord["numpy_sinc", _Sinc]
 comptime _WordSpacing = _UnaryWord["numpy_spacing", _Spacing]
 comptime _WordNanToNum = _UnaryWord["numpy_nan_to_num", _NanToNum]
+comptime _WordAngle = _UnaryWord["numpy_angle", _Angle]
 
 
 struct _Registry[*words: Verb]:
@@ -274,6 +292,7 @@ comptime UnaryRegistry = _Registry[
     _WordSinc,
     _WordSpacing,
     _WordNanToNum,
+    _WordAngle,
 ]
 
 
@@ -411,6 +430,10 @@ def numpy_atanh(y: Noun) raises -> Noun:
 
 def numpy_acosh(y: Noun) raises -> Noun:
     return _WordAcosh.monad(y)
+
+
+def numpy_angle(y: Noun) raises -> Noun:
+    return _WordAngle.monad(y)
 
 
 def numpy_arctan(y: Noun) raises -> Noun:
