@@ -1134,6 +1134,40 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_cosh B")
 
+    def test_prepared_numpy_deg2rad(self):
+        evaluate = jj.prepare("numpy_deg2rad A")
+        vector = np.array([-180.0, -90.0, -0.0, 0.0, 90.0, 180.0], dtype=np.float64)
+        matrix = np.array([[180.0, -180.0], [90.0, -0.0]], dtype=np.float64)
+        empty = matrix[:, :0]
+        for array in (
+            vector,
+            matrix,
+            matrix.T,
+            np.array(np.inf),
+            np.array(-np.inf),
+            np.array(np.nan),
+            empty,
+        ):
+            with self.subTest(shape=array.shape), np.errstate(all="ignore"):
+                expected = np.deg2rad(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                finite_nonzero = np.isfinite(expected) & (expected != 0.0)
+                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
+                zeros = expected == 0.0
+                np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
+                if finite_nonzero.any():
+                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+        for value in (-0.0, 0.0):
+            with self.subTest(zero=value), np.errstate(all="ignore"):
+                observed = evaluate(A=np.array(value))
+                expected = np.deg2rad(value)
+                np.testing.assert_array_equal(observed, expected)
+                np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_deg2rad B")
+
     def test_prepared_numpy_sinh(self):
         evaluate = jj.prepare("numpy_sinh A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)

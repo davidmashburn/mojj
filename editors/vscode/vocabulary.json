@@ -76,6 +76,7 @@
     "numpy_count_nonzero",
     "numpy_cumprod",
     "numpy_cumsum",
+    "numpy_deg2rad",
     "numpy_diff",
     "numpy_divide",
     "numpy_exp",
