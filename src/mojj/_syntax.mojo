@@ -132,6 +132,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime SCIPY_SPECIAL_LOG_SOFTMAX = Self(86)
     comptime NUMPY_CONVOLVE = Self(87)
     comptime NUMPY_CORRELATE = Self(88)
+    comptime NUMPY_GRADIENT = Self(89)
 
     def is_statistic(self) -> Bool:
         return (
@@ -769,6 +770,8 @@ struct Syntax:
                         kind = Kind.NUMPY_ADD
                     elif word == "numpy_correlate":
                         kind = Kind.NUMPY_CORRELATE
+                    elif word == "numpy_gradient":
+                        kind = Kind.NUMPY_GRADIENT
                     elif word == "numpy_convolve":
                         kind = Kind.NUMPY_CONVOLVE
                     elif word == "numpy_subtract":

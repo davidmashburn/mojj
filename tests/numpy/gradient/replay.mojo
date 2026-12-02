@@ -2,11 +2,17 @@
 
 from std.collections import List
 from std.math import inf, nan
-from std.testing import assert_raises
+from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj.nouns import Noun
-from mojj import numpy_gradient
+from mojj import Expr, numpy_gradient
 from _checks import check
+
+
+def _same(x: Noun, y: Noun) raises:
+    assert_equal(x.dims(), y.dims())
+    assert_true(x.dtype == y.dtype)
+    assert_equal(x.float_values, y.float_values)
 
 
 def vector(var values: List[Float64]) -> Noun:
@@ -78,3 +84,17 @@ def main() raises:
     x._dimensions = [4]
     with assert_raises(contains="malformed"):
         _ = numpy_gradient(y, x)
+
+    var phrase_y = vector([0., 1., 4., 9.])
+    _same(Expr["numpy_gradient"].monad(phrase_y), numpy_gradient(phrase_y))
+    var isolated = Expr["numpy_gradient"].monad(phrase_y)
+    isolated.float_values[0] = 99.
+    assert_equal(phrase_y.float_values[0], 0.)
+    assert_equal(Expr["numpy_gradient"].describe(), "numpy_gradient")
+    with assert_raises(contains="at least"):
+        _ = Expr["numpy_gradient"].monad(vector([0.]))
+    with assert_raises(contains="one-dimensional"):
+        _ = Expr["numpy_gradient"].monad(Noun(2.))
+    with assert_raises(contains="requires one argument"):
+        _ = Expr["numpy_gradient"].dyad(phrase_y, phrase_y)
+    comptime assert Expr["numpy_gradient axis 0"].ast.error != ""

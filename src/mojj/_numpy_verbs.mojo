@@ -11,6 +11,7 @@ from .numpy_flip import numpy_flip
 from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_average import numpy_average
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
+from .numpy_gradient import numpy_gradient
 from .numpy_signal import numpy_convolve, numpy_correlate
 from .scipy_logsumexp import scipy_special_logsumexp
 from .scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
@@ -96,6 +97,8 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
                 return numpy_sum(y, Self.axis)
             else:
                 return numpy_sum(y)
+        elif Self.kind == Kind.NUMPY_GRADIENT:
+            return numpy_gradient(y)
         else:
             raise Error(Self.describe() + " requires two arguments")
 
@@ -136,6 +139,8 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             name = "numpy_convolve"
         elif Self.kind == Kind.NUMPY_CORRELATE:
             name = "numpy_correlate"
+        elif Self.kind == Kind.NUMPY_GRADIENT:
+            name = "numpy_gradient"
         else:
             name = Self.kind.axis_name()
         comptime if Self.has_axis:
