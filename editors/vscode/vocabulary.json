@@ -105,6 +105,7 @@
     "scipy_special_erfc",
     "scipy_special_expit",
     "scipy_special_log_expit",
+    "scipy_special_logsumexp",
     "scipy_special_ndtr",
     "scipy_special_rel_entr",
     "scipy_special_xlog1py",
@@ -142,7 +143,8 @@
     "numpy_sort",
     "numpy_std",
     "numpy_sum",
-    "numpy_var"
+    "numpy_var",
+    "scipy_special_logsumexp"
   ],
   "modifiers": [
     "atop",

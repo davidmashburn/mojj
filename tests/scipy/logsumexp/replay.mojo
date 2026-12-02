@@ -6,7 +6,22 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj.nouns import Noun
-from mojj import scipy_special_logsumexp
+from mojj import Expr, scipy_special_logsumexp
+
+
+def _same(x: Noun, y: Noun) raises:
+    assert_equal(x.dims(), y.dims())
+    assert_true(x.dtype == y.dtype)
+    if x.is_scalar():
+        assert_equal(
+            bitcast[DType.uint64](x.float_value), bitcast[DType.uint64](y.float_value)
+        )
+        return
+    assert_equal(len(x.float_values), len(y.float_values))
+    for i in range(len(x.float_values)):
+        assert_equal(
+            bitcast[DType.uint64](x.float_values[i]), bitcast[DType.uint64](y.float_values[i])
+        )
 
 
 def main() raises:
@@ -78,3 +93,37 @@ def main() raises:
     var huge = Noun(List[Float64]()).with_shape([Int.MAX, 0])
     with assert_raises(contains="storage byte count overflows"):
         _ = scipy_special_logsumexp(huge, 1)
+
+    assert_equal(Expr["scipy_special_logsumexp"].describe(), "scipy_special_logsumexp")
+    assert_equal(
+        Expr["scipy_special_logsumexp axis 0"].describe(), "scipy_special_logsumexp axis 0"
+    )
+    assert_equal(
+        Expr["scipy_special_logsumexp axis _1"].describe(),
+        "scipy_special_logsumexp axis _1",
+    )
+    _same(Expr["scipy_special_logsumexp"].monad(empty), scipy_special_logsumexp(empty))
+    _same(Expr["scipy_special_logsumexp"].monad(tensor), scipy_special_logsumexp(tensor))
+    _same(
+        Expr["scipy_special_logsumexp axis 0"].monad(tensor),
+        scipy_special_logsumexp(tensor, 0),
+    )
+    _same(
+        Expr["scipy_special_logsumexp axis _1"].monad(tensor),
+        scipy_special_logsumexp(tensor, -1),
+    )
+    _same(
+        Expr["scipy_special_logsumexp axis 0"].monad(Noun(-0.0)),
+        scipy_special_logsumexp(Noun(-0.0), 0),
+    )
+    _same(
+        Expr["scipy_special_logsumexp axis _1"].monad(Noun(-0.0)),
+        scipy_special_logsumexp(Noun(-0.0), -1),
+    )
+    var from_phrase = Expr["scipy_special_logsumexp axis 0"].monad(tensor)
+    from_phrase.float_values[0] = 42.
+    assert_equal(tensor.float_values[0], 1.)
+    with assert_raises(contains="requires one argument"):
+        _ = Expr["scipy_special_logsumexp"].dyad(tensor, tensor)
+
+    print("log-sum-exp replay passed")
