@@ -60,6 +60,7 @@
     "numpy_argmax",
     "numpy_argmin",
     "numpy_argsort",
+    "numpy_asinh",
     "numpy_average",
     "numpy_cbrt",
     "numpy_ceil",
