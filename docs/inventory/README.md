@@ -223,3 +223,16 @@ flattens each input in row-major order and accepts scalars.
 inputs, including scalars. Both return owned storage, promoting Bool to Int64
 or Float64 as needed. Joining same-type inputs preserves every stored bit.
 [Mixed-type and shape checks](../../tests/numpy/join/holdout.py)
+
+## Entropy and logarithmic products
+
+`jj.scipy_special_entr(x)` computes −x log(x) for positive Float64 inputs,
+zero at either signed zero, and negative infinity on negative inputs.
+`jj.scipy_special_rel_entr(x, y)` computes x log(x/y) on positive inputs,
+using `log1p` for close ratios. It gives zero for x = 0 and y ≥ 0,
+positive infinity outside the domain, and propagates NaN.
+
+`jj.scipy_special_xlogy(x, y)` and `jj.scipy_special_xlog1py(x, y)` compute
+x log(y) and x log(1 + y). Both give positive zero when x is zero and y is
+any non-NaN value. The binary operations accept owned Float64 scalars and
+arrays with trailing-axis broadcasting. [High-precision checks](../../tests/scipy/entropy/holdout.py)

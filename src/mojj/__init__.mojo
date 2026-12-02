@@ -28,6 +28,7 @@ from .numpy_argextrema import numpy_argmax, numpy_argmin
 from .scipy_logsumexp import scipy_special_logsumexp
 from .scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 from .scipy_simpson import scipy_integrate_simpson
+from .scipy_entropy import scipy_special_entr, scipy_special_rel_entr, scipy_special_xlog1py, scipy_special_xlogy
 from .numpy_extrema import numpy_max, numpy_min
 from .numpy_permutations import numpy_moveaxis, numpy_swapaxes, numpy_transpose
 from .numpy_sort import numpy_argsort, numpy_sort
