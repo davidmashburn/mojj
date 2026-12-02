@@ -19,7 +19,7 @@ VERB_WORDS = frozenset("""
     less_equal logarithm log lt match max maximum mean min minimum minus nand
     ne negate nor not or plus pow power ravel reshape residue reverse right
     matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
-    unequal numpy_absolute numpy_add numpy_correlate numpy_convolve numpy_cos numpy_divide numpy_exp numpy_expm1 numpy_gradient
+    unequal numpy_absolute numpy_add numpy_correlate numpy_convolve numpy_cos numpy_divide numpy_exp numpy_expm1 numpy_flipud numpy_gradient
     numpy_isfinite numpy_isinf numpy_isnan numpy_log numpy_log1p numpy_multiply numpy_searchsorted numpy_signbit numpy_sin numpy_sqrt numpy_subtract
     numpy_tanh scipy_special_expit scipy_special_erf scipy_special_erfc
     scipy_special_entr scipy_special_log_expit scipy_special_log_softmax scipy_special_logsumexp scipy_special_ndtr scipy_special_rel_entr

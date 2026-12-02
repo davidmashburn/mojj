@@ -72,6 +72,7 @@
     "numpy_exp",
     "numpy_expm1",
     "numpy_flip",
+    "numpy_flipud",
     "numpy_gradient",
     "numpy_isfinite",
     "numpy_isinf",

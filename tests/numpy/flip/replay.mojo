@@ -56,4 +56,19 @@ def main() raises:
     assert_true(Expr["numpy_flip"].monad(Noun(9)).is_scalar())
     assert_true(Expr["numpy_flip axis 0"].monad(Noun(List[Int]([8])).with_shape([1])).is_vector())
 
+    _same(Expr["numpy_flipud"].monad(a), numpy_flipud(a))
+    assert_equal(Expr["numpy_flipud"].monad(a).int_values, [4, 5, 6, 1, 2, 3])
+    assert_equal(numpy_fliplr(a).int_values[0], 3)
+    var vec = Noun(List[Int]([1, 2, 3]))
+    assert_equal(Expr["numpy_flipud"].monad(vec).int_values, [3, 2, 1])
+    var from_flipud = Expr["numpy_flipud"].monad(a)
+    from_flipud.int_values[0] = 77
+    assert_equal(a.int_values[0], 1)
+    assert_equal(Expr["numpy_flipud"].describe(), "numpy_flipud")
+    with assert_raises(contains="requires one argument"):
+        _ = Expr["numpy_flipud"].dyad(a, a)
+    with assert_raises(contains="axis out of range"):
+        _ = Expr["numpy_flipud"].monad(Noun(7))
+    comptime assert Expr["numpy_flipud axis 0"].ast.error != ""
+
     print("owned numpy flip replay passed")
