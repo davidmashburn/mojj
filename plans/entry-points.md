@@ -49,6 +49,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.rad2deg` | `jj.numpy_rad2deg` | `numpy_rad2deg` | yes | both zero sign bits stay; π becomes 180 degrees; both infinities keep their signs |
 | `numpy.sinc` | `jj.numpy_sinc` | `numpy_sinc` | yes | both zeros become positive one; sinc of −1 equals sinc of 1; both infinities become NaN |
 | `numpy.spacing` | `jj.numpy_spacing` | `numpy_spacing` | yes | both zeros become the positive smallest subnormal; spacing of −1 is negative; both infinities become NaN |
+| `numpy.nan_to_num` | `jj.numpy_nan_to_num` | `numpy_nan_to_num` | yes | finite values stay; every NaN becomes positive zero; infinities become the extreme finite values |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
