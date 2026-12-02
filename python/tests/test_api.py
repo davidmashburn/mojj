@@ -1726,6 +1726,40 @@ class NumpyTests(unittest.TestCase):
             np.testing.assert_array_equal(jj.prepare("numpy_nanprod A")(A=empty), np.nanprod(empty))
             self.assertEqual(jj.prepare("numpy_nanprod A")(A=empty).item(), one)
 
+    def test_prepared_numpy_nanmean(self):
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        snan = np.frombuffer((0x7ff8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        shaped = np.array([[np.nan, 1.0], [3.0, 5.0]], dtype=np.float64)
+        mixed = np.array([[np.nan, np.nan], [1.0, 3.0]], dtype=np.float64)
+        for suffix, axis in (("", None), (" axis 0", 0), (" axis 1", 1)):
+            with self.subTest(suffix=suffix, axis=axis):
+                evaluate = jj.prepare(f"numpy_nanmean{suffix} A")
+                with np.errstate(all="ignore"):
+                    expected = np.nanmean(np.ascontiguousarray(shaped), axis=axis)
+                actual = evaluate(A=shaped)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_array_equal(actual, expected)
+        with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
+            evaluate = jj.prepare("numpy_nanmean axis 1 A")
+            expected = np.nanmean(mixed, axis=1)
+            actual = evaluate(A=mixed)
+            np.testing.assert_array_equal(actual, expected)
+        with self.subTest(case="scalars"), np.errstate(all="ignore"):
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_nanmean A")(A=np.array([1.0, quiet_nan, 3.0])),
+                np.nanmean([1.0, quiet_nan, 3.0]),
+            )
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_nanmean A")(A=np.array([1.0, snan])),
+                np.nanmean([1.0, snan]),
+            )
+        with self.assertRaises(TypeError):
+            jj.prepare("numpy_nanmean A")(A=np.array([1, 2]))
+        empty = np.empty((0,), dtype=np.float64)
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            np.testing.assert_array_equal(jj.prepare("numpy_nanmean A")(A=empty), np.nanmean(empty))
+            self.assertTrue(np.isnan(jj.prepare("numpy_nanmean A")(A=empty).item()))
+
     def test_prepared_special_functions(self):
         try:
             from scipy import special

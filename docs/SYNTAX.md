@@ -241,6 +241,9 @@ zero, so an empty lane, an all-NaN lane, and a lone NaN or negative zero become
 positive zero.
 `numpy_nanprod` multiplies finite values and skips NaNs. Each lane starts at
 positive one, so an empty lane, an all-NaN lane, and a lone NaN become one.
+`numpy_nanmean` averages finite values and skips NaNs. An empty lane, an
+all-NaN lane, and a lone NaN become quiet NaN. A lone negative zero becomes
+positive zero.
 
 `numpy_var` and `numpy_std` take the population variance and standard
 deviation using two passes. A signed axis selects the reduction dimension.
