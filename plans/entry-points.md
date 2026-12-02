@@ -61,6 +61,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.heaviside` | `jj.numpy_heaviside` | `A numpy_heaviside B` | yes | broadcasting Float64 dyad; left is x and right is h0; a zero on the left returns h0 |
 | `numpy.logaddexp` | `jj.numpy_logaddexp` | `A numpy_logaddexp B` | yes | broadcasting Float64 dyad; equal finite values add log(2); logaddexp(1, 1) is 1 + log(2) |
 | `numpy.power` | `jj.numpy_power` | `A numpy_power B` | yes | broadcasting Float64 dyad; left is the base; power(0, 0) is 1; power(−2, 3) is −8 |
+| `numpy.conjugate` | `jj.numpy_conjugate` | `numpy_conjugate A` | yes | shape-preserving Float64 unary; real conjugate is the identity, including signed zeros and NaN payloads |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
