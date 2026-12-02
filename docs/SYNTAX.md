@@ -234,6 +234,8 @@ reduced dimension raises an error. With equal zeros, minimum prefers −0.0 and
 maximum prefers +0.0. With multiple NaNs, Mojj returns the first in the lane.
 `numpy_nanmin` reduces finite values and skips NaNs when any finite value is
 present; an all-NaN lane returns the first NaN with the quiet bit set.
+`numpy_nanmax` behaves the same way for maximum, with mixed signed-zero ties
+resolving to positive zero.
 
 `numpy_var` and `numpy_std` take the population variance and standard
 deviation using two passes. A signed axis selects the reduction dimension.
