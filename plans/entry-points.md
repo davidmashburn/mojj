@@ -59,6 +59,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.nextafter` | `jj.numpy_nextafter` | `A numpy_nextafter B` | yes | broadcasting Float64 dyad; left is the start and right is the direction; nextafter(+0, 1) is the smallest positive subnormal |
 | `numpy.fmod` | `jj.numpy_fmod` | `A numpy_fmod B` | yes | broadcasting Float64 dyad; left is the dividend; fmod(−4, 2) is −0 |
 | `numpy.heaviside` | `jj.numpy_heaviside` | `A numpy_heaviside B` | yes | broadcasting Float64 dyad; left is x and right is h0; a zero on the left returns h0 |
+| `numpy.logaddexp` | `jj.numpy_logaddexp` | `A numpy_logaddexp B` | yes | broadcasting Float64 dyad; equal finite values add log(2); logaddexp(1, 1) is 1 + log(2) |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
