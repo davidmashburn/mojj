@@ -71,6 +71,7 @@
     "numpy_average",
     "numpy_cbrt",
     "numpy_ceil",
+    "numpy_conjugate",
     "numpy_convolve",
     "numpy_copysign",
     "numpy_correlate",

@@ -175,6 +175,16 @@ struct _Positive(ScalarOp):
         return "positive"
 
 
+struct _Conjugate(ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return x
+
+    @staticmethod
+    def describe() -> String:
+        return "conjugate"
+
+
 struct _Reciprocal(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -234,6 +244,7 @@ comptime _WordSinc = _UnaryWord["numpy_sinc", _Sinc]
 comptime _WordSpacing = _UnaryWord["numpy_spacing", _Spacing]
 comptime _WordNanToNum = _UnaryWord["numpy_nan_to_num", _NanToNum]
 comptime _WordAngle = _UnaryWord["numpy_angle", _Angle]
+comptime _WordConjugate = _UnaryWord["numpy_conjugate", _Conjugate]
 
 
 struct _Registry[*words: Verb]:
@@ -293,6 +304,7 @@ comptime UnaryRegistry = _Registry[
     _WordSpacing,
     _WordNanToNum,
     _WordAngle,
+    _WordConjugate,
 ]
 
 
@@ -362,6 +374,10 @@ def numpy_nan_to_num(y: Noun) raises -> Noun:
 
 def numpy_ceil(y: Noun) raises -> Noun:
     return _WordCeil.monad(y)
+
+
+def numpy_conjugate(y: Noun) raises -> Noun:
+    return _WordConjugate.monad(y)
 
 
 def numpy_trunc(y: Noun) raises -> Noun:
