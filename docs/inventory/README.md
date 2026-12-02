@@ -173,3 +173,16 @@ underflow. Near cancellation, the observed absolute error can be small while
 the result differs by many ULPs. A 16-term M4 case near 0.03279 differed by
 32 result ULPs (2.22 × 10⁻¹⁶ absolute). Near zero, even the sign of the
 mathematical result can be lost to rounding. [Accuracy checks](../../tests/scipy/logsumexp/holdout.py)
+
+## Softmax and log-softmax
+
+`jj.scipy_special_softmax(y, axis=None)` returns Float64 probabilities with
+the shape of `y`. Its logarithmic counterpart, `jj.scipy_special_log_softmax`,
+computes log-probabilities directly and can retain tiny negative values at the
+peak even when its probability rounds to one. Both normalize over all elements
+or one signed axis. A zero-length reduction axis raises.
+
+A NaN anywhere in a lane, or a lane containing only negative infinities, gives
+NaNs throughout. For a lane containing positive infinity and no NaNs, softmax
+gives all NaNs. Log-softmax gives NaN at each positive infinity and negative
+infinity elsewhere. [Numerical checks](../../tests/scipy/softmax/holdout.py)
