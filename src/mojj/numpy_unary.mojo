@@ -195,6 +195,18 @@ struct _Real(ScalarOp):
         return "real"
 
 
+struct _Imag(ScalarOp):
+    comptime _PosZero = bitcast[DType.float64](UInt64(0x0))
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return Self._PosZero
+
+    @staticmethod
+    def describe() -> String:
+        return "imag"
+
+
 struct _Reciprocal(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -256,6 +268,7 @@ comptime _WordNanToNum = _UnaryWord["numpy_nan_to_num", _NanToNum]
 comptime _WordAngle = _UnaryWord["numpy_angle", _Angle]
 comptime _WordConjugate = _UnaryWord["numpy_conjugate", _Conjugate]
 comptime _WordReal = _UnaryWord["numpy_real", _Real]
+comptime _WordImag = _UnaryWord["numpy_imag", _Imag]
 
 
 struct _Registry[*words: Verb]:
@@ -317,6 +330,7 @@ comptime UnaryRegistry = _Registry[
     _WordAngle,
     _WordConjugate,
     _WordReal,
+    _WordImag,
 ]
 
 
@@ -378,6 +392,10 @@ def numpy_sign(y: Noun) raises -> Noun:
 
 def numpy_floor(y: Noun) raises -> Noun:
     return _WordFloor.monad(y)
+
+
+def numpy_imag(y: Noun) raises -> Noun:
+    return _WordImag.monad(y)
 
 
 def numpy_nan_to_num(y: Noun) raises -> Noun:

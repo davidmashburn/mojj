@@ -763,6 +763,49 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_floor B")
 
+    def test_prepared_numpy_imag(self):
+        evaluate = jj.prepare("numpy_imag A")
+        vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)
+        matrix = np.array([[-2.0, -0.0], [0.0, 1.5]], dtype=np.float64)
+        empty = matrix[:, :0]
+        bit_patterns = (
+            np.array(0.0, dtype=np.float64),
+            np.array(-0.0, dtype=np.float64),
+            np.array(np.inf, dtype=np.float64),
+            np.array(-np.inf, dtype=np.float64),
+            np.frombuffer(np.uint64(0x7FF8000000000000).tobytes(), dtype=np.float64),
+            np.frombuffer(np.uint64(0x7FF8000000000021).tobytes(), dtype=np.float64),
+            np.frombuffer(np.uint64(0xFFF8000000000000).tobytes(), dtype=np.float64),
+            np.frombuffer(np.uint64(0xFFF3175CED3B817F).tobytes(), dtype=np.float64),
+            np.frombuffer(np.uint64(0x1).tobytes(), dtype=np.float64),
+            np.frombuffer(np.uint64(0x8000000000000001).tobytes(), dtype=np.float64),
+            np.array(1.0, dtype=np.float64),
+            np.array(-1.0, dtype=np.float64),
+        )
+        for array in (
+            vector,
+            matrix,
+            matrix.T,
+            empty,
+            *bit_patterns,
+        ):
+            with self.subTest(shape=array.shape):
+                expected = np.imag(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                np.testing.assert_array_equal(observed, expected)
+                if array.size:
+                    zeros = expected == 0.0
+                    np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
+                if np.issubdtype(array.dtype, np.floating) and array.size == 1:
+                    np.testing.assert_array_equal(
+                        np.asarray(observed).view(np.uint64),
+                        np.asarray(expected).view(np.uint64),
+                    )
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_imag B")
+
     def test_prepared_numpy_ceil(self):
         evaluate = jj.prepare("numpy_ceil A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5], dtype=np.float64)
