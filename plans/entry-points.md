@@ -74,7 +74,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `scipy.special.xlog1py` | `jj.scipy_special_xlog1py` | `scipy_special_xlog1py` | yes | same |
 | `scipy.special.logsumexp` | `jj.scipy_special_logsumexp` | `scipy_special_logsumexp` / `scipy_special_logsumexp axis k` | yes | no axis reduces every element; an empty lane is negative infinity, including a rank-2 empty whole-array reduction; axis tuples and weights stay typed |
 | `scipy.special.softmax` | `jj.scipy_special_softmax` | `scipy_special_softmax` / `scipy_special_softmax axis k` | yes | no axis normalizes every element; the result keeps its shape; an empty reduction axis is an error |
-| `scipy.special.log_softmax` | `jj.scipy_special_log_softmax` | `scipy_special_log_softmax` / `scipy_special_log_softmax axis k` | phrase only | no axis normalizes every element in log space; the result keeps its shape; an empty reduction axis is an error |
+| `scipy.special.log_softmax` | `jj.scipy_special_log_softmax` | `scipy_special_log_softmax` / `scipy_special_log_softmax axis k` | yes | no axis normalizes every element in log space; the result keeps its shape; an empty reduction axis is an error; finite axis values can differ from SciPy by about 1e-15 |
 | `scipy.integrate.simpson` | `jj.scipy_integrate_simpson` | — | — | nonuniform `dx`, even panel rules on phrase |
 | `scipy.integrate.cumulative_trapezoid` (array) | `jj.scipy_integrate_cumulative_trapezoid` | — | — | broadcast coordinate grids; `initial` only typed |
 | `scipy.sparse.csr_matvec` | `jj.scipy_sparse_csr_matvec` | — | — | sparse dtype, transpose |
