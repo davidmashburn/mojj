@@ -46,6 +46,15 @@ in row-major order. A signed `axis` gives indices within that axis and
 inputs return Int64 indices. A NaN wins over every numeric value. Signed
 zeros tie. An empty reduction axis raises.
 
+## Axis permutations
+
+`jj.numpy_transpose(a)` reverses the axes. Pass a complete axis list to choose
+their order. `jj.numpy_swapaxes(a, i, j)` exchanges two axes, and
+`jj.numpy_moveaxis(a, source, destination)` moves one axis or parallel lists
+of axes, preserving the order of the remaining axes. All accept negative
+axis indices. Each returns an independent, row-major Bool, Int64 or Float64
+noun, including for an identity permutation.
+
 ## Boolean predicates and selection
 
 The typed Mojo functions `numpy_isfinite`, `numpy_isinf`, `numpy_isnan` and

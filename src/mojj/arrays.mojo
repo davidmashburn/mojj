@@ -5,6 +5,7 @@ from std.math import clamp, isfinite, isinf, round
 from std.sys import size_of
 
 from ._atomic import _empty
+from ._noun_storage import _validate_owned
 from ._verb_base import Verb, ATOM_RANK, WHOLE_NOUN_RANK, _checked_add, _numeric_int
 from .array_modifiers import rank_dyad, rank_monad
 from .nouns import Noun, NounDType, VECTOR_RANK, shape_size
@@ -253,29 +254,60 @@ def _rotate(counts: List[Int], y: Noun, reverse: Bool) raises -> Noun:
     return result.with_shape(dims)
 
 
+def _permuted_values[T: ImplicitlyCopyable & Deinitable](
+    data: List[T], dims: List[Int], strides: List[Int],
+) -> List[T]:
+    # Copy the last output axis as a run. Advance the other coordinates once
+    # per run, keeping their corresponding offset in the original buffer.
+    var last = len(dims) - 1
+    var width = dims[last]
+    var step = strides[last]
+    var coords = List[Int](length=last, fill=0)
+    var result = List[T](capacity=len(data))
+    var start = 0
+    for _ in range(len(data) // width):
+        for i in range(width):
+            result.append(data[start + i * step])
+        for axis in range(last - 1, -1, -1):
+            if coords[axis] + 1 < dims[axis]:
+                coords[axis] += 1
+                start += strides[axis]
+                break
+            start -= coords[axis] * strides[axis]
+            coords[axis] = 0
+    return result^
+
+
 def _transpose(y: Noun, order: List[Int]) raises -> Noun:
     var source = y.dims()
-    var dims = List[Int]()
-    var strides = List[Int](length=len(source), fill=0)
-    var stride = 1
-    for axis in range(len(source) - 1, -1, -1):
-        strides[axis] = stride
-        if y.length() != 0:
-            stride *= source[axis]
-    for axis in order:
-        dims.append(source[axis])
+    var dims = List[Int](capacity=y.rank)
+    var identity = True
+    for i in range(len(order)):
+        dims.append(source[order[i]])
+        identity = identity and order[i] == i
+    if identity:
+        return y.copy()
     var result = _empty(y.dtype)
-    for flat in range(y.length()):
-        var index = 0
-        var remaining = flat
-        for axis in range(len(dims) - 1, -1, -1):
-            index += remaining % dims[axis] * strides[order[axis]]
-            remaining //= dims[axis]
-        _append_atom(result, y.at(index))
-    return result.with_shape(dims)
+    if y.length():
+        var source_strides = List[Int](length=y.rank, fill=1)
+        for i in range(y.rank - 2, -1, -1):
+            source_strides[i] = source_strides[i + 1] * source[i + 1]
+        var strides = List[Int](capacity=y.rank)
+        for axis in order:
+            strides.append(source_strides[axis])
+        if y.is_int():
+            result.int_values = _permuted_values(y.int_values, dims, strides)
+        elif y.is_float64():
+            result.float_values = _permuted_values(y.float_values, dims, strides)
+        else:
+            result.bool_values = _permuted_values(y.bool_values, dims, strides)
+    result.set_shape(dims)
+    return result^
 
 
 def _transpose_axes(x: Noun, y: Noun) raises -> Noun:
+    _validate_owned(y)
+    _validate_owned(x)
     var pending = _control(x, "transpose")
     var moved = List[Bool](length=y.rank, fill=False)
     for i in range(len(pending)):
@@ -491,6 +523,7 @@ struct _Array[kind: Int](Verb):
         elif Self.kind == _ArrayKind.ROTATE:
             return _rotate(List[Int](), y, True)
         elif Self.kind == _ArrayKind.TRANSPOSE:
+            _validate_owned(y)
             var order = List[Int]()
             for axis in range(y.rank - 1, -1, -1):
                 order.append(axis)
