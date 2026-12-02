@@ -1756,6 +1756,75 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_hypot B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_logaddexp(self):
+        evaluate = jj.prepare("A numpy_logaddexp B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        one = np.array(1.0, dtype=np.float64)
+        neg_one = np.array(-1.0, dtype=np.float64)
+        four = np.array(4.0, dtype=np.float64)
+        two = np.array(2.0, dtype=np.float64)
+        pos_inf = np.array(np.inf, dtype=np.float64)
+        neg_inf = np.array(-np.inf, dtype=np.float64)
+        log_two_bits = (0x3FE62E42FEFA39EF).to_bytes(8, "little")
+        log_two = np.frombuffer(log_two_bits, dtype=np.float64)[0]
+        one_one_bits = (0x3FFB17217F7D1CF8).to_bytes(8, "little")
+        one_one = np.frombuffer(one_one_bits, dtype=np.float64)[0]
+        neg_one_neg_one_bits = (0xBFD3A37A020B8C22).to_bytes(8, "little")
+        neg_one_neg_one = np.frombuffer(neg_one_neg_one_bits, dtype=np.float64)[0]
+        signaling_nan = np.frombuffer((0xFFF3175CED3B817F).to_bytes(8, "little"), dtype=np.float64)[0]
+        quieted_signaling_bits = (0xFFFB175CED3B817F).to_bytes(8, "little")
+        quieted_signaling = np.frombuffer(quieted_signaling_bits, dtype=np.float64)[0]
+        payload_quiet = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        for left, right, expected_bits, label in (
+            (signaling_nan, one, quieted_signaling_bits.hex(), "signaling nan left"),
+            (payload_quiet, one, (0x7FF8000000000021).to_bytes(8, "little").hex(), "payload quiet left"),
+            (pos_zero, neg_zero, log_two_bits.hex(), "+0 -0"),
+            (neg_zero, pos_zero, log_two_bits.hex(), "-0 +0"),
+            (neg_zero, neg_zero, log_two_bits.hex(), "-0 -0"),
+            (pos_zero, pos_zero, log_two_bits.hex(), "+0 +0"),
+            (one, one, one_one_bits.hex(), "1 1"),
+            (neg_one, neg_one, neg_one_neg_one_bits.hex(), "-1 -1"),
+            (pos_inf, pos_inf, (0x7FF0000000000000).to_bytes(8, "little").hex(), "+inf +inf"),
+            (neg_inf, neg_inf, (0xFFF0000000000000).to_bytes(8, "little").hex(), "-inf -inf"),
+            (neg_inf, four, (0x4010000000000000).to_bytes(8, "little").hex(), "-inf 4"),
+            (four, neg_inf, (0x4010000000000000).to_bytes(8, "little").hex(), "4 -inf"),
+            (pos_inf, two, (0x7FF0000000000000).to_bytes(8, "little").hex(), "+inf 2"),
+        ):
+            with self.subTest(case="measured pair", label=label), np.errstate(all="ignore"):
+                expected = np.frombuffer(bytes.fromhex(expected_bits), dtype=np.float64)[0]
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="np.logaddexp agreement"), np.errstate(all="ignore"):
+            for left, right in (
+                (one, one),
+                (pos_zero, neg_zero),
+                (neg_inf, four),
+                (signaling_nan, one),
+            ):
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                expected = np.logaddexp(left, right)
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="log2 and one-one bits"), np.errstate(all="ignore"):
+            self.assertEqual(evaluate(A=np.array(pos_zero), B=np.array(neg_zero)).item().hex(), log_two.item().hex())
+            self.assertEqual(evaluate(A=one, B=one).item().hex(), one_one.item().hex())
+        with self.subTest(case="broadcast"), np.errstate(all="ignore"):
+            left = np.array([[1.0], [0.0]], dtype=np.float64)
+            right = np.array([-1.0, 0.0], dtype=np.float64)
+            expected = np.logaddexp(left, right)
+            observed = evaluate(A=left, B=right)
+            np.testing.assert_array_equal(observed, expected)
+            for i, (act, exp) in enumerate(zip(observed.ravel(), expected.ravel())):
+                self.assertEqual(act.hex(), exp.hex(), msg=f"broadcast element {i}")
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.logaddexp(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_logaddexp A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_logaddexp B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_numpy_nextafter(self):
         evaluate = jj.prepare("A numpy_nextafter B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]

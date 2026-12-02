@@ -2,7 +2,7 @@
 
 from std.collections import List
 from std.ffi import external_call
-from std.math import isnan
+from std.math import isinf, isnan
 from std.memory import bitcast
 
 from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64, _validate_int64
@@ -307,6 +307,60 @@ struct _NumpyHypot(Verb):
 def numpy_hypot(x: Noun, y: Noun) raises -> Noun:
     """Elementwise hypot of two broadcastable Float64 nouns."""
     return _broadcast[_NumpyHypot](x, y)
+
+
+@always_inline
+def _logaddexp_float64(left: Float64, right: Float64) raises -> Float64:
+    if isnan(left):
+        return bitcast[DType.float64](bitcast[DType.uint64](left) | _QuietNanBit)
+    if isnan(right):
+        return bitcast[DType.float64](bitcast[DType.uint64](right) | _QuietNanBit)
+    if left == right:
+        if isinf(left):
+            return left
+        return left + external_call["log", Float64](2.0)
+    if left > right:
+        return left + external_call["log1p", Float64](external_call["exp", Float64](right - left))
+    return right + external_call["log1p", Float64](external_call["exp", Float64](left - right))
+
+
+struct _NumpyLogaddexp(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_logaddexp requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_logaddexp requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_logaddexp"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _logaddexp_float64(left, right)
+
+
+def numpy_logaddexp(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise logaddexp of two broadcastable Float64 nouns."""
+    return _broadcast[_NumpyLogaddexp](x, y)
 
 
 @always_inline
