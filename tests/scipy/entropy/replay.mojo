@@ -4,8 +4,27 @@ from std.math import inf, isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
+from std.collections import List
+
 from mojj.nouns import Noun
+import mojj as jj
 from mojj import scipy_special_entr, scipy_special_rel_entr, scipy_special_xlog1py, scipy_special_xlogy
+
+
+def same(actual: Noun, expected: Noun) raises:
+    assert_true(actual.same_shape(expected))
+    if actual.is_scalar():
+        if isnan(expected.float_value):
+            assert_true(isnan(actual.float_value))
+        else:
+            assert_equal(actual.float_value, expected.float_value)
+    else:
+        assert_equal(actual.dims(), expected.dims())
+        assert_equal(len(actual.float_values), len(expected.float_values))
+        for i in range(len(actual.float_values)):
+            var e = expected.float_values[i]
+            var a = actual.float_values[i]
+            assert_true(isnan(e) and isnan(a) or a == e)
 
 
 def main() raises:
@@ -85,4 +104,24 @@ def main() raises:
     malformed._dimensions[1] = 2
     with assert_raises(contains="malformed"):
         _ = scipy_special_rel_entr(left, malformed)
+
+    var x = Noun(1.)
+    var y = Noun(2.)
+    same(jj.Expr["scipy_special_rel_entr"].dyad(x, y), scipy_special_rel_entr(x, y))
+    same(jj.Expr["scipy_special_xlogy"].dyad(x, y), scipy_special_xlogy(x, y))
+    same(jj.Expr["scipy_special_xlog1py"].dyad(x, y), scipy_special_xlog1py(x, y))
+    same(jj.Expr["scipy_special_rel_entr"].dyad(left, right), scipy_special_rel_entr(left, right))
+    same(jj.Expr["scipy_special_xlogy"].dyad(left, right), scipy_special_xlogy(left, right))
+    same(jj.Expr["scipy_special_xlog1py"].dyad(left, right), scipy_special_xlog1py(left, right))
+    same(jj.Expr["scipy_special_xlogy"].dyad(empty, left), scipy_special_xlogy(empty, left))
+    assert_equal(jj.Expr["scipy_special_rel_entr"].describe(), "scipy_special_rel_entr")
+    assert_equal(jj.Expr["scipy_special_xlogy"].describe(), "scipy_special_xlogy")
+    assert_equal(jj.Expr["scipy_special_xlog1py"].describe(), "scipy_special_xlog1py")
+    with assert_raises(contains="requires two arguments"):
+        _ = jj.Expr["scipy_special_rel_entr"].monad(x)
+    with assert_raises(contains="requires two arguments"):
+        _ = jj.Expr["scipy_special_xlogy"].monad(x)
+    with assert_raises(contains="broadcast shape mismatch"):
+        _ = jj.Expr["scipy_special_xlogy"].dyad(left, Noun(List[Float64]([1., 2.])))
+    comptime assert jj.Expr["scipy_special_xlogy axis 0"].ast.error != ""
     print("entr, rel_entr, xlogy, and xlog1py replay passed")

@@ -1,0 +1,55 @@
+"""Broadcasting scipy entropy dyads and their closed word tags."""
+from ._verb_base import WHOLE_NOUN_RANK, Verb
+from .nouns import Noun
+from .scipy_entropy import scipy_special_rel_entr, scipy_special_xlog1py, scipy_special_xlogy
+
+
+@fieldwise_init
+struct _DyadEntry(ImplicitlyCopyable):
+    var word: StringSlice[ImmStaticOrigin]
+
+
+comptime SCIENTIFIC_DYADS = List[_DyadEntry]([
+    _DyadEntry("scipy_special_rel_entr"),
+    _DyadEntry("scipy_special_xlog1py"),
+    _DyadEntry("scipy_special_xlogy"),
+])
+
+
+def dyad_index(name: String) -> Int:
+    comptime for i in range(len(SCIENTIFIC_DYADS)):
+        comptime entry = SCIENTIFIC_DYADS[i]
+        if name == entry.word:
+            return i
+    return -1
+
+
+struct _ScientificDyadWord[entry: _DyadEntry](Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error(Self.describe() + " requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        comptime if Self.entry.word == "scipy_special_rel_entr":
+            return scipy_special_rel_entr(x, y)
+        elif Self.entry.word == "scipy_special_xlog1py":
+            return scipy_special_xlog1py(x, y)
+        else:
+            return scipy_special_xlogy(x, y)
+
+    @staticmethod
+    def describe() -> String:
+        return String(Self.entry.word)
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK

@@ -2,6 +2,7 @@
 
 from mojj._axis_reductions import REDUCTIONS
 from mojj._predicate_words import PREDICATES
+from mojj._scientific_dyad_words import SCIENTIFIC_DYADS
 from mojj._syntax import _AxisRegistry
 from mojj.numpy_unary import UnaryRegistry
 
@@ -16,4 +17,7 @@ def main():
         print(UnaryRegistry.words[i].describe())
     comptime for i in range(len(PREDICATES)):
         comptime entry = PREDICATES[i]
+        print(entry.word)
+    comptime for i in range(len(SCIENTIFIC_DYADS)):
+        comptime entry = SCIENTIFIC_DYADS[i]
         print(entry.word)

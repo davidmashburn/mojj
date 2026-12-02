@@ -193,9 +193,10 @@ The shape-preserving unary words are `numpy_absolute`, `numpy_sqrt`,
 `numpy_exp`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_sin`,
 `numpy_cos`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`,
 `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_ndtr`, and
-`scipy_special_entr`. For example,
-`numpy_log1p numpy_absolute y` applies both operations to each Float64 value.
-The same names are available as typed Mojo functions.
+`scipy_special_entr`. The broadcasting dyadic words are
+`scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py`.
+For example, `numpy_log1p numpy_absolute y` applies both operations to each
+Float64 value. The same names are available as typed Mojo functions.
 
 The kernels read owned row-major nouns, including values produced by Mojj
 transpose and reverse. Each array result owns fresh storage. For the example
