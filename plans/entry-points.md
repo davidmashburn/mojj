@@ -69,9 +69,9 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.stack` | `jj.numpy_stack` | — | — | same |
 | `numpy.average` | `jj.numpy_average` | — | — | weighted phrase; returned weights, complex weights |
 | `scipy.special.entr` | `jj.scipy_special_entr` | `scipy_special_entr` | yes | `out=`; map–reduce fusion is phrase-only composition |
-| `scipy.special.rel_entr` | `jj.scipy_special_rel_entr` | `scipy_special_rel_entr` | — | Python prepare; `out=` |
-| `scipy.special.xlogy` | `jj.scipy_special_xlogy` | `scipy_special_xlogy` | — | same |
-| `scipy.special.xlog1py` | `jj.scipy_special_xlog1py` | `scipy_special_xlog1py` | — | same |
+| `scipy.special.rel_entr` | `jj.scipy_special_rel_entr` | `scipy_special_rel_entr` | yes | ranks 0–2; `out=` |
+| `scipy.special.xlogy` | `jj.scipy_special_xlogy` | `scipy_special_xlogy` | yes | same |
+| `scipy.special.xlog1py` | `jj.scipy_special_xlog1py` | `scipy_special_xlog1py` | yes | same |
 | `scipy.special.logsumexp` | `jj.scipy_special_logsumexp` | — | — | phrase; axis tuples, weights |
 | `scipy.special.softmax` | `jj.scipy_special_softmax` | — | — | phrase |
 | `scipy.special.log_softmax` | `jj.scipy_special_log_softmax` | — | — | phrase |
@@ -97,6 +97,6 @@ Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`arr
 
 3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_sort`, `numpy_argsort`, `numpy_concatenate`, `numpy_stack`, and `numpy_average` are typed-verified slices with no parser words. `numpy_flip` is a phrase and Python prepare accepts it for Float64 ranks 0–2 ([`a7d2560`](https://github.com/davidmashburn/mojj/commit/a7d2560)). `numpy_flipud` and `numpy_fliplr` stay typed. Adding the missing phrase spellings plus `emit_array` steps would let Python callers reuse the same fixtures as native replay.
 
-4. **Done — entropy dyad phrases.** `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are dyadic phrases over the typed kernels ([`76de5c4`](https://github.com/davidmashburn/mojj/commit/76de5c4)). Python prepare does not accept them yet.
+4. **Done — entropy dyad phrases and prepare.** `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are dyadic phrases ([`76de5c4`](https://github.com/davidmashburn/mojj/commit/76de5c4)). Python prepare calls the same typed kernels at ranks 0–2 ([`0f1b0f3`](https://github.com/davidmashburn/mojj/commit/0f1b0f3)). A one-argument phrase is rejected.
 
 5. **Done — prepare accepts twelve predicate reductions.** `numpy_all`, `numpy_any`, and `numpy_count_nonzero` over the four predicates run as two existing steps ([`6f5c80a`](https://github.com/davidmashburn/mojj/commit/6f5c80a)). This matches NumPy values, including one axis. It does not use the fused phrase reader. `numpy_argmax`, `numpy_argmin`, `numpy_sum`, and a non-predicate producer stay rejected.
