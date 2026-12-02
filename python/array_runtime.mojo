@@ -20,6 +20,7 @@ from mojj.numpy_average import numpy_average
 from mojj.scipy_logsumexp import scipy_special_logsumexp
 from mojj.scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 from mojj.numpy_signal import numpy_convolve, numpy_correlate
+from mojj.numpy_gradient import numpy_gradient
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
 from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
@@ -69,6 +70,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime SCIPY_SPECIAL_LOG_SOFTMAX = Self(48)
     comptime NUMPY_CONVOLVE = Self(49)
     comptime NUMPY_CORRELATE = Self(50)
+    comptime NUMPY_GRADIENT = Self(51)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -197,6 +199,9 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.NUMPY_SORT.code)
         elif op.kind == Kind.NUMPY_ARGSORT:
             steps.append(ArrayStep.NUMPY_ARGSORT.code)
+        elif op.kind == Kind.NUMPY_GRADIENT:
+            steps.append(ArrayStep.NUMPY_GRADIENT.code)
+            return
         elif op.kind == Kind.NUMPY_AVERAGE:
             steps.append(ArrayStep.NUMPY_AVERAGE.code)
             if not op.a:
@@ -707,6 +712,8 @@ def run_array(
                 if log_softmax_encoded >= 4:
                     raise Error("axis out of range for scientific reduction")
                 stack.append(scipy_special_log_softmax(y, log_softmax_encoded - 2))
+        elif op == ArrayStep.NUMPY_GRADIENT:
+            stack.append(numpy_gradient(y))
         elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")

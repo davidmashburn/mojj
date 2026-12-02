@@ -1290,6 +1290,28 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("numpy_correlate A")
 
+    def test_prepared_numpy_gradient(self):
+        gradient = jj.prepare("numpy_gradient A")
+        square = np.array([0., 1., 4., 9.], dtype=np.float64)
+        expected = np.gradient(square)
+        actual = gradient(A=square)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_allclose(actual, [1., 2., 4., 5.], rtol=0, atol=0)
+
+        pair = np.array([1., 2.], dtype=np.float64)
+        np.testing.assert_allclose(gradient(A=pair), np.gradient(pair), rtol=0, atol=0)
+        np.testing.assert_allclose(gradient(A=pair), [1., 1.], rtol=0, atol=0)
+
+        with self.assertRaisesRegex(ValueError, "at least"):
+            gradient(A=np.array([0.], dtype=np.float64))
+        matrix = np.arange(6., dtype=np.float64).reshape(2, 3)
+        with self.assertRaisesRegex(ValueError, "one-dimensional"):
+            gradient(A=matrix)
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("A numpy_gradient B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")
