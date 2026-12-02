@@ -83,6 +83,9 @@ and evaluation order. `numpy_add`, `numpy_subtract`, `numpy_multiply`, and `nump
 Each accepts one signed axis from −2 through 1. `numpy_sort` returns Float64.
 `numpy_argsort` returns Int64. On a scalar, `numpy_argsort` returns the index
 zero and `numpy_sort` without an explicit axis is invalid.
+`numpy_average` averages every element when no axis is written; it does not
+default to the last axis. An empty reduced lane raises an error, while a
+whole-array average of an empty vector is NaN. Weights are not prepared.
 `numpy_flip` reverses every axis by default. `numpy_flip axis k` reverses
 one signed axis from −2 through 1.
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.

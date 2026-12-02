@@ -926,6 +926,61 @@ class NumpyTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=array)
 
+    def test_prepared_numpy_average(self):
+        average_all = jj.prepare("numpy_average A")
+        average_axis0 = jj.prepare("numpy_average axis 0 A")
+        average_axis_1 = jj.prepare("numpy_average axis _1 A")
+        cases = [
+            np.array(-0.),
+            np.array([-0., 0., -0., 1.5, 2.]),
+            np.arange(12., dtype=np.float64).reshape(3, 4),
+        ]
+        for array in cases:
+            if array.ndim == 0:
+                actual = average_all(A=array)
+                expected = np.average(array)
+                np.testing.assert_array_equal(actual.view(np.uint64), np.asarray(expected).view(np.uint64))
+                self.assertTrue(actual.flags.owndata)
+                continue
+            if array.ndim == 1:
+                variants = [array, array[:0]]
+            else:
+                variants = [array, array.T, array[:0], array[:, :0]]
+            for values in variants:
+                for axis, evaluate, expected_axis in (
+                    (None, average_all, None),
+                    (0, average_axis0, 0),
+                    (-1, average_axis_1, -1),
+                ):
+                    with self.subTest(shape=values.shape, axis=axis):
+                        if expected_axis is not None:
+                            normalized = expected_axis if expected_axis >= 0 else values.ndim + expected_axis
+                            rest = values.shape[:normalized] + values.shape[normalized + 1:]
+                            empty_lane = bool(rest) and int(np.prod(rest)) == 0
+                        else:
+                            empty_lane = False
+                        if empty_lane:
+                            with self.assertRaisesRegex(ValueError, "division by zero"):
+                                evaluate(A=values)
+                            continue
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore", RuntimeWarning)
+                            expected = np.average(values, axis=expected_axis)
+                        actual = evaluate(A=values)
+                        self.assertEqual(actual.dtype, np.float64)
+                        self.assertTrue(actual.flags.owndata)
+                        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        for phrase, array in (
+            ("numpy_average axis 2 A", np.array([1., 2.])),
+            ("numpy_average axis _3 A", np.ones((2, 3))),
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=array)
+        empty_rows = np.zeros((0, 3))
+        with self.assertRaisesRegex(ValueError, "division by zero"):
+            average_axis_1(A=empty_rows)
+
     def test_prepared_numpy_flip(self):
         flip_all = jj.prepare("numpy_flip A")
         flip_axis0 = jj.prepare("numpy_flip axis 0 A")

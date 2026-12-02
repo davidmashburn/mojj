@@ -16,6 +16,7 @@ from mojj.numpy_flip import numpy_flip
 from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
 from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
+from mojj.numpy_average import numpy_average
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
 from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
@@ -58,6 +59,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime SCIENTIFIC_DYAD = Self(41)
     comptime NUMPY_SORT = Self(42)
     comptime NUMPY_ARGSORT = Self(43)
+    comptime NUMPY_AVERAGE = Self(44)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -175,6 +177,14 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.NUMPY_SORT.code)
         elif op.kind == Kind.NUMPY_ARGSORT:
             steps.append(ArrayStep.NUMPY_ARGSORT.code)
+        elif op.kind == Kind.NUMPY_AVERAGE:
+            steps.append(ArrayStep.NUMPY_AVERAGE.code)
+            if not op.a:
+                steps.append(_NO_AXIS)
+                return
+            var avg_axis = tree.numbers[tree.nodes[op.a].a].integer
+            steps.append(UInt8(avg_axis + 2) if -2 <= avg_axis <= 1 else 4)
+            return
         elif op.kind == Kind.NUMPY_FLIP:
             steps.append(ArrayStep.FLIP.code)
             if not op.a:
@@ -197,6 +207,7 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
         if (
             not op.a and op.kind != Kind.NUMPY_DIFF and op.kind != Kind.NUMPY_SORT
             and op.kind != Kind.NUMPY_ARGSORT
+            and op.kind != Kind.NUMPY_AVERAGE
         ):
             return
         var axis = tree.numbers[tree.nodes[op.a].a].integer if op.a else -1
@@ -594,6 +605,17 @@ def run_array(
                 stack.append(numpy_flip(y, Int(encoded) - 2))
             else:
                 stack.append(numpy_flip(y))
+        elif op == ArrayStep.NUMPY_AVERAGE:
+            if pc >= size:
+                raise Error("missing scientific axis")
+            var average_encoded = Int(program[unsafe_offset=pc])
+            pc += 1
+            if average_encoded == Int(_NO_AXIS):
+                stack.append(numpy_average(y))
+            else:
+                if average_encoded >= 4:
+                    raise Error("axis out of range for scientific reduction")
+                stack.append(numpy_average(y, average_encoded - 2))
         elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")
