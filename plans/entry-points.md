@@ -36,6 +36,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.reciprocal` | `jj.numpy_reciprocal` | `numpy_reciprocal` | yes | signed zeros become signed infinities; signed infinities become signed zeros |
 | `numpy.negative` | `jj.numpy_negative` | `numpy_negative` | yes | both zero sign bits flip; both infinities change sign |
 | `numpy.positive` | `jj.numpy_positive` | `numpy_positive` | yes | identity, including zero sign bits and a signaling-NaN payload |
+| `numpy.sinh` | `jj.numpy_sinh` | `numpy_sinh` | yes | both zero sign bits stay; both infinities stay infinite; sinh of −1 is the negation of sinh of 1 |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
