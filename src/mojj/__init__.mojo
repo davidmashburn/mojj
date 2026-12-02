@@ -49,7 +49,7 @@ from .numpy_gradient import numpy_gradient
 from .numpy_signal import NumpySignalMode, numpy_convolve, numpy_correlate
 from .numpy_statistics import numpy_std, numpy_var
 from .numpy_scans import numpy_cumprod, numpy_cumsum
-from .numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_maximum, numpy_minimum, numpy_multiply, numpy_subtract
+from .numpy_arrays import numpy_add, numpy_copysign, numpy_diff, numpy_divide, numpy_maximum, numpy_minimum, numpy_multiply, numpy_subtract
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
 from .nouns import Noun
 from .views import StridedView

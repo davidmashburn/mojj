@@ -1,6 +1,7 @@
 """Trailing-axis broadcasting and first differences for owned NumPy nouns."""
 
 from std.collections import List
+from std.ffi import external_call
 from std.math import isnan
 from std.memory import bitcast
 
@@ -174,6 +175,50 @@ struct _NumpyMinimum(Verb):
 def numpy_minimum(x: Noun, y: Noun) raises -> Noun:
     """Elementwise minimum of two broadcastable Float64 nouns."""
     return _broadcast[_NumpyMinimum](x, y)
+
+
+@always_inline
+def _copysign_float64(magnitude: Float64, sign: Float64) -> Float64:
+    return external_call["copysign", Float64](magnitude, sign)
+
+
+struct _NumpyCopysign(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_copysign requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_copysign requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_copysign"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _copysign_float64(left, right)
+
+
+def numpy_copysign(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise copysign of two broadcastable Float64 nouns."""
+    return _broadcast[_NumpyCopysign](x, y)
 
 
 def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:

@@ -71,6 +71,7 @@
     "numpy_cbrt",
     "numpy_ceil",
     "numpy_convolve",
+    "numpy_copysign",
     "numpy_correlate",
     "numpy_cos",
     "numpy_cosh",

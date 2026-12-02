@@ -1601,6 +1601,53 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_minimum B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_copysign(self):
+        evaluate = jj.prepare("A numpy_copysign B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        payload_nan = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        one = np.array(1.0, dtype=np.float64)
+        neg_one = np.array(-1.0, dtype=np.float64)
+        pos_inf = np.array(np.inf, dtype=np.float64)
+        neg_inf = np.array(-np.inf, dtype=np.float64)
+        for left, right, label in (
+            (one, neg_zero, "1 -0"),
+            (neg_zero, one, "-0 1"),
+            (pos_zero, neg_zero, "+0 -0"),
+            (neg_one, pos_zero, "-1 +0"),
+            (pos_inf, neg_one, "+inf -1"),
+            (one, neg_inf, "1 -inf"),
+        ):
+            with self.subTest(case="measured pair", label=label):
+                expected = np.copysign(left, right)
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="quiet nan magnitude"), np.errstate(all="ignore"):
+            expected = np.copysign(np.array(quiet_nan), one)
+            observed = evaluate(A=np.array(quiet_nan), B=one)
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="nan payload"), np.errstate(all="ignore"):
+            expected = np.copysign(np.array(payload_nan), neg_one)
+            observed = evaluate(A=np.array(payload_nan), B=neg_one)
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="broadcast"):
+            left = np.array([[1.0], [-2.0]], dtype=np.float64)
+            right = np.array([neg_zero, 1.0], dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=left, B=right), np.copysign(left, right))
+            for i, (observed, expected) in enumerate(
+                zip(evaluate(A=left, B=right).ravel(), np.copysign(left, right).ravel())
+            ):
+                self.assertEqual(observed.hex(), expected.hex(), msg=f"broadcast element {i}")
+        with self.subTest(case="empty"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.copysign(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_copysign A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_copysign B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])
