@@ -87,6 +87,12 @@ spelled with J's underscore (for example `axis _1`). On scalar inputs, an
 explicit axis is invalid for mean, variance and standard deviation.
 `numpy_var` and `numpy_std` use the population convention. `numpy_min` and
 `numpy_max` accept an optional axis and reject an empty reduced dimension. Sum and product accept axes 0 and _1.
+`numpy_all` and `numpy_any` reduce a Float64 array to Boolean. `numpy_count_nonzero`
+returns an Int64 count. `numpy_argmax` and `numpy_argmin` return Int64 indices.
+Each of those five accepts one axis from −2 through 1. `numpy_isfinite`,
+`numpy_isinf`, `numpy_isnan`, and `numpy_signbit` keep the input shape and return
+Boolean values. A composition such as `(numpy_any of numpy_isnan) A` is rejected
+here; that fusion stays on the phrase evaluator.
 
 The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_exp`, `numpy_log`,
 `numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`, and
@@ -112,7 +118,9 @@ use the ordinary operations on owned input copies. Other sentences also
 materialize their input nouns. [Borrowed-input measurements](../tests/perf/fusion-research/prepared-borrow/README.md)
 
 The result is copied
-into a fresh Float64 ndarray, including for scalar and empty results. Invalid
+into a fresh ndarray: Float64 for arithmetic, Boolean for predicates and truth
+reductions, and Int64 for index and count reductions, including scalar and empty
+results. Invalid
 or missing bindings raise `TypeError`; invalid rank, axis, and incompatible
 broadcast dimensions raise `ValueError`. The installed-package tests replay
 the rank-zero through rank-two NumPy fixtures and compare the unary results
@@ -227,7 +235,7 @@ binary compatibility or redistribution support is established.
 
 ## Private ABI
 
-`native.mojo` exports ABI version 4, scalar and vector forms of square and mean,
+`native.mojo` exports ABI version 5, scalar and vector forms of square and mean,
 and functions for preparing, inspecting the result form of, and running a phrase.
 The preparation function writes the validated program into caller-owned storage. The Python callable
 retains its immutable bytes for the lifetime of the callable. Scientific
@@ -249,8 +257,9 @@ Prepared vector calls require disjoint input and output storage. Compiled map
 kernels write directly into that output. The whole-array evaluator copies its
 completed vector into the caller’s buffer.
 For scientific sentences the caller supplies input views and a result descriptor.
-On success the descriptor retains a native noun and exposes its shape and data
-until the caller releases its owner exactly once. Python copies the data and
+On success the descriptor retains a native noun and exposes its shape, storage
+code, and data until the caller releases its owner exactly once. Storage is 0
+for Float64, 1 for Boolean, and 2 for Int64. Python copies the data and
 releases that owner even if allocating the ndarray raises.
 Mojo errors are caught inside the export. Status values are `OK=0`, `INVALID_ARGUMENT=1`,
 `SIZE_OVERFLOW=2`, `DOMAIN_ERROR=3`, `NATIVE_ERROR=4`; the Python tests independently

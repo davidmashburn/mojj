@@ -25,7 +25,7 @@ class Status(IntEnum):
     NATIVE_ERROR = 4
 
 
-ABI_VERSION = 4
+ABI_VERSION = 5
 PROGRAM_CAPACITY = 1 + 3 * 64  # Optional vector prefix and up to three instructions per syntax node.
 DIAGNOSTIC_CAPACITY = 1024
 DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)
@@ -43,6 +43,7 @@ class ArrayResult(ctypes.Structure):
     _fields_ = [
         ("owner", ctypes.c_size_t), ("data", ctypes.c_size_t),
         ("rank", ctypes.c_ssize_t), ("first", ctypes.c_ssize_t), ("second", ctypes.c_ssize_t),
+        ("storage", ctypes.c_ssize_t),
     ]
 
 

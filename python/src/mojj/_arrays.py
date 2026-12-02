@@ -27,6 +27,7 @@ class Step(IntEnum):
     PROD_AXIS = 36
     AXIS_REGION = 37
     REDUCTION = 38
+    SCIENTIFIC_PREDICATE = 39
 
 
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
@@ -53,7 +54,18 @@ def _inputs(np, names, arguments):
 
 
 def _output(np, result):
-    array = np.empty((result.first, result.second)[:result.rank], dtype=np.float64)
+    shape = (result.first, result.second)[:result.rank]
+    if result.storage == 1:
+        array = np.empty(shape, dtype=np.bool_)
+        if array.size:
+            ctypes.memmove(array.ctypes.data, result.data, array.nbytes)
+        return array
+    if result.storage == 2:
+        array = np.empty(shape, dtype=np.int64)
+        if array.size:
+            ctypes.memmove(array.ctypes.data, result.data, array.nbytes)
+        return array
+    array = np.empty(shape, dtype=np.float64)
     if array.size:
         ctypes.memmove(array.ctypes.data, result.data, array.nbytes)
     return array
@@ -100,10 +112,15 @@ def bind(source, parsed):
                 names.append(name)
             instruction.append(names.index(name))
         elif step is Step.REDUCTION:
-            instruction.extend(parsed[pc:pc + 2])
-            pc += 2
+            if parsed[pc] == 77:
+                instruction.extend(parsed[pc:pc + 3])
+                pc += 3
+            else:
+                instruction.extend(parsed[pc:pc + 2])
+                pc += 2
         elif step in (Step.DIFF, Step.SUM_AXIS, Step.MEAN_AXIS, Step.PROD_AXIS,
-                      Step.CUMSUM_AXIS, Step.CUMPROD_AXIS, Step.SCIENTIFIC_UNARY):
+                      Step.CUMSUM_AXIS, Step.CUMPROD_AXIS, Step.SCIENTIFIC_UNARY,
+                      Step.SCIENTIFIC_PREDICATE):
             instruction.append(parsed[pc])
             pc += 1
         instructions.append(instruction)

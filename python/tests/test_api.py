@@ -41,18 +41,6 @@ except ImportError:
 
 
 class PlainPythonTests(unittest.TestCase):
-    def test_typed_reductions_require_a_supported_prepared_result(self):
-        for name in ("numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero"):
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 0"):
-                jj.prepare(f"{name} axis _1 A")
-
-    def test_predicates_require_a_supported_prepared_result(self):
-        for name in ("numpy_isfinite", "numpy_isinf", "numpy_isnan", "numpy_signbit"):
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 0"):
-                jj.prepare(f"{name} A")
-        with self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 11"):
-            jj.prepare("(numpy_any of numpy_isnan) A")
-
     def test_uses_installed_package(self):
         self.assertTrue(Path(jj.__file__).is_relative_to(INSTALL))
         self.assertFalse(Path.cwd().is_relative_to(Path(__file__).resolve().parents[2]))
@@ -227,7 +215,7 @@ class NativeContractTests(unittest.TestCase):
         self.function = _native.library.mojj_python_square_vector
 
     def test_wire_contract(self):
-        self.assertEqual(_native.library.mojj_python_abi_version(), 4)
+        self.assertEqual(_native.library.mojj_python_abi_version(), 5)
         for wire, member in ((0, _native.Status.OK), (1, _native.Status.INVALID_ARGUMENT),
                              (2, _native.Status.SIZE_OVERFLOW), (3, _native.Status.DOMAIN_ERROR),
                              (4, _native.Status.NATIVE_ERROR)):
@@ -238,7 +226,7 @@ class NativeContractTests(unittest.TestCase):
         # Private wire program for the sum of the first input.
         program = bytes([17, 0, 20])
         address = ctypes.addressof(self.source)
-        result = _native.ArrayResult(0, 0, -1, 0, 0)
+        result = _native.ArrayResult(0, 0, -1, 0, 0, 0)
 
         def evaluate(view):
             return _native.library.mojj_python_run_array(
@@ -259,7 +247,7 @@ class NativeContractTests(unittest.TestCase):
 
     def test_array_region_rejects_truncated_instructions(self):
         view = _native.ArrayView(ctypes.addressof(self.source), 2, 2, 1, 2)
-        result = _native.ArrayResult(0, 0, -1, 0, 0)
+        result = _native.ArrayResult(0, 0, -1, 0, 0, 0)
         # Independent wire literals for NAME, AXIS_REGION, DIFF and SUM_AXIS.
         for suffix in ([], [19], [19, 3], [19, 3, 21], [19, 3, 255, 3]):
             program = bytes([17, 0, 37, *suffix])
@@ -275,7 +263,7 @@ class NativeContractTests(unittest.TestCase):
         program = bytes([37, 17, 0, 17, 1, 18, 21, 3])
         address = ctypes.addressof(self.source)
         valid = (_native.ArrayView(address, 2, 2, 1, 2), _native.ArrayView(address, 2, 1, 2, 0))
-        output = _native.ArrayResult(0, 42, -1, 43, 44)
+        output = _native.ArrayResult(0, 42, -1, 43, 44, 0)
         for index in range(2):
             for invalid in (_native.ArrayView(None, 2, 1, 2, 0),
                             _native.ArrayView(address + 1, 2, 2, 1, 2),
@@ -389,12 +377,59 @@ class NativeContractTests(unittest.TestCase):
                 _native._load()
         version = lambda: 99
         with patch.object(ctypes, "PyDLL", return_value=SimpleNamespace(mojj_python_abi_version=version)):
-            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 4, got 99"):
+            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 5, got 99"):
                 _native._load()
 
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    def test_prepared_typed_reductions(self):
+        matrix = np.array([[0., 1., 2.], [3., 0., 4.]], dtype=np.float64)
+        scalar = np.array(5., dtype=np.float64)
+        for name, reducer in (
+            ("numpy_all", np.all),
+            ("numpy_any", np.any),
+            ("numpy_argmax", np.argmax),
+            ("numpy_argmin", np.argmin),
+            ("numpy_count_nonzero", np.count_nonzero),
+        ):
+            for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+                evaluate = jj.prepare(f"{name}{suffix} A")
+                arrays = (scalar, matrix, matrix.T)
+                if name not in ("numpy_argmax", "numpy_argmin"):
+                    arrays = (*arrays, matrix[:0], matrix[:, :0])
+                for array in arrays:
+                    with self.subTest(name=name, suffix=suffix, shape=array.shape):
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore", RuntimeWarning)
+                            expected = np.asarray(reducer(array, axis=axis))
+                            actual = evaluate(A=array)
+                            self.assertEqual(actual.shape, expected.shape)
+                            np.testing.assert_array_equal(actual, expected)
+        self.assertTrue(jj.prepare("numpy_all A")(A=np.array([], dtype=np.float64)))
+        self.assertFalse(jj.prepare("numpy_any A")(A=np.array([], dtype=np.float64)))
+        self.assertEqual(jj.prepare("numpy_count_nonzero A")(A=np.array([], dtype=np.float64)), 0)
+
+    def test_prepared_predicates(self):
+        values = np.array([np.nan, -0., 1., np.inf], dtype=np.float64)
+        matrix = values.reshape(2, 2)
+        for name, predicate in (
+            ("numpy_isfinite", np.isfinite),
+            ("numpy_isinf", np.isinf),
+            ("numpy_isnan", np.isnan),
+            ("numpy_signbit", np.signbit),
+        ):
+            evaluate = jj.prepare(f"{name} A")
+            for array in (values, matrix, matrix.T, np.array(np.nan), np.array([])):
+                with self.subTest(name=name, shape=array.shape):
+                    expected = predicate(array)
+                    actual = evaluate(A=array)
+                    self.assertEqual(actual.shape, expected.shape)
+                    self.assertEqual(actual.dtype, expected.dtype)
+                    np.testing.assert_array_equal(actual, expected)
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 11"):
+            jj.prepare("(numpy_any of numpy_isnan) A")
+
     def check_prepared_unary(self, word, reference, max_ulp):
         evaluate = jj.prepare(word + " samples")
         matrix = np.array([[-np.inf, -710., -1., -0., 0.], [.25, 1., 746., np.inf, np.nan]])

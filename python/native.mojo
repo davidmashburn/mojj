@@ -1,6 +1,6 @@
-"""Private C ABI, version 4. Never lets a Mojo error cross the C boundary."""
+"""Private C ABI, version 5. Never lets a Mojo error cross the C boundary."""
 import mojj as jj
-from array_runtime import ArrayResult, ArrayView
+from array_runtime import ArrayResult, ArrayView, _array_data, _array_storage
 from mojj.nouns import Noun
 from std.memory.alloc import Allocation, Layout, alloc, dealloc
 from std.collections import List
@@ -105,7 +105,7 @@ def _validate(
 
 @export
 def mojj_python_abi_version() abi("C") -> UInt32:
-    return 4
+    return 5
 
 
 @export
@@ -318,10 +318,11 @@ def mojj_python_run_array(
         owner.unsafe_write(result^)
         output.value()[] = ArrayResult(
             UInt(owner),
-            UInt(Pointer(to=owner[].float_value)) if owner[].is_scalar() else UInt(owner[].float_values.unsafe_ptr()),
+            _array_data(owner[]),
             len(dims),
             dims[0] if len(dims) >= 1 else 0,
             dims[1] if len(dims) >= 2 else 0,
+            _array_storage(owner[]),
         )
         return Status.OK.code
     except error:

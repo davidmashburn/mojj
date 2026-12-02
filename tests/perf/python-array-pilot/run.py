@@ -47,7 +47,7 @@ def measure(binary):
         arguments = {"A": a, "offset": offset}
         # Measure the real Python input and output adapters in isolation. Keep
         # a valid stand-in for the native result alive throughout the sample.
-        descriptor = _native.ArrayResult(0, expected.ctypes.data, 1, rows, 0)
+        descriptor = _native.ArrayResult(0, expected.ctypes.data, 1, rows, 0, 0)
 
         def adapters():
             owners, views = _arrays._inputs(np, ("A", "offset"), arguments)

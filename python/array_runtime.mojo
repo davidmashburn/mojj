@@ -2,6 +2,10 @@
 
 from std.math import isnan
 
+from mojj._axis_reductions import reduction_index
+from mojj._predicate_words import predicate_index
+from mojj.numpy_argextrema import numpy_argmax, numpy_argmin
+from mojj.numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
 from mojj._syntax import Kind, Syntax
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
@@ -10,6 +14,7 @@ from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
 from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
 from mojj.numpy_unary import UnaryRegistry
+from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
 
 
 struct ArrayStep(ImplicitlyCopyable, Equatable):
@@ -44,9 +49,12 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime PROD_AXIS = Self(36)
     comptime AXIS_REGION = Self(37)
     comptime REDUCTION = Self(38)
+    comptime SCIENTIFIC_PREDICATE = Self(39)
 
 
 comptime _NO_AXIS = UInt8(255)
+comptime _REDUCTION_COUNT = 5
+comptime _PREDICATE_COUNT = 4
 
 
 def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
@@ -56,6 +64,8 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
         steps.append(UInt8(n.position % 256))
         steps.append(UInt8(n.position // 256))
         return
+    if n.kind == Kind.COMPOSE or n.kind == Kind.FORK or n.kind == Kind.HOOK:
+        raise Error("unsupported scientific operation at byte " + String(n.position))
     if n.kind != Kind.MONAD and n.kind != Kind.DYAD:
         raise Error("unsupported noun sentence at byte " + String(n.position))
     var op = tree.nodes[n.a]
@@ -78,6 +88,17 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
             steps.append(UInt8(UnaryRegistry.index(tree.name_at(op.position))))
             return
+        elif op.kind == Kind.SCIENTIFIC_PREDICATE:
+            steps.append(ArrayStep.SCIENTIFIC_PREDICATE.code)
+            steps.append(UInt8(predicate_index(tree.name_at(op.position))))
+            return
+        elif op.kind == Kind.SCIENTIFIC_REDUCTION:
+            steps.append(ArrayStep.REDUCTION.code)
+            steps.append(UInt8(Kind.SCIENTIFIC_REDUCTION.code))
+            steps.append(UInt8(reduction_index(tree.name_at(op.position))))
+            if not op.a:
+                steps.append(_NO_AXIS)
+                return
         elif op.kind.is_statistic():
             steps.append(ArrayStep.REDUCTION.code)
             steps.append(UInt8(op.kind.code))
@@ -324,6 +345,63 @@ def _try_axis_region(
         pc = region.end
 
 
+comptime _STORAGE_FLOAT64 = 0
+comptime _STORAGE_BOOL = 1
+comptime _STORAGE_INT64 = 2
+
+
+def _scientific_reduction(index: Int, y: Noun, axis: Optional[Int]) raises -> Noun:
+    if index < 0 or index >= _REDUCTION_COUNT:
+        raise Error("invalid scientific reduction")
+    if not y.is_float64():
+        raise Error("scientific reductions require a Float64 noun")
+    if index == 0:
+        return numpy_all(y, axis, keepdims=False)
+    if index == 1:
+        return numpy_any(y, axis, keepdims=False)
+    if index == 2:
+        return numpy_argmax(y, axis, keepdims=False)
+    if index == 3:
+        return numpy_argmin(y, axis, keepdims=False)
+    return numpy_count_nonzero(y, axis, keepdims=False)
+
+
+def _array_storage(noun: Noun) raises -> Int:
+    if noun.is_float64():
+        return _STORAGE_FLOAT64
+    if noun.is_bool():
+        return _STORAGE_BOOL
+    if noun.is_int():
+        return _STORAGE_INT64
+    raise Error("unsupported scientific result storage")
+
+
+def _run_predicate(index: Int, y: Noun) raises -> Noun:
+    if index == 0:
+        return numpy_isfinite(y)
+    if index == 1:
+        return numpy_isinf(y)
+    if index == 2:
+        return numpy_isnan(y)
+    if index == 3:
+        return numpy_signbit(y)
+    raise Error("invalid scientific predicate")
+
+
+def _array_data(noun: Noun) raises -> UInt:
+    if noun.is_scalar():
+        if noun.is_float64():
+            return UInt(Pointer(to=noun.float_value))
+        if noun.is_bool():
+            return UInt(Pointer(to=noun.bool_value))
+        return UInt(Pointer(to=noun.int_value))
+    if noun.is_float64():
+        return UInt(noun.float_values.unsafe_ptr())
+    if noun.is_bool():
+        return UInt(noun.bool_values.unsafe_ptr())
+    return UInt(noun.int_values.unsafe_ptr())
+
+
 @fieldwise_init
 struct ArrayResult(ImplicitlyCopyable):
     var owner: UInt
@@ -331,6 +409,7 @@ struct ArrayResult(ImplicitlyCopyable):
     var rank: Int
     var first: Int
     var second: Int
+    var storage: Int
 
 
 def run_array(
@@ -367,16 +446,43 @@ def run_array(
                 raise Error("missing scientific unary operation index")
             stack.append(UnaryRegistry.run(Int(program[unsafe_offset=pc]), y))
             pc += 1
+        elif op == ArrayStep.SCIENTIFIC_PREDICATE:
+            if pc >= size:
+                raise Error("missing scientific predicate index")
+            var index = Int(program[unsafe_offset=pc])
+            pc += 1
+            if index < 0 or index >= _PREDICATE_COUNT:
+                raise Error("invalid scientific predicate")
+            if not y.is_float64():
+                raise Error("scientific predicates require a Float64 noun")
+            stack.append(_run_predicate(index, y))
         elif op == ArrayStep.REDUCTION:
             if size - pc < 2:
                 raise Error("missing scientific reduction or axis")
             var kind = Kind(Int(program[unsafe_offset=pc]))
-            var encoded = program[unsafe_offset=pc + 1]
-            pc += 2
-            var axis: Optional[Int] = None
-            if encoded != _NO_AXIS:
-                axis = Int(encoded) - 2
-            stack.append(_statistic(kind, y, axis))
+            pc += 1
+            if kind == Kind.SCIENTIFIC_REDUCTION:
+                if size - pc < 2:
+                    raise Error("missing scientific reduction or axis")
+                var reduction = Int(program[unsafe_offset=pc])
+                pc += 1
+                var encoded = program[unsafe_offset=pc]
+                pc += 1
+                var axis: Optional[Int] = None
+                if encoded != _NO_AXIS:
+                    if encoded >= 4:
+                        raise Error("axis out of range for scientific reduction")
+                    axis = Int(encoded) - 2
+                stack.append(_scientific_reduction(reduction, y, axis))
+            else:
+                var encoded = program[unsafe_offset=pc]
+                pc += 1
+                var axis: Optional[Int] = None
+                if encoded != _NO_AXIS:
+                    if encoded >= 4:
+                        raise Error("axis out of range for scientific reduction")
+                    axis = Int(encoded) - 2
+                stack.append(_statistic(kind, y, axis))
         elif op == ArrayStep.SUM:
             stack.append(numpy_sum(y))
         elif op == ArrayStep.MEAN:
