@@ -186,3 +186,15 @@ A NaN anywhere in a lane, or a lane containing only negative infinities, gives
 NaNs throughout. For a lane containing positive infinity and no NaNs, softmax
 gives all NaNs. Log-softmax gives NaN at each positive infinity and negative
 infinity elsewhere. [Numerical checks](../../tests/scipy/softmax/holdout.py)
+
+## Stable sorting
+
+`jj.numpy_sort(a)` sorts the last axis in ascending order. `jj.numpy_argsort(a)`
+returns the Int64 indices that put each lane in that order. Both accept a signed
+axis, or `None` for a flattened result, on owned Bool, Int64 and Float64 data.
+Equal values retain their original order. This applies to signed zeros and to
+NaNs, which sort after all numeric values with their original bits intact.
+
+Flattening a scalar produces a one-element vector. With an explicit axis, a
+scalar value sort raises and a scalar index sort accepts 0 and −1 and returns
+`[0]`. [Sorting checks](../../tests/numpy/sort/replay.mojo) · [M4 measurements](../../tests/perf/sort/README.md)

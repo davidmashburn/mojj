@@ -29,6 +29,7 @@ from .scipy_logsumexp import scipy_special_logsumexp
 from .scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 from .numpy_extrema import numpy_max, numpy_min
 from .numpy_permutations import numpy_moveaxis, numpy_swapaxes, numpy_transpose
+from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
 from .numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
 from .numpy_where import numpy_where

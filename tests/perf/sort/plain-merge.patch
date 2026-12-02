@@ -1,0 +1,24 @@
+--- a/src/mojj/numpy_sort.mojo
++++ b/src/mojj/numpy_sort.mojo
+@@ -18,9 +18 @@
+-    # Insertion-sort short runs before merging their original indices.
+-    var width = 16
+-    for lo in range(0, extent, width):
+-        for i in range(lo + 1, min(lo + width, extent)):
+-            var j = i
+-            while j > lo and less(data[start + i * stride], data[start + order[j - 1] * stride]):
+-                order[j] = order[j - 1]
+-                j -= 1
+-            order[j] = i
++    var width = 1
+@@ -62,0 +55,2 @@
++                elif T == Bool:
++                    result.bool_values[dest] = rebind[Bool](data[start + order[i] * stride])
+@@ -66,0 +61,4 @@
++
++
++def _bool_less(x: Bool, y: Bool) -> Bool:
++    return not x and y
+@@ -121 +119 @@
+-            _bool_lanes[indices](y.bool_values, extent, stride, result)
++            _sort_lanes[indices, Bool, _bool_less](y.bool_values, extent, stride, result)
