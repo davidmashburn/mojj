@@ -105,6 +105,8 @@ one signed axis from −2 through 1.
 `numpy_fliplr A` reverses the second axis.
 `numpy_transpose A` reverses the axis order.
 `diagonal A` returns the main diagonal of a rank-2 array.
+`scipy_integrate_simpson` integrates the last Float64 axis at spacing 1, and an
+axis selects that lane.
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
 An empty sum is zero, an empty mean is NaN, and an empty product is one.
 `numpy_cumsum` and `numpy_cumprod` accumulate in flattened C order by default.

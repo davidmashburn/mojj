@@ -47,6 +47,7 @@ class Step(IntEnum):
     DIAGONAL = 56
     MATMUL = 57
     SOLVE = 58
+    SCIPY_INTEGRATE_SIMPSON = 59
 
 
 _AXIS_OPERAND_MAX = 4
@@ -142,7 +143,8 @@ def bind(source, parsed):
             if pc < len(parsed) and parsed[pc] <= _AXIS_OPERAND_MAX:
                 instruction.append(parsed[pc])
                 pc += 1
-        elif step in (Step.DIFF, Step.NUMPY_SORT, Step.NUMPY_ARGSORT, Step.NUMPY_AVERAGE,
+        elif step in (Step.DIFF, Step.NUMPY_SORT, Step.NUMPY_ARGSORT,
+                      Step.SCIPY_INTEGRATE_SIMPSON, Step.NUMPY_AVERAGE,
                       Step.NUMPY_AVERAGE_WEIGHTED, Step.SCIPY_SPECIAL_LOGSUMEXP,
                       Step.SCIPY_SPECIAL_SOFTMAX, Step.SCIPY_SPECIAL_LOG_SOFTMAX,
                       Step.SUM_AXIS,

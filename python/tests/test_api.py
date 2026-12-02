@@ -1535,6 +1535,55 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A diagonal B")
 
+    def test_prepared_scipy_integrate_simpson(self):
+        from scipy import integrate
+
+        simpson = integrate.simpson
+        integrate_default = jj.prepare("scipy_integrate_simpson A")
+        integrate_axis0 = jj.prepare("scipy_integrate_simpson axis 0 A")
+        integrate_axis_1 = jj.prepare("scipy_integrate_simpson axis _1 A")
+
+        vector = np.array([1., 2., 3., 4.], dtype=np.float64)
+        actual = integrate_default(A=vector)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_allclose(actual, simpson(vector, dx=1.0))
+        self.assertEqual(actual.item(), 7.5)
+
+        cubic = np.array([0., 1., 8., 27., 64.], dtype=np.float64)
+        np.testing.assert_allclose(integrate_default(A=cubic), simpson(cubic, dx=1.0))
+        self.assertEqual(integrate_default(A=cubic).item(), 64.)
+
+        matrix = np.array([[1., 2.], [3., 4.]], dtype=np.float64)
+        for evaluate, axis in (
+            (integrate_default, -1),
+            (integrate_axis_1, -1),
+            (integrate_axis0, 0),
+        ):
+            with self.subTest(axis=axis):
+                actual = evaluate(A=matrix)
+                self.assertEqual(actual.dtype, np.float64)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_allclose(actual, simpson(matrix, axis=axis, dx=1.0))
+        np.testing.assert_allclose(integrate_default(A=matrix), [1.5, 3.5])
+        np.testing.assert_allclose(integrate_axis_1(A=matrix), [1.5, 3.5])
+        np.testing.assert_allclose(integrate_axis0(A=matrix), [2., 3.])
+
+        with self.assertRaisesRegex(ValueError, "axis out of range"):
+            integrate_default(A=np.array(1., dtype=np.float64))
+        with self.assertRaisesRegex(ValueError, "at least one sample"):
+            integrate_default(A=np.array([], dtype=np.float64))
+
+        for phrase in (
+            "scipy_integrate_simpson axis 2 A",
+            "scipy_integrate_simpson axis _3 A",
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=matrix)
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("A scipy_integrate_simpson B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")
