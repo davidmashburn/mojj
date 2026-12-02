@@ -89,6 +89,8 @@ whole-array average of an empty vector is NaN. `A numpy_average B` uses `B` as
 weights, and an axis selects that lane.
 `scipy_special_logsumexp` reduces every element when no axis is written, and an
 empty lane is negative infinity.
+`scipy_special_softmax` normalizes every element when no axis is written, keeps
+its shape, and rejects an empty reduction axis.
 `numpy_flip` reverses every axis by default. `numpy_flip axis k` reverses
 one signed axis from −2 through 1.
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.

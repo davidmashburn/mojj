@@ -1052,6 +1052,88 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare("A scipy_special_logsumexp B")
 
+    def test_prepared_scipy_special_softmax(self):
+        from scipy import special
+
+        softmax_all = jj.prepare("scipy_special_softmax A")
+        softmax_axis0 = jj.prepare("scipy_special_softmax axis 0 A")
+        softmax_axis_1 = jj.prepare("scipy_special_softmax axis _1 A")
+        cases = [
+            np.array(1.5, dtype=np.float64),
+            np.array([-1., 0., 2.], dtype=np.float64),
+            np.arange(12., dtype=np.float64).reshape(3, 4),
+        ]
+        for array in cases:
+            if array.ndim == 0:
+                actual = softmax_all(A=array)
+                expected = special.softmax(array)
+                self.assertEqual(actual.dtype, np.float64)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+                continue
+            if array.ndim == 1:
+                variants = [array]
+            else:
+                variants = [array, array.T]
+            for values in variants:
+                for axis, evaluate, expected_axis in (
+                    (None, softmax_all, None),
+                    (0, softmax_axis0, 0),
+                    (-1, softmax_axis_1, -1),
+                ):
+                    with self.subTest(shape=values.shape, axis=axis):
+                        expected = special.softmax(values, axis=expected_axis)
+                        actual = evaluate(A=values)
+                        self.assertEqual(actual.dtype, np.float64)
+                        self.assertTrue(actual.flags.owndata)
+                        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        for label, lane in (
+            ("nan lane", np.array([1., np.nan, 2.], dtype=np.float64)),
+            ("positive infinity lane", np.array([1., np.inf, 2.], dtype=np.float64)),
+            ("all negative infinity lane", np.array([-np.inf, -np.inf], dtype=np.float64)),
+        ):
+            with self.subTest(case=label):
+                expected = special.softmax(lane)
+                actual = softmax_all(A=lane)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+                self.assertTrue(np.isnan(actual).all())
+        empty_vector = np.array([], dtype=np.float64)
+        empty_two_by_zero = np.zeros((2, 0), dtype=np.float64)
+        empty_zero_by_three = np.zeros((0, 3), dtype=np.float64)
+        empty_two_by_zero_matrix = np.zeros((0, 0), dtype=np.float64)
+        for evaluate in (softmax_all,):
+            with self.subTest(shape=empty_vector.shape, evaluate="all"):
+                with self.assertRaisesRegex(ValueError, "softmax requires a nonempty reduction axis"):
+                    evaluate(A=empty_vector)
+        with self.subTest(shape=empty_two_by_zero.shape, axis=-1):
+            with self.assertRaisesRegex(ValueError, "softmax requires a nonempty reduction axis"):
+                softmax_axis_1(A=empty_two_by_zero)
+        with self.subTest(shape=empty_zero_by_three.shape, axis=0):
+            with self.assertRaisesRegex(ValueError, "softmax requires a nonempty reduction axis"):
+                softmax_axis0(A=empty_zero_by_three)
+        with self.subTest(shape=empty_two_by_zero_matrix.shape, evaluate="all"):
+            with self.assertRaisesRegex(ValueError, "softmax requires a nonempty reduction axis"):
+                softmax_all(A=empty_two_by_zero_matrix)
+        np.testing.assert_allclose(
+            softmax_axis_1(A=empty_zero_by_three),
+            special.softmax(empty_zero_by_three, axis=-1),
+            rtol=0,
+            atol=0,
+            equal_nan=True,
+        )
+        self.assertTrue(softmax_axis_1(A=empty_zero_by_three).flags.owndata)
+        for phrase, array in (
+            ("scipy_special_softmax axis 2 A", np.array([1., 2.])),
+            ("scipy_special_softmax axis _3 A", np.ones((2, 3))),
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=array)
+        with self.subTest(phrase="A scipy_special_softmax B"):
+            with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+                jj.prepare("A scipy_special_softmax B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")
