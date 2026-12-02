@@ -4,7 +4,8 @@ from std.collections import List
 from std.memory import bitcast
 from std.sys import size_of
 
-from ._numpy_layout import _axis, _numpy_shape_size, _validate_bool, _validate_float64, _validate_int64
+from ._noun_storage import _validate_owned
+from ._numpy_layout import _axis, _numpy_shape_size
 from .nouns import Noun, VECTOR_RANK
 
 
@@ -58,16 +59,28 @@ def _scalar[kind: Int](value: Int) -> Noun:
         return Noun(value != 0)
 
 
-def _reduce[kind: Int, T: ImplicitlyCopyable & Deinitable, test: def(T) thin -> Bool](
+def _constant_truth[kind: Int, value: Bool](extent: Int) -> Int:
+    comptime if kind == _Truth.ANY:
+        return Int(value and extent != 0)
+    elif kind == _Truth.ALL:
+        return Int(value or extent == 0)
+    else:
+        return extent if value else 0
+
+
+def _reduce[
+    kind: Int, T: ImplicitlyCopyable & Deinitable, test: def(T) thin -> Bool,
+    constant: Optional[Bool] = None,
+](
     y: Noun, scalar: T, data: List[T], axis: Optional[Int], keepdims: Bool,
 ) raises -> Noun:
+    # The caller validates storage and input byte width. A constant producer
+    # supplies its Boolean scalar and takes the lane extent from its signed axis.
     if y.is_scalar():
         if axis:
             _ = _axis(1, axis.value())
         return _scalar[kind](Int(test(scalar)))
 
-    if not y.is_vector():
-        _ = _numpy_shape_size["numpy truth input"](y._dimensions, size_of[T]())
     var dims = List[Int]()
     var extent = len(data)
     var selected = -1
@@ -82,40 +95,51 @@ def _reduce[kind: Int, T: ImplicitlyCopyable & Deinitable, test: def(T) thin -> 
     elif keepdims:
         dims = List[Int](length=y.rank, fill=1)
     if len(dims) == 0:
-        return _scalar[kind](_lane[kind, T, test](data, 0, extent, 1))
+        comptime if constant:
+            return _scalar[kind](_constant_truth[kind, constant.value()](extent))
+        else:
+            return _scalar[kind](_lane[kind, T, test](data, 0, extent, 1))
 
     comptime item_bytes = size_of[Int]() if kind == _Truth.COUNT else size_of[Bool]()
     var count = _numpy_shape_size["numpy truth result"](dims, item_bytes)
     var out = _scalar[kind](0)
     out.rank = VECTOR_RANK
-    if count:
-        var inner = 1
-        if selected >= 0:
-            for k in range(selected + 1, y.rank):
-                inner *= y._axis_length(k)
+    comptime if constant:
+        var reduced = _constant_truth[kind, constant.value()](extent)
         comptime if kind == _Truth.COUNT:
-            out.int_values.reserve(count)
+            out.int_values = List[Int](length=count, fill=reduced)
         else:
-            out.bool_values.reserve(count)
-        for i in range(count):
-            var start = (i // inner) * extent * inner + i % inner
-            var result = _lane[kind, T, test](data, start, extent, inner)
+            out.bool_values = List[Bool](length=count, fill=Bool(reduced))
+    else:
+        if count:
+            var inner = 1
+            if selected >= 0:
+                for k in range(selected + 1, y.rank):
+                    inner *= y._axis_length(k)
             comptime if kind == _Truth.COUNT:
-                out.int_values.append(result)
+                out.int_values.reserve(count)
             else:
-                out.bool_values.append(result != 0)
+                out.bool_values.reserve(count)
+            for i in range(count):
+                var start = (i // inner) * extent * inner + i % inner
+                var result = _lane[kind, T, test](data, start, extent, inner)
+                comptime if kind == _Truth.COUNT:
+                    out.int_values.append(result)
+                else:
+                    out.bool_values.append(result != 0)
     out.set_shape(dims)
     return out^
 
 
 def _truth[kind: Int](y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
+    _validate_owned(y)
+    if y.rank > VECTOR_RANK:
+        var width = size_of[Bool]() if y.is_bool() else size_of[Float64]()
+        _ = _numpy_shape_size["numpy truth input"](y._dimensions, width)
     if y.is_float64():
-        _validate_float64(y)
         return _reduce[kind, Float64, _float_truth](y, y.float_value, y.float_values, axis, keepdims)
     if y.is_int():
-        _validate_int64(y)
         return _reduce[kind, Int, _int_truth](y, y.int_value, y.int_values, axis, keepdims)
-    _validate_bool(y)
     return _reduce[kind, Bool, _bool_truth](y, y.bool_value, y.bool_values, axis, keepdims)
 
 

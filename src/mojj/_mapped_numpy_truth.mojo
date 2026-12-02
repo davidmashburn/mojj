@@ -1,34 +1,53 @@
-"""Whole-array reductions of the four total owned-noun NumPy classifiers."""
+"""Whole-array and contiguous-axis reductions of total NumPy classifiers."""
 
 from std.collections import List
 from ._axis_reductions import REDUCTIONS, reduction_index
 from ._syntax import Kind, Syntax
 from .nouns import Noun
 from .numpy_predicates import _negative, _Predicate, _test, _validate_predicate_input
-from .numpy_truth import _lane, _scalar, _Truth
+from .numpy_truth import _bool_truth, _constant_truth, _lane, _reduce, _scalar, _Truth
 
 
 def _composed_truth_kind[ast: Syntax, index: Int]() -> Optional[Int]:
     comptime node = ast.nodes[index]
     comptime if node.kind == Kind.COMPOSE:
         comptime consumer = ast.nodes[node.a]
-        comptime if (consumer.kind == Kind.SCIENTIFIC_REDUCTION and consumer.a == 0
+        comptime if (consumer.kind == Kind.SCIENTIFIC_REDUCTION
                      and ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE):
             comptime entry = REDUCTIONS[reduction_index(ast.name_at(consumer.position))]
             return entry.truth_kind
     return None
 
 
-def _fold[kind: Int, T: ImplicitlyCopyable & Deinitable, test: def(T) thin -> Bool](
+def _supports_truth_axis[predicate: Int](y: Noun, axis: Int) -> Bool:
+    # Constant classifiers need only the output shape. Reading through a wide
+    # stride can cost more than materializing and reducing a contiguous Bool mask.
+    if y.rank <= 1 or y.is_bool() or (y.is_int() and predicate != _Predicate.SIGN):
+        return True
+    var selected = axis if axis >= 0 else y.rank + axis
+    if selected < 0 or selected >= y.rank or len(y._dimensions) != y.rank:
+        return False
+    for i in range(selected + 1, y.rank):
+        if y._dimensions[i] != 1:
+            return False
+    return True
+
+
+def _fold[
+    kind: Int, T: ImplicitlyCopyable & Deinitable, test: def(T) thin -> Bool,
+    axis: Optional[Int],
+](
     y: Noun, scalar: T, data: List[T],
-) -> Noun:
+) raises -> Noun:
+    comptime if axis:
+        return _reduce[kind, T, test](y, scalar, data, axis, False)
     if y.is_scalar():
         return _scalar[kind](Int(test(scalar)))
     return _scalar[kind](_lane[kind, T, test](data, 0, len(data), 1))
 
 
-def _mapped_numpy_truth[predicate: Int, kind: Int](y: Noun) raises -> Noun:
-    """Evaluate a whole-array truth reduction of a total NumPy classifier."""
+def _mapped_numpy_truth[predicate: Int, kind: Int, axis: Optional[Int] = None](y: Noun) raises -> Noun:
+    """Evaluate a truth reduction after checking the classifier input."""
     comptime assert predicate == _Predicate.FINITE or predicate == _Predicate.INFINITE or (
         predicate == _Predicate.NAN or predicate == _Predicate.SIGN
     ), "expected a total NumPy classifier"
@@ -38,16 +57,14 @@ def _mapped_numpy_truth[predicate: Int, kind: Int](y: Noun) raises -> Noun:
     # A valid producer shape also fits its Bool intermediate.
     _validate_predicate_input(y)
     if y.is_float64():
-        return _fold[kind, Float64, _test[predicate]](y, y.float_value, y.float_values)
+        return _fold[kind, Float64, _test[predicate], axis](y, y.float_value, y.float_values)
     comptime if predicate == _Predicate.SIGN:
         if y.is_int():
-            return _fold[kind, Int, _negative](y, y.int_value, y.int_values)
+            return _fold[kind, Int, _negative, axis](y, y.int_value, y.int_values)
     # All remaining integer and Bool classifications are constant.
-    var n = y.length()
     comptime value = predicate == _Predicate.FINITE
-    comptime if kind == _Truth.ANY:
-        return Noun(value and n != 0)
-    elif kind == _Truth.ALL:
-        return Noun(value or n == 0)
+    comptime if axis:
+        # The constant reduction uses the original shape and no input buffer.
+        return _reduce[kind, Bool, _bool_truth, value](y, value, y.bool_values, axis, False)
     else:
-        return Noun(n if value else 0)
+        return _scalar[kind](_constant_truth[kind, value](y.length()))

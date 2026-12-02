@@ -33,6 +33,14 @@ def main() raises:
     assert_true(columns.is_int())
     assert_equal(columns.dims(), [2])
     assert_equal(columns.int_values, [2, 1])
+    var rows = Expr["numpy_all axis _1 of numpy_signbit"].monad(a2)
+    check(rows, Noun(List[Bool]([False, True])))
+    var empty_axes = Noun(List[Bool]()).with_shape([2,0,3])
+    var empty_all = Expr["numpy_all axis 1 of numpy_isnan"].monad(empty_axes)
+    check(empty_all, Noun(List[Bool](length=6, fill=True)).with_shape([2,3]))
+    var empty_count = Expr["numpy_count_nonzero axis _2 of numpy_isfinite"].monad(empty_axes)
+    assert_true(empty_count.is_int() and empty_count.dims() == List[Int]([2,3]))
+    assert_equal(empty_count.int_values, List[Int](length=6, fill=0))
     assert_equal(Expr["numpy_any of numpy_isnan"].describe(), "compose_all(numpy_any, numpy_isnan)")
     comptime assert Expr["numpy_isfinite axis 0"].ast.error != ""
     with assert_raises(contains="numpy_isinf requires one argument"):

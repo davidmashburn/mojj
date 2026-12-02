@@ -4,7 +4,7 @@ An ordinary monadic `Expr["numpy_any of numpy_isnan"]` can reduce directly over 
 
 The evaluator checks the producer's input shape, dtype and storage before reading values or taking a shortcut. A valid input also fits its Bool intermediate. Empty input gives false for any, true for all and zero for count. Source data stays in its existing storage, including scalar nouns.
 
-Only these four total classifiers are eligible. A fallible producer such as integer square must still check a late overflow even if an earlier atom decides the Boolean result. Axis and keepdims variants, user verbs and other producer/consumer combinations retain their existing evaluation.
+Only these four total classifiers are eligible. A fallible producer such as integer square must still check a late overflow even if an earlier atom decides the Boolean result. Signed-axis compositions can also fuse for contiguous lanes and dtype-constant classifiers. User verbs and other producer/consumer combinations retain their existing evaluation. [Signed-axis measurements](../predicate-axis/README.md)
 
 ## Checks
 

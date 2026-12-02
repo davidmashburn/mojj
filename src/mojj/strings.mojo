@@ -6,7 +6,7 @@ from ._optimizer import (
     _reduce_map, _sum_pair_means,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum, _supports_mapped_numpy_sum
-from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth
+from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._vector_region import _VectorRegion
 from ._window_product import _is_window_product, _window_product
@@ -237,7 +237,12 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         elif _composed_truth_kind[ast, Self.node]():
             comptime kind = _composed_truth_kind[ast, Self.node]().value()
             comptime predicate = PREDICATES[_Verb[Self.source, n.b, Self.session].predicate].classifier
-            return _mapped_numpy_truth[predicate, kind](y)
+            comptime consumer = _Verb[Self.source, n.a, Self.session]
+            comptime if consumer.has_axis:
+                if _supports_truth_axis[predicate](y, consumer.axis):
+                    return _mapped_numpy_truth[predicate, kind, consumer.axis](y)
+            else:
+                return _mapped_numpy_truth[predicate, kind](y)
         elif _supports_mapped_numpy_sum(ast, Self.node):
             comptime mean = ast.nodes[n.a].kind == Kind.NUMPY_MEAN
             var value = _mapped_numpy_sum[mean](y)
