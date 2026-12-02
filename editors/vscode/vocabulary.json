@@ -91,6 +91,7 @@
     "numpy_floor",
     "numpy_fmod",
     "numpy_gradient",
+    "numpy_heaviside",
     "numpy_hypot",
     "numpy_isfinite",
     "numpy_isinf",

@@ -1,7 +1,7 @@
 """Broadcasting scipy entropy dyads and their closed word tags."""
 from ._verb_base import WHOLE_NOUN_RANK, Verb
 from .nouns import Noun
-from .numpy_arrays import numpy_arctan2, numpy_copysign, numpy_fmod, numpy_hypot, numpy_maximum, numpy_minimum, numpy_nextafter
+from .numpy_arrays import numpy_arctan2, numpy_copysign, numpy_fmod, numpy_heaviside, numpy_hypot, numpy_maximum, numpy_minimum, numpy_nextafter
 from .scipy_entropy import scipy_special_rel_entr, scipy_special_xlog1py, scipy_special_xlogy
 
 
@@ -21,6 +21,7 @@ comptime SCIENTIFIC_DYADS = List[_DyadEntry]([
     _DyadEntry("numpy_hypot"),
     _DyadEntry("numpy_nextafter"),
     _DyadEntry("numpy_fmod"),
+    _DyadEntry("numpy_heaviside"),
 ])
 
 
@@ -57,6 +58,8 @@ struct _ScientificDyadWord[entry: _DyadEntry](Verb):
             return numpy_nextafter(x, y)
         elif Self.entry.word == "numpy_fmod":
             return numpy_fmod(x, y)
+        elif Self.entry.word == "numpy_heaviside":
+            return numpy_heaviside(x, y)
         else:
             return scipy_special_xlogy(x, y)
 

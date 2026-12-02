@@ -1889,6 +1889,65 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_fmod B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_heaviside(self):
+        evaluate = jj.prepare("A numpy_heaviside B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        payload_nan = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_nan = np.frombuffer((0xFFF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        one = np.array(1.0, dtype=np.float64)
+        pos_inf = np.array(np.inf, dtype=np.float64)
+        neg_inf = np.array(-np.inf, dtype=np.float64)
+        half = np.array(0.5, dtype=np.float64)
+        for left_bits, right_bits, expected_bits, label in (
+            (0x7FF8000000000021, 0x3FF0000000000000, 0x7FF8000000000000, "payload nan left"),
+            (0xFFF8000000000000, 0x3FF0000000000000, 0x7FF8000000000000, "negative nan left"),
+            (0x0000000000000001, 0x7FF8000000000000, 0x3FF0000000000000, "positive subnormal"),
+            (0x7FF0000000000000, 0x8000000000000000, 0x3FF0000000000000, "positive inf left"),
+            (0x3FF0000000000000, 0x7FF8000000000021, 0x3FF0000000000000, "positive x ignores h0 nan"),
+            (0x8000000000000001, 0x7FF8000000000021, 0x0, "negative subnormal"),
+            (0xFFF0000000000000, 0x7FF0000000000000, 0x0, "negative inf left"),
+            (0x0, 0x8000000000000000, 0x8000000000000000, "heaviside(+0, -0)"),
+            (0x8000000000000000, 0x0, 0x0, "heaviside(-0, +0)"),
+            (0x0, 0x7FF0000000000000, 0x7FF0000000000000, "heaviside(+0, +inf)"),
+            (0x8000000000000000, 0xFFF0000000000000, 0xFFF0000000000000, "heaviside(-0, -inf)"),
+            (0x0, 0x7FF8000000000021, 0x7FF8000000000021, "zero x preserves signaling h0"),
+            (0x8000000000000000, 0xFFF8000000000000, 0xFFF8000000000000, "zero x preserves negative nan h0"),
+        ):
+            with self.subTest(case="measured pair", label=label), np.errstate(all="ignore"):
+                left = np.frombuffer(left_bits.to_bytes(8, "little"), dtype=np.float64)[0]
+                right = np.frombuffer(right_bits.to_bytes(8, "little"), dtype=np.float64)[0]
+                expected = np.frombuffer(expected_bits.to_bytes(8, "little"), dtype=np.float64)[0]
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="np.heaviside agreement"), np.errstate(all="ignore"):
+            for left, right in (
+                (one, half),
+                (neg_inf, pos_inf),
+                (pos_zero, neg_zero),
+                (payload_nan, one),
+            ):
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                expected = np.heaviside(left, right)
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="broadcast"), np.errstate(all="ignore"):
+            left = np.array([[1.0], [0.0]], dtype=np.float64)
+            right = np.array([0.5, quiet_nan], dtype=np.float64)
+            expected = np.heaviside(left, right)
+            observed = evaluate(A=left, B=right)
+            np.testing.assert_array_equal(observed, expected)
+            for i, (act, exp) in enumerate(zip(observed.ravel(), expected.ravel())):
+                self.assertEqual(act.hex(), exp.hex(), msg=f"broadcast element {i}")
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.heaviside(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_heaviside A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_heaviside B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])

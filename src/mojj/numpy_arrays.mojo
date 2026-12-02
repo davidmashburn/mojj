@@ -397,6 +397,59 @@ def numpy_fmod(x: Noun, y: Noun) raises -> Noun:
     return _broadcast[_NumpyFmod](x, y)
 
 
+comptime _QUIET_NAN_BITS = UInt64(0x7ff8000000000000)
+
+
+@always_inline
+def _heaviside_float64(x: Float64, h0: Float64) -> Float64:
+    if isnan(x):
+        return bitcast[DType.float64](_QUIET_NAN_BITS)
+    if x > 0.0:
+        return 1.0
+    if x < 0.0:
+        return 0.0
+    return h0
+
+
+struct _NumpyHeaviside(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_heaviside requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_heaviside requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_heaviside"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _heaviside_float64(left, right)
+
+
+def numpy_heaviside(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise heaviside of two broadcastable Float64 nouns."""
+    return _broadcast[_NumpyHeaviside](x, y)
+
+
 def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     _validate_float64(x)
     _validate_float64(y)
