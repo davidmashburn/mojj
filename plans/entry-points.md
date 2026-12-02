@@ -61,7 +61,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.searchsorted` | `jj.numpy_searchsorted` | — | — | phrase; `side` only via typed enum |
 | `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
 | `numpy.gradient` | `jj.numpy_gradient` | — | — | N-D, `edge_order` only on typed API |
-| `numpy.convolve` | `jj.numpy_convolve` | `x numpy_convolve y` | phrase only | full mode; nonempty Float64 vectors; same, valid, and correlate stay typed |
+| `numpy.convolve` | `jj.numpy_convolve` | `x numpy_convolve y` | yes | full mode; nonempty Float64 vectors; same, valid, and correlate stay typed |
 | `numpy.correlate` | `jj.numpy_correlate` | — | — | same |
 | `numpy.sort` | `jj.numpy_sort` | `numpy_sort` / `numpy_sort axis k` | yes | stable; no `kind=`; phrase and prepare default to the last axis; typed `axis=None` still flattens; ranks 0–2 |
 | `numpy.argsort` | `jj.numpy_argsort` | `numpy_argsort` / `numpy_argsort axis k` | yes | same; indices are Int64; a scalar returns index 0 |
