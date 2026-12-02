@@ -50,7 +50,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.isnan` | `jj.numpy_isnan` | `numpy_isnan` | yes | same |
 | `numpy.signbit` | `jj.numpy_signbit` | `numpy_signbit` | yes | same |
 | `numpy.where` | `jj.numpy_where` | — | — | masks, optional `out`, full broadcast table |
-| `numpy.transpose` | `jj.numpy_transpose` | `numpy_transpose y` | phrase only | reverses axis order; a vector or a scalar keeps its shape; an axes list stays typed; the J verb `transpose` is unchanged |
+| `numpy.transpose` | `jj.numpy_transpose` | `numpy_transpose y` | yes | reverses axis order; ranks 0–2; an empty shape `(2, 0)` becomes `(0, 2)`; rank 3 stays outside prepare; an axes list stays typed; the J verb `transpose` is unchanged |
 | `numpy.swapaxes` | `jj.numpy_swapaxes` | — | — | — |
 | `numpy.moveaxis` | `jj.numpy_moveaxis` | — | — | — |
 | `numpy.flip` | `jj.numpy_flip` | `numpy_flip` / `numpy_flip axis k` | yes | Float64 only; ranks 0–2; axes −2…1 |
