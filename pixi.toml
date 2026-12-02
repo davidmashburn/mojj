@@ -41,7 +41,7 @@ test-optimizer = "mojo run --fp-mode contract=off -I src tests/test_optimizer.mo
 test-scientific = "mojo run --fp-mode contract=off -I src tests/test_scientific.mojo"
 test-core = "mojo run --fp-mode contract=off -I src tests/test_core.mojo"
 test-strings = "mojo run --fp-mode contract=off -I src tests/test_strings.mojo"
-test-syntax = "python3 tests/check_syntax.py"
+test-syntax = "python3 tests/check_syntax.py && mojo run -I src tests/test_numeric_literals.mojo"
 demo = "mojo run --fp-mode contract=off -I src examples/rms.mojo"
 strings-demo = "mojo run --fp-mode contract=off -I src examples/strings.mojo"
 package = "mkdir -p build && mojo precompile src/mojj -o build/mojj.mojoc"

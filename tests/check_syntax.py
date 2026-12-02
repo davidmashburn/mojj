@@ -190,6 +190,8 @@ def _negative_cases() -> list[tuple[str, str, str, str]]:
         ("overflow-integer", "9223372036854775808", "describe", "integer literal exceeds Int64 range"),
         ("underflow-integer", "_9223372036854775809", "describe", "integer literal exceeds Int64 range"),
         ("overflow-exponent", "1e309", "describe", "numeric exponent must be"),
+        ("negative-exponent-limit", "1e_309", "describe", "Mojj syntax at byte 0: numeric exponent"),
+        ("rounded-real-overflow", "1 1.7976931348623159e308", "describe", "Mojj syntax at byte 2: finite numeric literal exceeds Float64 range"),
         ("missing-exponent", "1e", "describe", "numeric exponent must be"),
         ("unsupported-primitive", "e.", "describe", "Mojj syntax at byte"),
         ("rank-fraction", '#"1.5', "describe", "rank requires"),

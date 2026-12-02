@@ -4,7 +4,7 @@ Words normalize to the same terms as symbols. Reductions build syntax nodes;
 no user noun sentence is executed by the parser.
 """
 from std.collections import List
-from std.math import isinf, round
+from std.math import inf, isinf, round
 from std.memory import bitcast
 
 from .modifiers import MAX_REPEAT_COUNT
@@ -191,6 +191,103 @@ def _digit(ch: Int) -> Bool:
     return ch >= 48 and ch <= 57
 
 
+# Decimal limbs let compile-time Expr and runtime inspection use the same exact
+# arithmetic. A phrase holds at most 512 bytes, so the mantissa is bounded.
+comptime _DECIMAL_BASE = 1_000_000_000
+
+
+def _scale_decimal(mut limbs: List[Int], factor: Int):
+    var carry = 0
+    for i in range(len(limbs)):
+        var product = limbs[i] * factor + carry
+        limbs[i] = product % _DECIMAL_BASE
+        carry = product // _DECIMAL_BASE
+    if carry:
+        limbs.append(carry)
+
+
+def _decimal_float64(
+    source: String, start: Int, end: Int, var power: Int
+) -> Float64:
+    """Round an unsigned mantissa times 10**power to nearest, ties to even."""
+    var limbs = List[Int]()
+    var limb = 0
+    var place = 1
+    var digits = 0
+    var significant = 0
+    for i in range(end - 1, start - 1, -1):
+        var ch = Int(source.as_bytes()[i])
+        if ch == 46:
+            continue
+        var digit = ch - 48
+        digits += 1
+        if digit:
+            significant = digits
+        limb += digit * place
+        place *= 10
+        if place == _DECIMAL_BASE:
+            limbs.append(limb)
+            limb = 0
+            place = 1
+    if limb:
+        limbs.append(limb)
+    var order = significant - 1 + power
+    if not significant or order < -324:
+        return 0.0
+    if order > 308:
+        return inf[DType.float64]()
+
+    # 217706/65536 approximates log2(10) to 0.000002. At every allowed
+    # decimal order, the scaled integer fits in Int64 and carries a guard
+    # bit beyond Float64 precision. Subnormals need only units of 2**-1075.
+    var shift = min(1075, 55 - ((order * 217706) >> 16))
+    # Divide by 2**k exactly as 5**k * 10**-k. Both chunk factors fit
+    # in one limb, so each limb product and its carry fit in Int64.
+    var remaining = abs(shift)
+    while remaining:
+        if shift >= 0:
+            var chunk = min(remaining, 29)
+            _scale_decimal(limbs, 1 << chunk)
+            remaining -= chunk
+        else:
+            var chunk = min(remaining, 12)
+            _scale_decimal(limbs, 5 ** chunk)
+            power -= chunk
+            remaining -= chunk
+
+    # Align the decimal point to a limb boundary. Only the presence of a
+    # nonzero fractional tail matters once the guard bit is available.
+    var fractional_limbs = -(power // 9)
+    _scale_decimal(limbs, 10 ** (power % 9))
+    var whole = 0
+    var sticky = False
+    for i in range(len(limbs) - 1, -1, -1):
+        if i >= fractional_limbs:
+            whole = whole * _DECIMAL_BASE + limbs[i]
+        elif limbs[i]:
+            sticky = True
+    for _ in range(-fractional_limbs):
+        whole *= _DECIMAL_BASE
+
+    var guard = False
+    while whole >= 1 << 53 or shift > 1074:
+        sticky = sticky or guard
+        guard = Bool(whole & 1)
+        whole >>= 1
+        shift -= 1
+    if guard and (sticky or Bool(whole & 1)):
+        whole += 1
+    if whole == 1 << 53:
+        whole >>= 1
+        shift -= 1
+    if whole < 1 << 52:
+        return bitcast[DType.float64](UInt64(whole))
+    var biased = 1075 - shift
+    if biased >= 2047:
+        return inf[DType.float64]()
+    return bitcast[DType.float64](UInt64((biased << 52) + whole - (1 << 52)))
+
+
 def _letter(ch: Int) -> Bool:
     return (ch >= 65 and ch <= 90) or (ch >= 97 and ch <= 122)
 
@@ -321,9 +418,7 @@ struct Syntax:
             self.position += 1
             var next = self.byte(self.position)
             if not _digit(next) and next != 46:
-                var infinity = bitcast[DType.float64](
-                    UInt64(0x7FF0000000000000)
-                )
+                var infinity = inf[DType.float64]()
                 if next == 95:
                     self.position += 1
                     infinity = -infinity
@@ -334,7 +429,6 @@ struct Syntax:
                 return
         # Accumulate integer magnitudes negatively to include Int.MIN exactly.
         var integer: Int = 0
-        var real: Float64 = 0.0
         var overflow = False
         var digits = 0
         while _digit(self.byte(self.position)):
@@ -345,24 +439,21 @@ struct Syntax:
                 overflow = True
             if not overflow:
                 integer = integer * 10 - digit
-            real = real * 10.0 + Float64(digit)
             self.position += 1
             digits += 1
-        if not overflow:
-            # Convert the integer part once to avoid rounding each decimal digit.
-            real = -Float64(integer)
         var is_real = False
+        var fractional_digits = 0
         if self.byte(self.position) == 46:
             is_real = True
             self.position += 1
-            var factor: Float64 = 0.1
             while _digit(self.byte(self.position)):
-                real += Float64(self.byte(self.position) - 48) * factor
-                factor *= 0.1
+                fractional_digits += 1
                 self.position += 1
                 digits += 1
         if digits == 0:
             self.fail(start, "invalid numeric literal")
+        var mantissa_end = self.position
+        var exponent = 0
         if self.byte(self.position) == 101 or self.byte(self.position) == 69:
             is_real = True
             self.position += 1
@@ -371,7 +462,6 @@ struct Syntax:
             )
             if exponent_negative or self.byte(self.position) == 43:
                 self.position += 1
-            var exponent = 0
             var exponent_digits = 0
             while _digit(self.byte(self.position)):
                 exponent = min(
@@ -383,22 +473,23 @@ struct Syntax:
                 self.fail(
                     start, "numeric exponent must be between -308 and 308"
                 )
-            for _ in range(exponent):
-                if exponent_negative:
-                    real /= 10.0
-                else:
-                    real *= 10.0
-        if not negative:
-            integer = -integer
-        else:
-            real = -real
+            if exponent_negative:
+                exponent = -exponent
         if is_real:
+            var real = _decimal_float64(
+                self.source, start + Int(negative), mantissa_end,
+                exponent - fractional_digits,
+            )
+            if negative:
+                real = -real
             if isinf(real):
                 self.fail(start, "finite numeric literal exceeds Float64 range")
             self.numbers.append(Number(NumberKind.REAL, 0, real))
         else:
             if overflow:
                 self.fail(start, "integer literal exceeds Int64 range")
+            if not negative:
+                integer = -integer
             var kind = NumberKind.INTEGER
             if integer == 0 or integer == 1:
                 kind = NumberKind.BOOLEAN

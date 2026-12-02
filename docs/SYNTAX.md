@@ -115,9 +115,12 @@ Atomic dyads use prefix shape agreement. An atom extends over every axis. A leng
 vector is not an atom and does not broadcast to a longer vector.
 
 Numeric literals include signed Int64 integers, decimal Float64 values, and
-bounded decimal exponents. J's underscore denotes a negative literal: `_3.5`,
-`1e_2`. Whitespace-separated numbers form a vector. Literal 0 and 1 use Boolean
-storage where appropriate; counts and integer arithmetic retain integer storage.
+decimal exponents from −308 through 308. Decimal values round once to the
+nearest Float64, with ties to even. Values that round to zero keep their sign.
+Values that round to infinity raise a syntax error. J's underscore denotes a
+negative sign in `_3.5` and `1e_2`. Whitespace-separated numbers form a vector.
+Literal 0 and 1 use Boolean storage where appropriate. Counts and integer
+arithmetic retain integer storage.
 `2:` denotes a constant verb. A noun at the left of a fork also denotes a
 constant branch. Noun binding supports scalar/vector nouns and noun sentences:
 `10&-`, `-&10`, `0.5&*`, `(10 + 2)&-`.
