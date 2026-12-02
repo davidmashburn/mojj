@@ -4,7 +4,7 @@ from std.collections import List
 from std.math import isinf, isnan
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Noun, NumpySignalMode, numpy_convolve, numpy_correlate
+from mojj import Expr, Noun, NumpySignalMode, numpy_convolve, numpy_correlate
 from mojj._accelerate import load_ddot, open_ddot_library
 from mojj.numpy_signal import _signal
 from oracle import oracle
@@ -46,15 +46,28 @@ def provider_and_fallback() raises:
 def main() raises:
     var a = Noun(List[Float64]([1., 2., 3.]))
     var v = Noun(List[Float64]([2., -1.]))
-    assert_equal(numpy_convolve(a, v).as_floats(), List[Float64]([2., 3., 4., -3.]))
+    var expected = List[Float64]([2., 3., 4., -3.])
+    assert_equal(numpy_convolve(a, v).as_floats(), expected)
+    assert_equal(Expr["numpy_convolve"].dyad(a, v).as_floats(), expected)
+    assert_equal(Expr["numpy_convolve"].describe(), "numpy_convolve")
+    with assert_raises(contains="requires two arguments"):
+        _ = Expr["numpy_convolve"].monad(a)
+    comptime assert Expr["numpy_convolve axis 0"].ast.error != ""
+    var isolated = Expr["numpy_convolve"].dyad(a, v)
+    isolated.float_values[0] = 99.
+    assert_equal(a.float_values[0], 1.)
     assert_equal(numpy_correlate(a, v).as_floats(), List[Float64]([0., 1.]))
     var empty = Noun(List[Float64]())
     with assert_raises(contains="nonempty"):
         _ = numpy_convolve(empty, a)
     with assert_raises(contains="nonempty"):
+        _ = Expr["numpy_convolve"].dyad(empty, a)
+    with assert_raises(contains="nonempty"):
         _ = numpy_correlate(a, empty)
     with assert_raises(contains="one-dimensional"):
         _ = numpy_convolve(a, Noun(1.))
+    with assert_raises(contains="one-dimensional"):
+        _ = Expr["numpy_convolve"].dyad(a, Noun(1.))
     with assert_raises(contains="one-dimensional"):
         _ = numpy_correlate(a.with_shape([1, 3]), v)
     with assert_raises(contains="require Float64"):

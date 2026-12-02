@@ -130,6 +130,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime SCIPY_SPECIAL_LOGSUMEXP = Self(84)
     comptime SCIPY_SPECIAL_SOFTMAX = Self(85)
     comptime SCIPY_SPECIAL_LOG_SOFTMAX = Self(86)
+    comptime NUMPY_CONVOLVE = Self(87)
 
     def is_statistic(self) -> Bool:
         return (
@@ -765,6 +766,8 @@ struct Syntax:
                         kind = Kind.MINUS
                     elif word == "numpy_add":
                         kind = Kind.NUMPY_ADD
+                    elif word == "numpy_convolve":
+                        kind = Kind.NUMPY_CONVOLVE
                     elif word == "numpy_subtract":
                         kind = Kind.NUMPY_SUBTRACT
                     elif word == "numpy_multiply":
