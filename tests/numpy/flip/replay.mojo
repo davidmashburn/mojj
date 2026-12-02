@@ -71,4 +71,20 @@ def main() raises:
         _ = Expr["numpy_flipud"].monad(Noun(7))
     comptime assert Expr["numpy_flipud axis 0"].ast.error != ""
 
+    _same(Expr["numpy_fliplr"].monad(a), numpy_fliplr(a))
+    assert_equal(Expr["numpy_fliplr"].monad(a).int_values, [3, 2, 1, 6, 5, 4])
+    assert_equal(Expr["numpy_fliplr"].monad(a).int_values[0], 3)
+    assert_equal(numpy_flipud(a).int_values[0], 4)
+    with assert_raises(contains="axis out of range"):
+        _ = Expr["numpy_fliplr"].monad(vec)
+    with assert_raises(contains="axis out of range"):
+        _ = Expr["numpy_fliplr"].monad(Noun(7))
+    var from_fliplr = Expr["numpy_fliplr"].monad(a)
+    from_fliplr.int_values[0] = 88
+    assert_equal(a.int_values[0], 1)
+    assert_equal(Expr["numpy_fliplr"].describe(), "numpy_fliplr")
+    with assert_raises(contains="requires one argument"):
+        _ = Expr["numpy_fliplr"].dyad(a, a)
+    comptime assert Expr["numpy_fliplr axis 0"].ast.error != ""
+
     print("owned numpy flip replay passed")
