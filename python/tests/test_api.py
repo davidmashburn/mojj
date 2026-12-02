@@ -1377,6 +1377,34 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A numpy_fliplr B")
 
+    def test_prepared_numpy_transpose(self):
+        transpose = jj.prepare("numpy_transpose A")
+        matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
+        expected = np.transpose(matrix)
+        self.assertEqual(expected.flat[0], 1.)
+        actual = transpose(A=matrix)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_array_equal(actual, expected)
+
+        vector = np.array([9., 17.], dtype=np.float64)
+        np.testing.assert_array_equal(transpose(A=vector), np.transpose(vector))
+        np.testing.assert_array_equal(transpose(A=vector), [9., 17.])
+
+        scalar = np.array(7., dtype=np.float64)
+        np.testing.assert_array_equal(transpose(A=scalar), np.transpose(scalar))
+
+        self.assertEqual(
+            np.transpose(np.empty((2, 0, 3), dtype=np.float64)).shape, (3, 0, 2)
+        )
+
+        empty = np.empty((2, 0), dtype=np.float64)
+        np.testing.assert_array_equal(transpose(A=empty), np.transpose(empty))
+        self.assertEqual(transpose(A=empty).shape, (0, 2))
+
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("A numpy_transpose B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")
