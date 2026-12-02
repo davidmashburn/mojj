@@ -12,7 +12,7 @@ from mojj.scipy_entropy import scipy_special_rel_entr, scipy_special_xlog1py, sc
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
 from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
-from mojj.numpy_flip import numpy_flip, numpy_flipud
+from mojj.numpy_flip import numpy_flip, numpy_fliplr, numpy_flipud
 from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
 from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
@@ -74,6 +74,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_GRADIENT = Self(51)
     comptime NUMPY_SEARCHSORTED = Self(52)
     comptime NUMPY_FLIPUD = Self(53)
+    comptime NUMPY_FLIPLR = Self(54)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -209,6 +210,9 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             return
         elif op.kind == Kind.NUMPY_FLIPUD:
             steps.append(ArrayStep.NUMPY_FLIPUD.code)
+            return
+        elif op.kind == Kind.NUMPY_FLIPLR:
+            steps.append(ArrayStep.NUMPY_FLIPLR.code)
             return
         elif op.kind == Kind.NUMPY_AVERAGE:
             steps.append(ArrayStep.NUMPY_AVERAGE.code)
@@ -724,6 +728,8 @@ def run_array(
             stack.append(numpy_gradient(y))
         elif op == ArrayStep.NUMPY_FLIPUD:
             stack.append(numpy_flipud(y))
+        elif op == ArrayStep.NUMPY_FLIPLR:
+            stack.append(numpy_fliplr(y))
         elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")
