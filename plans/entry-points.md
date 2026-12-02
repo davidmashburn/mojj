@@ -52,6 +52,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.nan_to_num` | `jj.numpy_nan_to_num` | `numpy_nan_to_num` | yes | finite values stay; every NaN becomes positive zero; infinities become the extreme finite values |
 | `numpy.angle` | `jj.numpy_angle` | `numpy_angle` | yes | a set sign bit, including −0, becomes π; a NaN keeps its bits |
 | `numpy.maximum` | `jj.numpy_maximum` | `A numpy_maximum B` | yes | broadcasting Float64 dyad; mixed signed zeros become +0; a NaN on either side makes the result NaN |
+| `numpy.minimum` | `jj.numpy_minimum` | `A numpy_minimum B` | yes | broadcasting Float64 dyad; mixed signed zeros become −0; a NaN on either side makes the result NaN |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
