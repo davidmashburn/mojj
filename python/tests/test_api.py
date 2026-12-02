@@ -1648,6 +1648,58 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_copysign B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_arctan2(self):
+        evaluate = jj.prepare("A numpy_arctan2 B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        one = np.array(1.0, dtype=np.float64)
+        neg_one = np.array(-1.0, dtype=np.float64)
+        pos_inf = np.array(np.inf, dtype=np.float64)
+        neg_inf = np.array(-np.inf, dtype=np.float64)
+        for y, x, label in (
+            (pos_zero, one, "+0 1"),
+            (neg_zero, one, "-0 1"),
+            (pos_zero, neg_one, "+0 -1"),
+            (neg_zero, neg_one, "-0 -1"),
+            (one, pos_zero, "1 +0"),
+            (one, neg_zero, "1 -0"),
+            (neg_one, pos_zero, "-1 +0"),
+            (neg_one, neg_zero, "-1 -0"),
+            (pos_inf, pos_inf, "+inf +inf"),
+            (neg_inf, pos_inf, "-inf +inf"),
+            (pos_inf, neg_inf, "+inf -inf"),
+            (neg_inf, neg_inf, "-inf -inf"),
+        ):
+            with self.subTest(case="measured pair", label=label), np.errstate(all="ignore"):
+                expected = np.arctan2(y, x)
+                observed = evaluate(A=np.array(y), B=np.array(x))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="quiet nan y"), np.errstate(all="ignore"):
+            expected = np.arctan2(quiet_nan, one)
+            observed = evaluate(A=np.array(quiet_nan), B=one)
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="quiet nan x"), np.errstate(all="ignore"):
+            expected = np.arctan2(one, quiet_nan)
+            observed = evaluate(A=one, B=np.array(quiet_nan))
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="broadcast"), np.errstate(all="ignore"):
+            y = np.array([[1.0], [-1.0]], dtype=np.float64)
+            x = np.array([1.0, pos_zero], dtype=np.float64)
+            expected = np.arctan2(y, x)
+            observed = evaluate(A=y, B=x)
+            np.testing.assert_array_equal(observed, expected)
+            for i, (act, exp) in enumerate(zip(observed.ravel(), expected.ravel())):
+                self.assertEqual(act.hex(), exp.hex(), msg=f"broadcast element {i}")
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.arctan2(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_arctan2 A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_arctan2 B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])
