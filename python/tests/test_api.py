@@ -546,6 +546,61 @@ class NumpyTests(unittest.TestCase):
         for name in ("log_expit", "erf", "erfc", "ndtr"):
             self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
 
+    def test_prepared_entropy_dyads(self):
+        try:
+            from scipy import special
+        except ImportError:
+            self.skipTest("SciPy is optional for the entropy-dyad references")
+        matrix = np.array([[0., 1., 2.], [-1., -0., 4.]], dtype=np.float64)
+        vector = np.array([1., 2., -1., np.nan], dtype=np.float64)
+        snan = np.frombuffer((0xFFF0000000012345).to_bytes(8, "little"), dtype=np.float64)[0]
+        scalar_x = np.array(1.0, dtype=np.float64)
+        scalar_y = np.array(2.0, dtype=np.float64)
+        empty = np.empty((2, 0), dtype=np.float64)
+        row = np.array([1., 2., -1.], dtype=np.float64)
+        for name in ("rel_entr", "xlogy", "xlog1py"):
+            reference = getattr(special, name)
+            evaluate = jj.prepare(f"A scipy_special_{name} B")
+            with self.subTest(name=name, case="scalar pair"), np.errstate(all="ignore"):
+                expected = reference(scalar_x, scalar_y)
+                observed = evaluate(A=scalar_x, B=scalar_y)
+                self.assertEqual(observed.shape, ())
+                self.assertTrue(observed.flags.owndata)
+                np.testing.assert_array_equal(observed, expected)
+            with self.subTest(name=name, case="scalar broadcast"), np.errstate(all="ignore"):
+                expected = reference(scalar_x, vector)
+                observed = evaluate(A=scalar_x, B=vector)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertTrue(observed.flags.owndata)
+                np.testing.assert_array_equal(observed, expected)
+            with self.subTest(name=name, case="matrix"), np.errstate(all="ignore"):
+                expected = reference(matrix, row)
+                observed = evaluate(A=matrix, B=row)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertTrue(observed.flags.owndata)
+                np.testing.assert_array_equal(observed, expected)
+            with self.subTest(name=name, case="empty"), np.errstate(all="ignore"):
+                expected = reference(empty, matrix[:, :1])
+                observed = evaluate(A=empty, B=matrix[:, :1])
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertTrue(observed.flags.owndata)
+                np.testing.assert_array_equal(observed, expected)
+            with self.subTest(name=name, case="negative zero"), np.errstate(all="ignore"):
+                expected = reference(np.array(-0.0), np.array(1.0))
+                observed = evaluate(A=np.array(-0.0), B=np.array(1.0))
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(name="rel_entr", case="rel_entr inf"), np.errstate(all="ignore"):
+            expected = special.rel_entr(0.0, -1.0)
+            observed = jj.prepare("A scipy_special_rel_entr B")(A=np.array(0.0), B=np.array(-1.0))
+            self.assertEqual(observed, expected)
+        with self.subTest(name="xlogy", case="xlogy snan"), np.errstate(all="ignore"):
+            expected = special.xlogy(0.0, snan)
+            observed = jj.prepare("A scipy_special_xlogy B")(A=np.array(0.0), B=np.array(snan))
+            self.assertTrue(math.isnan(observed) and math.isnan(expected))
+        for source in ("scipy_special_rel_entr A", "scipy_special_xlogy A"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                jj.prepare(source)
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])

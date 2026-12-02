@@ -29,6 +29,7 @@ class Step(IntEnum):
     REDUCTION = 38
     SCIENTIFIC_PREDICATE = 39
     FLIP = 40
+    SCIENTIFIC_DYAD = 41
 
 
 _AXIS_OPERAND_MAX = 4
@@ -126,7 +127,7 @@ def bind(source, parsed):
                 pc += 1
         elif step in (Step.DIFF, Step.SUM_AXIS, Step.MEAN_AXIS, Step.PROD_AXIS,
                       Step.CUMSUM_AXIS, Step.CUMPROD_AXIS, Step.SCIENTIFIC_UNARY,
-                      Step.SCIENTIFIC_PREDICATE):
+                      Step.SCIENTIFIC_PREDICATE, Step.SCIENTIFIC_DYAD):
             instruction.append(parsed[pc])
             pc += 1
         instructions.append(instruction)

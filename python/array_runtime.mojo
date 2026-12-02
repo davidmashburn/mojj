@@ -6,7 +6,9 @@ from mojj._axis_reductions import reduction_index
 from mojj._predicate_words import predicate_index
 from mojj.numpy_argextrema import numpy_argmax, numpy_argmin
 from mojj.numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
+from mojj._scientific_dyad_words import dyad_index
 from mojj._syntax import Kind, Node, Syntax
+from mojj.scipy_entropy import scipy_special_rel_entr, scipy_special_xlog1py, scipy_special_xlogy
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
 from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
@@ -52,12 +54,24 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime REDUCTION = Self(38)
     comptime SCIENTIFIC_PREDICATE = Self(39)
     comptime FLIP = Self(40)
+    comptime SCIENTIFIC_DYAD = Self(41)
 
 
 comptime _NO_AXIS = UInt8(255)
+comptime _DYAD_COUNT = 3
 comptime _AXIS_OPERAND_MAX = UInt8(4)
 comptime _REDUCTION_COUNT = 5
 comptime _PREDICATE_COUNT = 4
+
+
+def _run_scientific_dyad(index: Int, x: Noun, y: Noun) raises -> Noun:
+    if index == 0:
+        return scipy_special_rel_entr(x, y)
+    if index == 1:
+        return scipy_special_xlog1py(x, y)
+    if index == 2:
+        return scipy_special_xlogy(x, y)
+    raise Error("invalid scientific dyad")
 
 
 def _truth_compose_axis(tree: Syntax, consumer: Node) raises -> Optional[Int]:
@@ -118,6 +132,12 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.MULTIPLY.code)
         elif op.kind == Kind.NUMPY_DIVIDE:
             steps.append(ArrayStep.DIVIDE.code)
+        elif op.kind == Kind.SCIENTIFIC_DYAD:
+            var index = dyad_index(tree.name_at(op.position))
+            if index < 0:
+                raise Error("unsupported scientific operation at byte " + String(op.position))
+            steps.append(ArrayStep.SCIENTIFIC_DYAD.code)
+            steps.append(UInt8(index))
         else:
             raise Error("unsupported scientific operation at byte " + String(op.position))
         return
@@ -492,7 +512,18 @@ def run_array(
             _try_axis_region(program, size, pc, stack)
             continue
         var y = stack.pop()
-        if op == ArrayStep.SCIENTIFIC_UNARY:
+        if op == ArrayStep.SCIENTIFIC_DYAD:
+            if pc >= size:
+                raise Error("missing scientific dyad operation index")
+            if len(stack) == 0:
+                raise Error("missing scientific operand")
+            var index = Int(program[unsafe_offset=pc])
+            pc += 1
+            if index < 0 or index >= _DYAD_COUNT:
+                raise Error("invalid scientific dyad")
+            var x = stack.pop()
+            stack.append(_run_scientific_dyad(index, x, y))
+        elif op == ArrayStep.SCIENTIFIC_UNARY:
             if pc >= size:
                 raise Error("missing scientific unary operation index")
             stack.append(UnaryRegistry.run(Int(program[unsafe_offset=pc]), y))
