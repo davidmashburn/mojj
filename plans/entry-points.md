@@ -53,7 +53,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.transpose` | `jj.numpy_transpose` | — | — | phrase axes list syntax |
 | `numpy.swapaxes` | `jj.numpy_swapaxes` | — | — | — |
 | `numpy.moveaxis` | `jj.numpy_moveaxis` | — | — | — |
-| `numpy.flip` | `jj.numpy_flip` | `numpy_flip` / `numpy_flip axis k` | — | dtype beyond Bool/Int64/Float64; Python prepare |
+| `numpy.flip` | `jj.numpy_flip` | `numpy_flip` / `numpy_flip axis k` | yes | Float64 only; ranks 0–2; axes −2…1; `numpy_flipud` and `numpy_fliplr` stay typed |
 | `numpy.flipud` | `jj.numpy_flipud` | — | — | — |
 | `numpy.fliplr` | `jj.numpy_fliplr` | — | — | — |
 | `numpy.take` | `jj.numpy_take` | — | — | phrase `take`; modes beyond RAISE/WRAP/CLIP |
@@ -95,7 +95,7 @@ Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`arr
 
 2. **`keepdims` on phrase and prepare** — Typed `numpy_sum`, `numpy_mean`, `numpy_prod`, `numpy_min`, `numpy_max`, `numpy_var`, `numpy_std`, and truth/index reductions already accept keyword-only `keepdims=True` (inventory A2); phrase and Python paths do not. Exposing the existing typed flag in the emitter would close a contract gap without new kernels.
 
-3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_sort`, `numpy_argsort`, `numpy_concatenate`, `numpy_stack`, and `numpy_average` are typed-verified slices with no parser words. `numpy_flip` is a phrase; `numpy_flipud` and `numpy_fliplr` stay typed. Python prepare still does not accept flip. Adding the missing phrase spellings plus `emit_array` steps would let Python callers reuse the same fixtures as native replay.
+3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_sort`, `numpy_argsort`, `numpy_concatenate`, `numpy_stack`, and `numpy_average` are typed-verified slices with no parser words. `numpy_flip` is a phrase and Python prepare accepts it for Float64 ranks 0–2 ([`a7d2560`](https://github.com/davidmashburn/mojj/commit/a7d2560)). `numpy_flipud` and `numpy_fliplr` stay typed. Adding the missing phrase spellings plus `emit_array` steps would let Python callers reuse the same fixtures as native replay.
 
 4. **Done — entropy dyad phrases.** `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are dyadic phrases over the typed kernels ([`76de5c4`](https://github.com/davidmashburn/mojj/commit/76de5c4)). Python prepare does not accept them yet.
 
