@@ -259,3 +259,17 @@ sum of two large samples can overflow even when the exact panel is finite.
 When there are zero lanes, Mojj returns an empty result without evaluating
 coordinate differences. NumPy's warning controls have no counterpart here.
 [Ordered-scan checks](../../tests/scipy/cumulative_trapezoid/holdout.py)
+
+## Weighted average
+
+`jj.numpy_average(y, axis=None, weights=w, keepdims=False)` averages owned
+Float64 samples over the whole array or a signed axis. Weights can have the
+same shape as the samples, or be a vector matching the selected axis. The
+weighted reduction rounds each product and follows the same summation order
+as multiplying first, without storing the product array. Negative weights are
+valid. Any computed zero weight sum raises before the products are evaluated.
+
+Without weights, this follows NumPy average's empty-output behavior. For shape
+`(0, 3)` reduced along axis 1, an unweighted call raises; matching empty
+weights return an empty result. Axis-vector weights with a zero sum raise
+even when the output is empty. [Pinned comparisons](../../tests/numpy/average/holdout.py)
