@@ -53,9 +53,9 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.transpose` | `jj.numpy_transpose` | — | — | phrase axes list syntax |
 | `numpy.swapaxes` | `jj.numpy_swapaxes` | — | — | — |
 | `numpy.moveaxis` | `jj.numpy_moveaxis` | — | — | — |
-| `numpy.flip` | `jj.numpy_flip` | `numpy_flip` / `numpy_flip axis k` | yes | Float64 only; ranks 0–2; axes −2…1; `numpy_fliplr` stays typed |
-| `numpy.flipud` | `jj.numpy_flipud` | `numpy_flipud y` | yes | reverses axis 0; a scalar raises; `numpy_fliplr` stays typed |
-| `numpy.fliplr` | `jj.numpy_fliplr` | — | — | — |
+| `numpy.flip` | `jj.numpy_flip` | `numpy_flip` / `numpy_flip axis k` | yes | Float64 only; ranks 0–2; axes −2…1 |
+| `numpy.flipud` | `jj.numpy_flipud` | `numpy_flipud y` | yes | reverses axis 0; a scalar raises |
+| `numpy.fliplr` | `jj.numpy_fliplr` | `numpy_fliplr y` | phrase only | reverses axis 1; a vector or a scalar raises |
 | `numpy.take` | `jj.numpy_take` | — | — | phrase `take`; modes beyond RAISE/WRAP/CLIP |
 | `numpy.take_along_axis` | `jj.numpy_take_along_axis` | — | — | phrase gather syntax |
 | `numpy.searchsorted` | `jj.numpy_searchsorted` | `sorted numpy_searchsorted keys` | yes | side LEFT; Int64 indices with the shape of the keys; RIGHT stays typed; a non-vector search array is an error |
