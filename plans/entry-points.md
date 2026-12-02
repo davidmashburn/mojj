@@ -23,6 +23,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.sin` | `jj.numpy_sin` | `numpy_sin` | yes | same |
 | `numpy.cos` | `jj.numpy_cos` | `numpy_cos` | yes | same |
 | `numpy.tanh` | `jj.numpy_tanh` | `numpy_tanh` | yes | same |
+| `numpy.sign` | `jj.numpy_sign` | `numpy_sign` | yes | keeps the sign bit of a zero; NumPy 2.5 returns positive zero for a negative zero; a NaN payload stays intact |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
