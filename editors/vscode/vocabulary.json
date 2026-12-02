@@ -105,6 +105,7 @@
     "scipy_special_erfc",
     "scipy_special_expit",
     "scipy_special_log_expit",
+    "scipy_special_log_softmax",
     "scipy_special_logsumexp",
     "scipy_special_ndtr",
     "scipy_special_rel_entr",
@@ -145,6 +146,7 @@
     "numpy_std",
     "numpy_sum",
     "numpy_var",
+    "scipy_special_log_softmax",
     "scipy_special_logsumexp",
     "scipy_special_softmax"
   ],
