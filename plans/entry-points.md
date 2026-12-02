@@ -68,6 +68,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.nanmax` | `jj.numpy_nanmax` | `numpy_nanmax` / `numpy_nanmax axis k` | yes | Float64 reduction; skips NaNs when a finite value is present; mixed zeros become +0; an all-NaN lane returns the first NaN with quiet bit 51 set |
 | `numpy.nansum` | `jj.numpy_nansum` | `numpy_nansum` / `numpy_nansum axis k` | yes | Float64 reduction; starts at +0 and skips NaNs; a lone −0 becomes +0; an empty or all-NaN lane stays +0 |
 | `numpy.nanprod` | `jj.numpy_nanprod` | `numpy_nanprod` / `numpy_nanprod axis k` | yes | Float64 reduction; starts at +1 and skips NaNs; a lone −0 stays −0; an empty or all-NaN lane is +1 |
+| `numpy.nanmean` | `jj.numpy_nanmean` | `numpy_nanmean` / `numpy_nanmean axis k` | yes | Float64 reduction; averages only finite values from a +0 sum; a lone −0 becomes +0; an empty or all-NaN lane is quiet NaN `0x7ff8000000000000` |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
