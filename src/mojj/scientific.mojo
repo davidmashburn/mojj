@@ -4,6 +4,7 @@ from std.collections import List
 from std.ffi import external_call
 from std.math import expm1
 
+from ._float64 import _rounded_intermediate
 from ._pairwise_sum import _Float64Source, _pairwise_sum
 from .core import ScalarOp
 
@@ -76,7 +77,8 @@ struct _Panels[
 
     def at(self, index: Int) -> Float64:
         var adjacent = self.y[unsafe_offset=index + 1] + self.y[unsafe_offset=index]
-        return self.spacing.at(index) * adjacent / 2.0
+        # Each panel rounds before either an ordered prefix or a pairwise sum.
+        return _rounded_intermediate(self.spacing.at(index) * adjacent / 2.0)
 
 
 def _total_area[S: _Float64Source](panels: S, count: Int) -> Float64:

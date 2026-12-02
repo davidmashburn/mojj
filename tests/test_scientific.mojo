@@ -7,6 +7,21 @@ import mojj as jj
 
 
 def check_panel_reductions() raises:
+    var tiny = bitcast[DType.float64](UInt64(1))
+    var y = List[Float64]([0., 2., 1.])
+    # The two panels are 1 and 1.5 minimum subnormals. Round the latter to 2
+    # before summing. Fusing its halving with the previous prefix gives 2.
+    var ordinary = jj.cumulative_trapezoid(y, tiny)
+    assert_equal(bitcast[DType.uint64](ordinary[0]), UInt64(1))
+    assert_equal(bitcast[DType.uint64](ordinary[1]), UInt64(3))
+    var x = List[Float64]([2. * tiny, tiny, 0.])
+    var descending = jj.cumulative_trapezoid(y, x, initial=-0.)
+    assert_equal(bitcast[DType.uint64](descending[0]), UInt64(0x8000000000000000))
+    assert_equal(bitcast[DType.uint64](descending[1]), UInt64(0x8000000000000001))
+    assert_equal(bitcast[DType.uint64](descending[2]), UInt64(0x8000000000000003))
+    assert_equal(bitcast[DType.uint64](jj.trapezoid(y, tiny)), UInt64(3))
+    assert_equal(bitcast[DType.uint64](jj.trapezoid(y, x)), UInt64(0x8000000000000003))
+
     # Pinned NumPy 2.5.5 / SciPy 1.18.0 totals at pairwise grouping boundaries.
     var counts: List[Int] = [7, 8, 9, 127, 128, 129, 8193, 24001]
     var totals: List[Float64] = [0, 4, 6, 108, 112, 120, 8176, 23990]
