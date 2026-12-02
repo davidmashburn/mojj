@@ -17,6 +17,7 @@ from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
 from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
 from mojj.numpy_average import numpy_average
+from mojj.scipy_logsumexp import scipy_special_logsumexp
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
 from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
@@ -61,6 +62,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_ARGSORT = Self(43)
     comptime NUMPY_AVERAGE = Self(44)
     comptime NUMPY_AVERAGE_WEIGHTED = Self(45)
+    comptime SCIPY_SPECIAL_LOGSUMEXP = Self(46)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -192,6 +194,14 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
                 return
             var avg_axis = tree.numbers[tree.nodes[op.a].a].integer
             steps.append(UInt8(avg_axis + 2) if -2 <= avg_axis <= 1 else 4)
+            return
+        elif op.kind == Kind.SCIPY_SPECIAL_LOGSUMEXP:
+            steps.append(ArrayStep.SCIPY_SPECIAL_LOGSUMEXP.code)
+            if not op.a:
+                steps.append(_NO_AXIS)
+                return
+            var lse_axis = tree.numbers[tree.nodes[op.a].a].integer
+            steps.append(UInt8(lse_axis + 2) if -2 <= lse_axis <= 1 else 4)
             return
         elif op.kind == Kind.NUMPY_FLIP:
             steps.append(ArrayStep.FLIP.code)
@@ -638,6 +648,17 @@ def run_array(
                 if average_encoded >= 4:
                     raise Error("axis out of range for scientific reduction")
                 stack.append(numpy_average(y, average_encoded - 2))
+        elif op == ArrayStep.SCIPY_SPECIAL_LOGSUMEXP:
+            if pc >= size:
+                raise Error("missing scientific axis")
+            var logsumexp_encoded = Int(program[unsafe_offset=pc])
+            pc += 1
+            if logsumexp_encoded == Int(_NO_AXIS):
+                stack.append(scipy_special_logsumexp(y))
+            else:
+                if logsumexp_encoded >= 4:
+                    raise Error("axis out of range for scientific reduction")
+                stack.append(scipy_special_logsumexp(y, logsumexp_encoded - 2))
         elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")

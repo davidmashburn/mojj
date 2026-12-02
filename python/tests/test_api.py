@@ -981,6 +981,77 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "division by zero"):
             average_axis_1(A=empty_rows)
 
+    def test_prepared_scipy_special_logsumexp(self):
+        from scipy import special
+
+        logsumexp_all = jj.prepare("scipy_special_logsumexp A")
+        logsumexp_axis0 = jj.prepare("scipy_special_logsumexp axis 0 A")
+        logsumexp_axis_1 = jj.prepare("scipy_special_logsumexp axis _1 A")
+        cases = [
+            np.array(1.5, dtype=np.float64),
+            np.array([], dtype=np.float64),
+            np.array([-1., 0., 2.], dtype=np.float64),
+            np.arange(12., dtype=np.float64).reshape(3, 4),
+        ]
+        for array in cases:
+            if array.ndim == 0:
+                actual = logsumexp_all(A=array)
+                expected = special.logsumexp(array)
+                self.assertEqual(actual.dtype, np.float64)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+                continue
+            if array.ndim == 1:
+                variants = [array]
+            else:
+                variants = [array, array.T, array[:0], array[:, :0]]
+            for values in variants:
+                for axis, evaluate, expected_axis in (
+                    (None, logsumexp_all, None),
+                    (0, logsumexp_axis0, 0),
+                    (-1, logsumexp_axis_1, -1),
+                ):
+                    with self.subTest(shape=values.shape, axis=axis):
+                        if expected_axis is None and values.size == 0 and values.ndim >= 2:
+                            actual = evaluate(A=values)
+                            self.assertEqual(actual.dtype, np.float64)
+                            self.assertTrue(actual.flags.owndata)
+                            np.testing.assert_allclose(
+                                actual, -np.inf, rtol=0, atol=0, equal_nan=True
+                            )
+                            continue
+                        expected = special.logsumexp(values, axis=expected_axis)
+                        actual = evaluate(A=values)
+                        self.assertEqual(actual.dtype, np.float64)
+                        self.assertTrue(actual.flags.owndata)
+                        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        empty_two_by_zero = np.zeros((2, 0), dtype=np.float64)
+        empty_zero_by_three = np.zeros((0, 3), dtype=np.float64)
+        np.testing.assert_allclose(
+            logsumexp_axis_1(A=empty_two_by_zero),
+            special.logsumexp(empty_two_by_zero, axis=-1),
+            rtol=0,
+            atol=0,
+            equal_nan=True,
+        )
+        np.testing.assert_allclose(
+            logsumexp_axis0(A=empty_zero_by_three),
+            special.logsumexp(empty_zero_by_three, axis=0),
+            rtol=0,
+            atol=0,
+            equal_nan=True,
+        )
+        for phrase, array in (
+            ("scipy_special_logsumexp axis 2 A", np.array([1., 2.])),
+            ("scipy_special_logsumexp axis _3 A", np.ones((2, 3))),
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=array)
+        with self.subTest(phrase="A scipy_special_logsumexp B"):
+            with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+                jj.prepare("A scipy_special_logsumexp B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")

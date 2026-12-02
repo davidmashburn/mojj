@@ -87,6 +87,8 @@ zero and `numpy_sort` without an explicit axis is invalid.
 default to the last axis. An empty reduced lane raises an error, while a
 whole-array average of an empty vector is NaN. `A numpy_average B` uses `B` as
 weights, and an axis selects that lane.
+`scipy_special_logsumexp` reduces every element when no axis is written, and an
+empty lane is negative infinity.
 `numpy_flip` reverses every axis by default. `numpy_flip axis k` reverses
 one signed axis from −2 through 1.
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
