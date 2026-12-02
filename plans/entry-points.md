@@ -32,6 +32,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.log2` | `jj.numpy_log2` | `numpy_log2` | yes | powers of two are exact; both zeros become negative infinity |
 | `numpy.log10` | `jj.numpy_log10` | `numpy_log10` | yes | powers of ten are exact; both zeros become negative infinity |
 | `numpy.exp2` | `jj.numpy_exp2` | `numpy_exp2` | yes | small integers are exact; both zeros become positive one; negative infinity becomes positive zero |
+| `numpy.square` | `jj.numpy_square` | `numpy_square` | yes | both zeros become positive zero; both infinities become positive infinity |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
