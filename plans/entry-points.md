@@ -67,7 +67,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.argsort` | `jj.numpy_argsort` | `numpy_argsort` / `numpy_argsort axis k` | yes | same; indices are Int64; a scalar returns index 0 |
 | `numpy.concatenate` | `jj.numpy_concatenate` | — | — | phrase join; tuples, casting policy |
 | `numpy.stack` | `jj.numpy_stack` | — | — | same |
-| `numpy.average` | `jj.numpy_average` | `numpy_average` / `numpy_average axis k` | yes | unweighted only; no axis averages every element; empty lane errors; weights and `keepdims` stay typed |
+| `numpy.average` | `jj.numpy_average` | `numpy_average` / `data numpy_average weights` / `data numpy_average axis k weights` | unweighted yes; weighted phrase only | no axis averages every element; empty lane errors; `keepdims` stays typed; Python prepare does not accept weights yet |
 | `scipy.special.entr` | `jj.scipy_special_entr` | `scipy_special_entr` | yes | `out=`; map–reduce fusion is phrase-only composition |
 | `scipy.special.rel_entr` | `jj.scipy_special_rel_entr` | `scipy_special_rel_entr` | yes | ranks 0–2; `out=` |
 | `scipy.special.xlogy` | `jj.scipy_special_xlogy` | `scipy_special_xlogy` | yes | same |
@@ -95,7 +95,7 @@ Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`arr
 
 2. **`keepdims` on phrase and prepare** — Typed `numpy_sum`, `numpy_mean`, `numpy_prod`, `numpy_min`, `numpy_max`, `numpy_var`, `numpy_std`, and truth/index reductions already accept keyword-only `keepdims=True` (inventory A2); phrase and Python paths do not. Exposing the existing typed flag in the emitter would close a contract gap without new kernels.
 
-3. **Array integration helpers** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_concatenate`, and `numpy_stack` are typed-verified slices with no parser words. Unweighted `numpy_average` is a phrase and Python prepare accepts it at ranks 0–2 ([`310f6d9`](https://github.com/davidmashburn/mojj/commit/310f6d9), [`8924484`](https://github.com/davidmashburn/mojj/commit/8924484)). No axis averages every element. An empty lane is an error. Weights and `keepdims` stay typed.
+3. **Array integration helpers** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_concatenate`, and `numpy_stack` are typed-verified slices with no parser words. `numpy_average` is a phrase for the unweighted reduction and for weights on the right ([`310f6d9`](https://github.com/davidmashburn/mojj/commit/310f6d9), [`56a2e12`](https://github.com/davidmashburn/mojj/commit/56a2e12)). Python prepare runs only the unweighted form ([`8924484`](https://github.com/davidmashburn/mojj/commit/8924484)). `keepdims` stays typed.
 
 4. **Done — entropy dyad phrases and prepare.** `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are dyadic phrases ([`76de5c4`](https://github.com/davidmashburn/mojj/commit/76de5c4)). Python prepare calls the same typed kernels at ranks 0–2 ([`0f1b0f3`](https://github.com/davidmashburn/mojj/commit/0f1b0f3)). A one-argument phrase is rejected.
 
