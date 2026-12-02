@@ -42,10 +42,10 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.max` | `jj.numpy_max` | `numpy_max` / `numpy_max axis k` | yes | same |
 | `numpy.argmin` | `jj.numpy_argmin` | `numpy_argmin` / `numpy_argmin axis k` | yes | Float64 only; ranks 0–2; axes −2…1; no `keepdims`; empty reduction still errors |
 | `numpy.argmax` | `jj.numpy_argmax` | `numpy_argmax` / `numpy_argmax axis k` | yes | same |
-| `numpy.any` | `jj.numpy_any` | `numpy_any` / `numpy_any axis k` | yes | same; `(numpy_any of numpy_isnan) A` still rejected |
-| `numpy.all` | `jj.numpy_all` | `numpy_all` / `numpy_all axis k` | yes | same |
-| `numpy.count_nonzero` | `jj.numpy_count_nonzero` | `numpy_count_nonzero` / `… axis k` | yes | same; result is Int64 |
-| `numpy.isfinite` | `jj.numpy_isfinite` | `numpy_isfinite` | yes | Float64 only; Boolean result; composition with a reduction is not prepared |
+| `numpy.any` | `jj.numpy_any` | `numpy_any` / `numpy_any axis k` | yes | same; also `numpy_any` of the four predicates, with or without one axis |
+| `numpy.all` | `jj.numpy_all` | `numpy_all` / `numpy_all axis k` | yes | same, including the four predicate compositions |
+| `numpy.count_nonzero` | `jj.numpy_count_nonzero` | `numpy_count_nonzero` / `… axis k` | yes | same; result is Int64; also the four predicate compositions |
+| `numpy.isfinite` | `jj.numpy_isfinite` | `numpy_isfinite` | yes | Float64 only; Boolean result; prepared under `numpy_all`, `numpy_any`, and `numpy_count_nonzero` |
 | `numpy.isinf` | `jj.numpy_isinf` | `numpy_isinf` | yes | same |
 | `numpy.isnan` | `jj.numpy_isnan` | `numpy_isnan` | yes | same |
 | `numpy.signbit` | `jj.numpy_signbit` | `numpy_signbit` | yes | same |
@@ -99,4 +99,4 @@ Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`arr
 
 4. **Binary entropy family phrases** — `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are typed and tested; only `scipy_special_entr` is a unary phrase today. Dyad registration mirroring `numpy_add` would unlock prepared sentences for common SciPy statistics without new math.
 
-5. **Predicate–reduce fusion in Python** — Native fusion (`numpy_any of numpy_isnan`, etc.) is documented and measured; prepare rejects it. Extending the closed region in [`array_runtime.mojo`](/Users/davmash/code/mojj/python/array_runtime.mojo) to classifier-tagged lanes would match eager phrase behavior already shipped in Mojo.
+5. **Done — prepare accepts twelve predicate reductions.** `numpy_all`, `numpy_any`, and `numpy_count_nonzero` over the four predicates run as two existing steps ([`6f5c80a`](https://github.com/davidmashburn/mojj/commit/6f5c80a)). This matches NumPy values, including one axis. It does not use the fused phrase reader. `numpy_argmax`, `numpy_argmin`, `numpy_sum`, and a non-predicate producer stay rejected.
