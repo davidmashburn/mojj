@@ -126,3 +126,15 @@ including duplicates and explicit zeros, contributes one fused multiply-add
 in row storage order. SciPy wheels using separate multiplication and addition
 can differ on rounding-sensitive rows. The final row offset determines the used capacity.
 The result contains one value per row, including zero for an empty row.
+
+## Log-sum-exp
+
+`jj.scipy_special_logsumexp(y, axis=None)` reduces an unweighted Float64
+array over all atoms or one signed axis. Each empty lane returns negative
+infinity, including a whole multidimensional empty array. SciPy 1.18.0 raises
+on the latter input. The calculation scales very small terms before summing
+them, which can recover a representable result when individual exponentials
+underflow. Near cancellation, the observed absolute error can be small while
+the result differs by many ULPs. A 16-term M4 case near 0.03279 differed by
+32 result ULPs (2.22 × 10⁻¹⁶ absolute). Near zero, even the sign of the
+mathematical result can be lost to rounding. [Accuracy checks](../../tests/scipy/logsumexp/holdout.py)
