@@ -1204,6 +1204,37 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_rad2deg B")
 
+    def test_prepared_numpy_sinc(self):
+        evaluate = jj.prepare("numpy_sinc A")
+        vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
+        matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
+        empty = matrix[:, :0]
+        one = np.frombuffer((0x3FF0000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        for array in (
+            vector,
+            matrix,
+            matrix.T,
+            np.array(np.inf),
+            np.array(-np.inf),
+            np.array(np.nan),
+            empty,
+        ):
+            with self.subTest(shape=array.shape), np.errstate(divide="ignore", invalid="ignore"):
+                expected = np.sinc(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                finite_nonzero = np.isfinite(expected) & (expected != 0.0)
+                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
+                if finite_nonzero.any():
+                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+        for value in (-0.0, 0.0):
+            with self.subTest(zero=value), np.errstate(divide="ignore", invalid="ignore"):
+                observed = evaluate(A=np.array(value))
+                self.assertEqual(observed.item(), one)
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_sinc B")
+
     def test_prepared_numpy_sinh(self):
         evaluate = jj.prepare("numpy_sinh A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)

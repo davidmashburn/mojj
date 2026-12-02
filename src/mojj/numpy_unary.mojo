@@ -1,6 +1,8 @@
 """Shape-preserving Float64 unary words with statically selected scalar kernels."""
 
 from std.ffi import external_call
+from std.math import isinf, isnan, nan
+from std.memory import bitcast
 
 from ._unary_word import _UnaryWord
 from ._verb_base import Verb
@@ -73,6 +75,26 @@ struct _Rad2Deg(ScalarOp):
     @staticmethod
     def describe() -> String:
         return "rad2deg"
+
+
+struct _Sinc(ScalarOp):
+    comptime _Pi = bitcast[DType.float64](UInt64(0x400921fb54442d18))
+    comptime _One = bitcast[DType.float64](UInt64(0x3ff0000000000000))
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if isnan(x):
+            return x
+        if isinf(x):
+            return nan[DType.float64]()
+        if x == 0.0:
+            return Self._One
+        var px = Self._Pi * x
+        return external_call["sin", Float64](px) / px
+
+    @staticmethod
+    def describe() -> String:
+        return "sinc"
 
 
 struct _Negative(ScalarOp):
@@ -150,6 +172,7 @@ comptime _WordArccos = _UnaryWord["numpy_arccos", _Libm["acos"]]
 comptime _WordTan = _UnaryWord["numpy_tan", _Libm["tan"]]
 comptime _WordDeg2Rad = _UnaryWord["numpy_deg2rad", _Deg2Rad]
 comptime _WordRad2Deg = _UnaryWord["numpy_rad2deg", _Rad2Deg]
+comptime _WordSinc = _UnaryWord["numpy_sinc", _Sinc]
 
 
 struct _Registry[*words: Verb]:
@@ -205,6 +228,7 @@ comptime UnaryRegistry = _Registry[
     _WordTan,
     _WordDeg2Rad,
     _WordRad2Deg,
+    _WordSinc,
 ]
 
 
@@ -242,6 +266,10 @@ def numpy_absolute(y: Noun) raises -> Noun:
 
 def numpy_sin(y: Noun) raises -> Noun:
     return _WordSin.monad(y)
+
+
+def numpy_sinc(y: Noun) raises -> Noun:
+    return _WordSinc.monad(y)
 
 
 def numpy_cos(y: Noun) raises -> Noun:

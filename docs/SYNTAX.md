@@ -206,7 +206,7 @@ and an Int64 together raise a dtype error. The literals
 offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 
 The shape-preserving unary words are `numpy_absolute`, `numpy_acosh`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sqrt`, `numpy_square`,
-`numpy_exp`, `numpy_exp2`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_log10`, `numpy_log2`, `numpy_sin`, `numpy_sinh`,
+`numpy_exp`, `numpy_exp2`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_log10`, `numpy_log2`, `numpy_sin`, `numpy_sinc`, `numpy_sinh`,
 `numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`,
 `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_ndtr`,
 `scipy_special_entr`, `numpy_sign`, `numpy_ceil`, `numpy_floor`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_reciprocal`, `numpy_rint`, and `numpy_cbrt`. The broadcasting dyadic words are
