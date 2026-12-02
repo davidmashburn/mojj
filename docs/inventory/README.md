@@ -35,6 +35,23 @@ The [offline replay](../../tests/numpy/replay.mojo) checks results against
 fixtures from NumPy 2.5.5. Compatibility here covers value, dtype, shape and
 the listed failure cases for owned Float64 nouns.
 
+## One-dimensional interpolation
+
+`jj.numpy_interp(x, xp, fp)` preserves the shape of Float64 queries. The knot
+vectors must be nonempty and equal in length. Coordinates may repeat and must
+be nondecreasing and free of NaNs. An exact duplicate returns its last sample.
+Optional `left` and `right` values fill queries outside the knot range.
+Interior samples use a fused multiply-add. NumPy builds that round the
+multiply and add separately can differ in the last bit.
+
+## Sampled derivatives
+
+`jj.numpy_gradient(y)` returns the first derivative at each point of a
+one-dimensional Float64 vector. Pass uniform Float64 spacing or one coordinate
+per sample as the second argument. Use `edge_order=1` (default) or `2` to
+choose the endpoint formula. Zero spacing and repeated coordinates follow
+NumPy’s Float64 IEEE arithmetic.
+
 ## One-dimensional signals
 
 `jj.numpy_convolve(a, v)` returns the full convolution of two nonempty

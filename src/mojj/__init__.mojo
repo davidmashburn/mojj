@@ -16,6 +16,8 @@ from .spatial_distance import (
     scipy_spatial_distance_euclidean, scipy_spatial_distance_sqeuclidean,
 )
 
+from .numpy_gradient import numpy_gradient
+from .numpy_interp import numpy_interp
 from .numpy_signal import NumpySignalMode, numpy_convolve, numpy_correlate
 from .numpy_unary import (
     numpy_absolute, numpy_cos, numpy_exp, numpy_expm1, numpy_log, numpy_log1p,
