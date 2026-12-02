@@ -1340,6 +1340,56 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("matmul A")
 
+    def test_prepared_solve(self):
+        solve = jj.prepare("A solve B")
+        left = np.array([[0., 2.], [1., 1.]], dtype=np.float64)
+        right = np.array([4., 3.], dtype=np.float64)
+        expected = np.linalg.solve(left, right)
+        actual = solve(A=left, B=right)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_allclose(actual, [1., 2.], rtol=0, atol=0)
+        np.testing.assert_array_equal(left, [[0., 2.], [1., 1.]])
+        np.testing.assert_array_equal(right, [4., 3.])
+
+        multi_rhs = np.array([[4., 1.], [3., 0.]], dtype=np.float64)
+        expected_multi = np.linalg.solve(left, multi_rhs)
+        actual_multi = solve(A=left, B=multi_rhs)
+        self.assertEqual(actual_multi.shape, (2, 2))
+        self.assertTrue(actual_multi.flags.owndata)
+        np.testing.assert_allclose(actual_multi, expected_multi, rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_allclose(actual_multi, [[1., -0.5], [2., 0.5]], rtol=0, atol=0)
+        np.testing.assert_array_equal(left, [[0., 2.], [1., 1.]])
+        np.testing.assert_array_equal(multi_rhs, [[4., 1.], [3., 0.]])
+
+        nonsquare = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "square"):
+            solve(A=nonsquare, B=right)
+
+        mismatch = np.array([1., 2., 3.], dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "leading axis"):
+            solve(A=left, B=mismatch)
+
+        singular = np.array([[1., 2.], [2., 4.]], dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "singular"):
+            solve(A=singular, B=np.array([3., 6.], dtype=np.float64))
+
+        nan_left = np.array([[1., np.nan], [3., 4.]], dtype=np.float64)
+        with self.assertRaisesRegex(ValueError, "finite"):
+            solve(A=nan_left, B=right)
+
+        empty_a = np.empty((0, 0), dtype=np.float64)
+        empty_b = np.empty(0, dtype=np.float64)
+        actual_empty = solve(A=empty_a, B=empty_b)
+        self.assertEqual(actual_empty.dtype, np.float64)
+        self.assertTrue(actual_empty.flags.owndata)
+        np.testing.assert_array_equal(actual_empty, np.linalg.solve(empty_a, empty_b))
+        self.assertEqual(actual_empty.shape, (0,))
+
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("solve A")
+
     def test_prepared_numpy_searchsorted(self):
         searchsorted = jj.prepare("A numpy_searchsorted B")
         sorted_vec = np.array([1, 2, 2, 3], dtype=np.float64)

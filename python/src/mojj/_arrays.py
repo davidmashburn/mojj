@@ -46,6 +46,7 @@ class Step(IntEnum):
     NUMPY_TRANSPOSE = 55
     DIAGONAL = 56
     MATMUL = 57
+    SOLVE = 58
 
 
 _AXIS_OPERAND_MAX = 4

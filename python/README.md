@@ -90,6 +90,7 @@ weights, and an axis selects that lane.
 `A numpy_convolve B` is full-mode convolution of two nonempty Float64 vectors.
 `A numpy_correlate B` is valid-mode correlation of two nonempty Float64 vectors.
 `A matmul B` multiplies two Float64 matrices.
+`A solve B` solves the square Float64 system `A x = B`.
 `A numpy_searchsorted B` returns Int64 insertion indices for side LEFT.
 `numpy_gradient A` is the first derivative of a Float64 vector with spacing 1 and edge order 1.
 `scipy_special_logsumexp` reduces every element when no axis is written, and an
