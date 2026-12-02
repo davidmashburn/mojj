@@ -35,12 +35,23 @@ The [offline replay](../../tests/numpy/replay.mojo) checks results against
 fixtures from NumPy 2.5.5. Compatibility here covers value, dtype, shape and
 the listed failure cases for owned Float64 nouns.
 
+## One-dimensional signals
+
+`jj.numpy_convolve(a, v)` returns the full convolution of two nonempty
+Float64 vectors. `jj.numpy_correlate(a, v)` defaults to valid overlap.
+Both accept `jj.NumpySignalMode.FULL`, `.SAME`, or `.VALID`. Wide dot
+products can round differently with Accelerate and with the portable kernel,
+including at the boundary of overflow. [Examples and numerical contract](../../tests/numpy/signal/README.md)
+
 ## Spatial distances
 
 The typed Mojo functions `scipy_spatial_distance_cityblock`,
 `scipy_spatial_distance_euclidean`, `scipy_spatial_distance_chebyshev`,
 `scipy_spatial_distance_canberra`, and `scipy_spatial_distance_braycurtis`
-take two equal-length `List[Float64]` vectors and return a scalar. See the
+take two equal-length `List[Float64]` vectors and return a scalar.
+`scipy_spatial_distance_sqeuclidean` computes the dot product of the coordinate
+differences with themselves. The optional Accelerate backend and the portable
+fused sum can yield different overflow classifications. See the
 [distance contracts and pinned edge cases](../../tests/spatial/README.md).
 
 ## Inventory

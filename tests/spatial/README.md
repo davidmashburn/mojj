@@ -48,5 +48,6 @@ Omit `--check` to regenerate the replay. The optional
 `--probe-sqeuclidean` flag compares SciPy's vector dot product with a sum of
 rounded squares on nine finite coordinates. On the tested macOS arm64 SciPy
 wheel, the dot product returns `1.7976931348623155e308` while the sum
-overflows to infinity. This difference in result classification is why
-`sqeuclidean` is deferred.
+overflows to infinity. The typed squared Euclidean
+distance uses a dot product. Its result depends on the available provider.
+[Squared-distance examples and reference checks](sqeuclidean/README.md)

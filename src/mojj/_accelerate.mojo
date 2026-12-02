@@ -6,12 +6,13 @@ The loader's overhead is part of the measured public dispatch crossover.
 """
 
 from std.collections import List
-from std.ffi import OwnedDLHandle
+from std.ffi import OwnedDLHandle, _DLCallable
 from std.memory import Pointer
 from std.sys.info import CompilationTarget
 
 
 comptime ACCELERATE_LIBRARY = "/System/Library/Frameworks/Accelerate.framework/Accelerate"
+comptime _CBLAS_DDOT = "cblas_ddot"
 comptime _CBLAS_DGEMM = "cblas_dgemm"
 comptime _DGESV_LP64 = "dgesv$NEWLAPACK"
 comptime _DGESV_LEGACY = "dgesv_"
@@ -55,6 +56,44 @@ def accelerate_solve_available() -> Bool:
             return False
     else:
         return False
+
+
+def open_ddot_library(path: String = ACCELERATE_LIBRARY) -> Optional[OwnedDLHandle]:
+    """Open Accelerate only when its LP64 dot product is available."""
+    comptime if CompilationTarget.is_macos():
+        try:
+            var library = OwnedDLHandle(path)
+            if library.check_symbol(_CBLAS_DDOT):
+                return Optional[OwnedDLHandle](library^)
+        except:
+            pass
+    return None
+
+
+@fieldwise_init
+struct AccelerateDot[origin: Origin[mut=False]]:
+    """Resolved LP64 ddot borrowing the handle for a complete operation."""
+
+    var _call: _DLCallable[Float64, Self.origin]
+
+    def apply(
+        self, x: List[Float64], xi: Int, y: List[Float64], yi: Int, count: Int,
+    ) raises -> Float64:
+        if (
+            count < 0 or count > Int(Int32.MAX)
+            or xi < 0 or xi > len(x) - count or yi < 0 or yi > len(y) - count
+        ):
+            raise Error("ddot requires valid contiguous LP64 ranges")
+        if count == 0:
+            return 0.0
+        return 0.0 + self._call(
+            Int32(count), x.unsafe_ptr().unsafe_offset(xi), Int32(1),
+            y.unsafe_ptr().unsafe_offset(yi), Int32(1),
+        )
+
+
+def load_ddot(ref library: OwnedDLHandle) raises -> AccelerateDot[origin_of(library)]:
+    return AccelerateDot[origin_of(library)](library.get_function[Float64](_CBLAS_DDOT))
 
 
 def try_dgemm(
