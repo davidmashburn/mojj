@@ -91,7 +91,7 @@ explicit axis is invalid for mean, variance and standard deviation.
 The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_exp`, `numpy_log`,
 `numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`, and
 `scipy_special_expit` preserve the input shape. The same applies to
-`scipy_special_erf`, `scipy_special_erfc`, `scipy_special_log_expit` and `scipy_special_ndtr`. For example,
+`scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`, `scipy_special_log_expit` and `scipy_special_ndtr`. For example,
 `jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
 each magnitude. The compiled expit kernel runs without a Python SciPy dependency.
 

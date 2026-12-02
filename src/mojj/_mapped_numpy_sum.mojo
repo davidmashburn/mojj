@@ -1,4 +1,4 @@
-"""Compose a nonnegative Float64 map with NumPy's existing sum kernel."""
+"""Compose a unary Float64 map with NumPy's existing sum kernel."""
 
 from std.math import isnan
 from std.memory import bitcast
@@ -10,7 +10,8 @@ from ._syntax import Kind, Syntax
 from .core import ScalarOp
 from .nouns import Noun
 from .numpy_reductions import _Sum
-from .numpy_unary import _WordAbsolute
+from .numpy_unary import _Absolute, _Registry, _WordAbsolute
+from .scipy_entropy import Entr, _WordEntr
 
 
 @fieldwise_init
@@ -19,6 +20,15 @@ struct _MappedValues[Op: ScalarOp, origin: Origin[mut=False]](_Float64Source):
 
     def at(self, index: Int) -> Float64:
         return _rounded_intermediate(Self.Op.apply(self.values[unsafe_offset=index]))
+
+
+comptime _MappedUnaryRegistry = _Registry[_WordAbsolute, _WordEntr]
+
+
+def _mapped_producer_index(ast: Syntax, index: Int) -> Int:
+    var n = ast.nodes[index]
+    var producer = ast.nodes[n.b]
+    return _MappedUnaryRegistry.index(ast.name_at(producer.position))
 
 
 def _supports_mapped_numpy_sum(ast: Syntax, index: Int) -> Bool:
@@ -31,7 +41,7 @@ def _supports_mapped_numpy_sum(ast: Syntax, index: Int) -> Bool:
     var producer = ast.nodes[n.b]
     if producer.kind != Kind.SCIENTIFIC_UNARY:
         return False
-    return ast.name_at(producer.position) == _WordAbsolute.describe()
+    return _MappedUnaryRegistry.index(ast.name_at(producer.position)) >= 0
 
 
 @always_inline
@@ -62,11 +72,11 @@ def _single_nan_payload[S: _Float64Source](source: S, count: Int, value: Float64
     return True
 
 
-def _mapped_numpy_sum[mean: Bool](y: Noun) raises -> Optional[Float64]:
+def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Optional[Float64]:
     if y.is_scalar():
         return None
     _validate_float64(y)
-    var source = _MappedValues[_WordAbsolute.Op, origin_of(y.float_values)](
+    var source = _MappedValues[Op, origin_of(y.float_values)](
         y.float_values.unsafe_ptr()
     )
     var count = y.length()
@@ -74,3 +84,10 @@ def _mapped_numpy_sum[mean: Bool](y: Noun) raises -> Optional[Float64]:
     if isnan(value) and not _single_nan_payload(source, count, value):
         return None
     return value
+
+
+def _mapped_numpy_sum[mean: Bool, producer_index: Int](y: Noun) raises -> Optional[Float64]:
+    comptime if producer_index == 0:
+        return _mapped_numpy_sum_kernel[mean, _Absolute](y)
+    else:
+        return _mapped_numpy_sum_kernel[mean, Entr](y)

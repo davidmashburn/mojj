@@ -29,6 +29,9 @@ struct Entr(ScalarOp):
         return "entr"
 
 
+comptime _WordEntr = _UnaryWord["scipy_special_entr", Entr]
+
+
 def _rel_entr(x: Float64, y: Float64) raises -> Float64:
     if isnan(x) or isnan(y):
         return nan[DType.float64]()
@@ -80,7 +83,7 @@ def scipy_special_entr(y: Noun) raises -> Noun:
     """Elementwise -x*log(x) on positive inputs, with entr's extended-real domain."""
     if y.rank > 1:
         _ = _numpy_shape_size["scipy_special_entr"](y._dimensions, size_of[Float64]())
-    return _UnaryWord["scipy_special_entr", Entr].monad(y)
+    return _WordEntr.monad(y)
 
 
 def scipy_special_rel_entr(x: Noun, y: Noun) raises -> Noun:

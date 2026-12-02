@@ -8,6 +8,7 @@ from .core import ScalarOp, Sqrt
 from .nouns import Noun
 from .scipy_special import _WordErf, _WordErfc, _WordLogExpit, _WordNdtr
 from .scientific import Expm1, Log1p
+from .scipy_entropy import _WordEntr
 
 
 struct _Libm[symbol: StringLiteral](ScalarOp):
@@ -81,6 +82,7 @@ comptime UnaryRegistry = _Registry[
     _WordTanh,
     _WordExpit,
     _WordErf, _WordErfc, _WordLogExpit, _WordNdtr,
+    _WordEntr,
 ]
 
 

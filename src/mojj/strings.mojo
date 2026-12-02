@@ -5,7 +5,7 @@ from ._optimizer import (
     _lower, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
     _reduce_map, _sum_pair_means,
 )
-from ._mapped_numpy_sum import _mapped_numpy_sum, _supports_mapped_numpy_sum
+from ._mapped_numpy_sum import _mapped_numpy_sum, _mapped_producer_index, _supports_mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._vector_region import _VectorRegion
@@ -245,7 +245,8 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
                 return _mapped_numpy_truth[predicate, kind](y)
         elif _supports_mapped_numpy_sum(ast, Self.node):
             comptime mean = ast.nodes[n.a].kind == Kind.NUMPY_MEAN
-            var value = _mapped_numpy_sum[mean](y)
+            comptime producer_index = _mapped_producer_index(ast, Self.node)
+            var value = _mapped_numpy_sum[mean, producer_index](y)
             if value:
                 return Noun(value.value())
         elif _mapped_reduction(ast, Self.node):

@@ -22,7 +22,7 @@ VERB_WORDS = frozenset("""
     unequal numpy_absolute numpy_add numpy_cos numpy_divide numpy_exp numpy_expm1
     numpy_isfinite numpy_isinf numpy_isnan numpy_log numpy_log1p numpy_multiply numpy_signbit numpy_sin numpy_sqrt numpy_subtract
     numpy_tanh scipy_special_expit scipy_special_erf scipy_special_erfc
-    scipy_special_log_expit scipy_special_ndtr
+    scipy_special_entr scipy_special_log_expit scipy_special_ndtr
 """.split())
 AXIS_VERBS = frozenset({
     "numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero",

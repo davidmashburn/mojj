@@ -96,6 +96,7 @@
     "right",
     "root",
     "rotate",
+    "scipy_special_entr",
     "scipy_special_erf",
     "scipy_special_erfc",
     "scipy_special_expit",

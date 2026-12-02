@@ -62,6 +62,7 @@ def main() raises:
     word["scipy_special_erfc"](special)
     word["scipy_special_log_expit"](special)
     word["scipy_special_ndtr"](special)
+    word["scipy_special_entr"](special)
     comptime R = _Verb[differences, Expr[differences].ast.root].Region
     comptime assert R.supported and R.differences == 2 and R.uses_rolling
     comptime cheap = "numpy_diff of (numpy_diff of numpy_absolute)"
