@@ -128,6 +128,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_ARGSORT = Self(82)
     comptime NUMPY_AVERAGE = Self(83)
     comptime SCIPY_SPECIAL_LOGSUMEXP = Self(84)
+    comptime SCIPY_SPECIAL_SOFTMAX = Self(85)
 
     def is_statistic(self) -> Bool:
         return (
@@ -169,6 +170,8 @@ struct Kind(ImplicitlyCopyable, Equatable):
             return "numpy_average"
         if self == Self.SCIPY_SPECIAL_LOGSUMEXP:
             return "scipy_special_logsumexp"
+        if self == Self.SCIPY_SPECIAL_SOFTMAX:
+            return "scipy_special_softmax"
         return ""
 
     def __eq__(self, other: Self) -> Bool:
@@ -201,6 +204,7 @@ comptime _AxisRegistry = _AxisWords[
     Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.NUMPY_FLIP,
     Kind.NUMPY_SORT, Kind.NUMPY_ARGSORT, Kind.NUMPY_AVERAGE,
     Kind.SCIPY_SPECIAL_LOGSUMEXP,
+    Kind.SCIPY_SPECIAL_SOFTMAX,
 ]
 
 

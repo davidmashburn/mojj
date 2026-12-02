@@ -23,7 +23,7 @@ VERB_WORDS = frozenset("""
     numpy_isfinite numpy_isinf numpy_isnan numpy_log numpy_log1p numpy_multiply numpy_signbit numpy_sin numpy_sqrt numpy_subtract
     numpy_tanh scipy_special_expit scipy_special_erf scipy_special_erfc
     scipy_special_entr scipy_special_log_expit scipy_special_logsumexp scipy_special_ndtr scipy_special_rel_entr
-    scipy_special_xlog1py scipy_special_xlogy
+    scipy_special_softmax scipy_special_xlog1py scipy_special_xlogy
 """.split())
 AXIS_VERBS = frozenset({
     "numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_argsort", "numpy_average",
@@ -31,6 +31,7 @@ AXIS_VERBS = frozenset({
     "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_flip", "numpy_max", "numpy_mean", "numpy_min",
     "numpy_prod", "numpy_sort", "numpy_std", "numpy_sum", "numpy_var",
     "scipy_special_logsumexp",
+    "scipy_special_softmax",
 })
 VERB_WORDS = VERB_WORDS | AXIS_VERBS
 MODIFIER_WORDS = frozenset("""

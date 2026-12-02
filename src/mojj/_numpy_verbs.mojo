@@ -12,6 +12,7 @@ from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_average import numpy_average
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
 from .scipy_logsumexp import scipy_special_logsumexp
+from .scipy_softmax import scipy_special_softmax
 
 
 def _statistic(kind: Kind, y: Noun, axis: Optional[Int]) raises -> Noun:
@@ -56,6 +57,11 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
                 return scipy_special_logsumexp(y, Self.axis)
             else:
                 return scipy_special_logsumexp(y)
+        elif Self.kind == Kind.SCIPY_SPECIAL_SOFTMAX:
+            comptime if Self.has_axis:
+                return scipy_special_softmax(y, Self.axis)
+            else:
+                return scipy_special_softmax(y)
         elif Self.kind == Kind.NUMPY_CUMSUM:
             comptime if Self.has_axis:
                 return numpy_cumsum(y, Self.axis)

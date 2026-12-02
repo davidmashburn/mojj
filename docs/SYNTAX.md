@@ -172,6 +172,7 @@ and negative axes count back from the end (`_1` selects the last dimension).
 | <code data-mojj><strong>numpy&#95;argsort</strong> <em>y</em></code> | Stable index sort along the last axis | `numpy_argsort axis k` returns Int64 indices along axis `k`. NaNs sort last with stable ties. |
 | <code data-mojj><strong>numpy&#95;average</strong> <em>y</em></code> | Unweighted mean of all elements | With no `axis`, average every element. `numpy_average axis k` averages along axis `k`. An empty output is an error. |
 | <code data-mojj><strong>scipy&#95;special&#95;logsumexp</strong> <em>y</em></code> | Log-sum-exp over all elements | With no `axis`, reduce every element. `scipy_special_logsumexp axis k` removes that axis. An empty lane is negative infinity. |
+| <code data-mojj><strong>scipy&#95;special&#95;softmax</strong> <em>y</em></code> | Softmax probabilities | With no `axis`, normalize every element. `scipy_special_softmax axis k` normalizes that axis. The result keeps its shape. An empty reduction axis is an error. |
 
 For the table, `k` stands for a literal such as `0` or `_1`. In a session:
 

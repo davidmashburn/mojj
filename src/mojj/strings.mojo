@@ -225,6 +225,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_ARGSORT, Self.has_axis, Self.axis],
         NumpyVerb[Kind.NUMPY_AVERAGE, Self.has_axis, Self.axis],
         NumpyVerb[Kind.SCIPY_SPECIAL_LOGSUMEXP, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.SCIPY_SPECIAL_SOFTMAX, Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod

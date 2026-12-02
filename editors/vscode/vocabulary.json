@@ -108,6 +108,7 @@
     "scipy_special_logsumexp",
     "scipy_special_ndtr",
     "scipy_special_rel_entr",
+    "scipy_special_softmax",
     "scipy_special_xlog1py",
     "scipy_special_xlogy",
     "shape",
@@ -144,7 +145,8 @@
     "numpy_std",
     "numpy_sum",
     "numpy_var",
-    "scipy_special_logsumexp"
+    "scipy_special_logsumexp",
+    "scipy_special_softmax"
   ],
   "modifiers": [
     "atop",
