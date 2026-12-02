@@ -11,18 +11,31 @@ from .nouns import Noun, VECTOR_RANK
 from .numpy_reductions import _Float64Source, _source_axis_sum, numpy_sum
 
 
-def numpy_add(x: Noun, y: Noun) raises -> Noun:
-    """Add like-typed Float64 or Int64 nouns with trailing-axis broadcasting.
+@always_inline
+def _add_int64(left: Int, right: Int) raises -> Int:
+    return Int(bitcast[DType.int64](UInt64(left) + UInt64(right)))
 
-    Integral addition wraps modulo 2**64, including on scalar inputs.
-    """
+
+@always_inline
+def _subtract_int64(left: Int, right: Int) raises -> Int:
+    return Int(bitcast[DType.int64](UInt64(left) - UInt64(right)))
+
+
+@always_inline
+def _multiply_int64(left: Int, right: Int) raises -> Int:
+    return Int(bitcast[DType.int64](UInt64(left) * UInt64(right)))
+
+
+def _numeric_broadcast[Op: Verb, int_op: def(Int, Int) raises thin -> Int](
+    x: Noun, y: Noun,
+) raises -> Noun:
     if x.is_int() and y.is_int():
         _validate_int64(x)
         _validate_int64(y)
         if x.is_scalar() and y.is_scalar():
-            return Noun(_add_int64(x.int_value, y.int_value))
+            return Noun(int_op(x.int_value, y.int_value))
         var dims = List[Int]()
-        var data = _broadcast_arrays[Int, _add_int64](
+        var data = _broadcast_arrays[Int, int_op](
             x, y, x.int_value, y.int_value, x.int_values, y.int_values, 0, dims
         )
         var result = Noun(0)
@@ -31,24 +44,23 @@ def numpy_add(x: Noun, y: Noun) raises -> Noun:
         result.set_shape(dims)
         return result^
     if not x.is_float64() or not y.is_float64():
-        raise Error("numpy_add operands require Float64 or Int64 nouns of the same dtype")
-    return _broadcast[Plus](x, y)
+        raise Error("NumPy arithmetic operands require Float64 or Int64 nouns of the same dtype")
+    return _broadcast[Op](x, y)
 
 
-@always_inline
-def _add_int64(left: Int, right: Int) raises -> Int:
-    # Unsigned addition wraps by definition. Interpret the resulting bits as signed.
-    return Int(bitcast[DType.int64](UInt64(left) + UInt64(right)))
+def numpy_add(x: Noun, y: Noun) raises -> Noun:
+    """Add like-typed Float64 or Int64 nouns. Integer results wrap modulo 2**64."""
+    return _numeric_broadcast[Plus, _add_int64](x, y)
 
 
 def numpy_subtract(x: Noun, y: Noun) raises -> Noun:
-    """Subtract Float64 nouns using NumPy trailing-axis broadcasting."""
-    return _broadcast[Minus](x, y)
+    """Subtract like-typed Float64 or Int64 nouns. Integer results wrap modulo 2**64."""
+    return _numeric_broadcast[Minus, _subtract_int64](x, y)
 
 
 def numpy_multiply(x: Noun, y: Noun) raises -> Noun:
-    """Multiply Float64 nouns using NumPy trailing-axis broadcasting."""
-    return _broadcast[Times](x, y)
+    """Multiply like-typed Float64 or Int64 nouns. Integer results wrap modulo 2**64."""
+    return _numeric_broadcast[Times, _multiply_int64](x, y)
 
 
 def numpy_divide(x: Noun, y: Noun) raises -> Noun:

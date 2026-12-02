@@ -161,8 +161,8 @@ The same words work in packaged `mojj.Expr` phrases. Typed Mojo callers can use
 `mojj.numpy_divide(x, y)`, `mojj.numpy_diff(y, axis=-1)`, and `mojj.numpy_sum(y)`
 or `mojj.numpy_sum(y, axis=k)`.
 
-With two Int64 nouns, `numpy_add` returns Int64 and wraps modulo 2⁶⁴ on
-overflow. A Float64 and an Int64 together raise a dtype error. The literals
+With two Int64 nouns, `numpy_add`, `numpy_subtract`, and `numpy_multiply`
+return Int64 and wrap modulo 2⁶⁴ on overflow. A Float64 and an Int64 together raise a dtype error. The literals
 `0` and `1` are Boolean in Mojj expressions. Use `1.0` for a Float64
 offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 
