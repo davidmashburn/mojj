@@ -28,6 +28,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.ceil` | `jj.numpy_ceil` | `numpy_ceil` | yes | keeps the sign bit of a zero; infinities stay infinite |
 | `numpy.trunc` | `jj.numpy_trunc` | `numpy_trunc` | yes | keeps the sign bit of a zero; infinities stay infinite |
 | `numpy.rint` | `jj.numpy_rint` | `numpy_rint` | yes | round-half-to-even; keeps the sign bit of a zero |
+| `numpy.cbrt` | `jj.numpy_cbrt` | `numpy_cbrt` | yes | keeps the sign bit of a zero; negative inputs stay negative |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
