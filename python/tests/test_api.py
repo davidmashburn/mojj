@@ -1584,6 +1584,62 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A scipy_integrate_simpson B")
 
+    def test_prepared_scipy_integrate_cumulative_trapezoid(self):
+        from scipy import integrate
+
+        cumulative_trapezoid = integrate.cumulative_trapezoid
+        integrate_default = jj.prepare("scipy_integrate_cumulative_trapezoid A")
+        integrate_axis0 = jj.prepare("scipy_integrate_cumulative_trapezoid axis 0 A")
+        integrate_axis_1 = jj.prepare("scipy_integrate_cumulative_trapezoid axis _1 A")
+
+        vector = np.array([1., 5., -2., 4.], dtype=np.float64)
+        actual = integrate_default(A=vector)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_allclose(actual, cumulative_trapezoid(vector, dx=1.0))
+        self.assertEqual(actual.shape, (3,))
+        np.testing.assert_allclose(actual, [3., 4.5, 5.5])
+
+        panel = np.array([[1., -1.], [5., -5.], [-2., 2.], [4., -4.]], dtype=np.float64)
+        for evaluate, axis in (
+            (integrate_default, -1),
+            (integrate_axis_1, -1),
+        ):
+            with self.subTest(axis=axis):
+                actual = evaluate(A=panel)
+                self.assertEqual(actual.dtype, np.float64)
+                self.assertTrue(actual.flags.owndata)
+                self.assertEqual(actual.shape, (4, 1))
+                np.testing.assert_allclose(actual, cumulative_trapezoid(panel, axis=axis, dx=1.0))
+                np.testing.assert_allclose(actual, [[0.], [0.], [0.], [0.]])
+
+        actual = integrate_axis0(A=panel)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        self.assertEqual(actual.shape, (3, 2))
+        np.testing.assert_allclose(actual, cumulative_trapezoid(panel, axis=0, dx=1.0))
+        np.testing.assert_allclose(actual, [[3., -3.], [4.5, -4.5], [5.5, -5.5]])
+
+        one_sample = np.array([[13.]], dtype=np.float64)
+        actual = integrate_axis0(A=one_sample)
+        self.assertEqual(actual.shape, (0, 1))
+        np.testing.assert_allclose(actual, cumulative_trapezoid(one_sample, axis=0, dx=1.0))
+
+        with self.assertRaisesRegex(ValueError, "axis out of range"):
+            integrate_default(A=np.array(1., dtype=np.float64))
+        with self.assertRaisesRegex(ValueError, "at least one"):
+            integrate_default(A=np.array([], dtype=np.float64))
+
+        for phrase in (
+            "scipy_integrate_cumulative_trapezoid axis 2 A",
+            "scipy_integrate_cumulative_trapezoid axis _3 A",
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=panel)
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("A scipy_integrate_cumulative_trapezoid B")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")
