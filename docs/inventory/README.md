@@ -46,6 +46,11 @@ in row-major order. A signed `axis` gives indices within that axis and
 inputs return Int64 indices. A NaN wins over every numeric value. Signed
 zeros tie. An empty reduction axis raises.
 
+Ordinary Mojj sentences accept `numpy_argmin`, `numpy_argmax`, `numpy_any`,
+`numpy_all` and `numpy_count_nonzero`. Each reduces the whole noun by default.
+For one axis, write e.g. `numpy_argmax axis _1 A`. Python’s named-array
+preparation currently rejects these reductions.
+
 ## Axis permutations
 
 `jj.numpy_transpose(a)` reverses the axes. Pass a complete axis list to choose

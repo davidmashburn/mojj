@@ -41,6 +41,11 @@ except ImportError:
 
 
 class PlainPythonTests(unittest.TestCase):
+    def test_typed_reductions_require_a_supported_prepared_result(self):
+        for name in ("numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 0"):
+                jj.prepare(f"{name} axis _1 A")
+
     def test_uses_installed_package(self):
         self.assertTrue(Path(jj.__file__).is_relative_to(INSTALL))
         self.assertFalse(Path.cwd().is_relative_to(Path(__file__).resolve().parents[2]))

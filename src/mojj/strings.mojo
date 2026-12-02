@@ -16,6 +16,7 @@ from .arrays import (
 )
 from .circle import Circle
 from .numpy_unary import UnaryRegistry
+from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
@@ -124,6 +125,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime has_axis = Self.current.a != 0 and Self.current.kind.accepts_axis()
     comptime axis = Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0
     comptime unary_index = UnaryRegistry.index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
+    comptime reduction = reduction_index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
     # Match Kind's indices. Parser-only kinds occupy slots but never execute as
     # verbs. Each selected type keeps its own ranks, kernels, and description.
     comptime Implementation = _VerbAt[
@@ -210,6 +212,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_STD, Self.has_axis, Self.axis],
         NumpyVerb[Kind.NUMPY_MIN, Self.has_axis, Self.axis],
         NumpyVerb[Kind.NUMPY_MAX, Self.has_axis, Self.axis],
+        _AxisReduction[REDUCTIONS[Self.reduction], Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod

@@ -61,3 +61,12 @@ test("offers symbolic forms at the cursor and skips numeric literals", () => {
   assert.deepEqual(h.items(1), []);
   assert.equal(h.items(2)[0].range.start, 3);
 });
+
+test("completes registered reductions and their axis modifiers", () => {
+  const words = ["numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero"];
+  const h = fixture("numpy_arg", ...words.map(word => word + " "));
+  assert.deepEqual(h.items(0).map(i => i.label), ["numpy_argmax", "numpy_argmin"]);
+  for (const [i, word] of words.entries()) {
+    assert.deepEqual(h.items(i + 1, word.length + 1, " ").map(item => item.label), ["axis"]);
+  }
+});

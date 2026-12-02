@@ -25,7 +25,9 @@ VERB_WORDS = frozenset("""
     scipy_special_log_expit scipy_special_ndtr
 """.split())
 AXIS_VERBS = frozenset({
-    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_max", "numpy_mean", "numpy_min", "numpy_prod", "numpy_std", "numpy_sum", "numpy_var",
+    "numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero",
+    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_max", "numpy_mean", "numpy_min",
+    "numpy_prod", "numpy_std", "numpy_sum", "numpy_var",
 })
 VERB_WORDS = VERB_WORDS | AXIS_VERBS
 MODIFIER_WORDS = frozenset("""

@@ -7,6 +7,7 @@ from std.collections import List
 from std.math import inf, isinf, round
 from std.memory import bitcast
 
+from ._axis_reductions import reduction_index
 from .numpy_unary import UnaryRegistry
 from .modifiers import MAX_REPEAT_COUNT
 from .predicates import tolerant_equal
@@ -117,6 +118,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_STD = Self(74)
     comptime NUMPY_MIN = Self(75)
     comptime NUMPY_MAX = Self(76)
+    comptime SCIENTIFIC_REDUCTION = Self(77)
 
     def is_statistic(self) -> Bool:
         return (
@@ -125,7 +127,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
         )
 
     def accepts_axis(self) -> Bool:
-        return _AxisRegistry.contains(self)
+        return self == Self.SCIENTIFIC_REDUCTION or _AxisRegistry.contains(self)
 
     def axis_name(self) -> String:
         if self == Self.NUMPY_DIFF:
@@ -630,10 +632,14 @@ struct Syntax:
                 ):
                     word += String(chr(self.byte(self.position)))
                     self.position += 1
-                if word.startswith("numpy_"):
+                if word.startswith("numpy_") or word.startswith("scipy_"):
                     var axis_kind = _AxisRegistry.lookup(word)
                     if axis_kind:
                         self.verb_with_axis(axis_kind.value(), start)
+                        continue
+                    var reduction = reduction_index(word)
+                    if reduction >= 0:
+                        self.verb_with_axis(Kind.SCIENTIFIC_REDUCTION, start)
                         continue
                 if word == "group":
                     ch = 40

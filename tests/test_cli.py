@@ -103,6 +103,27 @@ M matmul M
         for message in ("negative", "Mojj syntax", "undefined name: unknown", "reserved or invalid name: sum"):
             self.assertIn(message, result.stderr)
 
+    def test_registered_axis_reductions(self):
+        commands = """B =: 2 3 reshape 4 1 2 4 3 2
+pick =: numpy_argmax axis 0
+pick B
+numpy_argmin axis _1 B
+numpy_count_nonzero axis 1 B
+numpy_any B
+numpy_all B
+"""
+        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
+                                capture_output=True, timeout=180)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["[0, 1, 0]", "[1, 2]", "[3, 3]", "True", "True"])
+        phrase = "numpy_argmax axis _1 B"
+        explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
+                                 capture_output=True, check=True)
+        self.assertEqual(json.loads(explain.stdout), {
+            "source": phrase, "tokens": [["verb", 0, 12], ["axis", 13, 20], ["noun", 21, 22]],
+            "groups": [["monad", 0, 22]],
+        })
+
     def test_named_verbs(self):
         commands = """avg =: sum divide tally
 avg 1 2 3 4 5
