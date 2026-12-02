@@ -119,7 +119,8 @@ explicit axis is invalid for mean, variance and standard deviation.
 `numpy_max` accept an optional axis and reject an empty reduced dimension.
 `numpy_nanmin` and `numpy_nanmax` skip NaNs when a lane contains a finite value.
 `numpy_nansum` adds finite values and skips NaNs, with empty and all-NaN lanes
-positive zero. Sum and product accept axes 0 and _1.
+positive zero. `numpy_nanprod` multiplies finite values and skips NaNs, with
+empty and all-NaN lanes positive one. Sum and product accept axes 0 and _1.
 `numpy_all` and `numpy_any` reduce a Float64 array to Boolean. `numpy_count_nonzero`
 returns an Int64 count. `numpy_argmax` and `numpy_argmin` return Int64 indices.
 Each of those five accepts one axis from −2 through 1. `numpy_isfinite`,

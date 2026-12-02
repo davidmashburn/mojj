@@ -1690,6 +1690,42 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="empty"), np.errstate(all="ignore"):
             np.testing.assert_array_equal(jj.prepare("numpy_nansum A")(A=empty), np.nansum(empty))
 
+    def test_prepared_numpy_nanprod(self):
+        one = np.frombuffer((0x3FF0000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        snan = np.frombuffer((0x7ff8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        shaped = np.array([[quiet_nan, 2.0], [neg_zero, 3.0]], dtype=np.float64)
+        mixed = np.array([[quiet_nan, quiet_nan], [1.0, -2.0]], dtype=np.float64)
+        for suffix, axis in (("", None), (" axis 0", 0), (" axis 1", 1)):
+            with self.subTest(suffix=suffix, axis=axis):
+                evaluate = jj.prepare(f"numpy_nanprod{suffix} A")
+                with np.errstate(all="ignore"):
+                    expected = np.nanprod(np.ascontiguousarray(shaped), axis=axis)
+                actual = evaluate(A=shaped)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_array_equal(actual, expected)
+        with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
+            evaluate = jj.prepare("numpy_nanprod axis 1 A")
+            expected = np.nanprod(mixed, axis=1)
+            actual = evaluate(A=mixed)
+            np.testing.assert_array_equal(actual, expected)
+        with self.subTest(case="scalars"), np.errstate(all="ignore"):
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_nanprod A")(A=np.array([2.0, quiet_nan, 3.0])),
+                np.nanprod([2.0, quiet_nan, 3.0]),
+            )
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_nanprod A")(A=np.array([1.0, snan])),
+                np.nanprod([1.0, snan]),
+            )
+        with self.assertRaises(TypeError):
+            jj.prepare("numpy_nanprod A")(A=np.array([1, 2]))
+        empty = np.empty((0,), dtype=np.float64)
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            np.testing.assert_array_equal(jj.prepare("numpy_nanprod A")(A=empty), np.nanprod(empty))
+            self.assertEqual(jj.prepare("numpy_nanprod A")(A=empty).item(), one)
+
     def test_prepared_special_functions(self):
         try:
             from scipy import special

@@ -152,3 +152,26 @@ struct _Nansum(_Reduction):
 def numpy_nansum(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Sum finite values, skipping NaNs. The empty sum and all-NaN lanes are positive zero."""
     return _reduce(_Nansum(), y, axis, keepdims)
+
+
+@fieldwise_init
+struct _Nanprod(_Reduction):
+    comptime accepts_scalar_axis = True
+
+    def scalar(self, value: Float64) -> Float64:
+        if isnan(value):
+            return 1.0
+        return 1.0 * value
+
+    def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
+        var total = Float64(1.0)
+        for coordinate in range(extent):
+            var value = values[start + coordinate * inner]
+            if not isnan(value):
+                total *= value
+        return total
+
+
+def numpy_nanprod(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
+    """Multiply finite values, skipping NaNs. The empty product and all-NaN lanes are one."""
+    return _reduce(_Nanprod(), y, axis, keepdims)

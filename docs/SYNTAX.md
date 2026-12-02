@@ -239,6 +239,8 @@ resolving to positive zero.
 `numpy_nansum` adds finite values and skips NaNs. Each lane starts at positive
 zero, so an empty lane, an all-NaN lane, and a lone NaN or negative zero become
 positive zero.
+`numpy_nanprod` multiplies finite values and skips NaNs. Each lane starts at
+positive one, so an empty lane, an all-NaN lane, and a lone NaN become one.
 
 `numpy_var` and `numpy_std` take the population variance and standard
 deviation using two passes. A signed axis selects the reduction dimension.
