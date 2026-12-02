@@ -62,8 +62,11 @@ class HighlightTest(unittest.TestCase):
     def test_all_parser_word_aliases_have_a_role(self):
         source = (ROOT / "src/mojj/_syntax.mojo").read_text()
         reserved = set(re.findall(r'word == "([a-z_]+)"', source))
-        unary = (ROOT / "src/mojj/numpy_unary.mojo").read_text()
-        reserved.update(re.findall(r'_UnaryWord\["([a-z0-9_]+)"', unary))
+        words = subprocess.run(
+            ["pixi", "run", "mojo", "run", "-I", "src", "tests/registered_words.mojo"],
+            cwd=ROOT, text=True, capture_output=True, check=True,
+        )
+        reserved.update(words.stdout.splitlines())
         self.assertSetEqual(VERB_WORDS | MODIFIER_WORDS | GROUP_WORDS, reserved)
 
 
