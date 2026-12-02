@@ -10,6 +10,7 @@ from mojj._syntax import Kind, Node, Syntax
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
 from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
+from mojj.numpy_flip import numpy_flip
 from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
 from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
@@ -50,9 +51,11 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime AXIS_REGION = Self(37)
     comptime REDUCTION = Self(38)
     comptime SCIENTIFIC_PREDICATE = Self(39)
+    comptime FLIP = Self(40)
 
 
 comptime _NO_AXIS = UInt8(255)
+comptime _AXIS_OPERAND_MAX = UInt8(4)
 comptime _REDUCTION_COUNT = 5
 comptime _PREDICATE_COUNT = 4
 
@@ -145,6 +148,13 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
                 return
         elif op.kind == Kind.NUMPY_DIFF:
             steps.append(ArrayStep.DIFF.code)
+        elif op.kind == Kind.NUMPY_FLIP:
+            steps.append(ArrayStep.FLIP.code)
+            if not op.a:
+                return
+            var flip_axis = tree.numbers[tree.nodes[op.a].a].integer
+            steps.append(UInt8(flip_axis + 2) if -2 <= flip_axis <= 1 else _AXIS_OPERAND_MAX)
+            return
         elif op.kind == Kind.NUMPY_SUM:
             steps.append(ArrayStep.SUM_AXIS.code if op.a else ArrayStep.SUM.code)
         elif op.kind == Kind.NUMPY_MEAN:
@@ -534,6 +544,15 @@ def run_array(
             stack.append(numpy_cumsum(y))
         elif op == ArrayStep.CUMPROD:
             stack.append(numpy_cumprod(y))
+        elif op == ArrayStep.FLIP:
+            if pc < size and program[unsafe_offset=pc] <= _AXIS_OPERAND_MAX:
+                var encoded = program[unsafe_offset=pc]
+                pc += 1
+                if encoded >= _AXIS_OPERAND_MAX:
+                    raise Error("axis out of range for scientific reduction")
+                stack.append(numpy_flip(y, Int(encoded) - 2))
+            else:
+                stack.append(numpy_flip(y))
         elif op == ArrayStep.DIFF or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")

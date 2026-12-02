@@ -28,8 +28,10 @@ class Step(IntEnum):
     AXIS_REGION = 37
     REDUCTION = 38
     SCIENTIFIC_PREDICATE = 39
+    FLIP = 40
 
 
+_AXIS_OPERAND_MAX = 4
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
 
@@ -118,6 +120,10 @@ def bind(source, parsed):
             else:
                 instruction.extend(parsed[pc:pc + 2])
                 pc += 2
+        elif step is Step.FLIP:
+            if pc < len(parsed) and parsed[pc] <= _AXIS_OPERAND_MAX:
+                instruction.append(parsed[pc])
+                pc += 1
         elif step in (Step.DIFF, Step.SUM_AXIS, Step.MEAN_AXIS, Step.PROD_AXIS,
                       Step.CUMSUM_AXIS, Step.CUMPROD_AXIS, Step.SCIENTIFIC_UNARY,
                       Step.SCIENTIFIC_PREDICATE):

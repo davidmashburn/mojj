@@ -817,6 +817,47 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate(scale=scale, A=matrix)
 
+    def test_prepared_numpy_flip(self):
+        flip_all = jj.prepare("numpy_flip A")
+        flip_axis0 = jj.prepare("numpy_flip axis 0 A")
+        flip_axis_1 = jj.prepare("numpy_flip axis _1 A")
+        cases = [
+            np.array(-0.),
+            np.array([-0., float("nan"), 1.5, 2.]),
+            np.arange(12., dtype=np.float64).reshape(3, 4),
+        ]
+        for array in cases:
+            if array.ndim == 0:
+                variants = [array]
+            elif array.ndim == 1:
+                variants = [array, array[:0]]
+            else:
+                variants = [array, array.T, array[:0], array[:, :0]]
+            for values in variants:
+                for axis, evaluate, expected_axis in (
+                    (None, flip_all, None),
+                    (0, flip_axis0, 0),
+                    (-1, flip_axis_1, -1),
+                ):
+                    with self.subTest(shape=values.shape, axis=axis):
+                        try:
+                            expected = np.flip(values, axis=expected_axis)
+                        except np.exceptions.AxisError:
+                            with self.assertRaises(ValueError):
+                                evaluate(A=values)
+                            continue
+                        actual = evaluate(A=values)
+                        self.assertEqual(actual.dtype, np.float64)
+                        self.assertTrue(actual.flags.owndata)
+                        np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+        for phrase, array in (
+            ("numpy_flip axis 2 A", np.array([1., 2.])),
+            ("numpy_flip axis _3 A", np.ones((2, 3))),
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=array)
+
     def test_prepared_array_names_and_expression_order(self):
         values = np.array([[3., 5., 9.], [1., 2., 4.]])
         fn = jj.prepare("(numpy_sum axis 0 samples) numpy_add (numpy_diff weights)")
