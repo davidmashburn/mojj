@@ -61,6 +61,7 @@
     "numpy_argmin",
     "numpy_argsort",
     "numpy_asinh",
+    "numpy_atanh",
     "numpy_average",
     "numpy_cbrt",
     "numpy_ceil",
