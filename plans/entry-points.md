@@ -60,7 +60,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.take_along_axis` | `jj.numpy_take_along_axis` | — | — | phrase gather syntax |
 | `numpy.searchsorted` | `jj.numpy_searchsorted` | — | — | phrase; `side` only via typed enum |
 | `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
-| `numpy.gradient` | `jj.numpy_gradient` | `numpy_gradient y` | phrase only | spacing 1 and edge order 1; coordinates, edge order 2, and N-D stay typed; fewer than two samples is an error |
+| `numpy.gradient` | `jj.numpy_gradient` | `numpy_gradient y` | yes | spacing 1 and edge order 1; coordinates, edge order 2, and N-D stay typed; fewer than two samples is an error |
 | `numpy.convolve` | `jj.numpy_convolve` | `x numpy_convolve y` | yes | full mode; nonempty Float64 vectors; same and valid stay typed |
 | `numpy.correlate` | `jj.numpy_correlate` | `x numpy_correlate y` | yes | valid mode; nonempty Float64 vectors; `[1, 2, 3]` with `[2, -1]` is `[0, 1]` and the swap is `[1, 0]`; full and same stay typed |
 | `numpy.sort` | `jj.numpy_sort` | `numpy_sort` / `numpy_sort axis k` | yes | stable; no `kind=`; phrase and prepare default to the last axis; typed `axis=None` still flattens; ranks 0–2 |
