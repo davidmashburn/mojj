@@ -5,7 +5,7 @@ from ._optimizer import (
     _lower, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
     _reduce_map, _sum_pair_means,
 )
-from .scientific import diff
+from ._vector_region import _VectorRegion
 from ._syntax import Kind, NumberKind, Part, parse
 from .array_modifiers import Dot, Prefix, Rank, Suffix
 from .arrays import (
@@ -115,6 +115,7 @@ struct _VerbAt[index: Int, *candidates: Verb]:
 struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime ast = _Syntax[Self.source, Self.session].lowered
     comptime current = Self.ast.nodes[Self.node]
+    comptime Region = _VectorRegion[Self.ast, Self.node]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
     comptime has_axis = Self.current.a != 0 and (
@@ -201,7 +202,10 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     def monad(y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
-        comptime if n.kind == Kind.SUFFIX and _is_sum(ast, n.a):
+        comptime if Self.Region.supported:
+            if Self.Region.accepts(y):
+                return Self.Region.run(y)
+        elif n.kind == Kind.SUFFIX and _is_sum(ast, n.a):
             if y.is_vector() and y.is_float64():
                 var sums = _suffix_sum(y)
                 # A NaN anywhere propagates to the first suffix. The generic
@@ -209,9 +213,6 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
                 if sums.length() == 0 or not isnan(sums.float_values[0]):
                     return sums^
                 return Suffix[Insert[Plus]].monad(y)
-        elif n.kind == Kind.FORK and ast.nodes[n.a].kind == Kind.DROP and ast.nodes[n.b].kind == Kind.MINUS and ast.nodes[n.c].kind == Kind.CURTAIL:
-            if y.is_vector() and y.is_float64():
-                return Noun.from_owned_float64(diff(y.float_values))
         elif _mapped_reduction(ast, Self.node):
             if y.is_vector() and y.is_float64():
                 return _reduce_map[ast.nodes[n.b].kind.code, False, _is_mean(ast, n.a)](y, y)

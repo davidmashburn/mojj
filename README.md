@@ -96,7 +96,7 @@ performance for the compiled `Expr` API.
 
 The optional Python package runs `mojj.square` and `mojj.mean` in process using
 compiled Mojj expressions. Use `mojj.prepare("sum of square")` to create a
-reusable reduction at runtime, or `mojj.prepare("minus of square")` to return an elementwise result. See the [local installation and Float64 input contract](python/README.md).
+reusable reduction at runtime, or `mojj.prepare("minus of square")` to return an elementwise result. Prepared array sentences also accept named Float64 ndarrays. The [worked Python example](python/README.md#prepare-an-array-sentence) adds a row offset, takes first differences, and sums along an axis. See [local installation](python/README.md#local-installation).
 
 From Mojo, import `mojj.tables` to decode CSV fields as text, apply a schema,
 look up keys, and select rows. Extract numeric columns to use them in ordinary
@@ -197,7 +197,11 @@ traversal interface whose index must already be valid.
 Typed `Sum` and `Mean` group Float64 additions from the right. For three
 values the sum is `a + (b + c)`.
 `PopulationMoments` has its own checked, compensated recurrence, described
-above. Mojj has no algebraic rewrite engine or general automatic fusion pass.
+above. On Float64 vectors, compiled phrases can fuse scalar additions and first
+differences into a single output loop. Prepared matrix expressions can also
+feed those row elements directly into a pairwise sum.
+[Supported fusion forms](docs/COMPATIBILITY.md#compiled-phrase-optimization) ·
+[Installed Python measurements](tests/perf/fusion-research/prepared/README.md).
 The tasks disable floating-point contraction;
 this is not a guarantee of bitwise portability. No speedup or compiler-level
 allocation claim is made without measurements.

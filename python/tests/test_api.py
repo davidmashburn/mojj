@@ -2,6 +2,7 @@
 from array import array
 import ctypes
 import gc
+import json
 import math
 import os
 from pathlib import Path
@@ -212,12 +213,35 @@ class NativeContractTests(unittest.TestCase):
         self.function = _native.library.mojj_python_square_vector
 
     def test_wire_contract(self):
-        self.assertEqual(_native.library.mojj_python_abi_version(), 3)
+        self.assertEqual(_native.library.mojj_python_abi_version(), 4)
         for wire, member in ((0, _native.Status.OK), (1, _native.Status.INVALID_ARGUMENT),
                              (2, _native.Status.SIZE_OVERFLOW), (3, _native.Status.DOMAIN_ERROR),
                              (4, _native.Status.NATIVE_ERROR)):
             self.assertIs(_native.Status(wire), member)
             self.assertEqual(member.value, wire)
+
+    def test_array_result_lifetime_and_errors(self):
+        # Private wire program for the sum of the first input.
+        program = bytes([17, 0, 20])
+        address = ctypes.addressof(self.source)
+        result = _native.ArrayResult(0, 0, -1, 0, 0)
+
+        def evaluate(view):
+            return _native.library.mojj_python_run_array(
+                program, len(program), ctypes.byref(view), 1, ctypes.byref(result),
+                self.diagnostic, len(self.diagnostic),
+            )
+
+        for pointer, count in ((None, 2), (address + 1, 2), (address, 1)):
+            view = _native.ArrayView(pointer, count, 1, 2, 0)
+            self.assertEqual(evaluate(view), _native.Status.DOMAIN_ERROR)
+            self.assertEqual((result.owner, result.rank), (0, -1))
+        self.assertEqual(evaluate(_native.ArrayView(address, 2, 1, 2, 0)), _native.Status.OK)
+        try:
+            self.assertEqual(result.rank, 0)
+            self.assertEqual(ctypes.c_double.from_address(result.data).value, 5.)
+        finally:
+            _native.library.mojj_python_release_array(result.owner)
 
     def test_failures_preserve_output_and_next_call_works(self):
         max_count = sys.maxsize // 8
@@ -317,12 +341,136 @@ class NativeContractTests(unittest.TestCase):
                 _native._load()
         version = lambda: 99
         with patch.object(ctypes, "PyDLL", return_value=SimpleNamespace(mojj_python_abi_version=version)):
-            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 3, got 99"):
+            with self.assertRaisesRegex(ImportError, "ABI mismatch.*expected 4, got 99"):
                 _native._load()
 
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    def test_scientific_oracle(self):
+        fixture = Path(__file__).resolve().parents[2] / "tests/numpy/fixtures.json"
+        corpus = json.loads(fixture.read_text())
+
+        def as_array(record):
+            bits = np.array([int(word, 16) for word in record["bits"]], dtype=np.uint64)
+            return bits.view(np.float64).reshape(record["shape"])
+
+        def call(case):
+            right = as_array(case["y"])
+            if case["operation"] == "numpy.add":
+                return jj.prepare("A numpy_add B")(B=right, A=as_array(case["x"]))
+            verb = {"numpy.diff": "numpy_diff", "numpy.sum": "numpy_sum"}[case["operation"]]
+            if "axis" in case:
+                axis = str(case["axis"]).replace("-", "_")
+                verb = f"{verb} axis {axis}"
+            return jj.prepare(f"{verb} A")(A=right)
+
+        for case in corpus["successes"]:
+            if any(len(case[name]["shape"]) > 2 for name in ("x", "y") if name in case):
+                continue
+            with self.subTest(case=case["name"]):
+                observed = call(case)
+                expected = as_array(case["expected"])
+                self.assertIs(type(observed), np.ndarray)
+                self.assertEqual(observed.dtype, expected.dtype)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertTrue(observed.flags.owndata)
+                for actual, want, bound in zip(observed.flat, expected.flat, case["absolute_bounds"], strict=True):
+                    if math.isnan(want):
+                        self.assertTrue(math.isnan(actual))
+                    elif bound == 0.0 or math.isinf(want) or (actual == 0.0 and want == 0.0):
+                        self.assertEqual(actual.hex(), want.hex())
+                    else:
+                        self.assertLessEqual(abs(actual - want), bound)
+
+        for case in corpus["failures"]:
+            with self.subTest(case=case["name"]), self.assertRaises(ValueError):
+                call(case)
+
+    def test_prepared_array_pipeline(self):
+        pipeline = jj.prepare("numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset")
+        matrix = np.array([[1., 2., 4.], [3., 5., 8.]])
+        offset = np.array([10., 20., 30.])
+        np.testing.assert_array_equal(pipeline(offset=offset, A=matrix), [23., 25.])
+        matrix.flags.writeable = False
+        unaligned = np.ndarray(matrix.shape, dtype=np.float64, buffer=bytearray(matrix.nbytes + 1), offset=1)
+        unaligned[...] = matrix
+        for value in (matrix, matrix[:, ::-1], matrix.T, unaligned, matrix[:0], matrix[:, :0],
+                      matrix[:, :1], np.broadcast_to(matrix[:1], (3, 3))):
+            with self.subTest(shape=value.shape, strides=value.strides):
+                offset_view = offset[:value.shape[1]][::-1]
+                expected = np.diff(value + offset_view, axis=1).sum(axis=1)
+                actual = pipeline(A=value, offset=offset_view)
+                np.testing.assert_array_equal(actual, expected)
+                self.assertTrue(actual.flags.owndata)
+                self.assertFalse(np.shares_memory(actual, value))
+        for kwargs in ({"A": matrix}, {"A": matrix, "offset": offset, "unused": offset}):
+            with self.assertRaises(TypeError):
+                pipeline(**kwargs)
+        with self.assertRaises(TypeError):
+            pipeline(matrix, offset)
+        with self.assertRaises(ValueError):
+            pipeline(A=matrix, offset=np.arange(4, dtype=np.float64))
+        with self.assertRaises(TypeError):
+            pipeline(A=matrix.astype(np.int64), offset=offset)
+        with self.assertRaises(TypeError):
+            pipeline(A=matrix.astype(matrix.dtype.newbyteorder()), offset=offset)
+        with self.assertRaises(TypeError):
+            pipeline(A=matrix.tolist(), offset=offset)
+        with self.assertRaises(ValueError):
+            pipeline(A=matrix[None, :, :], offset=offset)
+        output = pipeline(A=matrix, offset=offset)
+        offset[:] = 0
+        np.testing.assert_array_equal(output, [23., 25.])
+        np.testing.assert_array_equal(pipeline(A=matrix, offset=offset), [3., 5.])
+
+    def test_row_region_grouping_and_composition(self):
+        rng = np.random.default_rng(18)
+        additions = jj.prepare("A numpy_add offset")
+        differences = jj.prepare("numpy_diff axis 1 A")
+        sums = jj.prepare("numpy_sum axis 1 A")
+        full = jj.prepare("numpy_sum axis 1 numpy_diff A numpy_add offset")
+        add_only = jj.prepare("numpy_sum axis 1 A numpy_add offset")
+        diff_only = jj.prepare("numpy_sum axis 1 numpy_diff A")
+        nested = jj.prepare("(numpy_sum axis 1 numpy_diff A numpy_add offset) numpy_add bias")
+        for width in (0, 1, 8, 9, 128, 129, 130, 258):
+            with self.subTest(width=width):
+                matrix = np.ldexp(rng.normal(size=(4, width)), rng.integers(-90, 90, (4, width)))
+                offset = np.ldexp(rng.normal(size=width), rng.integers(-90, 90, width))
+                added = additions(A=matrix, offset=offset)
+                target = sums(A=differences(A=added))
+                for actual, expected in (
+                    (full(A=matrix, offset=offset), target),
+                    (add_only(A=matrix, offset=offset), sums(A=added)),
+                    (diff_only(A=matrix), sums(A=differences(A=matrix))),
+                    (nested(A=matrix, offset=offset, bias=np.ones(4)), target + 1.0),
+                ):
+                    np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+                    self.assertTrue(actual.flags.owndata)
+        special = np.array([[np.nan, 1., np.inf], [-0., 0., -0.], [np.inf, np.inf, -np.inf]])
+        zeros = np.zeros(3)
+        expected = sums(A=differences(A=additions(A=special, offset=zeros)))
+        actual = full(A=special, offset=zeros)
+        np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+        # Rank-one operands use their original signed axes on eager fallback.
+        vector = np.array([1., 4., 2.])
+        with self.assertRaisesRegex(ValueError, "axis out of range"):
+            full(A=vector, offset=vector)
+        fallback = jj.prepare("numpy_sum axis _1 numpy_diff A numpy_add offset")
+        np.testing.assert_array_equal(fallback(A=vector, offset=vector), 2.)
+        # Singleton broadcast and full-matrix offset also take the eager path.
+        matrix = np.arange(15.).reshape(3, 5)
+        for offset in (np.ones(1), matrix):
+            np.testing.assert_array_equal(full(A=matrix, offset=offset), np.diff(matrix + offset).sum(axis=1))
+
+    def test_prepared_array_names_and_expression_order(self):
+        values = np.array([[3., 5., 9.], [1., 2., 4.]])
+        fn = jj.prepare("(numpy_sum axis 0 samples) numpy_add (numpy_diff weights)")
+        weights = np.array([5., 2., 3., 1.])
+        np.testing.assert_array_equal(fn(samples=values, weights=weights), [1., 8., 11.])
+        twice = jj.prepare("samples numpy_add samples")
+        np.testing.assert_array_equal(twice(samples=values), values * 2)
+
     def test_prepared_views(self):
         reduce = jj.prepare("sum of square")
         base = np.array([1., -2., 4., 3.])

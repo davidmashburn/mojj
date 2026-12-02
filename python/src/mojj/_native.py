@@ -25,11 +25,25 @@ class Status(IntEnum):
     NATIVE_ERROR = 4
 
 
-ABI_VERSION = 3
+ABI_VERSION = 4
 PROGRAM_CAPACITY = 1 + 3 * 64  # Optional vector prefix and up to three instructions per syntax node.
 DIAGNOSTIC_CAPACITY = 1024
 DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)
 BYTE_POINTER = ctypes.POINTER(ctypes.c_uint8)
+
+
+class ArrayView(ctypes.Structure):
+    _fields_ = [
+        ("data", ctypes.c_void_p), ("count", ctypes.c_ssize_t),
+        ("rank", ctypes.c_ssize_t), ("first", ctypes.c_ssize_t), ("second", ctypes.c_ssize_t),
+    ]
+
+
+class ArrayResult(ctypes.Structure):
+    _fields_ = [
+        ("owner", ctypes.c_size_t), ("data", ctypes.c_size_t),
+        ("rank", ctypes.c_ssize_t), ("first", ctypes.c_ssize_t), ("second", ctypes.c_ssize_t),
+    ]
 
 
 def _load() -> ctypes.PyDLL:
@@ -64,6 +78,13 @@ def _load() -> ctypes.PyDLL:
         library.mojj_python_prepare.restype = ctypes.c_int32
         library.mojj_python_run_prepared.argtypes = [ctypes.c_char_p, ctypes.c_ssize_t, *vector_arguments]
         library.mojj_python_run_prepared.restype = ctypes.c_int32
+        library.mojj_python_run_array.argtypes = [
+            ctypes.c_char_p, ctypes.c_ssize_t, ctypes.POINTER(ArrayView), ctypes.c_ssize_t,
+            ctypes.POINTER(ArrayResult), BYTE_POINTER, ctypes.c_ssize_t,
+        ]
+        library.mojj_python_run_array.restype = ctypes.c_int32
+        library.mojj_python_release_array.argtypes = [ctypes.c_size_t]
+        library.mojj_python_release_array.restype = None
         return library
     except (OSError, AttributeError) as error:
         raise ImportError(

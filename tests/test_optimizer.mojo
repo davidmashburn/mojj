@@ -3,6 +3,8 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true, assert_raises
 
 from mojj import Expr, Noun
+from mojj.strings import _Verb
+from mojj.numpy_arrays import numpy_add, numpy_diff
 from mojj._session import Session, evaluate
 from mojj.array_modifiers import Prefix, Suffix
 from mojj.arrays import Drop, Curtail
@@ -60,7 +62,52 @@ def check_exceptional_triples() raises:
                 same(evaluate["sum abs x - y"](env), Sum.monad(MagnitudeResidue.monad(delta)))
 
 
+def check_vector_region() raises:
+    comptime source = "numpy_diff axis 0 of (2.0 bind numpy_add)"
+    comptime V = _Verb[source, Expr[source].ast.root]
+    comptime assert len(V.Region.stages) == 2 and V.Region.differences == 1
+    comptime right = "(plus bind 2.0) of (behead minus curtail)"
+    comptime R = _Verb[right, Expr[right].ast.root]
+    comptime assert len(R.Region.stages) == 2 and R.Region.supported
+    for values in [
+        List[Float64](), List[Float64]([-0.0]),
+        List[Float64]([1.e16, 1., -1.e16, 5e-324, -0., 0.]),
+        List[Float64]([
+            inf[DType.float64](), bitcast[DType.float64](UInt64(0x7ff8000000000001)),
+            bitcast[DType.float64](UInt64(0xfff8000000000002)),
+        ]),
+    ]:
+        var y = Noun(values.copy())
+        assert_true(V.Region.accepts(y))
+        same(Expr[source].monad(y), numpy_diff(numpy_add(Noun(2.), y), 0))
+        same(Expr[right].monad(y), Plus.dyad(numpy_diff(y), Noun(2.)))
+    comptime miss = "numpy_diff axis 1 of (2.0 bind numpy_add)"
+    comptime assert not _Verb[miss, Expr[miss].ast.root].Region.supported
+    with assert_raises(contains="axis out of range"):
+        _ = Expr[miss].monad(Noun(List[Float64]()))
+    comptime deep = "numpy_diff of (numpy_diff of numpy_diff)"
+    comptime D = _Verb[deep, Expr[deep].ast.root]
+    comptime assert not D.Region.supported
+    var signal = Noun(List[Float64]([0., 4., 1., 6., -3.]))
+    same(Expr[deep].monad(signal), numpy_diff(numpy_diff(numpy_diff(signal))))
+    var matrix = Noun(List[Float64]([0., 4., 1., 6.])).with_shape([2, 2])
+    assert_true(not V.Region.accepts(matrix))
+    same(Expr[source].monad(matrix), numpy_diff(numpy_add(Noun(2.), matrix), 0))
+    var ints = Noun(List[Int]([1, 2]))
+    assert_true(not V.Region.accepts(ints))
+    with assert_raises(contains="require Float64"):
+        _ = Expr[source].monad(ints)
+    with assert_raises(contains="dyad"):
+        _ = Expr[source].dyad(Noun(1.), Noun(2.))
+    var malformed = Noun(List[Float64]([1.]))
+    malformed.int_values.append(7)
+    assert_true(not V.Region.accepts(malformed))
+    with assert_raises(contains="malformed Float64 noun storage"):
+        _ = Expr[source].monad(malformed)
+
+
 def main() raises:
+    check_vector_region()
     check(Noun(List[Float64]()))
     check(Noun(List[Float64]([-0.0])))
     check(Noun(List[Float64]([1e16, -1e16, 1.0, -0.0])))

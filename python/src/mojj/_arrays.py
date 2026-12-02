@@ -1,0 +1,115 @@
+"""Boundary for the prepared scientific subset. Mojo owns the arithmetic."""
+import ctypes
+from enum import IntEnum
+import re
+
+from . import _native
+
+
+class Step(IntEnum):
+    PROGRAM = 16
+    NAME = 17
+    ADD = 18
+    DIFF = 19
+    SUM = 20
+    SUM_AXIS = 21
+    ADD_DIFF_ROW_SUM = 22
+    ADD_ROW_SUM = 23
+    DIFF_ROW_SUM = 24
+
+
+_IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+
+
+def _inputs(np, names, arguments):
+    owners = []
+    views = (_native.ArrayView * len(names))()
+    for index, name in enumerate(names):
+        value = arguments[name]
+        if not isinstance(value, np.ndarray):
+            raise TypeError(f"{name} requires a native Float64 ndarray")
+        array = np.asarray(value)
+        if array.dtype != np.dtype(np.float64):
+            raise TypeError(f"{name} requires a native-endian Float64 ndarray")
+        if array.ndim > 2:
+            raise ValueError(f"{name} requires rank zero, one or two")
+        if not (array.flags.c_contiguous and array.flags.aligned):
+            array = np.require(array, requirements=["C", "A"])
+        owners.append(array)
+        first, second = (array.shape + (0, 0))[:2]
+        views[index] = _native.ArrayView(array.ctypes.data, array.size, array.ndim, first, second)
+    return owners, views
+
+
+def _output(np, result):
+    array = np.empty((result.first, result.second)[:result.rank], dtype=np.float64)
+    if array.size:
+        ctypes.memmove(array.ctypes.data, result.data, array.nbytes)
+    return array
+
+
+def _lower_row_reduction(instructions):
+    instruction = instructions[-1]
+    if instruction[1] in (1, 3) and len(instructions) >= 2:
+        # Last-axis candidates on a matrix. Preserve the signed axes for
+        # the eager path when the runtime ranks or broadcast differ.
+        producer = instructions[-2]
+        if producer[0] is Step.ADD:
+            instructions[-2:] = [[Step.ADD_ROW_SUM, instruction[1]]]
+        elif producer[0] is Step.DIFF and producer[1] in (1, 3):
+            if len(instructions) >= 3 and instructions[-3][0] is Step.ADD:
+                instructions[-3:] = [[Step.ADD_DIFF_ROW_SUM, producer[1], instruction[1]]]
+            else:
+                instructions[-2:] = [[Step.DIFF_ROW_SUM, producer[1], instruction[1]]]
+
+
+def bind(source, parsed):
+    """Replace parsed name positions with indices into the call's input table."""
+    names = []
+    instructions = []
+    pc = 1
+    while pc < len(parsed):
+        step = Step(parsed[pc])
+        pc += 1
+        instruction = [step]
+        if step is Step.NAME:
+            position = int.from_bytes(parsed[pc:pc + 2], "little")
+            pc += 2
+            name = _IDENTIFIER.match(source, position).group()
+            if name not in names:
+                names.append(name)
+            instruction.append(names.index(name))
+        elif step in (Step.DIFF, Step.SUM_AXIS):
+            instruction.append(parsed[pc])
+            pc += 1
+        instructions.append(instruction)
+        if step is Step.SUM_AXIS:
+            _lower_row_reduction(instructions)
+    program = bytes(byte for instruction in instructions for byte in instruction)
+    required = frozenset(names)
+
+    def evaluate(**arguments):
+        if arguments.keys() != required:
+            missing = sorted(required - arguments.keys())
+            extra = sorted(arguments.keys() - required)
+            details = []
+            if missing:
+                details.append("missing " + ", ".join(missing))
+            if extra:
+                details.append("unexpected " + ", ".join(extra))
+            raise TypeError("invalid scientific bindings: " + "; ".join(details))
+        import numpy as np
+
+        owners, views = _inputs(np, names, arguments)
+        result = _native.ArrayResult()
+        diagnostic = (ctypes.c_uint8 * _native.DIAGNOSTIC_CAPACITY)()
+        status = _native.library.mojj_python_run_array(
+            program, len(program), views, len(owners), ctypes.byref(result), diagnostic, len(diagnostic)
+        )
+        _native.check_status(status, diagnostic)
+        try:
+            return _output(np, result)
+        finally:
+            _native.library.mojj_python_release_array(result.owner)
+
+    return evaluate

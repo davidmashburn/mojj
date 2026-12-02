@@ -10,7 +10,7 @@ import sys
 from collections.abc import Callable
 from typing import NamedTuple
 
-from . import _native, _prepared
+from . import _arrays, _native, _prepared
 from ._native import Operation as _Operation
 
 __all__ = ["square", "mean", "prepare"]
@@ -137,8 +137,11 @@ def _vector_output(value: object, count: int):
     return (ctypes.c_double * count)(), True
 
 
-def prepare(source: str) -> Callable[[object], object]:
-    """Prepare a Mojj verb on Float64 vectors. Reductions return a float.
+def prepare(source: str) -> Callable[..., object]:
+    """Prepare a vector verb or a named scientific sentence on Float64 ndarrays.
+
+    Scientific sentences take keyword bindings and return an owned ndarray.
+    Vector verb reductions return a float.
 
     Vector results are owned Float64 ndarrays for ndarray inputs and fresh
     lists of floats for other inputs.
@@ -156,6 +159,8 @@ def prepare(source: str) -> Callable[[object], object]:
     )
     _native.check_status(status, diagnostic)
     program = bytes(buffer[:written.value])
+    if program[0] == _arrays.Step.PROGRAM:
+        return _arrays.bind(source, program)
 
     def convert_and_reduce(value: object) -> float:
         storage = _vector_storage(value)

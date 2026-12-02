@@ -1,5 +1,8 @@
-"""Private C ABI, version 3. Never lets a Mojo error cross the C boundary."""
+"""Private C ABI, version 4. Never lets a Mojo error cross the C boundary."""
 import mojj as jj
+from array_runtime import ArrayResult, ArrayView
+from mojj.nouns import Noun
+from std.memory.alloc import Allocation, Layout, alloc, dealloc
 from std.collections import List
 
 
@@ -102,7 +105,7 @@ def _validate(
 
 @export
 def mojj_python_abi_version() abi("C") -> UInt32:
-    return 3
+    return 4
 
 
 @export
@@ -289,3 +292,44 @@ def mojj_python_run_prepared(
         return Status.OK.code
     except error:
         return _fail(Status.DOMAIN_ERROR, String(error), diagnostic, diagnostic_capacity)
+
+
+@export
+def mojj_python_run_array(
+    program: Optional[Pointer[UInt8, ImmutAnyOrigin]], size: Int,
+    views: Optional[Pointer[ArrayView, ImmutAnyOrigin]], nviews: Int,
+    output: Optional[Pointer[ArrayResult, MutAnyOrigin]],
+    diagnostic: Optional[Pointer[UInt8, MutAnyOrigin]], diagnostic_capacity: Int,
+) abi("C") -> Int32:
+    from array_runtime import run_array
+
+    if diagnostic_capacity < 0 or (diagnostic_capacity > 0 and not diagnostic):
+        return Status.INVALID_ARGUMENT.code
+    if not program or size <= 0 or size > 3 * 64 or not output or not views or nviews <= 0 or nviews > 64:
+        return _fail(Status.INVALID_ARGUMENT, "invalid scientific program or inputs", diagnostic, diagnostic_capacity)
+    if UInt(output.value()) % 8 != 0 or UInt(views.value()) % 8 != 0:
+        return _fail(Status.INVALID_ARGUMENT, "unaligned scientific descriptor", diagnostic, diagnostic_capacity)
+    try:
+        var result = run_array(program.value(), size, views.value(), nviews)
+        var dims = result.dims()
+        # Keep the final noun alive until the binding finishes copying it.
+        var allocation = alloc(Layout[Noun].single())
+        var owner = allocation^.unsafe_leak()
+        owner.unsafe_write(result^)
+        output.value()[] = ArrayResult(
+            UInt(owner),
+            UInt(Pointer(to=owner[].float_value)) if owner[].is_scalar() else UInt(owner[].float_values.unsafe_ptr()),
+            len(dims),
+            dims[0] if len(dims) >= 1 else 0,
+            dims[1] if len(dims) >= 2 else 0,
+        )
+        return Status.OK.code
+    except error:
+        return _fail(Status.DOMAIN_ERROR, String(error), diagnostic, diagnostic_capacity)
+
+
+@export
+def mojj_python_release_array(address: UInt) abi("C"):
+    var owner = Pointer[Noun, MutUntrackedOrigin](unsafe_from_address=Int(address))
+    owner.unsafe_deinit_pointee()
+    dealloc(Allocation(unsafe_owned_ptr=owner, layout=Layout[Noun].single()))

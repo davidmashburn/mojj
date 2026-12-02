@@ -57,6 +57,15 @@ Descriptions retain the source expression.
 The [phrase benchmark](../tests/perf/phrase-optimizer/README.md) measures these
 rules against both the earlier evaluator and handwritten Mojo.
 
+Whole-result compositions of scalar addition and first differences can also
+share one output loop on Float64 vectors. For example,
+`numpy_diff of (2.5 bind numpy_add)` reads and offsets adjacent input
+elements as it computes their difference. The compiler also recognizes the
+`behead minus curtail` train and scalar literals bound on either side of
+`plus`. Each fused region admits at most two differences to bound repeated
+input reads. Rank, dtype and axis guards preserve ordinary evaluation for
+other inputs. [Held-out composition and timings](../tests/perf/fusion-research/automatic/README.md)
+
 ## Numerical evidence and limitations
 
 Discriminating fixtures cover hooks versus composition, forks, derived mean,

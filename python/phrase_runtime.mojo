@@ -102,11 +102,17 @@ def emit(tree: Syntax, index: Int, scalar: Bool, mut steps: List[UInt8]) raises 
 
 
 def prepare_phrase(source: String) raises -> List[UInt8]:
-    var tree = parse(source)
+    from array_runtime import ArrayStep, emit_array
+
+    var tree = parse(source, session=True)
     if tree.error != "":
         raise Error(tree.error)
     if tree.part != Part.VERB:
-        raise Error("Mojj prepare expects a verb; the source is a noun sentence")
+        if tree.nodes[tree.root].kind == Kind.NAME:
+            raise Error("Mojj prepare expects a scientific operation in a named noun sentence")
+        var program: List[UInt8] = [ArrayStep.PROGRAM.code]
+        emit_array(tree, tree.root, program)
+        return program^
     var steps = List[UInt8]()
     if not emit(tree, tree.root, False, steps):
         steps.insert(0, Step.VECTOR.code)

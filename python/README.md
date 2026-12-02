@@ -1,7 +1,8 @@
 # Mojj from Python
 
 This optional package runs ahead-of-time Mojo code in the calling Python
-process. Use the named operations or prepare a phrase that returns a scalar or vector.
+process. Call a named operation, prepare a verb over a vector, or prepare an array
+sentence with named inputs.
 
 ```python
 import mojj as jj
@@ -23,7 +24,7 @@ The native library specializes Mojj `Expr["*:"]` and `Expr["mean"]` at build tim
 Importing and calling the installed package needs neither a compiler invocation
 nor a child process. The Mojo-only library remains independently consumable.
 
-## Prepare a phrase
+## Prepare a verb over a vector
 
 `prepare(source)` parses an ASCII Mojj verb in process and returns a reusable
 callable. Pass a flat sequence or rank-one native Float64 buffer to the callable
@@ -56,6 +57,45 @@ For example, `minus sum` subtracts the sum of the input from each element. A mal
 phrase or unsupported operand raises `ValueError` before the first call. Syntax and unsupported-operand
 diagnostics report a zero-based byte offset. Runtime domain errors apply only
 to the input that triggered them. The callable remains usable for another input.
+
+## Prepare an array sentence
+
+Pass native-endian Float64 ndarrays as keyword arguments. Their names come
+from the Mojj source. Prepare once and reuse the callable with different
+values or shapes.
+
+```python
+import mojj as jj
+import numpy as np
+
+rows = jj.prepare("numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset")
+A = np.array([[1., 2., 4.], [3., 5., 8.]])
+offset = np.array([10., 20., 30.])
+rows(A=A, offset=offset)        # array([23., 25.])
+jj.prepare("numpy_sum A")(A=A)  # array(23.), shape ()
+```
+
+The expression adds the offset to each row, takes adjacent differences across
+columns, and sums each resulting row. The native Mojj parser handles grouping
+and evaluation order. `numpy_add` uses trailing-axis broadcasting.
+`numpy_diff` takes first differences along the last axis by default.
+`numpy_sum` reduces all elements by default. Both accept one integer axis,
+including a negative axis spelled with J's underscore (for example `axis _1`).
+
+Preparation recognizes a matrix row sum fed by a first difference, a trailing
+vector addition, or their composition as shown above. These kernels compute the
+row elements inside the existing pairwise sum and allocate only the owned row
+totals after the input copies. Other broadcasts and ranks use the individual
+operations. [Installed comparison](../tests/perf/fusion-research/prepared/README.md)
+
+Inputs may be rank zero, one, or two. NumPy supplies the array storage and
+Mojj evaluates all three operations in Mojo. Read-only and strided views are
+accepted. Each operand occurrence is copied into an owned Mojj noun. Unaligned
+or non-C-contiguous inputs also need a layout conversion. The result is copied
+into a fresh Float64 ndarray, including for scalar and empty results. Invalid
+or missing bindings raise `TypeError`; invalid rank, axis, and incompatible
+broadcast dimensions raise `ValueError`. The installed-package tests replay
+31 value cases and eight failures from the pinned NumPy fixtures.
 
 ## Local installation
 
@@ -166,7 +206,7 @@ binary compatibility or redistribution support is established.
 
 ## Private ABI
 
-`native.mojo` exports ABI version 3, scalar and vector forms of square and mean,
+`native.mojo` exports ABI version 4, scalar and vector forms of square and mean,
 and functions for preparing, inspecting the result form of, and running a phrase.
 The preparation function writes the validated program into caller-owned storage. The Python callable
 retains its immutable bytes for the lifetime of the callable. C-compatible
@@ -174,7 +214,7 @@ optional Mojo pointers represent nullable C double/byte pointers. Counts and cap
 integers; statuses are Int32 and the version is UInt32. The wrapper declares
 these widths explicitly and checks the ABI version at import.
 
-Every call takes caller-owned output and bounded diagnostic storage. Vector
+Scalar and vector evaluation take caller-owned output and bounded diagnostic storage. Vector
 calls also take input count and output capacity. Counts, byte-count overflow,
 capacity, null pointers, Float64 alignment and address-range overflow are checked
 before access. Zero-length square accepts null input/output. Zero-length mean
@@ -186,7 +226,10 @@ actual allocation lengths and valid memory behind non-null addresses.
 Prepared vector calls require disjoint input and output storage. Compiled map
 kernels write directly into that output. The whole-array evaluator copies its
 completed vector into the caller’s buffer.
-Mojo errors are caught inside the export; no borrowed pointers or shared
-last-error state escape. Status values are `OK=0`, `INVALID_ARGUMENT=1`,
+For scientific sentences the caller supplies input views and a result descriptor.
+On success the descriptor retains a native noun and exposes its shape and data
+until the caller releases its owner exactly once. Python copies the data and
+releases that owner even if allocating the ndarray raises.
+Mojo errors are caught inside the export. Status values are `OK=0`, `INVALID_ARGUMENT=1`,
 `SIZE_OVERFLOW=2`, `DOMAIN_ERROR=3`, `NATIVE_ERROR=4`; the Python tests independently
 check these wire values and exception translation.

@@ -153,7 +153,22 @@ def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
     return _owned_array(data^, dims)
 
 
-def _pairwise_sum(data: List[Float64], start: Int, count: Int) -> Float64:
+trait _Float64Source:
+    def at(self, index: Int) -> Float64:
+        ...
+
+
+struct _ListSource[origin: Origin[mut=False]](_Float64Source):
+    var data: Pointer[List[Float64], Self.origin]
+
+    def __init__(out self, ref[Self.origin] values: List[Float64]):
+        self.data = Pointer(to=values)
+
+    def at(self, index: Int) -> Float64:
+        return self.data[][index]
+
+
+def _pairwise_sum[S: _Float64Source](source: S, start: Int, count: Int) -> Float64:
     """Fixed grouping matching NumPy's contiguous Float64 pairwise kernel.
 
     Algorithm reference: numpy/_core/src/umath/loops_utils.h.src.
@@ -162,37 +177,37 @@ def _pairwise_sum(data: List[Float64], start: Int, count: Int) -> Float64:
     if count < 8:
         var total = Float64(-0.0)
         for index in range(count):
-            total += data[start + index]
+            total += source.at(start + index)
         return total
     if count <= 128:
-        var lane0 = data[start]
-        var lane1 = data[start + 1]
-        var lane2 = data[start + 2]
-        var lane3 = data[start + 3]
-        var lane4 = data[start + 4]
-        var lane5 = data[start + 5]
-        var lane6 = data[start + 6]
-        var lane7 = data[start + 7]
+        var lane0 = source.at(start)
+        var lane1 = source.at(start + 1)
+        var lane2 = source.at(start + 2)
+        var lane3 = source.at(start + 3)
+        var lane4 = source.at(start + 4)
+        var lane5 = source.at(start + 5)
+        var lane6 = source.at(start + 6)
+        var lane7 = source.at(start + 7)
         var block_end = count - count % 8
         for index in range(8, block_end, 8):
-            lane0 += data[start + index]
-            lane1 += data[start + index + 1]
-            lane2 += data[start + index + 2]
-            lane3 += data[start + index + 3]
-            lane4 += data[start + index + 4]
-            lane5 += data[start + index + 5]
-            lane6 += data[start + index + 6]
-            lane7 += data[start + index + 7]
+            lane0 += source.at(start + index)
+            lane1 += source.at(start + index + 1)
+            lane2 += source.at(start + index + 2)
+            lane3 += source.at(start + index + 3)
+            lane4 += source.at(start + index + 4)
+            lane5 += source.at(start + index + 5)
+            lane6 += source.at(start + index + 6)
+            lane7 += source.at(start + index + 7)
         var total = ((lane0 + lane1) + (lane2 + lane3)) + (
             (lane4 + lane5) + (lane6 + lane7)
         )
         for index in range(block_end, count):
-            total += data[start + index]
+            total += source.at(start + index)
         return total
     var split = count // 2
     split -= split % 8
-    return _pairwise_sum(data, start, split) + _pairwise_sum(
-        data, start + split, count - split
+    return _pairwise_sum(source, start, split) + _pairwise_sum(
+        source, start + split, count - split
     )
 
 
@@ -201,15 +216,18 @@ def numpy_sum(y: Noun) raises -> Noun:
     _validate_float64(y)
     if y.is_scalar():
         return Noun(0.0 + y.float_value)
-    return Noun(0.0 + _pairwise_sum(y.float_values, 0, len(y.float_values)))
+    var source = _ListSource(y.float_values)
+    return Noun(0.0 + _pairwise_sum(source, 0, len(y.float_values)))
 
 
-def _axis_sum(y: Noun, start: Int, extent: Int, inner: Int) -> Float64:
+def _source_axis_sum[S: _Float64Source](
+    source: S, start: Int, extent: Int, inner: Int,
+) -> Float64:
     if inner == 1:
-        return 0.0 + _pairwise_sum(y.float_values, start, extent)
+        return 0.0 + _pairwise_sum(source, start, extent)
     var total = Float64(0.0)
     for coordinate in range(extent):
-        total += y.float_values[start + coordinate * inner]
+        total += source.at(start + coordinate * inner)
     return total
 
 
@@ -229,14 +247,15 @@ def numpy_sum(y: Noun, axis: Int) raises -> Noun:
     var count = _output_size(dims)
     var extent = input_dims[normalized]
     if len(dims) == 0:
-        return Noun(0.0 + _pairwise_sum(y.float_values, 0, extent))
+        return Noun(0.0 + _pairwise_sum(_ListSource(y.float_values), 0, extent))
     var data = List[Float64](length=count, fill=0.0)
     if count == 0 or extent == 0:
         return _owned_array(data^, dims)
     var inner = 1
     for trailing in range(normalized + 1, y.rank):
         inner *= input_dims[trailing]
+    var source = _ListSource(y.float_values)
     for flat in range(count):
         var start = (flat // inner) * extent * inner + flat % inner
-        data[flat] = _axis_sum(y, start, extent, inner)
+        data[flat] = _source_axis_sum(source, start, extent, inner)
     return _owned_array(data^, dims)
