@@ -99,6 +99,7 @@
     "numpy_take",
     "numpy_tanh",
     "numpy_transpose",
+    "numpy_trunc",
     "numpy_var",
     "or",
     "plus",
