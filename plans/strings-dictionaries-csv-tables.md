@@ -1,5 +1,8 @@
 # Text, dictionaries, CSV and typed tables
 
+**Implementation update, 2026-12-01.** The library sales workflow and host-assisted prompt trial shipped in `6484cad`; `dbf50d6` reuses validated row indices. The proposal below retains the original design and verification record. Named table/column lookup is the next experiment. [Current contract and runnable example](https://github.com/davidmashburn/mojj/blob/b4eac7b/docs/TABLES.md)
+
+
 Design proposal, 2026-12-01. The first deliverable should be a pure Mojo library pipeline that reads a sales extract, keeps SKU identity, enriches rows by key, and reduces selected numeric columns using Mojj verbs. A caller can exercise that entire pipeline before Mojj gains a quoted literal. Approve the character model separately before extending the expression language.
 
 ## Local implementation result

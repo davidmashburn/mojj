@@ -1,0 +1,11 @@
+# Open questions from the scientific kernels
+
+The [restart queue](../plans/work-packages.md#where-to-resume-after-the-december-2-feature-run) lists work with an implementation or reproducible trial to build on. These questions still need a workload or a numerical contract.
+
+**How much of a dyadic map can a reduction reuse?** Weighted average already reads products on demand. A whole-array sum of two broadcast operands would test whether the same reader can handle a second public composition. Match the eager path on signed zeros, NaN payloads, empty shapes and reduction order. Count traversals and temporary bytes. A second successful consumer would justify factoring out shared machinery. A single fast example leaves the general compiler design open.
+
+**When does a strided predicate benefit from fusion?** A 32 MiB M4 case favored a materialized Boolean mask for full scans and direct traversal for early matches. Match position depends on the data. A future trial could hold out a CPU, strides and match distributions before considering a tile size or threshold. The existing implementation already takes the contiguous and constant cases. [Measured alternatives](https://github.com/davidmashburn/mojj/tree/4c59afd/tests/perf/fusion-research/predicate-axis)
+
+**What should a first z-score implementation promise?** Pick an actual axis-normalization workload and pin the SciPy comparison. Settle the output for constant and nearly constant lanes, empty inputs, NaNs, and degrees of freedom at or beyond the lane size. Compare a centered algorithm with the existing statistics primitives on large offsets and small variance before deciding whether a shared reduction is appropriate. Published performance or accuracy claims require this trial.
+
+**Does better cancellation handling belong in Simpson integration?** The uniform implementation has a documented example where the computed result is zero and the exact answer is 4/3. An accuracy-oriented accumulator adds work and can change rounding elsewhere. Start with a consumer’s tolerance and compare against exact weights before changing the contract. [Numerical boundary](https://github.com/davidmashburn/mojj/blob/33c55fb/docs/inventory/README.md)

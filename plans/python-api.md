@@ -85,6 +85,10 @@ agreed on all 90 phrase/input pairs, including an integer overflow inside a
 phrase and the empty mean. Source errors report a byte offset. Tests covered
 independent callables, recovery after failure and reversed or zero-stride
 buffers. The wheel ran outside the checkout with and without NumPy on macOS
-arm64. The timings above describe the earlier prototype. Call cost for the
-installed prepared API, Linux, vector results and general dyadic calls remain
-open. Try vector results with an owned output before expanding the grammar.
+arm64. The timings above describe the earlier prototype. Subsequent commits `95af049` and `b4eac7b` added fused reduction paths and owned vector results. The installed test compares 17 scalar and five vector phrases against six inputs. Native Linux installation and general dyadic calls remain open. [Current Python contract](https://github.com/davidmashburn/mojj/blob/b4eac7b/python/README.md)
+
+## Named array sentences
+
+The first array pilot accepted keyword-bound native Float64 ndarrays of ranks zero through two for sentences composed of `numpy_add`, `numpy_diff` and `numpy_sum`. The worked matrix returned `[23., 25.]` in the installed package. The local implementation report in `tests/perf/python-array-pilot/README.md` measures preparation, complete calls, input and output adapters, native input copying, and the native kernel chain. See A3 for optimization, P1 for a Linux install, and P2 for the next signature requiring new grammar. [Work packages](work-packages.md)
+
+Subsequent feature commits added scientific words and contiguous-input borrowing for recognized prepared axis reductions. Other sentences can still materialize inputs. The [feature API reference](https://github.com/davidmashburn/mojj/blob/33c55fb/python/README.md) gives the accepted grammar, dtype, layout and ownership for each entry point.

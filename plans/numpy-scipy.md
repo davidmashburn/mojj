@@ -4,7 +4,7 @@ Proposed roadmap as of 2026-11-30. The target is a Mojj user who can write, comp
 
 ## Starting point
 
-The local implementation checkout is at `9553384` with uncommitted scientific ports and optimizer work. The following evidence belongs to that checkout.
+The original planning snapshot used `9553384` with uncommitted scientific ports and optimizer work. The following evidence belongs to that historical checkout. At `b4eac7b`, owned Float64 add/diff/sum words, an offline replay, guarded diagonal extraction, named matmul and solve are in the implementation tree. The three milestones below describe the original acceptance criteria. Use the [work packages](work-packages.md) for the locally verified Python array pilot, the measured convolution experiment, inventory reconciliation and portability.
 
 | Evidence on the implementation branch | What it establishes |
 | --- | --- |

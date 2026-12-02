@@ -5,8 +5,14 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+The [December 2 restart queue](plans/work-packages.md#where-to-resume-after-the-december-2-feature-run) records the feature snapshot, pending trials, dependencies and acceptance checks.
+
 [One Mojj across phrases, Python and tabular data](plans/integrated-roadmap.md)
-tracks the local IEEE mean, installed Python binding, prepared-phrase experiment and CSV sales workflow.
+records the IEEE mean, installed Python binding with scalar and vector prepared results, and host-assisted CSV sales workflow.
+
+The [work package roadmap](plans/work-packages.md) records the verified local Python array pilot and short-convolution experiment. The array-lowering package now has verified native and installed Python paths on M4. Window-product fusion now covers native convolution and correlation. A valence reader trial, inventory checks and named table columns remain independent starts. Later packages cover deferred J operations, scientific options, portability and table work.
+
+The [operator fusion plan](plans/operator-fusion.md) evaluates a shared lowering for scientific array phrases and convolution, with M4 experiments and separate gates for correctness, reuse and Python dispatch.
 
 [Full NumPy and SciPy support in Mojj](plans/numpy-scipy.md) starts with a
 reconciled public API inventory and a three-operation array program. It defines
@@ -72,6 +78,8 @@ including the 14 repetition fixtures.
 - [Glyph inventory and confusion tests](research/unicode-inventory.md) screens candidate symbols and emoji. The [initial notation sketch](research/unicode-notation.md) records the original motivation.
 
 ## Ideas
+
+- [Scientific fusion and z-score policy](ideas/scientific-fusion.md) collects open decisions and the evidence that would settle them.
 
 - [Modules for Mojj vocabularies](ideas/modules.md) explores local names for scientific verbs and when user-defined modules would help.
 - [One expression, two textual forms](ideas/expression-frontends.md) — shared
