@@ -32,7 +32,7 @@ function fixture(...lines) {
 test("replaces the whole identifier including an existing suffix", () => {
   const h = fixture("A numpy_sZZ B");
   const items = h.items(0, 9);
-  assert.deepEqual(items.map(i => i.label), ["numpy_sin", "numpy_sqrt", "numpy_std", "numpy_subtract", "numpy_sum"]);
+  assert.deepEqual(items.map(i => i.label), ["numpy_signbit", "numpy_sin", "numpy_sqrt", "numpy_std", "numpy_subtract", "numpy_sum"]);
   assert.equal(items[0].kind, h.kinds.Function);
   assert.deepEqual([items[0].range.start, items[0].range.end], [2, 11]);
 });
@@ -69,4 +69,10 @@ test("completes registered reductions and their axis modifiers", () => {
   for (const [i, word] of words.entries()) {
     assert.deepEqual(h.items(i + 1, word.length + 1, " ").map(item => item.label), ["axis"]);
   }
+});
+
+test("completes predicate words without an axis modifier", () => {
+  const h = fixture("numpy_is", "numpy_signbit ");
+  assert.deepEqual(h.items(0).map(i => i.label), ["numpy_isfinite", "numpy_isinf", "numpy_isnan"]);
+  assert.deepEqual(h.items(1, "numpy_signbit ".length, " "), []);
 });

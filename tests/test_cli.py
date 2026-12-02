@@ -37,6 +37,12 @@ class HighlightTest(unittest.TestCase):
             ("X", Role.NOUN), ("numpy_add", Role.VERB), ("axis_data", Role.NOUN),
         ])
 
+    def test_predicates(self):
+        self.check_roles("numpy_count_nonzero of numpy_signbit samples", [
+            ("numpy_count_nonzero", Role.VERB), ("of", Role.MODIFIER),
+            ("numpy_signbit", Role.VERB), ("samples", Role.NOUN),
+        ])
+
     def test_symbols_and_numbers(self):
         self.check_roles('(+/ . *)i.2', [
             ("+", Role.VERB), ("/", Role.MODIFIER), (".", Role.MODIFIER),
@@ -123,6 +129,23 @@ numpy_all B
             "source": phrase, "tokens": [["verb", 0, 12], ["axis", 13, 20], ["noun", 21, 22]],
             "groups": [["monad", 0, 22]],
         })
+
+    def test_predicate_composition(self):
+        commands = """A =: 2 2 reshape _1 0 2 _3
+negative =: numpy_signbit
+negative A
+numpy_count_nonzero of numpy_signbit A
+numpy_any axis 0 of numpy_signbit A
+"""
+        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
+                                capture_output=True, timeout=180)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["shape [2, 2] [True, False, False, True]", "2", "[True, True]"])
+        phrase = "numpy_count_nonzero of numpy_signbit A"
+        explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
+                                 capture_output=True, check=True)
+        self.assertEqual(json.loads(explain.stdout)["tokens"],
+                         [["verb", 0, 19], ["modifier", 20, 22], ["verb", 23, 36], ["noun", 37, 38]])
 
     def test_named_verbs(self):
         commands = """avg =: sum divide tally

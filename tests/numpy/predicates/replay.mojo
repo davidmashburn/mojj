@@ -4,7 +4,7 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
+from mojj import Expr, Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
 
 
 def check(actual: Noun, expected: Noun) raises:
@@ -16,6 +16,33 @@ def check(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
+    var a2 = Noun(List[Float64]([-0., 2., -3., -4.])).with_shape([2, 2])
+    check(Expr["numpy_signbit"].monad(a2), Noun(List[Bool]([True, False, True, True])).with_shape([2, 2]))
+    check(Expr["numpy_isfinite"].monad(a2), numpy_isfinite(a2))
+    check(Expr["numpy_isinf"].monad(a2), numpy_isinf(a2))
+    check(Expr["numpy_isnan"].monad(a2), numpy_isnan(a2))
+    check(Expr["numpy_any of numpy_isnan"].monad(a2), Noun(False))
+    check(Expr["numpy_all of numpy_isfinite"].monad(a2), Noun(True))
+    var count = Expr["numpy_count_nonzero of numpy_signbit"].monad(a2)
+    assert_true(count.is_scalar() and count.is_int())
+    assert_equal(count.int_value, 3)
+    check(Expr["numpy_any atop numpy_signbit"].monad(a2), numpy_signbit(a2))
+    with assert_raises(contains="require a Float64 or Int64"):
+        _ = Expr["numpy_argmin of numpy_signbit"].monad(a2)
+    var columns = Expr["numpy_count_nonzero axis 0 of numpy_signbit"].monad(a2)
+    assert_true(columns.is_int())
+    assert_equal(columns.dims(), [2])
+    assert_equal(columns.int_values, [2, 1])
+    assert_equal(Expr["numpy_any of numpy_isnan"].describe(), "compose_all(numpy_any, numpy_isnan)")
+    comptime assert Expr["numpy_isfinite axis 0"].ast.error != ""
+    with assert_raises(contains="numpy_isinf requires one argument"):
+        _ = Expr["numpy_isinf"].dyad(a2, a2)
+    with assert_raises(contains="numpy_isnan requires one argument"):
+        _ = Expr["numpy_any of numpy_isnan"].dyad(a2, a2)
+    with assert_raises(contains="Int overflow in square"):
+        _ = Expr["numpy_any of square"].monad(Noun(List[Int]([1, Int.MAX])))
+    with assert_raises(contains="axis out of range"):
+        _ = Expr["numpy_all axis 2 of numpy_isfinite"].monad(a2)
     var levels = List[Float64]()
     var words: List[UInt64] = [0, 0x8000000000000000, 1, 0x8000000000000001,
                               0x7ff0000000000000, 0xfff0000000000000,

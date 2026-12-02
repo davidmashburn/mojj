@@ -1,6 +1,7 @@
 """List the scientific words the compiled parser can resolve."""
 
 from mojj._axis_reductions import REDUCTIONS
+from mojj._predicate_words import PREDICATES
 from mojj._syntax import _AxisRegistry
 from mojj.numpy_unary import UnaryRegistry
 
@@ -13,3 +14,6 @@ def main():
         print(entry.word)
     comptime for i in range(len(UnaryRegistry.words)):
         print(UnaryRegistry.words[i].describe())
+    comptime for i in range(len(PREDICATES)):
+        comptime entry = PREDICATES[i]
+        print(entry.word)

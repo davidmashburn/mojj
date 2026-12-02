@@ -20,7 +20,7 @@ VERB_WORDS = frozenset("""
     ne negate nor not or plus pow power ravel reshape residue reverse right
     matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
     unequal numpy_absolute numpy_add numpy_cos numpy_divide numpy_exp numpy_expm1
-    numpy_log numpy_log1p numpy_multiply numpy_sin numpy_sqrt numpy_subtract
+    numpy_isfinite numpy_isinf numpy_isnan numpy_log numpy_log1p numpy_multiply numpy_signbit numpy_sin numpy_sqrt numpy_subtract
     numpy_tanh scipy_special_expit scipy_special_erf scipy_special_erfc
     scipy_special_log_expit scipy_special_ndtr
 """.split())

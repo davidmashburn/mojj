@@ -9,6 +9,7 @@ from std.memory import bitcast
 
 from ._axis_reductions import reduction_index
 from .numpy_unary import UnaryRegistry
+from ._predicate_words import predicate_index
 from .modifiers import MAX_REPEAT_COUNT
 from .predicates import tolerant_equal
 
@@ -119,6 +120,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_MIN = Self(75)
     comptime NUMPY_MAX = Self(76)
     comptime SCIENTIFIC_REDUCTION = Self(77)
+    comptime SCIENTIFIC_PREDICATE = Self(78)
 
     def is_statistic(self) -> Bool:
         return (
@@ -633,6 +635,9 @@ struct Syntax:
                     word += String(chr(self.byte(self.position)))
                     self.position += 1
                 if word.startswith("numpy_") or word.startswith("scipy_"):
+                    if predicate_index(word) >= 0:
+                        self.verb(Kind.SCIENTIFIC_PREDICATE, start)
+                        continue
                     var axis_kind = _AxisRegistry.lookup(word)
                     if axis_kind:
                         self.verb_with_axis(axis_kind.value(), start)

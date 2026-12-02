@@ -46,6 +46,13 @@ class PlainPythonTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 0"):
                 jj.prepare(f"{name} axis _1 A")
 
+    def test_predicates_require_a_supported_prepared_result(self):
+        for name in ("numpy_isfinite", "numpy_isinf", "numpy_isnan", "numpy_signbit"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 0"):
+                jj.prepare(f"{name} A")
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 11"):
+            jj.prepare("(numpy_any of numpy_isnan) A")
+
     def test_uses_installed_package(self):
         self.assertTrue(Path(jj.__file__).is_relative_to(INSTALL))
         self.assertFalse(Path.cwd().is_relative_to(Path(__file__).resolve().parents[2]))

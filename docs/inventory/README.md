@@ -66,6 +66,11 @@ The typed Mojo functions `numpy_isfinite`, `numpy_isinf`, `numpy_isnan` and
 `numpy_signbit` produce a Bool noun with the input shape. They accept Bool,
 Int64 and Float64. `numpy_signbit` distinguishes the two zeros and reads the
 sign of a NaN.
+The four names also work in ordinary Mojj. A whole-noun
+`numpy_any`, `numpy_all` or `numpy_count_nonzero` composed directly
+with one predicate can consume its Boolean results without allocating a mask.
+For example, `numpy_any of numpy_isnan` stops at the first NaN.
+[Public expression comparisons and allocation measurements](../../tests/perf/fusion-research/predicate-reduce/README.md)
 
 `jj.numpy_where(condition, x, y)` broadcasts all three arguments on trailing
 axes. The condition is Bool. The choices must share a dtype, and the result

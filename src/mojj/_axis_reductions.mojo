@@ -2,7 +2,7 @@
 from ._verb_base import Verb, WHOLE_NOUN_RANK
 from .nouns import Noun
 from .numpy_argextrema import numpy_argmax, numpy_argmin
-from .numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
+from .numpy_truth import _Truth, numpy_all, numpy_any, numpy_count_nonzero
 
 
 comptime _ReductionKernel = def(y: Noun, axis: Optional[Int], *, keepdims: Bool) raises thin -> Noun
@@ -12,14 +12,15 @@ comptime _ReductionKernel = def(y: Noun, axis: Optional[Int], *, keepdims: Bool)
 struct _ReductionEntry(ImplicitlyCopyable):
     var word: StringSlice[ImmStaticOrigin]
     var kernel: _ReductionKernel
+    var truth_kind: Optional[Int]
 
 
 comptime REDUCTIONS = List[_ReductionEntry]([
-    _ReductionEntry("numpy_all", numpy_all),
-    _ReductionEntry("numpy_any", numpy_any),
-    _ReductionEntry("numpy_argmax", numpy_argmax),
-    _ReductionEntry("numpy_argmin", numpy_argmin),
-    _ReductionEntry("numpy_count_nonzero", numpy_count_nonzero),
+    _ReductionEntry("numpy_all", numpy_all, _Truth.ALL),
+    _ReductionEntry("numpy_any", numpy_any, _Truth.ANY),
+    _ReductionEntry("numpy_argmax", numpy_argmax, None),
+    _ReductionEntry("numpy_argmin", numpy_argmin, None),
+    _ReductionEntry("numpy_count_nonzero", numpy_count_nonzero, _Truth.COUNT),
 ])
 
 

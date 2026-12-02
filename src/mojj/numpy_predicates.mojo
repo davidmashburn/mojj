@@ -1,7 +1,7 @@
 """Shape-preserving NumPy classifications on owned real and Boolean nouns."""
 
 from std.collections import List
-from std.math import isfinite, isinf, isnan
+from std.math import isfinite, isinf
 from std.memory import bitcast
 from std.sys import size_of
 
@@ -23,7 +23,9 @@ def _test[kind: Int](value: Float64) -> Bool:
     elif kind == _Predicate.INFINITE:
         return isinf(value)
     elif kind == _Predicate.NAN:
-        return isnan(value)
+        # A floating comparison can raise FE_INVALID for a signaling NaN.
+        var magnitude = bitcast[DType.uint64](value) & 0x7fffffffffffffff
+        return magnitude > 0x7ff0000000000000
     else:
         return bitcast[DType.int64](value) < 0
 
@@ -46,19 +48,25 @@ def _map[T: ImplicitlyCopyable & Deinitable, test: def(T) thin -> Bool](
     return out^
 
 
-def _classify[kind: Int](y: Noun) raises -> Noun:
+def _validate_predicate_input(y: Noun) raises:
     if y.rank > VECTOR_RANK:
         var item_bytes = size_of[Bool]() if y.is_bool() else size_of[Float64]()
         _ = _numpy_shape_size["numpy predicate input"](y._dimensions, item_bytes)
     if y.is_float64():
         _validate_float64(y)
-        return _map[Float64, _test[kind]](y, y.float_value, y.float_values)
-    if y.is_int():
+    elif y.is_int():
         _validate_int64(y)
-        comptime if kind == _Predicate.SIGN:
-            return _map[Int, _negative](y, y.int_value, y.int_values)
     else:
         _validate_bool(y)
+
+
+def _classify[kind: Int](y: Noun) raises -> Noun:
+    _validate_predicate_input(y)
+    if y.is_float64():
+        return _map[Float64, _test[kind]](y, y.float_value, y.float_values)
+    if y.is_int():
+        comptime if kind == _Predicate.SIGN:
+            return _map[Int, _negative](y, y.int_value, y.int_values)
     # All integer and Bool values are finite. Bool has no sign bit.
     comptime value = kind == _Predicate.FINITE
     var out = Noun(value)

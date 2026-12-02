@@ -6,6 +6,8 @@ from ._optimizer import (
     _reduce_map, _sum_pair_means,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum, _supports_mapped_numpy_sum
+from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth
+from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._vector_region import _VectorRegion
 from ._window_product import _is_window_product, _window_product
 from ._syntax import Kind, NumberKind, Part, parse
@@ -124,6 +126,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
     comptime has_axis = Self.current.a != 0 and Self.current.kind.accepts_axis()
     comptime axis = Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0
+    comptime predicate = predicate_index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
     comptime unary_index = UnaryRegistry.index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
     comptime reduction = reduction_index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
     # Match Kind's indices. Parser-only kinds occupy slots but never execute as
@@ -213,6 +216,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_MIN, Self.has_axis, Self.axis],
         NumpyVerb[Kind.NUMPY_MAX, Self.has_axis, Self.axis],
         _AxisReduction[REDUCTIONS[Self.reduction], Self.has_axis, Self.axis],
+        _PredicateWord[PREDICATES[Self.predicate]],
     ].Type
 
     @staticmethod
@@ -230,6 +234,10 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
                 if sums.length() == 0 or not isnan(sums.float_values[0]):
                     return sums^
                 return Suffix[Insert[Plus]].monad(y)
+        elif _composed_truth_kind[ast, Self.node]():
+            comptime kind = _composed_truth_kind[ast, Self.node]().value()
+            comptime predicate = PREDICATES[_Verb[Self.source, n.b, Self.session].predicate].classifier
+            return _mapped_numpy_truth[predicate, kind](y)
         elif _supports_mapped_numpy_sum(ast, Self.node):
             comptime mean = ast.nodes[n.a].kind == Kind.NUMPY_MEAN
             var value = _mapped_numpy_sum[mean](y)
