@@ -11,6 +11,7 @@ import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import warnings
 
 
 INSTALL = Path(sys.argv.pop(1)).resolve()
@@ -243,6 +244,19 @@ class NativeContractTests(unittest.TestCase):
         finally:
             _native.library.mojj_python_release_array(result.owner)
 
+    def test_array_region_rejects_truncated_instructions(self):
+        view = _native.ArrayView(ctypes.addressof(self.source), 2, 2, 1, 2)
+        result = _native.ArrayResult(0, 0, -1, 0, 0)
+        # Independent wire literals for NAME, AXIS_REGION, DIFF and SUM_AXIS.
+        for suffix in ([], [19], [19, 3], [19, 3, 21], [19, 3, 255, 3]):
+            program = bytes([17, 0, 37, *suffix])
+            status = _native.library.mojj_python_run_array(
+                program, len(program), ctypes.byref(view), 1, ctypes.byref(result),
+                self.diagnostic, len(self.diagnostic),
+            )
+            self.assertEqual(status, _native.Status.DOMAIN_ERROR)
+            self.assertEqual((result.owner, result.rank), (0, -1))
+
     def test_failures_preserve_output_and_next_call_works(self):
         max_count = sys.maxsize // 8
         cases = [
@@ -347,6 +361,104 @@ class NativeContractTests(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    def check_prepared_unary(self, word, reference, max_ulp):
+        evaluate = jj.prepare(word + " samples")
+        matrix = np.array([[-np.inf, -710., -1., -0., 0.], [.25, 1., 746., np.inf, np.nan]])
+        for values in (np.array(-0.), matrix[1], matrix, matrix[:, ::-2], matrix[:0], matrix[:, :0]):
+            with self.subTest(word=word, shape=values.shape, strides=values.strides), np.errstate(all="ignore"):
+                expected = np.asarray(reference(values))
+                observed = evaluate(samples=values)
+                self.assertIs(type(observed), np.ndarray)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                self.assertTrue(observed.flags.owndata)
+                finite_nonzero = np.isfinite(expected) & (expected != 0.)
+                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
+                zeros = expected == 0.
+                np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
+                if finite_nonzero.any():
+                    np.testing.assert_array_max_ulp(observed[finite_nonzero], expected[finite_nonzero], max_ulp)
+
+    def test_prepared_numpy_unary(self):
+        for ufunc in (np.expm1, np.log1p, np.exp, np.log, np.sqrt, np.absolute, np.sin, np.cos, np.tanh):
+            self.check_prepared_unary("numpy_" + ufunc.__name__, ufunc, 0 if ufunc in (np.sqrt, np.absolute) else 4)
+
+    def test_prepared_expit(self):
+        try:
+            from scipy.special import expit
+        except ImportError:
+            self.skipTest("SciPy is optional for the expit reference")
+        self.check_prepared_unary("scipy_special_expit", expit, 4)
+
+    def test_prepared_unary_composition(self):
+        evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
+        matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])
+        offset = np.array([0., -1., 1.])
+        np.testing.assert_array_equal(evaluate(A=matrix, offset=offset), np.sqrt(np.abs(matrix - offset)).sum(axis=1))
+        for source in ("numpy_exp axis 1 A", "A numpy_exp B"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                jj.prepare(source)
+
+    def test_prepared_unary_rebinding(self):
+        evaluate = jj.prepare("numpy_sqrt samples")
+        matrix = np.arange(12., dtype=np.float64).reshape(3, 4)
+        view = matrix[:, ::-2]
+        expected = np.sqrt(view)
+        with patch.object(np, "sqrt", side_effect=AssertionError("called Python ufunc")):
+            first = evaluate(samples=view)
+            matrix.fill(16.)
+            second = evaluate(samples=view)
+        np.testing.assert_array_equal(first, expected)
+        np.testing.assert_array_equal(second, np.full(view.shape, 4.))
+        self.assertFalse(np.shares_memory(first, second))
+
+    def test_prepared_mean_product(self):
+        values = np.array([1.e16, 1., -1.e16, -0., 2., -.5, 1. + 2.**-52])
+        matrix = np.resize(values, (3, 259))
+        for operation in (np.mean, np.prod):
+            for axis in (None, -3, -2, -1, 0, 1, 2):
+                word = "numpy_" + operation.__name__
+                phrase = word if axis is None else f"{word} axis {str(axis).replace('-', '_')}"
+                evaluate = jj.prepare(phrase + " samples")
+                for array in (np.array(-0.), values, matrix[:, ::-2], matrix.T, matrix[:0], matrix[:, :0]):
+                    with self.subTest(phrase=phrase, shape=array.shape), warnings.catch_warnings(), np.errstate(all="ignore"):
+                        warnings.simplefilter("ignore", RuntimeWarning)
+                        try:
+                            expected = np.asarray(operation(np.array(array, order="C"), axis=axis))
+                        except np.exceptions.AxisError:
+                            with self.assertRaisesRegex(ValueError, "axis out of range"):
+                                evaluate(samples=array)
+                            continue
+                        with patch.object(np, operation.__name__, side_effect=AssertionError("called Python reducer")):
+                            actual = evaluate(samples=array)
+                        self.assertEqual(actual.shape, expected.shape)
+                        self.assertEqual(actual.dtype, expected.dtype)
+                        self.assertTrue(actual.flags.owndata)
+                        np.testing.assert_array_equal(np.isnan(actual), np.isnan(expected))
+                        valid = ~np.isnan(expected)
+                        np.testing.assert_array_equal(actual.view(np.uint64)[valid], expected.view(np.uint64)[valid])
+            for source in (word + " axis A", word + " axis 0.5 A", "A " + word + " B"):
+                with self.subTest(source=source), self.assertRaises(ValueError):
+                    jj.prepare(source)
+
+    def test_axis_reduction_after_difference_and_add(self):
+        rng = np.random.default_rng(3947)
+        matrix = rng.normal(size=(129, 7))[:, ::-1]
+        offset = rng.normal(size=7)
+        for operation in (np.sum, np.mean, np.prod):
+            for axis in (0, 1):
+                word = "numpy_" + operation.__name__
+                evaluate = jj.prepare(f"{word} axis {axis} numpy_diff axis _{2 - axis} A numpy_add offset")
+                # The same prepared callable takes both the specialized matrix
+                # + trailing vector path and the ordinary matrix + matrix path.
+                for added in (offset, np.broadcast_to(offset, matrix.shape), offset[:1], offset):
+                    with self.subTest(word=word, axis=axis, offset_shape=added.shape):
+                        expected = operation(np.diff(np.array(matrix, order="C") + added, axis=axis), axis=axis)
+                        actual = evaluate(A=matrix, offset=added)
+                        np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+                with self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+                    evaluate(A=matrix, offset=offset[:-1])
+
     def test_scientific_oracle(self):
         fixture = Path(__file__).resolve().parents[2] / "tests/numpy/fixtures.json"
         corpus = json.loads(fixture.read_text())
@@ -357,9 +469,9 @@ class NumpyTests(unittest.TestCase):
 
         def call(case):
             right = as_array(case["y"])
-            if case["operation"] == "numpy.add":
-                return jj.prepare("A numpy_add B")(B=right, A=as_array(case["x"]))
-            verb = {"numpy.diff": "numpy_diff", "numpy.sum": "numpy_sum"}[case["operation"]]
+            verb = case["operation"].replace("numpy.", "numpy_")
+            if "x" in case:
+                return jj.prepare(f"A {verb} B")(B=right, A=as_array(case["x"]))
             if "axis" in case:
                 axis = str(case["axis"]).replace("-", "_")
                 verb = f"{verb} axis {axis}"
@@ -424,6 +536,27 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(output, [23., 25.])
         np.testing.assert_array_equal(pipeline(A=matrix, offset=offset), [3., 5.])
 
+    def test_axis_region_competing_nan_payloads(self):
+        matrix = np.arange(63, dtype=np.float64).reshape(9, 7)
+        offsets = np.ones(7, dtype=np.float64)
+        matrix.view(np.uint64).flat[::2] = 0x7ff8000000001234
+        offsets.view(np.uint64)[::2] = 0xfff8000000005678
+        matrix.view(np.uint64).flat[1::4] = 0xfff8000000004321
+        for axis in (0, 1):
+            diff = f"numpy_diff axis {axis} "
+            for op in ("sum", "prod", "mean"):
+                for producer in ("A numpy_add offset", diff + "A numpy_add offset", diff + "A"):
+                    expr = f"numpy_{op} axis {axis} {producer}"
+                    with self.subTest(expression=expr):
+                        fused = jj.prepare(expr)
+                        with patch.object(jj._arrays, "_lower_axis_reduction", return_value=None):
+                            eager = jj.prepare(expr)
+                        args = {"A": matrix}
+                        if "offset" in producer:
+                            args["offset"] = offsets
+                        np.testing.assert_array_equal(fused(**args).view(np.uint64),
+                                                      eager(**args).view(np.uint64))
+
     def test_row_region_grouping_and_composition(self):
         rng = np.random.default_rng(18)
         additions = jj.prepare("A numpy_add offset")
@@ -462,6 +595,38 @@ class NumpyTests(unittest.TestCase):
         matrix = np.arange(15.).reshape(3, 5)
         for offset in (np.ones(1), matrix):
             np.testing.assert_array_equal(full(A=matrix, offset=offset), np.diff(matrix + offset).sum(axis=1))
+
+    def test_prepared_scan_rank_and_axis(self):
+        for verb in (np.cumsum, np.cumprod):
+            source = "numpy_" + verb.__name__
+            for array in (np.array(-0.), np.array([-0., 1.]), np.ones((3, 0))):
+                for axis in (None, 0, -1):
+                    phrase = source if axis is None else f"{source} axis {str(axis).replace('-', '_')}"
+                    observed = jj.prepare(phrase + " A")(A=array)
+                    expected = verb(array, axis=axis)
+                    np.testing.assert_array_equal(observed.view(np.uint64), expected.view(np.uint64))
+                    self.assertTrue(observed.flags.owndata)
+                with self.assertRaises(ValueError):
+                    jj.prepare(source + " axis 2 A")(A=array)
+
+    def test_prepared_scan_of_broadcast_phrases(self):
+        evaluate = jj.prepare("numpy_cumsum axis _1 (A numpy_subtract offset) numpy_divide scale")
+        product = jj.prepare("numpy_cumprod A numpy_multiply scale")
+        matrix = np.array([[-0., 1., -2.], [4., np.inf, -np.inf]])
+        offset = np.array([-0., 2., 1.])
+        scale = np.array(-2.)
+        with np.errstate(invalid="ignore"):
+            for values in (matrix, matrix[:, ::-1], matrix[:0], np.asfortranarray(matrix)):
+                actual = evaluate(scale=scale, offset=offset, A=values)
+                expected = np.cumsum((values - offset) / scale, axis=-1)
+                np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+                expected = np.cumprod(values * scale)
+                observed = product(scale=scale, A=values)
+                np.testing.assert_array_equal(observed.view(np.uint64), expected.view(np.uint64))
+        with self.assertRaises(ValueError):
+            evaluate(scale=scale, offset=np.ones(4), A=matrix)
+        with self.assertRaises(TypeError):
+            evaluate(scale=scale, A=matrix)
 
     def test_prepared_array_names_and_expression_order(self):
         values = np.array([[3., 5., 9.], [1., 2., 4.]])

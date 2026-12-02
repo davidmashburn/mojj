@@ -13,9 +13,19 @@ class Step(IntEnum):
     DIFF = 19
     SUM = 20
     SUM_AXIS = 21
-    ADD_DIFF_ROW_SUM = 22
-    ADD_ROW_SUM = 23
-    DIFF_ROW_SUM = 24
+    SUBTRACT = 25
+    MULTIPLY = 26
+    DIVIDE = 27
+    CUMSUM = 28
+    CUMPROD = 29
+    CUMSUM_AXIS = 30
+    CUMPROD_AXIS = 31
+    SCIENTIFIC_UNARY = 32
+    MEAN = 33
+    MEAN_AXIS = 34
+    PROD = 35
+    PROD_AXIS = 36
+    AXIS_REGION = 37
 
 
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
@@ -48,19 +58,27 @@ def _output(np, result):
     return array
 
 
-def _lower_row_reduction(instructions):
-    instruction = instructions[-1]
-    if instruction[1] in (1, 3) and len(instructions) >= 2:
-        # Last-axis candidates on a matrix. Preserve the signed axes for
-        # the eager path when the runtime ranks or broadcast differ.
-        producer = instructions[-2]
-        if producer[0] is Step.ADD:
-            instructions[-2:] = [[Step.ADD_ROW_SUM, instruction[1]]]
-        elif producer[0] is Step.DIFF and producer[1] in (1, 3):
-            if len(instructions) >= 3 and instructions[-3][0] is Step.ADD:
-                instructions[-3:] = [[Step.ADD_DIFF_ROW_SUM, producer[1], instruction[1]]]
-            else:
-                instructions[-2:] = [[Step.DIFF_ROW_SUM, producer[1], instruction[1]]]
+def _lower_axis_reduction(instructions):
+    """Mark an optional addition and/or same-axis difference feeding a reducer.
+
+    Leave the original instructions intact so the interpreter can execute them
+    if the next call binds a different rank or broadcast.
+    """
+    axis = instructions[-1][1]
+    if axis >= 4:
+        return
+    start = len(instructions) - 1
+    if start and instructions[start - 1][0] is Step.DIFF:
+        diff_axis = instructions[start - 1][1]
+        # The parser encodes signed axes as axis + 2. On a matrix, the low
+        # bit selects the axis for all four valid encodings.
+        if diff_axis >= 4 or (diff_axis % 2 != axis % 2):
+            return
+        start -= 1
+    if start and instructions[start - 1][0] is Step.ADD:
+        start -= 1
+    if start != len(instructions) - 1:
+        instructions.insert(start, [Step.AXIS_REGION])
 
 
 def bind(source, parsed):
@@ -79,12 +97,13 @@ def bind(source, parsed):
             if name not in names:
                 names.append(name)
             instruction.append(names.index(name))
-        elif step in (Step.DIFF, Step.SUM_AXIS):
+        elif step in (Step.DIFF, Step.SUM_AXIS, Step.MEAN_AXIS, Step.PROD_AXIS,
+                      Step.CUMSUM_AXIS, Step.CUMPROD_AXIS, Step.SCIENTIFIC_UNARY):
             instruction.append(parsed[pc])
             pc += 1
         instructions.append(instruction)
-        if step is Step.SUM_AXIS:
-            _lower_row_reduction(instructions)
+        if step in (Step.SUM_AXIS, Step.MEAN_AXIS, Step.PROD_AXIS):
+            _lower_axis_reduction(instructions)
     program = bytes(byte for instruction in instructions for byte in instruction)
     required = frozenset(names)
 

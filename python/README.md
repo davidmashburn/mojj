@@ -77,25 +77,37 @@ jj.prepare("numpy_sum A")(A=A)  # array(23.), shape ()
 
 The expression adds the offset to each row, takes adjacent differences across
 columns, and sums each resulting row. The native Mojj parser handles grouping
-and evaluation order. `numpy_add` uses trailing-axis broadcasting.
+and evaluation order. `numpy_add`, `numpy_subtract`, `numpy_multiply`, and `numpy_divide` use trailing-axis broadcasting.
 `numpy_diff` takes first differences along the last axis by default.
-`numpy_sum` reduces all elements by default. Both accept one integer axis,
-including a negative axis spelled with J's underscore (for example `axis _1`).
+`numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
+An empty sum is zero, an empty mean is NaN, and an empty product is one.
+`numpy_cumsum` and `numpy_cumprod` accumulate in flattened C order by default.
+Each of these operations accepts one integer axis, including a negative axis
+spelled with J's underscore (for example `axis _1`). On scalar inputs, an
+explicit axis is invalid for mean. Sum and product accept axes 0 and _1.
 
-Preparation recognizes a matrix row sum fed by a first difference, a trailing
-vector addition, or their composition as shown above. These kernels compute the
-row elements inside the existing pairwise sum and allocate only the owned row
-totals after the input copies. Other broadcasts and ranks use the individual
-operations. [Installed comparison](../tests/perf/fusion-research/prepared/README.md)
+The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_exp`, `numpy_log`,
+`numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`, and
+`scipy_special_expit` preserve the input shape. For example,
+`jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
+each magnitude. The compiled expit kernel runs without a Python SciPy dependency.
+
+For a sum, mean, or product along either matrix axis, preparation recognizes a
+trailing-vector addition, a first difference along the reduction axis, or both
+producers together. The reducer reads these values as it traverses each row or
+column, avoiding the addition and difference result arrays. Each call checks
+the bound operands. Other ranks, broadcasts, and crossed axes use the ordinary
+operations. [Installed comparison](../tests/perf/fusion-research/prepared-axis/README.md)
 
 Inputs may be rank zero, one, or two. NumPy supplies the array storage and
-Mojj evaluates all three operations in Mojo. Read-only and strided views are
+Mojj evaluates the operations in Mojo. Read-only and strided views are
 accepted. Each operand occurrence is copied into an owned Mojj noun. Unaligned
 or non-C-contiguous inputs also need a layout conversion. The result is copied
 into a fresh Float64 ndarray, including for scalar and empty results. Invalid
 or missing bindings raise `TypeError`; invalid rank, axis, and incompatible
 broadcast dimensions raise `ValueError`. The installed-package tests replay
-31 value cases and eight failures from the pinned NumPy fixtures.
+the rank-zero through rank-two NumPy fixtures and compare the unary results
+with NumPy and, when available, SciPy.
 
 ## Local installation
 
@@ -209,7 +221,8 @@ binary compatibility or redistribution support is established.
 `native.mojo` exports ABI version 4, scalar and vector forms of square and mean,
 and functions for preparing, inspecting the result form of, and running a phrase.
 The preparation function writes the validated program into caller-owned storage. The Python callable
-retains its immutable bytes for the lifetime of the callable. C-compatible
+retains its immutable bytes for the lifetime of the callable. Scientific
+instruction bytes are private to the build that prepared the callable. C-compatible
 optional Mojo pointers represent nullable C double/byte pointers. Counts and capacities are signed native index
 integers; statuses are Int32 and the version is UInt32. The wrapper declares
 these widths explicitly and checks the ABI version at import.

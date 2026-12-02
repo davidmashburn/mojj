@@ -20,7 +20,8 @@ def sample(install, method, rows, width, repeats):
     assert Path(jj.__file__).resolve().is_relative_to(install.resolve())
     if method == "forced_eager":
         # Omit only the private prepare-time rewrite; run the same public call.
-        with patch.object(jj._arrays, "_lower_row_reduction", lambda _: None):
+        hook = "_lower_axis_reduction" if hasattr(jj._arrays, "_lower_axis_reduction") else "_lower_row_reduction"
+        with patch.object(jj._arrays, hook, lambda _: None):
             fn = jj.prepare(SOURCE)
     else:
         fn = jj.prepare(SOURCE)

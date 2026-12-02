@@ -1,8 +1,14 @@
 """Postfix instructions for named scientific sentences on rank 0–2 arrays."""
 
+from std.math import isnan
+
 from mojj._syntax import Kind, Syntax
 from mojj.nouns import Noun, shape_size
-from mojj.numpy_arrays import _Float64Source, _source_axis_sum, numpy_add, numpy_diff, numpy_sum
+from mojj._pairwise_sum import _Float64Source
+from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
+from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
+from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
+from mojj.numpy_unary import UnaryRegistry
 
 
 struct ArrayStep(ImplicitlyCopyable, Equatable):
@@ -23,9 +29,19 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime DIFF = Self(19)
     comptime SUM = Self(20)
     comptime SUM_AXIS = Self(21)
-    comptime ADD_DIFF_ROW_SUM = Self(22)
-    comptime ADD_ROW_SUM = Self(23)
-    comptime DIFF_ROW_SUM = Self(24)
+    comptime SUBTRACT = Self(25)
+    comptime MULTIPLY = Self(26)
+    comptime DIVIDE = Self(27)
+    comptime CUMSUM = Self(28)
+    comptime CUMPROD = Self(29)
+    comptime CUMSUM_AXIS = Self(30)
+    comptime CUMPROD_AXIS = Self(31)
+    comptime SCIENTIFIC_UNARY = Self(32)
+    comptime MEAN = Self(33)
+    comptime MEAN_AXIS = Self(34)
+    comptime PROD = Self(35)
+    comptime PROD_AXIS = Self(36)
+    comptime AXIS_REGION = Self(37)
 
 
 def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
@@ -39,15 +55,40 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
         raise Error("unsupported noun sentence at byte " + String(n.position))
     var op = tree.nodes[n.a]
     emit_array(tree, n.b, steps)
-    if n.kind == Kind.DYAD and op.kind == Kind.NUMPY_ADD:
+    if n.kind == Kind.DYAD:
         emit_array(tree, n.c, steps)
-        steps.append(ArrayStep.ADD.code)
+        if op.kind == Kind.NUMPY_ADD:
+            steps.append(ArrayStep.ADD.code)
+        elif op.kind == Kind.NUMPY_SUBTRACT:
+            steps.append(ArrayStep.SUBTRACT.code)
+        elif op.kind == Kind.NUMPY_MULTIPLY:
+            steps.append(ArrayStep.MULTIPLY.code)
+        elif op.kind == Kind.NUMPY_DIVIDE:
+            steps.append(ArrayStep.DIVIDE.code)
+        else:
+            raise Error("unsupported scientific operation at byte " + String(op.position))
         return
-    if n.kind == Kind.MONAD and (op.kind == Kind.NUMPY_DIFF or op.kind == Kind.NUMPY_SUM):
-        if op.kind == Kind.NUMPY_SUM and op.a == 0:
-            steps.append(ArrayStep.SUM.code)
+    if n.kind == Kind.MONAD:
+        if op.kind == Kind.SCIENTIFIC_UNARY:
+            steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
+            steps.append(UInt8(UnaryRegistry.index(tree.name_at(op.position))))
             return
-        steps.append(ArrayStep.DIFF.code if op.kind == Kind.NUMPY_DIFF else ArrayStep.SUM_AXIS.code)
+        elif op.kind == Kind.NUMPY_DIFF:
+            steps.append(ArrayStep.DIFF.code)
+        elif op.kind == Kind.NUMPY_SUM:
+            steps.append(ArrayStep.SUM_AXIS.code if op.a else ArrayStep.SUM.code)
+        elif op.kind == Kind.NUMPY_MEAN:
+            steps.append(ArrayStep.MEAN_AXIS.code if op.a else ArrayStep.MEAN.code)
+        elif op.kind == Kind.NUMPY_PROD:
+            steps.append(ArrayStep.PROD_AXIS.code if op.a else ArrayStep.PROD.code)
+        elif op.kind == Kind.NUMPY_CUMSUM:
+            steps.append(ArrayStep.CUMSUM_AXIS.code if op.a else ArrayStep.CUMSUM.code)
+        elif op.kind == Kind.NUMPY_CUMPROD:
+            steps.append(ArrayStep.CUMPROD_AXIS.code if op.a else ArrayStep.CUMPROD.code)
+        else:
+            raise Error("unsupported scientific operation at byte " + String(op.position))
+        if not op.a and op.kind != Kind.NUMPY_DIFF:
+            return
         var axis = tree.numbers[tree.nodes[op.a].a].integer if op.a else -1
         # For supported ranks all axes outside [-2,1] are equivalent errors.
         steps.append(UInt8(axis + 2) if -2 <= axis <= 1 else 4)
@@ -88,7 +129,7 @@ struct ArrayView(Copyable, Movable):
 
 
 @fieldwise_init
-struct _Row[o: Origin[mut=False]](_Float64Source, Movable):
+struct _Lane[o: Origin[mut=False]](_Float64Source, Movable):
     var data: Pointer[Float64, Self.o]
 
     def at(self, index: Int) -> Float64:
@@ -96,61 +137,114 @@ struct _Row[o: Origin[mut=False]](_Float64Source, Movable):
 
 
 @fieldwise_init
-struct _AddedRow[a: Origin[mut=False], b: Origin[mut=False]](_Float64Source, Movable):
-    var row: _Row[Self.a]
-    var offset: _Row[Self.b]
+struct _AddedLane[scalar_offset: Bool, a: Origin[mut=False], b: Origin[mut=False]](_Float64Source, Movable):
+    var lane: _Lane[Self.a]
+    var offset: _Lane[Self.b]
 
     def at(self, index: Int) -> Float64:
-        return self.row.at(index) + self.offset.at(index)
+        return self.lane.at(index) + self.offset.at(0 if Self.scalar_offset else index)
 
 
 @fieldwise_init
 struct _FirstDifference[S: _Float64Source & Movable & Deinitable](_Float64Source):
     var source: Self.S
+    var stride: Int
 
     def at(self, index: Int) -> Float64:
-        return self.source.at(index + 1) - self.source.at(index)
+        return self.source.at(index + self.stride) - self.source.at(index)
 
 
-def _reduce_row[diff: Bool, S: _Float64Source & Movable & Deinitable](var source: S, width: Int) -> Float64:
-    comptime if diff:
-        return _source_axis_sum(_FirstDifference(source^), 0, width - 1, 1)
-    else:
-        return _source_axis_sum(source, 0, width, 1)
+def _consume[S: _Float64Source](source: S, op: ArrayStep, extent: Int, stride: Int) -> Float64:
+    if op == ArrayStep.MEAN_AXIS:
+        return _Sum[True].source_lane(source, 0, extent, stride)
+    if op == ArrayStep.PROD_AXIS:
+        return _Product.source_lane(source, 0, extent, stride)
+    return _Sum[False].source_lane(source, 0, extent, stride)
 
 
-def _row_sum[add: Bool, diff: Bool](
-    matrix: Noun, offset: Noun, diff_axis: Int, sum_axis: Int,
+def _consume_lane[S: _Float64Source & Movable & Deinitable](
+    var source: S, diff: Bool, op: ArrayStep, extent: Int, stride: Int,
+) -> Float64:
+    if diff:
+        return _consume(_FirstDifference(source^, stride), op, extent, stride)
+    return _consume(source, op, extent, stride)
+
+
+def _reduce_matrix[last_axis: Bool](
+    matrix: Noun, offset: Noun, add: Bool, diff: Bool, op: ArrayStep,
 ) raises -> Noun:
-    # The interpreter has already snapshotted every input into an owned noun.
-    var dims = matrix.dims()
-    var eligible = matrix.rank == 2 and (sum_axis == -1 or sum_axis == 1)
-    comptime if diff:
-        eligible = eligible and (diff_axis == -1 or diff_axis == 1)
-    comptime if add:
-        eligible = eligible and offset.is_vector() and offset.length() == dims[1]
-    if not eligible:
-        comptime if add:
-            var added = numpy_add(matrix, offset)
-            comptime if diff:
-                return numpy_sum(numpy_diff(added, diff_axis), sum_axis)
-            else:
-                return numpy_sum(added, sum_axis)
-        else:
-            return numpy_sum(numpy_diff(matrix, diff_axis), sum_axis)
-    var rows = dims[0]
-    var width = dims[1]
-    if rows > Int.MAX // 8:
+    var rows = matrix._axis_length(0)
+    var width = matrix._axis_length(1)
+    var extent = max(0, (width if last_axis else rows) - Int(diff))
+    var count = rows if last_axis else width
+    var stride = 1 if last_axis else width
+    if count > Int.MAX // 8:
         raise Error("numpy result storage byte count overflows Int")
-    var sums = List[Float64](length=rows, fill=0.0)
-    if width > Int(diff):
-        for i in range(rows):
-            var row = _Row(matrix.float_values.unsafe_ptr() + i * width)
-            comptime if add:
-                sums[i] = _reduce_row[diff](_AddedRow(row^, _Row(offset.float_values.unsafe_ptr())), width)
-            else:
-                sums[i] = _reduce_row[diff](row^, width)
-    return Noun.from_owned_float64(sums^)
+    if extent == 0:
+        var empty_value = _consume(_Lane(matrix.float_values.unsafe_ptr()), op, 0, 1)
+        return Noun.from_owned_float64(List[Float64](length=count, fill=empty_value))
+    var values = List[Float64](capacity=count)
+    for i in range(count):
+        var start = i * width if last_axis else i
+        var lane = _Lane(matrix.float_values.unsafe_ptr() + start)
+        if add:
+            var offsets = _Lane(offset.float_values.unsafe_ptr() + (0 if last_axis else i))
+            values.append(_consume_lane(_AddedLane[not last_axis, _, _](lane^, offsets^), diff, op, extent, stride))
+        else:
+            values.append(_consume_lane(lane^, diff, op, extent, stride))
+    return Noun.from_owned_float64(values^)
+
+
+def _try_axis_region(
+    program: Pointer[UInt8, ImmutAnyOrigin], size: Int, mut pc: Int, mut stack: List[Noun],
+) raises:
+    # A marker precedes unchanged producer and consumer instructions. Advance
+    # the program counter only when their current operands fit the schedule.
+    var end = pc
+    if end >= size:
+        raise Error("incomplete scientific axis region")
+    var add = ArrayStep(program[unsafe_offset=end]) == ArrayStep.ADD
+    end += Int(add)
+    if end >= size:
+        raise Error("incomplete scientific axis region")
+    var diff = ArrayStep(program[unsafe_offset=end]) == ArrayStep.DIFF
+    if diff:
+        end += 2
+    if end + 1 >= size or (not add and not diff):
+        raise Error("incomplete scientific axis region")
+    var op = ArrayStep(program[unsafe_offset=end])
+    var axis = Int(program[unsafe_offset=end + 1])
+    if op != ArrayStep.SUM_AXIS and op != ArrayStep.MEAN_AXIS and op != ArrayStep.PROD_AXIS:
+        raise Error("invalid scientific axis region consumer")
+    if axis >= 4:
+        return
+    if diff:
+        var diff_axis = Int(program[unsafe_offset=end - 1])
+        if diff_axis >= 4 or diff_axis % 2 != axis % 2:
+            return
+    var top = len(stack) - 1
+    var matrix = top - Int(add)
+    if matrix < 0:
+        raise Error("missing scientific operand")
+    if stack[matrix].rank != 2:
+        return
+    if add and (not stack[top].is_vector() or stack[top].length() != stack[matrix]._axis_length(1)):
+        return
+    var result: Noun
+    if axis % 2 == 1:
+        result = _reduce_matrix[True](stack[matrix], stack[top], add, diff, op)
+    else:
+        result = _reduce_matrix[False](stack[matrix], stack[top], add, diff, op)
+    # A fused lane may select a different operand's NaN payload. Replaying
+    # the original instructions preserves the bits of the public operations.
+    for value in result.float_values:
+        if isnan(value):
+            return
+    _ = stack.pop()
+    if add:
+        _ = stack.pop()
+    stack.append(result^)
+    pc = end + 2
 
 
 @fieldwise_init
@@ -182,42 +276,54 @@ def run_array(
             continue
         if len(stack) == 0:
             raise Error("missing scientific operand")
-        var y = stack.pop()
-        if op == ArrayStep.ADD_DIFF_ROW_SUM or op == ArrayStep.DIFF_ROW_SUM or op == ArrayStep.ADD_ROW_SUM:
-            var diff = op != ArrayStep.ADD_ROW_SUM
-            if size - pc < 1 + Int(diff):
-                raise Error("missing scientific axis")
-            var diff_axis = -1
-            if diff:
-                diff_axis = Int(program[unsafe_offset=pc]) - 2
-                pc += 1
-            var sum_axis = Int(program[unsafe_offset=pc]) - 2
-            pc += 1
-            if op == ArrayStep.DIFF_ROW_SUM:
-                stack.append(_row_sum[False, True](y, y, diff_axis, sum_axis))
-            else:
-                if not len(stack):
-                    raise Error("missing scientific operand")
-                var x = stack.pop()
-                if diff:
-                    stack.append(_row_sum[True, True](x, y, diff_axis, sum_axis))
-                else:
-                    stack.append(_row_sum[True, False](x, y, diff_axis, sum_axis))
+        if op == ArrayStep.AXIS_REGION:
+            _try_axis_region(program, size, pc, stack)
             continue
-        if op == ArrayStep.SUM:
+        var y = stack.pop()
+        if op == ArrayStep.SCIENTIFIC_UNARY:
+            if pc >= size:
+                raise Error("missing scientific unary operation index")
+            stack.append(UnaryRegistry.run(Int(program[unsafe_offset=pc]), y))
+            pc += 1
+        elif op == ArrayStep.SUM:
             stack.append(numpy_sum(y))
-        elif op == ArrayStep.DIFF or op == ArrayStep.SUM_AXIS:
+        elif op == ArrayStep.MEAN:
+            stack.append(numpy_mean(y))
+        elif op == ArrayStep.PROD:
+            stack.append(numpy_prod(y))
+        elif op == ArrayStep.CUMSUM:
+            stack.append(numpy_cumsum(y))
+        elif op == ArrayStep.CUMPROD:
+            stack.append(numpy_cumprod(y))
+        elif op == ArrayStep.DIFF or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")
             var axis = Int(program[unsafe_offset=pc]) - 2
             pc += 1
             if op == ArrayStep.DIFF:
                 stack.append(numpy_diff(y, axis))
+            elif op == ArrayStep.CUMSUM_AXIS:
+                stack.append(numpy_cumsum(y, axis))
+            elif op == ArrayStep.CUMPROD_AXIS:
+                stack.append(numpy_cumprod(y, axis))
+            elif op == ArrayStep.MEAN_AXIS:
+                stack.append(numpy_mean(y, axis))
+            elif op == ArrayStep.PROD_AXIS:
+                stack.append(numpy_prod(y, axis))
             else:
                 stack.append(numpy_sum(y, axis))
-        elif op == ArrayStep.ADD and len(stack):
+        elif len(stack):
             var x = stack.pop()
-            stack.append(numpy_add(x, y))
+            if op == ArrayStep.ADD:
+                stack.append(numpy_add(x, y))
+            elif op == ArrayStep.SUBTRACT:
+                stack.append(numpy_subtract(x, y))
+            elif op == ArrayStep.MULTIPLY:
+                stack.append(numpy_multiply(x, y))
+            elif op == ArrayStep.DIVIDE:
+                stack.append(numpy_divide(x, y))
+            else:
+                raise Error("invalid scientific operation or arity")
         else:
             raise Error("invalid scientific operation or arity")
     if len(stack) != 1:
