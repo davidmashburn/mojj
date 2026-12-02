@@ -18,7 +18,7 @@ from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
 from mojj.numpy_average import numpy_average
 from mojj.scipy_logsumexp import scipy_special_logsumexp
-from mojj.scipy_softmax import scipy_special_softmax
+from mojj.scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
 from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
@@ -65,6 +65,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_AVERAGE_WEIGHTED = Self(45)
     comptime SCIPY_SPECIAL_LOGSUMEXP = Self(46)
     comptime SCIPY_SPECIAL_SOFTMAX = Self(47)
+    comptime SCIPY_SPECIAL_LOG_SOFTMAX = Self(48)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -212,6 +213,14 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
                 return
             var softmax_axis = tree.numbers[tree.nodes[op.a].a].integer
             steps.append(UInt8(softmax_axis + 2) if -2 <= softmax_axis <= 1 else 4)
+            return
+        elif op.kind == Kind.SCIPY_SPECIAL_LOG_SOFTMAX:
+            steps.append(ArrayStep.SCIPY_SPECIAL_LOG_SOFTMAX.code)
+            if not op.a:
+                steps.append(_NO_AXIS)
+                return
+            var log_softmax_axis = tree.numbers[tree.nodes[op.a].a].integer
+            steps.append(UInt8(log_softmax_axis + 2) if -2 <= log_softmax_axis <= 1 else 4)
             return
         elif op.kind == Kind.NUMPY_FLIP:
             steps.append(ArrayStep.FLIP.code)
@@ -680,6 +689,17 @@ def run_array(
                 if softmax_encoded >= 4:
                     raise Error("axis out of range for scientific reduction")
                 stack.append(scipy_special_softmax(y, softmax_encoded - 2))
+        elif op == ArrayStep.SCIPY_SPECIAL_LOG_SOFTMAX:
+            if pc >= size:
+                raise Error("missing scientific axis")
+            var log_softmax_encoded = Int(program[unsafe_offset=pc])
+            pc += 1
+            if log_softmax_encoded == Int(_NO_AXIS):
+                stack.append(scipy_special_log_softmax(y))
+            else:
+                if log_softmax_encoded >= 4:
+                    raise Error("axis out of range for scientific reduction")
+                stack.append(scipy_special_log_softmax(y, log_softmax_encoded - 2))
         elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")
