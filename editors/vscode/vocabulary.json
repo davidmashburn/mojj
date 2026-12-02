@@ -66,6 +66,7 @@
     "numpy_convolve",
     "numpy_correlate",
     "numpy_cos",
+    "numpy_cosh",
     "numpy_count_nonzero",
     "numpy_cumprod",
     "numpy_cumsum",
