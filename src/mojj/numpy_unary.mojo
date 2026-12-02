@@ -31,6 +31,20 @@ struct _Absolute(ScalarOp):
         return "absolute"
 
 
+struct _Sign(ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if x > 0.0:
+            return 1.0
+        if x < 0.0:
+            return -1.0
+        return x
+
+    @staticmethod
+    def describe() -> String:
+        return "sign"
+
+
 struct _ScipyExpit(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -52,6 +66,7 @@ comptime _WordSin = _UnaryWord["numpy_sin", _Libm["sin"]]
 comptime _WordCos = _UnaryWord["numpy_cos", _Libm["cos"]]
 comptime _WordTanh = _UnaryWord["numpy_tanh", _Libm["tanh"]]
 comptime _WordExpit = _UnaryWord["scipy_special_expit", _ScipyExpit]
+comptime _WordSign = _UnaryWord["numpy_sign", _Sign]
 
 
 struct _Registry[*words: Verb]:
@@ -83,6 +98,7 @@ comptime UnaryRegistry = _Registry[
     _WordExpit,
     _WordErf, _WordErfc, _WordLogExpit, _WordNdtr,
     _WordEntr,
+    _WordSign,
 ]
 
 
@@ -124,3 +140,7 @@ def numpy_tanh(y: Noun) raises -> Noun:
 
 def scipy_special_expit(y: Noun) raises -> Noun:
     return _WordExpit.monad(y)
+
+
+def numpy_sign(y: Noun) raises -> Noun:
+    return _WordSign.monad(y)

@@ -129,11 +129,13 @@ compose with those four predicates, with or without one axis from −2 through 1
 reduction such as `numpy_sum`, are rejected.
 
 The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_exp`, `numpy_log`,
-`numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`, and
-`scipy_special_expit` preserve the input shape. The same applies to
-`scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`, `scipy_special_log_expit` and `scipy_special_ndtr`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, and `scipy_special_xlogy` between two named inputs. For example,
+`numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`,
+`numpy_sign`, and `scipy_special_expit` preserve the input shape. The same
+applies to `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`,
+`scipy_special_log_expit` and `scipy_special_ndtr`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, and `scipy_special_xlogy` between two named inputs. For example,
 `jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
 each magnitude. The compiled expit kernel runs without a Python SciPy dependency.
+`numpy_sign` keeps the sign bit of a zero. NumPy 2.5 returns positive zero for a negative zero.
 
 For a sum, mean, or product along either matrix axis, preparation recognizes a
 trailing-vector addition, a first difference along the reduction axis, or both
