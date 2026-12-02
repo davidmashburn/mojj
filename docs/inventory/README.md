@@ -22,7 +22,7 @@ The fit measures how naturally the operation composes in Mojj. A unary real kern
 | --- | --- | --- | --- |
 | numpy.absolute, numpy.sqrt, numpy.exp, numpy.expm1, numpy.log, numpy.log1p, numpy.sin, numpy.cos, numpy.tanh | Corresponding `numpy_` verbs and typed functions | Elementwise Float64 at every rank, including empty axes | Complex domains, dtype, masks and supplied output |
 | scipy.special.expit | `scipy_special_expit y`, `jj.scipy_special_expit(y)` | Elementwise Float64 logistic sigmoid, including exceptional values | Other dtypes and supplied output |
-| numpy.add | `x numpy_add y`, `jj.numpy_add(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.add | `x numpy_add y`, `jj.numpy_add(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.subtract | `x numpy_subtract y`, `jj.numpy_subtract(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.multiply | `x numpy_multiply y`, `jj.numpy_multiply(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.divide | `x numpy_divide y`, `jj.numpy_divide(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |

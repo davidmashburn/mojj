@@ -1,8 +1,9 @@
-"""Trailing-axis broadcasting and first differences for owned Float64 nouns."""
+"""Trailing-axis broadcasting and first differences for owned NumPy nouns."""
 
 from std.collections import List
+from std.memory import bitcast
 
-from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64
+from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64, _validate_int64
 from ._verb_base import Verb
 from .verbs import Divide, Minus, Plus, Times
 from .scientific import diff
@@ -11,8 +12,33 @@ from .numpy_reductions import _Float64Source, _source_axis_sum, numpy_sum
 
 
 def numpy_add(x: Noun, y: Noun) raises -> Noun:
-    """Add Float64 nouns using NumPy trailing-axis broadcasting."""
+    """Add like-typed Float64 or Int64 nouns with trailing-axis broadcasting.
+
+    Integral addition wraps modulo 2**64, including on scalar inputs.
+    """
+    if x.is_int() and y.is_int():
+        _validate_int64(x)
+        _validate_int64(y)
+        if x.is_scalar() and y.is_scalar():
+            return Noun(_add_int64(x.int_value, y.int_value))
+        var dims = List[Int]()
+        var data = _broadcast_arrays[Int, _add_int64](
+            x, y, x.int_value, y.int_value, x.int_values, y.int_values, 0, dims
+        )
+        var result = Noun(0)
+        result.rank = VECTOR_RANK
+        result.int_values = data^
+        result.set_shape(dims)
+        return result^
+    if not x.is_float64() or not y.is_float64():
+        raise Error("numpy_add operands require Float64 or Int64 nouns of the same dtype")
     return _broadcast[Plus](x, y)
+
+
+@always_inline
+def _add_int64(left: Int, right: Int) raises -> Int:
+    # Unsigned addition wraps by definition. Interpret the resulting bits as signed.
+    return Int(bitcast[DType.int64](UInt64(left) + UInt64(right)))
 
 
 def numpy_subtract(x: Noun, y: Noun) raises -> Noun:
@@ -35,10 +61,20 @@ def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     _validate_float64(y)
     if x.is_scalar() and y.is_scalar():
         return Noun(Op.float64_dyad(x.float_value, y.float_value))
+    var dims = List[Int]()
+    var data = _broadcast_arrays[Float64, Op.float64_dyad](
+        x, y, x.float_value, y.float_value, x.float_values, y.float_values, 0.0, dims
+    )
+    return _owned_array(data^, dims)
+
+
+def _broadcast_arrays[T: ImplicitlyCopyable & Deinitable, op: def(T, T) raises thin -> T](
+    x: Noun, y: Noun, x_scalar: T, y_scalar: T, left_data: List[T], right_data: List[T], zero: T,
+    mut dims: List[Int],
+) raises -> List[T]:
     var left_dims = x.dims()
     var right_dims = y.dims()
     var rank = max(x.rank, y.rank)
-    var dims = List[Int]()
     for axis in range(rank):
         var left = 1
         var right = 1
@@ -53,32 +89,32 @@ def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
         else:
             raise Error("numpy broadcast shape mismatch")
     var count = _output_size(dims)
-    var data = List[Float64](length=count, fill=0.0)
+    var data = List[T](length=count, fill=zero)
     # Empty shapes may have enormous axes: no strides are needed for them.
     if count == 0:
-        return _owned_array(data^, dims)
+        return data^
     if x.is_scalar():
         for flat in range(count):
-            data[flat] = Op.float64_dyad(x.float_value, y.float_values[flat])
-        return _owned_array(data^, dims)
+            data[flat] = op(x_scalar, right_data[flat])
+        return data^
     if y.is_scalar():
         for flat in range(count):
-            data[flat] = Op.float64_dyad(x.float_values[flat], y.float_value)
-        return _owned_array(data^, dims)
+            data[flat] = op(left_data[flat], y_scalar)
+        return data^
     if x.same_shape(y):
         for flat in range(count):
-            data[flat] = Op.float64_dyad(x.float_values[flat], y.float_values[flat])
-        return _owned_array(data^, dims)
+            data[flat] = op(left_data[flat], right_data[flat])
+        return data^
     if x.is_vector() and y.rank > VECTOR_RANK:
         if left_dims[0] == right_dims[y.rank - 1]:
             for flat in range(count):
-                data[flat] = Op.float64_dyad(x.float_values[flat % left_dims[0]], y.float_values[flat])
-            return _owned_array(data^, dims)
+                data[flat] = op(left_data[flat % left_dims[0]], right_data[flat])
+            return data^
     if y.is_vector() and x.rank > VECTOR_RANK:
         if right_dims[0] == left_dims[x.rank - 1]:
             for flat in range(count):
-                data[flat] = Op.float64_dyad(x.float_values[flat], y.float_values[flat % right_dims[0]])
-            return _owned_array(data^, dims)
+                data[flat] = op(left_data[flat], right_data[flat % right_dims[0]])
+            return data^
     for flat in range(count):
         var remaining = flat
         var left_index = 0
@@ -100,8 +136,8 @@ def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
                 if extent != 1:
                     right_index += coordinate * right_stride
                 right_stride *= extent
-        data[flat] = Op.float64_dyad(x.float_values[left_index], y.float_values[right_index])
-    return _owned_array(data^, dims)
+        data[flat] = op(left_data[left_index], right_data[right_index])
+    return data^
 
 
 def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
