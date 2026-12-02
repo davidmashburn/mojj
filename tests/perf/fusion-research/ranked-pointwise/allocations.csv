@@ -1,0 +1,49 @@
+phrase,rank,n,schedule,allocations,bytes
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),0,1,0,0,0
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),0,1,1,0,0
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),0,1,2,0,0
+numpy_absolute of (numpy_sqrt of numpy_absolute),0,1,0,0,0
+numpy_absolute of (numpy_sqrt of numpy_absolute),0,1,1,0,0
+numpy_absolute of (numpy_sqrt of numpy_absolute),0,1,2,0,0
+numpy_cos of (numpy_absolute of numpy_sin),0,1,0,0,0
+numpy_cos of (numpy_absolute of numpy_sin),0,1,1,0,0
+numpy_cos of (numpy_absolute of numpy_sin),0,1,2,0,0
+scipy_special_expit of (numpy_add bind 0.25),0,1,0,0,0
+scipy_special_expit of (numpy_add bind 0.25),0,1,1,0,0
+scipy_special_expit of (numpy_add bind 0.25),0,1,2,0,0
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),3,0,0,10,232
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),3,0,1,1,24
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),3,0,2,1,24
+numpy_absolute of (numpy_sqrt of numpy_absolute),3,0,0,6,144
+numpy_absolute of (numpy_sqrt of numpy_absolute),3,0,1,1,24
+numpy_absolute of (numpy_sqrt of numpy_absolute),3,0,2,1,24
+numpy_cos of (numpy_absolute of numpy_sin),3,0,0,6,144
+numpy_cos of (numpy_absolute of numpy_sin),3,0,1,1,24
+numpy_cos of (numpy_absolute of numpy_sin),3,0,2,1,24
+scipy_special_expit of (numpy_add bind 0.25),3,0,0,7,176
+scipy_special_expit of (numpy_add bind 0.25),3,0,1,1,24
+scipy_special_expit of (numpy_add bind 0.25),3,0,2,1,24
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),2,32768,0,10,524400
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),2,32768,1,2,262160
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),2,32768,2,2,262160
+numpy_absolute of (numpy_sqrt of numpy_absolute),2,32768,0,9,786528
+numpy_absolute of (numpy_sqrt of numpy_absolute),2,32768,1,2,262160
+numpy_absolute of (numpy_sqrt of numpy_absolute),2,32768,2,2,262160
+numpy_cos of (numpy_absolute of numpy_sin),2,32768,0,9,786528
+numpy_cos of (numpy_absolute of numpy_sin),2,32768,1,2,262160
+numpy_cos of (numpy_absolute of numpy_sin),2,32768,2,2,262160
+scipy_special_expit of (numpy_add bind 0.25),2,32768,0,8,524376
+scipy_special_expit of (numpy_add bind 0.25),2,32768,1,2,262160
+scipy_special_expit of (numpy_add bind 0.25),2,32768,2,2,262160
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),64,32768,0,20,528368
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),64,32768,1,2,262656
+(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply),64,32768,2,2,262656
+numpy_absolute of (numpy_sqrt of numpy_absolute),64,32768,0,9,789504
+numpy_absolute of (numpy_sqrt of numpy_absolute),64,32768,1,2,262656
+numpy_absolute of (numpy_sqrt of numpy_absolute),64,32768,2,2,262656
+numpy_cos of (numpy_absolute of numpy_sin),64,32768,0,9,789504
+numpy_cos of (numpy_absolute of numpy_sin),64,32768,1,2,262656
+numpy_cos of (numpy_absolute of numpy_sin),64,32768,2,2,262656
+scipy_special_expit of (numpy_add bind 0.25),64,32768,0,13,527352
+scipy_special_expit of (numpy_add bind 0.25),64,32768,1,2,262656
+scipy_special_expit of (numpy_add bind 0.25),64,32768,2,2,262656

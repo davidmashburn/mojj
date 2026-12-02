@@ -66,6 +66,12 @@ elements as it computes their difference. The compiler also recognizes the
 input reads. Rank, dtype and axis guards preserve ordinary evaluation for
 other inputs. [Held-out composition and timings](../tests/perf/fusion-research/automatic/README.md)
 
+Straight chains of two or more supported scientific maps and scalar-bound
+arithmetic operations share an output loop on owned Float64 arrays of any
+rank. The output retains its shape. For example,
+`numpy_cos of (numpy_absolute of numpy_sin)` reads each input atom once.
+[Public expression timings and allocation counts](../tests/perf/fusion-research/ranked-pointwise/README.md)
+
 Composing one of the scientific unary words with `numpy_diff` can reuse its
 value in adjacent outputs. For example, `numpy_diff of numpy_sin` evaluates
 each required sine once. The planner uses a small rolling buffer for the

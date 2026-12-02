@@ -1,7 +1,8 @@
-"""Extract strict Float64 vector pipelines from whole-result composition."""
+"""Compile whole-result Float64 pointwise pipelines and vector differences."""
 
 from ._syntax import Kind, NumberKind, Syntax
 from ._float64 import _rounded_intermediate, _rounded_product
+from ._numpy_layout import _validate_float64
 from .nouns import Noun
 from .numpy_unary import (
     UnaryRegistry, _Registry, _WordCos, _WordExp, _WordExpit, _WordExpm1, _WordLog,
@@ -89,11 +90,18 @@ struct _VectorRegion[ast: Syntax, node: Int]:
 
     @staticmethod
     def accepts(y: Noun) -> Bool:
-        return (
-            Self.supported and y.is_vector() and y.is_float64()
-            and len(y._dimensions) == 0 and len(y.int_values) == 0
-            and len(y.bool_values) == 0
-        )
+        if not Self.supported or not y.is_float64():
+            return False
+        if y.is_vector():
+            return len(y._dimensions) == 0 and len(y.int_values) == 0 and len(y.bool_values) == 0
+        comptime if Self.differences == 0 and len(Self.stages) >= 2:
+            # Let the first eager word report its own error on a malformed noun.
+            try:
+                _validate_float64(y)
+                return True
+            except:
+                pass
+        return False
 
     @staticmethod
     @always_inline
@@ -130,6 +138,13 @@ struct _VectorRegion[ast: Syntax, node: Int]:
                     Divide if op == Kind.NUMPY_DIVIDE else Plus
                 )
                 return Op.float64_dyad(x, y)
+
+    @staticmethod
+    @always_inline
+    def map_atom(var value: Float64) raises -> Float64:
+        comptime for stage in range(len(Self.stages)):
+            value = Self.point[stage](value)
+        return value
 
     @staticmethod
     @always_inline
@@ -177,6 +192,9 @@ struct _VectorRegion[ast: Syntax, node: Int]:
 
     @staticmethod
     def pull(y: Noun) raises -> Noun:
+        comptime if Self.differences == 0:
+            if y.is_scalar():
+                return Noun(Self.map_atom(y.float_value))
         var length = max(0, len(y.float_values) - Self.differences)
         var result = List[Float64](length=length, fill=0.0)
         comptime if Self.differences == 0:
@@ -184,14 +202,15 @@ struct _VectorRegion[ast: Syntax, node: Int]:
             var source = y.float_values.unsafe_ptr()
             var target = result.unsafe_ptr()
             for i in range(length):
-                var value = source[unsafe_offset=i]
-                comptime for stage in range(len(Self.stages)):
-                    value = Self.point[stage](value)
-                target[unsafe_offset=i] = value
+                target[unsafe_offset=i] = Self.map_atom(source[unsafe_offset=i])
         else:
             for i in range(length):
                 result[i] = Self.element[len(Self.stages)](y.float_values, i)
-        return Noun.from_owned_float64(result^)
+        var out = Noun.from_owned_float64(result^)
+        comptime if Self.differences == 0:
+            if y.rank > 1:
+                out.set_shape(y._dimensions)
+        return out^
 
     @staticmethod
     def run(y: Noun) raises -> Noun:
