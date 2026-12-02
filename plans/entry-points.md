@@ -53,7 +53,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.transpose` | `jj.numpy_transpose` | — | — | phrase axes list syntax |
 | `numpy.swapaxes` | `jj.numpy_swapaxes` | — | — | — |
 | `numpy.moveaxis` | `jj.numpy_moveaxis` | — | — | — |
-| `numpy.flip` | `jj.numpy_flip` | — | — | phrase words; dtype beyond Bool/Int64/Float64 |
+| `numpy.flip` | `jj.numpy_flip` | `numpy_flip` / `numpy_flip axis k` | — | dtype beyond Bool/Int64/Float64; Python prepare |
 | `numpy.flipud` | `jj.numpy_flipud` | — | — | — |
 | `numpy.fliplr` | `jj.numpy_fliplr` | — | — | — |
 | `numpy.take` | `jj.numpy_take` | — | — | phrase `take`; modes beyond RAISE/WRAP/CLIP |
