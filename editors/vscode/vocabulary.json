@@ -72,6 +72,7 @@
     "numpy_diff",
     "numpy_divide",
     "numpy_exp",
+    "numpy_exp2",
     "numpy_expm1",
     "numpy_flip",
     "numpy_fliplr",

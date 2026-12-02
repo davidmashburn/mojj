@@ -74,6 +74,7 @@ comptime _WordRint = _UnaryWord["numpy_rint", _Libm["rint"]]
 comptime _WordCbrt = _UnaryWord["numpy_cbrt", _Libm["cbrt"]]
 comptime _WordLog2 = _UnaryWord["numpy_log2", _Libm["log2"]]
 comptime _WordLog10 = _UnaryWord["numpy_log10", _Libm["log10"]]
+comptime _WordExp2 = _UnaryWord["numpy_exp2", _Libm["exp2"]]
 
 
 struct _Registry[*words: Verb]:
@@ -113,6 +114,7 @@ comptime UnaryRegistry = _Registry[
     _WordCbrt,
     _WordLog2,
     _WordLog10,
+    _WordExp2,
 ]
 
 
@@ -186,3 +188,7 @@ def numpy_log2(y: Noun) raises -> Noun:
 
 def numpy_log10(y: Noun) raises -> Noun:
     return _WordLog10.monad(y)
+
+
+def numpy_exp2(y: Noun) raises -> Noun:
+    return _WordExp2.monad(y)
