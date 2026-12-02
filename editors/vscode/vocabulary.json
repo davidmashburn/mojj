@@ -89,6 +89,7 @@
     "numpy_fliplr",
     "numpy_flipud",
     "numpy_floor",
+    "numpy_fmod",
     "numpy_gradient",
     "numpy_hypot",
     "numpy_isfinite",

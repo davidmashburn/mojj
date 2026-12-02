@@ -353,6 +353,50 @@ def numpy_nextafter(x: Noun, y: Noun) raises -> Noun:
     return _broadcast[_NumpyNextafter](x, y)
 
 
+@always_inline
+def _fmod_float64(left: Float64, right: Float64) -> Float64:
+    return external_call["fmod", Float64](left, right)
+
+
+struct _NumpyFmod(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_fmod requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_fmod requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_fmod"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _fmod_float64(left, right)
+
+
+def numpy_fmod(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise fmod of two broadcastable Float64 nouns."""
+    return _broadcast[_NumpyFmod](x, y)
+
+
 def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     _validate_float64(x)
     _validate_float64(y)

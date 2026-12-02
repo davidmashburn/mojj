@@ -1817,6 +1817,78 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_nextafter B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_fmod(self):
+        evaluate = jj.prepare("A numpy_fmod B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        payload_nan = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        one = np.array(1.0, dtype=np.float64)
+        neg_one = np.array(-1.0, dtype=np.float64)
+        two = np.array(2.0, dtype=np.float64)
+        three = np.array(3.0, dtype=np.float64)
+        four = np.array(4.0, dtype=np.float64)
+        five = np.array(5.0, dtype=np.float64)
+        neg_four = np.array(-4.0, dtype=np.float64)
+        neg_five = np.array(-5.0, dtype=np.float64)
+        pos_inf = np.array(np.inf, dtype=np.float64)
+        for left, right, expected_bits, label in (
+            (five, three, 0x4000000000000000, "5 3"),
+            (neg_five, three, 0xC000000000000000, "-5 3"),
+            (neg_five, -three, 0xC000000000000000, "-5 -3"),
+            (five, -three, 0x4000000000000000, "5 -3"),
+            (four, two, 0x0, "4 2 +0"),
+            (neg_four, two, 0x8000000000000000, "-4 2 -0"),
+            (four, -two, 0x0, "4 -2 +0"),
+            (two, -two, 0x0, "2 -2 +0"),
+            (pos_zero, one, 0x0, "+0 1"),
+            (neg_zero, one, 0x8000000000000000, "-0 1"),
+            (neg_zero, neg_one, 0x8000000000000000, "-0 -1"),
+            (one, pos_inf, 0x3FF0000000000000, "1 +inf"),
+            (neg_one, pos_inf, 0xBFF0000000000000, "-1 +inf"),
+            (pos_inf, one, 0x7FF8000000000000, "+inf 1"),
+            (one, pos_zero, 0x7FF8000000000000, "1 +0"),
+            (one, neg_zero, 0x7FF8000000000000, "1 -0"),
+        ):
+            with self.subTest(case="measured pair", label=label), np.errstate(all="ignore"):
+                expected = np.frombuffer(expected_bits.to_bytes(8, "little"), dtype=np.float64)[0]
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="np.fmod agreement"), np.errstate(all="ignore"):
+            for left, right in (
+                (five, three),
+                (neg_five, three),
+                (neg_four, two),
+                (one, pos_inf),
+            ):
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                expected = np.fmod(left, right)
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="payload nan left"), np.errstate(all="ignore"):
+            expected = np.fmod(payload_nan, one)
+            observed = evaluate(A=np.array(payload_nan), B=one)
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="payload nan right"), np.errstate(all="ignore"):
+            expected = np.fmod(one, payload_nan)
+            observed = evaluate(A=one, B=np.array(payload_nan))
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="broadcast"), np.errstate(all="ignore"):
+            left = np.array([[5.0], [-5.0]], dtype=np.float64)
+            right = np.array([3.0, -3.0], dtype=np.float64)
+            expected = np.fmod(left, right)
+            observed = evaluate(A=left, B=right)
+            np.testing.assert_array_equal(observed, expected)
+            for i, (act, exp) in enumerate(zip(observed.ravel(), expected.ravel())):
+                self.assertEqual(act.hex(), exp.hex(), msg=f"broadcast element {i}")
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.fmod(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_fmod A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_fmod B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])
