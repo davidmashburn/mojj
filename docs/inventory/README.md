@@ -198,3 +198,18 @@ NaNs, which sort after all numeric values with their original bits intact.
 Flattening a scalar produces a one-element vector. With an explicit axis, a
 scalar value sort raises and a scalar index sort accepts 0 and −1 and returns
 `[0]`. [Sorting checks](../../tests/numpy/sort/replay.mojo) · [M4 measurements](../../tests/perf/sort/README.md)
+
+## Simpson integration on a uniform grid
+
+`jj.scipy_integrate_simpson(y, dx=1.0, axis=-1)` integrates owned Float64
+samples with spacing `dx` along one signed axis. The result drops that axis.
+One finite sample gives zero for finite spacing. Two samples use the trapezoid
+rule, and an even number of four or more samples uses the uniform-grid
+Cartwright correction on the final interval. A zero-length sample axis raises.
+
+The implementation forms each three-sample panel as it sums it. With finite
+samples it can recover from an overflowing intermediate panel, including some
+cases where the final integral is small. Ordinary finite sums can still lose
+a small term to cancellation. With unit spacing and samples
+`[DBL_MAX, 1, 0, 0, -DBL_MAX]`, the computed integral is zero and the exact
+integral is 4/3. [Exact-weight and SciPy comparisons](../../tests/scipy/simpson/holdout.py)
