@@ -5,6 +5,7 @@ from ._optimizer import (
     _lower, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
     _reduce_map, _sum_pair_means,
 )
+from ._mapped_numpy_sum import _mapped_numpy_sum, _supports_mapped_numpy_sum
 from ._vector_region import _VectorRegion
 from ._window_product import _is_window_product, _window_product
 from ._syntax import Kind, NumberKind, Part, parse
@@ -226,6 +227,11 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
                 if sums.length() == 0 or not isnan(sums.float_values[0]):
                     return sums^
                 return Suffix[Insert[Plus]].monad(y)
+        elif _supports_mapped_numpy_sum(ast, Self.node):
+            comptime mean = ast.nodes[n.a].kind == Kind.NUMPY_MEAN
+            var value = _mapped_numpy_sum[mean](y)
+            if value:
+                return Noun(value.value())
         elif _mapped_reduction(ast, Self.node):
             if y.is_vector() and y.is_float64():
                 return _reduce_map[ast.nodes[n.b].kind.code, False, _is_mean(ast, n.a)](y, y)

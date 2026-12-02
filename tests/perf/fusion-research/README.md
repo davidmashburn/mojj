@@ -58,3 +58,5 @@ python3 tests/perf/fusion-research/reuse/run.py
 ```
 
 The direct program prints CSV on stdout. The composition benchmark uses alternating order across fresh processes per timing block. The direct comparison alternates within one process. Small timings depend on clock resolution. These probes do not exercise automatic lowering, the installed Python entry point, multidimensional strides, or another CPU.
+
+The compiled whole-array sum and mean of absolute values share the pairwise reduction kernel. Paired timings include finite inputs and three NaN-payload distributions. [Mapped reduction measurements](map-reduce/README.md)
