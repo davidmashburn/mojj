@@ -58,7 +58,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.fliplr` | `jj.numpy_fliplr` | — | — | — |
 | `numpy.take` | `jj.numpy_take` | — | — | phrase `take`; modes beyond RAISE/WRAP/CLIP |
 | `numpy.take_along_axis` | `jj.numpy_take_along_axis` | — | — | phrase gather syntax |
-| `numpy.searchsorted` | `jj.numpy_searchsorted` | — | — | phrase; `side` only via typed enum |
+| `numpy.searchsorted` | `jj.numpy_searchsorted` | `sorted numpy_searchsorted keys` | phrase only | side LEFT; Int64 indices with the shape of the keys; RIGHT stays typed; a non-vector search array is an error |
 | `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
 | `numpy.gradient` | `jj.numpy_gradient` | `numpy_gradient y` | yes | spacing 1 and edge order 1; coordinates, edge order 2, and N-D stay typed; fewer than two samples is an error |
 | `numpy.convolve` | `jj.numpy_convolve` | `x numpy_convolve y` | yes | full mode; nonempty Float64 vectors; same and valid stay typed |
@@ -85,7 +85,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `scipy.spatial.distance.canberra` | `jj.scipy_spatial_distance_canberra` | — | — | same |
 | `scipy.spatial.distance.braycurtis` | `jj.scipy_spatial_distance_braycurtis` | — | — | same |
 
-Registry reference (phrase words enumerated by [`tests/registered_words.mojo`](/Users/davmash/code/mojj/tests/registered_words.mojo)): axis verbs `numpy_diff`, `numpy_sum`, `numpy_cumsum`, `numpy_cumprod`, `numpy_mean`, `numpy_prod`, `numpy_var`, `numpy_std`, `numpy_min`, `numpy_max`, `numpy_flip`, `numpy_sort`, `numpy_argsort`, `numpy_average`, `scipy_special_logsumexp`, `scipy_special_softmax`, `scipy_special_log_softmax`; reductions `numpy_all`, `numpy_any`, `numpy_argmax`, `numpy_argmin`, `numpy_count_nonzero`; unaries in `UnaryRegistry`; predicates `numpy_isfinite`, `numpy_isinf`, `numpy_isnan`, `numpy_signbit`; dyads `numpy_add`, `numpy_subtract`, `numpy_multiply`, `numpy_divide`, `numpy_convolve`, `numpy_correlate`, `scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`. Weighted `numpy_average` is the same dyad with the right noun as weights.
+Registry reference (phrase words enumerated by [`tests/registered_words.mojo`](/Users/davmash/code/mojj/tests/registered_words.mojo)): axis verbs `numpy_diff`, `numpy_sum`, `numpy_cumsum`, `numpy_cumprod`, `numpy_mean`, `numpy_prod`, `numpy_var`, `numpy_std`, `numpy_min`, `numpy_max`, `numpy_flip`, `numpy_sort`, `numpy_argsort`, `numpy_average`, `scipy_special_logsumexp`, `scipy_special_softmax`, `scipy_special_log_softmax`; reductions `numpy_all`, `numpy_any`, `numpy_argmax`, `numpy_argmin`, `numpy_count_nonzero`; unaries in `UnaryRegistry`; predicates `numpy_isfinite`, `numpy_isinf`, `numpy_isnan`, `numpy_signbit`; dyads `numpy_add`, `numpy_subtract`, `numpy_multiply`, `numpy_divide`, `numpy_convolve`, `numpy_correlate`, `numpy_searchsorted`, `scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`. Weighted `numpy_average` is the same dyad with the right noun as weights.
 
 Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`array_runtime.mojo`](/Users/davmash/code/mojj/python/array_runtime.mojo)); higher rank or axis falls back or errors per tests.
 
