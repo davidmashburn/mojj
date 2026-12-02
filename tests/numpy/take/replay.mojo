@@ -2,7 +2,7 @@
 
 from std.collections import List
 from std.memory import bitcast
-from std.testing import assert_raises, assert_true
+from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Noun, NumpyTakeMode, numpy_take
 from _checks import check
@@ -85,8 +85,24 @@ def main() raises:
             _ = numpy_take(a, Noun(0), bad_axis)
     with assert_raises(contains="unknown NumPy take mode"):
         _ = numpy_take(a, Noun(0), mode=NumpyTakeMode(99))
-    with assert_raises(contains="require Float64"):
-        _ = numpy_take(Noun(42), Noun(0))
+    assert_equal(numpy_take(Noun(Int.MIN), Noun(0)).int_value, Int.MIN)
+    var ints = Noun(List[Int]([Int.MAX, Int.MIN, 0]))
+    var gathered = numpy_take(ints, Noun(List[Int]([-2, 0])))
+    assert_true(gathered.is_int())
+    assert_equal(gathered.int_values, [Int.MIN, Int.MAX])
+    gathered.int_values[0] = 19
+    assert_equal(ints.int_values[1], Int.MIN)
+    var flags = Noun(List[Bool]([True, False, True, False])).with_shape([2, 2])
+    var selected = numpy_take(flags, Noun(1), axis=0)
+    assert_true(selected.is_bool())
+    assert_equal(selected.bool_values, [True, False])
+    var expanded = numpy_take(Noun(True), Noun(List[Int]([0, 0])).with_shape([1, 2]))
+    assert_equal(expanded.dims(), [1, 2])
+    assert_equal(expanded.bool_values, [True, True])
+    var wide_bool = Noun(List[Bool]()).with_shape([0, Int.MAX])
+    assert_equal(numpy_take(wide_bool, Noun(List[Int]()), 0).dims(), [0, Int.MAX])
+    with assert_raises(contains="shape byte count overflows"):
+        _ = numpy_take(wide_bool, Noun(List[Int]()).with_shape([0, 2]), 0)
     with assert_raises(contains="requires an Int64"):
         _ = numpy_take(a, Noun(True))
     indices.float_values.append(0.)

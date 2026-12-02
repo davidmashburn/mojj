@@ -53,7 +53,8 @@ def expected(a, i, axis, mode):
         return "axis out of range"
     except IndexError as exc:
         return "empty axis" if "non-empty" in str(exc) else "out of bounds"
-    return f"{encoded(got.shape)}|{encoded(np.ravel(got).view(np.uint64))}"
+    words = got.ravel().astype(np.uint64) if got.dtype == np.bool_ else got.ravel().view(np.uint64)
+    return f"{got.dtype}|{encoded(got.shape)}|{encoded(words)}"
 
 
 def main(runners):
@@ -62,10 +63,13 @@ def main(runners):
     records = []
     answers = []
     for a, indices, axis, mode in cases():
-        records.append("|".join((encoded(a.shape), encoded(a.ravel().view(np.int64)),
-                                 encoded(indices.shape), encoded(indices.ravel()),
-                                 "*" if axis is None else str(axis), mode)))
-        answers.append(expected(a, indices, axis, mode))
+        words = a.view(np.int64)
+        for typed in (a, words, (words & 1).astype(np.bool_)):
+            payload = typed.astype(np.int64) if typed.dtype == np.bool_ else typed.view(np.int64)
+            records.append("|".join((encoded(typed.shape), encoded(payload.ravel()),
+                                     encoded(indices.shape), encoded(indices.ravel()),
+                                     "*" if axis is None else str(axis), mode, str(typed.dtype))))
+            answers.append(expected(typed, indices, axis, mode))
     for runner in runners:
         proc = subprocess.run([runner], input="\n".join(records)+"\n", text=True,
                               capture_output=True, check=True)

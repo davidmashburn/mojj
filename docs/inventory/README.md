@@ -83,7 +83,7 @@ Int64 zero respectively.
 
 ## Indexed selection
 
-`jj.numpy_take(a, indices)` gathers Float64 values in flattened order using
+`jj.numpy_take(a, indices)` gathers Bool, Int64, or Float64 values in flattened order using
 Int64 indices. With a signed axis, the index shape replaces that axis.
 Choose `NumpyTakeMode.RAISE` (the default), `WRAP`, or `CLIP` to handle
 out-of-range indices. Clip maps negative indices to zero. Arrays support up to
