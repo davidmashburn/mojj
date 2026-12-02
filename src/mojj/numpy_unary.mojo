@@ -97,6 +97,27 @@ struct _Sinc(ScalarOp):
         return "sinc"
 
 
+struct _Spacing(ScalarOp):
+    comptime _Subnormal = bitcast[DType.float64](UInt64(0x1))
+    comptime _PosInf = bitcast[DType.float64](UInt64(0x7ff0000000000000))
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if isnan(x):
+            return x
+        if isinf(x):
+            return nan[DType.float64]()
+        if x == 0.0:
+            return Self._Subnormal
+        var toward = external_call["copysign", Float64](Self._PosInf, x)
+        var next_x = external_call["nextafter", Float64](x, toward)
+        return next_x - x
+
+    @staticmethod
+    def describe() -> String:
+        return "spacing"
+
+
 struct _Negative(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -173,6 +194,7 @@ comptime _WordTan = _UnaryWord["numpy_tan", _Libm["tan"]]
 comptime _WordDeg2Rad = _UnaryWord["numpy_deg2rad", _Deg2Rad]
 comptime _WordRad2Deg = _UnaryWord["numpy_rad2deg", _Rad2Deg]
 comptime _WordSinc = _UnaryWord["numpy_sinc", _Sinc]
+comptime _WordSpacing = _UnaryWord["numpy_spacing", _Spacing]
 
 
 struct _Registry[*words: Verb]:
@@ -229,6 +251,7 @@ comptime UnaryRegistry = _Registry[
     _WordDeg2Rad,
     _WordRad2Deg,
     _WordSinc,
+    _WordSpacing,
 ]
 
 
@@ -334,6 +357,10 @@ def numpy_exp2(y: Noun) raises -> Noun:
 
 def numpy_sinh(y: Noun) raises -> Noun:
     return _WordSinh.monad(y)
+
+
+def numpy_spacing(y: Noun) raises -> Noun:
+    return _WordSpacing.monad(y)
 
 
 def numpy_cosh(y: Noun) raises -> Noun:

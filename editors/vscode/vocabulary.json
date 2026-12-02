@@ -111,6 +111,7 @@
     "numpy_sinc",
     "numpy_sinh",
     "numpy_sort",
+    "numpy_spacing",
     "numpy_sqrt",
     "numpy_square",
     "numpy_std",

@@ -1235,6 +1235,38 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_sinc B")
 
+    def test_prepared_numpy_spacing(self):
+        evaluate = jj.prepare("numpy_spacing A")
+        subnormal = np.frombuffer((0x1).to_bytes(8, "little"), dtype=np.float64)[0]
+        signaling = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        two_to_52 = np.frombuffer((0x4330000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        largest_finite = np.frombuffer((0x7FEFFFFFFFFFFFFF).to_bytes(8, "little"), dtype=np.float64)[0]
+        matrix = np.array([[1.0, -1.0], [0.0, -0.0]], dtype=np.float64)
+        empty = matrix[:, :0]
+        for value in (-0.0, 0.0):
+            with self.subTest(zero=value), np.errstate(over="ignore", invalid="ignore"):
+                observed = evaluate(A=np.array(value))
+                expected = np.spacing(value)
+                np.testing.assert_array_equal(observed, expected)
+                self.assertEqual(observed.view(np.uint64).item(), 0x1)
+        for value in (1.0, -1.0, two_to_52, np.inf, -np.inf, np.nan, signaling, largest_finite, -largest_finite):
+            with self.subTest(value=value), np.errstate(over="ignore", invalid="ignore"):
+                observed = evaluate(A=np.array(value))
+                expected = np.spacing(value)
+                np.testing.assert_array_equal(observed, expected)
+        with self.subTest(case="signaling payload"), np.errstate(over="ignore", invalid="ignore"):
+            observed = evaluate(A=np.array(signaling))
+            self.assertEqual(observed.view(np.uint64).item(), 0x7FF8000000000021)
+        for array in (matrix, matrix.T, empty):
+            with self.subTest(shape=array.shape), np.errstate(over="ignore", invalid="ignore"):
+                expected = np.spacing(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                np.testing.assert_array_equal(observed, expected)
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_spacing B")
+
     def test_prepared_numpy_sinh(self):
         evaluate = jj.prepare("numpy_sinh A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
