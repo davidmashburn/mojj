@@ -99,6 +99,7 @@
     "numpy_maximum",
     "numpy_mean",
     "numpy_min",
+    "numpy_minimum",
     "numpy_multiply",
     "numpy_nan_to_num",
     "numpy_negative",

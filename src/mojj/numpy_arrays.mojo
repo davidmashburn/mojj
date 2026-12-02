@@ -122,6 +122,60 @@ def numpy_maximum(x: Noun, y: Noun) raises -> Noun:
     return _broadcast[_NumpyMaximum](x, y)
 
 
+@always_inline
+def _minimum_float64(left: Float64, right: Float64) raises -> Float64:
+    if isnan(left):
+        return bitcast[DType.float64](bitcast[DType.uint64](left) | _QuietNanBit)
+    if isnan(right):
+        return bitcast[DType.float64](bitcast[DType.uint64](right) | _QuietNanBit)
+    if left < right:
+        return left
+    if right < left:
+        return right
+    if bitcast[DType.uint64](right) >> 63:
+        return right
+    return left
+
+
+struct _NumpyMinimum(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_minimum requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_minimum requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_minimum"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _minimum_float64(left, right)
+
+
+def numpy_minimum(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise minimum of two broadcastable Float64 nouns."""
+    return _broadcast[_NumpyMinimum](x, y)
+
+
 def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     _validate_float64(x)
     _validate_float64(y)

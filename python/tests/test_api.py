@@ -1554,6 +1554,53 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_maximum B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_minimum(self):
+        evaluate = jj.prepare("A numpy_minimum B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        snan = np.frombuffer((0xFFF0000000012345).to_bytes(8, "little"), dtype=np.float64)[0]
+        for left, right, label in (
+            (pos_zero, neg_zero, "+0 -0"),
+            (neg_zero, pos_zero, "-0 +0"),
+            (neg_zero, neg_zero, "-0 -0"),
+            (pos_zero, pos_zero, "+0 +0"),
+        ):
+            with self.subTest(case="zero pair", label=label):
+                expected = np.minimum(left, right)
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="finite values"):
+            a = np.array([2.0, -1.0, 0.5], dtype=np.float64)
+            b = np.array([1.0, -2.0, 0.5], dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=a, B=b), np.minimum(a, b))
+        with self.subTest(case="infinities"):
+            finite = np.array(1.0, dtype=np.float64)
+            pos_inf = np.array(np.inf, dtype=np.float64)
+            neg_inf = np.array(-np.inf, dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=neg_inf, B=finite), np.minimum(neg_inf, finite))
+            np.testing.assert_array_equal(evaluate(A=finite, B=pos_inf), np.minimum(finite, pos_inf))
+        with self.subTest(case="nan left"), np.errstate(all="ignore"):
+            expected = np.minimum(np.array(quiet_nan), np.array(1.0))
+            observed = evaluate(A=np.array(quiet_nan), B=np.array(1.0))
+            self.assertTrue(math.isnan(observed) and math.isnan(expected))
+        with self.subTest(case="nan right"), np.errstate(all="ignore"):
+            expected = np.minimum(np.array(1.0), np.array(snan))
+            observed = evaluate(A=np.array(1.0), B=np.array(snan))
+            self.assertTrue(math.isnan(observed) and math.isnan(expected))
+        with self.subTest(case="broadcast"):
+            left = np.array([[1.0], [3.0]], dtype=np.float64)
+            right = np.array([2.0, 0.0], dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=left, B=right), np.minimum(left, right))
+        with self.subTest(case="empty"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.minimum(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_minimum A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_minimum B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])
