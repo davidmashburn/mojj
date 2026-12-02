@@ -213,3 +213,13 @@ cases where the final integral is small. Ordinary finite sums can still lose
 a small term to cancellation. With unit spacing and samples
 `[DBL_MAX, 1, 0, 0, -DBL_MAX]`, the computed integral is zero and the exact
 integral is 4/3. [Exact-weight and SciPy comparisons](../../tests/scipy/simpson/holdout.py)
+
+## Joining arrays
+
+`jj.numpy_concatenate(inputs, axis=0)` joins a nonempty `List[Noun]` along
+an existing signed axis. Other dimensions must agree. With `axis=None`, it
+flattens each input in row-major order and accepts scalars.
+`jj.numpy_stack(inputs, axis=0)` inserts a new signed axis into equal-shaped
+inputs, including scalars. Both return owned storage, promoting Bool to Int64
+or Float64 as needed. Joining same-type inputs preserves every stored bit.
+[Mixed-type and shape checks](../../tests/numpy/join/holdout.py)
