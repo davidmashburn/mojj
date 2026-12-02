@@ -243,3 +243,19 @@ positive infinity outside the domain, and propagates NaN.
 x log(y) and x log(1 + y). Both give positive zero when x is zero and y is
 any non-NaN value. The binary operations accept owned Float64 scalars and
 arrays with trailing-axis broadcasting. [High-precision checks](../../tests/scipy/entropy/holdout.py)
+
+## Cumulative trapezoidal integration
+
+`jj.scipy_integrate_cumulative_trapezoid(y, dx=1.0, axis=-1)` returns
+successive trapezoidal integrals along one signed axis of an owned Float64
+array. Pass a Float64 coordinate vector as the second argument to integrate
+with repeated, increasing, or decreasing coordinates. With one sample,
+zero or one coordinate is valid. A zero-length integration axis raises.
+Omitting `initial` shortens the axis by one. Passing `initial=0.0` or
+`initial=-0.0` prepends that signed zero and retains the original shape.
+
+Each interval rounds its panel before the ordered prefix sum. Forming the
+sum of two large samples can overflow even when the exact panel is finite.
+When there are zero lanes, Mojj returns an empty result without evaluating
+coordinate differences. NumPy's warning controls have no counterpart here.
+[Ordered-scan checks](../../tests/scipy/cumulative_trapezoid/holdout.py)
