@@ -24,6 +24,7 @@ from .scipy_special import (
     Erf, Erfc, LogExpit, Ndtr, scipy_special_erf, scipy_special_erfc,
     scipy_special_log_expit, scipy_special_ndtr,
 )
+from .numpy_argextrema import numpy_argmax, numpy_argmin
 from .numpy_extrema import numpy_max, numpy_min
 from .numpy_searchsorted import NumpySearchSide, numpy_searchsorted
 from .numpy_take import NumpyTakeMode, numpy_take

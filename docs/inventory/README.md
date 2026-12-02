@@ -38,6 +38,14 @@ The [offline replay](../../tests/numpy/replay.mojo) checks results against
 fixtures from NumPy 2.5.5. Compatibility here covers value, dtype, shape and
 the listed failure cases for owned Float64 nouns.
 
+## Index reductions
+
+`jj.numpy_argmin(y)` and `jj.numpy_argmax(y)` return the first matching index
+in row-major order. A signed `axis` gives indices within that axis and
+`keepdims=True` retains reduced dimensions at length one. Float64 and Int64
+inputs return Int64 indices. A NaN wins over every numeric value. Signed
+zeros tie. An empty reduction axis raises.
+
 ## Indexed selection
 
 `jj.numpy_take(a, indices)` gathers Float64 values in flattened order using
