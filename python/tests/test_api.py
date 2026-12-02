@@ -662,6 +662,38 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_cbrt B")
 
+    def test_prepared_numpy_log2(self):
+        evaluate = jj.prepare("numpy_log2 A")
+        vector = np.array([0.25, 0.5, 1.0, 2.0, 4.0, 8.0], dtype=np.float64)
+        matrix = np.array([[0.25, 0.5], [1.0, 2.0]], dtype=np.float64)
+        empty = matrix[:, :0]
+        for array in (
+            vector,
+            matrix,
+            matrix.T,
+            np.array(-1.0),
+            np.array(np.inf),
+            np.array(-np.inf),
+            np.array(np.nan),
+            empty,
+        ):
+            with self.subTest(shape=array.shape), np.errstate(divide="ignore", invalid="ignore"):
+                expected = np.log2(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                finite_nonzero = np.isfinite(expected) & (expected != 0.0)
+                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
+                if finite_nonzero.any():
+                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+        for value in (-0.0, 0.0):
+            with self.subTest(zero=value), np.errstate(divide="ignore", invalid="ignore"):
+                observed = evaluate(A=np.array(value))
+                expected = np.log2(value)
+                np.testing.assert_array_equal(observed, expected)
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_log2 B")
+
     def test_prepared_expit(self):
         try:
             from scipy.special import expit

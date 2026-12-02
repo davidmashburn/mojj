@@ -83,6 +83,7 @@
     "numpy_isnan",
     "numpy_log",
     "numpy_log1p",
+    "numpy_log2",
     "numpy_max",
     "numpy_mean",
     "numpy_min",
