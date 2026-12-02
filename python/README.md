@@ -84,11 +84,14 @@ An empty sum is zero, an empty mean is NaN, and an empty product is one.
 `numpy_cumsum` and `numpy_cumprod` accumulate in flattened C order by default.
 Each of these operations accepts one integer axis, including a negative axis
 spelled with J's underscore (for example `axis _1`). On scalar inputs, an
-explicit axis is invalid for mean. Sum and product accept axes 0 and _1.
+explicit axis is invalid for mean, variance and standard deviation.
+`numpy_var` and `numpy_std` use the population convention. `numpy_min` and
+`numpy_max` accept an optional axis and reject an empty reduced dimension. Sum and product accept axes 0 and _1.
 
 The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_exp`, `numpy_log`,
 `numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`, and
-`scipy_special_expit` preserve the input shape. For example,
+`scipy_special_expit` preserve the input shape. The same applies to
+`scipy_special_erf`, `scipy_special_erfc`, `scipy_special_log_expit` and `scipy_special_ndtr`. For example,
 `jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
 each magnitude. The compiled expit kernel runs without a Python SciPy dependency.
 

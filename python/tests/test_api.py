@@ -390,6 +390,40 @@ class NumpyTests(unittest.TestCase):
             self.skipTest("SciPy is optional for the expit reference")
         self.check_prepared_unary("scipy_special_expit", expit, 4)
 
+    def test_prepared_statistics(self):
+        matrix = np.array([[1., 2., 3.], [2., 4., 8.]])
+        for name in ("var", "std"):
+            reducer = getattr(np, name)
+            for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+                evaluate = jj.prepare(f"numpy_{name}{suffix} A")
+                for array in (matrix, matrix.T, matrix[:, ::-1], matrix[:0]):
+                    with self.subTest(word=name, suffix=suffix, shape=array.shape), warnings.catch_warnings():
+                        warnings.simplefilter("ignore", RuntimeWarning)
+                        expected = reducer(np.ascontiguousarray(array), axis=axis)
+                        np.testing.assert_array_equal(evaluate(A=array), expected)
+                if axis is not None:
+                    with self.assertRaises(ValueError):
+                        evaluate(A=np.array(2.))
+
+    def test_prepared_extrema(self):
+        values = np.arange(8., dtype=np.float64).reshape(2, 4)[:, ::-1]
+        for word, reduce in (("min", np.min), ("max", np.max)):
+            for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+                with self.subTest(word=word, axis=axis):
+                    evaluate = jj.prepare(f"numpy_{word}{suffix} A")
+                    np.testing.assert_array_equal(evaluate(A=values), reduce(values, axis=axis))
+                    if axis in (0, None):
+                        with self.assertRaises(ValueError):
+                            evaluate(A=values[:0])
+
+    def test_prepared_special_functions(self):
+        try:
+            from scipy import special
+        except ImportError:
+            self.skipTest("SciPy is optional for the special-function references")
+        for name in ("log_expit", "erf", "erfc", "ndtr"):
+            self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])

@@ -26,6 +26,7 @@ class Step(IntEnum):
     PROD = 35
     PROD_AXIS = 36
     AXIS_REGION = 37
+    REDUCTION = 38
 
 
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
@@ -97,6 +98,9 @@ def bind(source, parsed):
             if name not in names:
                 names.append(name)
             instruction.append(names.index(name))
+        elif step is Step.REDUCTION:
+            instruction.extend(parsed[pc:pc + 2])
+            pc += 2
         elif step in (Step.DIFF, Step.SUM_AXIS, Step.MEAN_AXIS, Step.PROD_AXIS,
                       Step.CUMSUM_AXIS, Step.CUMPROD_AXIS, Step.SCIENTIFIC_UNARY):
             instruction.append(parsed[pc])

@@ -2,6 +2,7 @@
 
 from std.math import isnan
 
+from mojj._numpy_verbs import _statistic
 from mojj._syntax import Kind, Syntax
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
@@ -42,6 +43,10 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime PROD = Self(35)
     comptime PROD_AXIS = Self(36)
     comptime AXIS_REGION = Self(37)
+    comptime REDUCTION = Self(38)
+
+
+comptime _NO_AXIS = UInt8(255)
 
 
 def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
@@ -73,6 +78,12 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
             steps.append(UInt8(UnaryRegistry.index(tree.name_at(op.position))))
             return
+        elif op.kind.is_statistic():
+            steps.append(ArrayStep.REDUCTION.code)
+            steps.append(UInt8(op.kind.code))
+            if not op.a:
+                steps.append(_NO_AXIS)
+                return
         elif op.kind == Kind.NUMPY_DIFF:
             steps.append(ArrayStep.DIFF.code)
         elif op.kind == Kind.NUMPY_SUM:
@@ -285,6 +296,16 @@ def run_array(
                 raise Error("missing scientific unary operation index")
             stack.append(UnaryRegistry.run(Int(program[unsafe_offset=pc]), y))
             pc += 1
+        elif op == ArrayStep.REDUCTION:
+            if size - pc < 2:
+                raise Error("missing scientific reduction or axis")
+            var kind = Kind(Int(program[unsafe_offset=pc]))
+            var encoded = program[unsafe_offset=pc + 1]
+            pc += 2
+            var axis: Optional[Int] = None
+            if encoded != _NO_AXIS:
+                axis = Int(encoded) - 2
+            stack.append(_statistic(kind, y, axis))
         elif op == ArrayStep.SUM:
             stack.append(numpy_sum(y))
         elif op == ArrayStep.MEAN:
