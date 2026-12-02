@@ -981,6 +981,47 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "division by zero"):
             average_axis_1(A=empty_rows)
 
+    def test_prepared_numpy_average_weighted(self):
+        average_all = jj.prepare("A numpy_average B")
+        average_axis0 = jj.prepare("A numpy_average axis 0 B")
+        average_axis_1 = jj.prepare("A numpy_average axis _1 B")
+        matrix = np.arange(12., dtype=np.float64).reshape(3, 4)
+        full = np.arange(12., dtype=np.float64).reshape(3, 4) + 1.
+        row_weights = np.array([1., 2., 3., 4.], dtype=np.float64)
+        col_weights = np.array([1., 2., 3.], dtype=np.float64)
+        for data, weights, evaluate, axis in (
+            (matrix, full, average_all, None),
+            (matrix, row_weights, average_axis_1, -1),
+            (matrix, col_weights, average_axis0, 0),
+        ):
+            with self.subTest(shape=data.shape, axis=axis):
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", RuntimeWarning)
+                    expected = np.average(data, axis=axis, weights=weights)
+                actual = evaluate(A=data, B=weights)
+                self.assertEqual(actual.dtype, np.float64)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        vector = np.array([1., 2., 3., 4.], dtype=np.float64)
+        same_shape = np.array([1., 1., 1., 2.], dtype=np.float64)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            expected = np.average(vector, weights=same_shape)
+        actual = average_all(A=vector, B=same_shape)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        with self.assertRaisesRegex(ValueError, "weight shape"):
+            average_axis0(A=matrix, B=row_weights)
+        with self.assertRaisesRegex(ValueError, "weights sum to zero"):
+            average_all(A=np.array([1., 2.]), B=np.array([1., -1.]))
+        for phrase, array in (
+            ("A numpy_average axis 2 B", matrix),
+            ("A numpy_average axis _3 B", matrix),
+        ):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(phrase)(A=array, B=full)
+
     def test_prepared_numpy_flip(self):
         flip_all = jj.prepare("numpy_flip A")
         flip_axis0 = jj.prepare("numpy_flip axis 0 A")

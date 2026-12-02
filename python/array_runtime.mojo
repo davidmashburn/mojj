@@ -60,6 +60,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_SORT = Self(42)
     comptime NUMPY_ARGSORT = Self(43)
     comptime NUMPY_AVERAGE = Self(44)
+    comptime NUMPY_AVERAGE_WEIGHTED = Self(45)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -143,6 +144,13 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
                 raise Error("unsupported scientific operation at byte " + String(op.position))
             steps.append(ArrayStep.SCIENTIFIC_DYAD.code)
             steps.append(UInt8(index))
+        elif op.kind == Kind.NUMPY_AVERAGE:
+            steps.append(ArrayStep.NUMPY_AVERAGE_WEIGHTED.code)
+            if not op.a:
+                steps.append(_NO_AXIS)
+            else:
+                var avg_axis = tree.numbers[tree.nodes[op.a].a].integer
+                steps.append(UInt8(avg_axis + 2) if -2 <= avg_axis <= 1 else 4)
         else:
             raise Error("unsupported scientific operation at byte " + String(op.position))
         return
@@ -605,6 +613,20 @@ def run_array(
                 stack.append(numpy_flip(y, Int(encoded) - 2))
             else:
                 stack.append(numpy_flip(y))
+        elif op == ArrayStep.NUMPY_AVERAGE_WEIGHTED:
+            if pc >= size:
+                raise Error("missing scientific axis")
+            if len(stack) == 0:
+                raise Error("missing scientific operand")
+            var average_encoded = Int(program[unsafe_offset=pc])
+            pc += 1
+            var x = stack.pop()
+            if average_encoded == Int(_NO_AXIS):
+                stack.append(numpy_average(x, weights=y))
+            else:
+                if average_encoded >= 4:
+                    raise Error("axis out of range for scientific reduction")
+                stack.append(numpy_average(x, average_encoded - 2, weights=y))
         elif op == ArrayStep.NUMPY_AVERAGE:
             if pc >= size:
                 raise Error("missing scientific axis")
