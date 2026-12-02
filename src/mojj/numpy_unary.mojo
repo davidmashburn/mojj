@@ -67,6 +67,7 @@ comptime _WordCos = _UnaryWord["numpy_cos", _Libm["cos"]]
 comptime _WordTanh = _UnaryWord["numpy_tanh", _Libm["tanh"]]
 comptime _WordExpit = _UnaryWord["scipy_special_expit", _ScipyExpit]
 comptime _WordSign = _UnaryWord["numpy_sign", _Sign]
+comptime _WordFloor = _UnaryWord["numpy_floor", _Libm["floor"]]
 
 
 struct _Registry[*words: Verb]:
@@ -99,6 +100,7 @@ comptime UnaryRegistry = _Registry[
     _WordErf, _WordErfc, _WordLogExpit, _WordNdtr,
     _WordEntr,
     _WordSign,
+    _WordFloor,
 ]
 
 
@@ -144,3 +146,7 @@ def scipy_special_expit(y: Noun) raises -> Noun:
 
 def numpy_sign(y: Noun) raises -> Noun:
     return _WordSign.monad(y)
+
+
+def numpy_floor(y: Noun) raises -> Noun:
+    return _WordFloor.monad(y)

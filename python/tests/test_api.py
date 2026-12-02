@@ -534,6 +534,30 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_sign B")
 
+    def test_prepared_numpy_floor(self):
+        evaluate = jj.prepare("numpy_floor A")
+        vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5], dtype=np.float64)
+        matrix = vector[:4].reshape(2, 2)
+        empty = matrix[:, :0]
+        for array in (vector, matrix, matrix.T, np.array(np.inf), np.array(-np.inf), np.array(np.nan), empty):
+            with self.subTest(shape=array.shape), np.errstate(all="ignore"):
+                expected = np.floor(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                finite_nonzero = np.isfinite(expected) & (expected != 0.0)
+                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
+                zeros = expected == 0.0
+                np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
+                if finite_nonzero.any():
+                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+        for value in (-0.0, 0.0):
+            with self.subTest(zero=value):
+                observed = evaluate(A=np.array(value))
+                self.assertEqual(np.signbit(observed), np.signbit(np.floor(value)))
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A numpy_floor B")
+
     def test_prepared_expit(self):
         try:
             from scipy.special import expit

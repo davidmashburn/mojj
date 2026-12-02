@@ -74,6 +74,7 @@
     "numpy_flip",
     "numpy_fliplr",
     "numpy_flipud",
+    "numpy_floor",
     "numpy_gradient",
     "numpy_isfinite",
     "numpy_isinf",

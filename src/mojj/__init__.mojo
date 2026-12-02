@@ -18,7 +18,7 @@ from .spatial_distance import (
 
 from .numpy_unary import (
     numpy_absolute, numpy_cos, numpy_exp, numpy_expm1, numpy_log, numpy_log1p,
-    numpy_sign, numpy_sin, numpy_sqrt, numpy_tanh, scipy_special_expit,
+    numpy_floor, numpy_sign, numpy_sin, numpy_sqrt, numpy_tanh, scipy_special_expit,
 )
 from .scipy_special import (
     Erf, Erfc, LogExpit, Ndtr, scipy_special_erf, scipy_special_erfc,
