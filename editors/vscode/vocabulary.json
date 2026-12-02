@@ -96,6 +96,7 @@
     "numpy_log1p",
     "numpy_log2",
     "numpy_max",
+    "numpy_maximum",
     "numpy_mean",
     "numpy_min",
     "numpy_multiply",

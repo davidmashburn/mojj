@@ -1,6 +1,7 @@
 """Broadcasting scipy entropy dyads and their closed word tags."""
 from ._verb_base import WHOLE_NOUN_RANK, Verb
 from .nouns import Noun
+from .numpy_arrays import numpy_maximum
 from .scipy_entropy import scipy_special_rel_entr, scipy_special_xlog1py, scipy_special_xlogy
 
 
@@ -13,6 +14,7 @@ comptime SCIENTIFIC_DYADS = List[_DyadEntry]([
     _DyadEntry("scipy_special_rel_entr"),
     _DyadEntry("scipy_special_xlog1py"),
     _DyadEntry("scipy_special_xlogy"),
+    _DyadEntry("numpy_maximum"),
 ])
 
 
@@ -35,6 +37,8 @@ struct _ScientificDyadWord[entry: _DyadEntry](Verb):
             return scipy_special_rel_entr(x, y)
         elif Self.entry.word == "scipy_special_xlog1py":
             return scipy_special_xlog1py(x, y)
+        elif Self.entry.word == "numpy_maximum":
+            return numpy_maximum(x, y)
         else:
             return scipy_special_xlogy(x, y)
 

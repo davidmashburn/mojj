@@ -1,10 +1,11 @@
 """Trailing-axis broadcasting and first differences for owned NumPy nouns."""
 
 from std.collections import List
+from std.math import isnan
 from std.memory import bitcast
 
 from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64, _validate_int64
-from ._verb_base import Verb
+from ._verb_base import WHOLE_NOUN_RANK, Verb
 from .verbs import Divide, Minus, Plus, Times
 from .scientific import diff
 from .nouns import Noun
@@ -62,6 +63,63 @@ def numpy_multiply(x: Noun, y: Noun) raises -> Noun:
 def numpy_divide(x: Noun, y: Noun) raises -> Noun:
     """Divide Float64 nouns using NumPy trailing-axis broadcasting."""
     return _broadcast[Divide](x, y)
+
+
+comptime _QuietNanBit = UInt64(1) << 51
+
+
+@always_inline
+def _maximum_float64(left: Float64, right: Float64) raises -> Float64:
+    if isnan(left):
+        return bitcast[DType.float64](bitcast[DType.uint64](left) | _QuietNanBit)
+    if isnan(right):
+        return bitcast[DType.float64](bitcast[DType.uint64](right) | _QuietNanBit)
+    if left > right:
+        return left
+    if right > left:
+        return right
+    if bitcast[DType.uint64](right) >> 63:
+        return left
+    return right
+
+
+struct _NumpyMaximum(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_maximum requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_maximum requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_maximum"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _maximum_float64(left, right)
+
+
+def numpy_maximum(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise maximum of two broadcastable Float64 nouns."""
+    return _broadcast[_NumpyMaximum](x, y)
 
 
 def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:

@@ -11,7 +11,7 @@ from mojj._syntax import Kind, Node, Syntax
 from mojj.scipy_entropy import scipy_special_rel_entr, scipy_special_xlog1py, scipy_special_xlogy
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
-from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
+from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_maximum, numpy_diff, numpy_sum
 from mojj.numpy_flip import numpy_flip, numpy_fliplr, numpy_flipud
 from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
 from mojj._numpy_verbs import _statistic
@@ -90,7 +90,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
 
 
 comptime _NO_AXIS = UInt8(255)
-comptime _DYAD_COUNT = 3
+comptime _DYAD_COUNT = 4
 comptime _AXIS_OPERAND_MAX = UInt8(4)
 comptime _REDUCTION_COUNT = 5
 comptime _PREDICATE_COUNT = 4
@@ -103,6 +103,8 @@ def _run_scientific_dyad(index: Int, x: Noun, y: Noun) raises -> Noun:
         return scipy_special_xlog1py(x, y)
     if index == 2:
         return scipy_special_xlogy(x, y)
+    if index == 3:
+        return numpy_maximum(x, y)
     raise Error("invalid scientific dyad")
 
 
