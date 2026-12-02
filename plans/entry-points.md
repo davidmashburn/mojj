@@ -44,6 +44,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.arctan` | `jj.numpy_arctan` | `numpy_arctan` | yes | both zero sign bits stay; arctan of −1 is the negation of arctan of 1; both infinities become finite values of opposite sign |
 | `numpy.arcsin` | `jj.numpy_arcsin` | `numpy_arcsin` | yes | both zero sign bits stay; endpoints are π/2 with opposite signs; values outside [−1, 1] become NaN |
 | `numpy.arccos` | `jj.numpy_arccos` | `numpy_arccos` | yes | arccos of 1 is positive zero; both zeros become the same positive finite value; values outside [−1, 1] become NaN |
+| `numpy.tan` | `jj.numpy_tan` | `numpy_tan` | yes | both zero sign bits stay; tan of −1 is the negation of tan of 1; both infinities become NaN |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
