@@ -57,6 +57,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.arctan2` | `jj.numpy_arctan2` | `A numpy_arctan2 B` | yes | broadcasting Float64 dyad; left is y and right is x; arctan2(−0, −1) is −π |
 | `numpy.hypot` | `jj.numpy_hypot` | `A numpy_hypot B` | yes | broadcasting Float64 dyad; hypot(3, 4) is 5; an infinity beside a NaN is +∞ |
 | `numpy.nextafter` | `jj.numpy_nextafter` | `A numpy_nextafter B` | yes | broadcasting Float64 dyad; left is the start and right is the direction; nextafter(+0, 1) is the smallest positive subnormal |
+| `numpy.fmod` | `jj.numpy_fmod` | `A numpy_fmod B` | yes | broadcasting Float64 dyad; left is the dividend; fmod(−4, 2) is −0 |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
