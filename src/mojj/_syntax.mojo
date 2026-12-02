@@ -7,6 +7,7 @@ from std.collections import List
 from std.math import inf, isinf, round
 from std.memory import bitcast
 
+from .numpy_unary import UnaryRegistry
 from .modifiers import MAX_REPEAT_COUNT
 from .predicates import tolerant_equal
 
@@ -103,6 +104,21 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_ADD = Self(62)
     comptime NUMPY_DIFF = Self(63)
     comptime NUMPY_SUM = Self(64)
+    comptime NUMPY_SUBTRACT = Self(65)
+    comptime NUMPY_MULTIPLY = Self(66)
+    comptime NUMPY_DIVIDE = Self(67)
+    comptime NUMPY_CUMSUM = Self(68)
+    comptime NUMPY_CUMPROD = Self(69)
+    comptime SCIENTIFIC_UNARY = Self(70)
+    comptime NUMPY_MEAN = Self(71)
+    comptime NUMPY_PROD = Self(72)
+
+    def accepts_axis(self) -> Bool:
+        return (
+            self == Self.NUMPY_DIFF or self == Self.NUMPY_SUM
+            or self == Self.NUMPY_CUMSUM or self == Self.NUMPY_CUMPROD
+            or self == Self.NUMPY_MEAN or self == Self.NUMPY_PROD
+        )
 
     def __eq__(self, other: Self) -> Bool:
         return self.code == other.code
@@ -609,6 +625,12 @@ struct Syntax:
                         Term(Part.ADVERB, start, kind=Kind.SUFFIX)
                     )
                     continue
+                elif word == "numpy_cumsum" or word == "numpy_cumprod":
+                    self.verb_with_axis(Kind.NUMPY_CUMSUM if word == "numpy_cumsum" else Kind.NUMPY_CUMPROD, start)
+                    continue
+                elif word == "numpy_mean" or word == "numpy_prod":
+                    self.verb_with_axis(Kind.NUMPY_MEAN if word == "numpy_mean" else Kind.NUMPY_PROD, start)
+                    continue
                 elif word == "numpy_diff" or word == "numpy_sum":
                     self.verb_with_axis(Kind.NUMPY_DIFF if word == "numpy_diff" else Kind.NUMPY_SUM, start)
                     continue
@@ -636,6 +658,12 @@ struct Syntax:
                         kind = Kind.MINUS
                     elif word == "numpy_add":
                         kind = Kind.NUMPY_ADD
+                    elif word == "numpy_subtract":
+                        kind = Kind.NUMPY_SUBTRACT
+                    elif word == "numpy_multiply":
+                        kind = Kind.NUMPY_MULTIPLY
+                    elif word == "numpy_divide":
+                        kind = Kind.NUMPY_DIVIDE
                     elif word == "diagonal":
                         kind = Kind.DIAGONAL
                     elif word == "matmul":
@@ -725,6 +753,8 @@ struct Syntax:
                         kind = Kind.REVERSE_ROTATE
                     elif word == "transpose":
                         kind = Kind.TRANSPOSE
+                    elif UnaryRegistry.index(word) >= 0:
+                        kind = Kind.SCIENTIFIC_UNARY
                     elif session:
                         var node = self.add(Kind.NAME, start)
                         self.tokens.append(Term(Part.NOUN, start, node))

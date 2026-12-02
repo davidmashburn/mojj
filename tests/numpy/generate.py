@@ -22,8 +22,19 @@ PIPELINE_DESCRIPTION = "monad(numpy_sum axis 1, monad(numpy_diff axis 1, dyad(nu
 
 class Operation(str, Enum):
     ADD = "numpy.add"
+    SUBTRACT = "numpy.subtract"
+    MULTIPLY = "numpy.multiply"
+    DIVIDE = "numpy.divide"
     DIFF = "numpy.diff"
     SUM = "numpy.sum"
+
+
+BROADCAST_UFUNCS = {
+    Operation.ADD: np.add,
+    Operation.SUBTRACT: np.subtract,
+    Operation.MULTIPLY: np.multiply,
+    Operation.DIVIDE: np.divide,
+}
 
 
 class Rejection(str, Enum):
@@ -45,8 +56,8 @@ class Case:
 
     def evaluate(self) -> np.ndarray:
         with np.errstate(all="ignore"):
-            if self.operation is Operation.ADD:
-                return np.asarray(np.add(self.x, self.y))
+            if self.operation in BROADCAST_UFUNCS:
+                return np.asarray(BROADCAST_UFUNCS[self.operation](self.x, self.y))
             if self.operation is Operation.DIFF:
                 if self.axis is None:
                     return np.diff(self.y)
@@ -109,6 +120,22 @@ def corpus() -> tuple[list[Case], list[Case]]:
         Case("sum_opposite_infinities", Operation.SUM, array([np.inf, -np.inf])),
     ]
 
+    for operation in (Operation.SUBTRACT, Operation.MULTIPLY, Operation.DIVIDE):
+        prefix = operation.name.lower()
+        row = array([-0.5, 2.0, -3.0])
+        for suffix, x, y in (
+            ("scalars", array(-7.0), array(3.0)),
+            ("scalar_left", array(-2.0), matrix),
+            ("scalar_right", matrix, array(-2.0)),
+            ("row_left", row, matrix),
+            ("row_right", matrix, row),
+            ("rank3", matrix.reshape(2, 1, 3), array([[[-2.0], [3.0]]])),
+            ("empty", empty, row),
+            ("special", array([-1., 1., 0., -0., -np.inf, np.inf, tiny, largest, np.nan]),
+             array([0., -0., -0., 2., np.inf, 0., 2., -2., 1.])),
+        ):
+            successes.append(Case(f"{prefix}_{suffix}", operation, y=y, x=x))
+
     source = array([[1.0, 2.0, 4.0], [3.0, 5.0, 8.0]])
     offset = array([10.0, 20.0, 30.0])
     added = np.add(source, offset)
@@ -129,6 +156,9 @@ def corpus() -> tuple[list[Case], list[Case]]:
         Case("sum_axis_too_negative", Operation.SUM, matrix, axis=-3, rejection=Rejection.AXIS),
         Case("sum_scalar_bad_axis", Operation.SUM, array(1.0), axis=1, rejection=Rejection.AXIS),
     ]
+    for operation in (Operation.SUBTRACT, Operation.MULTIPLY, Operation.DIVIDE):
+        failures.append(Case(f"{operation.name.lower()}_incompatible", operation,
+                             y=array([1., 2.]), x=matrix, rejection=Rejection.BROADCAST))
     return successes, failures
 
 
@@ -206,7 +236,7 @@ def mojo_call(case: dict[str, object]) -> str:
         axis = str(case["axis"]).replace("-", "_")
         phrase += f" axis {axis}"
     y = case.get("input_from") or mojo_noun(case["y"])
-    if case["operation"] == Operation.ADD.value:
+    if "x" in case:
         return f'Expr["{phrase}"].dyad({mojo_noun(case["x"])}, {y})'
     return f'Expr["{phrase}"].monad({y})'
 
@@ -222,10 +252,11 @@ def render_replay(successes: list[dict[str, object]], failures: list[dict[str, o
         "from std.collections import List",
         "from std.testing import assert_equal, assert_raises",
         "from mojj import Expr",
-        "from _checks import check, noun",
+        "from _checks import check, check_oracle_controls, noun",
         "",
         "",
         "def main() raises:",
+        "    check_oracle_controls()",
     ]
     for case in successes:
         lines += [
@@ -285,8 +316,8 @@ def outputs() -> dict[str, str]:
         failure_records.append(item)
     document = {
         "numpy_version": NUMPY_VERSION,
-        "scope": "Float64 add broadcasting, first diff, sum; materialized logical C order",
-        "comparison": "Exact bits for add/diff and zero-bound sums; NaN class only; sum absolute bound 4*gamma_n*sum(abs(x)) + 2*n*min_subnormal, gamma_n=n*eps/(1-n*eps).",
+        "scope": "Float64 add/subtract/multiply/divide broadcasting, first diff, sum; materialized logical C order",
+        "comparison": "Exact bits for broadcast arithmetic, diff and zero-bound sums; NaN class only; sum absolute bound 4*gamma_n*sum(abs(x)) + 2*n*min_subnormal, gamma_n=n*eps/(1-n*eps).",
         "successes": success_records,
         "failures": failure_records,
         "composed_literal": {

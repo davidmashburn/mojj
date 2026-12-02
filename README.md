@@ -53,7 +53,7 @@ var output = jj.materialize[Pipeline](data)  # (x + 2) * 3
 
 `materialize` creates a fresh result list. The source list is not changed.
 
-The [NumPy and SciPy subset](docs/inventory/README.md) includes scalar operators for these pipelines, vector integration and differences, and byte and text conversions. Native Float64 array words support broadcasting addition, first differences, and axis sums in a single expression. See the [worked NumPy example](docs/SYNTAX.md#numpy-array-words). Mojj also exposes dense Float64 matrix products and pivoted solves, with optional Apple Accelerate dispatch. See [dense linear algebra](docs/SYNTAX.md#dense-linear-algebra) for the supported shapes and rounding contracts.
+The [NumPy and SciPy subset](docs/inventory/README.md) includes scalar operators for these pipelines, vector integration and differences, and byte and text conversions. Native Float64 array words compose broadcast arithmetic, first differences, axis sums, cumulative scans, and elementwise scientific functions. See the [worked NumPy example](docs/SYNTAX.md#numpy-array-words). Mojj also exposes dense Float64 matrix products and pivoted solves, with optional Apple Accelerate dispatch. See [dense linear algebra](docs/SYNTAX.md#dense-linear-algebra) for the supported shapes and rounding contracts.
 
 ## Compiled J phrases
 

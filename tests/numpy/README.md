@@ -1,10 +1,12 @@
 # Bounded NumPy oracle replay
 
 This corpus records NumPy **2.5.5** results for the Float64 pilot:
-`numpy.add`, first `numpy.diff`, and `numpy.sum`. It contains 38 value cases,
-8 inputs NumPy rejects, and one composed literal expression. Results are
+`numpy.add`, `numpy.subtract`, `numpy.multiply`, `numpy.divide`, first `numpy.diff`,
+and `numpy.sum`. It contains 62 value cases,
+11 inputs NumPy rejects, and one composed literal expression. Results are
 checked through Mojj's public `Expr` API, including the packaged library.
-The corpus establishes agreement on these cases, not full NumPy compatibility.
+The replay also checks its own assertions. Equal element values with the wrong
+dtype, rank, or extents must each trigger the corresponding failure.
 
 ## Replay offline
 
@@ -48,7 +50,7 @@ order and become owned contiguous Mojj nouns; this does not test arbitrary
 Mojo strides or zero-copy view interoperability.
 
 Every successful result checks the exact Float64 dtype, rank, shape, and atom
-count. Add and diff compare finite result bits exactly, including signed zero
+count. Broadcast arithmetic and diff compare finite result bits exactly, including signed zero
 and subnormals. Infinities compare sign and value. NaNs compare classification;
 their payload and sign are deliberately unspecified.
 

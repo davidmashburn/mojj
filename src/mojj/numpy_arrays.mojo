@@ -1,65 +1,40 @@
-"""Native Float64 kernels for the bounded NumPy interoperability surface.
-
-Storage is row-major and owned by the returned noun. Contiguous sums use
-eight-lane, 128-element pairwise blocks; strided axis sums run in input order.
-Every reduction starts with positive zero, including scalar reductions.
-"""
+"""Trailing-axis broadcasting and first differences for owned Float64 nouns."""
 
 from std.collections import List
-from std.sys import size_of
 
+from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64
+from ._verb_base import Verb
+from .verbs import Divide, Minus, Plus, Times
 from .scientific import diff
-from ._pairwise_sum import _Float64Source, _ListSource, _pairwise_sum
-from .nouns import Noun, SCALAR_RANK, VECTOR_RANK, shape_size
-
-
-def _validate_float64(noun: Noun) raises:
-    """Reject malformed public noun fields before any unchecked indexing."""
-    if not noun.is_float64():
-        raise Error("numpy kernels require Float64 nouns")
-    if noun.rank < SCALAR_RANK:
-        raise Error("malformed Float64 noun rank")
-    if len(noun.int_values) != 0 or len(noun.bool_values) != 0:
-        raise Error("malformed Float64 noun storage")
-    if noun.rank <= VECTOR_RANK:
-        if len(noun._dimensions) != 0:
-            raise Error("malformed Float64 noun shape")
-        if noun.is_scalar() and len(noun.float_values) != 0:
-            raise Error("malformed Float64 noun storage")
-        return
-    if len(noun._dimensions) != noun.rank:
-        raise Error("malformed Float64 noun shape")
-    if shape_size(noun._dimensions) != len(noun.float_values):
-        raise Error("malformed Float64 noun shape")
-
-
-def _output_size(dims: List[Int]) raises -> Int:
-    var count = shape_size(dims)
-    if count > Int.MAX // size_of[Float64]():
-        raise Error("numpy result storage byte count overflows Int")
-    return count
-
-
-def _owned_array(var data: List[Float64], dims: List[Int]) raises -> Noun:
-    var result = Noun.from_owned_float64(data^)
-    result.set_shape(dims)
-    return result^
-
-
-def _axis(rank: Int, axis: Int) raises -> Int:
-    if axis < -rank or axis >= rank:
-        raise Error("numpy axis out of range")
-    if axis < 0:
-        return axis + rank
-    return axis
+from .nouns import Noun, VECTOR_RANK
+from .numpy_reductions import _Float64Source, _source_axis_sum, numpy_sum
 
 
 def numpy_add(x: Noun, y: Noun) raises -> Noun:
     """Add Float64 nouns using NumPy trailing-axis broadcasting."""
+    return _broadcast[Plus](x, y)
+
+
+def numpy_subtract(x: Noun, y: Noun) raises -> Noun:
+    """Subtract Float64 nouns using NumPy trailing-axis broadcasting."""
+    return _broadcast[Minus](x, y)
+
+
+def numpy_multiply(x: Noun, y: Noun) raises -> Noun:
+    """Multiply Float64 nouns using NumPy trailing-axis broadcasting."""
+    return _broadcast[Times](x, y)
+
+
+def numpy_divide(x: Noun, y: Noun) raises -> Noun:
+    """Divide Float64 nouns using NumPy trailing-axis broadcasting."""
+    return _broadcast[Divide](x, y)
+
+
+def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     _validate_float64(x)
     _validate_float64(y)
     if x.is_scalar() and y.is_scalar():
-        return Noun(x.float_value + y.float_value)
+        return Noun(Op.float64_dyad(x.float_value, y.float_value))
     var left_dims = x.dims()
     var right_dims = y.dims()
     var rank = max(x.rank, y.rank)
@@ -84,25 +59,25 @@ def numpy_add(x: Noun, y: Noun) raises -> Noun:
         return _owned_array(data^, dims)
     if x.is_scalar():
         for flat in range(count):
-            data[flat] = x.float_value + y.float_values[flat]
+            data[flat] = Op.float64_dyad(x.float_value, y.float_values[flat])
         return _owned_array(data^, dims)
     if y.is_scalar():
         for flat in range(count):
-            data[flat] = x.float_values[flat] + y.float_value
+            data[flat] = Op.float64_dyad(x.float_values[flat], y.float_value)
         return _owned_array(data^, dims)
     if x.same_shape(y):
         for flat in range(count):
-            data[flat] = x.float_values[flat] + y.float_values[flat]
+            data[flat] = Op.float64_dyad(x.float_values[flat], y.float_values[flat])
         return _owned_array(data^, dims)
     if x.is_vector() and y.rank > VECTOR_RANK:
         if left_dims[0] == right_dims[y.rank - 1]:
             for flat in range(count):
-                data[flat] = x.float_values[flat % left_dims[0]] + y.float_values[flat]
+                data[flat] = Op.float64_dyad(x.float_values[flat % left_dims[0]], y.float_values[flat])
             return _owned_array(data^, dims)
     if y.is_vector() and x.rank > VECTOR_RANK:
         if right_dims[0] == left_dims[x.rank - 1]:
             for flat in range(count):
-                data[flat] = x.float_values[flat] + y.float_values[flat % right_dims[0]]
+                data[flat] = Op.float64_dyad(x.float_values[flat], y.float_values[flat % right_dims[0]])
             return _owned_array(data^, dims)
     for flat in range(count):
         var remaining = flat
@@ -125,7 +100,7 @@ def numpy_add(x: Noun, y: Noun) raises -> Noun:
                 if extent != 1:
                     right_index += coordinate * right_stride
                 right_stride *= extent
-        data[flat] = x.float_values[left_index] + y.float_values[right_index]
+        data[flat] = Op.float64_dyad(x.float_values[left_index], y.float_values[right_index])
     return _owned_array(data^, dims)
 
 
@@ -151,54 +126,4 @@ def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
     for flat in range(count):
         var source = flat + (flat // output_block) * inner
         data[flat] = y.float_values[source + inner] - y.float_values[source]
-    return _owned_array(data^, dims)
-
-
-def numpy_sum(y: Noun) raises -> Noun:
-    """Sum all Float64 atoms, returning a Float64 scalar and empty identity 0."""
-    _validate_float64(y)
-    if y.is_scalar():
-        return Noun(0.0 + y.float_value)
-    var source = _ListSource(y.float_values)
-    return Noun(0.0 + _pairwise_sum(source, 0, len(y.float_values)))
-
-
-def _source_axis_sum[S: _Float64Source](
-    source: S, start: Int, extent: Int, inner: Int,
-) -> Float64:
-    if inner == 1:
-        return 0.0 + _pairwise_sum(source, start, extent)
-    var total = Float64(0.0)
-    for coordinate in range(extent):
-        total += source.at(start + coordinate * inner)
-    return total
-
-
-def numpy_sum(y: Noun, axis: Int) raises -> Noun:
-    """Sum one signed axis; scalar nouns accept NumPy's axes 0 and -1."""
-    _validate_float64(y)
-    if y.is_scalar():
-        if axis != 0 and axis != -1:
-            raise Error("numpy axis out of range")
-        return Noun(0.0 + y.float_value)
-    var normalized = _axis(y.rank, axis)
-    var input_dims = y.dims()
-    var dims = List[Int]()
-    for current in range(y.rank):
-        if current != normalized:
-            dims.append(input_dims[current])
-    var count = _output_size(dims)
-    var extent = input_dims[normalized]
-    if len(dims) == 0:
-        return Noun(0.0 + _pairwise_sum(_ListSource(y.float_values), 0, extent))
-    var data = List[Float64](length=count, fill=0.0)
-    if count == 0 or extent == 0:
-        return _owned_array(data^, dims)
-    var inner = 1
-    for trailing in range(normalized + 1, y.rank):
-        inner *= input_dims[trailing]
-    var source = _ListSource(y.float_values)
-    for flat in range(count):
-        var start = (flat // inner) * extent * inner + flat % inner
-        data[flat] = _source_axis_sum(source, start, extent, inner)
     return _owned_array(data^, dims)

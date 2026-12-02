@@ -19,8 +19,14 @@ VERB_WORDS = frozenset("""
     less_equal logarithm log lt match max maximum mean min minimum minus nand
     ne negate nor not or plus pow power ravel reshape residue reverse right
     matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
-    unequal numpy_add numpy_diff numpy_sum
+    unequal numpy_absolute numpy_add numpy_cos numpy_divide numpy_exp numpy_expm1
+    numpy_log numpy_log1p numpy_multiply numpy_sin numpy_sqrt numpy_subtract
+    numpy_tanh scipy_special_expit
 """.split())
+AXIS_VERBS = frozenset({
+    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_mean", "numpy_prod", "numpy_sum",
+})
+VERB_WORDS = VERB_WORDS | AXIS_VERBS
 MODIFIER_WORDS = frozenset("""
     atop bind infix insert of outfix prefix rank reflex repeat scan suffix table
 """.split())
@@ -55,7 +61,7 @@ def expand_verbs(sentence, verbs):
     previous = None
     for match in _TOKEN.finditer(sentence):
         token = match[0]
-        axis = token == "axis" and previous in {"numpy_diff", "numpy_sum"}
+        axis = token == "axis" and previous in AXIS_VERBS
         if match.lastgroup == "word" and token in verbs and not axis:
             fragments.append("(" + verbs[token] + ")")
         else:
@@ -79,7 +85,7 @@ def highlight(line, verbs=()):
         elif match.lastgroup == "symbol":
             role = SYMBOLS[token]
         elif match.lastgroup == "word":
-            if token in MODIFIER_WORDS or (token == "axis" and previous in {"numpy_diff", "numpy_sum"}):
+            if token in MODIFIER_WORDS or (token == "axis" and previous in AXIS_VERBS):
                 role = Role.MODIFIER
             elif token in VERB_WORDS or token in verbs:
                 role = Role.VERB

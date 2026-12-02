@@ -1,8 +1,8 @@
 # Mojj Explain for VS Code
 
 Open a `.mojj` file and type to see completions. For example, typing `numpy_`
-offers `numpy_add`, `numpy_diff`, and `numpy_sum`. After `numpy_sum ` or
-`numpy_diff `, the editor suggests `axis`. Names assigned with `=:` on
+offers scientific words such as `numpy_multiply` and `numpy_cumsum`. After
+a word that accepts an axis, the editor suggests `axis`. Names assigned with `=:` on
 earlier lines appear as nouns. Use **Trigger Suggest** (Ctrl+Space) to browse
 words and symbolic spellings. Completions run locally and work in Restricted Mode.
 

@@ -140,8 +140,13 @@ and negative axes count back from the end (`_1` selects the last dimension).
 | Phrase | Default | Supported shapes and options |
 | --- | --- | --- |
 | <code data-mojj><em>x</em> <strong>numpy&#95;add</strong> <em>y</em></code> | Add elementwise | Align trailing dimensions, extending missing and length-one dimensions. Incompatible lengths raise an error. |
+| <code data-mojj><em>x</em> <strong>numpy&#95;subtract</strong> <em>y</em></code> | Subtract elementwise | Broadcast as for add and compute left minus right. |
+| <code data-mojj><em>x</em> <strong>numpy&#95;multiply</strong> <em>y</em></code> | Multiply elementwise | Broadcast as for add and multiply corresponding values. |
+| <code data-mojj><em>x</em> <strong>numpy&#95;divide</strong> <em>y</em></code> | Divide elementwise | Broadcast as for add and divide left by right. Nonzero finite values divided by signed zero yield signed infinity. Zero divided by zero yields NaN. |
 | <code data-mojj><strong>numpy&#95;diff</strong> <em>y</em></code> | First differences along the last axis | `numpy_diff axis k` subtracts adjacent values along axis `k`. An axis of length zero or one gives an empty axis. A scalar raises an error. |
 | <code data-mojj><strong>numpy&#95;sum</strong> <em>y</em></code> | Sum all elements into a scalar | `numpy_sum axis k` removes that dimension. An empty reduction yields positive zero. A scalar accepts axis `0` or `_1`. |
+| <code data-mojj><strong>numpy&#95;cumsum</strong> <em>y</em></code> | Cumulative sums of the flattened values | With `axis k`, preserve the dimensions and accumulate each lane in input order. A scalar becomes a one-element vector. |
+| <code data-mojj><strong>numpy&#95;cumprod</strong> <em>y</em></code> | Cumulative products of the flattened values | The axis, shape and scalar rules are the same as for `numpy_cumsum`. |
 
 For the table, `k` stands for a literal such as `0` or `_1`. In a session:
 
@@ -152,8 +157,15 @@ For the table, `k` stands for a literal such as `0` or `_1`. In a session:
 Adding the offset gives rows `[11, 22, 34]` and `[13, 25, 38]`. Their adjacent
 differences are `[11, 12]` and `[12, 13]`, so the sentence returns `[23, 25]`.
 The same words work in packaged `mojj.Expr` phrases. Typed Mojo callers can use
-`mojj.numpy_add(x, y)`, `mojj.numpy_diff(y, axis=-1)`, and `mojj.numpy_sum(y)`
+`mojj.numpy_add(x, y)`, `mojj.numpy_subtract(x, y)`, `mojj.numpy_multiply(x, y)`,
+`mojj.numpy_divide(x, y)`, `mojj.numpy_diff(y, axis=-1)`, and `mojj.numpy_sum(y)`
 or `mojj.numpy_sum(y, axis=k)`.
+
+The shape-preserving unary words are `numpy_absolute`, `numpy_sqrt`,
+`numpy_exp`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_sin`,
+`numpy_cos`, `numpy_tanh`, and `scipy_special_expit`. For example,
+`numpy_log1p numpy_absolute y` applies both operations to each Float64 value.
+The same names are available as typed Mojo functions.
 
 The kernels read owned row-major nouns, including values produced by Mojj
 transpose and reverse. Each array result owns fresh storage. For the example
@@ -164,13 +176,18 @@ when it reads the two named bindings. These counts follow the storage operations
 and exclude shape metadata, allocator overhead, and input construction.
 
 Contiguous sums use pairwise addition. A reduction across strided elements of
-a row-major noun adds them in input order. Floating-point grouping can change
-the low bits of a sum, particularly after cancellation.
+a row-major noun adds them in input order. `numpy_mean` divides this sum by
+the size of the reduced axis and returns NaN for an empty lane. `numpy_prod`
+multiplies each lane in order, with empty product one. Typed callers can use
+`keepdims=True` with sum, mean and product to retain reduced axes at size one. Floating-point
+grouping can change the low bits of a sum, particularly after cancellation.
 
 Axis and shape errors raise Mojo errors. Arithmetic produces IEEE Float64
 values, including infinities and NaNs. The kernels do not issue Python warnings.
-Current options cover first differences and a single reduction axis. Dtype
-promotion, masks, writable output buffers, `keepdims`, and arbitrary borrowed
+The scan words `numpy_cumsum` and `numpy_cumprod` flatten the input in
+row-major order unless a signed axis is supplied. A scalar gives a length-one
+vector. Each partial result includes the current element in input order. Dtype
+promotion, masks, writable output buffers, and arbitrary borrowed
 NumPy-style views remain open.
 
 ## Dense linear algebra

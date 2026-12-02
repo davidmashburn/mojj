@@ -43,7 +43,7 @@ def main() raises:
     for i in range(1, len(syntax.tokens)):
         var token = syntax.tokens[i]
         var node = syntax.nodes[token.node]
-        if (node.kind == Kind.NUMPY_DIFF or node.kind == Kind.NUMPY_SUM) and node.a != 0:
+        if node.kind.accepts_axis() and node.a != 0:
             var word_end = token.start + syntax.name_at(token.start).byte_length()
             tokens.append(span("verb", token.start, word_end))
             var axis_start = word_end

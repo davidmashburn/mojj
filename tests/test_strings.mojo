@@ -3,6 +3,7 @@ from std.collections import List
 from std.math import abs, isnan, sqrt
 from std.memory import bitcast
 from std.testing import assert_equal, assert_true, assert_raises
+from test_numeric_literals import test_numeric_literals
 from mojj import jj
 from mojj.modifiers import Repeat
 from mojj.strings import Expr
@@ -307,6 +308,7 @@ def test_multiline_literals() raises:
 
 
 def main() raises:
+    test_numeric_literals()
     test_multiline_literals()
     test_jj_data()
     test_jj_call_arity()
@@ -321,4 +323,4 @@ def main() raises:
     test_double_map_bits()
     test_owned_consumers()
     test_owned_identity()
-    print("PASS test_strings: 14 J semantic test groups")
+    print("PASS test_strings: 15 J semantic test groups")

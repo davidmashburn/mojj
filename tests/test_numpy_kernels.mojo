@@ -4,7 +4,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj.nouns import Noun, NounDType
-from mojj.numpy_arrays import numpy_add, numpy_diff, numpy_sum
+from mojj import Expr, numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract, numpy_sum
 
 
 def _array(values: List[Float64], dims: List[Int]) raises -> Noun:
@@ -183,7 +183,27 @@ def test_special_values_and_ownership() raises:
     assert_equal(added.float_values[1], 2.)
 
 
+def test_broadcast_expression() raises:
+    var matrix = _array([-2., 4., 9., 8.], [2, 2])
+    var row = Noun(List[Float64]([1., 2.]))
+    comptime phrase = "(numpy_divide bind 2.0) of ((3.0 bind numpy_multiply) of numpy_subtract)"
+    var expected = numpy_divide(numpy_multiply(Noun(3.), numpy_subtract(matrix, row)), Noun(2.))
+    _assert_array(Expr[phrase].dyad(matrix, row), [2, 2], expected.as_floats())
+    _assert_array(expected, [2, 2], [-4.5, 3., 12., 9.])
+    assert_equal(Expr["numpy_subtract"].describe(), "numpy_subtract")
+    assert_equal(Expr["numpy_multiply"].describe(), "numpy_multiply")
+    assert_equal(Expr["numpy_divide"].describe(), "numpy_divide")
+    with assert_raises(contains="requires two arguments"):
+        _ = Expr["numpy_divide"].monad(matrix)
+
+
 def _assert_invalid(y: Noun) raises:
+    with assert_raises():
+        _ = numpy_subtract(y, Noun(1.))
+    with assert_raises():
+        _ = numpy_multiply(Noun(1.), y)
+    with assert_raises():
+        _ = numpy_divide(y, Noun(1.))
     with assert_raises():
         _ = numpy_add(y, Noun(1.))
     with assert_raises():
@@ -231,6 +251,7 @@ def test_public_field_validation() raises:
 
 def main() raises:
     test_add_broadcasting()
+    test_broadcast_expression()
     test_diff_axes()
     test_sum_axes_and_empty_identity()
     test_huge_empty_shapes()

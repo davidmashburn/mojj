@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
-from mojj_prompt import GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, highlight
+from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, highlight
 
 
 class HighlightTest(unittest.TestCase):
@@ -54,7 +54,7 @@ class HighlightTest(unittest.TestCase):
     def test_extension_vocabulary_matches_prompt(self):
         vocabulary = json.loads((ROOT / "editors/vscode/vocabulary.json").read_text())
         self.assertEqual(vocabulary, {
-            "verbs": sorted(VERB_WORDS), "modifiers": sorted(MODIFIER_WORDS),
+            "verbs": sorted(VERB_WORDS), "axisVerbs": sorted(AXIS_VERBS), "modifiers": sorted(MODIFIER_WORDS),
             "grouping": sorted(GROUP_WORDS), "verbSymbols": sorted(VERB_SYMBOLS),
             "modifierSymbols": sorted(MODIFIER_SYMBOLS),
         })
@@ -62,6 +62,8 @@ class HighlightTest(unittest.TestCase):
     def test_all_parser_word_aliases_have_a_role(self):
         source = (ROOT / "src/mojj/_syntax.mojo").read_text()
         reserved = set(re.findall(r'word == "([a-z_]+)"', source))
+        unary = (ROOT / "src/mojj/numpy_unary.mojo").read_text()
+        reserved.update(re.findall(r'_UnaryWord\["([a-z0-9_]+)"', unary))
         self.assertSetEqual(VERB_WORDS | MODIFIER_WORDS | GROUP_WORDS, reserved)
 
 
@@ -147,6 +149,7 @@ numpy_sum axis 1 transpose A
 numpy_diff axis 0 reverse A
 numpy_diff A numpy_add 1.0
 sum A
+numpy_mean axis 0 numpy_prod axis _1 A
 """
         result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True, capture_output=True, timeout=180)
         self.assertEqual(result.returncode, 1, result.stderr)
@@ -157,7 +160,7 @@ sum A
             "[4.0, 7.0, 12.0]", "23.0", "shape [2, 2] [1.0, 2.0, 2.0, 3.0]", "5.0", "5.0",
             "[4.0, 7.0, 12.0]", "shape [1, 3] [-2.0, -3.0, -4.0]",
             "shape [2, 2] [1.0, 2.0, 2.0, 3.0]",
-            "[4.0, 7.0, 12.0]",
+            "[4.0, 7.0, 12.0]", "64.0",
         ], result.stderr)
 
 

@@ -1,4 +1,5 @@
 const vocabulary = require("./vocabulary.json");
+const axisVerbs = new Set(vocabulary.axisVerbs);
 
 function registerCompletions(vscode, context) {
   const kind = vscode.CompletionItemKind;
@@ -37,7 +38,7 @@ function registerCompletions(vscode, context) {
 
   function allowsAxis(document, line, before) {
     while (!before.trim() && line > 0) before = document.lineAt(--line).text + "\n";
-    return /\b(?:numpy_sum|numpy_diff)\s+$/.test(before);
+    return axisVerbs.has(/\b([A-Za-z][A-Za-z0-9_]*)\s+$/.exec(before)?.[1]);
   }
 
   context.subscriptions.push(vscode.languages.registerCompletionItemProvider("mojj", {
@@ -61,7 +62,7 @@ function registerCompletions(vscode, context) {
         items.push(item);
       }
       const axis = allowsAxis(document, position.line, line.slice(0, start));
-      if (axis) suggest("axis", "Axis of numpy_sum or numpy_diff", kind.Keyword, "0");
+      if (axis) suggest("axis", "Select an array axis", kind.Keyword, "0");
       if (completionContext.triggerCharacter === " ") return items;
       for (const name of precedingNames(document, position.line)) {
         if (!entries.has(name) && !(axis && name === "axis")) {

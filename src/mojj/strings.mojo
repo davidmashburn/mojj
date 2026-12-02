@@ -13,6 +13,7 @@ from .arrays import (
     Drop, Curtail, ReverseRotate, Transpose,
 )
 from .circle import Circle
+from .numpy_unary import UnaryRegistry
 from ._numpy_verbs import NumpyVerb
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
@@ -118,10 +119,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime Region = _VectorRegion[Self.ast, Self.node]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
-    comptime has_axis = Self.current.a != 0 and (
-        Self.current.kind == Kind.NUMPY_DIFF or Self.current.kind == Kind.NUMPY_SUM
-    )
+    comptime has_axis = Self.current.a != 0 and Self.current.kind.accepts_axis()
     comptime axis = Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0
+    comptime unary_index = UnaryRegistry.index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
     # Match Kind's indices. Parser-only kinds occupy slots but never execute as
     # verbs. Each selected type keeps its own ranks, kernels, and description.
     comptime Implementation = _VerbAt[
@@ -196,6 +196,14 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_ADD],
         NumpyVerb[Kind.NUMPY_DIFF, Self.has_axis, Self.axis],
         NumpyVerb[Kind.NUMPY_SUM, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_SUBTRACT],
+        NumpyVerb[Kind.NUMPY_MULTIPLY],
+        NumpyVerb[Kind.NUMPY_DIVIDE],
+        NumpyVerb[Kind.NUMPY_CUMSUM, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_CUMPROD, Self.has_axis, Self.axis],
+        UnaryRegistry.words[Self.unary_index],
+        NumpyVerb[Kind.NUMPY_MEAN, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_PROD, Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod

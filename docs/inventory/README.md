@@ -14,17 +14,23 @@ Import the nine original ports with `import mojj as jj`. The scalar operators wo
 | Terrible | numpy.unpackbits | `jj.unpackbits(data)` | UInt8 vector to eight UInt8 bits per byte, MSB first, including padding |
 | Terrible | numpy.binary_repr | `jj.binary_repr(value)` | Machine Int to unpadded signed binary text |
 
-The fit measures how naturally the operation composes in Mojj. A unary real kernel can plug directly into `Map`. Differences and integration need access to neighboring samples. Packing and formatting work as standalone Mojo utilities, but UInt8 buffers and text cannot feed the existing Float64 expression pipeline. API compatibility is limited to the signatures above. In particular, the integration helpers take spacing as their second argument. Use `dx=` when translating SciPy code, where the second positional argument is a coordinate array.
+The fit measures how naturally the operation composes in Mojj. A unary real kernel can plug directly into `Map`. Differences and integration need access to neighboring samples. Packing and formatting work as standalone Mojo utilities. The integration helpers take either a spacing or a coordinate vector as their second argument. Repeated and decreasing coordinates are processed in the supplied order.
 
 ## Native Float64 array words
 
 | Upstream name | Mojj phrase and typed entry point | Verified slice | Remaining options include |
 | --- | --- | --- | --- |
+| numpy.absolute, numpy.sqrt, numpy.exp, numpy.expm1, numpy.log, numpy.log1p, numpy.sin, numpy.cos, numpy.tanh | Corresponding `numpy_` verbs and typed functions | Elementwise Float64 at every rank, including empty axes | Complex domains, dtype, masks and supplied output |
+| scipy.special.expit | `scipy_special_expit y`, `jj.scipy_special_expit(y)` | Elementwise Float64 logistic sigmoid, including exceptional values | Other dtypes and supplied output |
 | numpy.add | `x numpy_add y`, `jj.numpy_add(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.subtract | `x numpy_subtract y`, `jj.numpy_subtract(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.multiply | `x numpy_multiply y`, `jj.numpy_multiply(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.divide | `x numpy_divide y`, `jj.numpy_divide(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.diff | `numpy_diff y`, `jj.numpy_diff(y, axis=k)` | First differences, default last axis or one signed axis | Higher orders, prepend/append, Boolean and unsigned inputs |
-| numpy.sum | `numpy_sum y`, `jj.numpy_sum(y, axis=k)` | Whole-array or single-axis reduction, including empty and scalar input | Axis tuples, dtype, keepdims, initial, masks and supplied output |
+| numpy.sum, numpy.mean, numpy.prod | `numpy_mean axis 1 y`, corresponding typed functions | Whole-array and signed-axis reductions, empty lanes, typed `keepdims` | Axis tuples, dtype, masks and supplied output |
+| numpy.cumsum, numpy.cumprod | `numpy_cumsum y`, `numpy_cumprod axis k y`, corresponding typed functions | Flattened or signed-axis inclusive scans, first-value seed, scalar promotion | Dtype, supplied output |
 
-The [worked phrase](../SYNTAX.md#numpy-array-words) composes all three.
+The [worked phrase](../SYNTAX.md#numpy-array-words) composes add, diff, and sum.
 The [offline replay](../../tests/numpy/replay.mojo) checks results against
 fixtures from NumPy 2.5.5. Compatibility here covers value, dtype, shape and
 the listed failure cases for owned Float64 nouns.

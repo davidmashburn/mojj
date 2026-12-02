@@ -32,7 +32,7 @@ function fixture(...lines) {
 test("replaces the whole identifier including an existing suffix", () => {
   const h = fixture("A numpy_sZZ B");
   const items = h.items(0, 9);
-  assert.deepEqual(items.map(i => i.label), ["numpy_sum"]);
+  assert.deepEqual(items.map(i => i.label), ["numpy_sin", "numpy_sqrt", "numpy_subtract", "numpy_sum"]);
   assert.equal(items[0].kind, h.kinds.Function);
   assert.deepEqual([items[0].range.start, items[0].range.end], [2, 11]);
 });
