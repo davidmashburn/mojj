@@ -90,6 +90,7 @@
     "numpy_flipud",
     "numpy_floor",
     "numpy_gradient",
+    "numpy_hypot",
     "numpy_isfinite",
     "numpy_isinf",
     "numpy_isnan",

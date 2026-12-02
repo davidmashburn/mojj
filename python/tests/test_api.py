@@ -1700,6 +1700,62 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_arctan2 B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_hypot(self):
+        evaluate = jj.prepare("A numpy_hypot B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        one = np.array(1.0, dtype=np.float64)
+        neg_one = np.array(-1.0, dtype=np.float64)
+        three = np.array(3.0, dtype=np.float64)
+        four = np.array(4.0, dtype=np.float64)
+        five_bits = (0x4014000000000000).to_bytes(8, "little")
+        five = np.frombuffer(five_bits, dtype=np.float64)[0]
+        pos_inf = np.array(np.inf, dtype=np.float64)
+        for left, right, label in (
+            (three, four, "3 4"),
+            (four, three, "4 3"),
+            (pos_zero, pos_zero, "+0 +0"),
+            (pos_zero, neg_zero, "+0 -0"),
+            (neg_zero, pos_zero, "-0 +0"),
+            (neg_zero, neg_zero, "-0 -0"),
+            (one, neg_zero, "1 -0"),
+            (neg_one, pos_zero, "-1 +0"),
+            (pos_inf, pos_zero, "+inf 0"),
+            (pos_inf, quiet_nan, "+inf nan"),
+        ):
+            with self.subTest(case="measured pair", label=label), np.errstate(all="ignore"):
+                expected = np.hypot(left, right)
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="five bits"), np.errstate(all="ignore"):
+            observed = evaluate(A=three, B=four)
+            self.assertEqual(observed.item().hex(), five.item().hex())
+        with self.subTest(case="quiet nan left"), np.errstate(all="ignore"):
+            expected = np.hypot(quiet_nan, one)
+            observed = evaluate(A=np.array(quiet_nan), B=one)
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="quiet nan right"), np.errstate(all="ignore"):
+            expected = np.hypot(one, quiet_nan)
+            observed = evaluate(A=one, B=np.array(quiet_nan))
+            self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="broadcast"), np.errstate(all="ignore"):
+            left = np.array([[3.0], [3.0]], dtype=np.float64)
+            right = np.array([4.0, pos_zero], dtype=np.float64)
+            expected = np.hypot(left, right)
+            observed = evaluate(A=left, B=right)
+            np.testing.assert_array_equal(observed, expected)
+            for i, (act, exp) in enumerate(zip(observed.ravel(), expected.ravel())):
+                self.assertEqual(act.hex(), exp.hex(), msg=f"broadcast element {i}")
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.hypot(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_hypot A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_hypot B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_unary_composition(self):
         evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])

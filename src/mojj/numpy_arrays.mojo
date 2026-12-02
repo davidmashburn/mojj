@@ -265,6 +265,50 @@ def numpy_arctan2(x: Noun, y: Noun) raises -> Noun:
     return _broadcast[_NumpyArctan2](x, y)
 
 
+@always_inline
+def _hypot_float64(left: Float64, right: Float64) -> Float64:
+    return external_call["hypot", Float64](left, right)
+
+
+struct _NumpyHypot(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_hypot requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_hypot requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_hypot"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _hypot_float64(left, right)
+
+
+def numpy_hypot(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise hypot of two broadcastable Float64 nouns."""
+    return _broadcast[_NumpyHypot](x, y)
+
+
 def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     _validate_float64(x)
     _validate_float64(y)
