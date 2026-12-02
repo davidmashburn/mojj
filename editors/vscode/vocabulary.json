@@ -108,6 +108,7 @@
     "right",
     "root",
     "rotate",
+    "scipy_integrate_simpson",
     "scipy_special_entr",
     "scipy_special_erf",
     "scipy_special_erfc",
@@ -154,6 +155,7 @@
     "numpy_std",
     "numpy_sum",
     "numpy_var",
+    "scipy_integrate_simpson",
     "scipy_special_log_softmax",
     "scipy_special_logsumexp",
     "scipy_special_softmax"

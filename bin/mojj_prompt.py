@@ -30,6 +30,7 @@ AXIS_VERBS = frozenset({
     "numpy_count_nonzero",
     "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_flip", "numpy_max", "numpy_mean", "numpy_min",
     "numpy_prod", "numpy_sort", "numpy_std", "numpy_sum", "numpy_var",
+    "scipy_integrate_simpson",
     "scipy_special_log_softmax",
     "scipy_special_logsumexp",
     "scipy_special_softmax",

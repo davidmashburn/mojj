@@ -138,6 +138,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_FLIPLR = Self(92)
     comptime NUMPY_TRANSPOSE = Self(93)
     comptime NUMPY_TAKE = Self(94)
+    comptime SCIPY_INTEGRATE_SIMPSON = Self(95)
 
     def is_statistic(self) -> Bool:
         return (
@@ -183,6 +184,8 @@ struct Kind(ImplicitlyCopyable, Equatable):
             return "scipy_special_softmax"
         if self == Self.SCIPY_SPECIAL_LOG_SOFTMAX:
             return "scipy_special_log_softmax"
+        if self == Self.SCIPY_INTEGRATE_SIMPSON:
+            return "scipy_integrate_simpson"
         return ""
 
     def __eq__(self, other: Self) -> Bool:
@@ -217,6 +220,7 @@ comptime _AxisRegistry = _AxisWords[
     Kind.SCIPY_SPECIAL_LOGSUMEXP,
     Kind.SCIPY_SPECIAL_SOFTMAX,
     Kind.SCIPY_SPECIAL_LOG_SOFTMAX,
+    Kind.SCIPY_INTEGRATE_SIMPSON,
 ]
 
 
