@@ -8,6 +8,7 @@ from .numpy_statistics import numpy_var, numpy_std
 from .numpy_scans import numpy_cumprod, numpy_cumsum
 from .numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from .numpy_flip import numpy_flip
+from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_reductions import numpy_mean, numpy_prod, numpy_sum
 
 
@@ -33,6 +34,16 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
                 return numpy_flip(y, Self.axis)
             else:
                 return numpy_flip(y)
+        elif Self.kind == Kind.NUMPY_SORT:
+            comptime if Self.has_axis:
+                return numpy_sort(y, Self.axis)
+            else:
+                return numpy_sort(y)
+        elif Self.kind == Kind.NUMPY_ARGSORT:
+            comptime if Self.has_axis:
+                return numpy_argsort(y, Self.axis)
+            else:
+                return numpy_argsort(y)
         elif Self.kind == Kind.NUMPY_CUMSUM:
             comptime if Self.has_axis:
                 return numpy_cumsum(y, Self.axis)

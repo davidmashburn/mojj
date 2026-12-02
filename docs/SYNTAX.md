@@ -168,6 +168,8 @@ and negative axes count back from the end (`_1` selects the last dimension).
 | <code data-mojj><strong>numpy&#95;sum</strong> <em>y</em></code> | Sum all elements into a scalar | `numpy_sum axis k` removes that dimension. An empty reduction yields positive zero. A scalar accepts axis `0` or `_1`. |
 | <code data-mojj><strong>numpy&#95;cumsum</strong> <em>y</em></code> | Cumulative sums of the flattened values | With `axis k`, preserve the dimensions and accumulate each lane in input order. A scalar becomes a one-element vector. |
 | <code data-mojj><strong>numpy&#95;cumprod</strong> <em>y</em></code> | Cumulative products of the flattened values | The axis, shape and scalar rules are the same as for `numpy_cumsum`. |
+| <code data-mojj><strong>numpy&#95;sort</strong> <em>y</em></code> | Stable ascending sort along the last axis | `numpy_sort axis k` sorts each lane along axis `k`. The result is an owned copy. |
+| <code data-mojj><strong>numpy&#95;argsort</strong> <em>y</em></code> | Stable index sort along the last axis | `numpy_argsort axis k` returns Int64 indices along axis `k`. NaNs sort last with stable ties. |
 
 For the table, `k` stands for a literal such as `0` or `_1`. In a session:
 

@@ -221,6 +221,8 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         _PredicateWord[PREDICATES[Self.predicate]],
         NumpyVerb[Kind.NUMPY_FLIP, Self.has_axis, Self.axis],
         _ScientificDyadWord[SCIENTIFIC_DYADS[Self.entropy_dyad]],
+        NumpyVerb[Kind.NUMPY_SORT, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.NUMPY_ARGSORT, Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod
