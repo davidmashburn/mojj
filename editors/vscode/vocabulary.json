@@ -91,6 +91,7 @@
     "numpy_min",
     "numpy_multiply",
     "numpy_prod",
+    "numpy_reciprocal",
     "numpy_rint",
     "numpy_searchsorted",
     "numpy_sign",
