@@ -47,6 +47,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.tan` | `jj.numpy_tan` | `numpy_tan` | yes | both zero sign bits stay; tan of −1 is the negation of tan of 1; both infinities become NaN |
 | `numpy.deg2rad` | `jj.numpy_deg2rad` | `numpy_deg2rad` | yes | both zero sign bits stay; 180 degrees becomes π; both infinities keep their signs |
 | `numpy.rad2deg` | `jj.numpy_rad2deg` | `numpy_rad2deg` | yes | both zero sign bits stay; π becomes 180 degrees; both infinities keep their signs |
+| `numpy.sinc` | `jj.numpy_sinc` | `numpy_sinc` | yes | both zeros become positive one; sinc of −1 equals sinc of 1; both infinities become NaN |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |
 | `scipy.special.log_expit` | `jj.scipy_special_log_expit` | `scipy_special_log_expit` | yes | same |
