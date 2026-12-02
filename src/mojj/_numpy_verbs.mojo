@@ -91,6 +91,11 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             return numpy_multiply(x, y)
         elif Self.kind == Kind.NUMPY_DIVIDE:
             return numpy_divide(x, y)
+        elif Self.kind == Kind.NUMPY_AVERAGE:
+            comptime if Self.has_axis:
+                return numpy_average(x, Self.axis, weights=y)
+            else:
+                return numpy_average(x, weights=y)
         else:
             raise Error(Self.describe() + " requires one argument")
 

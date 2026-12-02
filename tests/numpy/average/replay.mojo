@@ -92,7 +92,29 @@ def main() raises:
     assert_equal(y.float_values[0], 1.)
     with assert_raises(contains="division by zero"):
         _ = Expr["numpy_average axis 1"].monad(empty)
-    with assert_raises(contains="one argument"):
-        _ = Expr["numpy_average"].dyad(y, y)
+
+    _same(Expr["numpy_average"].dyad(y, full), numpy_average(y, weights=full))
+    var from_dyad = Expr["numpy_average"].dyad(y, full)
+    from_dyad.float_value = 42. if from_dyad.is_scalar() else from_dyad.float_values[0]
+    assert_equal(y.float_values[0], 1.)
+    _same(
+        Expr["numpy_average axis _1"].dyad(y, weights),
+        numpy_average(y, -1, weights=weights),
+    )
+    var axis_weights = Noun(List[Float64]([1., 3.]))
+    _same(
+        Expr["numpy_average axis _2"].dyad(y, axis_weights),
+        numpy_average(y, -2, weights=axis_weights),
+    )
+    with assert_raises(contains="axis"):
+        _ = Expr["numpy_average"].dyad(y, weights)
+    with assert_raises(contains="weight shape"):
+        _ = Expr["numpy_average axis 0"].dyad(y, weights)
+    with assert_raises(contains="weights sum to zero"):
+        _ = Expr["numpy_average"].dyad(empty, empty)
+    with assert_raises(contains="weights sum to zero"):
+        _ = Expr["numpy_average axis 1"].dyad(
+            empty, Noun(List[Float64]([1., -1., 0.]))
+        )
 
     print("owned weighted average replay passed")
