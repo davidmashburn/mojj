@@ -40,15 +40,15 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.std` | `jj.numpy_std` | `numpy_std` / `numpy_std axis k` | yes | same |
 | `numpy.min` | `jj.numpy_min` | `numpy_min` / `numpy_min axis k` | yes | masks, `out=`, `initial`; phrase/Python lack `keepdims` |
 | `numpy.max` | `jj.numpy_max` | `numpy_max` / `numpy_max axis k` | yes | same |
-| `numpy.argmin` | `jj.numpy_argmin` | `numpy_argmin` / `numpy_argmin axis k` | no (prepare rejects) | masks; phrase lacks `keepdims` |
-| `numpy.argmax` | `jj.numpy_argmax` | `numpy_argmax` / `numpy_argmax axis k` | no | same |
-| `numpy.any` | `jj.numpy_any` | `numpy_any` / `numpy_any axis k` | no | phrase lacks `keepdims`; closed predicate–reduce fusion not in prepare |
-| `numpy.all` | `jj.numpy_all` | `numpy_all` / `numpy_all axis k` | no | same |
-| `numpy.count_nonzero` | `jj.numpy_count_nonzero` | `numpy_count_nonzero` / `… axis k` | no | same |
-| `numpy.isfinite` | `jj.numpy_isfinite` | `numpy_isfinite` | no | prepare rejects; fusion with `numpy_any`/`numpy_all` not prepared |
-| `numpy.isinf` | `jj.numpy_isinf` | `numpy_isinf` | no | same |
-| `numpy.isnan` | `jj.numpy_isnan` | `numpy_isnan` | no | same |
-| `numpy.signbit` | `jj.numpy_signbit` | `numpy_signbit` | no | same |
+| `numpy.argmin` | `jj.numpy_argmin` | `numpy_argmin` / `numpy_argmin axis k` | yes | Float64 only; ranks 0–2; axes −2…1; no `keepdims`; empty reduction still errors |
+| `numpy.argmax` | `jj.numpy_argmax` | `numpy_argmax` / `numpy_argmax axis k` | yes | same |
+| `numpy.any` | `jj.numpy_any` | `numpy_any` / `numpy_any axis k` | yes | same; `(numpy_any of numpy_isnan) A` still rejected |
+| `numpy.all` | `jj.numpy_all` | `numpy_all` / `numpy_all axis k` | yes | same |
+| `numpy.count_nonzero` | `jj.numpy_count_nonzero` | `numpy_count_nonzero` / `… axis k` | yes | same; result is Int64 |
+| `numpy.isfinite` | `jj.numpy_isfinite` | `numpy_isfinite` | yes | Float64 only; Boolean result; composition with a reduction is not prepared |
+| `numpy.isinf` | `jj.numpy_isinf` | `numpy_isinf` | yes | same |
+| `numpy.isnan` | `jj.numpy_isnan` | `numpy_isnan` | yes | same |
+| `numpy.signbit` | `jj.numpy_signbit` | `numpy_signbit` | yes | same |
 | `numpy.where` | `jj.numpy_where` | — | — | masks, optional `out`, full broadcast table |
 | `numpy.transpose` | `jj.numpy_transpose` | — | — | phrase axes list syntax |
 | `numpy.swapaxes` | `jj.numpy_swapaxes` | — | — | — |
@@ -91,11 +91,11 @@ Prepared Python axis encoding supports ranks 0–2 and axes −2…1 only ([`arr
 
 ## Largest gaps a follow-up could close (no new dtype or language construct)
 
-1. **Phrase + Python for index and predicate reductions** — `numpy_argmin`, `numpy_argmax`, `numpy_any`, `numpy_all`, `numpy_count_nonzero`, and shape-preserving predicates already parse and type-check; Python prepare explicitly rejects them ([`test_api.py`](/Users/davmash/code/mojj/python/tests/test_api.py)). Wiring them through `array_runtime` would align the three surfaces for a large everyday NumPy subset.
+1. **Done — Python prepare for index and predicate reductions.** `numpy_all`, `numpy_any`, `numpy_argmax`, `numpy_argmin`, `numpy_count_nonzero`, and the four predicates run through `prepare` at ranks 0–2 ([`7cddba5`](https://github.com/davidmashburn/mojj/commit/7cddba5)). ABI 5 adds a storage code for Boolean and Int64 results. `keepdims` and predicate–reduction composition stay out.
 
 2. **`keepdims` on phrase and prepare** — Typed `numpy_sum`, `numpy_mean`, `numpy_prod`, `numpy_min`, `numpy_max`, `numpy_var`, `numpy_std`, and truth/index reductions already accept keyword-only `keepdims=True` (inventory A2); phrase and Python paths do not. Exposing the existing typed flag in the emitter would close a contract gap without new kernels.
 
-3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_sort`, `numpy_argsort`, `numpy_concatenate`, `numpy_stack`, `numpy_average`, and `numpy_flip*` are typed-verified slices with no parser words. Adding phrase spellings (or documented compositions) plus `emit_array` steps would let Python callers reuse the same fixtures as native replay.
+3. **Array integration helpers on prepare** — `scipy_integrate_simpson`, array `scipy_integrate_cumulative_trapezoid`, `numpy_sort`, `numpy_argsort`, `numpy_concatenate`, `numpy_stack`, and `numpy_average` are typed-verified slices with no parser words. `numpy_flip` is a phrase; `numpy_flipud` and `numpy_fliplr` stay typed. Python prepare still does not accept flip. Adding the missing phrase spellings plus `emit_array` steps would let Python callers reuse the same fixtures as native replay.
 
 4. **Binary entropy family phrases** — `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py` are typed and tested; only `scipy_special_entr` is a unary phrase today. Dyad registration mirroring `numpy_add` would unlock prepared sentences for common SciPy statistics without new math.
 
