@@ -17,6 +17,7 @@ from .numpy_searchsorted import numpy_searchsorted
 from .numpy_signal import numpy_convolve, numpy_correlate
 from .numpy_take import numpy_take
 from .scipy_logsumexp import scipy_special_logsumexp
+from .scipy_cumulative_trapezoid import scipy_integrate_cumulative_trapezoid
 from .scipy_simpson import scipy_integrate_simpson
 from .scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 
@@ -78,6 +79,11 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
                 return scipy_integrate_simpson(y, axis=Self.axis)
             else:
                 return scipy_integrate_simpson(y)
+        elif Self.kind == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
+            comptime if Self.has_axis:
+                return scipy_integrate_cumulative_trapezoid(y, axis=Self.axis)
+            else:
+                return scipy_integrate_cumulative_trapezoid(y)
         elif Self.kind == Kind.NUMPY_CUMSUM:
             comptime if Self.has_axis:
                 return numpy_cumsum(y, Self.axis)

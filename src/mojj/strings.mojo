@@ -236,6 +236,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_TRANSPOSE],
         NumpyVerb[Kind.NUMPY_TAKE],
         NumpyVerb[Kind.SCIPY_INTEGRATE_SIMPSON, Self.has_axis, Self.axis],
+        NumpyVerb[Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID, Self.has_axis, Self.axis],
     ].Type
 
     @staticmethod
