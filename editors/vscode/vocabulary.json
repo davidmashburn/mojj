@@ -101,6 +101,7 @@
     "numpy_negative",
     "numpy_positive",
     "numpy_prod",
+    "numpy_rad2deg",
     "numpy_reciprocal",
     "numpy_rint",
     "numpy_searchsorted",

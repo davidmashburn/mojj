@@ -65,6 +65,16 @@ struct _Deg2Rad(ScalarOp):
         return "deg2rad"
 
 
+struct _Rad2Deg(ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return x * 57.29577951308232
+
+    @staticmethod
+    def describe() -> String:
+        return "rad2deg"
+
+
 struct _Negative(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -139,6 +149,7 @@ comptime _WordArcsin = _UnaryWord["numpy_arcsin", _Libm["asin"]]
 comptime _WordArccos = _UnaryWord["numpy_arccos", _Libm["acos"]]
 comptime _WordTan = _UnaryWord["numpy_tan", _Libm["tan"]]
 comptime _WordDeg2Rad = _UnaryWord["numpy_deg2rad", _Deg2Rad]
+comptime _WordRad2Deg = _UnaryWord["numpy_rad2deg", _Rad2Deg]
 
 
 struct _Registry[*words: Verb]:
@@ -193,6 +204,7 @@ comptime UnaryRegistry = _Registry[
     _WordArccos,
     _WordTan,
     _WordDeg2Rad,
+    _WordRad2Deg,
 ]
 
 
@@ -302,6 +314,10 @@ def numpy_cosh(y: Noun) raises -> Noun:
 
 def numpy_deg2rad(y: Noun) raises -> Noun:
     return _WordDeg2Rad.monad(y)
+
+
+def numpy_rad2deg(y: Noun) raises -> Noun:
+    return _WordRad2Deg.monad(y)
 
 
 def numpy_asinh(y: Noun) raises -> Noun:
