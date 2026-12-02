@@ -3,7 +3,7 @@
 from std.collections import List
 from std.sys import size_of
 
-from ._numpy_layout import _axis, _owned_array, _validate_float64, _validate_int64
+from ._numpy_layout import _axis, _numpy_shape_size, _owned_array, _validate_float64, _validate_int64
 from .nouns import Noun
 
 
@@ -24,24 +24,6 @@ struct NumpyTakeMode(Equatable, ImplicitlyCopyable):
     comptime RAISE = Self(0)
     comptime WRAP = Self(1)
     comptime CLIP = Self(2)
-
-
-comptime _NUMPY_MAX_DIMS = 64
-
-
-def _take_size(dims: List[Int]) raises -> Int:
-    # NumPy limits the byte product of the nonzero extents even on an empty
-    # array. This also bounds all prefix, suffix, and offset calculations.
-    if len(dims) > _NUMPY_MAX_DIMS:
-        raise Error("numpy_take supports at most 64 dimensions")
-    var elements = 1
-    var empty = False
-    for dim in dims:
-        if dim > (Int.MAX // size_of[Float64]()) // elements:
-            raise Error("numpy_take shape byte count overflows Int")
-        empty = empty or dim == 0
-        elements *= max(1, dim)
-    return 0 if empty else elements
 
 
 def _normalize(index: Int, extent: Int, mode: NumpyTakeMode) -> Int:
@@ -72,8 +54,8 @@ def numpy_take(
 
     var source_dims = a.dims()
     var index_dims = indices.dims()
-    _ = _take_size(source_dims)
-    _ = _take_size(index_dims)
+    _ = _numpy_shape_size["numpy_take"](source_dims, size_of[Float64]())
+    _ = _numpy_shape_size["numpy_take"](index_dims, size_of[Int]())
     if not axis or a.is_scalar():
         source_dims = [a.length()]
     var selected = _axis(len(source_dims), axis.value()) if axis else 0
@@ -90,7 +72,7 @@ def numpy_take(
         dims.append(source_dims[i])
         inner *= source_dims[i]
 
-    var count = _take_size(dims)
+    var count = _numpy_shape_size["numpy_take"](dims, size_of[Float64]())
     if count and extent == 0:
         raise Error("cannot do a non-empty take from an empty axis")
     # NumPy visits indices for a zero-width trailing block, but skips them

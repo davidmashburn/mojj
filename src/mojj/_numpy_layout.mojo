@@ -24,6 +24,12 @@ def _validate_int64(noun: Noun) raises:
     )
 
 
+def _validate_bool(y: Noun) raises:
+    if not y.is_bool():
+        raise Error("numpy kernel requires a Bool noun")
+    _validate_storage["Bool"](y, len(y.bool_values), len(y.int_values) != 0 or len(y.float_values) != 0)
+
+
 def _validate_storage[name: StringLiteral](noun: Noun, atoms: Int, foreign_storage: Bool) raises:
     if noun.rank < SCALAR_RANK:
         raise Error("malformed " + name + " noun rank")
@@ -37,6 +43,24 @@ def _validate_storage[name: StringLiteral](noun: Noun, atoms: Int, foreign_stora
         return
     if len(noun._dimensions) != noun.rank or shape_size(noun._dimensions) != atoms:
         raise Error("malformed " + name + " noun shape")
+
+
+def _numpy_shape_size[op: StringLiteral](dims: List[Int], item_bytes: Int) raises -> Int:
+    """Bound the byte product of nonzero extents, including on an empty ndarray."""
+    if len(dims) > 64:
+        raise Error(op + " supports at most 64 dimensions")
+    if item_bytes <= 0:
+        raise Error("numpy dtype item size must be positive")
+    var elements = 1
+    var empty = False
+    for extent in dims:
+        if extent < 0:
+            raise Error("shape axes must be nonnegative")
+        if extent > (Int.MAX // item_bytes) // elements:
+            raise Error(op + " shape byte count overflows Int")
+        elements *= max(1, extent)
+        empty = empty or extent == 0
+    return 0 if empty else elements
 
 
 def _output_size(dims: List[Int]) raises -> Int:

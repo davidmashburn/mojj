@@ -27,6 +27,9 @@ from .scipy_special import (
 from .numpy_argextrema import numpy_argmax, numpy_argmin
 from .scipy_logsumexp import scipy_special_logsumexp
 from .numpy_extrema import numpy_max, numpy_min
+from .numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
+from .numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
+from .numpy_where import numpy_where
 from .numpy_searchsorted import NumpySearchSide, numpy_searchsorted
 from .numpy_take import NumpyTakeMode, numpy_take
 from .sparse_csr import scipy_sparse_csr_matvec

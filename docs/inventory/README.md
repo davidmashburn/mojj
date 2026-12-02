@@ -46,6 +46,22 @@ in row-major order. A signed `axis` gives indices within that axis and
 inputs return Int64 indices. A NaN wins over every numeric value. Signed
 zeros tie. An empty reduction axis raises.
 
+## Boolean predicates and selection
+
+The typed Mojo functions `numpy_isfinite`, `numpy_isinf`, `numpy_isnan` and
+`numpy_signbit` produce a Bool noun with the input shape. They accept Bool,
+Int64 and Float64. `numpy_signbit` distinguishes the two zeros and reads the
+sign of a NaN.
+
+`jj.numpy_where(condition, x, y)` broadcasts all three arguments on trailing
+axes. The condition is Bool. The choices must share a dtype, and the result
+preserves the selected bits, including NaN payloads and large integers.
+
+`jj.numpy_any`, `jj.numpy_all` and `jj.numpy_count_nonzero` reduce the whole
+noun or one signed axis, with optional `keepdims=True`. Both signs of zero are
+false and all NaNs are true. On an empty lane they return false, true and
+Int64 zero respectively.
+
 ## Indexed selection
 
 `jj.numpy_take(a, indices)` gathers Float64 values in flattened order using

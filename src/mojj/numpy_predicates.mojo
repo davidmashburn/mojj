@@ -1,0 +1,89 @@
+"""Shape-preserving NumPy classifications on owned real and Boolean nouns."""
+
+from std.collections import List
+from std.math import isfinite, isinf, isnan
+from std.memory import bitcast
+from std.sys import size_of
+
+from ._numpy_layout import _numpy_shape_size, _validate_bool, _validate_float64, _validate_int64
+from .nouns import Noun, VECTOR_RANK
+
+
+struct _Predicate:
+    comptime FINITE = 0
+    comptime INFINITE = 1
+    comptime NAN = 2
+    comptime SIGN = 3
+
+
+@always_inline
+def _test[kind: Int](value: Float64) -> Bool:
+    comptime if kind == _Predicate.FINITE:
+        return isfinite(value)
+    elif kind == _Predicate.INFINITE:
+        return isinf(value)
+    elif kind == _Predicate.NAN:
+        return isnan(value)
+    else:
+        return bitcast[DType.int64](value) < 0
+
+
+def _negative(value: Int) -> Bool:
+    return value < 0
+
+
+def _map[T: ImplicitlyCopyable & Deinitable, test: def(T) thin -> Bool](
+    y: Noun, scalar: T, values: List[T],
+) raises -> Noun:
+    if y.is_scalar():
+        return Noun(test(scalar))
+    var out = Noun(False)
+    out.rank = VECTOR_RANK
+    out.bool_values.reserve(len(values))
+    for value in values:
+        out.bool_values.append(test(value))
+    out.set_shape(y.dims())
+    return out^
+
+
+def _classify[kind: Int](y: Noun) raises -> Noun:
+    if y.rank > VECTOR_RANK:
+        var item_bytes = size_of[Bool]() if y.is_bool() else size_of[Float64]()
+        _ = _numpy_shape_size["numpy predicate input"](y._dimensions, item_bytes)
+    if y.is_float64():
+        _validate_float64(y)
+        return _map[Float64, _test[kind]](y, y.float_value, y.float_values)
+    if y.is_int():
+        _validate_int64(y)
+        comptime if kind == _Predicate.SIGN:
+            return _map[Int, _negative](y, y.int_value, y.int_values)
+    else:
+        _validate_bool(y)
+    # All integer and Bool values are finite. Bool has no sign bit.
+    comptime value = kind == _Predicate.FINITE
+    var out = Noun(value)
+    if not y.is_scalar():
+        out.rank = VECTOR_RANK
+        out.bool_values = List[Bool](length=y.length(), fill=value)
+        out.set_shape(y.dims())
+    return out^
+
+
+def numpy_isfinite(y: Noun) raises -> Noun:
+    """Return whether each value is finite."""
+    return _classify[_Predicate.FINITE](y)
+
+
+def numpy_isinf(y: Noun) raises -> Noun:
+    """Return whether each value is positive or negative infinity."""
+    return _classify[_Predicate.INFINITE](y)
+
+
+def numpy_isnan(y: Noun) raises -> Noun:
+    """Return whether each value is a NaN."""
+    return _classify[_Predicate.NAN](y)
+
+
+def numpy_signbit(y: Noun) raises -> Noun:
+    """Return the sign bit, including for signed zeros and NaNs."""
+    return _classify[_Predicate.SIGN](y)
