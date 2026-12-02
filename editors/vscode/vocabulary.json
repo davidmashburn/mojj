@@ -61,6 +61,7 @@
     "numpy_argmin",
     "numpy_argsort",
     "numpy_average",
+    "numpy_ceil",
     "numpy_convolve",
     "numpy_correlate",
     "numpy_cos",

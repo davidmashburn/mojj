@@ -130,7 +130,7 @@ reduction such as `numpy_sum`, are rejected.
 
 The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_exp`, `numpy_log`,
 `numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`,
-`numpy_sign`, `numpy_floor`, and `scipy_special_expit` preserve the input shape. The same
+`numpy_sign`, `numpy_ceil`, `numpy_floor`, and `scipy_special_expit` preserve the input shape. The same
 applies to `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`,
 `scipy_special_log_expit` and `scipy_special_ndtr`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, and `scipy_special_xlogy` between two named inputs. For example,
 `jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
