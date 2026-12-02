@@ -244,6 +244,10 @@ positive one, so an empty lane, an all-NaN lane, and a lone NaN become one.
 `numpy_nanmean` averages finite values and skips NaNs. An empty lane, an
 all-NaN lane, and a lone NaN become quiet NaN. A lone negative zero becomes
 positive zero.
+`numpy_ptp` returns maximum minus minimum with NaN propagation. A lone finite
+value, including signed zero, is positive zero. A lone infinity is quiet NaN.
+With multiple NaNs, Mojj returns the first in the lane with the quiet bit set.
+An empty reduced dimension raises an error.
 
 `numpy_var` and `numpy_std` take the population variance and standard
 deviation using two passes. A signed axis selects the reduction dimension.

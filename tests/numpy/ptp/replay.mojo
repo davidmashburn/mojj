@@ -1,0 +1,65 @@
+"""Float64 ptp reductions: max minus min, NaN propagation, and signed-zero lanes."""
+
+from std.collections import List
+from std.math import inf
+from std.memory import bitcast
+from std.testing import assert_equal, assert_raises
+
+from mojj import Expr, Noun, numpy_ptp
+
+
+def bits(value: Float64) -> UInt64:
+    return bitcast[DType.uint64](value)
+
+
+def f(x: UInt64) -> Float64:
+    return bitcast[DType.float64](x)
+
+
+def main() raises:
+    var pos_zero = f(UInt64(0))
+    var neg_zero = f(UInt64(0x8000000000000000))
+    assert_equal(numpy_ptp(Noun(List[Float64]([1., 3., 2.]))).as_float(), 2.)
+    assert_equal(bits(numpy_ptp(Noun(List[Float64]([pos_zero, neg_zero]))).as_float()), UInt64(0))
+    assert_equal(bits(numpy_ptp(Noun(List[Float64]([neg_zero]))).as_float()), UInt64(0))
+    assert_equal(bits(numpy_ptp(Noun(List[Float64]([5.]))).as_float()), UInt64(0))
+
+    assert_equal(bits(numpy_ptp(Noun(List[Float64]([inf[DType.float64]()]))).as_float()), UInt64(0x7FF8000000000000))
+    assert_equal(numpy_ptp(Noun(List[Float64]([1., inf[DType.float64]()]))).as_float(), inf[DType.float64]())
+    var both_infs = Noun(List[Float64]([-inf[DType.float64](), inf[DType.float64]()]))
+    assert_equal(numpy_ptp(both_infs).as_float(), inf[DType.float64]())
+
+    var snan = f(UInt64(0x7ff8000000000021))
+    assert_equal(bits(numpy_ptp(Noun(snan)).as_float()), UInt64(0x7ff8000000000021))
+    var payload_nan = f(UInt64(0xfff3175ced3b817f))
+    assert_equal(
+        bits(numpy_ptp(Noun(List[Float64]([payload_nan, 1.]))).as_float()),
+        UInt64(0xfffb175ced3b817f),
+    )
+
+    var shaped = Noun(List[Float64]([1., 4., 2., 9.])).with_shape([2, 2])
+    assert_equal(numpy_ptp(shaped).as_float(), 8.)
+    assert_equal(numpy_ptp(shaped, 0).float_values, [1., 5.])
+    assert_equal(numpy_ptp(shaped, 1).float_values, [3., 7.])
+    assert_equal(numpy_ptp(shaped, -1).float_values, [3., 7.])
+
+    var empty = Noun(List[Float64]()).with_shape([0])
+    with assert_raises(contains="zero-size array"):
+        _ = numpy_ptp(empty)
+
+    var empty_axis = Noun(List[Float64](capacity=0)).with_shape([0, 2])
+    assert_equal(len(numpy_ptp(empty_axis, 1).float_values), 0)
+
+    assert_equal(Expr["numpy_ptp"].describe(), "numpy_ptp")
+    assert_equal(Expr["numpy_ptp axis 0"].monad(shaped).float_values, numpy_ptp(shaped, 0).float_values)
+    comptime assert Expr["numpy_ptp axis 0"].ast.error == ""
+
+    with assert_raises(contains="numpy_ptp requires one argument"):
+        _ = Expr["numpy_ptp"].dyad(shaped, shaped)
+
+    var owned = numpy_ptp(shaped, 0)
+    owned.float_values[0] = 99.
+    assert_equal(numpy_ptp(shaped, 0).float_values[0], 1.)
+
+    with assert_raises(contains="Float64"):
+        _ = numpy_ptp(Noun(List[Int]([1, 2])))

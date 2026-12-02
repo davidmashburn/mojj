@@ -121,7 +121,9 @@ explicit axis is invalid for mean, variance and standard deviation.
 `numpy_nansum` adds finite values and skips NaNs, with empty and all-NaN lanes
 positive zero. `numpy_nanprod` multiplies finite values and skips NaNs, with
 empty and all-NaN lanes positive one. `numpy_nanmean` averages finite values
-and skips NaNs, with empty and all-NaN lanes quiet NaN. Sum and product accept
+and skips NaNs, with empty and all-NaN lanes quiet NaN. `numpy_ptp` returns
+peak-to-peak range with NaN propagation and rejects an empty reduced dimension.
+Sum and product accept
 axes 0 and _1.
 `numpy_all` and `numpy_any` reduce a Float64 array to Boolean. `numpy_count_nonzero`
 returns an Int64 count. `numpy_argmax` and `numpy_argmin` return Int64 indices.

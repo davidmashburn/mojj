@@ -132,3 +132,41 @@ def numpy_nanmax(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False)
 def numpy_max(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Maximum with NaN propagation. Mixed zero extrema resolve to positive zero."""
     return _extremum[False](y, axis, keepdims)
+
+
+@fieldwise_init
+struct _Ptp(_Reduction):
+    comptime accepts_scalar_axis = True
+
+    def scalar(self, value: Float64) -> Float64:
+        return self.lane(List[Float64]([value]), 0, 1, 1)
+
+    def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
+        comptime quiet_bit = UInt64(1) << 51
+        var maximum = -inf[DType.float64]()
+        var minimum = inf[DType.float64]()
+        var first_nan: Optional[Float64] = None
+        for i in range(extent):
+            var value = values[start + i * inner]
+            if isnan(value):
+                if not first_nan:
+                    first_nan = value
+            else:
+                maximum = llvm_intrinsic["llvm.maximum", Float64](maximum, value)
+                minimum = llvm_intrinsic["llvm.minimum", Float64](minimum, value)
+        if first_nan:
+            return bitcast[DType.float64](bitcast[DType.uint64](first_nan.value()) | quiet_bit)
+        return maximum - minimum
+
+
+def _ptp(y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
+    if y.length() == 0:
+        _validate_float64(y)
+        if not axis or y.axis_length(_axis(y.rank, axis.value())) == 0:
+            raise Error("zero-size array to reduction operation which has no identity")
+    return _reduce(_Ptp(), y, axis, keepdims)
+
+
+def numpy_ptp(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
+    """Peak-to-peak range (maximum minus minimum) with NaN propagation."""
+    return _ptp(y, axis, keepdims)

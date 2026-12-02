@@ -2,7 +2,7 @@
 from ._verb_base import Verb, WHOLE_NOUN_RANK
 from .nouns import Noun
 from .numpy_argextrema import numpy_argmax, numpy_argmin
-from .numpy_extrema import numpy_nanmax, numpy_nanmin
+from .numpy_extrema import numpy_nanmax, numpy_nanmin, numpy_ptp
 from .numpy_reductions import numpy_nanmean, numpy_nanprod, numpy_nansum
 from .numpy_truth import _Truth, numpy_all, numpy_any, numpy_count_nonzero
 
@@ -28,6 +28,7 @@ comptime REDUCTIONS = List[_ReductionEntry]([
     _ReductionEntry("numpy_nansum", numpy_nansum, None),
     _ReductionEntry("numpy_nanprod", numpy_nanprod, None),
     _ReductionEntry("numpy_nanmean", numpy_nanmean, None),
+    _ReductionEntry("numpy_ptp", numpy_ptp, None),
 ])
 
 

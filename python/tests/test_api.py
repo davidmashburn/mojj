@@ -1760,6 +1760,32 @@ class NumpyTests(unittest.TestCase):
             np.testing.assert_array_equal(jj.prepare("numpy_nanmean A")(A=empty), np.nanmean(empty))
             self.assertTrue(np.isnan(jj.prepare("numpy_nanmean A")(A=empty).item()))
 
+    def test_prepared_numpy_ptp(self):
+        snan = np.frombuffer((0x7ff8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        payload_nan = np.frombuffer((0xfff3175ced3b817f).to_bytes(8, "little"), dtype=np.float64)[0]
+        shaped = np.array([[1.0, 4.0], [2.0, 9.0]], dtype=np.float64)
+        for suffix, axis in (("", None), (" axis 0", 0), (" axis 1", 1)):
+            with self.subTest(suffix=suffix, axis=axis):
+                evaluate = jj.prepare(f"numpy_ptp{suffix} A")
+                with np.errstate(all="ignore"):
+                    expected = np.ptp(np.ascontiguousarray(shaped), axis=axis)
+                actual = evaluate(A=shaped)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_array_equal(actual, expected)
+        with self.subTest(case="scalars"), np.errstate(all="ignore"):
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_ptp A")(A=np.array([payload_nan, 1.0])),
+                np.ptp([payload_nan, 1.0]),
+            )
+            np.testing.assert_array_equal(
+                jj.prepare("numpy_ptp A")(A=np.array([snan])),
+                np.ptp([snan]),
+            )
+        with self.assertRaises(TypeError):
+            jj.prepare("numpy_ptp A")(A=np.array([1, 2]))
+        with self.assertRaises(ValueError):
+            jj.prepare("numpy_ptp A")(A=np.empty((0,), dtype=np.float64))
+
     def test_prepared_special_functions(self):
         try:
             from scipy import special
