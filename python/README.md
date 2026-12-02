@@ -91,8 +91,12 @@ explicit axis is invalid for mean, variance and standard deviation.
 returns an Int64 count. `numpy_argmax` and `numpy_argmin` return Int64 indices.
 Each of those five accepts one axis from −2 through 1. `numpy_isfinite`,
 `numpy_isinf`, `numpy_isnan`, and `numpy_signbit` keep the input shape and return
-Boolean values. A composition such as `(numpy_any of numpy_isnan) A` is rejected
-here; that fusion stays on the phrase evaluator.
+Boolean values. Each of `numpy_all`, `numpy_any`, and `numpy_count_nonzero` may
+compose with those four predicates, with or without one axis from −2 through 1
+(for example `(numpy_any of numpy_isnan) A` or
+`numpy_all axis _1 of numpy_isfinite A`). Compositions with `numpy_argmax`,
+`numpy_argmin`, a non-predicate producer such as `numpy_sqrt`, or another
+reduction such as `numpy_sum`, are rejected.
 
 The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_exp`, `numpy_log`,
 `numpy_sqrt`, `numpy_absolute`, `numpy_sin`, `numpy_cos`, `numpy_tanh`, and

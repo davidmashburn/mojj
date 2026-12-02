@@ -427,8 +427,61 @@ class NumpyTests(unittest.TestCase):
                     self.assertEqual(actual.shape, expected.shape)
                     self.assertEqual(actual.dtype, expected.dtype)
                     np.testing.assert_array_equal(actual, expected)
-        with self.assertRaisesRegex(ValueError, "unsupported scientific operation at byte 11"):
-            jj.prepare("(numpy_any of numpy_isnan) A")
+
+    def test_prepared_predicate_reductions(self):
+        values = np.array([np.nan, -0., 1., np.inf], dtype=np.float64)
+        matrix = values.reshape(2, 2)
+        scalar = np.array(np.nan, dtype=np.float64)
+        cases = (
+            scalar,
+            values,
+            matrix,
+            matrix.T,
+            matrix[:0],
+            matrix[:, :0],
+            np.array([], dtype=np.float64),
+        )
+        reductions = (
+            ("numpy_all", np.all),
+            ("numpy_any", np.any),
+            ("numpy_count_nonzero", np.count_nonzero),
+        )
+        predicates = (
+            ("numpy_isfinite", np.isfinite),
+            ("numpy_isinf", np.isinf),
+            ("numpy_isnan", np.isnan),
+            ("numpy_signbit", np.signbit),
+        )
+        for red_name, red_fn in reductions:
+            for pred_name, pred_fn in predicates:
+                for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+                    phrase = f"({red_name}{suffix} of {pred_name}) A"
+                    evaluate = jj.prepare(phrase)
+                    alt = jj.prepare(f"{red_name}{suffix} of {pred_name} A")
+                    for array in cases:
+                        with self.subTest(
+                            red=red_name, pred=pred_name, suffix=suffix, shape=array.shape,
+                        ):
+                            with warnings.catch_warnings():
+                                warnings.simplefilter("ignore", RuntimeWarning)
+                                mask = pred_fn(array)
+                                expected = np.asarray(red_fn(mask, axis=axis))
+                                for fn in (evaluate, alt):
+                                    actual = fn(A=array)
+                                    self.assertEqual(actual.shape, expected.shape)
+                                    if red_name == "numpy_count_nonzero":
+                                        self.assertEqual(actual.dtype, np.dtype(np.int64))
+                                    else:
+                                        self.assertEqual(actual.dtype, np.dtype(np.bool_))
+                                    np.testing.assert_array_equal(actual, expected)
+        for source in (
+            "(numpy_argmax of numpy_isnan) A",
+            "(numpy_sum of numpy_isnan) A",
+            "(numpy_any of numpy_sqrt) A",
+        ):
+            with self.subTest(source=source):
+                with self.assertRaises(ValueError):
+                    jj.prepare(source)
 
     def check_prepared_unary(self, word, reference, max_ulp):
         evaluate = jj.prepare(word + " samples")

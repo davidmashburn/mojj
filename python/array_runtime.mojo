@@ -6,7 +6,7 @@ from mojj._axis_reductions import reduction_index
 from mojj._predicate_words import predicate_index
 from mojj.numpy_argextrema import numpy_argmax, numpy_argmin
 from mojj.numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
-from mojj._syntax import Kind, Syntax
+from mojj._syntax import Kind, Node, Syntax
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
 from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
@@ -57,6 +57,41 @@ comptime _REDUCTION_COUNT = 5
 comptime _PREDICATE_COUNT = 4
 
 
+def _truth_compose_axis(tree: Syntax, consumer: Node) raises -> Optional[Int]:
+    if not consumer.a:
+        return None
+    var axis = tree.numbers[tree.nodes[consumer.a].a].integer
+    if axis < -2 or axis > 1:
+        raise Error("axis out of range for scientific reduction")
+    return axis
+
+
+def _emit_truth_compose(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
+    var node = tree.nodes[index]
+    if node.kind != Kind.COMPOSE:
+        raise Error("unsupported scientific operation at byte " + String(node.position))
+    var consumer = tree.nodes[node.a]
+    var producer = tree.nodes[node.b]
+    if consumer.kind != Kind.SCIENTIFIC_REDUCTION or producer.kind != Kind.SCIENTIFIC_PREDICATE:
+        raise Error("unsupported scientific operation at byte " + String(node.position))
+    var reduction = reduction_index(tree.name_at(consumer.position))
+    if reduction != 0 and reduction != 1 and reduction != 4:
+        raise Error("unsupported scientific operation at byte " + String(consumer.position))
+    var predicate = predicate_index(tree.name_at(producer.position))
+    if predicate < 0 or predicate >= _PREDICATE_COUNT:
+        raise Error("unsupported scientific operation at byte " + String(producer.position))
+    steps.append(ArrayStep.SCIENTIFIC_PREDICATE.code)
+    steps.append(UInt8(predicate))
+    steps.append(ArrayStep.REDUCTION.code)
+    steps.append(UInt8(Kind.SCIENTIFIC_REDUCTION.code))
+    steps.append(UInt8(reduction))
+    var axis = _truth_compose_axis(tree, consumer)
+    if axis is None:
+        steps.append(_NO_AXIS)
+        return
+    steps.append(UInt8(axis.value() + 2))
+
+
 def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
     var n = tree.nodes[index]
     if n.kind == Kind.NAME:
@@ -84,6 +119,9 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             raise Error("unsupported scientific operation at byte " + String(op.position))
         return
     if n.kind == Kind.MONAD:
+        if op.kind == Kind.COMPOSE:
+            _emit_truth_compose(tree, n.a, steps)
+            return
         if op.kind == Kind.SCIENTIFIC_UNARY:
             steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
             steps.append(UInt8(UnaryRegistry.index(tree.name_at(op.position))))
@@ -353,7 +391,10 @@ comptime _STORAGE_INT64 = 2
 def _scientific_reduction(index: Int, y: Noun, axis: Optional[Int]) raises -> Noun:
     if index < 0 or index >= _REDUCTION_COUNT:
         raise Error("invalid scientific reduction")
-    if not y.is_float64():
+    if index == 2 or index == 3:
+        if not y.is_float64():
+            raise Error("scientific reductions require a Float64 noun")
+    elif not y.is_float64() and not y.is_bool():
         raise Error("scientific reductions require a Float64 noun")
     if index == 0:
         return numpy_all(y, axis, keepdims=False)
