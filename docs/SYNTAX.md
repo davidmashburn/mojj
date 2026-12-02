@@ -209,7 +209,7 @@ The shape-preserving unary words are `numpy_absolute`, `numpy_sqrt`,
 `numpy_exp`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_sin`,
 `numpy_cos`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`,
 `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_ndtr`,
-`scipy_special_entr`, `numpy_sign`, `numpy_ceil`, `numpy_floor`, `numpy_trunc`, and `numpy_rint`. The broadcasting dyadic words are
+`scipy_special_entr`, `numpy_sign`, `numpy_ceil`, `numpy_floor`, `numpy_trunc`, `numpy_rint`, and `numpy_cbrt`. The broadcasting dyadic words are
 `scipy_special_rel_entr`, `scipy_special_xlogy`, and `scipy_special_xlog1py`.
 For example, `numpy_log1p numpy_absolute y` applies both operations to each
 Float64 value. The same names are available as typed Mojo functions.
