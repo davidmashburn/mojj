@@ -45,6 +45,16 @@ struct _Sign(ScalarOp):
         return "sign"
 
 
+struct _Square(ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return x * x
+
+    @staticmethod
+    def describe() -> String:
+        return "square"
+
+
 struct _ScipyExpit(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -75,6 +85,7 @@ comptime _WordCbrt = _UnaryWord["numpy_cbrt", _Libm["cbrt"]]
 comptime _WordLog2 = _UnaryWord["numpy_log2", _Libm["log2"]]
 comptime _WordLog10 = _UnaryWord["numpy_log10", _Libm["log10"]]
 comptime _WordExp2 = _UnaryWord["numpy_exp2", _Libm["exp2"]]
+comptime _WordSquare = _UnaryWord["numpy_square", _Square]
 
 
 struct _Registry[*words: Verb]:
@@ -115,6 +126,7 @@ comptime UnaryRegistry = _Registry[
     _WordLog2,
     _WordLog10,
     _WordExp2,
+    _WordSquare,
 ]
 
 
@@ -136,6 +148,10 @@ def numpy_log(y: Noun) raises -> Noun:
 
 def numpy_sqrt(y: Noun) raises -> Noun:
     return _WordSqrt.monad(y)
+
+
+def numpy_square(y: Noun) raises -> Noun:
+    return _WordSquare.monad(y)
 
 
 def numpy_absolute(y: Noun) raises -> Noun:

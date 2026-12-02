@@ -98,6 +98,7 @@
     "numpy_sin",
     "numpy_sort",
     "numpy_sqrt",
+    "numpy_square",
     "numpy_std",
     "numpy_subtract",
     "numpy_sum",
