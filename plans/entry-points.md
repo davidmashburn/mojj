@@ -72,7 +72,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `scipy.special.rel_entr` | `jj.scipy_special_rel_entr` | `scipy_special_rel_entr` | yes | ranks 0–2; `out=` |
 | `scipy.special.xlogy` | `jj.scipy_special_xlogy` | `scipy_special_xlogy` | yes | same |
 | `scipy.special.xlog1py` | `jj.scipy_special_xlog1py` | `scipy_special_xlog1py` | yes | same |
-| `scipy.special.logsumexp` | `jj.scipy_special_logsumexp` | `scipy_special_logsumexp` / `scipy_special_logsumexp axis k` | phrase only | no axis reduces every element; an empty lane is negative infinity; axis tuples and weights stay typed |
+| `scipy.special.logsumexp` | `jj.scipy_special_logsumexp` | `scipy_special_logsumexp` / `scipy_special_logsumexp axis k` | yes | no axis reduces every element; an empty lane is negative infinity, including a rank-2 empty whole-array reduction; axis tuples and weights stay typed |
 | `scipy.special.softmax` | `jj.scipy_special_softmax` | — | — | phrase |
 | `scipy.special.log_softmax` | `jj.scipy_special_log_softmax` | — | — | phrase |
 | `scipy.integrate.simpson` | `jj.scipy_integrate_simpson` | — | — | nonuniform `dx`, even panel rules on phrase |
