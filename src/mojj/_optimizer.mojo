@@ -2,6 +2,7 @@
 
 from std.collections import List
 
+from ._float64 import _rounded_intermediate, _rounded_product
 from ._syntax import Kind, Node, Syntax
 from .core import ScalarOp, Square
 from .nouns import Noun
@@ -118,7 +119,7 @@ def _mapped[op: Int, subtract: Bool](x: Noun, y: Noun, i: Int) -> Float64:
     comptime if subtract:
         value -= y.float_value if y.is_scalar() else y.float_values[i]
     comptime if op == Kind.SQUARE.code:
-        return value * value
+        return _rounded_product(value, value)
     elif op == Kind.DIVIDE.code:
         return _float_divide(1.0, value)
     else:
@@ -131,9 +132,9 @@ def _mapped_sum[origin: Origin[mut=False], //, Op: ScalarOp](
 ) -> Float64:
     if count == 0:
         return 0.0
-    var total = Op.apply(values[unsafe_offset=count - 1])
+    var total = _rounded_intermediate(Op.apply(values[unsafe_offset=count - 1]))
     for i in range(count - 2, -1, -1):
-        total = Op.apply(values[unsafe_offset=i]) + total
+        total = _rounded_intermediate(Op.apply(values[unsafe_offset=i])) + total
     return total
 
 
@@ -156,7 +157,8 @@ def _sum_pair_means(y: Noun) -> Noun:
     var i = y.length() - 2
     if i < 0:
         return Noun(Float64(0))
-    var total = (y.float_values[i] + y.float_values[i + 1]) / 2.0
+    var total = _rounded_intermediate((y.float_values[i] + y.float_values[i + 1]) / 2.0)
     for j in range(i - 1, -1, -1):
-        total = (y.float_values[j] + y.float_values[j + 1]) / 2.0 + total
+        var mean = (y.float_values[j] + y.float_values[j + 1]) / 2.0
+        total = _rounded_intermediate(mean) + total
     return Noun(total)

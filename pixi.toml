@@ -37,7 +37,7 @@ test-shared-reduce = "mojo run --fp-mode contract=off -I src tests/test_shared_r
 test-views = "mojo run --fp-mode contract=off -I src tests/test_views.mojo"
 test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_diagonal_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_matmul_backend.mojo && mojo run --fp-mode contract=off -I src tests/test_solve_backend.mojo"
 test-numpy = "mojo run --fp-mode contract=off -I src tests/test_numpy_kernels.mojo && mojo run --fp-mode contract=off -I src tests/numpy/replay.mojo"
-test-optimizer = "mojo run --fp-mode contract=off -I src tests/test_optimizer.mojo"
+test-optimizer = "mojo run -I src tests/test_optimizer.mojo && mojo run --fp-mode contract=off -I src tests/test_optimizer.mojo"
 test-scientific = "mojo run --fp-mode contract=off -I src tests/test_scientific.mojo"
 test-core = "mojo run --fp-mode contract=off -I src tests/test_core.mojo"
 test-strings = "mojo run --fp-mode contract=off -I src tests/test_strings.mojo"

@@ -2,8 +2,8 @@
 
 from std.collections import List
 from std.math import isnan
-from std.sys import llvm_intrinsic
 
+from ._float64 import _rounded_product
 from .array_modifiers import Dot
 from .nouns import Noun, shape_size
 from .verbs import Insert, Plus, Times
@@ -56,14 +56,6 @@ def _eligible_diagonal_dot(x: Noun, y: Noun) raises -> Bool:
         and len(y.float_values) // width == columns
         and len(y.float_values) % width == 0
     )
-
-
-@always_inline
-def _rounded_product(x: Float64, y: Float64) -> Float64:
-    # Preserve the product's rounding even with the compiler's default
-    # contract=fast mode. The arithmetic fence prevents an enclosing add from
-    # contracting this multiplication into an FMA; it emits no runtime call.
-    return llvm_intrinsic["llvm.arithmetic.fence", Float64](x * y)
 
 
 @no_inline

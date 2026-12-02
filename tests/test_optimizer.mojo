@@ -1,5 +1,6 @@
 from std.math import inf, nan
 from std.memory import bitcast
+from std.sys import argv
 from std.testing import assert_equal, assert_true, assert_raises
 
 from mojj import Expr, Noun
@@ -106,6 +107,22 @@ def check_vector_region() raises:
         _ = Expr[source].monad(malformed)
 
 
+def check_intermediate_rounding() raises:
+    var env = Session()
+    # Take the operands from runtime so constant folding cannot hide contraction.
+    var tenth = Float64("0.1" if len(argv()) else "0.2")
+    var three_tenths = Float64("0.3" if len(argv()) else "0.4")
+    env.assign("y", Noun(List[Float64]([0., 0.])))
+    for values in [List[Float64]([tenth, three_tenths]), List[Float64]([three_tenths, tenth])]:
+        env.assign("x", Noun(values.copy()))
+        same(evaluate["sum square x"](env), Noun(0.1))
+        same(evaluate["sum square x - y"](env), Noun(0.1))
+    # The first pair mean is exactly half the smallest subnormal and rounds to zero.
+    env.assign("x", Noun(List[Float64]([0., 5e-324, 5e-324])))
+    same(evaluate["sum 2 mean prefix x"](env), Noun(5e-324))
+
+
+
 def main() raises:
     check_vector_region()
     check(Noun(List[Float64]()))
@@ -115,6 +132,7 @@ def main() raises:
     check(Noun(List[Float64]([1e308, 1e308, -1e308])))
     check(Noun(List[Float64]([inf[DType.float64](), nan[DType.float64]()])))
     check_exceptional_triples()
+    check_intermediate_rounding()
     check(Noun(List[Int]([5, 2, -3])))
     check(Noun(List[Float64]([4., 2., -1., 0.])).with_shape([2, 2]))
     check(Noun(2.0))
