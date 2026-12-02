@@ -20,6 +20,7 @@ from mojj.numpy_average import numpy_average
 from mojj.scipy_logsumexp import scipy_special_logsumexp
 from mojj.scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 from mojj.numpy_signal import numpy_convolve, numpy_correlate
+from mojj.numpy_searchsorted import numpy_searchsorted
 from mojj.numpy_gradient import numpy_gradient
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
@@ -71,6 +72,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_CONVOLVE = Self(49)
     comptime NUMPY_CORRELATE = Self(50)
     comptime NUMPY_GRADIENT = Self(51)
+    comptime NUMPY_SEARCHSORTED = Self(52)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -152,6 +154,8 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.NUMPY_CONVOLVE.code)
         elif op.kind == Kind.NUMPY_CORRELATE:
             steps.append(ArrayStep.NUMPY_CORRELATE.code)
+        elif op.kind == Kind.NUMPY_SEARCHSORTED:
+            steps.append(ArrayStep.NUMPY_SEARCHSORTED.code)
         elif op.kind == Kind.SCIENTIFIC_DYAD:
             var index = dyad_index(tree.name_at(op.position))
             if index < 0:
@@ -753,6 +757,8 @@ def run_array(
                 stack.append(numpy_convolve(x, y))
             elif op == ArrayStep.NUMPY_CORRELATE:
                 stack.append(numpy_correlate(x, y))
+            elif op == ArrayStep.NUMPY_SEARCHSORTED:
+                stack.append(numpy_searchsorted(x, y))
             else:
                 raise Error("invalid scientific operation or arity")
         else:

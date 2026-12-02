@@ -1290,6 +1290,35 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("numpy_correlate A")
 
+    def test_prepared_numpy_searchsorted(self):
+        searchsorted = jj.prepare("A numpy_searchsorted B")
+        sorted_vec = np.array([1, 2, 2, 3], dtype=np.float64)
+        keys = np.array([2, 3], dtype=np.float64)
+        expected = np.searchsorted(sorted_vec, keys, side="left")
+        actual = searchsorted(A=sorted_vec, B=keys)
+        self.assertEqual(actual.dtype, np.int64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_array_equal(actual, expected)
+        np.testing.assert_array_equal(actual, [1, 3])
+        np.testing.assert_array_equal(
+            np.searchsorted(sorted_vec, keys, side="right"), [3, 4]
+        )
+
+        scalar = searchsorted(A=sorted_vec, B=np.array(2., dtype=np.float64))
+        self.assertEqual(scalar.dtype, np.int64)
+        self.assertEqual(scalar.shape, ())
+        self.assertEqual(int(scalar), 1)
+
+        empty = np.array([], dtype=np.float64)
+        zero = searchsorted(A=empty, B=np.array(0., dtype=np.float64))
+        self.assertEqual(int(zero), 0)
+
+        matrix = np.arange(6., dtype=np.float64).reshape(2, 3)
+        with self.assertRaisesRegex(ValueError, "one-dimensional"):
+            searchsorted(A=matrix, B=keys)
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("numpy_searchsorted A")
+
     def test_prepared_numpy_gradient(self):
         gradient = jj.prepare("numpy_gradient A")
         square = np.array([0., 1., 4., 9.], dtype=np.float64)
