@@ -153,9 +153,9 @@ The [searchable CSV](scientific.csv) records one qualified name, its discovery k
 | Release | Great | Middle | Terrible | Total |
 | --- | ---: | ---: | ---: | ---: |
 | NumPy 2.5.5 | 113 | 1,298 | 1,076 | 2,487 |
-| SciPy 1.18.0 | 67 | 2,191 | 1,458 | 3,716 |
+| SciPy 1.18.0 | 67 | 2,191 | 2,232 | 4,490 |
 
-Coverage combines public Python function and method entries from each project's Sphinx inventory with non-class callable exports of the documented public modules. The generator also follows canonical submodules in explicit export lists. Runtime discovery captures ufuncs, distribution objects, aliases and generated BLAS/LAPACK wrappers. Qualified aliases have separate rows. Classes, undocumented instance methods, private names, C/Cython-only APIs and the optional NumPy mypy plugin are outside this census. See the [NumPy reference](https://numpy.org/doc/2.5/reference/) and [SciPy reference](https://docs.scipy.org/doc/scipy-1.18.0/reference/).
+Coverage combines public Python function and method entries from each project's Sphinx inventory with non-class callable exports of the documented public modules. The generator also follows canonical submodules in explicit export lists. Runtime discovery captures ufuncs, distribution objects, aliases, and public Fortran wrappers, including BLAS and LAPACK symbols that a module's `__all__` omits. Qualified aliases have separate rows. Classes, undocumented instance methods, private names, C/Cython-only APIs and the optional NumPy mypy plugin are outside this census. See the [NumPy reference](https://numpy.org/doc/2.5/reference/) and [SciPy reference](https://docs.scipy.org/doc/scipy-1.18.0/reference/).
 
 To reproduce from the repository root with a temporary Python environment, run the commands below. The Python packages are inventory tools only. Mojj builds and runs with its existing Mojo dependencies.
 

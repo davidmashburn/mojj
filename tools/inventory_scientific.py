@@ -79,6 +79,28 @@ def classify(name, obj):
     return Fit.MIDDLE, "Needs a dedicated adapter or algorithm beyond a direct scalar map"
 
 
+def is_fortran_wrapper(obj):
+    return (
+        callable(obj)
+        and not inspect.isclass(obj)
+        and type(obj).__name__ == "fortran"
+    )
+
+
+def export_names(mod):
+    names = getattr(mod, "__all__", None)
+    if names is None:
+        return [key for key in dir(mod) if not key.startswith("_")]
+    keys = list(names)
+    in_all = set(names)
+    for key in dir(mod):
+        if key.startswith("_") or key in in_all:
+            continue
+        if is_fortran_wrapper(getattr(mod, key, None)):
+            keys.append(key)
+    return keys
+
+
 def read_inventory(path, package):
     header = path.read_bytes().split(b"\n", 4)
     version = header[2].decode().removeprefix("# Version: ")
@@ -107,7 +129,7 @@ def read_inventory(path, package):
         if module_name == "numpy.typing.mypy_plugin":
             continue  # optional static checker plugin
         mod = importlib.import_module(module_name)
-        for key in getattr(mod, "__all__", dir(mod)):
+        for key in export_names(mod):
             if key.startswith("_"):
                 continue
             obj = getattr(mod, key)
