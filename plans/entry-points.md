@@ -62,7 +62,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
 | `numpy.gradient` | `jj.numpy_gradient` | — | — | N-D, `edge_order` only on typed API |
 | `numpy.convolve` | `jj.numpy_convolve` | `x numpy_convolve y` | yes | full mode; nonempty Float64 vectors; same and valid stay typed |
-| `numpy.correlate` | `jj.numpy_correlate` | `x numpy_correlate y` | phrase only | valid mode; nonempty Float64 vectors; full and same stay typed |
+| `numpy.correlate` | `jj.numpy_correlate` | `x numpy_correlate y` | yes | valid mode; nonempty Float64 vectors; `[1, 2, 3]` with `[2, -1]` is `[0, 1]` and the swap is `[1, 0]`; full and same stay typed |
 | `numpy.sort` | `jj.numpy_sort` | `numpy_sort` / `numpy_sort axis k` | yes | stable; no `kind=`; phrase and prepare default to the last axis; typed `axis=None` still flattens; ranks 0–2 |
 | `numpy.argsort` | `jj.numpy_argsort` | `numpy_argsort` / `numpy_argsort axis k` | yes | same; indices are Int64; a scalar returns index 0 |
 | `numpy.concatenate` | `jj.numpy_concatenate` | — | — | phrase join; tuples, casting policy |
