@@ -111,6 +111,7 @@
     "numpy_negative",
     "numpy_nextafter",
     "numpy_positive",
+    "numpy_power",
     "numpy_prod",
     "numpy_rad2deg",
     "numpy_reciprocal",

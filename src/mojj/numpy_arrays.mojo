@@ -408,6 +408,50 @@ def numpy_nextafter(x: Noun, y: Noun) raises -> Noun:
 
 
 @always_inline
+def _power_float64(left: Float64, right: Float64) -> Float64:
+    return external_call["pow", Float64](left, right)
+
+
+struct _NumpyPower(Verb):
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        raise Error("numpy_power requires two arguments")
+
+    @staticmethod
+    def dyad(x: Noun, y: Noun) raises -> Noun:
+        raise Error("numpy_power requires two arguments")
+
+    @staticmethod
+    def describe() -> String:
+        return "numpy_power"
+
+    @staticmethod
+    def monad_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def left_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def right_rank() -> Int:
+        return WHOLE_NOUN_RANK
+
+    @staticmethod
+    def has_float64_dyad() -> Bool:
+        return True
+
+    @staticmethod
+    def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        return _power_float64(left, right)
+
+
+def numpy_power(x: Noun, y: Noun) raises -> Noun:
+    """Elementwise power of two broadcastable Float64 nouns (base, exponent)."""
+    return _broadcast[_NumpyPower](x, y)
+
+
+@always_inline
 def _fmod_float64(left: Float64, right: Float64) -> Float64:
     return external_call["fmod", Float64](left, right)
 

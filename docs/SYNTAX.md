@@ -210,7 +210,7 @@ The shape-preserving unary words are `numpy_absolute`, `numpy_acosh`, `numpy_ang
 `numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`,
 `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_ndtr`,
 `scipy_special_entr`, `numpy_sign`, `numpy_ceil`, `numpy_floor`, `numpy_nan_to_num`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_reciprocal`, `numpy_rint`, and `numpy_cbrt`. The broadcasting dyadic words are
-`scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, and `numpy_heaviside`.
+`scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power`.
 For example, `numpy_log1p numpy_absolute y` applies both operations to each
 Float64 value. The same names are available as typed Mojo functions.
 

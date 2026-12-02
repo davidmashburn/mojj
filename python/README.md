@@ -132,7 +132,7 @@ The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_log10`, `numpy_log2`,
 `numpy_sqrt`, `numpy_square`, `numpy_absolute`, `numpy_acosh`, `numpy_angle`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sin`, `numpy_sinc`, `numpy_sinh`, `numpy_spacing`, `numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`,
 `numpy_sign`, `numpy_ceil`, `numpy_floor`, `numpy_nan_to_num`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_reciprocal`, `numpy_rint`, `numpy_cbrt`, and `scipy_special_expit` preserve the input shape. The same
 applies to `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`,
-`scipy_special_log_expit` and `scipy_special_ndtr`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, `scipy_special_xlogy`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, and `numpy_heaviside` between two named inputs. For example,
+`scipy_special_log_expit` and `scipy_special_ndtr`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, `scipy_special_xlogy`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power` between two named inputs. For example,
 `jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
 each magnitude. The compiled expit kernel runs without a Python SciPy dependency.
 `numpy_sign` keeps the sign bit of a zero. NumPy 2.5 returns positive zero for a negative zero.

@@ -1886,6 +1886,79 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
             jj.prepare("A numpy_nextafter B")(A=np.ones(2), B=np.ones(3))
 
+    def test_prepared_numpy_power(self):
+        evaluate = jj.prepare("A numpy_power B")
+        pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
+        neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
+        one = np.array(1.0, dtype=np.float64)
+        neg_one = np.array(-1.0, dtype=np.float64)
+        two = np.array(2.0, dtype=np.float64)
+        half = np.array(0.5, dtype=np.float64)
+        four = np.array(4.0, dtype=np.float64)
+        neg_two = np.array(-2.0, dtype=np.float64)
+        three = np.array(3.0, dtype=np.float64)
+        pos_inf = np.array(np.inf, dtype=np.float64)
+        neg_inf = np.array(-np.inf, dtype=np.float64)
+        quiet_nan_bits = (0x7FF8000000000000).to_bytes(8, "little")
+        quiet_nan = np.frombuffer(quiet_nan_bits, dtype=np.float64)[0]
+        signaling_nan = np.frombuffer((0xFFF3175CED3B817F).to_bytes(8, "little"), dtype=np.float64)[0]
+        payload_nan = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
+        one_bits = (0x3FF0000000000000).to_bytes(8, "little")
+        neg_zero_bits = (0x8000000000000000).to_bytes(8, "little")
+        neg_eight_bits = (0xC020000000000000).to_bytes(8, "little")
+        for left, right, expected_bits, label in (
+            (pos_zero, pos_zero, one_bits.hex(), "+0 +0"),
+            (neg_zero, pos_zero, one_bits.hex(), "-0 +0"),
+            (pos_zero, one, (0x0).to_bytes(8, "little").hex(), "+0 1"),
+            (neg_zero, one, neg_zero_bits.hex(), "-0 1"),
+            (neg_zero, two, (0x0).to_bytes(8, "little").hex(), "-0 2"),
+            (pos_zero, neg_one, (0x7FF0000000000000).to_bytes(8, "little").hex(), "+0 -1"),
+            (neg_zero, neg_one, (0xFFF0000000000000).to_bytes(8, "little").hex(), "-0 -1"),
+            (neg_one, one, (0xBFF0000000000000).to_bytes(8, "little").hex(), "-1 1"),
+            (neg_one, two, one_bits.hex(), "-1 2"),
+            (neg_one, half, quiet_nan_bits.hex(), "-1 0.5"),
+            (neg_two, two, (0x4010000000000000).to_bytes(8, "little").hex(), "-2 2"),
+            (neg_two, three, neg_eight_bits.hex(), "-2 3"),
+            (two, neg_one, (0x3FE0000000000000).to_bytes(8, "little").hex(), "2 -1"),
+            (one, signaling_nan, one_bits.hex(), "1 nan"),
+            (payload_nan, pos_zero, one_bits.hex(), "nan 0"),
+            (pos_inf, pos_zero, one_bits.hex(), "+inf 0"),
+        ):
+            with self.subTest(case="measured pair", label=label), np.errstate(all="ignore"):
+                expected = np.frombuffer(bytes.fromhex(expected_bits), dtype=np.float64)[0]
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                self.assertEqual(observed.shape, ())
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="np.power agreement"), np.errstate(all="ignore"):
+            for left, right in (
+                (one, one),
+                (pos_zero, neg_zero),
+                (neg_two, three),
+                (signaling_nan, pos_zero),
+            ):
+                observed = evaluate(A=np.array(left), B=np.array(right))
+                expected = np.power(left, right)
+                self.assertEqual(observed.item().hex(), expected.item().hex())
+        with self.subTest(case="special bits"), np.errstate(all="ignore"):
+            self.assertEqual(evaluate(A=np.array(pos_zero), B=np.array(pos_zero)).item().hex(), one.item().hex())
+            self.assertEqual(evaluate(A=np.array(neg_zero), B=one).item().hex(), neg_zero.item().hex())
+            self.assertEqual(evaluate(A=neg_two, B=three).item().hex(), np.frombuffer(neg_eight_bits, dtype=np.float64)[0].item().hex())
+        with self.subTest(case="broadcast"), np.errstate(all="ignore"):
+            left = np.array([[1.0], [2.0]], dtype=np.float64)
+            right = np.array([-1.0, 0.0], dtype=np.float64)
+            expected = np.power(left, right)
+            observed = evaluate(A=left, B=right)
+            np.testing.assert_array_equal(observed, expected)
+            for i, (act, exp) in enumerate(zip(observed.ravel(), expected.ravel())):
+                self.assertEqual(act.hex(), exp.hex(), msg=f"broadcast element {i}")
+        with self.subTest(case="empty"), np.errstate(all="ignore"):
+            empty = np.empty((0,), dtype=np.float64)
+            np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.power(empty, empty))
+        with self.subTest(case="one argument"), self.assertRaises(ValueError):
+            jj.prepare("numpy_power A")
+        with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+            jj.prepare("A numpy_power B")(A=np.ones(2), B=np.ones(3))
+
     def test_prepared_numpy_fmod(self):
         evaluate = jj.prepare("A numpy_fmod B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
