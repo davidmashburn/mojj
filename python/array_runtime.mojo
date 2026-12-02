@@ -19,6 +19,7 @@ from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
 from mojj.numpy_average import numpy_average
 from mojj.scipy_logsumexp import scipy_special_logsumexp
 from mojj.scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
+from mojj.numpy_signal import numpy_convolve
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.numpy_unary import UnaryRegistry
 from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
@@ -66,6 +67,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime SCIPY_SPECIAL_LOGSUMEXP = Self(46)
     comptime SCIPY_SPECIAL_SOFTMAX = Self(47)
     comptime SCIPY_SPECIAL_LOG_SOFTMAX = Self(48)
+    comptime NUMPY_CONVOLVE = Self(49)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -143,6 +145,8 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.MULTIPLY.code)
         elif op.kind == Kind.NUMPY_DIVIDE:
             steps.append(ArrayStep.DIVIDE.code)
+        elif op.kind == Kind.NUMPY_CONVOLVE:
+            steps.append(ArrayStep.NUMPY_CONVOLVE.code)
         elif op.kind == Kind.SCIENTIFIC_DYAD:
             var index = dyad_index(tree.name_at(op.position))
             if index < 0:
@@ -735,6 +739,8 @@ def run_array(
                 stack.append(numpy_multiply(x, y))
             elif op == ArrayStep.DIVIDE:
                 stack.append(numpy_divide(x, y))
+            elif op == ArrayStep.NUMPY_CONVOLVE:
+                stack.append(numpy_convolve(x, y))
             else:
                 raise Error("invalid scientific operation or arity")
         else:

@@ -87,6 +87,7 @@ zero and `numpy_sort` without an explicit axis is invalid.
 default to the last axis. An empty reduced lane raises an error, while a
 whole-array average of an empty vector is NaN. `A numpy_average B` uses `B` as
 weights, and an axis selects that lane.
+`A numpy_convolve B` is full-mode convolution of two nonempty Float64 vectors.
 `scipy_special_logsumexp` reduces every element when no axis is written, and an
 empty lane is negative infinity.
 `scipy_special_softmax` normalizes every element when no axis is written, keeps

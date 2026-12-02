@@ -1227,6 +1227,37 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare("A scipy_special_log_softmax B")
 
+    def test_prepared_numpy_convolve(self):
+        convolve = jj.prepare("A numpy_convolve B")
+        signal = np.array([1., 2., 3.], dtype=np.float64)
+        kernel = np.array([2., -1.], dtype=np.float64)
+        expected = np.convolve(signal, kernel)
+        actual = convolve(A=signal, B=kernel)
+        self.assertEqual(actual.dtype, np.float64)
+        self.assertTrue(actual.flags.owndata)
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_allclose(actual, [2., 3., 4., -3.], rtol=0, atol=0)
+
+        short = np.array([2., -1.], dtype=np.float64)
+        long = np.array([1., 2., 3.], dtype=np.float64)
+        expected_swapped = np.convolve(short, long)
+        actual_swapped = convolve(A=short, B=long)
+        self.assertTrue(actual_swapped.flags.owndata)
+        np.testing.assert_allclose(actual_swapped, expected_swapped, rtol=0, atol=0, equal_nan=True)
+
+        empty = np.array([], dtype=np.float64)
+        matrix = np.arange(6., dtype=np.float64).reshape(2, 3)
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            convolve(A=empty, B=kernel)
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            convolve(A=signal, B=empty)
+        with self.assertRaisesRegex(ValueError, "one-dimensional"):
+            convolve(A=matrix, B=kernel)
+        with self.assertRaisesRegex(ValueError, "one-dimensional"):
+            convolve(A=signal, B=matrix)
+        with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+            jj.prepare("numpy_convolve A")
+
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")
         average_axis0 = jj.prepare("A numpy_average axis 0 B")
