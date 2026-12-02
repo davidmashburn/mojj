@@ -56,7 +56,17 @@ def main() raises:
     var isolated = Expr["numpy_convolve"].dyad(a, v)
     isolated.float_values[0] = 99.
     assert_equal(a.float_values[0], 1.)
-    assert_equal(numpy_correlate(a, v).as_floats(), List[Float64]([0., 1.]))
+    var corr = List[Float64]([0., 1.])
+    assert_equal(numpy_correlate(a, v).as_floats(), corr)
+    assert_equal(Expr["numpy_correlate"].dyad(a, v).as_floats(), corr)
+    assert_equal(numpy_correlate(v, a).as_floats(), Expr["numpy_correlate"].dyad(v, a).as_floats())
+    assert_equal(Expr["numpy_correlate"].describe(), "numpy_correlate")
+    with assert_raises(contains="requires two arguments"):
+        _ = Expr["numpy_correlate"].monad(a)
+    comptime assert Expr["numpy_correlate axis 0"].ast.error != ""
+    var corr_isolated = Expr["numpy_correlate"].dyad(a, v)
+    corr_isolated.float_values[0] = 99.
+    assert_equal(a.float_values[0], 1.)
     var empty = Noun(List[Float64]())
     with assert_raises(contains="nonempty"):
         _ = numpy_convolve(empty, a)
@@ -64,12 +74,16 @@ def main() raises:
         _ = Expr["numpy_convolve"].dyad(empty, a)
     with assert_raises(contains="nonempty"):
         _ = numpy_correlate(a, empty)
+    with assert_raises(contains="nonempty"):
+        _ = Expr["numpy_correlate"].dyad(empty, a)
     with assert_raises(contains="one-dimensional"):
         _ = numpy_convolve(a, Noun(1.))
     with assert_raises(contains="one-dimensional"):
         _ = Expr["numpy_convolve"].dyad(a, Noun(1.))
     with assert_raises(contains="one-dimensional"):
         _ = numpy_correlate(a.with_shape([1, 3]), v)
+    with assert_raises(contains="one-dimensional"):
+        _ = Expr["numpy_correlate"].dyad(a.with_shape([1, 3]), v)
     with assert_raises(contains="require Float64"):
         _ = numpy_correlate(Noun(List[Int]([1])), v)
     var malformed = a.copy()
