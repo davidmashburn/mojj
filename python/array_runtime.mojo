@@ -2,12 +2,12 @@
 
 from std.math import isnan
 
-from mojj._numpy_verbs import _statistic
 from mojj._syntax import Kind, Syntax
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
 from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
 from mojj.numpy_reductions import _Product, _Sum, numpy_mean, numpy_prod
+from mojj._numpy_verbs import _statistic
 from mojj.numpy_scans import numpy_cumsum, numpy_cumprod
 from mojj.numpy_unary import UnaryRegistry
 
@@ -115,7 +115,7 @@ struct ArrayView(Copyable, Movable):
     var first: Int
     var second: Int
 
-    def noun(self) raises -> Noun:
+    def validated_shape(self) raises -> List[Int]:
         if self.rank < 0 or self.rank > 2:
             raise Error("scientific inputs require ranks zero through two")
         var dims = List[Int]()
@@ -131,6 +131,10 @@ struct ArrayView(Copyable, Movable):
             var address = UInt(self.data.value())
             if address % 8 != 0 or address > UInt.MAX - UInt(self.count) * 8:
                 raise Error("invalid scientific input address range or alignment")
+        return dims^
+
+    def noun(self) raises -> Noun:
+        var dims = self.validated_shape()
         var data = List[Float64](capacity=self.count)
         for i in range(self.count):
             data.append(self.data.value()[unsafe_offset=i])
@@ -181,36 +185,58 @@ def _consume_lane[S: _Float64Source & Movable & Deinitable](
     return _consume(source, op, extent, stride)
 
 
-def _reduce_matrix[last_axis: Bool](
-    matrix: Noun, offset: Noun, add: Bool, diff: Bool, op: ArrayStep,
+def _reduce_buffers[last_axis: Bool, a: Origin[mut=False], b: Origin[mut=False]](
+    matrix: Pointer[Float64, a], offset: Pointer[Float64, b], rows: Int, width: Int,
+    add: Bool, diff: Bool, op: ArrayStep,
 ) raises -> Noun:
-    var rows = matrix._axis_length(0)
-    var width = matrix._axis_length(1)
     var extent = max(0, (width if last_axis else rows) - Int(diff))
     var count = rows if last_axis else width
     var stride = 1 if last_axis else width
     if count > Int.MAX // 8:
         raise Error("numpy result storage byte count overflows Int")
     if extent == 0:
-        var empty_value = _consume(_Lane(matrix.float_values.unsafe_ptr()), op, 0, 1)
+        var empty_value = _consume(_Lane(matrix), op, 0, 1)
         return Noun.from_owned_float64(List[Float64](length=count, fill=empty_value))
     var values = List[Float64](capacity=count)
     for i in range(count):
         var start = i * width if last_axis else i
-        var lane = _Lane(matrix.float_values.unsafe_ptr() + start)
+        var lane = _Lane(matrix.unsafe_offset(start))
         if add:
-            var offsets = _Lane(offset.float_values.unsafe_ptr() + (0 if last_axis else i))
+            var offsets = _Lane(offset.unsafe_offset(0 if last_axis else i))
             values.append(_consume_lane(_AddedLane[not last_axis, _, _](lane^, offsets^), diff, op, extent, stride))
         else:
             values.append(_consume_lane(lane^, diff, op, extent, stride))
     return Noun.from_owned_float64(values^)
 
 
-def _try_axis_region(
-    program: Pointer[UInt8, ImmutAnyOrigin], size: Int, mut pc: Int, mut stack: List[Noun],
-) raises:
-    # A marker precedes unchanged producer and consumer instructions. Advance
-    # the program counter only when their current operands fit the schedule.
+@fieldwise_init
+struct _AxisRegion(ImplicitlyCopyable):
+    var add: Bool
+    var diff: Bool
+    var op: ArrayStep
+    var axis: Int
+    var valid: Bool
+    var end: Int
+
+    def reduce[a: Origin[mut=False], b: Origin[mut=False]](
+        self, matrix: Pointer[Float64, a], offset: Pointer[Float64, b], rows: Int, width: Int,
+    ) raises -> Optional[Noun]:
+        var result: Noun
+        if self.axis % 2 == 1:
+            result = _reduce_buffers[True](matrix, offset, rows, width, self.add, self.diff, self.op)
+        else:
+            result = _reduce_buffers[False](matrix, offset, rows, width, self.add, self.diff, self.op)
+        # A fused lane can select a different operand's NaN payload.
+        # Re-execute the original instructions over the original operands.
+        for value in result.float_values:
+            if isnan(value):
+                return None
+        return result^
+
+
+def _read_axis_region(
+    program: Pointer[UInt8, ImmutAnyOrigin], size: Int, pc: Int,
+) raises -> _AxisRegion:
     var end = pc
     if end >= size:
         raise Error("incomplete scientific axis region")
@@ -227,35 +253,75 @@ def _try_axis_region(
     var axis = Int(program[unsafe_offset=end + 1])
     if op != ArrayStep.SUM_AXIS and op != ArrayStep.MEAN_AXIS and op != ArrayStep.PROD_AXIS:
         raise Error("invalid scientific axis region consumer")
-    if axis >= 4:
-        return
+    var valid = axis < 4
     if diff:
         var diff_axis = Int(program[unsafe_offset=end - 1])
-        if diff_axis >= 4 or diff_axis % 2 != axis % 2:
-            return
+        valid = valid and diff_axis < 4 and diff_axis % 2 == axis % 2
+    return _AxisRegion(add, diff, op, axis, valid, end + 2)
+
+
+def _borrow_closed_region(
+    program: Pointer[UInt8, ImmutAnyOrigin], size: Int,
+    views: Pointer[ArrayView, ImmutAnyOrigin], nviews: Int,
+) raises -> Optional[Noun]:
+    # The leading marker precedes NAME [NAME ADD] [DIFF axis] REDUCE axis.
+    # On a shape miss or a NaN result, the interpreter starts at the first NAME.
+    if size < 3 or ArrayStep(program[unsafe_offset=1]) != ArrayStep.NAME:
+        raise Error("invalid closed scientific axis region")
+    var left = Int(program[unsafe_offset=2])
+    var right = left
+    var pc = 3
+    var two_names = pc < size and ArrayStep(program[unsafe_offset=pc]) == ArrayStep.NAME
+    if two_names:
+        if pc + 1 >= size:
+            raise Error("missing scientific input index")
+        right = Int(program[unsafe_offset=pc + 1])
+        pc += 2
+    var region = _read_axis_region(program, size, pc)
+    if region.end != size or region.add != two_names:
+        raise Error("invalid closed scientific axis region")
+    if left >= nviews:
+        raise Error("invalid scientific input index")
+    ref matrix = views[unsafe_offset=left]
+    _ = matrix.validated_shape()
+    if right >= nviews:
+        raise Error("invalid scientific input index")
+    ref offset = views[unsafe_offset=right]
+    if region.add:
+        _ = offset.validated_shape()
+    # Empty views may carry a null pointer. Their eager operations need no input copy.
+    if not region.valid or matrix.rank != 2 or not matrix.count:
+        return None
+    if region.add and (offset.rank != 1 or offset.count != matrix.second):
+        return None
+    return region.reduce(matrix.data.value(), offset.data.value(), matrix.first, matrix.second)
+
+
+def _try_axis_region(
+    program: Pointer[UInt8, ImmutAnyOrigin], size: Int, mut pc: Int, mut stack: List[Noun],
+) raises:
+    var region = _read_axis_region(program, size, pc)
+    if not region.valid:
+        return
     var top = len(stack) - 1
-    var matrix = top - Int(add)
+    var matrix = top - Int(region.add)
     if matrix < 0:
         raise Error("missing scientific operand")
     if stack[matrix].rank != 2:
         return
-    if add and (not stack[top].is_vector() or stack[top].length() != stack[matrix]._axis_length(1)):
+    var width = stack[matrix]._axis_length(1)
+    if region.add and (not stack[top].is_vector() or stack[top].length() != width):
         return
-    var result: Noun
-    if axis % 2 == 1:
-        result = _reduce_matrix[True](stack[matrix], stack[top], add, diff, op)
-    else:
-        result = _reduce_matrix[False](stack[matrix], stack[top], add, diff, op)
-    # A fused lane may select a different operand's NaN payload. Replaying
-    # the original instructions preserves the bits of the public operations.
-    for value in result.float_values:
-        if isnan(value):
-            return
-    _ = stack.pop()
-    if add:
+    var result = region.reduce(
+        stack[matrix].float_values.unsafe_ptr(), stack[top].float_values.unsafe_ptr(),
+        stack[matrix]._axis_length(0), width,
+    )
+    if result:
         _ = stack.pop()
-    stack.append(result^)
-    pc = end + 2
+        if region.add:
+            _ = stack.pop()
+        stack.append(result.take())
+        pc = region.end
 
 
 @fieldwise_init
@@ -271,8 +337,13 @@ def run_array(
     program: Pointer[UInt8, ImmutAnyOrigin], size: Int,
     views: Pointer[ArrayView, ImmutAnyOrigin], nviews: Int,
 ) raises -> Noun:
-    var stack = List[Noun]()
     var pc = 0
+    if ArrayStep(program[]) == ArrayStep.AXIS_REGION:
+        var borrowed = _borrow_closed_region(program, size, views, nviews)
+        if borrowed:
+            return borrowed.take()
+        pc += 1
+    var stack = List[Noun]()
     while pc < size:
         var op = ArrayStep(program[unsafe_offset=pc])
         pc += 1

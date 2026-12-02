@@ -59,11 +59,11 @@ def _output(np, result):
     return array
 
 
-def _lower_axis_reduction(instructions):
+def _lower_axis_reduction(instructions) -> int | None:
     """Mark an optional addition and/or same-axis difference feeding a reducer.
 
-    Leave the original instructions intact so the interpreter can execute them
-    if the next call binds a different rank or broadcast.
+    Return the marker position so bind() can move it ahead of direct operands.
+    Keep the original instructions for calls that require eager evaluation.
     """
     axis = instructions[-1][1]
     if axis >= 4:
@@ -80,6 +80,7 @@ def _lower_axis_reduction(instructions):
         start -= 1
     if start != len(instructions) - 1:
         instructions.insert(start, [Step.AXIS_REGION])
+        return start
 
 
 def bind(source, parsed):
@@ -107,7 +108,12 @@ def bind(source, parsed):
             pc += 1
         instructions.append(instruction)
         if step in (Step.SUM_AXIS, Step.MEAN_AXIS, Step.PROD_AXIS):
-            _lower_axis_reduction(instructions)
+            marker = _lower_axis_reduction(instructions)
+            if pc == len(parsed) and marker is not None:
+                # A complete closed region may borrow its direct named operands.
+                arity = 2 if instructions[marker + 1][0] is Step.ADD else 1
+                if marker == arity and all(op[0] is Step.NAME for op in instructions[:marker]):
+                    instructions.insert(0, instructions.pop(marker))
     program = bytes(byte for instruction in instructions for byte in instruction)
     required = frozenset(names)
 

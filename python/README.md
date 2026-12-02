@@ -104,8 +104,14 @@ operations. [Installed comparison](../tests/perf/fusion-research/prepared-axis/R
 
 Inputs may be rank zero, one, or two. NumPy supplies the array storage and
 Mojj evaluates the operations in Mojo. Read-only and strided views are
-accepted. Each operand occurrence is copied into an owned Mojj noun. Unaligned
-or non-C-contiguous inputs also need a layout conversion. The result is copied
+accepted. When the entire sentence is a recognized axis reduction over named
+inputs, the reducer borrows their aligned C-order buffers for that call. An
+unaligned or non-C-contiguous view first needs a layout conversion. Empty
+matrices, incompatible operand shapes, and reductions that produce a NaN
+use the ordinary operations on owned input copies. Other sentences also
+materialize their input nouns. [Borrowed-input measurements](../tests/perf/fusion-research/prepared-borrow/README.md)
+
+The result is copied
 into a fresh Float64 ndarray, including for scalar and empty results. Invalid
 or missing bindings raise `TypeError`; invalid rank, axis, and incompatible
 broadcast dimensions raise `ValueError`. The installed-package tests replay

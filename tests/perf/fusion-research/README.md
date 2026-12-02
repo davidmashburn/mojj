@@ -12,7 +12,7 @@ public convolution and correlation expressions. A separate
 [storage experiment](storage/README.md) compares recomputation, rolling storage
 and a full buffer for adjacent differences. The [scientific word measurements](scientific/README.md)
 exercise that choice through compiled expressions. [Broadcast arithmetic measurements](dyads/README.md)
-cover scalar-bound arithmetic in a vector pipeline.
+cover scalar-bound arithmetic in a vector pipeline. [Borrowed-input measurements](prepared-borrow/README.md) compare direct matrix reads with owned input snapshots in the same prepared axis kernel.
 
 ## Reuse across compositions
 

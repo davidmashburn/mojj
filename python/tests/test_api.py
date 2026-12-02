@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import warnings
+import weakref
 
 
 INSTALL = Path(sys.argv.pop(1)).resolve()
@@ -256,6 +257,27 @@ class NativeContractTests(unittest.TestCase):
             )
             self.assertEqual(status, _native.Status.DOMAIN_ERROR)
             self.assertEqual((result.owner, result.rank), (0, -1))
+
+    def test_closed_region_validates_both_inputs_before_publishing_a_result(self):
+        # Leading marker, first NAME, second NAME, ADD, SUM_AXIS 1.
+        program = bytes([37, 17, 0, 17, 1, 18, 21, 3])
+        address = ctypes.addressof(self.source)
+        valid = (_native.ArrayView(address, 2, 2, 1, 2), _native.ArrayView(address, 2, 1, 2, 0))
+        output = _native.ArrayResult(0, 42, -1, 43, 44)
+        for index in range(2):
+            for invalid in (_native.ArrayView(None, 2, 1, 2, 0),
+                            _native.ArrayView(address + 1, 2, 2, 1, 2),
+                            _native.ArrayView(address, 2, 2, -1, 2)):
+                with self.subTest(index=index, descriptor=invalid):
+                    views = (_native.ArrayView * 2)(*valid)
+                    views[index] = invalid
+                    status = _native.library.mojj_python_run_array(
+                        program, len(program), views, len(views), ctypes.byref(output),
+                        self.diagnostic, len(self.diagnostic),
+                    )
+                    self.assertEqual(status, _native.Status.DOMAIN_ERROR)
+                    self.assertEqual((output.owner, output.data, output.rank, output.first,
+                                      output.second), (0, 42, -1, 43, 44))
 
     def test_failures_preserve_output_and_next_call_works(self):
         max_count = sys.maxsize // 8
@@ -570,12 +592,43 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(output, [23., 25.])
         np.testing.assert_array_equal(pipeline(A=matrix, offset=offset), [3., 5.])
 
+    def test_closed_region_keeps_normalized_inputs_only_until_return(self):
+        original_inputs = jj._arrays._inputs
+        native_call = _native.library.mojj_python_run_array
+        references = []
+
+        def track_inputs(*args):
+            owners, views = original_inputs(*args)
+            references.extend(weakref.ref(array) for array in owners)
+            return owners, views
+
+        def collect_before_native_read(*args):
+            gc.collect()
+            self.assertTrue(all(ref() is not None for ref in references))
+            return native_call(*args)
+
+        phrase = jj.prepare("numpy_sum axis 1 A numpy_add v")
+        matrix = np.arange(12., dtype=np.float64).reshape(3, 4)[:, ::-1]
+        offsets = np.arange(4., dtype=np.float64)[::-1]
+        with patch.object(jj._arrays, "_inputs", track_inputs), patch.object(
+            _native.library, "mojj_python_run_array", collect_before_native_read
+        ):
+            result = phrase(A=matrix, v=offsets)
+        gc.collect()
+        self.assertEqual(len(references), 2)
+        self.assertTrue(all(ref() is None for ref in references))
+        self.assertTrue(result.flags.owndata)
+        np.testing.assert_array_equal(result, [12., 28., 44.])
+
     def test_axis_region_competing_nan_payloads(self):
         matrix = np.arange(63, dtype=np.float64).reshape(9, 7)
         offsets = np.ones(7, dtype=np.float64)
         matrix.view(np.uint64).flat[::2] = 0x7ff8000000001234
         offsets.view(np.uint64)[::2] = 0xfff8000000005678
         matrix.view(np.uint64).flat[1::4] = 0xfff8000000004321
+        matrix.view(np.uint64).flat[3::8] = 0x7ff0000000000031
+        original_matrix = matrix.tobytes()
+        original_offsets = offsets.tobytes()
         for axis in (0, 1):
             diff = f"numpy_diff axis {axis} "
             for op in ("sum", "prod", "mean"):
@@ -590,6 +643,8 @@ class NumpyTests(unittest.TestCase):
                             args["offset"] = offsets
                         np.testing.assert_array_equal(fused(**args).view(np.uint64),
                                                       eager(**args).view(np.uint64))
+        self.assertEqual(matrix.tobytes(), original_matrix)
+        self.assertEqual(offsets.tobytes(), original_offsets)
 
     def test_row_region_grouping_and_composition(self):
         rng = np.random.default_rng(18)
