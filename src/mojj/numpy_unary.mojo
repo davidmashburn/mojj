@@ -70,6 +70,7 @@ comptime _WordSign = _UnaryWord["numpy_sign", _Sign]
 comptime _WordFloor = _UnaryWord["numpy_floor", _Libm["floor"]]
 comptime _WordCeil = _UnaryWord["numpy_ceil", _Libm["ceil"]]
 comptime _WordTrunc = _UnaryWord["numpy_trunc", _Libm["trunc"]]
+comptime _WordRint = _UnaryWord["numpy_rint", _Libm["rint"]]
 
 
 struct _Registry[*words: Verb]:
@@ -105,6 +106,7 @@ comptime UnaryRegistry = _Registry[
     _WordFloor,
     _WordCeil,
     _WordTrunc,
+    _WordRint,
 ]
 
 
@@ -162,3 +164,7 @@ def numpy_ceil(y: Noun) raises -> Noun:
 
 def numpy_trunc(y: Noun) raises -> Noun:
     return _WordTrunc.monad(y)
+
+
+def numpy_rint(y: Noun) raises -> Noun:
+    return _WordRint.monad(y)
