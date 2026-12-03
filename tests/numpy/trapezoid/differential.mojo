@@ -29,7 +29,15 @@ def answer(line: StringSlice) raises -> String:
     y.set_shape(dims)
     var left: String
     var right: String
-    if len(parts) > 3 and not (parts[3] == "*"):
+    if len(parts) > 4 and parts[3] == "x":
+        var coordinates = List[Float64]()
+        for token in parts[4].split():
+            coordinates.append(bitcast[DType.float64](Int64(Int(token))))
+        var x = jj.Noun.from_owned_float64(coordinates^)
+        var axis = Int(parts[2])
+        left = encoded(jj.numpy_trapezoid(y, axis, x=x))
+        right = encoded(jj.scipy_integrate_trapezoid(y, axis, x=x))
+    elif len(parts) > 3 and not (parts[3] == "*"):
         var dx = bitcast[DType.float64](Int64(Int(parts[3])))
         if parts[2] == "*":
             left = encoded(jj.numpy_trapezoid(y, dx=dx))
