@@ -25,6 +25,7 @@ from mojj.solve import solve
 from mojj.numpy_signal import numpy_convolve, numpy_correlate
 from mojj.numpy_searchsorted import numpy_searchsorted
 from mojj.numpy_take import NumpyTakeMode, _TakeReader, _gather, numpy_take
+from mojj.numpy_take_along_axis import numpy_take_along_axis
 from mojj._numpy_layout import _numpy_shape_size
 from mojj.numpy_gradient import numpy_gradient
 from mojj.diagonal import diagonal
@@ -92,6 +93,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID = Self(60)
     comptime NUMPY_TAKE = Self(61)
     comptime NAME_INT64 = Self(62)
+    comptime NUMPY_TAKE_ALONG_AXIS = Self(63)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -161,7 +163,10 @@ def emit_array(
     if n.kind == Kind.DYAD:
         # Only a direct index binding changes input storage. Computed indices
         # retain their producer's contract (for example Float64 -> argsort).
-        if op.kind == Kind.NUMPY_TAKE and tree.nodes[n.c].kind == Kind.NAME:
+        if (
+            (op.kind == Kind.NUMPY_TAKE or op.kind == Kind.NUMPY_TAKE_ALONG_AXIS)
+            and tree.nodes[n.c].kind == Kind.NAME
+        ):
             emit_array(tree, n.c, steps, ArrayStep.NAME_INT64)
         else:
             emit_array(tree, n.c, steps)
@@ -185,6 +190,13 @@ def emit_array(
             steps.append(ArrayStep.NUMPY_SEARCHSORTED.code)
         elif op.kind == Kind.NUMPY_TAKE:
             steps.append(ArrayStep.NUMPY_TAKE.code)
+        elif op.kind == Kind.NUMPY_TAKE_ALONG_AXIS:
+            steps.append(ArrayStep.NUMPY_TAKE_ALONG_AXIS.code)
+            if op.a:
+                var along_axis = tree.numbers[tree.nodes[op.a].a].integer
+                steps.append(UInt8(along_axis + 2) if -2 <= along_axis <= 1 else 4)
+            else:
+                steps.append(UInt8(1))
         elif op.kind == Kind.SCIENTIFIC_DYAD:
             var index = dyad_index(tree.name_at(op.position))
             if index < 0:
@@ -884,6 +896,14 @@ def run_array(
                 stack.append(numpy_searchsorted(x, y))
             elif op == ArrayStep.NUMPY_TAKE:
                 stack.append(numpy_take(x, y))
+            elif op == ArrayStep.NUMPY_TAKE_ALONG_AXIS:
+                if pc >= size:
+                    raise Error("missing scientific axis")
+                var along_encoded = Int(program[unsafe_offset=pc])
+                pc += 1
+                if along_encoded >= 4:
+                    raise Error("axis out of range for numpy_take_along_axis")
+                stack.append(numpy_take_along_axis(x, y, along_encoded - 2))
             else:
                 raise Error("invalid scientific operation or arity")
         else:

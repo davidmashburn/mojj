@@ -141,7 +141,8 @@ def prepare(source: str) -> Callable[..., object]:
     """Prepare a vector verb or a named scientific sentence on ndarrays.
 
     Scientific sentences take keyword bindings and return an owned ndarray.
-    Named inputs are Float64, except direct numpy_take indices are Int64.
+    Named inputs are Float64, except direct numpy_take and
+    numpy_take_along_axis indices are Int64.
     Vector verb reductions return a float.
 
     Vector results are owned Float64 ndarrays for ndarray inputs and fresh

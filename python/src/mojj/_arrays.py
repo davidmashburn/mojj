@@ -51,6 +51,7 @@ class Step(IntEnum):
     SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID = 60
     NUMPY_TAKE = 61
     NAME_INT64 = 62
+    NUMPY_TAKE_ALONG_AXIS = 63
 
 
 _AXIS_OPERAND_MAX = 4
@@ -158,6 +159,7 @@ def bind(source, parsed):
                       Step.NUMPY_AVERAGE,
                       Step.NUMPY_AVERAGE_WEIGHTED, Step.SCIPY_SPECIAL_LOGSUMEXP,
                       Step.SCIPY_SPECIAL_SOFTMAX, Step.SCIPY_SPECIAL_LOG_SOFTMAX,
+                      Step.NUMPY_TAKE_ALONG_AXIS,
                       Step.SUM_AXIS,
                       Step.MEAN_AXIS, Step.PROD_AXIS, Step.CUMSUM_AXIS, Step.CUMPROD_AXIS,
                       Step.SCIENTIFIC_UNARY, Step.SCIENTIFIC_PREDICATE, Step.SCIENTIFIC_DYAD):
