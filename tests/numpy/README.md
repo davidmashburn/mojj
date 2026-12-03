@@ -1,6 +1,6 @@
 # Bounded NumPy oracle replay
 
-This corpus records NumPy **2.5.5** results for the Float64 pilot:
+The root replay records NumPy **2.5.5** results for the Float64 pilot:
 `numpy.add`, `numpy.subtract`, `numpy.multiply`, `numpy.divide`, first `numpy.diff`,
 and `numpy.sum`. It contains 62 value cases,
 11 inputs NumPy rejects, and one composed literal expression. Results are
@@ -13,13 +13,20 @@ dtype, rank, or extents must each trigger the corresponding failure.
 From the repository root, with the pinned Pixi toolchain installed:
 
 ```sh
-pixi run mojo run --fp-mode contract=off -I src tests/numpy/replay.mojo
+pixi run test-numpy
 pixi run package
-pixi run mojo run --fp-mode contract=off -I build tests/numpy/replay.mojo
+pixi run package-numpy-smoke
 ```
 
-`replay.mojo` and `_checks.mojo` use Mojo and Mojj only. Python, NumPy, the
-generator, and network access are not required for replay. The `-I build`
+`tests/numpy/run_replays.py` discovers every `tests/numpy/*/replay.mojo` plus the
+root arithmetic replay. Signal replay is excluded and covered by `pixi run
+test-signal`. List the corpus without executing:
+
+```sh
+python3 tests/numpy/run_replays.py --mojj-root src --list-only
+```
+
+`replay.mojo` and `_checks.mojo` use Mojo and Mojj only. The runner uses the Python standard library. The Mojo fixtures run offline. The `-I build`
 invocation resolves Mojj from the built package rather than `src`.
 
 ## Regenerate or check the oracle

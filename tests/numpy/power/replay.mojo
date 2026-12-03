@@ -56,13 +56,15 @@ def main() raises:
         (payload_nan, pos_zero, one),
         (pos_inf, pos_zero, one),
     ]):
-        check_bits(
-            Expr["numpy_power"].dyad(
-                noun(List[UInt64]([pair[0]]), List[Int]()),
-                noun(List[UInt64]([pair[1]]), List[Int]()),
-            ),
-            pair[2],
+        var actual = Expr["numpy_power"].dyad(
+            noun(List[UInt64]([pair[0]]), List[Int]()),
+            noun(List[UInt64]([pair[1]]), List[Int]()),
         )
+        if pair[2] == quiet_nan:
+            assert_true(actual.is_scalar())
+            assert_equal(bitcast[DType.uint64](actual.float_value) & quiet_nan, quiet_nan)
+        else:
+            check_bits(actual, pair[2])
 
     var left = noun(List[UInt64]([one, two]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([neg_one, pos_zero]), List[Int]([2]))

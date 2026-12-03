@@ -409,6 +409,9 @@ def numpy_nextafter(x: Noun, y: Noun) raises -> Noun:
 
 @always_inline
 def _power_float64(left: Float64, right: Float64) -> Float64:
+    # Keep the two power identities even for a signaling NaN on glibc.
+    if left == 1.0 or right == 0.0:
+        return 1.0
     return external_call["pow", Float64](left, right)
 
 

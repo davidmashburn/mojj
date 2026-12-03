@@ -24,7 +24,10 @@ def main() raises:
     assert_equal(bits(numpy_ptp(Noun(List[Float64]([neg_zero]))).as_float()), UInt64(0))
     assert_equal(bits(numpy_ptp(Noun(List[Float64]([5.]))).as_float()), UInt64(0))
 
-    assert_equal(bits(numpy_ptp(Noun(List[Float64]([inf[DType.float64]()]))).as_float()), UInt64(0x7FF8000000000000))
+    var invalid = numpy_ptp(Noun(List[Float64]([inf[DType.float64]()]))).as_float()
+    # Invalid arithmetic produces a quiet NaN with platform-dependent sign and payload.
+    comptime quiet_nan_mask = UInt64(0x7ff8000000000000)
+    assert_equal(bits(invalid) & quiet_nan_mask, quiet_nan_mask)
     assert_equal(numpy_ptp(Noun(List[Float64]([1., inf[DType.float64]()]))).as_float(), inf[DType.float64]())
     var both_infs = Noun(List[Float64]([-inf[DType.float64](), inf[DType.float64]()]))
     assert_equal(numpy_ptp(both_infs).as_float(), inf[DType.float64]())

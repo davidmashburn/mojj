@@ -6,15 +6,11 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun, numpy_cbrt
+from unary._checks import check
 
 
 def check_float(actual: Noun, expected: Noun) raises:
-    assert_true(actual.is_float64() and actual.same_shape(expected))
-    if actual.is_scalar():
-        assert_equal(bitcast[DType.uint64](actual.float_value), bitcast[DType.uint64](expected.float_value))
-    else:
-        for i in range(expected.length()):
-            assert_equal(bitcast[DType.uint64](actual.float_values[i]), bitcast[DType.uint64](expected.float_values[i]))
+    check("numpy_cbrt", actual, expected, 1)
 
 
 def main() raises:

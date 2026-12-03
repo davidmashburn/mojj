@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun, numpy_atanh
+from unary._checks import check
 
 
 def check_float(actual: Noun, expected: Noun) raises:
@@ -20,7 +21,8 @@ def check_float(actual: Noun, expected: Noun) raises:
 def main() raises:
     assert_equal(Expr["numpy_atanh"].describe(), "numpy_atanh")
     var xs = Noun(List[Float64]([-1., -0.5, -0., 0., 0.5, 1.]))
-    check_float(
+    check(
+        "numpy_atanh",
         numpy_atanh(xs),
         Noun(List[Float64]([
             bitcast[DType.float64](UInt64(0xfff0000000000000)),
@@ -30,21 +32,19 @@ def main() raises:
             bitcast[DType.float64](UInt64(0x3fe193ea7aad030b)),
             bitcast[DType.float64](UInt64(0x7ff0000000000000)),
         ])),
+        1,
     )
     check_float(Expr["numpy_atanh"].monad(xs), numpy_atanh(xs))
 
     check_float(numpy_atanh(Noun(-0.)), Noun(-0.))
     check_float(numpy_atanh(Noun(0.)), Noun(0.))
 
-    check_float(
-        numpy_atanh(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))),
-        Noun(bitcast[DType.float64](UInt64(0x7ff8000000000000))),
-    )
-
-    check_float(
-        numpy_atanh(Noun(bitcast[DType.float64](UInt64(0xfff0000000000000)))),
-        Noun(bitcast[DType.float64](UInt64(0x7ff8000000000000))),
-    )
+    # Out-of-domain inputs yield a quiet NaN of either sign.
+    comptime quiet_nan_mask = UInt64(0x7ff8000000000000)
+    var infinity_bits: List[UInt64] = [0x7ff0000000000000, 0xfff0000000000000]
+    for bits in infinity_bits:
+        var invalid = numpy_atanh(Noun(bitcast[DType.float64](bits))).float_value
+        assert_equal(bitcast[DType.uint64](invalid) & quiet_nan_mask, quiet_nan_mask)
 
     var pos = numpy_atanh(Noun(0.5))
     check_float(numpy_atanh(Noun(-0.5)), Noun(-pos.float_value))

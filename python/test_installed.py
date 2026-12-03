@@ -10,7 +10,15 @@ import tempfile
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--numpy-python", help="Optional interpreter with NumPy for array tests")
+    oracle = parser.add_mutually_exclusive_group()
+    oracle.add_argument(
+        "--numpy-python",
+        help="Optional interpreter with NumPy 2.5.5 for prepared-phrase tests; SciPy is optional",
+    )
+    oracle.add_argument(
+        "--reference", action="store_true",
+        help="Also run with pinned NumPy alone and with pinned NumPy and SciPy",
+    )
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parent
     uv = shutil.which("uv")
@@ -33,7 +41,12 @@ def main():
         # -I and -S exclude checkout imports, environment overrides, site packages
         # and therefore NumPy. Import and all evaluations disable process launch.
         subprocess.run([sys.executable, "-I", "-S", *suite], cwd=work, check=True)
-        if arguments.numpy_python:
+        if arguments.reference:
+            for extra in ([], ["--with", "scipy==1.18.0"]):
+                subprocess.run([uv, "run", "--isolated", "--no-project", "--python", "3.13",
+                                "--with", "numpy==2.5.5", *extra, "python", "-I", *suite],
+                               cwd=work, check=True)
+        elif arguments.numpy_python:
             subprocess.run([arguments.numpy_python, "-I", *suite], cwd=work, check=True)
 
 

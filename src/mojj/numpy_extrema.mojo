@@ -120,12 +120,12 @@ def numpy_min(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) ra
 
 
 def numpy_nanmin(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
-    """Minimum skipping NaNs when a finite value is present."""
+    """Minimum skipping NaNs when a non-NaN value is present."""
     return _nanmin(y, axis, keepdims)
 
 
 def numpy_nanmax(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
-    """Maximum skipping NaNs when a finite value is present."""
+    """Maximum skipping NaNs when a non-NaN value is present."""
     return _nanmax(y, axis, keepdims)
 
 

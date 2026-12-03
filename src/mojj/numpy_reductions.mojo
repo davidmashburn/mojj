@@ -131,27 +131,41 @@ def numpy_prod(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) r
     return _reduce(_Product(), y, axis, keepdims)
 
 
+struct _NaNsAsZero[origin: Origin[mut=False]](_Float64Source):
+    var source: _ListSource[Self.origin]
+
+    def __init__(out self, ref[Self.origin] values: List[Float64]):
+        self.source = _ListSource(values)
+
+    def at(self, index: Int) -> Float64:
+        var value = self.source.at(index)
+        return 0.0 if isnan(value) else value
+
+
 @fieldwise_init
-struct _Nansum(_Reduction):
+struct _NanSum[mean: Bool](_Reduction):
     comptime accepts_scalar_axis = True
 
     def scalar(self, value: Float64) -> Float64:
         if isnan(value):
-            return 0.0
+            return nan[DType.float64]() if Self.mean else 0.0
         return 0.0 + value
 
     def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
-        var total = Float64(0.0)
-        for coordinate in range(extent):
-            var value = values[start + coordinate * inner]
-            if not isnan(value):
-                total += value
-        return total
+        # Replacing each NaN in place in the reduction tree preserves grouping.
+        var total = _source_axis_sum(_NaNsAsZero(values), start, extent, inner)
+        comptime if Self.mean:
+            var count = 0
+            for coordinate in range(extent):
+                count += Int(not isnan(values[start + coordinate * inner]))
+            return total / Float64(count) if count else nan[DType.float64]()
+        else:
+            return total
 
 
 def numpy_nansum(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
-    """Sum finite values, skipping NaNs. The empty sum and all-NaN lanes are positive zero."""
-    return _reduce(_Nansum(), y, axis, keepdims)
+    """Sum non-NaN values. The empty sum and all-NaN lanes are positive zero."""
+    return _reduce(_NanSum[False](), y, axis, keepdims)
 
 
 @fieldwise_init
@@ -173,32 +187,10 @@ struct _Nanprod(_Reduction):
 
 
 def numpy_nanprod(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
-    """Multiply finite values, skipping NaNs. The empty product and all-NaN lanes are one."""
+    """Multiply non-NaN values. The empty product and all-NaN lanes are one."""
     return _reduce(_Nanprod(), y, axis, keepdims)
 
 
-@fieldwise_init
-struct _Nanmean(_Reduction):
-    comptime accepts_scalar_axis = True
-
-    def scalar(self, value: Float64) -> Float64:
-        if isnan(value):
-            return nan[DType.float64]()
-        return 0.0 + value
-
-    def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
-        var total = Float64(0.0)
-        var count = 0
-        for coordinate in range(extent):
-            var value = values[start + coordinate * inner]
-            if not isnan(value):
-                total += value
-                count += 1
-        if count == 0:
-            return nan[DType.float64]()
-        return total / Float64(count)
-
-
 def numpy_nanmean(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
-    """Average finite values, skipping NaNs. Empty and all-NaN lanes are quiet NaN."""
-    return _reduce(_Nanmean(), y, axis, keepdims)
+    """Average non-NaN values. Empty and all-NaN lanes are quiet NaN."""
+    return _reduce(_NanSum[True](), y, axis, keepdims)

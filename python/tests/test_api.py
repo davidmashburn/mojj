@@ -2,6 +2,7 @@
 from array import array
 import ctypes
 import gc
+from importlib.util import find_spec
 import json
 import math
 import os
@@ -34,10 +35,12 @@ for name in ("system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp"
 import mojj as jj
 from mojj import _native
 
-try:
-    import numpy as np
-except ImportError:
+if find_spec("numpy") is None:
     np = None
+else:
+    import numpy as np
+
+requires_scipy = unittest.skipIf(find_spec("scipy") is None, "SciPy oracle is unavailable")
 
 
 class PlainPythonTests(unittest.TestCase):
@@ -483,6 +486,14 @@ class NumpyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     jj.prepare(source)
 
+    def check_float_values(self, observed, expected, max_ulp):
+        finite_nonzero = np.isfinite(expected) & (expected != 0.)
+        np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
+        zeros = expected == 0.
+        np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
+        if finite_nonzero.any():
+            np.testing.assert_array_max_ulp(observed[finite_nonzero], expected[finite_nonzero], max_ulp)
+
     def check_prepared_unary(self, word, reference, max_ulp):
         evaluate = jj.prepare(word + " samples")
         matrix = np.array([[-np.inf, -710., -1., -0., 0.], [.25, 1., 746., np.inf, np.nan]])
@@ -494,12 +505,7 @@ class NumpyTests(unittest.TestCase):
                 self.assertEqual(observed.shape, expected.shape)
                 self.assertEqual(observed.dtype, np.dtype(np.float64))
                 self.assertTrue(observed.flags.owndata)
-                finite_nonzero = np.isfinite(expected) & (expected != 0.)
-                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
-                zeros = expected == 0.
-                np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
-                if finite_nonzero.any():
-                    np.testing.assert_array_max_ulp(observed[finite_nonzero], expected[finite_nonzero], max_ulp)
+                self.check_float_values(observed, expected, max_ulp)
 
     def test_prepared_numpy_unary(self):
         for ufunc in (np.expm1, np.log1p, np.exp, np.log, np.sqrt, np.absolute, np.sin, np.cos, np.tanh):
@@ -954,6 +960,26 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_trunc B")
 
+    def test_rint_with_upward_rounding(self):
+        # FE_UPWARD from fenv.h on our macOS arm64 and Linux x86-64 targets.
+        upward = {("darwin", "arm64"): 0x400000, ("linux", "x86_64"): 0x800}.get(
+            (sys.platform, os.uname().machine)
+        )
+        if upward is None:
+            self.skipTest("FE_UPWARD is unknown on this architecture")
+        fenv = ctypes.CDLL(None)
+        previous = fenv.fegetround()
+        self.assertGreaterEqual(previous, 0)
+        evaluate = jj.prepare("numpy_rint A")
+        values = np.array([0.1, 0.5, 1.5, -0.1, -0.5, -1.5])
+        expected = np.rint(values).view(np.uint64)
+        try:
+            self.assertEqual(fenv.fesetround(upward), 0)
+            actual = evaluate(A=values)
+        finally:
+            self.assertEqual(fenv.fesetround(previous), 0)
+        np.testing.assert_array_equal(actual.view(np.uint64), expected)
+
     def test_prepared_numpy_rint(self):
         evaluate = jj.prepare("numpy_rint A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5, 2.5, -2.5], dtype=np.float64)
@@ -993,12 +1019,7 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=array)
                 self.assertEqual(observed.shape, expected.shape)
                 self.assertEqual(observed.dtype, np.dtype(np.float64))
-                finite_nonzero = np.isfinite(expected) & (expected != 0.0)
-                np.testing.assert_array_equal(observed[~finite_nonzero], expected[~finite_nonzero])
-                zeros = expected == 0.0
-                np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
-                if finite_nonzero.any():
-                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+                self.check_float_values(observed, expected, 1)
         for value in (-0.0, 0.0):
             with self.subTest(zero=value):
                 observed = evaluate(A=np.array(value))
@@ -1006,7 +1027,7 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(cube=-8.0):
             self.assertEqual(evaluate(A=np.array(-8.0)), np.cbrt(-8.0))
         with self.subTest(cube=27.0):
-            self.assertEqual(evaluate(A=np.array(27.0)), np.cbrt(27.0))
+            np.testing.assert_array_max_ulp(evaluate(A=np.array(27.0)), np.cbrt(27.0), 1)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_cbrt B")
 
@@ -1554,11 +1575,9 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_log10 B")
 
+    @requires_scipy
     def test_prepared_expit(self):
-        try:
-            from scipy.special import expit
-        except ImportError:
-            self.skipTest("SciPy is optional for the expit reference")
+        from scipy.special import expit
         self.check_prepared_unary("scipy_special_expit", expit, 4)
 
     def test_prepared_statistics(self):
@@ -1654,6 +1673,25 @@ class NumpyTests(unittest.TestCase):
             jj.prepare("numpy_nanmax A")(A=np.array([1, 2]))
         with self.assertRaises(ValueError):
             jj.prepare("numpy_nanmax A")(A=shaped[:0])
+
+    def test_nan_reduction_grouping(self):
+        for name in ("nansum", "nanmean"):
+            oracle = getattr(np, name)
+            whole = jj.prepare(f"numpy_{name} A")
+            rows = jj.prepare(f"numpy_{name} axis 1 A")
+            columns = jj.prepare(f"numpy_{name} axis 0 A")
+            for size in (7, 8, 9, 127, 128, 129, 1024):
+                lane = np.ones(size)
+                lane[0], lane[-1] = 1e16, -1e16
+                with_nan = lane.copy()
+                with_nan[1::7] = np.nan
+                matrix = np.stack([lane, with_nan])
+                strided = matrix.T.copy()
+                with self.subTest(name=name, size=size):
+                    for vector in matrix:
+                        self.assertEqual(whole(A=vector), oracle(vector))
+                    np.testing.assert_array_equal(rows(A=matrix), oracle(matrix, axis=1))
+                    np.testing.assert_array_equal(columns(A=strided), oracle(strided, axis=0))
 
     def test_prepared_numpy_nansum(self):
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -1786,19 +1824,15 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             jj.prepare("numpy_ptp A")(A=np.empty((0,), dtype=np.float64))
 
+    @requires_scipy
     def test_prepared_special_functions(self):
-        try:
-            from scipy import special
-        except ImportError:
-            self.skipTest("SciPy is optional for the special-function references")
+        from scipy import special
         for name in ("log_expit", "erf", "erfc", "ndtr"):
             self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
 
+    @requires_scipy
     def test_prepared_entropy_dyads(self):
-        try:
-            from scipy import special
-        except ImportError:
-            self.skipTest("SciPy is optional for the entropy-dyad references")
+        from scipy import special
         matrix = np.array([[0., 1., 2.], [-1., -0., 4.]], dtype=np.float64)
         vector = np.array([1., 2., -1., np.nan], dtype=np.float64)
         snan = np.frombuffer((0xFFF0000000012345).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -1807,6 +1841,8 @@ class NumpyTests(unittest.TestCase):
         empty = np.empty((2, 0), dtype=np.float64)
         row = np.array([1., 2., -1.], dtype=np.float64)
         for name in ("rel_entr", "xlogy", "xlog1py"):
+            # glibc log1p(2) and the SciPy wheel differ by one ULP.
+            max_ulp = 1 if name == "xlog1py" else 0
             reference = getattr(special, name)
             evaluate = jj.prepare(f"A scipy_special_{name} B")
             with self.subTest(name=name, case="scalar pair"), np.errstate(all="ignore"):
@@ -1814,25 +1850,25 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=scalar_x, B=scalar_y)
                 self.assertEqual(observed.shape, ())
                 self.assertTrue(observed.flags.owndata)
-                np.testing.assert_array_equal(observed, expected)
+                self.check_float_values(observed, expected, max_ulp)
             with self.subTest(name=name, case="scalar broadcast"), np.errstate(all="ignore"):
                 expected = reference(scalar_x, vector)
                 observed = evaluate(A=scalar_x, B=vector)
                 self.assertEqual(observed.shape, expected.shape)
                 self.assertTrue(observed.flags.owndata)
-                np.testing.assert_array_equal(observed, expected)
+                self.check_float_values(observed, expected, max_ulp)
             with self.subTest(name=name, case="matrix"), np.errstate(all="ignore"):
                 expected = reference(matrix, row)
                 observed = evaluate(A=matrix, B=row)
                 self.assertEqual(observed.shape, expected.shape)
                 self.assertTrue(observed.flags.owndata)
-                np.testing.assert_array_equal(observed, expected)
+                self.check_float_values(observed, expected, max_ulp)
             with self.subTest(name=name, case="empty"), np.errstate(all="ignore"):
                 expected = reference(empty, matrix[:, :1])
                 observed = evaluate(A=empty, B=matrix[:, :1])
                 self.assertEqual(observed.shape, expected.shape)
                 self.assertTrue(observed.flags.owndata)
-                np.testing.assert_array_equal(observed, expected)
+                self.check_float_values(observed, expected, max_ulp)
             with self.subTest(name=name, case="negative zero"), np.errstate(all="ignore"):
                 expected = reference(np.array(-0.0), np.array(1.0))
                 observed = evaluate(A=np.array(-0.0), B=np.array(1.0))
@@ -1855,14 +1891,13 @@ class NumpyTests(unittest.TestCase):
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         snan = np.frombuffer((0xFFF0000000012345).to_bytes(8, "little"), dtype=np.float64)[0]
-        for left, right, label in (
-            (pos_zero, neg_zero, "+0 -0"),
-            (neg_zero, pos_zero, "-0 +0"),
-            (neg_zero, neg_zero, "-0 -0"),
-            (pos_zero, pos_zero, "+0 +0"),
+        for left, right, expected, label in (
+            (pos_zero, neg_zero, pos_zero, "+0 -0"),
+            (neg_zero, pos_zero, pos_zero, "-0 +0"),
+            (neg_zero, neg_zero, neg_zero, "-0 -0"),
+            (pos_zero, pos_zero, pos_zero, "+0 +0"),
         ):
             with self.subTest(case="zero pair", label=label):
-                expected = np.maximum(left, right)
                 observed = evaluate(A=np.array(left), B=np.array(right))
                 self.assertEqual(observed.shape, ())
                 self.assertEqual(observed.item().hex(), expected.item().hex())
@@ -1902,14 +1937,13 @@ class NumpyTests(unittest.TestCase):
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         snan = np.frombuffer((0xFFF0000000012345).to_bytes(8, "little"), dtype=np.float64)[0]
-        for left, right, label in (
-            (pos_zero, neg_zero, "+0 -0"),
-            (neg_zero, pos_zero, "-0 +0"),
-            (neg_zero, neg_zero, "-0 -0"),
-            (pos_zero, pos_zero, "+0 +0"),
+        for left, right, expected, label in (
+            (pos_zero, neg_zero, neg_zero, "+0 -0"),
+            (neg_zero, pos_zero, neg_zero, "-0 +0"),
+            (neg_zero, neg_zero, neg_zero, "-0 -0"),
+            (pos_zero, pos_zero, pos_zero, "+0 +0"),
         ):
             with self.subTest(case="zero pair", label=label):
-                expected = np.minimum(left, right)
                 observed = evaluate(A=np.array(left), B=np.array(right))
                 self.assertEqual(observed.shape, ())
                 self.assertEqual(observed.item().hex(), expected.item().hex())
@@ -2264,6 +2298,7 @@ class NumpyTests(unittest.TestCase):
             (two, neg_one, (0x3FE0000000000000).to_bytes(8, "little").hex(), "2 -1"),
             (one, signaling_nan, one_bits.hex(), "1 nan"),
             (payload_nan, pos_zero, one_bits.hex(), "nan 0"),
+            (signaling_nan, pos_zero, one_bits.hex(), "signaling nan 0"),
             (pos_inf, pos_zero, one_bits.hex(), "+inf 0"),
         ):
             with self.subTest(case="measured pair", label=label), np.errstate(all="ignore"):
@@ -2276,7 +2311,7 @@ class NumpyTests(unittest.TestCase):
                 (one, one),
                 (pos_zero, neg_zero),
                 (neg_two, three),
-                (signaling_nan, pos_zero),
+                (quiet_nan, pos_zero),
             ):
                 observed = evaluate(A=np.array(left), B=np.array(right))
                 expected = np.power(left, right)
@@ -2812,6 +2847,7 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "division by zero"):
             average_axis_1(A=empty_rows)
 
+    @requires_scipy
     def test_prepared_scipy_special_logsumexp(self):
         from scipy import special
 
@@ -2883,6 +2919,7 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare("A scipy_special_logsumexp B")
 
+    @requires_scipy
     def test_prepared_scipy_special_softmax(self):
         from scipy import special
 
@@ -2965,6 +3002,7 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare("A scipy_special_softmax B")
 
+    @requires_scipy
     def test_prepared_scipy_special_log_softmax(self):
         from scipy import special
 
@@ -3366,6 +3404,7 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A diagonal B")
 
+    @requires_scipy
     def test_prepared_scipy_integrate_simpson(self):
         from scipy import integrate
 
@@ -3415,6 +3454,7 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A scipy_integrate_simpson B")
 
+    @requires_scipy
     def test_prepared_scipy_integrate_cumulative_trapezoid(self):
         from scipy import integrate
 

@@ -117,11 +117,12 @@ spelled with J's underscore (for example `axis _1`). On scalar inputs, an
 explicit axis is invalid for mean, variance and standard deviation.
 `numpy_var` and `numpy_std` use the population convention. `numpy_min` and
 `numpy_max` accept an optional axis and reject an empty reduced dimension.
-`numpy_nanmin` and `numpy_nanmax` skip NaNs when a lane contains a finite value.
-`numpy_nansum` adds finite values and skips NaNs, with empty and all-NaN lanes
-positive zero. `numpy_nanprod` multiplies finite values and skips NaNs, with
-empty and all-NaN lanes positive one. `numpy_nanmean` averages finite values
-and skips NaNs, with empty and all-NaN lanes quiet NaN. `numpy_ptp` returns
+`numpy_nanmin` and `numpy_nanmax` skip NaNs and include both infinities.
+`numpy_nansum` and `numpy_nanmean` preserve the sum and mean reduction order.
+Each NaN contributes positive zero to the sum and is excluded from the mean's
+count. `numpy_nanprod` multiplies the non-NaN values. On an empty or all-NaN
+lane, the sum is positive zero, the product is one and the mean is quiet NaN.
+`numpy_ptp` returns
 peak-to-peak range with NaN propagation and rejects an empty reduced dimension.
 Sum and product accept
 axes 0 and _1.
@@ -254,11 +255,14 @@ NumPy is absent from that run, and process-launch functions are disabled before
 importing Mojj and throughout all evaluation checks. The temporary installation
 is removed afterward; the existing Python environment is not mutated.
 
-To also test a Python interpreter that already has NumPy:
+To also test a Python interpreter that already has NumPy (SciPy may be absent):
 
 ```sh
 pixi run python3 python/test_installed.py --numpy-python /path/to/numpy-env/bin/python
 ```
+
+`pixi run test-python-reference` tests one wheel in three environments. The first
+has no site packages, the second has NumPy 2.5.5, and the third adds SciPy 1.18.0.
 
 Checks cover scalar/list/tuple results, empty and singleton inputs, positive and
 negative strides, read-only buffers, special floats, integer conversion, output
@@ -271,11 +275,12 @@ A separate Mojo executable specializes 17 scalar phrases and five vector phrases
 at compile time. The installed package runs each against six vectors and checks its result or error against
 that executable, including right-fold rounding, signed zero, NaN and overflow.
 
-Verified locally on Darwin arm64 with pinned Mojo 1.1.0, CPython 3.15.2 without
-NumPy and CPython 3.13.11 with NumPy 2.5.5. Linux builds, other Python minors,
-threaded calls, actual memory exhaustion, malformed/indirect exporters and
-relocation to a clean machine without Pixi have not been verified. No broad
-binary compatibility or redistribution support is established.
+With Mojo 1.1.0, the installed wheel passed all three dependency configurations
+on an M4 Mac and in an emulated x86-64 Linux guest. Both used CPython 3.15.2 for
+the dependency-free run and CPython 3.13 for the reference runs. Further
+verification remains open for other Python minors, threaded calls, actual
+memory exhaustion, malformed or indirect exporters, and relocation to a clean
+machine without Pixi.
 
 ## Private ABI
 

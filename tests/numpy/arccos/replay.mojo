@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun, numpy_arccos
+from unary._checks import check
 
 
 def check_float(actual: Noun, expected: Noun) raises:
@@ -20,7 +21,8 @@ def check_float(actual: Noun, expected: Noun) raises:
 def main() raises:
     assert_equal(Expr["numpy_arccos"].describe(), "numpy_arccos")
     var xs = Noun(List[Float64]([-1., -0.5, -0., 0., 0.5, 1.]))
-    check_float(
+    check(
+        "numpy_arccos",
         numpy_arccos(xs),
         Noun(List[Float64]([
             bitcast[DType.float64](UInt64(0x400921fb54442d18)),
@@ -30,6 +32,7 @@ def main() raises:
             bitcast[DType.float64](UInt64(0x3ff0c152382d7365)),
             bitcast[DType.float64](UInt64(0x0)),
         ])),
+        1,
     )
     check_float(Expr["numpy_arccos"].monad(xs), numpy_arccos(xs))
 

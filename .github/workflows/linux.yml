@@ -11,8 +11,12 @@ permissions:
 
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [source, package, python]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.suite == 'source' && 60 || 30 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,11 +26,21 @@ jobs:
           pixi-version: v0.81.0
           locked: true
       - run: pixi run test-docs
+        if: matrix.suite == 'source'
       - run: pixi run docs
+        if: matrix.suite == 'source'
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        if: matrix.suite == 'python'
+      - run: pixi run test-python-reference
+        if: matrix.suite == 'python'
       - run: pixi run test
+        if: matrix.suite == 'source'
       - run: pixi run demo
+        if: matrix.suite == 'source'
       - run: pixi run package-smoke
+        if: matrix.suite == 'package'
       - run: pixi run compare-j --fetch-j --conformance-only
+        if: matrix.suite == 'source'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && hashFiles('build/reference/results.json') != '' }}
         with:

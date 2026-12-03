@@ -3,6 +3,7 @@
 from std.ffi import external_call
 from std.math import isinf, isnan, nan
 from std.memory import bitcast
+from std.sys import llvm_intrinsic
 
 from ._unary_word import _UnaryWord
 from ._verb_base import Verb
@@ -21,6 +22,16 @@ struct _Libm[symbol: StringLiteral](ScalarOp):
     @staticmethod
     def describe() -> String:
         return String(Self.symbol)
+
+
+struct _RoundEven(ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return llvm_intrinsic["llvm.roundeven.f64", Float64](x)
+
+    @staticmethod
+    def describe() -> String:
+        return "rint"
 
 
 struct _Absolute(ScalarOp):
@@ -242,7 +253,7 @@ comptime _WordSign = _UnaryWord["numpy_sign", _Sign]
 comptime _WordFloor = _UnaryWord["numpy_floor", _Libm["floor"]]
 comptime _WordCeil = _UnaryWord["numpy_ceil", _Libm["ceil"]]
 comptime _WordTrunc = _UnaryWord["numpy_trunc", _Libm["trunc"]]
-comptime _WordRint = _UnaryWord["numpy_rint", _Libm["rint"]]
+comptime _WordRint = _UnaryWord["numpy_rint", _RoundEven]
 comptime _WordCbrt = _UnaryWord["numpy_cbrt", _Libm["cbrt"]]
 comptime _WordLog2 = _UnaryWord["numpy_log2", _Libm["log2"]]
 comptime _WordLog10 = _UnaryWord["numpy_log10", _Libm["log10"]]

@@ -211,6 +211,12 @@ The shape-preserving unary words are `numpy_absolute`, `numpy_acosh`, `numpy_ang
 `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_ndtr`,
 `scipy_special_entr`, `numpy_sign`, `numpy_ceil`, `numpy_conjugate`, `numpy_floor`, `numpy_imag`, `numpy_nan_to_num`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_real`, `numpy_reciprocal`, `numpy_rint`, and `numpy_cbrt`. The broadcasting dyadic words are
 `scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power`.
+`numpy_rint` rounds halfway values to the nearest even integer and preserves
+signed zero, independent of the caller's floating-point rounding mode.
+`numpy_power` returns one when the base is one or the exponent is zero, including
+when the other operand is NaN.
+For a pair of opposite signed zeros, `numpy_maximum` returns +0 and
+`numpy_minimum` returns −0 in either operand order.
 For example, `numpy_log1p numpy_absolute y` applies both operations to each
 Float64 value. The same names are available as typed Mojo functions.
 
@@ -232,18 +238,15 @@ grouping can change the low bits of a sum, particularly after cancellation.
 `numpy_min` and `numpy_max` reduce all elements or one signed axis. An empty
 reduced dimension raises an error. With equal zeros, minimum prefers −0.0 and
 maximum prefers +0.0. With multiple NaNs, Mojj returns the first in the lane.
-`numpy_nanmin` reduces finite values and skips NaNs when any finite value is
-present; an all-NaN lane returns the first NaN with the quiet bit set.
-`numpy_nanmax` behaves the same way for maximum, with mixed signed-zero ties
-resolving to positive zero.
-`numpy_nansum` adds finite values and skips NaNs. Each lane starts at positive
-zero, so an empty lane, an all-NaN lane, and a lone NaN or negative zero become
-positive zero.
-`numpy_nanprod` multiplies finite values and skips NaNs. Each lane starts at
-positive one, so an empty lane, an all-NaN lane, and a lone NaN become one.
-`numpy_nanmean` averages finite values and skips NaNs. An empty lane, an
-all-NaN lane, and a lone NaN become quiet NaN. A lone negative zero becomes
-positive zero.
+`numpy_nanmin` and `numpy_nanmax` skip NaNs and include both infinities.
+An all-NaN lane returns the first NaN with the quiet bit set. Mixed signed-zero
+ties follow the same rules as minimum and maximum.
+
+`numpy_nansum` and `numpy_nanmean` use the same summation order as sum and mean,
+replacing each NaN with positive zero. The mean divides by the count of non-NaN
+values, including infinities. An empty or all-NaN lane sums to positive zero
+and averages to quiet NaN. A lone negative zero sums and averages to positive zero.
+`numpy_nanprod` multiplies the non-NaN values. An empty or all-NaN lane gives one.
 `numpy_ptp` returns maximum minus minimum with NaN propagation. A lone finite
 value, including signed zero, is positive zero. A lone infinity is quiet NaN.
 With multiple NaNs, Mojj returns the first in the lane with the quiet bit set.
