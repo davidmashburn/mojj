@@ -220,6 +220,13 @@ For a pair of opposite signed zeros, `numpy_maximum` returns +0 and
 For example, `numpy_log1p numpy_absolute y` applies both operations to each
 Float64 value. The same names are available as typed Mojo functions.
 
+`numpy_logical_not` accepts Bool, Int64 and Float64 nouns and returns a Bool
+noun with the same shape. It is true only for false Bool, integer zero, and
+either floating zero. NaNs (including signaling NaNs) and infinities return
+false. It also composes with `numpy_any`, `numpy_all` and
+`numpy_count_nonzero`, for example `numpy_count_nonzero of numpy_logical_not`
+or `numpy_any axis _1 of numpy_logical_not`.
+
 The kernels read owned row-major nouns, including values produced by Mojj
 transpose and reverse. Each array result owns fresh storage. For the example
 above, add, diff, and sum allocate element buffers of 48, 32, and 16 bytes.

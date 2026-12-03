@@ -7,6 +7,7 @@ from std.sys import size_of
 
 from ._numpy_layout import _numpy_shape_size, _validate_bool, _validate_float64, _validate_int64
 from .nouns import Noun, VECTOR_RANK
+from .numpy_truth import _float_truth, _int_truth
 
 
 struct _Predicate:
@@ -16,6 +17,7 @@ struct _Predicate:
     comptime SIGN = 3
     comptime POSITIVE_INFINITY = 4
     comptime NEGATIVE_INFINITY = 5
+    comptime LOGICAL_NOT = 6
 
 
 @always_inline
@@ -32,8 +34,20 @@ def _test[kind: Int](value: Float64) -> Bool:
         return bitcast[DType.uint64](value) == 0x7ff0000000000000
     elif kind == _Predicate.NEGATIVE_INFINITY:
         return bitcast[DType.uint64](value) == 0xfff0000000000000
+    elif kind == _Predicate.LOGICAL_NOT:
+        return not _float_truth(value)
     else:
         return bitcast[DType.int64](value) < 0
+
+
+@always_inline
+def _int_not(value: Int) -> Bool:
+    return not _int_truth(value)
+
+
+@always_inline
+def _bool_not(value: Bool) -> Bool:
+    return not value
 
 
 def _negative(value: Int) -> Bool:
@@ -73,6 +87,10 @@ def _classify[kind: Int](y: Noun) raises -> Noun:
     if y.is_int():
         comptime if kind == _Predicate.SIGN:
             return _map[Int, _negative](y, y.int_value, y.int_values)
+    comptime if kind == _Predicate.LOGICAL_NOT:
+        if y.is_int():
+            return _map[Int, _int_not](y, y.int_value, y.int_values)
+        return _map[Bool, _bool_not](y, y.bool_value, y.bool_values)
     # All integer and Bool values are finite. Bool has no sign bit.
     comptime value = kind == _Predicate.FINITE
     var out = Noun(value)
@@ -111,3 +129,8 @@ def numpy_isposinf(y: Noun) raises -> Noun:
 def numpy_isneginf(y: Noun) raises -> Noun:
     """Return whether each value is negative infinity."""
     return _classify[_Predicate.NEGATIVE_INFINITY](y)
+
+
+def numpy_logical_not(y: Noun) raises -> Noun:
+    """Return true for either floating zero, integer zero, or false Bool."""
+    return _classify[_Predicate.LOGICAL_NOT](y)

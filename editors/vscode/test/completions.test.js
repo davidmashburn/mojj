@@ -75,9 +75,11 @@ test("completes registered reductions and their axis modifiers", () => {
 });
 
 test("completes predicate words without an axis modifier", () => {
-  const h = fixture("numpy_is", "numpy_signbit ");
+  const h = fixture("numpy_is", "numpy_signbit ", "numpy_logical_n", "numpy_logical_not ");
   assert.deepEqual(h.items(0).map(i => i.label), ["numpy_isfinite", "numpy_isinf", "numpy_isnan", "numpy_isneginf", "numpy_isposinf"]);
   assert.deepEqual(h.items(1, "numpy_signbit ".length, " "), []);
+  assert.deepEqual(h.items(2).map(i => i.label), ["numpy_logical_not"]);
+  assert.deepEqual(h.items(3, "numpy_logical_not ".length, " "), []);
 });
 
 

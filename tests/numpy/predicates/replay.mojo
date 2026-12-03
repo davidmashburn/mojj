@@ -6,8 +6,10 @@ from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj._predicate_words import PREDICATES, predicate_index
 from mojj.numpy_predicates import _Predicate
+from mojj._mapped_numpy_truth import _supports_truth_axis
+from mojj._syntax import Kind, parse
 
-from mojj import Expr, Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_isneginf, numpy_isposinf, numpy_signbit
+from mojj import Expr, Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_isneginf, numpy_isposinf, numpy_logical_not, numpy_signbit, numpy_any, numpy_all, numpy_count_nonzero
 
 
 def check(actual: Noun, expected: Noun) raises:
@@ -25,13 +27,47 @@ def check_signed(y: Noun, positive: Noun, negative: Noun) raises:
     check(Expr["numpy_isneginf"].monad(y), negative)
 
 
+def check_count(actual: Noun, expected: Noun) raises:
+    assert_true(actual.is_int() and actual.same_shape(expected))
+    if actual.is_scalar():
+        assert_equal(actual.int_value, expected.int_value)
+    else:
+        assert_equal(actual.int_values, expected.int_values)
+
+
+def check_not(y: Noun, expected: Noun) raises:
+    check(numpy_logical_not(y), expected)
+    check(Expr["numpy_logical_not"].monad(y), expected)
+    check(Expr["numpy_any of numpy_logical_not"].monad(y), numpy_any(expected))
+    check(Expr["numpy_all of numpy_logical_not"].monad(y), numpy_all(expected))
+    check_count(Expr["numpy_count_nonzero of numpy_logical_not"].monad(y), numpy_count_nonzero(expected))
+    # Axis zero is a strided fallback on these matrices; -1 is contiguous.
+    check(Expr["numpy_any axis 0 of numpy_logical_not"].monad(y), numpy_any(expected, 0))
+    check(Expr["numpy_all axis 0 of numpy_logical_not"].monad(y), numpy_all(expected, 0))
+    check_count(Expr["numpy_count_nonzero axis 0 of numpy_logical_not"].monad(y), numpy_count_nonzero(expected, 0))
+    check(Expr["numpy_any axis _1 of numpy_logical_not"].monad(y), numpy_any(expected, -1))
+    check(Expr["numpy_all axis _1 of numpy_logical_not"].monad(y), numpy_all(expected, -1))
+    check_count(Expr["numpy_count_nonzero axis _1 of numpy_logical_not"].monad(y), numpy_count_nonzero(expected, -1))
+
+
 def main() raises:
     # Classifier tags are append-only; prepared programs use these indices.
-    comptime assert len(PREDICATES) == 6
+    comptime assert len(PREDICATES) == 7
+    comptime assert _Predicate.POSITIVE_INFINITY == 4 and _Predicate.NEGATIVE_INFINITY == 5
+    comptime assert _Predicate.LOGICAL_NOT == 6
     comptime assert _Predicate.FINITE == 0 and _Predicate.INFINITE == 1
     comptime assert _Predicate.NAN == 2 and _Predicate.SIGN == 3
     assert_equal(predicate_index("numpy_isposinf"), 4)
     assert_equal(predicate_index("numpy_isneginf"), 5)
+    assert_equal(predicate_index("numpy_logical_not"), 6)
+    var parsed = parse("numpy_logical_not")
+    assert_equal(parsed.error, "")
+    assert_true(parsed.nodes[parsed.root].kind == Kind.SCIENTIFIC_PREDICATE)
+    assert_equal(Expr["numpy_logical_not"].describe(), "numpy_logical_not")
+    assert_equal(Expr["numpy_count_nonzero of numpy_logical_not"].describe(), "compose_all(numpy_count_nonzero, numpy_logical_not)")
+    check(Expr["numpy_logical_not 0 1"].value(), Noun(List[Bool]([True,False])))
+    check(Expr["numpy_logical_not _0. 0. 2. _3. _ __"].value(), Noun(List[Bool]([True,True,False,False,False,False])))
+    check(Expr["numpy_logical_not _9223372036854775808 0 9223372036854775807"].value(), Noun(List[Bool]([False,True,False])))
     var a2 = Noun(List[Float64]([-0., 2., -3., -4.])).with_shape([2, 2])
     check(Expr["numpy_signbit"].monad(a2), Noun(List[Bool]([True, False, True, True])).with_shape([2, 2]))
     check(Expr["numpy_isfinite"].monad(a2), numpy_isfinite(a2))
@@ -78,8 +114,45 @@ def main() raises:
     for word in words:
         var value = bitcast[DType.float64](word)
         levels.append(value)
+        check_not(Noun(value), Noun((word & 0x7fffffffffffffff) == 0))
         check_signed(Noun(value), Noun(word == 0x7ff0000000000000), Noun(word == 0xfff0000000000000))
     var a = Noun.from_owned_float64(levels^).with_shape([2, 1, 8])
+    var not_mask = Noun(List[Bool](length=16, fill=False)).with_shape([2,1,8])
+    not_mask.bool_values[0] = True
+    not_mask.bool_values[1] = True
+    check_not(a, not_mask)
+    var ints = Noun(List[Int]([Int.MIN, 0, Int.MAX, -1, 0, 1])).with_shape([2,3])
+    var bools = Noun(List[Bool]([True, False, True, False, False, True])).with_shape([2,3])
+    check_not(ints, Noun(List[Bool]([False,True,False,False,True,False])).with_shape([2,3]))
+    check_not(bools, Noun(List[Bool]([False,True,False,True,True,False])).with_shape([2,3]))
+    assert_true(not _supports_truth_axis[_Predicate.LOGICAL_NOT](ints, 0))
+    assert_true(not _supports_truth_axis[_Predicate.LOGICAL_NOT](bools, 0))
+    assert_true(_supports_truth_axis[_Predicate.LOGICAL_NOT](ints, -1))
+    assert_true(_supports_truth_axis[_Predicate.LOGICAL_NOT](bools, -1))
+    assert_true(_supports_truth_axis[_Predicate.FINITE](ints, 0))
+    assert_true(_supports_truth_axis[_Predicate.SIGN](bools, 0))
+    assert_true(not _supports_truth_axis[_Predicate.SIGN](ints, 0))
+    for value in [Int.MIN, -1, 0, 1, Int.MAX]:
+        check_not(Noun(value), Noun(value == 0))
+    check_not(Noun(True), Noun(False))
+    check_not(Noun(False), Noun(True))
+    check_not(Noun(List[Float64]()), Noun(List[Bool]()))
+    check_not(Noun(List[Int]()), Noun(List[Bool]()))
+    check_not(Noun(List[Bool]()), Noun(List[Bool]()))
+    check_not(Noun(List[Float64]()).with_shape([2,0,3]), Noun(List[Bool]()).with_shape([2,0,3]))
+    check_not(Noun(List[Int]()).with_shape([2,0,3]), Noun(List[Bool]()).with_shape([2,0,3]))
+    check_not(Noun(List[Bool]()).with_shape([2,0,3]), Noun(List[Bool]()).with_shape([2,0,3]))
+    # A fresh mask owns storage, and classification leaves source bits intact.
+    var owned = numpy_logical_not(a)
+    owned.bool_values[0] = False
+    check(numpy_logical_not(a), not_mask)
+    assert_equal(ints.int_values, [Int.MIN, 0, Int.MAX, -1, 0, 1])
+    assert_equal(bools.bool_values, [True, False, True, False, False, True])
+    with assert_raises(contains="numpy_logical_not requires one argument"):
+        _ = Expr["numpy_logical_not"].dyad(a, a)
+    comptime assert Expr["numpy_logical_not axis 0"].ast.error != ""
+    with assert_raises(contains="axis out of range"):
+        _ = Expr["numpy_all axis 3 of numpy_logical_not"].monad(a)
     check(numpy_isfinite(a), Noun(List[Bool]([True,True,True,True,False,False,False,False,True,True,True,True,False,False,True,True])).with_shape([2,1,8]))
     check(numpy_isinf(a), Noun(List[Bool]([False,False,False,False,True,True,False,False,False,False,False,False,False,False,False,False])).with_shape([2,1,8]))
     check(numpy_isnan(a), Noun(List[Bool]([False,False,False,False,False,False,True,True,False,False,False,False,True,True,False,False])).with_shape([2,1,8]))
@@ -123,12 +196,18 @@ def main() raises:
     invalid.float_values.append(2.)
     with assert_raises(contains="malformed Bool noun storage"):
         _ = numpy_signbit(invalid)
+    with assert_raises(contains="malformed Bool noun storage"):
+        _ = numpy_logical_not(invalid)
     a.rank = 4
     with assert_raises(contains="malformed Float64 noun shape"):
         _ = numpy_isinf(a)
+    with assert_raises(contains="malformed Float64 noun shape"):
+        _ = numpy_logical_not(a)
     var rank65 = Noun(-1).with_shape(List[Int](length=65, fill=1))
     with assert_raises(contains="at most 64 dimensions"):
         _ = numpy_signbit(rank65)
     var oversized = Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1])
     with assert_raises(contains="shape byte count overflows"):
         _ = numpy_isnan(oversized)
+    with assert_raises(contains="shape byte count overflows"):
+        _ = numpy_logical_not(oversized)

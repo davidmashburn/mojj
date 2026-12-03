@@ -499,7 +499,7 @@ numpy.log2,callable,great,Real unary kernel fits ScalarOp and Map
 numpy.logaddexp,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.logaddexp2,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.logical_and,callable,great,Core numeric case fits an existing atomic dyad
-numpy.logical_not,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
+numpy.logical_not,callable,great,Numeric classification fits the shared Boolean predicate map
 numpy.logical_or,callable,great,Core numeric case fits an existing atomic dyad
 numpy.logical_xor,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.logspace,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map

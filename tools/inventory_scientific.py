@@ -37,7 +37,7 @@ def classify(name, obj):
                 "numpy.logical_or", "numpy.equal", "numpy.not_equal"}:
         return Fit.GREAT, "Core numeric case fits an existing atomic dyad"
     if name in {"numpy.isfinite", "numpy.isinf", "numpy.isnan", "numpy.signbit",
-                "numpy.isposinf", "numpy.isneginf"}:
+                "numpy.isposinf", "numpy.isneginf", "numpy.logical_not"}:
         return Fit.GREAT, "Numeric classification fits the shared Boolean predicate map"
     if name.startswith("numpy.polynomial."):
         return Fit.MIDDLE, "Needs coefficient layout and polynomial basis conventions"
