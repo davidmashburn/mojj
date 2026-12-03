@@ -110,10 +110,11 @@ test("completes i0e as a monadic verb without axis", () => {
   assert.deepEqual(h.items(1, "scipy_special_i0e ".length, " "), []);
 });
 
-test("completes i1e as a monadic verb without axis", () => {
-  const h = fixture("scipy_special_i1", "scipy_special_i1e ");
+test("completes i1 and i1e as distinct monadic verbs without axis", () => {
+  const h = fixture("scipy_special_i1", "scipy_special_i1 ", "scipy_special_i1e ");
   const items = h.items(0);
-  assert.deepEqual(items.map(item => item.label), ["scipy_special_i1e"]);
-  assert.equal(items[0].kind, h.kinds.Function);
-  assert.deepEqual(h.items(1, "scipy_special_i1e ".length, " "), []);
+  assert.deepEqual(items.map(item => item.label), ["scipy_special_i1", "scipy_special_i1e"]);
+  assert.ok(items.every(item => item.kind === h.kinds.Function));
+  assert.deepEqual(h.items(1, "scipy_special_i1 ".length, " "), []);
+  assert.deepEqual(h.items(2, "scipy_special_i1e ".length, " "), []);
 });

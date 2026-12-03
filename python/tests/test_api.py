@@ -2313,6 +2313,70 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
+    def test_prepared_i1(self):
+        # Input and output bits from SciPy 1.18.0.
+        cases = (
+            (0x0000000000000000, 0x0000000000000000),
+            (0x8000000000000000, 0x0000000000000000),
+            (0x0000000000000001, 0x0000000000000001),
+            (0x8000000000000001, 0x8000000000000001),
+            (0x0000000000000003, 0x0000000000000002),
+            (0x0000000000000005, 0x0000000000000003),
+            (0x001fffffffffffff, 0x0010000000000000),
+            (0x0020000000000000, 0x0010000000000001),
+            (0x401d54f1efe3cb77, 0x406aa97e6f59db01),
+            (0x401fa86000000000, 0x40770d7966fe85de),
+            (0x4020000000000000, 0x4078fdf85e466079),
+            (0x4020000000000038, 0x4078fdf85e466312),
+            (0x40862e42fefa39ee, 0x7f8ea6b608fac639),
+            (0x40862e42fefa39ef, 0x7f8ea6b608faca0d),
+            (0x40862e42fefa39f0, 0x7ff0000000000000),
+            (0x4086300000000000, 0x7ff0000000000000),
+            (0x40864fe69ff9fec7, 0x7ff0000000000000),
+            (0x40864fe69ff9fec8, 0x7ff0000000000000),
+            (0x40864fe69ff9fec9, 0x7ff0000000000000),
+            (0x4086500000000000, 0x7ff0000000000000),
+            (0x7fefffffffffffff, 0x7ff0000000000000),
+            (0xffefffffffffffff, 0xfff0000000000000),
+            (0x7ff0000000000000, 0x7ff8000000000000),
+            (0xfff0000000000000, 0xfff8000000000000),
+            (0x7ff800000000002a, 0x7ff800000000002a),
+            (0x8000000000000003, 0x8000000000000002),
+            (0xc020000000000000, 0xc078fdf85e466079),
+            (0xc086300000000000, 0xfff0000000000000),
+            (0xc0862e42fefa39ef, 0xff8ea6b608faca0d),
+            (0x7ff0000000000001, 0x7ff8000000000001),
+        )
+        matrix, scipy_ref = (
+            column.copy().view(np.float64).reshape(5, 6) for column in np.array(cases, dtype=np.uint64).T
+        )
+        matrix.flags.writeable = False
+        for source in ("scipy_special_i1 A", "scipy_special_i1 numpy_positive A"):
+            evaluate = jj.prepare(source)
+            for index in (np.s_[:], np.s_[0], np.s_[::-1, ::-2], np.s_[:0], np.s_[:, :0], np.s_[0, :0]):
+                values = matrix[index]
+                with self.subTest(source=source, shape=values.shape, strides=values.strides):
+                    actual = evaluate(A=values)
+                    self.assertEqual(actual.shape, values.shape)
+                    self.assertEqual(actual.dtype, np.dtype(np.float64))
+                    self.assertTrue(actual.flags.owndata)
+                    self.assertFalse(np.shares_memory(actual, values))
+                    self.check_float_values(actual, scipy_ref[index], 8)
+                    expected = scipy_ref[index]
+                    finite = np.isfinite(expected)
+                    difference = np.abs(actual[finite] - expected[finite])
+                    self.assertTrue(np.all(difference <= 2.e-15 * np.abs(expected[finite]) + np.finfo(np.float64).smallest_subnormal))
+                    zeros = expected == 0.
+                    np.testing.assert_array_equal(np.signbit(actual[zeros]), np.signbit(expected[zeros]))
+        for source in ("A scipy_special_i1 B", "scipy_special_i1 axis 0 A"):
+            with self.assertRaises(ValueError):
+                jj.prepare(source)
+
+    @requires_scipy
+    def test_prepared_i1_reference(self):
+        from scipy import special
+        self.check_prepared_unary("scipy_special_i1", special.i1, 8)
+
     def test_prepared_logit(self):
         # Exact-input mathematics rounded at 1280/1600 bits; pinned SciPy 1.18.0.
         # Frozen references require neither SciPy nor mpmath at evaluation time.

@@ -168,6 +168,7 @@
     "scipy_special_exprel",
     "scipy_special_i0",
     "scipy_special_i0e",
+    "scipy_special_i1",
     "scipy_special_i1e",
     "scipy_special_log_expit",
     "scipy_special_log_softmax",
