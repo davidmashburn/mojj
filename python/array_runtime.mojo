@@ -24,7 +24,8 @@ from mojj.matmul import matmul
 from mojj.solve import solve
 from mojj.numpy_signal import numpy_convolve, numpy_correlate
 from mojj.numpy_searchsorted import numpy_searchsorted
-from mojj.numpy_take import numpy_take
+from mojj.numpy_take import NumpyTakeMode, _TakeReader, _gather, numpy_take
+from mojj._numpy_layout import _numpy_shape_size
 from mojj.numpy_gradient import numpy_gradient
 from mojj.diagonal import diagonal
 from mojj.numpy_permutations import numpy_transpose
@@ -520,6 +521,41 @@ def _borrow_closed_region(
     return region.reduce(matrix.data.value(), offset.data.value(), matrix.first, matrix.second)
 
 
+def _borrow_take(
+    program: Pointer[UInt8, ImmutAnyOrigin],
+    views: Pointer[ArrayView, ImmutAnyOrigin], nviews: Int,
+) raises -> Noun:
+    # The caller recognizes the complete NAME a NAME_INT64 b TAKE program.
+    # Validate in eager operand order before reading either borrowed buffer.
+    var left = Int(program[unsafe_offset=1])
+    var right = Int(program[unsafe_offset=3])
+    if left >= nviews:
+        raise Error("invalid scientific input index")
+    ref data = views[unsafe_offset=left]
+    var source_dims = data.validated_shape()
+    if right >= nviews:
+        raise Error("invalid scientific input index")
+    ref indices = views[unsafe_offset=right]
+    var dims = indices.validated_shape()
+    _ = _numpy_shape_size["numpy_take"](source_dims, 8)
+    _ = _numpy_shape_size["numpy_take"](dims, 8)
+    var values: Optional[Pointer[Float64, ImmutAnyOrigin]] = None
+    var positions: Optional[Pointer[Int, ImmutAnyOrigin]] = None
+    if data.count:
+        values = Pointer[Float64, ImmutAnyOrigin](unsafe_from_address=Int(UInt(data.data.value())))
+    if indices.count:
+        positions = Pointer[Int, ImmutAnyOrigin](unsafe_from_address=Int(UInt(indices.data.value())))
+    var source = _TakeReader(Float64(0), values)
+    var index_reader = _TakeReader(Int(0), positions)
+    var gathered = _gather(
+        source, index_reader, indices.count, NumpyTakeMode.RAISE,
+        1, data.count, 1, indices.count,
+    )
+    var result = Noun.from_owned_float64(gathered^)
+    result.set_shape(dims)
+    return result^
+
+
 def _try_axis_region(
     program: Pointer[UInt8, ImmutAnyOrigin], size: Int, mut pc: Int, mut stack: List[Noun],
 ) raises:
@@ -628,6 +664,12 @@ def run_array(
     program: Pointer[UInt8, ImmutAnyOrigin], size: Int,
     views: Pointer[ArrayView, ImmutAnyOrigin], nviews: Int,
 ) raises -> Noun:
+    if (
+        size == 5 and ArrayStep(program[]) == ArrayStep.NAME
+        and ArrayStep(program[unsafe_offset=2]) == ArrayStep.NAME_INT64
+        and ArrayStep(program[unsafe_offset=4]) == ArrayStep.NUMPY_TAKE
+    ):
+        return _borrow_take(program, views, nviews)
     var pc = 0
     if ArrayStep(program[]) == ArrayStep.AXIS_REGION:
         var borrowed = _borrow_closed_region(program, size, views, nviews)
