@@ -9,7 +9,7 @@ from ._unary_word import _UnaryWord
 from ._verb_base import Verb
 from .core import ScalarOp, Sqrt
 from .nouns import Noun
-from .scipy_special import _WordI0e, _WordErf, _WordErfc, _WordExprel, _WordLogExpit, _WordLogit, _WordNdtr, _WordSoftplus
+from .scipy_special import _WordI0e, _WordI1e, _WordErf, _WordErfc, _WordExprel, _WordLogExpit, _WordLogit, _WordNdtr, _WordSoftplus
 from .scientific import Expm1, Log1p, _Libm
 from .scipy_entropy import _WordEntr
 
@@ -337,6 +337,7 @@ comptime UnaryRegistry = _Registry[
     _WordSoftplus,
     _WordLogit,
     _WordI0e,
+    _WordI1e,
 ]
 
 

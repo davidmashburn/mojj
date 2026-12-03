@@ -254,4 +254,4 @@ def main() raises:
     check_point(0xfff8000000000000, 0x7ff8000000000000, 0x7ff8000000000000)
     check_point(0x7ff0000000000001, 0x7ff8000000000000, 0xfff8000000000001)
     check_point(0xfff0000000000001, 0x7ff8000000000000, 0x7ff8000000000001)
-    print("Float64 i0e replay passed: 64 frozen lanes, all 50 registry indices, 55 coefficients and mapping contracts")
+    print("Float64 i0e replay passed: 64 frozen lanes, registry indices 0 through 49, 55 coefficients and mapping contracts")

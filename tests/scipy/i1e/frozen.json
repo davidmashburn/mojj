@@ -1,0 +1,344 @@
+{
+  "source_pin": "f7b85f505a94fd398024478d2e747b01dd2d7a6d",
+  "scipy": "1.18.0",
+  "lanes": 64,
+  "math_and_scipy_independent_budgets": {
+    "max_ulp": 8,
+    "rtol": 2e-15,
+    "atol": "0x0.0000000000001p-1022"
+  },
+  "upstream_evidence_sha256": {
+    "i1.h": "a17ce1b204fa57432d48155af9c064050c051f7d5e78febe6310b232bd68ca2a",
+    "chbevl.h": "1ba1c984555b84a9175c137f6556e8ad15860463ba3cd000439fb3a4e6285c10",
+    "tables.json": "e984d460b0af25a9a2e0ee523d867733b6fc661e75150812dee0c4e2bd32af2f",
+    "cases.jsonl": "6b0ccb8afa9e9902ec6a87a86a01a473eb33d3ac163f2fa3ac62580e16b86ba3",
+    "confirmation-cases.jsonl": "6f8dcd902f57076a26e988c2bcfd8c022db084e2215a12bd1582641134b8df64",
+    "oracle.jsonl": "8850f2c647970589704b2ff7e7fd08863cb504e76190fe6e014a330b7498bdf8",
+    "confirmation-oracle.jsonl": "d1e64426363cf67fd88ba5e85046e6a6d7d7cf083ec6366069fe06d758e892b6",
+    "results-scipy-1.18.0.jsonl": "f21a2e29def567ce62f1b7d224840ee8d3ac7dda78f3082fdf361277ff525269",
+    "confirmation-results-scipy-1.18.0.jsonl": "a39958f9c6202c99a5460a1bef031d85a179b44edd4915296e915be4800878f5",
+    "named-diagnostics.json": "174180359b27c3e0907efa86829aa5447bd6d1d9b1fe5e5835f170fb91e4c2ae"
+  },
+  "cases": [
+    {
+      "input_bits": "0000000000000000",
+      "mathematical_bits": "0000000000000000",
+      "scipy_bits": "0000000000000000"
+    },
+    {
+      "input_bits": "0000000000000001",
+      "mathematical_bits": "0000000000000000",
+      "scipy_bits": "0000000000000001"
+    },
+    {
+      "input_bits": "0000000000000002",
+      "mathematical_bits": "0000000000000001",
+      "scipy_bits": "0000000000000001"
+    },
+    {
+      "input_bits": "0000000000000003",
+      "mathematical_bits": "0000000000000001",
+      "scipy_bits": "0000000000000002"
+    },
+    {
+      "input_bits": "0000000000000004",
+      "mathematical_bits": "0000000000000002",
+      "scipy_bits": "0000000000000002"
+    },
+    {
+      "input_bits": "0000000000000005",
+      "mathematical_bits": "0000000000000002",
+      "scipy_bits": "0000000000000003"
+    },
+    {
+      "input_bits": "0000000000000006",
+      "mathematical_bits": "0000000000000003",
+      "scipy_bits": "0000000000000003"
+    },
+    {
+      "input_bits": "0000000000000007",
+      "mathematical_bits": "0000000000000003",
+      "scipy_bits": "0000000000000004"
+    },
+    {
+      "input_bits": "0000000000000008",
+      "mathematical_bits": "0000000000000004",
+      "scipy_bits": "0000000000000004"
+    },
+    {
+      "input_bits": "0000000000000009",
+      "mathematical_bits": "0000000000000004",
+      "scipy_bits": "0000000000000005"
+    },
+    {
+      "input_bits": "000000000000000a",
+      "mathematical_bits": "0000000000000005",
+      "scipy_bits": "0000000000000005"
+    },
+    {
+      "input_bits": "000000000000000b",
+      "mathematical_bits": "0000000000000005",
+      "scipy_bits": "0000000000000006"
+    },
+    {
+      "input_bits": "000fffffffffffff",
+      "mathematical_bits": "0007ffffffffffff",
+      "scipy_bits": "0008000000000000"
+    },
+    {
+      "input_bits": "0010000000000000",
+      "mathematical_bits": "0008000000000000",
+      "scipy_bits": "0008000000000000"
+    },
+    {
+      "input_bits": "0010000000000001",
+      "mathematical_bits": "0008000000000000",
+      "scipy_bits": "0008000000000001"
+    },
+    {
+      "input_bits": "001ffffffffffffe",
+      "mathematical_bits": "000fffffffffffff",
+      "scipy_bits": "0010000000000000"
+    },
+    {
+      "input_bits": "001fffffffffffff",
+      "mathematical_bits": "000fffffffffffff",
+      "scipy_bits": "0010000000000000"
+    },
+    {
+      "input_bits": "0020000000000000",
+      "mathematical_bits": "0010000000000000",
+      "scipy_bits": "0010000000000001"
+    },
+    {
+      "input_bits": "401c000000000000",
+      "mathematical_bits": "3fc236889cd346ad",
+      "scipy_bits": "3fc236889cd346aa"
+    },
+    {
+      "input_bits": "401ed22000000000",
+      "mathematical_bits": "3fc1759b56789b05",
+      "scipy_bits": "3fc1759b56789afe"
+    },
+    {
+      "input_bits": "401fa86000000000",
+      "mathematical_bits": "3fc140b2ceccb980",
+      "scipy_bits": "3fc140b2ceccb979"
+    },
+    {
+      "input_bits": "401fffffffffffec",
+      "mathematical_bits": "3fc12b94cad917cb",
+      "scipy_bits": "3fc12b94cad917c8"
+    },
+    {
+      "input_bits": "401ffffffffffffe",
+      "mathematical_bits": "3fc12b94cad917c7",
+      "scipy_bits": "3fc12b94cad917c6"
+    },
+    {
+      "input_bits": "401fffffffffffff",
+      "mathematical_bits": "3fc12b94cad917c6",
+      "scipy_bits": "3fc12b94cad917c6"
+    },
+    {
+      "input_bits": "4020000000000000",
+      "mathematical_bits": "3fc12b94cad917c6",
+      "scipy_bits": "3fc12b94cad917c4"
+    },
+    {
+      "input_bits": "4020000000000001",
+      "mathematical_bits": "3fc12b94cad917c6",
+      "scipy_bits": "3fc12b94cad917c6"
+    },
+    {
+      "input_bits": "4020000000000002",
+      "mathematical_bits": "3fc12b94cad917c5",
+      "scipy_bits": "3fc12b94cad917c5"
+    },
+    {
+      "input_bits": "4086300000000000",
+      "mathematical_bits": "3f8ea582f55bf479",
+      "scipy_bits": "3f8ea582f55bf479"
+    },
+    {
+      "input_bits": "408f400000000000",
+      "mathematical_bits": "3f89d3c26834858b",
+      "scipy_bits": "3f89d3c26834858c"
+    },
+    {
+      "input_bits": "4090000000000000",
+      "mathematical_bits": "3f8985e03d6d5c16",
+      "scipy_bits": "3f8985e03d6d5c15"
+    },
+    {
+      "input_bits": "7fe1ccf385ebc8a0",
+      "mathematical_bits": "1fe11dda54905d54",
+      "scipy_bits": "1fe11dda54905d54"
+    },
+    {
+      "input_bits": "7fefffffffffffff",
+      "mathematical_bits": "1fd9884533d43651",
+      "scipy_bits": "1fd9884533d43652"
+    },
+    {
+      "input_bits": "7ff0000000000000",
+      "mathematical_bits": "0000000000000000",
+      "scipy_bits": "0000000000000000"
+    },
+    {
+      "input_bits": "7ff8000000000000",
+      "mathematical_bits": "7ff8000000000000",
+      "scipy_bits": "fff8000000000000"
+    },
+    {
+      "input_bits": "8000000000000000",
+      "mathematical_bits": "0000000000000000",
+      "scipy_bits": "0000000000000000"
+    },
+    {
+      "input_bits": "8000000000000001",
+      "mathematical_bits": "8000000000000000",
+      "scipy_bits": "8000000000000001"
+    },
+    {
+      "input_bits": "8000000000000002",
+      "mathematical_bits": "8000000000000001",
+      "scipy_bits": "8000000000000001"
+    },
+    {
+      "input_bits": "8000000000000003",
+      "mathematical_bits": "8000000000000001",
+      "scipy_bits": "8000000000000002"
+    },
+    {
+      "input_bits": "8000000000000004",
+      "mathematical_bits": "8000000000000002",
+      "scipy_bits": "8000000000000002"
+    },
+    {
+      "input_bits": "8000000000000005",
+      "mathematical_bits": "8000000000000002",
+      "scipy_bits": "8000000000000003"
+    },
+    {
+      "input_bits": "8000000000000006",
+      "mathematical_bits": "8000000000000003",
+      "scipy_bits": "8000000000000003"
+    },
+    {
+      "input_bits": "8000000000000007",
+      "mathematical_bits": "8000000000000003",
+      "scipy_bits": "8000000000000004"
+    },
+    {
+      "input_bits": "8000000000000008",
+      "mathematical_bits": "8000000000000004",
+      "scipy_bits": "8000000000000004"
+    },
+    {
+      "input_bits": "8000000000000009",
+      "mathematical_bits": "8000000000000004",
+      "scipy_bits": "8000000000000005"
+    },
+    {
+      "input_bits": "800000000000000a",
+      "mathematical_bits": "8000000000000005",
+      "scipy_bits": "8000000000000005"
+    },
+    {
+      "input_bits": "800fffffffffffff",
+      "mathematical_bits": "8007ffffffffffff",
+      "scipy_bits": "8008000000000000"
+    },
+    {
+      "input_bits": "8010000000000000",
+      "mathematical_bits": "8008000000000000",
+      "scipy_bits": "8008000000000000"
+    },
+    {
+      "input_bits": "8010000000000001",
+      "mathematical_bits": "8008000000000000",
+      "scipy_bits": "8008000000000001"
+    },
+    {
+      "input_bits": "801fffffffffffff",
+      "mathematical_bits": "800fffffffffffff",
+      "scipy_bits": "8010000000000000"
+    },
+    {
+      "input_bits": "8020000000000000",
+      "mathematical_bits": "8010000000000000",
+      "scipy_bits": "8010000000000001"
+    },
+    {
+      "input_bits": "c01c000000000000",
+      "mathematical_bits": "bfc236889cd346ad",
+      "scipy_bits": "bfc236889cd346aa"
+    },
+    {
+      "input_bits": "c01fffffffffffec",
+      "mathematical_bits": "bfc12b94cad917cb",
+      "scipy_bits": "bfc12b94cad917c8"
+    },
+    {
+      "input_bits": "c01ffffffffffffe",
+      "mathematical_bits": "bfc12b94cad917c7",
+      "scipy_bits": "bfc12b94cad917c6"
+    },
+    {
+      "input_bits": "c01fffffffffffff",
+      "mathematical_bits": "bfc12b94cad917c6",
+      "scipy_bits": "bfc12b94cad917c6"
+    },
+    {
+      "input_bits": "c020000000000000",
+      "mathematical_bits": "bfc12b94cad917c6",
+      "scipy_bits": "bfc12b94cad917c4"
+    },
+    {
+      "input_bits": "c020000000000001",
+      "mathematical_bits": "bfc12b94cad917c6",
+      "scipy_bits": "bfc12b94cad917c6"
+    },
+    {
+      "input_bits": "c020000000000002",
+      "mathematical_bits": "bfc12b94cad917c5",
+      "scipy_bits": "bfc12b94cad917c5"
+    },
+    {
+      "input_bits": "c086300000000000",
+      "mathematical_bits": "bf8ea582f55bf479",
+      "scipy_bits": "bf8ea582f55bf479"
+    },
+    {
+      "input_bits": "c08f400000000000",
+      "mathematical_bits": "bf89d3c26834858b",
+      "scipy_bits": "bf89d3c26834858c"
+    },
+    {
+      "input_bits": "c090000000000000",
+      "mathematical_bits": "bf8985e03d6d5c16",
+      "scipy_bits": "bf8985e03d6d5c15"
+    },
+    {
+      "input_bits": "ffe1ccf385ebc8a0",
+      "mathematical_bits": "9fe11dda54905d54",
+      "scipy_bits": "9fe11dda54905d54"
+    },
+    {
+      "input_bits": "ffefffffffffffff",
+      "mathematical_bits": "9fd9884533d43651",
+      "scipy_bits": "9fd9884533d43652"
+    },
+    {
+      "input_bits": "fff0000000000000",
+      "mathematical_bits": "8000000000000000",
+      "scipy_bits": "8000000000000000"
+    },
+    {
+      "input_bits": "fff8000000000000",
+      "mathematical_bits": "7ff8000000000000",
+      "scipy_bits": "fff8000000000000"
+    }
+  ]
+}

@@ -1930,6 +1930,133 @@ class NumpyTests(unittest.TestCase):
         for name in ("log_expit", "erf", "erfc", "ndtr"):
             self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
 
+    def test_prepared_i1e(self):
+        # Exact-input mathematics rounded at 100/160 decimal digits; pinned SciPy 1.18.0.
+        # Frozen references require neither SciPy nor mpmath at evaluation time.
+        cases = (
+            (0x0000000000000000, 0x0000000000000000, 0x0000000000000000),
+            (0x0000000000000001, 0x0000000000000000, 0x0000000000000001),
+            (0x0000000000000002, 0x0000000000000001, 0x0000000000000001),
+            (0x0000000000000003, 0x0000000000000001, 0x0000000000000002),
+            (0x0000000000000004, 0x0000000000000002, 0x0000000000000002),
+            (0x0000000000000005, 0x0000000000000002, 0x0000000000000003),
+            (0x0000000000000006, 0x0000000000000003, 0x0000000000000003),
+            (0x0000000000000007, 0x0000000000000003, 0x0000000000000004),
+            (0x0000000000000008, 0x0000000000000004, 0x0000000000000004),
+            (0x0000000000000009, 0x0000000000000004, 0x0000000000000005),
+            (0x000000000000000a, 0x0000000000000005, 0x0000000000000005),
+            (0x000000000000000b, 0x0000000000000005, 0x0000000000000006),
+            (0x000fffffffffffff, 0x0007ffffffffffff, 0x0008000000000000),
+            (0x0010000000000000, 0x0008000000000000, 0x0008000000000000),
+            (0x0010000000000001, 0x0008000000000000, 0x0008000000000001),
+            (0x001ffffffffffffe, 0x000fffffffffffff, 0x0010000000000000),
+            (0x001fffffffffffff, 0x000fffffffffffff, 0x0010000000000000),
+            (0x0020000000000000, 0x0010000000000000, 0x0010000000000001),
+            (0x401c000000000000, 0x3fc236889cd346ad, 0x3fc236889cd346aa),
+            (0x401ed22000000000, 0x3fc1759b56789b05, 0x3fc1759b56789afe),
+            (0x401fa86000000000, 0x3fc140b2ceccb980, 0x3fc140b2ceccb979),
+            (0x401fffffffffffec, 0x3fc12b94cad917cb, 0x3fc12b94cad917c8),
+            (0x401ffffffffffffe, 0x3fc12b94cad917c7, 0x3fc12b94cad917c6),
+            (0x401fffffffffffff, 0x3fc12b94cad917c6, 0x3fc12b94cad917c6),
+            (0x4020000000000000, 0x3fc12b94cad917c6, 0x3fc12b94cad917c4),
+            (0x4020000000000001, 0x3fc12b94cad917c6, 0x3fc12b94cad917c6),
+            (0x4020000000000002, 0x3fc12b94cad917c5, 0x3fc12b94cad917c5),
+            (0x4086300000000000, 0x3f8ea582f55bf479, 0x3f8ea582f55bf479),
+            (0x408f400000000000, 0x3f89d3c26834858b, 0x3f89d3c26834858c),
+            (0x4090000000000000, 0x3f8985e03d6d5c16, 0x3f8985e03d6d5c15),
+            (0x7fe1ccf385ebc8a0, 0x1fe11dda54905d54, 0x1fe11dda54905d54),
+            (0x7fefffffffffffff, 0x1fd9884533d43651, 0x1fd9884533d43652),
+            (0x7ff0000000000000, 0x0000000000000000, 0x0000000000000000),
+            (0x7ff8000000000000, 0x7ff8000000000000, 0xfff8000000000000),
+            (0x8000000000000000, 0x0000000000000000, 0x0000000000000000),
+            (0x8000000000000001, 0x8000000000000000, 0x8000000000000001),
+            (0x8000000000000002, 0x8000000000000001, 0x8000000000000001),
+            (0x8000000000000003, 0x8000000000000001, 0x8000000000000002),
+            (0x8000000000000004, 0x8000000000000002, 0x8000000000000002),
+            (0x8000000000000005, 0x8000000000000002, 0x8000000000000003),
+            (0x8000000000000006, 0x8000000000000003, 0x8000000000000003),
+            (0x8000000000000007, 0x8000000000000003, 0x8000000000000004),
+            (0x8000000000000008, 0x8000000000000004, 0x8000000000000004),
+            (0x8000000000000009, 0x8000000000000004, 0x8000000000000005),
+            (0x800000000000000a, 0x8000000000000005, 0x8000000000000005),
+            (0x800fffffffffffff, 0x8007ffffffffffff, 0x8008000000000000),
+            (0x8010000000000000, 0x8008000000000000, 0x8008000000000000),
+            (0x8010000000000001, 0x8008000000000000, 0x8008000000000001),
+            (0x801fffffffffffff, 0x800fffffffffffff, 0x8010000000000000),
+            (0x8020000000000000, 0x8010000000000000, 0x8010000000000001),
+            (0xc01c000000000000, 0xbfc236889cd346ad, 0xbfc236889cd346aa),
+            (0xc01fffffffffffec, 0xbfc12b94cad917cb, 0xbfc12b94cad917c8),
+            (0xc01ffffffffffffe, 0xbfc12b94cad917c7, 0xbfc12b94cad917c6),
+            (0xc01fffffffffffff, 0xbfc12b94cad917c6, 0xbfc12b94cad917c6),
+            (0xc020000000000000, 0xbfc12b94cad917c6, 0xbfc12b94cad917c4),
+            (0xc020000000000001, 0xbfc12b94cad917c6, 0xbfc12b94cad917c6),
+            (0xc020000000000002, 0xbfc12b94cad917c5, 0xbfc12b94cad917c5),
+            (0xc086300000000000, 0xbf8ea582f55bf479, 0xbf8ea582f55bf479),
+            (0xc08f400000000000, 0xbf89d3c26834858b, 0xbf89d3c26834858c),
+            (0xc090000000000000, 0xbf8985e03d6d5c16, 0xbf8985e03d6d5c15),
+            (0xffe1ccf385ebc8a0, 0x9fe11dda54905d54, 0x9fe11dda54905d54),
+            (0xffefffffffffffff, 0x9fd9884533d43651, 0x9fd9884533d43652),
+            (0xfff0000000000000, 0x8000000000000000, 0x8000000000000000),
+            (0xfff8000000000000, 0x7ff8000000000000, 0xfff8000000000000),
+        )
+        inputs, mathematical, scipy = np.array(cases, dtype=np.uint64).T.copy()
+        matrix = inputs.view(np.float64).reshape(8, 8)
+        references = (mathematical.view(np.float64).reshape(8, 8),
+                      scipy.view(np.float64).reshape(8, 8))
+        readonly = matrix.copy()
+        readonly.flags.writeable = False
+        for source in ("scipy_special_i1e A", "scipy_special_i1e numpy_positive A"):
+            evaluate = jj.prepare(source)
+            for values, wants in (
+                (matrix, references), (readonly, references),
+                (matrix.reshape(-1), tuple(want.reshape(-1) for want in references)),
+                (matrix.reshape(-1)[::-3], tuple(want.reshape(-1)[::-3] for want in references)),
+                (matrix.T, tuple(want.T for want in references)),
+                (matrix[:, ::-2], tuple(want[:, ::-2] for want in references)),
+                (matrix[:0], tuple(want[:0] for want in references)),
+                (matrix[:, :0], tuple(want[:, :0] for want in references)),
+                (np.empty((0,), dtype=np.float64), (np.empty((0,)), np.empty((0,)))),
+                (matrix[0, 0:1].reshape(()), tuple(want[0, 0:1].reshape(()) for want in references)),
+                (matrix[3, 0:1].reshape(()), tuple(want[3, 0:1].reshape(()) for want in references)),
+            ):
+                with self.subTest(source=source, shape=values.shape, strides=values.strides):
+                    before = values.view(np.uint64).copy()
+                    actual = evaluate(A=values)
+                    self.assertEqual(actual.shape, values.shape)
+                    self.assertEqual(actual.dtype, np.dtype(np.float64))
+                    self.assertTrue(actual.flags.owndata)
+                    self.assertFalse(np.shares_memory(actual, values))
+                    special = (values == 0.) | np.isinf(values)
+                    special_bits = np.where(values[special] < 0., np.uint64(0x8000000000000000), np.uint64(0))
+                    np.testing.assert_array_equal(actual[special].view(np.uint64), special_bits)
+                    for want in wants:
+                        finite = np.isfinite(want)
+                        observed = actual[finite]
+                        expected = want[finite]
+                        self.assertTrue(np.all(np.isfinite(observed)))
+                        np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
+                        ob = observed.view(np.uint64)
+                        eb = expected.view(np.uint64)
+                        self.assertTrue(np.all(np.maximum(ob, eb) - np.minimum(ob, eb) <= 8))
+                        self.assertTrue(np.all(np.abs(observed - expected) <= 2e-15 * np.abs(expected) + np.nextafter(0., 1.)))
+                    nan_bits = actual.view(np.uint64)[np.isnan(actual)]
+                    self.assertTrue(np.all((nan_bits & np.uint64(0x0008000000000000)) != 0))
+                    np.testing.assert_array_equal(values.view(np.uint64), before)
+            actual = evaluate(A=matrix)
+            actual[0, 0] = 42.0
+            np.testing.assert_array_equal(matrix.view(np.uint64), inputs.reshape(8, 8))
+            np.testing.assert_array_equal(evaluate(A=matrix).view(np.uint64), evaluate(A=matrix.copy()).view(np.uint64))
+            for values in (matrix.reshape(2, 4, 8), np.empty((2, 0, 3), dtype=np.float64)):
+                with self.assertRaisesRegex(ValueError, "rank zero, one or two"):
+                    evaluate(A=values)
+            for values in (np.array([1], dtype=np.int64), np.array([1], dtype=np.float32),
+                           np.array([True], dtype=np.bool_)):
+                with self.assertRaises(TypeError):
+                    evaluate(A=values)
+        for source in ("A scipy_special_i1e B", "scipy_special_i1e axis 0 A"):
+            with self.assertRaises(ValueError):
+                jj.prepare(source)
+
     def test_prepared_i0e(self):
         # Exact-input mathematics rounded at 100/160 decimal digits; pinned SciPy 1.18.0.
         # Frozen references require neither SciPy nor mpmath at evaluation time.
