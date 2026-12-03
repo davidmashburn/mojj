@@ -80,6 +80,14 @@ class ExplainTest(unittest.TestCase):
             ("verb", "numpy_positive"), ("noun", "A"),
         ])
 
+    def test_cbrt_composition(self):
+        phrase = "scipy_special_cbrt of numpy_positive A"
+        result = self.ranges(phrase)
+        self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
+            ("verb", "scipy_special_cbrt"), ("conjunction", "of"),
+            ("verb", "numpy_positive"), ("noun", "A"),
+        ])
+
     def test_logical_not_predicate(self):
         word = "numpy_logical_not"
         result = self.ranges(f"{word} A")

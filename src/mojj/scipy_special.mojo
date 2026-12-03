@@ -208,3 +208,10 @@ comptime _WordScipyI1 = _UnaryWord["scipy_special_i1", I1]
 
 def scipy_special_i1(y: Noun) raises -> Noun:
     return _WordScipyI1.monad(y)
+
+
+comptime _WordScipyCbrt = _UnaryWord["scipy_special_cbrt", _Libm["cbrt"]]
+
+
+def scipy_special_cbrt(y: Noun) raises -> Noun:
+    return _WordScipyCbrt.monad(y)
