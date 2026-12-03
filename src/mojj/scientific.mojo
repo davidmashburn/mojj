@@ -84,9 +84,10 @@ struct _Panels[
     """Borrow adjacent samples. Callers bound indices to the validated intervals."""
     var y: Pointer[Float64, Self.o]
     var spacing: Self.S
+    var inner: Int
 
     def at(self, index: Int) -> Float64:
-        var adjacent = self.y[unsafe_offset=index + 1] + self.y[unsafe_offset=index]
+        var adjacent = self.y[unsafe_offset=(index + 1) * self.inner] + self.y[unsafe_offset=index * self.inner]
         # Each panel rounds before either an ordered prefix or a pairwise sum.
         return _rounded_intermediate(self.spacing.at(index) * adjacent / 2.0)
 
@@ -97,7 +98,7 @@ def _total_area[S: _Float64Source](panels: S, count: Int) -> Float64:
 
 def trapezoid(y: List[Float64], dx: Float64 = 1.0) -> Float64:
     """Trapezoidal integral of uniformly spaced samples."""
-    return _total_area(_Panels(y.unsafe_ptr(), _UniformSpacing(dx)), len(y) - 1)
+    return _total_area(_Panels(y.unsafe_ptr(), _UniformSpacing(dx), 1), len(y) - 1)
 
 
 def _check_coordinates(y: List[Float64], x: List[Float64]) raises:
@@ -111,7 +112,7 @@ def trapezoid(y: List[Float64], x: List[Float64]) raises -> Float64:
     Requires one coordinate per sample.
     """
     _check_coordinates(y, x)
-    return _total_area(_Panels(y.unsafe_ptr(), _CoordinateSpacing(x.unsafe_ptr())), len(y) - 1)
+    return _total_area(_Panels(y.unsafe_ptr(), _CoordinateSpacing(x.unsafe_ptr()), 1), len(y) - 1)
 
 
 def _partial_areas[S: _Float64Source](
@@ -137,7 +138,7 @@ def cumulative_trapezoid(
     y: List[Float64], dx: Float64 = 1.0, *, initial: Optional[Float64] = None
 ) raises -> List[Float64]:
     """Return a partial integral per interval. Pass initial=0.0 to prepend zero."""
-    return _partial_areas(len(y), _Panels(y.unsafe_ptr(), _UniformSpacing(dx)), initial)
+    return _partial_areas(len(y), _Panels(y.unsafe_ptr(), _UniformSpacing(dx), 1), initial)
 
 
 def cumulative_trapezoid(
@@ -145,7 +146,7 @@ def cumulative_trapezoid(
 ) raises -> List[Float64]:
     """Accumulate panels in supplied coordinate order, optionally prepending zero."""
     _check_coordinates(y, x)
-    return _partial_areas(len(y), _Panels(y.unsafe_ptr(), _CoordinateSpacing(x.unsafe_ptr())), initial)
+    return _partial_areas(len(y), _Panels(y.unsafe_ptr(), _CoordinateSpacing(x.unsafe_ptr()), 1), initial)
 
 
 def packbits(bits: List[Int]) -> List[UInt8]:

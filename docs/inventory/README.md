@@ -272,6 +272,10 @@ x log(y) and x log(1 + y). Both give positive zero when x is zero and y is
 any non-NaN value. The binary operations accept owned Float64 scalars and
 arrays with trailing-axis broadcasting. [High-precision checks](../../tests/scipy/entropy/holdout.py)
 
+## Trapezoidal integration along an array axis
+
+`jj.numpy_trapezoid(y, axis=-1)` and `jj.scipy_integrate_trapezoid(y, axis=-1)` integrate an owned Float64 array at unit spacing. Both typed calls remove the chosen axis, which defaults to the last axis. Lanes with zero or one sample integrate to positive zero. The list overloads of `jj.trapezoid` also accept a scalar spacing or explicit sample coordinates. [Axis examples and numerical checks](../../tests/numpy/trapezoid/README.md)
+
 ## Cumulative trapezoidal integration
 
 `jj.scipy_integrate_cumulative_trapezoid(y, dx=1.0, axis=-1)` returns
