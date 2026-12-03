@@ -161,6 +161,7 @@
     "scipy_special_erf",
     "scipy_special_erfc",
     "scipy_special_expit",
+    "scipy_special_exprel",
     "scipy_special_log_expit",
     "scipy_special_log_softmax",
     "scipy_special_logsumexp",
