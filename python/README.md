@@ -100,6 +100,8 @@ Float64 result has the index shape. Negative indices count from the end;
 out-of-bounds indices raise `ValueError`. Indices are read exactly, including
 values beyond 2**53. Noncontiguous or unaligned inputs use aligned C-order
 scratch storage. Axis and mode operands are not supported by preparation.
+A complete direct-name take borrows these normalized buffers during gather,
+using the same checked kernel as owned take and returning an owned result.
 Computed indices such as `A numpy_take numpy_argsort B` use their producer's
 input contract (`B` remains Float64). A name used as both Float64 data and
 direct Int64 indices is rejected during preparation.
@@ -201,8 +203,11 @@ accepted. When the entire sentence is a recognized axis reduction over named
 inputs, the reducer borrows their aligned C-order buffers for that call. An
 unaligned or non-C-contiguous view first needs a layout conversion. Empty
 matrices, incompatible operand shapes, and reductions that produce a NaN
-use the ordinary operations on owned input copies. Other sentences also
-materialize their input nouns. [Borrowed-input measurements](../tests/perf/fusion-research/prepared-borrow/README.md)
+use the ordinary operations on owned input copies.
+[Axis input-copy measurements](../tests/perf/fusion-research/prepared-borrow/README.md)
+
+A complete `A numpy_take B` sentence borrows its normalized inputs. Composed
+takes and other sentences outside these paths materialize their input nouns.
 
 The result is copied
 into a fresh ndarray: Float64 for arithmetic, Boolean for predicates and truth

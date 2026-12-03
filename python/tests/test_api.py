@@ -309,6 +309,79 @@ class NativeContractTests(unittest.TestCase):
         self.assertIs(status, _native.Status.DOMAIN_ERROR)
         self.assertIn(b"alignment", bytes(self.diagnostic))
 
+    def test_take_descriptor_guards_and_recovery(self):
+        data = (ctypes.c_double * 3)(10., 20., 30.)
+        indices = (ctypes.c_int64 * 2)(-1, 0)
+        valid = (
+            (ctypes.addressof(data), 3, 1, 3, 0),
+            (ctypes.addressof(indices), 2, 1, 2, 0),
+        )
+        maximum = (1 << 63) - 1
+        invalid = (
+            (None, 1, -1, 1, 0),
+            (None, 1, 3, 1, 1),
+            (None, -1, 1, -1, 0),
+            (None, 1, 1, 2, 0),
+            (None, 1, 0, 0, 0),
+            (ctypes.addressof(data) + 1, 1, 1, 1, 0),
+            ((1 << 64) - 8, 1, 1, 1, 0),
+            (None, maximum, 1, maximum, 0),
+            (None, 0, 2, maximum, 0),
+            (None, 0, 2, 0, maximum),
+            (None, 0, 2, maximum, 2),
+        )
+        direct = bytes([17, 0, 62, 1, 61])
+        # Transpose is an identity for this vector result. The extra instruction
+        # makes the full program use the eager interpreter, with the same take.
+        eager = direct + bytes([55])
+
+        def evaluate(program, descriptors):
+            views = (_native.ArrayView * 2)(*(_native.ArrayView(*v) for v in descriptors))
+            result = _native.ArrayResult(0, 0, -1, 0, 0, 0)
+            status = _native.library.mojj_python_run_array(
+                program, len(program), views, 2, ctypes.byref(result),
+                self.diagnostic, len(self.diagnostic),
+            )
+            message = bytes(self.diagnostic).split(b"\0", 1)[0]
+            if _native.Status(status) is _native.Status.OK:
+                try:
+                    self.assertEqual((result.rank, result.first, result.storage), (1, 2, 0))
+                    self.assertEqual(list((ctypes.c_double * 2).from_address(result.data)), [30., 10.])
+                finally:
+                    _native.library.mojj_python_release_array(result.owner)
+            else:
+                self.assertEqual((result.owner, result.data, result.rank), (0, 0, -1))
+            return _native.Status(status), message
+
+        for operand in range(2):
+            for descriptor in invalid:
+                descriptors = list(valid)
+                descriptors[operand] = descriptor
+                with self.subTest(operand=operand, descriptor=descriptor):
+                    observed = evaluate(direct, descriptors)
+                    self.assertIs(observed[0], _native.Status.DOMAIN_ERROR)
+                    self.assertEqual(observed, evaluate(eager, descriptors))
+                    self.assertIs(evaluate(direct, valid)[0], _native.Status.OK)
+        # Descriptor errors retain eager left-to-right operand validation order.
+        both_invalid = [invalid[8], invalid[0]]
+        self.assertEqual(evaluate(direct, both_invalid), evaluate(eager, both_invalid))
+        for program in (bytes([17, 2, 62, 1, 61]), bytes([17, 0, 62, 2, 61])):
+            self.assertEqual(evaluate(program, valid),
+                             (_native.Status.DOMAIN_ERROR, b"invalid scientific input index"))
+        # Empty descriptors may carry null buffers; no reader may dereference them.
+        views = (_native.ArrayView * 2)(_native.ArrayView(None, 0, 2, 0, 3),
+                                         _native.ArrayView(None, 0, 2, 2, 0))
+        result = _native.ArrayResult(0, 0, -1, 0, 0, 0)
+        status = _native.library.mojj_python_run_array(
+            direct, len(direct), views, 2, ctypes.byref(result),
+            self.diagnostic, len(self.diagnostic),
+        )
+        self.assertIs(_native.Status(status), _native.Status.OK)
+        try:
+            self.assertEqual((result.rank, result.first, result.second), (2, 2, 0))
+        finally:
+            _native.library.mojj_python_release_array(result.owner)
+
     def test_predicate_and_reduction_wire_tags(self):
         def encoded(source):
             program = (ctypes.c_uint8 * 32)()
@@ -4249,6 +4322,42 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(result, [5., 0., 2.])
         result[0] = 99.
         self.assertEqual(result[0], 99.)
+
+    def test_prepared_numpy_take_matches_eager_bits_and_aliasing(self):
+        direct = jj.prepare("A numpy_take B")
+        eager = jj.prepare("numpy_positive (A numpy_take B)")
+        bits = np.array([0, 0x8000000000000000, 0x7ff0000000000001,
+                         0xfff8000000000023, 0x7ff0000000000000,
+                         0xfff0000000000000], dtype=np.uint64)
+        matrix = bits.view(np.float64).reshape(2, 3)
+        for data in (matrix, matrix.T, matrix[::-1, ::-1]):
+            for indices in (np.array(-1, dtype=np.int64),
+                            np.array([[0, -1], [-data.size, 2]], dtype=np.int64),
+                            np.empty((2, 0), dtype=np.int64)):
+                expected = np.asarray(np.take(data, indices))
+                for function in (direct, eager):
+                    with self.subTest(shape=data.shape, strides=data.strides, index_shape=indices.shape):
+                        actual = function(A=data, B=indices)
+                        self.assertEqual(actual.shape, indices.shape)
+                        np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+                        self.assertTrue(actual.flags.owndata)
+                        self.assertFalse(np.shares_memory(actual, data))
+        # Data and indices can alias the same allocation under different dtypes.
+        # Neither reading nor an OOB failure may write through either operand.
+        storage = np.array([0, -1, 1, 0], dtype=np.int64)
+        data, indices = storage.view(np.float64), storage[:2]
+        expected = np.take(data, indices)
+        original = storage.copy()
+        data.flags.writeable = indices.flags.writeable = False
+        for _ in range(3):
+            with self.assertRaisesRegex(ValueError, "out of bounds"):
+                direct(A=data, B=np.array(np.iinfo(np.int64).min, dtype=np.int64))
+            actual = direct(A=data, B=indices)
+            np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+            np.testing.assert_array_equal(storage, original)
+            self.assertFalse(np.shares_memory(actual, storage))
+        storage[:] = 0
+        np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
 
     def test_prepared_numpy_searchsorted(self):
         searchsorted = jj.prepare("A numpy_searchsorted B")
