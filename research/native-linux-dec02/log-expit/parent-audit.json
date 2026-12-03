@@ -1,0 +1,660 @@
+{
+  "job": 47044275781,
+  "experiment": "8dcabe231408eeed2a2c20476cc36c4f54a77e9f",
+  "rows": 3072,
+  "blocks": 768,
+  "exact_replays": {
+    "default": {
+      "rows": 5538,
+      "exact": true
+    },
+    "contract-off": {
+      "rows": 5538,
+      "exact": true
+    }
+  },
+  "steal_fraction": 0.0,
+  "decision": "hold-inconclusive-or-no-useful-gain",
+  "cells": [
+    {
+      "mode": "default",
+      "n": 0,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 3.711774109342523,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 0,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 2.635091912312229,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 1.2813078484598779,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 1.2401805111286914,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "SINGLE_QUIET",
+      "mean": false,
+      "ratio": 0.607818727120037,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "SINGLE_QUIET",
+      "mean": true,
+      "ratio": 0.5921951034637802,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "SINGLE_SIGNALING",
+      "mean": false,
+      "ratio": 0.6119035079691852,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "SINGLE_SIGNALING",
+      "mean": true,
+      "ratio": 0.629439681153442,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "CONFLICT_AB",
+      "mean": false,
+      "ratio": 0.39216735516553314,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "CONFLICT_AB",
+      "mean": true,
+      "ratio": 0.4245022919024536,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "CONFLICT_BA",
+      "mean": false,
+      "ratio": 0.38660879587597585,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 32,
+      "case": "CONFLICT_BA",
+      "mean": true,
+      "ratio": 0.38443014317613067,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 1.1122489210916178,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 1.1231651854261622,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "SINGLE_QUIET",
+      "mean": false,
+      "ratio": 0.49298785669320977,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "SINGLE_QUIET",
+      "mean": true,
+      "ratio": 0.5190316867521528,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "SINGLE_SIGNALING",
+      "mean": false,
+      "ratio": 0.485467863733289,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "SINGLE_SIGNALING",
+      "mean": true,
+      "ratio": 0.5060382104411866,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "CONFLICT_AB",
+      "mean": false,
+      "ratio": 0.4639098037053706,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "CONFLICT_AB",
+      "mean": true,
+      "ratio": 0.4685167665280777,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "CONFLICT_BA",
+      "mean": false,
+      "ratio": 0.45848084526849153,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 8192,
+      "case": "CONFLICT_BA",
+      "mean": true,
+      "ratio": 0.44948022343710414,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 1.0691163120915559,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 1.0739871268267214,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "SINGLE_QUIET",
+      "mean": false,
+      "ratio": 0.49103240632774686,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "SINGLE_QUIET",
+      "mean": true,
+      "ratio": 0.4870208434200422,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "SINGLE_SIGNALING",
+      "mean": false,
+      "ratio": 0.48570595734769917,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "SINGLE_SIGNALING",
+      "mean": true,
+      "ratio": 0.4876748681620534,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "CONFLICT_AB",
+      "mean": false,
+      "ratio": 0.450140392098055,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "CONFLICT_AB",
+      "mean": true,
+      "ratio": 0.44978773820121387,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "CONFLICT_BA",
+      "mean": false,
+      "ratio": 0.45080281845876446,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "default",
+      "n": 65536,
+      "case": "CONFLICT_BA",
+      "mean": true,
+      "ratio": 0.45333719573067366,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 0,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 3.8777575691424984,
+      "credible": false,
+      "eager_control_pass": true,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 0,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 1.827351957552353,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 1.3123194952576664,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 1.3203409558011252,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "SINGLE_QUIET",
+      "mean": false,
+      "ratio": 0.587311693322748,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "SINGLE_QUIET",
+      "mean": true,
+      "ratio": 0.6528009470271827,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "SINGLE_SIGNALING",
+      "mean": false,
+      "ratio": 0.6232818285531574,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "SINGLE_SIGNALING",
+      "mean": true,
+      "ratio": 0.6146184420616071,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "CONFLICT_AB",
+      "mean": false,
+      "ratio": 0.404040185482553,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "CONFLICT_AB",
+      "mean": true,
+      "ratio": 0.39717100204939393,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "CONFLICT_BA",
+      "mean": false,
+      "ratio": 0.3987311971162048,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 32,
+      "case": "CONFLICT_BA",
+      "mean": true,
+      "ratio": 0.3949341877035327,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 1.1051327154438675,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 1.122621074374572,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "SINGLE_QUIET",
+      "mean": false,
+      "ratio": 0.5202173613190149,
+      "credible": false,
+      "eager_control_pass": true,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "SINGLE_QUIET",
+      "mean": true,
+      "ratio": 0.5089026576508657,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "SINGLE_SIGNALING",
+      "mean": false,
+      "ratio": 0.5057850514979544,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "SINGLE_SIGNALING",
+      "mean": true,
+      "ratio": 0.48960849572221893,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "CONFLICT_AB",
+      "mean": false,
+      "ratio": 0.494183882243367,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "CONFLICT_AB",
+      "mean": true,
+      "ratio": 0.4672927756222919,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "CONFLICT_BA",
+      "mean": false,
+      "ratio": 0.4550834883357675,
+      "credible": false,
+      "eager_control_pass": false,
+      "baseline_control_pass": false
+    },
+    {
+      "mode": "contract-off",
+      "n": 8192,
+      "case": "CONFLICT_BA",
+      "mean": true,
+      "ratio": 0.4686703189631798,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "FINITE",
+      "mean": false,
+      "ratio": 1.07395470167917,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "FINITE",
+      "mean": true,
+      "ratio": 1.077294952738622,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "SINGLE_QUIET",
+      "mean": false,
+      "ratio": 0.4853076447652078,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "SINGLE_QUIET",
+      "mean": true,
+      "ratio": 0.48767731623290683,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "SINGLE_SIGNALING",
+      "mean": false,
+      "ratio": 0.48677927752570815,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "SINGLE_SIGNALING",
+      "mean": true,
+      "ratio": 0.4849049226365507,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "CONFLICT_AB",
+      "mean": false,
+      "ratio": 0.4622988686187899,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "CONFLICT_AB",
+      "mean": true,
+      "ratio": 0.4501972651959246,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "CONFLICT_BA",
+      "mean": false,
+      "ratio": 0.44788936183996086,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    },
+    {
+      "mode": "contract-off",
+      "n": 65536,
+      "case": "CONFLICT_BA",
+      "mean": true,
+      "ratio": 0.4469674604197141,
+      "credible": true,
+      "eager_control_pass": true,
+      "baseline_control_pass": true
+    }
+  ]
+}
