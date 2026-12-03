@@ -66,7 +66,8 @@ test("offers symbolic forms at the cursor and skips numeric literals", () => {
 });
 
 test("completes registered reductions and their axis modifiers", () => {
-  const words = ["numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero"];
+  const words = ["numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero",
+    "numpy_trapezoid", "scipy_integrate_trapezoid"];
   const h = fixture("numpy_argm", ...words.map(word => word + " "));
   assert.deepEqual(h.items(0).map(i => i.label), ["numpy_argmax", "numpy_argmin"]);
   for (const [i, word] of words.entries()) {

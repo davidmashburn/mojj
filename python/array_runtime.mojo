@@ -33,6 +33,7 @@ from mojj.numpy_permutations import numpy_transpose
 from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.scipy_simpson import scipy_integrate_simpson
 from mojj.scipy_cumulative_trapezoid import scipy_integrate_cumulative_trapezoid
+from mojj.numpy_trapezoid import numpy_trapezoid
 from mojj.numpy_unary import UnaryRegistry
 from mojj.numpy_predicates import _classify
 
@@ -94,6 +95,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime NUMPY_TAKE = Self(61)
     comptime NAME_INT64 = Self(62)
     comptime NUMPY_TAKE_ALONG_AXIS = Self(63)
+    comptime NUMPY_TRAPEZOID = Self(64)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -248,6 +250,8 @@ def emit_array(
             steps.append(ArrayStep.SCIPY_INTEGRATE_SIMPSON.code)
         elif op.kind == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
             steps.append(ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID.code)
+        elif op.kind == Kind.NUMPY_TRAPEZOID or op.kind == Kind.SCIPY_INTEGRATE_TRAPEZOID:
+            steps.append(ArrayStep.NUMPY_TRAPEZOID.code)
         elif op.kind == Kind.NUMPY_GRADIENT:
             steps.append(ArrayStep.NUMPY_GRADIENT.code)
             return
@@ -319,6 +323,8 @@ def emit_array(
             and op.kind != Kind.NUMPY_ARGSORT
             and op.kind != Kind.SCIPY_INTEGRATE_SIMPSON
             and op.kind != Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID
+            and op.kind != Kind.NUMPY_TRAPEZOID
+            and op.kind != Kind.SCIPY_INTEGRATE_TRAPEZOID
             and op.kind != Kind.NUMPY_AVERAGE
         ):
             return
@@ -845,12 +851,12 @@ def run_array(
             stack.append(numpy_transpose(y))
         elif op == ArrayStep.DIAGONAL:
             stack.append(diagonal(y))
-        elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SCIPY_INTEGRATE_SIMPSON or op == ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
+        elif op == ArrayStep.DIFF or op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SCIPY_INTEGRATE_SIMPSON or op == ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID or op == ArrayStep.NUMPY_TRAPEZOID or op == ArrayStep.SUM_AXIS or op == ArrayStep.MEAN_AXIS or op == ArrayStep.PROD_AXIS or op == ArrayStep.CUMSUM_AXIS or op == ArrayStep.CUMPROD_AXIS:
             if pc >= size:
                 raise Error("missing scientific axis")
             var encoded = Int(program[unsafe_offset=pc])
             pc += 1
-            if op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SCIPY_INTEGRATE_SIMPSON or op == ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
+            if op == ArrayStep.NUMPY_SORT or op == ArrayStep.NUMPY_ARGSORT or op == ArrayStep.SCIPY_INTEGRATE_SIMPSON or op == ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID or op == ArrayStep.NUMPY_TRAPEZOID:
                 if encoded >= 4:
                     raise Error("axis out of range for scientific reduction")
             var axis = encoded - 2
@@ -862,6 +868,8 @@ def run_array(
                 stack.append(scipy_integrate_simpson(y, axis=axis))
             elif op == ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
                 stack.append(scipy_integrate_cumulative_trapezoid(y, axis=axis))
+            elif op == ArrayStep.NUMPY_TRAPEZOID:
+                stack.append(numpy_trapezoid(y, axis=axis))
             elif op == ArrayStep.NUMPY_ARGSORT:
                 stack.append(numpy_argsort(y, axis))
             elif op == ArrayStep.CUMSUM_AXIS:

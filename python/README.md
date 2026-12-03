@@ -129,6 +129,10 @@ one signed axis from −2 through 1.
 axis selects that lane.
 `scipy_integrate_cumulative_trapezoid` integrates the last Float64 axis at spacing 1
 and shortens that axis by one, and an axis selects that lane.
+`numpy_trapezoid A` and `scipy_integrate_trapezoid A` integrate a Float64 vector or
+matrix at unit spacing. Both default to the last axis. For example,
+`numpy_trapezoid axis 0 A` integrates down each matrix column and returns a
+vector. Zero or one sample along the selected axis gives positive zero.
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
 An empty sum is zero, an empty mean is NaN, and an empty product is one.
 `numpy_cumsum` and `numpy_cumprod` accumulate in flattened C order by default.
