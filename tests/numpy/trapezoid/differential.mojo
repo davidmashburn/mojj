@@ -29,7 +29,16 @@ def answer(line: StringSlice) raises -> String:
     y.set_shape(dims)
     var left: String
     var right: String
-    if parts[2] == "*":
+    if len(parts) > 3 and not (parts[3] == "*"):
+        var dx = bitcast[DType.float64](Int64(Int(parts[3])))
+        if parts[2] == "*":
+            left = encoded(jj.numpy_trapezoid(y, dx=dx))
+            right = encoded(jj.scipy_integrate_trapezoid(y, dx=dx))
+        else:
+            var axis = Int(parts[2])
+            left = encoded(jj.numpy_trapezoid(y, axis, dx=dx))
+            right = encoded(jj.scipy_integrate_trapezoid(y, axis, dx=dx))
+    elif parts[2] == "*":
         left = encoded(jj.numpy_trapezoid(y))
         right = encoded(jj.scipy_integrate_trapezoid(y))
     else:
