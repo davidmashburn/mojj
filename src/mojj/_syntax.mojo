@@ -141,6 +141,8 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime SCIPY_INTEGRATE_SIMPSON = Self(95)
     comptime SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID = Self(96)
     comptime NUMPY_TAKE_ALONG_AXIS = Self(97)
+    comptime NUMPY_TRAPEZOID = Self(98)
+    comptime SCIPY_INTEGRATE_TRAPEZOID = Self(99)
 
     def is_statistic(self) -> Bool:
         return (
@@ -192,6 +194,10 @@ struct Kind(ImplicitlyCopyable, Equatable):
             return "scipy_integrate_simpson"
         if self == Self.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
             return "scipy_integrate_cumulative_trapezoid"
+        if self == Self.NUMPY_TRAPEZOID:
+            return "numpy_trapezoid"
+        if self == Self.SCIPY_INTEGRATE_TRAPEZOID:
+            return "scipy_integrate_trapezoid"
         return ""
 
     def __eq__(self, other: Self) -> Bool:
@@ -228,6 +234,8 @@ comptime _AxisRegistry = _AxisWords[
     Kind.SCIPY_SPECIAL_LOG_SOFTMAX,
     Kind.SCIPY_INTEGRATE_SIMPSON,
     Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID,
+    Kind.NUMPY_TRAPEZOID,
+    Kind.SCIPY_INTEGRATE_TRAPEZOID,
 ]
 
 

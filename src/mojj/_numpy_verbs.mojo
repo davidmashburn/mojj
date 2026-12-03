@@ -20,6 +20,7 @@ from .numpy_take_along_axis import numpy_take_along_axis
 from .scipy_logsumexp import scipy_special_logsumexp
 from .scipy_cumulative_trapezoid import scipy_integrate_cumulative_trapezoid
 from .scipy_simpson import scipy_integrate_simpson
+from .numpy_trapezoid import numpy_trapezoid
 from .scipy_softmax import scipy_special_log_softmax, scipy_special_softmax
 
 
@@ -85,6 +86,11 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
                 return scipy_integrate_cumulative_trapezoid(y, axis=Self.axis)
             else:
                 return scipy_integrate_cumulative_trapezoid(y)
+        elif Self.kind == Kind.NUMPY_TRAPEZOID or Self.kind == Kind.SCIPY_INTEGRATE_TRAPEZOID:
+            comptime if Self.has_axis:
+                return numpy_trapezoid(y, axis=Self.axis)
+            else:
+                return numpy_trapezoid(y)
         elif Self.kind == Kind.NUMPY_CUMSUM:
             comptime if Self.has_axis:
                 return numpy_cumsum(y, Self.axis)

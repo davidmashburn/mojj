@@ -6,6 +6,22 @@ from std.testing import assert_equal, assert_raises, assert_true
 
 import mojj as jj
 from fixtures import reference_cases
+from mojj import Expr
+
+
+def _same(x: jj.Noun, y: jj.Noun) raises:
+    assert_equal(x.dims(), y.dims())
+    assert_true(x.dtype == y.dtype)
+    if x.is_scalar():
+        assert_equal(
+            bitcast[DType.uint64](x.float_value), bitcast[DType.uint64](y.float_value)
+        )
+        return
+    assert_equal(len(x.float_values), len(y.float_values))
+    for i in range(len(x.float_values)):
+        assert_equal(
+            bitcast[DType.uint64](x.float_values[i]), bitcast[DType.uint64](y.float_values[i])
+        )
 
 
 def contract[kernel: def(jj.Noun, Int) raises thin -> jj.Noun]() raises:
@@ -97,5 +113,18 @@ def main() raises:
     assert_equal(jj.scipy_integrate_trapezoid(matrix).float_values, [2., 1.])
     assert_equal(jj.numpy_trapezoid(matrix, axis=-2).float_values, [-0.5, 3.5])
     assert_equal(jj.scipy_integrate_trapezoid(matrix, axis=-2).float_values, [-0.5, 3.5])
+    _same(Expr["numpy_trapezoid"].monad(matrix), jj.numpy_trapezoid(matrix))
+    _same(Expr["scipy_integrate_trapezoid"].monad(matrix), jj.scipy_integrate_trapezoid(matrix))
+    _same(Expr["numpy_trapezoid axis 0"].monad(matrix), jj.numpy_trapezoid(matrix, axis=0))
+    _same(Expr["scipy_integrate_trapezoid axis _2"].monad(matrix), jj.scipy_integrate_trapezoid(matrix, axis=-2))
+    assert_equal(Expr["numpy_trapezoid"].describe(), "numpy_trapezoid")
+    assert_equal(Expr["scipy_integrate_trapezoid axis _1"].describe(), "scipy_integrate_trapezoid axis _1")
+    var from_phrase = Expr["numpy_trapezoid"].monad(matrix)
+    from_phrase.float_values[0] = 99.
+    assert_equal(matrix.float_values, jj.Noun(List[Float64]([1., 3., -2., 4.])).with_shape([2, 2]).float_values)
+    with assert_raises(contains="requires one argument"):
+        _ = Expr["numpy_trapezoid"].dyad(matrix, matrix)
+    with assert_raises(contains="requires one argument"):
+        _ = Expr["scipy_integrate_trapezoid"].dyad(matrix, matrix)
     reference_cases()
     print("typed trapezoid axis replay passed")

@@ -126,6 +126,15 @@ class ExplainTest(unittest.TestCase):
             ("conjunction", "axis"), ("noun", "_1"), ("noun", "A"), ("verb", "numpy_add"), ("noun", "offset"),
         ])
 
+    def test_trapezoid_axis_monads(self):
+        for word in ("numpy_trapezoid", "scipy_integrate_trapezoid"):
+            phrase = f"{word} axis 0 A"
+            ranges = self.ranges(phrase)
+            self.assertEqual([(role, phrase[a:b]) for role, a, b in ranges["groups"]],
+                             [("derived-verb", f"{word} axis 0"), ("monad", phrase)])
+            self.assertEqual([(role, phrase[a:b]) for role, a, b in ranges["tokens"]],
+                             [("verb", word), ("conjunction", "axis"), ("noun", "0"), ("noun", "A")])
+
     def test_gather_along_axis_dyad(self):
         phrase = "A numpy_take_along_axis axis _1 I"
         ranges = self.ranges(phrase)
