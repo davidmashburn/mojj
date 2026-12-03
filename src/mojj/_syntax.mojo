@@ -140,6 +140,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_TAKE = Self(94)
     comptime SCIPY_INTEGRATE_SIMPSON = Self(95)
     comptime SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID = Self(96)
+    comptime NUMPY_TAKE_ALONG_AXIS = Self(97)
 
     def is_statistic(self) -> Bool:
         return (
@@ -177,6 +178,8 @@ struct Kind(ImplicitlyCopyable, Equatable):
             return "numpy_sort"
         if self == Self.NUMPY_ARGSORT:
             return "numpy_argsort"
+        if self == Self.NUMPY_TAKE_ALONG_AXIS:
+            return "numpy_take_along_axis"
         if self == Self.NUMPY_AVERAGE:
             return "numpy_average"
         if self == Self.SCIPY_SPECIAL_LOGSUMEXP:
@@ -219,7 +222,7 @@ comptime _AxisRegistry = _AxisWords[
     Kind.NUMPY_DIFF, Kind.NUMPY_SUM, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD,
     Kind.NUMPY_MEAN, Kind.NUMPY_PROD, Kind.NUMPY_VAR, Kind.NUMPY_STD,
     Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.NUMPY_FLIP,
-    Kind.NUMPY_SORT, Kind.NUMPY_ARGSORT, Kind.NUMPY_AVERAGE,
+    Kind.NUMPY_SORT, Kind.NUMPY_ARGSORT, Kind.NUMPY_TAKE_ALONG_AXIS, Kind.NUMPY_AVERAGE,
     Kind.SCIPY_SPECIAL_LOGSUMEXP,
     Kind.SCIPY_SPECIAL_SOFTMAX,
     Kind.SCIPY_SPECIAL_LOG_SOFTMAX,
@@ -789,6 +792,8 @@ struct Syntax:
                         kind = Kind.NUMPY_TRANSPOSE
                     elif word == "numpy_take":
                         kind = Kind.NUMPY_TAKE
+                    elif word == "numpy_take_along_axis":
+                        kind = Kind.NUMPY_TAKE_ALONG_AXIS
                     elif word == "numpy_flipud":
                         kind = Kind.NUMPY_FLIPUD
                     elif word == "numpy_gradient":

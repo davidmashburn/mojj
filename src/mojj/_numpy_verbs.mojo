@@ -16,6 +16,7 @@ from .numpy_gradient import numpy_gradient
 from .numpy_searchsorted import numpy_searchsorted
 from .numpy_signal import numpy_convolve, numpy_correlate
 from .numpy_take import numpy_take
+from .numpy_take_along_axis import numpy_take_along_axis
 from .scipy_logsumexp import scipy_special_logsumexp
 from .scipy_cumulative_trapezoid import scipy_integrate_cumulative_trapezoid
 from .scipy_simpson import scipy_integrate_simpson
@@ -141,6 +142,11 @@ struct NumpyVerb[kind: Kind, has_axis: Bool = False, axis: Int = 0](Verb):
             return numpy_searchsorted(x, y)
         elif Self.kind == Kind.NUMPY_TAKE:
             return numpy_take(x, y)
+        elif Self.kind == Kind.NUMPY_TAKE_ALONG_AXIS:
+            comptime if Self.has_axis:
+                return numpy_take_along_axis(x, y, Self.axis)
+            else:
+                return numpy_take_along_axis(x, y)
         elif Self.kind == Kind.NUMPY_AVERAGE:
             comptime if Self.has_axis:
                 return numpy_average(x, Self.axis, weights=y)

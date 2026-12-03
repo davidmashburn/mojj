@@ -121,6 +121,9 @@ def main() raises:
     var per_lane = numpy_take_along_axis(lanes, subs)
     assert_equal(per_lane.dims(), [2, 3, 1])
     assert_equal(per_lane.int_values, [7, 5, 7, 13, 11, 13])
+    var phrase_lane = Expr["numpy_take_along_axis"].dyad(lanes, subs)
+    assert_equal(phrase_lane.dims(), per_lane.dims())
+    assert_equal(phrase_lane.int_values, [7, 5, 7, 13, 11, 13])
     per_lane.int_values[0] = -17
     assert_equal(lanes.int_values, [5, 7, 11, 13])
     var deep = List[Int](length=64, fill=1)
@@ -140,6 +143,40 @@ def main() raises:
     var huge_shape = vector([]).with_shape([0, 1 << 60])
     with assert_raises(contains="byte count"):
         _ = numpy_take_along_axis(huge_shape, Noun(0).with_shape([1, 1]))
+
+    assert_equal(Expr["numpy_take_along_axis"].describe(), "numpy_take_along_axis")
+    assert_equal(Expr["numpy_take_along_axis axis 0"].describe(), "numpy_take_along_axis axis 0")
+    assert_equal(Expr["numpy_take_along_axis axis _1"].describe(), "numpy_take_along_axis axis _1")
+    exact("phrase argsort gather default axis",
+        Expr["numpy_take_along_axis"].dyad(matrix, numpy_argsort(matrix)),
+        numpy_sort(matrix))
+    exact("phrase argsort gather axis 0",
+        Expr["numpy_take_along_axis axis 0"].dyad(matrix, numpy_argsort(matrix, 0)),
+        numpy_sort(matrix, 0))
+    exact("hook gathers by its own column permutation",
+        Expr["(numpy_take_along_axis axis 0) (numpy_argsort axis 0)"].monad(matrix),
+        numpy_sort(matrix, 0))
+    var bool_indices = Noun(List[Int]([-1, -1, 0, 0])).with_shape([2, 2])
+    var gathered_flags = Expr["numpy_take_along_axis axis _1"].dyad(flags, bool_indices)
+    assert_true(gathered_flags.is_bool())
+    assert_equal(gathered_flags.bool_values, [False, False, True, True])
+    assert_equal(Expr["numpy_take_along_axis"].dyad(no_rows, Noun(Int.MAX).with_shape([1, 1])).dims(), [0, 1])
+    with assert_raises(contains="out of bounds"):
+        _ = Expr["numpy_take_along_axis"].dyad(lanes, Noun((1 << 53) + 1).with_shape([1, 1, 1]))
+    with assert_raises(contains="equal input and index ranks"):
+        _ = Expr["numpy_take_along_axis"].dyad(matrix, Noun(List[Int]([0])))
+    var phrase_copy = Expr["numpy_take_along_axis"].dyad(lanes, subs)
+    phrase_copy.int_values[0] = -99
+    assert_equal(lanes.int_values[0], 5)
+    with assert_raises(contains="requires two arguments"):
+        _ = Expr["numpy_take_along_axis"].monad(matrix)
+    with assert_raises(contains="two arguments"):
+        _ = Expr["numpy_take_along_axis axis 0"].monad(matrix)
+    with assert_raises(contains="broadcast"):
+        _ = Expr["numpy_take_along_axis"].dyad(lanes, Noun(List[Int]([1, 0, 1])).with_shape([3, 1, 1]))
+    with assert_raises(contains="requires an Int64"):
+        _ = Expr["numpy_take_along_axis"].dyad(matrix, Noun(True))
+    comptime assert Expr["numpy_take_along_axis axis 0"].ast.error == ""
 
     var phrase_matrix = vector([1., 2., 3., 4., 5., 6.]).with_shape([2, 3])
     var phrase_indices = Noun(List[Int]([-1, 0]))

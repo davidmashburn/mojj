@@ -74,6 +74,14 @@ test("completes registered reductions and their axis modifiers", () => {
   }
 });
 
+test("completes the along-axis gather and offers its conjunction", () => {
+  const word = "numpy_take_along_axis";
+  const h = fixture("numpy_take_al", word + " ", "numpy_take ");
+  assert.deepEqual(h.items(0).map(item => item.label), [word]);
+  assert.deepEqual(h.items(1, word.length + 1, " ").map(item => item.label), ["axis"]);
+  assert.deepEqual(h.items(2, "numpy_take ".length, " "), []);
+});
+
 test("completes predicate words without an axis modifier", () => {
   const h = fixture("numpy_is", "numpy_signbit ", "numpy_logical_n", "numpy_logical_not ");
   assert.deepEqual(h.items(0).map(i => i.label), ["numpy_isfinite", "numpy_isinf", "numpy_isnan", "numpy_isneginf", "numpy_isposinf"]);
