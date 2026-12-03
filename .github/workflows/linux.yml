@@ -2,7 +2,7 @@ name: Linux
 
 on:
   push:
-    branches: [main]
+    branches: [main, verify/scientific-i0e-dec03]
   pull_request:
     branches: [main]
 
@@ -25,6 +25,8 @@ jobs:
         with:
           pixi-version: v0.81.0
           locked: true
+      - run: pixi run mojo run -I src tests/scipy/i0e/replay.mojo
+        if: matrix.suite == 'source'
       - run: pixi run test-docs
         if: matrix.suite == 'source'
       - run: pixi run docs
