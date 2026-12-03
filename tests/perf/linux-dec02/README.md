@@ -1,5 +1,9 @@
 # Disposable native Linux experiment
 
+The branch workflow now runs only the [handle-lifetime follow-up](#handle-lifetime-follow-up).
+The original `run.py` and all three original trial sources/protocols below are
+unchanged and remain directly runnable on Linux.
+
 The benchmark uses Mojj at `50433693590f5101e653906567758e1f9bbbac25`.
 
 The intended environment is **one standard GitHub-hosted `ubuntu-24.04`
@@ -111,3 +115,85 @@ Run the parser tests locally with
 Before interpreting results, check the artifact for `COMPLETE.json`, passing
 sinks and the chosen backend. A missing OpenBLAS leaves the dense comparison
 unpaired.
+
+## Handle-lifetime follow-up
+
+Run `python3 tests/perf/linux-dec02/handles.py --output build/linux-perf-dec02`
+on native x86-64 Linux. It builds a fresh package from exactly `5043369` and one
+small binary using the locked Mojo 1.1.0 toolchain. This dedicated stage omits
+predicate and broadcast work; the original driver remains available separately.
+The same experiment branch, standard `ubuntu-24.04` public runner, pinned
+Actions/Pixi versions, no caches/secrets, unprivileged apt download/extraction,
+15-minute job and 12-minute step limits remain. The follow-up imposes a
+10-minute internal deadline and kills a timed-out command's entire process
+group. Two serial builds have 180-second bounds; trial children have 40-second
+bounds. Nothing is installed system-wide or changed in production code.
+
+Predeclared arms, for the same four shapes listed above:
+
+* `native`: the allocating public `matmul_native` API.
+* `scoped`: the **unmodified** `dense.openblas_product`, including per-call
+  load, symbol resolution, call and handle destruction.
+* `retained`: identical LP64 validation, zeroed allocation, CBLAS arguments and
+  result construction, using a callable resolved once per child process with
+  its owner alive. Load/resolve/destruction are outside its timed loop.
+
+Each observation gets its own exec'd process. A retained handle must never
+coexist with the scoped arm: it would prevent unloading and contaminate that
+control. The driver probes the extracted provider in its own process; children
+close their thread-query handle before preflight/timing. Every child verifies
+all seven full product matrices, dtype/shape, malformed inputs and empty cases
+before timing. The timed loop preserves the original seven dyadic input
+variants, `v=(rep+block%7)%7`, `pos=(rep*23)%output_count`, accumulating
+actual/expected scalar sinks and `keep(sink)`. It checks the sink after the
+clock. Full matrices are checked in preflight, not on every timed call.
+Python independently reconstructs the integer products and rejects even
+matching actual/expected sinks if they differ from that oracle. Warmups and
+oracles are outside the timer and are not performance samples.
+
+Each arm calibrates separately, starting at seven calls and targeting 20 ms,
+in multiples of seven, at most 140,000 calls and four attempts. A calibrated
+block must fit 250 ms (or abort if even seven calls do not fit). At the cap,
+a block is allowed to miss the target if it still exceeds the original
+100-microsecond floor. This bounds the slow scoped side while giving the fast
+side enough work. Repetitions differ; all arms share the same changing input
+and sink **prefix**, and each sink is checked against its own repetition
+count. Compare ns/call, never raw elapsed time or unequal-length sink sums.
+Twelve blocks use all six arm permutations twice. Every pair runs in each
+relative order six times; each arm occupies each position four times.
+Shape order rotates across blocks.
+
+The original effect-size, order, duration and spread gates apply independently
+to native/scoped, native/retained, and scoped/retained. For this follow-up,
+require median control/candidate ns/call ratio >=1.10, eleven of twelve
+>=1.05 (still allowing only one dissenting pair), both order medians >=1.05, every
+block >=100 microseconds, relative IQR <=25%; regressions use reciprocals.
+Otherwise the result is inconclusive. Missing, duplicate, corrupt, out-of-order
+or invalid-sink observations abort completion. `COMPLETE.json` requires four
+shapes, twelve blocks, three arms: **144 observations and 12 pairwise summaries**.
+All calibration/check rows, repetitions, exact raw child CSVs, normalized
+`samples.csv`, commands, stderr and whole-process GNU-time resource logs are
+retained. Partial runs retain raw output and `INCOMPLETE.json`; no provider path
+produces `SKIPPED.json`, never a complete comparison. The artifact upload pattern
+is unchanged and excludes binaries. Require `COMPLETE.json` before interpretation.
+
+Provider eligibility requires the actual extracted LP64 **OpenBLAS 0.3.26**
+identity and a queried thread count of one; a newer version, ILP64, fixture or
+wrong thread count fails closed. `environment.json` records the resolved path,
+file hash, returned configuration/thread count, requested thread environment,
+CPU/VM/runner identity, source/workflow/toolchain/package hashes, and protocol.
+`openblas-package.txt` retains the Ubuntu package version/architecture/hash;
+`ldd` output records linked dependencies. Children query the actual thread
+count themselves. Requested threads alone do not establish actual threads.
+
+This separates handle-lifetime overhead from an allocating retained-provider
+call. It does **not** time a pure GEMM kernel, establish an exact additive loader
+cost, change Linux provider support, or justify a public dispatch threshold.
+Process startup, repeated preflight, cache/turbo/VM load, and different loop
+lengths remain sources of uncertainty. The gates are exploratory, not confidence
+intervals or a family-wide claim. RSS is whole-process, not allocation counting.
+There is no load/resolve-only timing arm. No M4 performance conclusion is drawn.
+For cheap local ABI/correctness checks only, compile `handles.mojo` and pass
+`M K N fixture-library native|scoped|retained 14 6 check`; this path performs
+full checks plus the identical checked sink loop without reading a clock.
+The Linux driver rejects macOS, and the binary rejects macOS `time` mode.

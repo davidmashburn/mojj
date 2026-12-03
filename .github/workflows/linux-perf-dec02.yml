@@ -31,27 +31,29 @@ jobs:
           activate-environment: false
           # The sole upload is the pinned result artifact, never a cache write.
           cache: false
-      - name: Extract Ubuntu OpenBLAS for the optional dense comparison
+      - name: Extract Ubuntu OpenBLAS without installation
         timeout-minutes: 2
         run: |
           mkdir -p "$RUNNER_TEMP/openblas"
           cd "$RUNNER_TEMP/openblas"
           if apt-get download libopenblas0-pthread:amd64; then
-            dpkg-deb --field ./*.deb Package Version Architecture
+            dpkg-deb --field ./*.deb Package Version Architecture | tee package.txt
+            sha256sum ./*.deb >> package.txt
             dpkg-deb --extract ./*.deb root
             library=$(find "$PWD/root" -name libopenblas.so.0 -print -quit)
             if [ -n "$library" ]; then
               echo "MOJJ_TRIAL_OPENBLAS=$library" >> "$GITHUB_ENV"
+              echo "MOJJ_TRIAL_OPENBLAS_PACKAGE_INFO=$PWD/package.txt" >> "$GITHUB_ENV"
             fi
           fi
-      - name: Run one serial bounded experiment
+      - name: Run only the bounded handle-lifetime follow-up
         timeout-minutes: 12
         run: |
           # Use the installed pinned environment without its first-activation
           # shell hook (which can send toolchain activation telemetry).
           export PATH="$PWD/.pixi/envs/default/bin:$PATH"
           export MODULAR_HOME="$PWD/.pixi/envs/default/share/max"
-          python3 tests/perf/linux-dec02/run.py --output build/linux-perf-dec02
+          python3 tests/perf/linux-dec02/handles.py --output build/linux-perf-dec02
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
