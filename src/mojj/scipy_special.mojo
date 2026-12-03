@@ -5,6 +5,7 @@ from std.math import fma, inf, isnan, nan
 
 from ._i0 import I0
 from ._i0e import I0e
+from ._i1 import I1
 from ._i1e import I1e
 from ._unary_word import _UnaryWord
 from .core import ScalarOp
@@ -200,3 +201,10 @@ comptime _WordI1e = _UnaryWord["scipy_special_i1e", I1e]
 
 def scipy_special_i1e(y: Noun) raises -> Noun:
     return _WordI1e.monad(y)
+
+
+comptime _WordScipyI1 = _UnaryWord["scipy_special_i1", I1]
+
+
+def scipy_special_i1(y: Noun) raises -> Noun:
+    return _WordScipyI1.monad(y)
