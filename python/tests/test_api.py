@@ -1132,10 +1132,16 @@ class NumpyTests(unittest.TestCase):
     def test_prepared_numpy_acosh(self):
         evaluate = jj.prepare("numpy_acosh A")
         vector = np.array([1.0, 2.0, -0.0, 0.0, -1.0], dtype=np.float64)
+        boundaries = np.array([
+            np.nextafter(1.0, 0.0), np.nextafter(1.0, np.inf),
+            0.5, 3.0, np.finfo(np.float64).max,
+        ])
         matrix = np.array([[1.0, 2.0], [1.0, 2.0]], dtype=np.float64)
         empty = matrix[:, :0]
         for array in (
             vector,
+            boundaries,
+            *(np.array(value) for value in boundaries),
             matrix,
             matrix.T,
             np.array(np.inf),
@@ -1153,7 +1159,10 @@ class NumpyTests(unittest.TestCase):
                 zeros = expected == 0.0
                 np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
                 if finite_nonzero.any():
-                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+                    # System libm and NumPy can round a finite result one ULP apart.
+                    np.testing.assert_array_max_ulp(observed[finite_nonzero], expected[finite_nonzero], maxulp=1)
+                    self.assertTrue(np.all(observed[finite_nonzero] != 0.0))
+                    np.testing.assert_array_equal(np.signbit(observed[finite_nonzero]), np.signbit(expected[finite_nonzero]))
         with self.subTest(case="acosh of one is positive zero"):
             observed = evaluate(A=np.array(1.0))
             expected = np.acosh(1.0)
@@ -1315,10 +1324,17 @@ class NumpyTests(unittest.TestCase):
     def test_prepared_numpy_atanh(self):
         evaluate = jj.prepare("numpy_atanh A")
         vector = np.array([-1.0, -0.5, -0.0, 0.0, 0.5, 1.0], dtype=np.float64)
+        boundaries = np.array([
+            -2.0, np.nextafter(-1.0, 0.0), np.nextafter(-1.0, -np.inf),
+            -np.nextafter(0.0, 1.0), np.nextafter(0.0, 1.0),
+            np.nextafter(1.0, 0.0), np.nextafter(1.0, np.inf), 2.0,
+        ])
         matrix = np.array([[-0.5, -0.0], [0.0, 0.5]], dtype=np.float64)
         empty = matrix[:, :0]
         for array in (
             vector,
+            boundaries,
+            *(np.array(value) for value in boundaries),
             matrix,
             matrix.T,
             np.array(np.inf),
@@ -1326,7 +1342,7 @@ class NumpyTests(unittest.TestCase):
             np.array(np.nan),
             empty,
         ):
-            with self.subTest(shape=array.shape), np.errstate(over="ignore", invalid="ignore"):
+            with self.subTest(shape=array.shape), np.errstate(over="ignore", invalid="ignore", divide="ignore"):
                 expected = np.atanh(array)
                 observed = evaluate(A=array)
                 self.assertEqual(observed.shape, expected.shape)
@@ -1336,12 +1352,16 @@ class NumpyTests(unittest.TestCase):
                 zeros = expected == 0.0
                 np.testing.assert_array_equal(np.signbit(observed[zeros]), np.signbit(expected[zeros]))
                 if finite_nonzero.any():
-                    np.testing.assert_array_equal(observed[finite_nonzero], expected[finite_nonzero])
+                    # Match the one-ULP finite allowance in the Mojo replay.
+                    np.testing.assert_array_max_ulp(observed[finite_nonzero], expected[finite_nonzero], maxulp=1)
+                    self.assertTrue(np.all(observed[finite_nonzero] != 0.0))
+                    np.testing.assert_array_equal(np.signbit(observed[finite_nonzero]), np.signbit(expected[finite_nonzero]))
         for value in (-0.0, 0.0):
             with self.subTest(zero=value), np.errstate(over="ignore", invalid="ignore"):
                 observed = evaluate(A=np.array(value))
                 expected = np.atanh(value)
                 np.testing.assert_array_equal(observed, expected)
+                np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy_atanh B")
 

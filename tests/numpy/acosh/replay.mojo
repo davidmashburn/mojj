@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun, numpy_acosh
+from unary._checks import check
 
 
 def check_float(actual: Noun, expected: Noun) raises:
@@ -21,9 +22,12 @@ def main() raises:
     assert_equal(Expr["numpy_acosh"].describe(), "numpy_acosh")
     var xs = Noun(List[Float64]([1., 2.]))
     var two = numpy_acosh(Noun(2.))
-    check_float(
+    # NumPy's acosh(2) and system libm may differ by one ULP.
+    check(
+        "numpy_acosh",
         numpy_acosh(xs),
-        Noun(List[Float64]([0., two.float_value])),
+        Noun(List[Float64]([0., bitcast[DType.float64](UInt64(0x3ff5124271980435))])),
+        1,
     )
     check_float(Expr["numpy_acosh"].monad(xs), numpy_acosh(xs))
 
