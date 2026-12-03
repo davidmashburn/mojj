@@ -48,6 +48,14 @@ class ExplainTest(unittest.TestCase):
             result = self.ranges(f"{word} A")
             self.assertEqual(result["tokens"], [["verb", 0, len(word)], ["noun", len(word) + 1, len(word) + 2]])
 
+    def test_i0e_composition(self):
+        phrase = "scipy_special_i0e of numpy_positive A"
+        result = self.ranges(phrase)
+        self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
+            ("verb", "scipy_special_i0e"), ("conjunction", "of"),
+            ("verb", "numpy_positive"), ("noun", "A"),
+        ])
+
     def test_logical_not_predicate(self):
         word = "numpy_logical_not"
         result = self.ranges(f"{word} A")
