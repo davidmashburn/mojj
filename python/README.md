@@ -143,7 +143,7 @@ The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_log10`, `numpy_log2`,
 `numpy_sqrt`, `numpy_square`, `numpy_absolute`, `numpy_acosh`, `numpy_angle`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sin`, `numpy_sinc`, `numpy_sinh`, `numpy_spacing`, `numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`,
 `numpy_sign`, `numpy_ceil`, `numpy_conjugate`, `numpy_floor`, `numpy_imag`, `numpy_nan_to_num`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_real`, `numpy_reciprocal`, `numpy_rint`, `numpy_cbrt`, and `scipy_special_expit` preserve the input shape. The same
 applies to `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`,
-`scipy_special_exprel`, `scipy_special_i0e`, `scipy_special_i1e`, `scipy_special_log_expit`, `scipy_special_logit`, `scipy_special_ndtr`, and `scipy_special_softplus`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, `scipy_special_xlogy`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power` between two named inputs. For example,
+`scipy_special_exprel`, `numpy_i0`, `scipy_special_i0`, `scipy_special_i0e`, `scipy_special_i1e`, `scipy_special_log_expit`, `scipy_special_logit`, `scipy_special_ndtr`, and `scipy_special_softplus`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, `scipy_special_xlogy`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power` between two named inputs. For example,
 `jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
 each magnitude. The compiled expit kernel runs without a Python SciPy dependency.
 `jj.prepare("scipy_special_exprel A")(A=A)` also runs without SciPy;
@@ -151,6 +151,11 @@ its [Float64 contract](../tests/scipy/exprel/README.md) includes the tiny-input 
 `jj.prepare("scipy_special_softplus A")(A=A)` computes stable `log(1 + exp(A))`,
 including subnormal negative tails, without SciPy at runtime. See its
 [Float64 contract and offline replay](../tests/scipy/softplus/README.md).
+Either `jj.prepare("numpy_i0 A")(A=A)` or `jj.prepare("scipy_special_i0 A")(A=A)`
+computes the modified Bessel function of order zero. Both return positive
+infinity at 710 and quiet NaN at either infinity, matching NumPy 2.5.5 and
+SciPy 1.18.0. See the [I0 contract and replay](../tests/scipy/i0/README.md).
+
 `jj.prepare("scipy_special_i0e A")(A=A)` computes the exponentially scaled
 modified Bessel I0 directly, without SciPy at runtime. Both signed zeros
 produce one, both infinities produce positive zero, and NaNs remain NaNs.
