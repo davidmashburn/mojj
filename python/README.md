@@ -112,6 +112,10 @@ Float64 array with the index length on the selected axis and the broadcast
 size on each other axis. Direct index bindings must be Int64 ndarrays; computed Int64 producers
 such as `numpy_argsort` keep their input contract. Out-of-bounds indices raise
 `ValueError`. Mode and flatten operands are not supported by preparation.
+A complete direct-name sentence borrows the normalized Float64 data and Int64
+indices, using the same broadcast layout and checked gather as owned execution.
+Noncontiguous or unaligned inputs still need aligned C-order scratch storage,
+and the native result is copied into an independently owned ndarray.
 `numpy_gradient A` is the first derivative of a Float64 vector with spacing 1 and edge order 1.
 `scipy_special_logsumexp` reduces every element when no axis is written, and an
 empty lane is negative infinity.
@@ -213,8 +217,10 @@ matrices, incompatible operand shapes, and reductions that produce a NaN
 use the ordinary operations on owned input copies.
 [Axis input-copy measurements](../tests/perf/fusion-research/prepared-borrow/README.md)
 
-A complete `A numpy_take B` sentence borrows its normalized inputs. Composed
-takes and other sentences outside these paths materialize their input nouns.
+A complete `A numpy_take B` or `A numpy_take_along_axis [axis k] B` sentence
+borrows its normalized inputs; brackets here denote the optional axis operand.
+Composed takes, including computed data or `numpy_argsort` indices, and other
+sentences outside these paths materialize their input nouns.
 
 The result is copied
 into a fresh ndarray: Float64 for arithmetic, Boolean for predicates and truth

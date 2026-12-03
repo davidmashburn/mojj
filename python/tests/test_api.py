@@ -375,7 +375,6 @@ class NativeContractTests(unittest.TestCase):
         direct = bytes([17, 0, 62, 1, 61])
         # Transpose is an identity for this vector result. The extra instruction
         # makes the full program use the eager interpreter, with the same take.
-        eager = direct + bytes([55])
 
         def evaluate(program, descriptors):
             views = (_native.ArrayView * 2)(*(_native.ArrayView(*v) for v in descriptors))
@@ -395,19 +394,22 @@ class NativeContractTests(unittest.TestCase):
                 self.assertEqual((result.owner, result.data, result.rank), (0, 0, -1))
             return _native.Status(status), message
 
-        for operand in range(2):
-            for descriptor in invalid:
-                descriptors = list(valid)
-                descriptors[operand] = descriptor
-                with self.subTest(operand=operand, descriptor=descriptor):
-                    observed = evaluate(direct, descriptors)
-                    self.assertIs(observed[0], _native.Status.DOMAIN_ERROR)
-                    self.assertEqual(observed, evaluate(eager, descriptors))
-                    self.assertIs(evaluate(direct, valid)[0], _native.Status.OK)
-        # Descriptor errors retain eager left-to-right operand validation order.
-        both_invalid = [invalid[8], invalid[0]]
-        self.assertEqual(evaluate(direct, both_invalid), evaluate(eager, both_invalid))
-        for program in (bytes([17, 2, 62, 1, 61]), bytes([17, 0, 62, 2, 61])):
+        for program in (direct, bytes([17, 0, 62, 1, 63, 1])):
+            eager = program + bytes([55])
+            for operand in range(2):
+                for descriptor in invalid:
+                    descriptors = list(valid)
+                    descriptors[operand] = descriptor
+                    with self.subTest(program=program, operand=operand, descriptor=descriptor):
+                        observed = evaluate(program, descriptors)
+                        self.assertIs(observed[0], _native.Status.DOMAIN_ERROR)
+                        self.assertEqual(observed, evaluate(eager, descriptors))
+                        self.assertIs(evaluate(program, valid)[0], _native.Status.OK)
+            # Descriptor errors retain eager left-to-right operand validation order.
+            both_invalid = [invalid[8], invalid[0]]
+            self.assertEqual(evaluate(program, both_invalid), evaluate(eager, both_invalid))
+        for program in (bytes([17, 2, 62, 1, 61]), bytes([17, 0, 62, 2, 61]),
+                        bytes([17, 2, 62, 1, 63, 1]), bytes([17, 0, 62, 2, 63, 1])):
             self.assertEqual(evaluate(program, valid),
                              (_native.Status.DOMAIN_ERROR, b"invalid scientific input index"))
         # Empty descriptors may carry null buffers; no reader may dereference them.
@@ -4453,6 +4455,48 @@ class NumpyTests(unittest.TestCase):
                         np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
                         np.testing.assert_array_equal(index, original)
             np.testing.assert_array_equal(data, before)
+
+    def test_prepared_numpy_take_along_axis_borrowed_boundary_and_owned_result(self):
+        from mojj import _arrays
+
+        text = "A numpy_take_along_axis B"
+        direct = jj.prepare(text)
+        eager = jj.prepare("numpy_transpose numpy_transpose (" + text + ")")
+        words = np.array([0, 0x8000000000000000, 0x7ff0000000000059,
+                          0xfff8000000000023, 0x7ff0000000000000,
+                          0xfff0000000000000], dtype=np.uint64)
+        data = words.view(np.float64).reshape(2, 3)
+        indices = np.array([[0, -1]], dtype=np.int64)
+        steps = [_arrays.Step.NAME, _arrays.Step.NAME_INT64]
+        owners, views = _arrays._inputs(np, ["A", "B"], {"A": data, "B": indices}, steps)
+        self.assertIs(owners[0], data)
+        self.assertIs(owners[1], indices)
+        self.assertEqual(views[1].data, indices.ctypes.data)
+        expected = np.take_along_axis(data, indices, axis=-1)
+        for fn in (direct, eager):
+            with patch.object(_arrays.ctypes, "memmove", wraps=ctypes.memmove) as copy:
+                result = fn(A=data, B=indices)
+                copy.assert_called_once()
+                self.assertEqual(copy.call_args.args[0], result.ctypes.data)
+                self.assertEqual(copy.call_args.args[2], result.nbytes)
+            np.testing.assert_array_equal(result.view(np.uint64), expected.view(np.uint64))
+            self.assertTrue(result.flags.owndata)
+            self.assertFalse(np.shares_memory(result, data))
+            self.assertFalse(np.shares_memory(result, indices))
+        # The two input descriptors can view the same allocation with different
+        # dtypes. Neither successful gather nor a bounds failure may modify it.
+        storage = np.array([[0, -1, 1], [0, 0, -1]], dtype=np.int64)
+        data, indices = storage.view(np.float64), storage[:1]
+        original = storage.copy()
+        expected = np.take_along_axis(data, indices, axis=-1)
+        for fn in (direct, eager):
+            with self.assertRaisesRegex(ValueError, "out of bounds"):
+                fn(A=data, B=np.full((1, 1), np.iinfo(np.int64).max, dtype=np.int64))
+            result = fn(A=data, B=indices)
+            np.testing.assert_array_equal(result.view(np.uint64), expected.view(np.uint64))
+            np.testing.assert_array_equal(storage, original)
+        storage[:] = 0
+        np.testing.assert_array_equal(result.view(np.uint64), expected.view(np.uint64))
 
     def test_prepared_numpy_take_along_axis_argsort_and_bounds(self):
         along = jj.prepare("A numpy_take_along_axis B")

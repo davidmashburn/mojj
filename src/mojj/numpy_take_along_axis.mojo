@@ -7,7 +7,7 @@ from ._atomic import _empty
 from ._noun_storage import _validate_int64, _validate_owned
 from ._numpy_layout import _axis, _numpy_shape_size
 from .nouns import Noun
-from .numpy_take import numpy_take
+from .numpy_take import _TakeReader, numpy_take
 
 
 @fieldwise_init
@@ -18,8 +18,10 @@ struct _LaneAxis(ImplicitlyCopyable):
     var output_stride: Int
 
 
-def _gather_lanes[T: ImplicitlyCopyable & Deinitable](
-    data: List[T], indices: List[Int], axes: List[_LaneAxis], selected: _LaneAxis,
+def _gather_lanes[
+    T: ImplicitlyCopyable & Deinitable, a: Origin[mut=False], b: Origin[mut=False],
+](
+    data: _TakeReader[T, a], indices: _TakeReader[Int, b], axes: List[_LaneAxis], selected: _LaneAxis,
     data_extent: Int, count: Int, fill: T,
 ) raises -> List[T]:
     var result = List[T](length=count, fill=fill)
@@ -29,12 +31,14 @@ def _gather_lanes[T: ImplicitlyCopyable & Deinitable](
     var out_base = 0
     for _ in range(count // selected.extent):
         for j in range(selected.extent):
-            var ix = indices[index_base + j * selected.index_stride]
+            # A borrowed index can change: check this exact fetched value
+            # before using it in source-address arithmetic.
+            var ix = indices.at(index_base + j * selected.index_stride)
             if ix < -data_extent or ix >= data_extent:
                 raise Error("numpy_take_along_axis index " + String(ix) + " out of bounds for size " + String(data_extent))
             if ix < 0:
                 ix += data_extent
-            result[out_base + j * selected.output_stride] = data[base + ix * selected.data_stride]
+            result[out_base + j * selected.output_stride] = data.at(base + ix * selected.data_stride)
         # Advance once per complete lane. Broadcast inputs have zero stride.
         for k in range(len(axes)):
             var dim = axes[k]
@@ -51,6 +55,56 @@ def _gather_lanes[T: ImplicitlyCopyable & Deinitable](
     return result^
 
 
+struct _AlongAxisPlan(Copyable, Movable):
+    """One checked broadcast/lane layout for owned and borrowed readers."""
+
+    var dims: List[Int]
+    var axes: List[_LaneAxis]
+    var lane: _LaneAxis
+    var extent: Int
+    var count: Int
+
+    def __init__(out self, source_dims: List[Int], index_dims: List[Int], axis: Int, width: Int) raises:
+        var selected = _axis(len(source_dims), axis)
+        if len(source_dims) != len(index_dims):
+            raise Error("numpy_take_along_axis requires equal input and index ranks")
+        _ = _numpy_shape_size["numpy_take_along_axis"](source_dims, width)
+        _ = _numpy_shape_size["numpy_take_along_axis"](index_dims, size_of[Int]())
+        self.dims = index_dims.copy()
+        for k in range(len(self.dims)):
+            if k != selected and source_dims[k] != 1:
+                if self.dims[k] != 1 and self.dims[k] != source_dims[k]:
+                    raise Error("numpy_take_along_axis broadcast shape mismatch")
+                self.dims[k] = source_dims[k]
+        self.count = _numpy_shape_size["numpy_take_along_axis"](self.dims, width)
+        self.extent = source_dims[selected]
+        self.axes = List[_LaneAxis]()
+        self.lane = _LaneAxis(0, 0, 0, 0)
+        if self.count == 0:
+            return
+        if self.extent == 0:
+            raise Error("cannot take from an empty axis")
+        var data_stride = 1
+        var index_stride = 1
+        var output_stride = 1
+        for k in range(len(self.dims) - 1, -1, -1):
+            if k == selected:
+                self.lane = _LaneAxis(self.dims[k], data_stride, index_stride, output_stride)
+            elif self.dims[k] > 1:
+                self.axes.append(_LaneAxis(self.dims[k], data_stride if source_dims[k] > 1 else 0,
+                                           index_stride if index_dims[k] > 1 else 0, output_stride))
+            data_stride *= source_dims[k]
+            index_stride *= index_dims[k]
+            output_stride *= self.dims[k]
+
+    def gather[T: ImplicitlyCopyable & Deinitable, a: Origin[mut=False], b: Origin[mut=False]](
+        self, data: _TakeReader[T, a], indices: _TakeReader[Int, b], fill: T,
+    ) raises -> List[T]:
+        if self.count == 0:
+            return List[T]()
+        return _gather_lanes(data, indices, self.axes, self.lane, self.extent, self.count, fill)
+
+
 def numpy_take_along_axis(a: Noun, indices: Noun, axis: Optional[Int] = -1) raises -> Noun:
     """Gather with owned Int64 indices along a signed axis. None flattens the data."""
     if not axis:
@@ -60,45 +114,19 @@ def numpy_take_along_axis(a: Noun, indices: Noun, axis: Optional[Int] = -1) rais
 
     _validate_owned(a)
     _validate_int64(indices)
-    var selected = _axis(a.rank, axis.value())
-    if a.rank != indices.rank:
-        raise Error("numpy_take_along_axis requires equal input and index ranks")
-    var source_dims = a.dims()
-    var index_dims = indices.dims()
     var width = size_of[Bool]() if a.is_bool() else size_of[Float64]()
-    _ = _numpy_shape_size["numpy_take_along_axis"](source_dims, width)
-    _ = _numpy_shape_size["numpy_take_along_axis"](index_dims, size_of[Int]())
-    var dims = index_dims.copy()
-    for k in range(len(dims)):
-        if k != selected and source_dims[k] != 1:
-            if dims[k] != 1 and dims[k] != source_dims[k]:
-                raise Error("numpy_take_along_axis broadcast shape mismatch")
-            dims[k] = source_dims[k]
-    var count = _numpy_shape_size["numpy_take_along_axis"](dims, width)
+    var plan = _AlongAxisPlan(a.dims(), indices.dims(), axis.value(), width)
     var out = _empty(a.dtype)
-    if count:
-        var extent = source_dims[selected]
-        if extent == 0:
-            raise Error("cannot take from an empty axis")
-        var axes = List[_LaneAxis]()
-        var data_stride = 1
-        var index_stride = 1
-        var output_stride = 1
-        var lane = _LaneAxis(0, 0, 0, 0)
-        for k in range(len(dims) - 1, -1, -1):
-            if k == selected:
-                lane = _LaneAxis(dims[k], data_stride, index_stride, output_stride)
-            elif dims[k] > 1:
-                axes.append(_LaneAxis(dims[k], data_stride if source_dims[k] > 1 else 0,
-                                      index_stride if index_dims[k] > 1 else 0, output_stride))
-            data_stride *= source_dims[k]
-            index_stride *= index_dims[k]
-            output_stride *= dims[k]
+    if plan.count:
+        var index_reader = _TakeReader(indices.int_value, indices.int_values.unsafe_ptr(), len(indices.int_values))
         if a.is_int():
-            out.int_values = _gather_lanes(a.int_values, indices.int_values, axes, lane, extent, count, 0)
+            var data = _TakeReader(a.int_value, a.int_values.unsafe_ptr(), len(a.int_values))
+            out.int_values = plan.gather(data, index_reader, 0)
         elif a.is_bool():
-            out.bool_values = _gather_lanes(a.bool_values, indices.int_values, axes, lane, extent, count, False)
+            var data = _TakeReader(a.bool_value, a.bool_values.unsafe_ptr(), len(a.bool_values))
+            out.bool_values = plan.gather(data, index_reader, False)
         else:
-            out.float_values = _gather_lanes(a.float_values, indices.int_values, axes, lane, extent, count, Float64(0))
-    out.set_shape(dims)
+            var data = _TakeReader(a.float_value, a.float_values.unsafe_ptr(), len(a.float_values))
+            out.float_values = plan.gather(data, index_reader, Float64(0))
+    out.set_shape(plan.dims)
     return out^
