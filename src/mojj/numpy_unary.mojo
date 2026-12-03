@@ -9,7 +9,7 @@ from ._unary_word import _UnaryWord
 from ._verb_base import Verb
 from .core import ScalarOp, Sqrt
 from .nouns import Noun
-from .scipy_special import _WordErf, _WordErfc, _WordLogExpit, _WordNdtr
+from .scipy_special import _WordErf, _WordErfc, _WordExprel, _WordLogExpit, _WordNdtr
 from .scientific import Expm1, Log1p
 from .scipy_entropy import _WordEntr
 
@@ -342,6 +342,8 @@ comptime UnaryRegistry = _Registry[
     _WordConjugate,
     _WordReal,
     _WordImag,
+    # Indices are serialized by installed prepare; append new words only.
+    _WordExprel,
 ]
 
 
