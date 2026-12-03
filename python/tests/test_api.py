@@ -309,6 +309,48 @@ class NativeContractTests(unittest.TestCase):
         self.assertIs(status, _native.Status.DOMAIN_ERROR)
         self.assertIn(b"alignment", bytes(self.diagnostic))
 
+    def test_take_along_axis_wire(self):
+        from mojj._arrays import Step
+
+        self.assertIs(Step(63), Step.NUMPY_TAKE_ALONG_AXIS)
+        cases = (
+            (b"A numpy_take_along_axis B", 24, 1),
+            (b"A numpy_take_along_axis axis 0 B", 31, 2),
+            (b"A numpy_take_along_axis axis _1 B", 32, 1),
+            (b"A numpy_take_along_axis axis 1 B", 31, 3),
+            (b"A numpy_take_along_axis axis _2 B", 32, 0),
+        )
+        for phrase, index_pos, axis_byte in cases:
+            parsed = (ctypes.c_uint8 * 32)()
+            written = ctypes.c_ssize_t()
+            status = _native.library.mojj_python_prepare(
+                phrase, len(phrase), parsed, len(parsed), ctypes.byref(written),
+                self.diagnostic, len(self.diagnostic),
+            )
+            self.assertIs(_native.Status(status), _native.Status.OK)
+            self.assertEqual(
+                list(parsed[:written.value]),
+                [16, 17, 0, 0, 62, index_pos, 0, 63, axis_byte],
+            )
+        data = (ctypes.c_double * 2)(1., 2.)
+        index = (ctypes.c_int64 * 1)(0,)
+        views = (_native.ArrayView * 2)(
+            _native.ArrayView(ctypes.addressof(data), 2, 1, 2, 0),
+            _native.ArrayView(ctypes.addressof(index), 1, 1, 1, 0),
+        )
+        result = _native.ArrayResult()
+        status = _native.library.mojj_python_run_array(
+            bytes([17, 0, 62, 1, 63, 4]),
+            6,
+            views,
+            2,
+            ctypes.byref(result),
+            self.diagnostic,
+            len(self.diagnostic),
+        )
+        self.assertIs(_native.Status(status), _native.Status.DOMAIN_ERROR)
+        self.assertIn(b"axis out of range", bytes(self.diagnostic))
+
     def test_take_descriptor_guards_and_recovery(self):
         data = (ctypes.c_double * 3)(10., 20., 30.)
         indices = (ctypes.c_int64 * 2)(-1, 0)
@@ -4358,6 +4400,118 @@ class NumpyTests(unittest.TestCase):
             self.assertFalse(np.shares_memory(actual, storage))
         storage[:] = 0
         np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+
+    def test_prepared_numpy_take_along_axis(self):
+        along = jj.prepare("A numpy_take_along_axis B")
+        along0 = jj.prepare("A numpy_take_along_axis axis 0 B")
+        along_last = jj.prepare("A numpy_take_along_axis axis _1 B")
+        along1 = jj.prepare("A numpy_take_along_axis axis 1 B")
+        along_first = jj.prepare("A numpy_take_along_axis axis _2 B")
+        unaligned_data = np.ndarray((6,), dtype=np.float64, buffer=bytearray(49), offset=1)
+        unaligned_data[:] = np.arange(6.)
+        unaligned_indices = np.ndarray((3,), dtype=np.int64, buffer=bytearray(25), offset=1)
+        unaligned_indices[:] = [0, 1, 0]
+        readonly = np.array([0., -0., np.nan, np.inf, -np.inf, 3.])
+        readonly.flags.writeable = False
+        sources = (
+            np.arange(6.), np.arange(6.).reshape(2, 3), np.arange(6.).reshape(2, 3).T,
+            np.arange(12.).reshape(3, 4)[::-1, ::2],
+            np.broadcast_to(np.array(7.), (2, 3)), unaligned_data, readonly,
+        )
+        indices = (
+            np.array(0, dtype=np.int64), np.array(-1, dtype=np.int64),
+            np.array([0, 1, 0], dtype=np.int64),
+            np.array([[0, -1], [-1, 0]], dtype=np.int64),
+            np.broadcast_to(np.array(1, dtype=np.int64), (2, 3)),
+            unaligned_indices, np.empty((0,), dtype=np.int64),
+            np.empty((2, 0), dtype=np.int64), np.empty((0, 3), dtype=np.int64),
+        )
+        for data in sources:
+            before = data.copy()
+            rank = data.ndim
+            axis_cases = ((along, -1), (along0, 0), (along_last, -1))
+            if rank == 2:
+                axis_cases += ((along1, 1), (along_first, -2))
+            for index in indices:
+                if index.ndim != rank:
+                    continue
+                for fn, axis in axis_cases:
+                    with self.subTest(shape=data.shape, index_shape=index.shape, axis=axis):
+                        original = index.copy()
+                        try:
+                            expected = np.take_along_axis(data, index, axis=axis)
+                        except (IndexError, ValueError):
+                            with self.assertRaises(ValueError):
+                                fn(A=data, B=index)
+                            continue
+                        actual = fn(A=data, B=index)
+                        self.assertEqual(actual.dtype, np.float64)
+                        self.assertEqual(actual.shape, expected.shape)
+                        self.assertTrue(actual.flags.owndata)
+                        self.assertFalse(np.shares_memory(actual, data))
+                        self.assertFalse(np.shares_memory(actual, index))
+                        np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+                        np.testing.assert_array_equal(index, original)
+            np.testing.assert_array_equal(data, before)
+
+    def test_prepared_numpy_take_along_axis_argsort_and_bounds(self):
+        along = jj.prepare("A numpy_take_along_axis B")
+        along_sort = jj.prepare("A numpy_take_along_axis numpy_argsort B")
+        along_axis_sort = jj.prepare("A numpy_take_along_axis axis 0 (numpy_argsort axis 0 B)")
+        data = np.array([[3., 1., 2.], [6., 5., 4.]])
+        keys = np.array([[3., 1., 2.], [2., 3., 1.]])
+        np.testing.assert_array_equal(
+            along_sort(A=data, B=keys),
+            np.take_along_axis(data, np.argsort(keys, axis=-1, kind="stable"), axis=-1),
+        )
+        np.testing.assert_array_equal(
+            along_axis_sort(A=data, B=keys),
+            np.take_along_axis(data, np.argsort(keys, axis=0, kind="stable"), axis=0),
+        )
+        lane = np.array([10., 20., 30.])
+        for bad in (3, -4, 2**53 + 1, -(2**53 + 1), np.iinfo(np.int64).min, np.iinfo(np.int64).max):
+            idx = np.array([0, bad], dtype=np.int64)
+            with self.subTest(bad=bad):
+                with self.assertRaises(IndexError):
+                    np.take_along_axis(lane, idx, axis=-1)
+                with self.assertRaisesRegex(ValueError, f"index {bad} out of bounds"):
+                    along(A=lane, B=idx)
+        for data, index in (
+            (np.empty((0, 3)), np.empty((0, 3), dtype=np.int64)),
+            (np.empty((2, 0)), np.empty((2, 0), dtype=np.int64)),
+        ):
+            actual = along(A=data, B=index)
+            expected = np.take_along_axis(data, index, axis=-1)
+            self.assertEqual(actual.shape, expected.shape)
+            np.testing.assert_array_equal(actual, expected)
+        np.testing.assert_array_equal(along(A=np.array([4.]), B=np.array([0], dtype=np.int64)), [4.])
+
+    def test_prepared_numpy_take_along_axis_guards(self):
+        data = np.array([1., 2.])
+        indices = np.array([0], dtype=np.int64)
+        take = jj.prepare("A numpy_take B")
+        along = jj.prepare("A numpy_take_along_axis B")
+        with self.assertRaisesRegex(ValueError, "axis out of range"):
+            along(A=np.array(5.0), B=np.array(0, dtype=np.int64))
+        for dtype in (np.float64, np.float32, np.int32, object):
+            with self.subTest(index_dtype=dtype), self.assertRaisesRegex(TypeError, "Int64"):
+                along(A=data, B=np.zeros(1, dtype=dtype))
+        for bindings in ({"A": np.zeros((1, 1, 1)), "B": indices},
+                         {"A": data, "B": np.zeros((1, 1, 1), dtype=np.int64)}):
+            with self.assertRaisesRegex(ValueError, "rank zero, one or two"):
+                along(**bindings)
+        with self.assertRaisesRegex(ValueError, "requires both Float64 and Int64"):
+            jj.prepare("A numpy_take_along_axis A")
+        for phrase in ("numpy_take_along_axis A", "A numpy_take_along_axis mode wrap B"):
+            with self.subTest(phrase=phrase), self.assertRaises(ValueError):
+                jj.prepare(phrase)
+        with self.assertRaisesRegex(ValueError, "axis out of range"):
+            jj.prepare("A numpy_take_along_axis axis 2 B")(A=data, B=indices)
+        np.testing.assert_array_equal(
+            along(A=data, B=indices),
+            np.take_along_axis(data, indices, axis=-1),
+        )
+        np.testing.assert_array_equal(take(A=data, B=indices), np.take(data, indices))
 
     def test_prepared_numpy_searchsorted(self):
         searchsorted = jj.prepare("A numpy_searchsorted B")

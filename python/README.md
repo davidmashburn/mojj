@@ -105,6 +105,13 @@ using the same checked kernel as owned take and returning an owned result.
 Computed indices such as `A numpy_take numpy_argsort B` use their producer's
 input contract (`B` remains Float64). A name used as both Float64 data and
 direct Int64 indices is rejected during preparation.
+`A numpy_take_along_axis B` gathers along the last axis with native-endian Int64
+indices. Use `A numpy_take_along_axis axis 0 B` to gather down columns.
+Data and indices must have the same rank (one or two). The result is an owned
+Float64 array with the index length on the selected axis and the broadcast
+size on each other axis. Direct index bindings must be Int64 ndarrays; computed Int64 producers
+such as `numpy_argsort` keep their input contract. Out-of-bounds indices raise
+`ValueError`. Mode and flatten operands are not supported by preparation.
 `numpy_gradient A` is the first derivative of a Float64 vector with spacing 1 and edge order 1.
 `scipy_special_logsumexp` reduces every element when no axis is written, and an
 empty lane is negative infinity.
