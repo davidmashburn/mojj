@@ -1,21 +1,26 @@
-# Native Linux log-expit fusion repeat
+# Native Linux log-expit postscan repeat
 
-This is a research-only repeat of the held M4 `log_expit` sum/mean trial.
-It tests whether the existing candidate merits further work, including its
-conflicting-NaN fallback. It changes no production module, public API, toolchain,
-default task, or previous study. It cannot authorize production promotion.
+This is a research-only follow-up to commit `8dcabe231408eeed2a2c20476cc36c4f54a77e9f`
+(the held-candidate timing repeat). Candidate **A: conditional postscan** replaces
+the held fusion reader while baseline (`50433693590f5101e653906567758e1f9bbbac25`)
+stays the shipped library. It changes no production module, public API, toolchain,
+default task, or the preserved parent experiment in Git history. It cannot authorize
+production promotion.
 
 ## Fixed inputs and isolation
 
 Library base: `50433693590f5101e653906567758e1f9bbbac25`.
 Experiment seed: `38a0100fbd84308bf25692e07f9e9dbb807f61bb`.
-The seed contains the previous Linux studies and has the same library/toolchain
-as the base. Keep those studies unchanged. Apply this harness delta on a branch
-based on the seed, with the branch name `experiment/linux-log-expit-dec03`.
-Only that branch triggers the new workflow; the previous workflow still targets
-its original branch. Parent review and authorization precede any push/launch.
+Parent experiment: `8dcabe231408eeed2a2c20476cc36c4f54a77e9f` (`experiment/linux-log-expit-dec03`).
+Apply this harness delta on a branch named `experiment/linux-log-expit-postscan-dec03`.
+Only that branch triggers `.github/workflows/linux-log-expit-postscan-dec03.yml`;
+the December 3 held-candidate workflow remains on its original branch.
 
-`candidate-source.mojo` is the existing M4 candidate, byte for byte.
+`candidate-source.mojo` is the frozen postscan A module from
+the clock-free M4 follow-up
+(SHA-256 `1faf62be4189ca4f4d9a3804b95ad67f91348968368e3e5967d188add7e91bcf`).
+`held-source.mojo` is the prior held candidate retained only for the clock-free
+map-count precheck (SHA-256 `56bf7231fb237017b4ef381046d0554a8252fd1f0399afa0ab44c249f16096c8`).
 `candidate.patch` describes only its private `_mapped_numpy_sum` change using
 relative paths and zero context (inspect/apply with `git apply --unidiff-zero`
 in a disposable tree). The runner archives the base library twice into the output
@@ -24,7 +29,13 @@ file sets and per-file hashes, retaining both hash manifests. It never patches
 the checkout. The four-arm comparison uses one shared benchmark source and
 identical build arguments within each FP mode, except library and output paths.
 
-`provenance.json` records the six original M4 source/report/runner hashes.
+`provenance.json` records the source and harness hashes.
+
+Before any timed work, the runner builds **instrumented** held and postscan libraries
+only for `map-count-precheck.mojo` (not for `trial`/`replay`). It checks 64 cells
+(32 timed cells × 2 FP modes) of dynamic `LogExpit.apply` budgets, including single-
+and conflicting-NaN cases, against source-derived counts. Either conflict position may terminate the scan, depending on which NaN the target reduction selects. Non-instrumented baseline
+and postscan trees must then pass the exact `replay.mojo` gate across both modes.
 `m4-trial.mojo` preserves the original executable benchmark source. The new
 `trial.mojo` retains its eager/compiled evaluation and runtime mutation sequence,
 but exposes a single cell and arm per process. `replay.mojo` reuses the original

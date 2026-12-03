@@ -8,9 +8,35 @@
 @@ -57 +58 @@
 -    # Nonnegative mapped values can only produce a NaN sum through NaN data.
 +    # These maps cannot produce opposing infinities, so a NaN sum comes from NaN data.
-@@ -91,0 +93,2 @@
+@@ -74,0 +76,15 @@
++def _raw_single_nan_payload[Op: ScalarOp, origin: Origin[mut=False]](
++    values: Pointer[Float64, origin], count: Int, value: Float64,
++) -> Bool:
++    # LogExpit only: finite/infinite inputs cannot generate NaNs.
++    # Apply the actual map on NaN lanes; do not infer sign/quieting from raw bits.
++    var result = bitcast[DType.uint64](value)
++    for i in range(count):
++        var raw = values[unsafe_offset=i]
++        var bits = bitcast[DType.uint64](raw)
++        if (bits & 0x7fffffffffffffff) > 0x7ff0000000000000:
++            if _conflicting_nan(_rounded_intermediate(Op.apply(raw)), result):
++                return False
++    return True
++
++
+@@ -84,2 +100,7 @@
+-    if isnan(value) and not _single_nan_payload(source, count, value):
+-        return None
++    if isnan(value):
++        comptime if Op == LogExpit:
++            if not _raw_single_nan_payload[Op](source.values, count, value):
++                return None
++        else:
++            if not _single_nan_payload(source, count, value):
++                return None
+@@ -92 +113 @@
+-    else:
 +    elif producer_index == 1:
-+        return _mapped_numpy_sum_kernel[mean, Entr](y)
-@@ -93 +96 @@
--        return _mapped_numpy_sum_kernel[mean, Entr](y)
+@@ -93,0 +115,2 @@
++    else:
 +        return _mapped_numpy_sum_kernel[mean, LogExpit](y)

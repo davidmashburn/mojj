@@ -1,10 +1,15 @@
 """Synthetic integrity/gate checks; never launch a compiler or benchmark."""
 import csv
+import hashlib
 import io
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import run as trial
+
+HERE = Path(__file__).resolve().parent
 
 
 def mix(sink, bits):
@@ -134,6 +139,29 @@ class RunnerTests(unittest.TestCase):
         with patch("sys.argv", ["run.py", "--output", "unused"]), patch("run.platform.system", return_value="Darwin"):
             with self.assertRaisesRegex(SystemExit, "native x86-64 Linux only"):
                 trial.main()
+
+    def test_provenance_matches_frozen_postscan_and_expectations(self):
+        prov = json.loads((HERE / "provenance.json").read_text())
+        digest = lambda name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+        self.assertEqual(digest("candidate-source.mojo"), prov["postscan_source_sha256"])
+        self.assertEqual(digest("held-source.mojo"), prov["held_source_sha256"])
+        self.assertEqual(digest("candidate.patch"), prov["candidate_patch_sha256"])
+
+    def test_conflict_can_end_at_either_payload(self):
+        self.assertEqual(trial.valid_probe_counts(32, trial.Case.CONFLICT_AB, True), {(33, 9), (34, 25)})
+        self.assertEqual(trial.valid_probe_counts(32, trial.Case.CONFLICT_AB, False), {(48, 0), (64, 0)})
+
+    def test_map_count_gate_rejects_mismatch_and_skips(self):
+        lines = []
+        for n, case, mean in trial.CELLS:
+            selected = case not in (trial.Case.CONFLICT_AB, trial.Case.CONFLICT_BA)
+            ops, raw = min(trial.valid_probe_counts(n, case, True))
+            total = ops if selected else ops + n
+            lines.append(f"counts,{n},{int(case)},{int(mean)},{int(selected)},{ops},{raw},{n},{total},{raw}")
+        trial.validate_map_counts("\n".join(lines), True)
+        for bad in (lines[1:], lines[:-1] + lines[:1], lines[:-1] + [lines[-1] + "0"]):
+            with self.assertRaises(ValueError):
+                trial.validate_map_counts("\n".join(bad), True)
 
 
 if __name__ == "__main__":

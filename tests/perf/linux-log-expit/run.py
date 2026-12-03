@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded native Linux research repeat; no product-tree edits or downloads."""
+"""Bounded native Linux postscan follow-up; no product-tree edits or downloads."""
 import argparse
 from collections import defaultdict
 import csv
@@ -12,6 +12,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import shutil
 import signal
 import statistics as stats
 import subprocess
@@ -22,6 +23,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BASE = "50433693590f5101e653906567758e1f9bbbac25"
 SEED = "38a0100fbd84308bf25692e07f9e9dbb807f61bb"
+EXPERIMENT_PARENT = "8dcabe231408eeed2a2c20476cc36c4f54a77e9f"
+POSTSCAN_SOURCE_SHA256 = (
+    "1faf62be4189ca4f4d9a3804b95ad67f91348968368e3e5967d188add7e91bcf"
+)
+HELD_SOURCE_SHA256 = "56bf7231fb237017b4ef381046d0554a8252fd1f0399afa0ab44c249f16096c8"
 MODES = ("default", "contract-off")
 SEEDS = (117, 261, 501)
 BLOCKS = 12
@@ -229,13 +235,100 @@ def summarize(groups, host_credible):
 
 
 def protocol():
-    return dict(base=BASE, seed=SEED, modes=MODES, cells=[(n, c.name, m) for n,c,m in CELLS],
-                arms=ARMS, orders=ORDERS, seeds=SEEDS, blocks=BLOCKS,
-                target_ns=TARGET_NS, min_ns=MIN_NS, max_ns=MAX_NS, max_reps=MAX_REPS,
-                calibration_attempts=2, budget_seconds=BUDGET_SECONDS,
-                compile_timeout_seconds=70, replay_timeout_seconds=40, observation_timeout_seconds=12,
-                semantics="exact UInt64 equality within each FP mode, across all four arms; NaNs included",
-                gates="fixed in comparison()/summarize() and README; never retry/select blocks after results")
+    return dict(
+        base=BASE,
+        seed=SEED,
+        experiment_parent=EXPERIMENT_PARENT,
+        candidate="postscan-A",
+        held_reference="fusion-nan-diagnosis held candidate",
+        modes=MODES,
+        cells=[(n, c.name, m) for n, c, m in CELLS],
+        map_count_cells=len(CELLS) * len(MODES),
+        arms=ARMS,
+        orders=ORDERS,
+        seeds=SEEDS,
+        blocks=BLOCKS,
+        target_ns=TARGET_NS,
+        min_ns=MIN_NS,
+        max_ns=MAX_NS,
+        max_reps=MAX_REPS,
+        calibration_attempts=2,
+        budget_seconds=BUDGET_SECONDS,
+        compile_timeout_seconds=70,
+        replay_timeout_seconds=40,
+        map_count_timeout_seconds=40,
+        observation_timeout_seconds=12,
+        semantics="exact UInt64 equality within each FP mode, across all four arms; NaNs included",
+        gates="map-count precheck, non-instrumented replay, comparison()/summarize(); never retry blocks",
+    )
+
+
+def instrument_counts_tree(src: Path, dst: Path):
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+    needle = '        var correction = Log1p.apply(external_call["exp", Float64](-abs(x)))'
+    path = dst / "mojj/scipy_special.mojo"
+    text = path.read_text()
+    if text.count(needle) != 1:
+        raise ValueError("unexpected scipy_special layout for map-count instrumentation")
+    path.write_text(text.replace(needle, '        _ = external_call["diag_op", Int]()\n' + needle))
+    path = dst / "mojj/_mapped_numpy_sum.mojo"
+    text = path.read_text()
+    if "from std.ffi import external_call" not in text:
+        text = text.replace("from std.math import isnan", "from std.math import isnan\nfrom std.ffi import external_call")
+    marker = "        var raw = values[unsafe_offset=i]"
+    if marker in text and "diag_raw" not in text.split(marker)[0][-120:]:
+        text = text.replace(marker, '        _ = external_call["diag_raw", Int]()\n        var raw = values[unsafe_offset=i]')
+    path.write_text(text)
+
+
+def parse_map_count_row(line: str):
+    parts = line.split(",")
+    if len(parts) != 10 or parts[0] != "counts":
+        raise ValueError("unexpected map-count row")
+    _, n, case, mean, selected, probe_ops, probe_raws, eager_ops, compiled_ops, compiled_raws = parts
+    return dict(
+        n=int(n),
+        case=int(case),
+        mean=int(mean),
+        selected=int(selected),
+        probe_ops=int(probe_ops),
+        probe_raws=int(probe_raws),
+        eager_ops=int(eager_ops),
+        compiled_ops=int(compiled_ops),
+        compiled_raws=int(compiled_raws),
+    )
+
+
+def valid_probe_counts(n: int, case: Case, postscan: bool):
+    # (map calls, raw visits). A conflict may select either NaN payload
+    # on this target. The held verifier reads whole blocks of eight.
+    if case == Case.FINITE:
+        return {(n, 0)}
+    if case in (Case.SINGLE_QUIET, Case.SINGLE_SIGNALING):
+        return {(n + 1, n)} if postscan else {(2 * n, 0)}
+    positions = (n // 4, 3 * n // 4)
+    if postscan:
+        return {(n + index, pos + 1) for index, pos in enumerate(positions, 1)}
+    return {(n + (pos // 8 + 1) * 8, 0) for pos in positions}
+
+
+def validate_map_counts(text: str, postscan: bool) -> list[dict]:
+    rows = [parse_map_count_row(line) for line in text.splitlines() if line.startswith("counts,")]
+    observed = [(r["n"], r["case"], r["mean"]) for r in rows]
+    if len(rows) != len(CELLS) or set(observed) != set(CELLS):
+        raise ValueError("incomplete or duplicate map-count cells")
+    for row in rows:
+        n, case, _ = row["n"], Case(row["case"]), row["mean"]
+        selected = case not in (Case.CONFLICT_AB, Case.CONFLICT_BA)
+        probe = (row["probe_ops"], row["probe_raws"])
+        if (probe not in valid_probe_counts(n, case, postscan)
+                or row["selected"] != int(selected) or row["eager_ops"] != n
+                or row["compiled_ops"] != row["probe_ops"] + (0 if selected else n)
+                or row["compiled_raws"] != row["probe_raws"]):
+            raise ValueError(f"map-count mismatch: {row}")
+    return rows
 
 
 def main():
@@ -306,8 +399,13 @@ def main():
                                      for p in [ROOT/"pixi.toml", ROOT/"pixi.lock", *sorted(HERE.glob("*.*"))] if p.is_file()}
         write_json(out/"environment.json", metadata)
         provenance = json.loads((HERE/"provenance.json").read_text())
-        if hashlib.sha256((HERE/"candidate-source.mojo").read_bytes()).hexdigest() != provenance["original_m4_files_sha256"]["candidate-source.mojo"]:
-            raise ValueError("candidate differs from existing M4 candidate")
+        digest = lambda name: hashlib.sha256((HERE/name).read_bytes()).hexdigest()
+        if digest("candidate-source.mojo") != provenance["postscan_source_sha256"]:
+            raise ValueError("candidate A postscan source hash mismatch")
+        if digest("held-source.mojo") != provenance["held_source_sha256"]:
+            raise ValueError("held reference source hash mismatch")
+        if digest("candidate.patch") != provenance["candidate_patch_sha256"]:
+            raise ValueError("candidate.patch hash mismatch")
         command(["python3", "-m", "unittest", "discover", "-s", HERE, "-p", "test_*.py"], "driver-tests", 30)
         # Archives never touch the checkout. Candidate differs in exactly one file.
         archive = out/"base.tar"
@@ -326,6 +424,33 @@ def main():
         if set(hashes["baseline"]) != set(hashes["candidate"]) or [p for p in hashes["baseline"] if hashes["baseline"][p] != hashes["candidate"][p]] != [str(target)]:
             raise ValueError("unexpected candidate library delta")
         write_json(out/"library-sha256.json", hashes)
+        map_records = {}
+        counter_o = out/"counter.o"
+        command(["cc", "-O2", "-c", str(HERE/"counter.c"), "-o", counter_o], "build-counter", 15)
+        for mode in MODES:
+            flags = [] if mode == MODES[0] else ["--fp-mode", "contract=off"]
+            for tree_name, source_path in (("held", "held-source.mojo"), ("postscan", "candidate-source.mojo")):
+                workspace = out/f"map-src-{tree_name}"
+                workspace.mkdir(parents=True, exist_ok=True)
+                with tarfile.open(archive) as tar:
+                    tar.extractall(workspace, filter="data")
+                target = Path("mojj/_mapped_numpy_sum.mojo")
+                (workspace/"src"/target).write_bytes((HERE/source_path).read_bytes())
+                instrumented = out/f"map-instrumented-{mode}-{tree_name}"
+                instrument_counts_tree(workspace/"src", instrumented)
+                binary = out/f"map-count-{mode}-{tree_name}"
+                command(
+                    ["mojo", "build", *flags, "-I", instrumented, HERE/"map-count-precheck.mojo",
+                     "-Xlinker", counter_o, "-o", binary],
+                    f"build-map-count-{mode}-{tree_name}",
+                    70,
+                )
+                text = command([binary], f"map-count-{mode}-{tree_name}", 40)
+                map_records[f"{mode}:{tree_name}"] = validate_map_counts(text, tree_name == "postscan")
+        write_json(
+            out/"map-count-precheck.json",
+            dict(rows=sum(len(v) for v in map_records.values()), held_vs_postscan=True, records=map_records),
+        )
         binaries = {}
         replay_records = {}
         for mode in MODES:
@@ -339,7 +464,10 @@ def main():
                 replay_records[mode,arm] = replay_bits(text)
             if replay_records[mode,"baseline"] != replay_records[mode,"candidate"]:
                 raise ValueError("baseline/candidate replay transcript differs")
-        write_json(out/"semantic-checks.json", {m:dict(rows=len(replay_records[m,"baseline"]), exact=True) for m in MODES})
+        write_json(
+            out/"semantic-checks.json",
+            {m: dict(rows=len(replay_records[m, "baseline"]), exact_replay=True, map_precheck=True) for m in MODES},
+        )
         write_json(out/"binary-sha256.json", {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in binaries.values()})
 
         def observe(mode, cell, seed, reps, arm, label, timed=True):
@@ -382,8 +510,18 @@ def main():
         write_json(out/"host-interval.json", dict(cpu=cpu, start=cpu_start, end=cpu_end, steal_fraction=steal, credible=steal <= 0.01))
         summary = summarize(validate(samples), steal <= 0.01)
         write_json(out/"summary.json", summary)
-        write_json(out/"COMPLETE.json", dict(at=datetime.now(timezone.utc).isoformat(), rows=len(samples),
-                                            semantic_checks=True, decision=summary["decision"], production_promotion=False))
+        write_json(
+            out/"COMPLETE.json",
+            dict(
+                at=datetime.now(timezone.utc).isoformat(),
+                rows=len(samples),
+                map_precheck=True,
+                exact_replay=True,
+                semantic_checks=True,
+                decision=summary["decision"],
+                production_promotion=False,
+            ),
+        )
     except BaseException as exc:
         save_samples()
         write_json(out/"FAILED.json", dict(type=type(exc).__name__, error=str(exc), partial_rows=len(samples)))

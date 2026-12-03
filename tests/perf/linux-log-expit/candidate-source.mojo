@@ -73,6 +73,21 @@ def _single_nan_payload[S: _Float64Source](source: S, count: Int, value: Float64
     return True
 
 
+def _raw_single_nan_payload[Op: ScalarOp, origin: Origin[mut=False]](
+    values: Pointer[Float64, origin], count: Int, value: Float64,
+) -> Bool:
+    # LogExpit only: finite/infinite inputs cannot generate NaNs.
+    # Apply the actual map on NaN lanes; do not infer sign/quieting from raw bits.
+    var result = bitcast[DType.uint64](value)
+    for i in range(count):
+        var raw = values[unsafe_offset=i]
+        var bits = bitcast[DType.uint64](raw)
+        if (bits & 0x7fffffffffffffff) > 0x7ff0000000000000:
+            if _conflicting_nan(_rounded_intermediate(Op.apply(raw)), result):
+                return False
+    return True
+
+
 def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Optional[Float64]:
     if y.is_scalar():
         return None
@@ -82,8 +97,13 @@ def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Option
     )
     var count = y.length()
     var value = _Sum[mean].source_lane(source, 0, count, 1)
-    if isnan(value) and not _single_nan_payload(source, count, value):
-        return None
+    if isnan(value):
+        comptime if Op == LogExpit:
+            if not _raw_single_nan_payload[Op](source.values, count, value):
+                return None
+        else:
+            if not _single_nan_payload(source, count, value):
+                return None
     return value
 
 
