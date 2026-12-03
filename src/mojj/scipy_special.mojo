@@ -3,6 +3,7 @@
 from std.ffi import external_call
 from std.math import fma, inf, isnan, nan
 
+from ._i0e import I0e
 from ._unary_word import _UnaryWord
 from .core import ScalarOp
 from .nouns import Noun
@@ -176,3 +177,10 @@ def scipy_special_softplus(y: Noun) raises -> Noun:
 
 def scipy_special_logit(y: Noun) raises -> Noun:
     return _WordLogit.monad(y)
+
+
+comptime _WordI0e = _UnaryWord["scipy_special_i0e", I0e]
+
+
+def scipy_special_i0e(y: Noun) raises -> Noun:
+    return _WordI0e.monad(y)

@@ -22,7 +22,7 @@ from .numpy_unary import (
     scipy_special_expit,
 )
 from .scipy_special import (
-    Erf, Erfc, Exprel, LogExpit, Logit, Ndtr, Softplus, scipy_special_erf, scipy_special_erfc,
+    I0e, scipy_special_i0e, Erf, Erfc, Exprel, LogExpit, Logit, Ndtr, Softplus, scipy_special_erf, scipy_special_erfc,
     scipy_special_exprel, scipy_special_log_expit, scipy_special_logit, scipy_special_ndtr, scipy_special_softplus,
 )
 from .numpy_argextrema import numpy_argmax, numpy_argmin

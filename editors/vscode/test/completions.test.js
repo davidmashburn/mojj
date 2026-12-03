@@ -91,3 +91,11 @@ test("completes logit as a verb without an axis modifier", () => {
   assert.equal(items[0].kind, h.kinds.Function);
   assert.deepEqual(h.items(1, word.length + 1, " "), []);
 });
+
+test("completes i0e as a monadic verb without axis", () => {
+  const h = fixture("scipy_special_i0", "scipy_special_i0e ");
+  const items = h.items(0);
+  assert.deepEqual(items.map(item => item.label), ["scipy_special_i0e"]);
+  assert.equal(items[0].kind, h.kinds.Function);
+  assert.deepEqual(h.items(1, "scipy_special_i0e ".length, " "), []);
+});
