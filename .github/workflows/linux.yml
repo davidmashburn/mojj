@@ -2,7 +2,7 @@ name: Linux
 
 on:
   push:
-    branches: [main]
+    branches: [main, verify/scientific-i1e-dec03]
   pull_request:
     branches: [main]
 
