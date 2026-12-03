@@ -9,7 +9,8 @@ from ._unary_word import _UnaryWord
 from ._verb_base import Verb
 from .core import ScalarOp, Sqrt
 from .nouns import Noun
-from .scipy_special import _WordI0e, _WordI1e, _WordErf, _WordErfc, _WordExprel, _WordLogExpit, _WordLogit, _WordNdtr, _WordSoftplus
+from ._i0 import I0
+from .scipy_special import _WordI0e, _WordI1e, _WordScipyI0, _WordErf, _WordErfc, _WordExprel, _WordLogExpit, _WordLogit, _WordNdtr, _WordSoftplus
 from .scientific import Expm1, Log1p, _Libm
 from .scipy_entropy import _WordEntr
 
@@ -270,6 +271,7 @@ comptime _WordAngle = _UnaryWord["numpy_angle", _Angle]
 comptime _WordConjugate = _UnaryWord["numpy_conjugate", _Conjugate]
 comptime _WordReal = _UnaryWord["numpy_real", _Real]
 comptime _WordImag = _UnaryWord["numpy_imag", _Imag]
+comptime _WordNumpyI0 = _UnaryWord["numpy_i0", I0]
 
 
 struct _Registry[*words: Verb]:
@@ -338,6 +340,8 @@ comptime UnaryRegistry = _Registry[
     _WordLogit,
     _WordI0e,
     _WordI1e,
+    _WordNumpyI0,
+    _WordScipyI0,
 ]
 
 
@@ -503,3 +507,7 @@ def numpy_arcsin(y: Noun) raises -> Noun:
 
 def numpy_arccos(y: Noun) raises -> Noun:
     return _WordArccos.monad(y)
+
+
+def numpy_i0(y: Noun) raises -> Noun:
+    return _WordNumpyI0.monad(y)

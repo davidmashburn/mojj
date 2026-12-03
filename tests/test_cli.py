@@ -81,6 +81,18 @@ class HighlightTest(unittest.TestCase):
             ("scipy_special_i1e", Role.VERB), ("A", Role.NOUN),
         ])
 
+    def test_i0_is_a_verb_without_an_axis_modifier(self):
+        self.assertIn("numpy_i0", VERB_WORDS)
+        self.assertIn("scipy_special_i0", VERB_WORDS)
+        self.assertNotIn("numpy_i0", AXIS_VERBS)
+        self.assertNotIn("scipy_special_i0", AXIS_VERBS)
+        self.check_roles("numpy_i0 A", [
+            ("numpy_i0", Role.VERB), ("A", Role.NOUN),
+        ])
+        self.check_roles("scipy_special_i0 A", [
+            ("scipy_special_i0", Role.VERB), ("A", Role.NOUN),
+        ])
+
     def test_extension_vocabulary_matches_prompt(self):
         vocabulary = json.loads((ROOT / "editors/vscode/vocabulary.json").read_text())
         self.assertEqual(vocabulary, {

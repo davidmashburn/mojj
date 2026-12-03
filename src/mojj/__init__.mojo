@@ -19,11 +19,11 @@ from .spatial_distance import (
 
 from .numpy_unary import (
     numpy_absolute, numpy_acosh, numpy_angle, numpy_arccos, numpy_arcsin, numpy_arctan, numpy_asinh, numpy_atanh, numpy_cos, numpy_cosh, numpy_deg2rad, numpy_exp, numpy_exp2, numpy_expm1, numpy_log, numpy_log10, numpy_log1p, numpy_log2,
-    numpy_cbrt, numpy_ceil, numpy_conjugate, numpy_floor, numpy_imag, numpy_nan_to_num, numpy_negative, numpy_positive, numpy_rad2deg, numpy_real, numpy_reciprocal, numpy_rint, numpy_sign, numpy_sin, numpy_sinc, numpy_sinh, numpy_spacing, numpy_sqrt, numpy_square, numpy_tan, numpy_tanh, numpy_trunc,
+    numpy_cbrt, numpy_ceil, numpy_conjugate, numpy_floor, numpy_i0, numpy_imag, numpy_nan_to_num, numpy_negative, numpy_positive, numpy_rad2deg, numpy_real, numpy_reciprocal, numpy_rint, numpy_sign, numpy_sin, numpy_sinc, numpy_sinh, numpy_spacing, numpy_sqrt, numpy_square, numpy_tan, numpy_tanh, numpy_trunc,
     scipy_special_expit,
 )
 from .scipy_special import (
-    I0e, scipy_special_i0e, I1e, scipy_special_i1e, Erf, Erfc, Exprel, LogExpit, Logit, Ndtr, Softplus, scipy_special_erf, scipy_special_erfc,
+    I0, I0e, scipy_special_i0, scipy_special_i0e, I1e, scipy_special_i1e, Erf, Erfc, Exprel, LogExpit, Logit, Ndtr, Softplus, scipy_special_erf, scipy_special_erfc,
     scipy_special_exprel, scipy_special_log_expit, scipy_special_logit, scipy_special_ndtr, scipy_special_softplus,
 )
 from .numpy_argextrema import numpy_argmax, numpy_argmin

@@ -92,8 +92,18 @@ test("completes logit as a verb without an axis modifier", () => {
   assert.deepEqual(h.items(1, word.length + 1, " "), []);
 });
 
+test("completes i0 spellings as monadic verbs without axis", () => {
+  for (const word of ["numpy_i0", "scipy_special_i0"]) {
+    const h = fixture(word.slice(0, -1), word + " ");
+    const matches = h.items(0).filter(item => item.label === word);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].kind, h.kinds.Function);
+    assert.deepEqual(h.items(1, word.length + 1, " "), []);
+  }
+});
+
 test("completes i0e as a monadic verb without axis", () => {
-  const h = fixture("scipy_special_i0", "scipy_special_i0e ");
+  const h = fixture("scipy_special_i0e", "scipy_special_i0e ");
   const items = h.items(0);
   assert.deepEqual(items.map(item => item.label), ["scipy_special_i0e"]);
   assert.equal(items[0].kind, h.kinds.Function);

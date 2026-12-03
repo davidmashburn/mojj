@@ -3,6 +3,7 @@
 from std.ffi import external_call
 from std.math import fma, inf, isnan, nan
 
+from ._i0 import I0
 from ._i0e import I0e
 from ._i1e import I1e
 from ._unary_word import _UnaryWord
@@ -185,6 +186,13 @@ comptime _WordI0e = _UnaryWord["scipy_special_i0e", I0e]
 
 def scipy_special_i0e(y: Noun) raises -> Noun:
     return _WordI0e.monad(y)
+
+
+comptime _WordScipyI0 = _UnaryWord["scipy_special_i0", I0]
+
+
+def scipy_special_i0(y: Noun) raises -> Noun:
+    return _WordScipyI0.monad(y)
 
 
 comptime _WordI1e = _UnaryWord["scipy_special_i1e", I1e]
