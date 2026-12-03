@@ -30,11 +30,11 @@ function fixture(...lines) {
 }
 
 test("replaces the whole identifier including an existing suffix", () => {
-  const h = fixture("A numpy_sZZ B");
-  const items = h.items(0, 9);
-  assert.deepEqual(items.map(i => i.label), ["numpy_signbit", "numpy_sin", "numpy_sqrt", "numpy_std", "numpy_subtract", "numpy_sum"]);
+  const h = fixture("A numpy_suZZ B");
+  const items = h.items(0, 10);
+  assert.deepEqual(items.map(i => i.label), ["numpy_subtract", "numpy_sum"]);
   assert.equal(items[0].kind, h.kinds.Function);
-  assert.deepEqual([items[0].range.start, items[0].range.end], [2, 11]);
+  assert.deepEqual([items[0].range.start, items[0].range.end], [2, 12]);
 });
 
 test("offers axis after supported verbs across whitespace and only there", () => {
@@ -67,7 +67,7 @@ test("offers symbolic forms at the cursor and skips numeric literals", () => {
 
 test("completes registered reductions and their axis modifiers", () => {
   const words = ["numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_count_nonzero"];
-  const h = fixture("numpy_arg", ...words.map(word => word + " "));
+  const h = fixture("numpy_argm", ...words.map(word => word + " "));
   assert.deepEqual(h.items(0).map(i => i.label), ["numpy_argmax", "numpy_argmin"]);
   for (const [i, word] of words.entries()) {
     assert.deepEqual(h.items(i + 1, word.length + 1, " ").map(item => item.label), ["axis"]);

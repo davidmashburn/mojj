@@ -1,12 +1,12 @@
 """Real Float64 special functions with Float64 noun mapping."""
 
 from std.ffi import external_call
-from std.math import fma
+from std.math import fma, inf, isnan
 
 from ._unary_word import _UnaryWord
 from .core import ScalarOp
 from .nouns import Noun
-from .scientific import Log1p
+from .scientific import Expm1, Log1p
 
 
 # Largest binary64 argument for which SciPy 1.18's erfc exponent
@@ -15,6 +15,27 @@ comptime _MAX_ERFC_ARGUMENT: Float64 = 26.641747557046326
 comptime _INV_SQRT_TWO: Float64 = 0.7071067811865476
 comptime _INV_SQRT_TWO_LOW: Float64 = -4.833646656726457e-17
 comptime _INV_SQRT_PI: Float64 = 0.5641895835477563
+comptime _EXPREL_UNITY_BOUND: Float64 = 2.220446049250313e-16
+comptime _EXPREL_MAX_ARGUMENT: Float64 = 709.782712893384
+
+
+struct Exprel(ScalarOp):
+    """Relative exponential with SciPy's tiny-input and overflow conventions."""
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if isnan(x):
+            return x
+        if abs(x) < _EXPREL_UNITY_BOUND:
+            return 1.
+        # SciPy overflows expm1 before dividing, even where the ratio is finite.
+        if x > _EXPREL_MAX_ARGUMENT:
+            return inf[DType.float64]()
+        return Expm1.apply(x) / x
+
+    @staticmethod
+    def describe() -> String:
+        return "exprel"
 
 
 struct LogExpit(ScalarOp):
@@ -83,6 +104,7 @@ comptime _WordLogExpit = _UnaryWord["scipy_special_log_expit", LogExpit]
 comptime _WordErf = _UnaryWord["scipy_special_erf", Erf]
 comptime _WordErfc = _UnaryWord["scipy_special_erfc", Erfc]
 comptime _WordNdtr = _UnaryWord["scipy_special_ndtr", Ndtr]
+comptime _WordExprel = _UnaryWord["scipy_special_exprel", Exprel]
 
 
 def scipy_special_log_expit(y: Noun) raises -> Noun:
@@ -99,3 +121,7 @@ def scipy_special_erfc(y: Noun) raises -> Noun:
 
 def scipy_special_ndtr(y: Noun) raises -> Noun:
     return _WordNdtr.monad(y)
+
+
+def scipy_special_exprel(y: Noun) raises -> Noun:
+    return _WordExprel.monad(y)

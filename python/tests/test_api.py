@@ -1850,6 +1850,66 @@ class NumpyTests(unittest.TestCase):
         for name in ("log_expit", "erf", "erfc", "ndtr"):
             self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
 
+    def test_prepared_exprel(self):
+        # Frozen SciPy 1.18.0 special lanes; this test needs no SciPy import.
+        cases = (
+            (0x0000000000000000, 0x3ff0000000000000),
+            (0x8000000000000000, 0x3ff0000000000000),
+            (0x0000000000000001, 0x3ff0000000000000),
+            (0x8000000000000001, 0x3ff0000000000000),
+            (0x0010000000000000, 0x3ff0000000000000),
+            (0x8010000000000000, 0x3ff0000000000000),
+            (0x3a00000000000000, 0x3ff0000000000000),
+            (0xba00000000000000, 0x3ff0000000000000),
+            (0x3cafffffffffffff, 0x3ff0000000000000),
+            (0xbcafffffffffffff, 0x3ff0000000000000),
+            (0xfff0000000000000, 0x0000000000000000),
+            (0x7ff0000000000000, 0x7ff0000000000000),
+            (0x7ff8000000000000, 0x7ff8000000000000),
+            (0x7ff8000000000001, 0x7ff8000000000001),
+            (0xfff8000000000001, 0xfff8000000000001),
+            (0x40862e42fefa39f0, 0x7ff0000000000000),
+        )
+        inputs, outputs = np.array(cases, dtype=np.uint64).T.copy()
+        matrix = inputs.view(np.float64).reshape(4, 4)
+        expected = outputs.view(np.float64).reshape(4, 4)
+        for source in ("scipy_special_exprel A", "scipy_special_exprel numpy_positive A"):
+            evaluate = jj.prepare(source)
+            for values, want in (
+                (matrix, expected), (matrix.T, expected.T),
+                (matrix[:, ::-2], expected[:, ::-2]),
+                (matrix[:0], expected[:0]), (matrix[:, :0], expected[:, :0]),
+                (np.empty((0,), dtype=np.float64), np.empty((0,), dtype=np.float64)),
+                (matrix[0, 0:1].reshape(()), expected[0, 0:1].reshape(())),
+            ):
+                with self.subTest(source=source, shape=values.shape, strides=values.strides):
+                    actual = evaluate(A=values)
+                    self.assertEqual(actual.shape, want.shape)
+                    self.assertEqual(actual.dtype, np.dtype(np.float64))
+                    self.assertTrue(actual.flags.owndata)
+                    self.assertFalse(np.shares_memory(actual, values))
+                    np.testing.assert_array_equal(actual.view(np.uint64), want.view(np.uint64))
+            for values in (np.array([1], dtype=np.int64), np.array([1], dtype=np.float32)):
+                with self.assertRaises(TypeError):
+                    evaluate(A=values)
+        for source in ("A scipy_special_exprel B", "scipy_special_exprel axis 0 A"):
+            with self.assertRaises(ValueError):
+                jj.prepare(source)
+
+    @requires_scipy
+    def test_prepared_exprel_reference(self):
+        from scipy import special
+        self.check_prepared_unary("scipy_special_exprel", special.exprel, 2)
+        # The two finite neighbors at/below log(DBL_MAX) must not overflow.
+        values = np.array([
+            0x40862e42fefa39ee, 0x40862e42fefa39ef, 0x40862e42fefa39f0,
+            0x3cb0000000000000, 0xbcb0000000000000,
+            0x3cb0000000000001, 0xbcb0000000000001,
+        ], dtype=np.uint64).view(np.float64)
+        with np.errstate(all="ignore"):
+            expected = special.exprel(values)
+        self.check_float_values(jj.prepare("scipy_special_exprel A")(A=values), expected, 2)
+
     @requires_scipy
     def test_prepared_entropy_dyads(self):
         from scipy import special
