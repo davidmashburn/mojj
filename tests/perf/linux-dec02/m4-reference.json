@@ -1,0 +1,435 @@
+{
+  "provenance": "Existing Apple M4 results only; no new M4 executions or timings. Compare within-host ratios for matching workloads, never absolute cross-host times.",
+  "limitations": "Original axis has 6 pairs, broadcast 5, dense 12. Dense OpenBLAS scratch bridge and checked rotating sink differ from M4 Accelerate trial; no common dispatch crossover follows.",
+  "sources": {
+    "tests/perf/fusion-research/predicate-axis/samples.csv.gz": "d1df0646d807b23fc7ebe17b00d77d42ecdddbf439a5c2d716cb51b06cc264aa",
+    "tests/perf/broadcast/m4.csv": "50835cef92ff4a8bbd760b4b7cc9ec7aebc0b309783d7d003745e1d323355da9",
+    "tests/perf/dense/dispatch-matmul/results/summary.csv": "91fa315fd8c128be6ec5405a0e6d61c8ac9dc358da723e03b64c66e452bdc5d0"
+  },
+  "cells": [
+    {
+      "experiment": "predicate-axis",
+      "case": "b_any_constant",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.9714132217191505,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "b_any_constant",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 8448.55772768796,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "b_any_constant",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 3101.5136485966937,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "b_any_constant",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 130.32894736842104,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_all_true",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.8140424994953492,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_all_true",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 1.0108857597335899,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_all_true",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 1.0007147962830594,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_all_true",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.4237084967718772,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_first",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.796911654104139,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_first",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 1.0039831830482855,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_first",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 0.9970930048850157,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_first",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 38.592552765518576,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_last",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.7764395565460145,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_last",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 0.8272289259127195,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_last",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 0.8931501768468048,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_last",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.4444444444444444,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_mixed",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.7762771607362131,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_mixed",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 0.9955264188624753,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_mixed",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 1.0002160729200713,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_mixed",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 8.629437814070352,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_none",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.8108109121568776,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_none",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 1.0018064898473047,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_none",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 1.001417434443657,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_any_none",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.437995835292953,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_count_all",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.8233572234978928,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_count_all",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 0.9877881039198233,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_count_all",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 1.014794698827317,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "f_count_all",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.4788359788359788,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_all_sign",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.7995424278201027,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_all_sign",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 1.0016953257447323,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_all_sign",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 1.001814739124384,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_all_sign",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.393645966709347,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_count_constant",
+      "shape": "1x7x1",
+      "pairs": 6,
+      "median_control_over_candidate": 1.9696255002858778,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_count_constant",
+      "shape": "1x4095x1024",
+      "pairs": 6,
+      "median_control_over_candidate": 8955.515112612613,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_count_constant",
+      "shape": "1x262147x3",
+      "pairs": 6,
+      "median_control_over_candidate": 3134.006968641115,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "predicate-axis",
+      "case": "i_count_constant",
+      "shape": "33x1021x1",
+      "pairs": 6,
+      "median_control_over_candidate": 130.5763240703456,
+      "mode": "strict",
+      "seed": 47
+    },
+    {
+      "experiment": "broadcast",
+      "case": "alternating-add",
+      "pairs": 5,
+      "median_control_over_candidate": 5.976791120080726,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "broadcast",
+      "case": "alternating-log",
+      "pairs": 5,
+      "median_control_over_candidate": 4.379175946547885,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "broadcast",
+      "case": "outer-add",
+      "pairs": 5,
+      "median_control_over_candidate": 3.816546762589928,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "broadcast",
+      "case": "outer-log",
+      "pairs": 5,
+      "median_control_over_candidate": 2.5313751668891857,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "broadcast",
+      "case": "padded-add",
+      "pairs": 5,
+      "median_control_over_candidate": 30.12056074766355,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "broadcast",
+      "case": "padded-log",
+      "pairs": 5,
+      "median_control_over_candidate": 19.74874930516954,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "broadcast",
+      "case": "same-add",
+      "pairs": 5,
+      "median_control_over_candidate": 1.034804753820034,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "broadcast",
+      "case": "same-log",
+      "pairs": 5,
+      "median_control_over_candidate": 1.0119004688063469,
+      "mode": "strict",
+      "seed": "checked-in compare.py varied seeds; not Linux seed matched"
+    },
+    {
+      "experiment": "packaged-matmul",
+      "case": "matmul",
+      "shape": "32x32x32",
+      "pairs": 12,
+      "median_control_over_candidate": 0.6531680733280634,
+      "provider": "Accelerate, NOT OpenBLAS",
+      "mode": "strict"
+    },
+    {
+      "experiment": "packaged-matmul",
+      "case": "matmul",
+      "shape": "40x40x40",
+      "pairs": 12,
+      "median_control_over_candidate": 1.460687555597807,
+      "provider": "Accelerate, NOT OpenBLAS",
+      "mode": "strict"
+    },
+    {
+      "experiment": "packaged-matmul",
+      "case": "matmul",
+      "shape": "128x128x128",
+      "pairs": 12,
+      "median_control_over_candidate": 17.932170717885647,
+      "provider": "Accelerate, NOT OpenBLAS",
+      "mode": "strict"
+    },
+    {
+      "experiment": "packaged-matmul",
+      "case": "matmul",
+      "shape": "128x32x64",
+      "pairs": 12,
+      "median_control_over_candidate": 4.536382071335399,
+      "provider": "Accelerate, NOT OpenBLAS",
+      "mode": "strict"
+    }
+  ]
+}
