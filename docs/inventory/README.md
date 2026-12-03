@@ -74,11 +74,13 @@ Float64 noun. The input storage is left unchanged. Duplicate axes raise.
 
 ## Boolean predicates and selection
 
-The typed Mojo functions `numpy_isfinite`, `numpy_isinf`, `numpy_isnan` and
-`numpy_signbit` produce a Bool noun with the input shape. They accept Bool,
-Int64 and Float64. `numpy_signbit` distinguishes the two zeros and reads the
-sign of a NaN.
-The four names also work in ordinary Mojj. A whole-noun
+The typed Mojo functions `numpy_isfinite`, `numpy_isinf`, `numpy_isnan`,
+`numpy_signbit`, `numpy_isposinf` and `numpy_isneginf` produce a Bool noun
+with the input shape. They accept Bool, Int64 and Float64. `numpy_signbit` distinguishes the two zeros and reads the
+sign of a NaN. The signed infinity predicates match only their exact infinity,
+returning false for either sign or payload of NaN, all finite values and zeros.
+Both return false for every Bool or Int64 value.
+The six names also work in ordinary Mojj. A whole-noun
 `numpy_any`, `numpy_all` or `numpy_count_nonzero` composed directly
 with one predicate can consume its Boolean results without allocating a mask.
 For example, `numpy_any of numpy_isnan` stops at the first NaN.
@@ -156,7 +158,7 @@ The [searchable CSV](scientific.csv) records one qualified name, its discovery k
 
 | Release | Great | Middle | Terrible | Total |
 | --- | ---: | ---: | ---: | ---: |
-| NumPy 2.5.5 | 113 | 1,298 | 1,076 | 2,487 |
+| NumPy 2.5.5 | 119 | 1,292 | 1,076 | 2,487 |
 | SciPy 1.18.0 | 68 | 2,190 | 2,232 | 4,490 |
 
 Coverage combines public Python function and method entries from each project's Sphinx inventory with non-class callable exports of the documented public modules. The generator also follows canonical submodules in explicit export lists. Runtime discovery captures ufuncs, distribution objects, aliases, and public Fortran wrappers, including BLAS and LAPACK symbols that a module's `__all__` omits. Qualified aliases have separate rows. Classes, undocumented instance methods, private names, C/Cython-only APIs and the optional NumPy mypy plugin are outside this census. See the [NumPy reference](https://numpy.org/doc/2.5/reference/) and [SciPy reference](https://docs.scipy.org/doc/scipy-1.18.0/reference/).

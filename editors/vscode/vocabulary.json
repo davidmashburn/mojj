@@ -98,6 +98,8 @@
     "numpy_isfinite",
     "numpy_isinf",
     "numpy_isnan",
+    "numpy_isneginf",
+    "numpy_isposinf",
     "numpy_log",
     "numpy_log10",
     "numpy_log1p",

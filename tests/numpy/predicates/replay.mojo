@@ -4,7 +4,10 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Expr, Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
+from mojj._predicate_words import PREDICATES, predicate_index
+from mojj.numpy_predicates import _Predicate
+
+from mojj import Expr, Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_isneginf, numpy_isposinf, numpy_signbit
 
 
 def check(actual: Noun, expected: Noun) raises:
@@ -15,7 +18,20 @@ def check(actual: Noun, expected: Noun) raises:
         assert_equal(actual.bool_values, expected.bool_values)
 
 
+def check_signed(y: Noun, positive: Noun, negative: Noun) raises:
+    check(numpy_isposinf(y), positive)
+    check(numpy_isneginf(y), negative)
+    check(Expr["numpy_isposinf"].monad(y), positive)
+    check(Expr["numpy_isneginf"].monad(y), negative)
+
+
 def main() raises:
+    # Classifier tags are append-only; prepared programs use these indices.
+    comptime assert len(PREDICATES) == 6
+    comptime assert _Predicate.FINITE == 0 and _Predicate.INFINITE == 1
+    comptime assert _Predicate.NAN == 2 and _Predicate.SIGN == 3
+    assert_equal(predicate_index("numpy_isposinf"), 4)
+    assert_equal(predicate_index("numpy_isneginf"), 5)
     var a2 = Noun(List[Float64]([-0., 2., -3., -4.])).with_shape([2, 2])
     check(Expr["numpy_signbit"].monad(a2), Noun(List[Bool]([True, False, True, True])).with_shape([2, 2]))
     check(Expr["numpy_isfinite"].monad(a2), numpy_isfinite(a2))
@@ -54,15 +70,44 @@ def main() raises:
     var levels = List[Float64]()
     var words: List[UInt64] = [0, 0x8000000000000000, 1, 0x8000000000000001,
                               0x7ff0000000000000, 0xfff0000000000000,
-                              0x7ff8000000000021, 0xfff0000000000013]
+                              0x7ff8000000000021, 0xfff0000000000013,
+                              0x7fefffffffffffff, 0xffefffffffffffff,
+                              0x0010000000000000, 0x8010000000000000,
+                              0xfff8000000000021, 0x7ff0000000000013,
+                              0x3ff0000000000000, 0xbff0000000000000]
     for word in words:
-        levels.append(bitcast[DType.float64](word))
-    var a = Noun.from_owned_float64(levels^).with_shape([2, 1, 4])
-    check(numpy_isfinite(a), Noun(List[Bool]([True,True,True,True,False,False,False,False])).with_shape([2,1,4]))
-    check(numpy_isinf(a), Noun(List[Bool]([False,False,False,False,True,True,False,False])).with_shape([2,1,4]))
-    check(numpy_isnan(a), Noun(List[Bool]([False,False,False,False,False,False,True,True])).with_shape([2,1,4]))
-    check(numpy_signbit(a), Noun(List[Bool]([False,True,False,True,False,True,False,True])).with_shape([2,1,4]))
+        var value = bitcast[DType.float64](word)
+        levels.append(value)
+        check_signed(Noun(value), Noun(word == 0x7ff0000000000000), Noun(word == 0xfff0000000000000))
+    var a = Noun.from_owned_float64(levels^).with_shape([2, 1, 8])
+    check(numpy_isfinite(a), Noun(List[Bool]([True,True,True,True,False,False,False,False,True,True,True,True,False,False,True,True])).with_shape([2,1,8]))
+    check(numpy_isinf(a), Noun(List[Bool]([False,False,False,False,True,True,False,False,False,False,False,False,False,False,False,False])).with_shape([2,1,8]))
+    check(numpy_isnan(a), Noun(List[Bool]([False,False,False,False,False,False,True,True,False,False,False,False,True,True,False,False])).with_shape([2,1,8]))
+    check(numpy_signbit(a), Noun(List[Bool]([False,True,False,True,False,True,False,True,False,True,False,True,True,False,False,True])).with_shape([2,1,8]))
     assert_equal(bitcast[DType.uint64](a.float_values[7]), UInt64(0xfff0000000000013))
+    var positive = Noun(List[Bool](length=16, fill=False)).with_shape([2,1,8])
+    var negative = positive.copy()
+    positive.bool_values[4] = True
+    negative.bool_values[5] = True
+    check_signed(a, positive, negative)
+    # Contiguous and non-contiguous axes exercise the shared consumer and fallback.
+    check(Expr["numpy_any axis _1 of numpy_isposinf"].monad(a), Noun(List[Bool]([True,False])).with_shape([2,1]))
+    check(Expr["numpy_all axis 0 of numpy_isneginf"].monad(a), Noun(List[Bool](length=8, fill=False)).with_shape([1,8]))
+    assert_equal(Expr["numpy_count_nonzero of numpy_isneginf"].monad(a).int_value, 1)
+    assert_equal(Expr["numpy_isposinf"].describe(), "numpy_isposinf")
+    assert_equal(Expr["numpy_isneginf"].describe(), "numpy_isneginf")
+    for value in List[Int]([Int.MIN, -1, 0, 1, Int.MAX]):
+        check_signed(Noun(value), Noun(False), Noun(False))
+    check_signed(Noun(List[Int]([Int.MIN, 0, Int.MAX])), Noun(List[Bool]([False,False,False])), Noun(List[Bool]([False,False,False])))
+    check_signed(Noun(True), Noun(False), Noun(False))
+    check_signed(Noun(False), Noun(False), Noun(False))
+    check_signed(Noun(List[Bool]([True,False])), Noun(List[Bool]([False,False])), Noun(List[Bool]([False,False])))
+    var empty_signed = Noun(List[Float64]()).with_shape([2,0,3])
+    var empty_mask = Noun(List[Bool]()).with_shape([2,0,3])
+    check_signed(empty_signed, empty_mask, empty_mask)
+    with assert_raises(contains="numpy_isposinf requires one argument"):
+        _ = Expr["numpy_isposinf"].dyad(a, a)
+    comptime assert Expr["numpy_isneginf axis 0"].ast.error != ""
     check(numpy_signbit(Noun(-0.)), Noun(True))
     check(numpy_signbit(Noun(List[Int]([Int.MIN, 0, Int.MAX]))), Noun(List[Bool]([True, False, False])))
     check(numpy_signbit(Noun(True)), Noun(False))

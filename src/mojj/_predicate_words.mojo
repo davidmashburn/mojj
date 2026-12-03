@@ -10,11 +10,14 @@ struct _PredicateEntry(ImplicitlyCopyable):
     var classifier: Int
 
 
+# Append entries: Python prepared programs store these indices.
 comptime PREDICATES = List[_PredicateEntry]([
     _PredicateEntry("numpy_isfinite", _Predicate.FINITE),
     _PredicateEntry("numpy_isinf", _Predicate.INFINITE),
     _PredicateEntry("numpy_isnan", _Predicate.NAN),
     _PredicateEntry("numpy_signbit", _Predicate.SIGN),
+    _PredicateEntry("numpy_isposinf", _Predicate.POSITIVE_INFINITY),
+    _PredicateEntry("numpy_isneginf", _Predicate.NEGATIVE_INFINITY),
 ])
 
 
