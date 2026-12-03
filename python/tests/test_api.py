@@ -1308,6 +1308,40 @@ class NumpyTests(unittest.TestCase):
         from scipy import special
         self.check_prepared_unary("scipy_special_cbrt", special.cbrt, 4)
 
+    def test_prepared_scipy_special_log1p(self):
+        evaluate = jj.prepare("scipy_special_log1p A")
+        # log1p rounds to its input for the smallest positive and negative subnormals.
+        tiny_bits = np.array([1, (1 << 63) + 1], dtype=np.uint64)
+        np.testing.assert_array_equal(evaluate(A=tiny_bits.view(np.float64)).view(np.uint64), tiny_bits)
+        self.assertEqual(evaluate(A=np.array(-1.0)).item(), -np.inf)
+        vector = np.array([-0.5, -0.0, 0.0, 0.5, 1.0, 2.0, 10.0], dtype=np.float64)
+        matrix = np.array([[0.5, 1.0], [-0.5, 2.0]], dtype=np.float64)
+        empty = matrix[:, :0]
+        for array in (vector, matrix, matrix.T, np.array(np.inf), np.array(-np.inf), np.array(np.nan), empty):
+            with self.subTest(shape=array.shape), np.errstate(all="ignore"):
+                expected = np.log1p(array)
+                observed = evaluate(A=array)
+                self.assertEqual(observed.shape, expected.shape)
+                self.assertEqual(observed.dtype, np.dtype(np.float64))
+                self.assertTrue(observed.flags.owndata)
+                self.check_float_values(observed, expected, 4)
+        for source in ("scipy_special_log1p A", "scipy_special_log1p numpy_positive A"):
+            evaluate = jj.prepare(source)
+            for index in (np.s_[:], np.s_[0], np.s_[::-1, ::-2], np.s_[:0], np.s_[:, :0]):
+                values = matrix[index]
+                with self.subTest(source=source, shape=values.shape):
+                    actual = evaluate(A=values)
+                    self.assertEqual(actual.shape, values.shape)
+                    self.assertFalse(np.shares_memory(actual, values))
+                    self.check_float_values(actual, np.log1p(values), 4)
+        with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
+            jj.prepare("A scipy_special_log1p B")
+
+    @requires_scipy
+    def test_prepared_scipy_special_log1p_reference(self):
+        from scipy import special
+        self.check_prepared_unary("scipy_special_log1p", special.log1p, 4)
+
     def test_prepared_numpy_log2(self):
         evaluate = jj.prepare("numpy_log2 A")
         vector = np.array([0.25, 0.5, 1.0, 2.0, 4.0, 8.0], dtype=np.float64)
