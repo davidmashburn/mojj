@@ -11,7 +11,8 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `scipy.special.expit` | `jj.Expit.apply` / `jj.scipy_special_expit` | `scipy_special_expit` | yes | other dtypes, `out=` |
 | `numpy.diff` (1-D list) | `jj.diff` | — | — | orders, prepend/append, axis (list API) |
 | `numpy.diff` (array) | `jj.numpy_diff` | `numpy_diff` / `numpy_diff axis k` | yes | higher orders, prepend/append, Bool/unsigned inputs |
-| `scipy.integrate.trapezoid` (list) | `jj.trapezoid` | — | — | array-axis API, broadcast coordinates |
+| `scipy.integrate.trapezoid` (list) | `jj.trapezoid` | — | — | see array row for unit spacing and signed axes |
+| `numpy.trapezoid`, `scipy.integrate.trapezoid` (array) | `jj.numpy_trapezoid`, `jj.scipy_integrate_trapezoid` ([draft #17](https://github.com/davidmashburn/mojj/pull/17)) | — | — | Owned Float64 arrays of rank 1–64, spacing 1. The signed axis defaults to the last axis and is removed. |
 | `scipy.integrate.cumulative_trapezoid` (list) | `jj.cumulative_trapezoid` | — | — | shaped-array contract (see array row) |
 | `numpy.packbits` | `jj.packbits` | — | — | ndarray entry, non-Int inputs |
 | `numpy.unpackbits` | `jj.unpackbits` | — | — | ndarray entry |
@@ -29,6 +30,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.trunc` | `jj.numpy_trunc` | `numpy_trunc` | yes | keeps the sign bit of a zero; infinities stay infinite |
 | `numpy.rint` | `jj.numpy_rint` | `numpy_rint` | yes | round-half-to-even; keeps the sign bit of a zero |
 | `numpy.cbrt` | `jj.numpy_cbrt` | `numpy_cbrt` | yes | keeps the sign bit of a zero; negative inputs stay negative |
+| `scipy.special.cbrt` | `jj.scipy_special_cbrt` | `scipy_special_cbrt` | [Draft #18](https://github.com/davidmashburn/mojj/pull/18) | Shared Float64 cube-root kernel. Both zero signs are preserved. |
 | `numpy.log2` | `jj.numpy_log2` | `numpy_log2` | yes | powers of two are exact; both zeros become negative infinity |
 | `numpy.log10` | `jj.numpy_log10` | `numpy_log10` | yes | powers of ten are exact; both zeros become negative infinity |
 | `numpy.exp2` | `jj.numpy_exp2` | `numpy_exp2` | yes | small integers are exact; both zeros become positive one; negative infinity becomes positive zero |
@@ -104,7 +106,7 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.flipud` | `jj.numpy_flipud` | `numpy_flipud y` | yes | reverses axis 0; a scalar raises |
 | `numpy.fliplr` | `jj.numpy_fliplr` | `numpy_fliplr y` | yes | reverses axis 1; a vector or a scalar raises |
 | `numpy.take` | `jj.numpy_take` | `data numpy_take indices` | phrase on main, prepare in [draft #12](https://github.com/davidmashburn/mojj/pull/12) | flattens and uses RAISE; prepared data are Float64 and direct indices are Int64; a selected axis and the other modes stay typed; the J verb `take` is unchanged |
-| `numpy.take_along_axis` | `jj.numpy_take_along_axis` | `data numpy_take_along_axis indices` / `data numpy_take_along_axis axis k indices` ([draft #15](https://github.com/davidmashburn/mojj/pull/15)) | — | Omitting the axis selects the last axis. Flattening with `None` is available through the typed API. |
+| `numpy.take_along_axis` | `jj.numpy_take_along_axis` | `data numpy_take_along_axis indices` / `data numpy_take_along_axis axis k indices` ([draft #15](https://github.com/davidmashburn/mojj/pull/15)) | [Draft #16](https://github.com/davidmashburn/mojj/pull/16) | Prepared data are rank-one or rank-two Float64 arrays. Direct index arrays are Int64. Omitting the axis selects the last axis. Flattening with `None` is available through the typed API. |
 | `numpy.searchsorted` | `jj.numpy_searchsorted` | `sorted numpy_searchsorted keys` | yes | side LEFT; Int64 indices with the shape of the keys; RIGHT stays typed; a non-vector search array is an error |
 | `numpy.interp` | `jj.numpy_interp` | — | — | N-D, non-Float64 |
 | `numpy.gradient` | `jj.numpy_gradient` | `numpy_gradient y` | yes | spacing 1 and edge order 1; coordinates, edge order 2, and N-D stay typed; fewer than two samples is an error |
