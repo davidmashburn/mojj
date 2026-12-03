@@ -284,6 +284,9 @@ needed to preserve errors or the bits of a NaN. Use `A matmul B` when
 BLAS-style rounding is acceptable. Its reduction order and last bits can
 vary by backend. `mojj.matmul_native(A, B)` explicitly selects the Mojo kernel.
 
+Typed callers can load a trusted LP64 OpenBLAS library once and reuse it for
+serial Float64 matrix products. See the [provider example and lifetime requirements](../tests/openblas/README.md).
+
 Eligible matrix products and solves can use Apple Accelerate on macOS.
 Each operation has its own size policy and a native fallback. The solve uses
 partial pivoting. It rejects nonfinite inputs and reports a zero pivot on

@@ -36,7 +36,7 @@ test-verbs = "mojo run --fp-mode contract=off -I src tests/test_verbs.mojo"
 test-moments = "mojo run --fp-mode contract=off -I src tests/test_moments.mojo"
 test-shared-reduce = "mojo run --fp-mode contract=off -I src tests/test_shared_reduce.mojo"
 test-views = "mojo run --fp-mode contract=off -I src tests/test_views.mojo"
-test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_diagonal_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_matmul_backend.mojo && mojo run --fp-mode contract=off -I src tests/test_solve_backend.mojo"
+test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_diagonal_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_matmul_backend.mojo && mojo run --fp-mode contract=off -I src tests/test_solve_backend.mojo && sh tests/openblas/run-fixtures.sh build/openblas-source"
 test-numpy = "mojo run --fp-mode contract=off -I src tests/test_numpy_kernels.mojo && python3 tests/numpy/run_replays.py --mojj-root src"
 test-optimizer = "mojo run -I src tests/test_optimizer.mojo && mojo run --fp-mode contract=off -I src tests/test_optimizer.mojo"
 test-signal = "mojo run --fp-mode contract=off -I src -I tests/numpy tests/numpy/signal/replay.mojo"
@@ -53,7 +53,7 @@ package-tables-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/t
 package-scientific-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_scientific.mojo && mojo run --fp-mode contract=off -I build tests/spatial/replay.mojo && mojo run --fp-mode contract=off -I build tests/spatial/sqeuclidean/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/special/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/csr/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/logsumexp/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/softmax/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/simpson/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/entropy/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/cumulative_trapezoid/replay.mojo", depends-on = ["package"] }
 package-smoke = { depends-on = ["package-scientific-smoke", "package-signal-smoke", "package-tables-smoke", "package-numpy-smoke", "package-dense-smoke", "package-core-smoke", "package-strings-smoke"] }
 package-numpy-smoke = { cmd = "python3 tests/numpy/run_replays.py --mojj-root build", depends-on = ["package"] }
-package-dense-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_dense.mojo && mojo run -I build tests/test_diagonal_dense.mojo", depends-on = ["package"] }
+package-dense-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_dense.mojo && mojo run -I build tests/test_diagonal_dense.mojo && sh tests/openblas/run-fixtures.sh build/openblas-package build", depends-on = ["package"] }
 package-core-smoke = { cmd = "mojo run --fp-mode contract=off -I build examples/rms.mojo && mojo run --fp-mode contract=off -I build tests/test_moments.mojo && mojo run --fp-mode contract=off -I build tests/test_shared_reduce.mojo", depends-on = ["package"] }
 package-strings-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_strings.mojo && mojo run --fp-mode contract=off -I build tests/test_p2_expr.mojo && mojo run --fp-mode contract=off -I build tests/test_p3_expr.mojo", depends-on = ["package"] }
 

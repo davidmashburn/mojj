@@ -71,10 +71,8 @@ def _native_product[origin: Origin[mut=True]](
                             j += 1
 
 
-def _matmul_with_backend(
-    x: Noun, y: Noun, backend: DenseBackend,
-    library_path: String = ACCELERATE_LIBRARY,
-) raises -> Noun:
+def _matmul_dimensions(x: Noun, y: Noun) raises -> Tuple[Int, Int, Int, Int]:
+    """Validate both matrices and the output byte count before allocation."""
     if x.rank != _MATRIX_RANK or y.rank != _MATRIX_RANK:
         raise Error("matmul requires rank-two matrices")
     if x.dtype != NounDType.FLOAT64 or y.dtype != NounDType.FLOAT64:
@@ -88,10 +86,20 @@ def _matmul_with_backend(
     if k != y.axis_length(0):
         raise Error("matmul inner dimensions must agree")
     var n = y.axis_length(1)
-    var dims: List[Int] = [m, n]
-    var count = shape_size(dims)
+    # Both dimensions are nonnegative after the input shape checks above.
+    if n != 0 and m > Int.MAX // n:
+        raise Error("shape atom count overflows Int")
+    var count = m * n
     if count > Int.MAX // size_of[Float64]():
         raise Error("matmul output storage byte count overflows Int")
+    return m, k, n, count
+
+
+def _matmul_with_backend(
+    x: Noun, y: Noun, backend: DenseBackend,
+    library_path: String = ACCELERATE_LIBRARY,
+) raises -> Noun:
+    var m, k, n, count = _matmul_dimensions(x, y)
     var output = List[Float64](length=count, fill=0.0)
     if m != 0 and k != 0 and n != 0:
         # Divide before multiplying so the policy calculation cannot overflow.
@@ -105,6 +113,7 @@ def _matmul_with_backend(
             _native_product(x.float_values.unsafe_ptr(), y.float_values.unsafe_ptr(), output.unsafe_ptr(), m, k, n)
     var result = Noun(Float64(0))
     result.rank = _MATRIX_RANK
+    var dims: List[Int] = [m, n]
     result._dimensions = dims^
     result.float_values = output^
     return result^
