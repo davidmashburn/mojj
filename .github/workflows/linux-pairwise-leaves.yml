@@ -1,0 +1,36 @@
+name: Native Linux pairwise reduction replay
+on:
+  push:
+    branches: [experiment/linux-pairwise-leaves-dec03]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
+        with:
+          pixi-version: v0.81.0
+          locked: true
+      - name: Replay both compiler modes on the native x86 runner
+        shell: bash
+        run: |
+          set -eu
+          scratch=build/pairwise-leaves
+          mkdir -p "$scratch/stop"
+          cp -R src "$scratch/"
+          cp tests/perf/pairwise-leaves/* "$scratch/"
+          pixi run python3 "$scratch/native_trial.py" \
+            --mojo "$PWD/.pixi/envs/default/bin/mojo" \
+            --stop-root "$scratch/stop" --deadline 2026-12-03T14:58:39+00:00 \
+            --attest-native-x86 --counts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: pairwise-leaf-evidence
+          retention-days: 7
+          path: build/pairwise-leaves/native-results/
