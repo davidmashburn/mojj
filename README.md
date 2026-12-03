@@ -1,12 +1,14 @@
 # Mojj
 
-A pre-alpha experiment in inspectable numerical composition in Mojo.
+Mojj is a pre-alpha, J-inspired numerical library in Mojo. Its goal is to let
+you write an algorithm as a short phrase of words with little punctuation.
+You can read the phrase aloud and change a word to change the calculation.
+The phrase itself is the program. The aim is for the compiler to make it
+competitive with a hand-tuned implementation. Today Mojj offers compiled
+phrases and a separate typed composition API.
 
-Mojj builds calculations from small, typed operations. The same expression can
-describe its structure and evaluate runtime data. It is a deliberately small,
-J-inspired library with a compiled expression API and a separate typed
-composition API. It is not a full J interpreter or a
-general array package.
+[The project goal](docs/PROJECT-GOAL.md) walks through a three-line example
+and shows how to judge its readability and speed.
 
 Start with [Learn Mojj with words](docs/WORDS.md) for a hands-on walkthrough, or explore [Mojj by example](docs/SHOWCASE.md) for side-by-side NumPy, MATLAB, NuMojo, Mojj, and J recipes covering array shapes, reductions, windows, and composition.
 
