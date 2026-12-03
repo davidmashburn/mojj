@@ -209,7 +209,7 @@ offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 The shape-preserving unary words are `numpy_absolute`, `numpy_acosh`, `numpy_angle`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sqrt`, `numpy_square`,
 `numpy_exp`, `numpy_exp2`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_log10`, `numpy_log2`, `numpy_sin`, `numpy_sinc`, `numpy_sinh`, `numpy_spacing`,
 `numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`, `scipy_special_logit`,
-`numpy_i0`, `scipy_special_i0`, `scipy_special_i0e`, `scipy_special_i1`, `scipy_special_i1e`, `scipy_special_cbrt`, `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_exprel`, `scipy_special_ndtr`, `scipy_special_softplus`,
+`numpy_i0`, `scipy_special_i0`, `scipy_special_i0e`, `scipy_special_i1`, `scipy_special_i1e`, `scipy_special_cbrt`, `scipy_special_log1p`, `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_exprel`, `scipy_special_ndtr`, `scipy_special_softplus`,
 `scipy_special_entr`, `numpy_sign`, `numpy_ceil`, `numpy_conjugate`, `numpy_floor`, `numpy_imag`, `numpy_nan_to_num`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_real`, `numpy_reciprocal`, `numpy_rint`, and `numpy_cbrt`. The broadcasting dyadic words are
 `scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power`.
 `numpy_rint` rounds halfway values to the nearest even integer and preserves
