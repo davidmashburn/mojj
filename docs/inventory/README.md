@@ -274,7 +274,7 @@ arrays with trailing-axis broadcasting. [High-precision checks](../../tests/scip
 
 ## Trapezoidal integration along an array axis
 
-`jj.numpy_trapezoid(y, axis=-1)` and `jj.scipy_integrate_trapezoid(y, axis=-1)` integrate an owned Float64 array at unit spacing. Both typed calls remove the chosen axis, which defaults to the last axis. Lanes with zero or one sample integrate to positive zero. In a Mojj phrase or Python `prepare`, use `numpy_trapezoid A` or `scipy_integrate_trapezoid axis k A`, replacing `k` with a signed integer. Prepared inputs are Float64 vectors and matrices. The list overloads of `jj.trapezoid` also accept a scalar spacing or explicit sample coordinates. [Axis examples and numerical checks](../../tests/numpy/trapezoid/README.md)
+`jj.numpy_trapezoid(y, axis=-1, dx=1.0)` and `jj.scipy_integrate_trapezoid(y, axis=-1, dx=1.0)` integrate an owned Float64 array with scalar Float64 spacing. The signed `axis` may be positional; `dx` is keyword-only. Both typed calls remove the chosen axis, which defaults to the last axis. Lanes with zero or one sample integrate to positive zero, including nonfinite spacing. Each panel evaluates `dx * (right + left) / 2` before summation. In a Mojj phrase or Python `prepare`, use `numpy_trapezoid A` or `scipy_integrate_trapezoid axis k A`, replacing `k` with a signed integer; these forms retain unit spacing. Prepared inputs are Float64 vectors and matrices. The list overloads of `jj.trapezoid` also accept a scalar spacing or explicit sample coordinates. [Axis examples and numerical checks](../../tests/numpy/trapezoid/README.md)
 
 ## Cumulative trapezoidal integration
 
