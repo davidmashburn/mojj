@@ -164,6 +164,7 @@
     "scipy_special_exprel",
     "scipy_special_log_expit",
     "scipy_special_log_softmax",
+    "scipy_special_logit",
     "scipy_special_logsumexp",
     "scipy_special_ndtr",
     "scipy_special_rel_entr",

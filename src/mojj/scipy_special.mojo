@@ -1,12 +1,12 @@
 """Real Float64 special functions with Float64 noun mapping."""
 
 from std.ffi import external_call
-from std.math import fma, inf, isnan
+from std.math import fma, inf, isnan, nan
 
 from ._unary_word import _UnaryWord
 from .core import ScalarOp
 from .nouns import Noun
-from .scientific import Expm1, Log1p
+from .scientific import Expm1, Log1p, _Libm
 
 
 # Largest binary64 argument for which SciPy 1.18's erfc exponent
@@ -17,6 +17,8 @@ comptime _INV_SQRT_TWO_LOW: Float64 = -4.833646656726457e-17
 comptime _INV_SQRT_PI: Float64 = 0.5641895835477563
 comptime _EXPREL_UNITY_BOUND: Float64 = 2.220446049250313e-16
 comptime _EXPREL_MAX_ARGUMENT: Float64 = 709.782712893384
+comptime _LOGIT_CENTRAL_LOW: Float64 = 0.3
+comptime _LOGIT_CENTRAL_HIGH: Float64 = 0.65
 
 
 struct Exprel(ScalarOp):
@@ -49,6 +51,33 @@ struct LogExpit(ScalarOp):
     @staticmethod
     def describe() -> String:
         return "log_expit"
+
+
+struct Logit(ScalarOp):
+    """Log odds on [0, 1], with a cancellation-free formula near one half."""
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        if isnan(x):
+            return x + x  # Quiet signaling NaNs; payload and FP flags are unspecified.
+        if x < 0.0 or x > 1.0:
+            return nan[DType.float64]()
+        if x == 0.0:
+            return -inf[DType.float64]()
+        if x == 1.0:
+            return inf[DType.float64]()
+        if x == 0.5:
+            return 0.0
+        # Adapted from XSF log_exp.h at f7b85f505a94fd398024478d2e747b01dd2d7a6d.
+        # See THIRD_PARTY_NOTICES.txt for the BSD-3-Clause attribution.
+        if x < _LOGIT_CENTRAL_LOW or x > _LOGIT_CENTRAL_HIGH:
+            return _Libm["log"].apply(x / (1.0 - x))
+        var s = 2.0 * (x - 0.5)
+        return Log1p.apply(s) - Log1p.apply(-s)
+
+    @staticmethod
+    def describe() -> String:
+        return "logit"
 
 
 struct Softplus(ScalarOp):
@@ -118,6 +147,7 @@ comptime _WordErfc = _UnaryWord["scipy_special_erfc", Erfc]
 comptime _WordNdtr = _UnaryWord["scipy_special_ndtr", Ndtr]
 comptime _WordExprel = _UnaryWord["scipy_special_exprel", Exprel]
 comptime _WordSoftplus = _UnaryWord["scipy_special_softplus", Softplus]
+comptime _WordLogit = _UnaryWord["scipy_special_logit", Logit]
 
 
 def scipy_special_log_expit(y: Noun) raises -> Noun:
@@ -142,3 +172,7 @@ def scipy_special_exprel(y: Noun) raises -> Noun:
 
 def scipy_special_softplus(y: Noun) raises -> Noun:
     return _WordSoftplus.monad(y)
+
+
+def scipy_special_logit(y: Noun) raises -> Noun:
+    return _WordLogit.monad(y)

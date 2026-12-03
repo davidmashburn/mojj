@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 class BuildPy(build_py):
     def run(self):
         super().run()
+        (Path(self.build_lib) / "mojj" / "THIRD_PARTY_NOTICES.txt").write_bytes(
+            (ROOT / "THIRD_PARTY_NOTICES.txt").read_bytes()
+        )
         if not (ROOT / "src" / "mojj").is_dir():
             raise RuntimeError("Build Mojj's Python package from the complete source checkout")
         with (ROOT / "pixi.toml").open("rb") as manifest:

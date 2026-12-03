@@ -9,6 +9,16 @@ from ._pairwise_sum import _Float64Source, _pairwise_sum
 from .core import ScalarOp
 
 
+struct _Libm[symbol: StringLiteral](ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return external_call[Self.symbol, Float64](x)
+
+    @staticmethod
+    def describe() -> String:
+        return String(Self.symbol)
+
+
 struct Expm1(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:

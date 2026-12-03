@@ -1850,6 +1850,135 @@ class NumpyTests(unittest.TestCase):
         for name in ("log_expit", "erf", "erfc", "ndtr"):
             self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
 
+    def test_prepared_logit(self):
+        # Exact-input mathematics rounded at 1280/1600 bits; pinned SciPy 1.18.0.
+        # Frozen references require neither SciPy nor mpmath at evaluation time.
+        cases = (
+            (0x0000000000000000, 0xfff0000000000000, 0xfff0000000000000),
+            (0x0000000000000001, 0xc0874385446d71c3, 0xc0874385446d71c3),
+            (0x0000000000000002, 0xc0873df9b3adb335, 0xc0873df9b3adb335),
+            (0x0000000000000003, 0xc0873abb4f301b42, 0xc0873abb4f301b42),
+            (0x0000000000000007, 0xc08733f40b165896, 0xc08733f40b165896),
+            (0x00000000000000ff, 0xc0871730c27229fc, 0xc0871730c27229fc),
+            (0x000fffffffffffff, 0xc086232bdd7abcd2, 0xc086232bdd7abcd2),
+            (0x0010000000000000, 0xc086232bdd7abcd2, 0xc086232bdd7abcd2),
+            (0x0010000000000001, 0xc086232bdd7abcd2, 0xc086232bdd7abcd2),
+            (0x0170000000000000, 0xc085a92d6d005c94, 0xc085a92d6d005c94),
+            (0x39b0000000000000, 0xc051542457337d43, 0xc051542457337d43),
+            (0x3c984212fdc05350, 0xc04281c3bba3c6e6, 0xc04281c3bba3c6e6),
+            (0x3ca0000000000000, 0xc0425e4f7b2737fa, 0xc0425e4f7b2737fa),
+            (0x3cb0000000000000, 0xc04205966f2b4f12, 0xc04205966f2b4f12),
+            (0x3f235e6a445f3000, 0xc021a3ae72573147, 0xc021a3ae72573147),
+            (0x3f334d545f6e0000, 0xc020427b715c1f3c, 0xc020427b715c1f3c),
+            (0x3f3c618747102800, 0xc01efa1051405e4b, 0xc01efa1051405e4b),
+            (0x3f4235dd3a2b0400, 0xc01dfa87c734b167, 0xc01dfa87c734b167),
+            (0x3f44d04ab3f6d400, 0xc01d71a07ddd6527, 0xc01d71a07ddd6527),
+            (0x3f44fc29643cec00, 0xc01d69399fc69acc, 0xc01d69399fc69acb),
+            (0x3f4703393ae2b400, 0xc01d0ab6fa349e4b, 0xc01d0ab6fa349e4b),
+            (0x3f4a4d41f91b5c00, 0xc01c81cf6b178fc7, 0xc01c81cf6b178fc7),
+            (0x3f4cb0a4111aec00, 0xc01c28bce19a63c6, 0xc01c28bce19a63c6),
+            (0x3f50000000000000, 0xc01bb8d39eb37215, 0xc01bb8d39eb37215),
+            (0x3f53c8649e0a0600, 0xc01adf45efa7450f, 0xc01adf45efa7450f),
+            (0x3f53d6ad03c02400, 0xc01adc62c6280812, 0xc01adc62c6280812),
+            (0x3fbf13285fc44c90, 0xbfffab7f4683dbb1, 0xbfffab7f4683dbb0),
+            (0x3fc0000000000000, 0xbfff2272ae325a57, 0xbfff2272ae325a58),
+            (0x3fcfffffffffffff, 0xbff193ea7aad030b, 0xbff193ea7aad030b),
+            (0x3fd0000000000000, 0xbff193ea7aad030b, 0xbff193ea7aad030b),
+            (0x3fd0000000000001, 0xbff193ea7aad0309, 0xbff193ea7aad0309),
+            (0x3fd33333333332b9, 0xbfeb1d10670aafbc, 0xbfeb1d10670aafbe),
+            (0x3fd3333333333332, 0xbfeb1d10670aae9c, 0xbfeb1d10670aae9c),
+            (0x3fd3333333333333, 0xbfeb1d10670aae9a, 0xbfeb1d10670aae9a),
+            (0x3fd3333333333334, 0xbfeb1d10670aae98, 0xbfeb1d10670aae98),
+            (0x3fdffff800000001, 0xbedffffffffcaaab, 0xbedffffffffcaaab),
+            (0x3fdfffffffffffff, 0xbcb0000000000000, 0xbcb0000000000000),
+            (0x3fe0000000000000, 0x0000000000000000, 0x0000000000000000),
+            (0x3fe0000000000001, 0x3cc0000000000000, 0x3cc0000000000000),
+            (0x3fe4cccccccccccc, 0x3fe3cf2b50617c92, 0x3fe3cf2b50617c92),
+            (0x3fe4cccccccccccd, 0x3fe3cf2b50617c96, 0x3fe3cf2b50617c96),
+            (0x3fe4ccccccccccce, 0x3fe3cf2b50617c9b, 0x3fe3cf2b50617c9b),
+            (0x3fe7ffffffffffff, 0x3ff193ea7aad0308, 0x3ff193ea7aad0308),
+            (0x3fe8000000000000, 0x3ff193ea7aad030b, 0x3ff193ea7aad030b),
+            (0x3fe8000000000001, 0x3ff193ea7aad030d, 0x3ff193ea7aad030d),
+            (0x3fec000000000000, 0x3fff2272ae325a57, 0x3fff2272ae325a57),
+            (0x3feff80000000000, 0x401bb8d39eb37215, 0x401bb8d39eb37215),
+            (0x3fefffffffffe000, 0x403bb9d3beb8c76b, 0x403bb9d3beb8c76b),
+            (0x3feffffffffffffe, 0x404205966f2b4f12, 0x404205966f2b4f12),
+            (0x3fefffffffffffff, 0x40425e4f7b2737fa, 0x40425e4f7b2737fa),
+            (0x3ff0000000000000, 0x7ff0000000000000, 0x7ff0000000000000),
+            (0x3ff0000000000001, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0x7fefffffffffffff, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0x7ff0000000000000, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0x7ff0000000000001, 0x7ff8000000000000, 0x7ff8000000000001),
+            (0x7ff8000000000000, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0x7ff8000000000123, 0x7ff8000000000000, 0x7ff8000000000123),
+            (0x8000000000000000, 0xfff0000000000000, 0xfff0000000000000),
+            (0x8000000000000001, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0xbff0000000000000, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0xffefffffffffffff, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0xfff0000000000000, 0x7ff8000000000000, 0x7ff8000000000000),
+            (0xfff0000000000001, 0x7ff8000000000000, 0xfff8000000000001),
+            (0xfff8000000000000, 0x7ff8000000000000, 0xfff8000000000000),
+        )
+        inputs, mathematical, scipy = np.array(cases, dtype=np.uint64).T.copy()
+        matrix = inputs.view(np.float64).reshape(8, 8)
+        references = (mathematical.view(np.float64).reshape(8, 8),
+                      scipy.view(np.float64).reshape(8, 8))
+        readonly = matrix.copy()
+        readonly.flags.writeable = False
+        for source in ("scipy_special_logit A", "scipy_special_logit numpy_positive A"):
+            evaluate = jj.prepare(source)
+            for values, wants in (
+                (matrix, references), (readonly, references),
+                (matrix.T, tuple(want.T for want in references)),
+                (matrix[:, ::-2], tuple(want[:, ::-2] for want in references)),
+                (matrix[:0], tuple(want[:0] for want in references)),
+                (matrix[:, :0], tuple(want[:, :0] for want in references)),
+                (np.empty((0,), dtype=np.float64), (np.empty((0,)), np.empty((0,)))),
+                (matrix[0, 0:1].reshape(()), tuple(want[0, 0:1].reshape(()) for want in references)),
+            ):
+                with self.subTest(source=source, shape=values.shape, strides=values.strides):
+                    before = values.view(np.uint64).copy()
+                    actual = evaluate(A=values)
+                    self.assertEqual(actual.shape, values.shape)
+                    self.assertEqual(actual.dtype, np.dtype(np.float64))
+                    self.assertTrue(actual.flags.owndata)
+                    self.assertFalse(np.shares_memory(actual, values))
+                    for want, steps in zip(wants, (3, 4), strict=True):
+                        self.check_float_values(actual, want, steps)
+                        finite = np.isfinite(want)
+                        np.testing.assert_array_equal(actual[finite] == 0., want[finite] == 0.)
+                        np.testing.assert_array_equal(np.signbit(actual[finite]), np.signbit(want[finite]))
+                    nan_bits = actual.view(np.uint64)[np.isnan(actual)]
+                    self.assertTrue(np.all((nan_bits & np.uint64(0x0008000000000000)) != 0))
+                    np.testing.assert_array_equal(values.view(np.uint64), before)
+            actual = evaluate(A=matrix)
+            actual[0, 0] = 42.0
+            np.testing.assert_array_equal(matrix.view(np.uint64), inputs.reshape(8, 8))
+            self.check_float_values(evaluate(A=matrix), references[0], 3)
+            for values in (matrix.reshape(2, 4, 8), np.empty((2, 0, 3), dtype=np.float64)):
+                with self.assertRaisesRegex(ValueError, "rank zero, one or two"):
+                    evaluate(A=values)
+            for values in (np.array([1], dtype=np.int64), np.array([1], dtype=np.float32),
+                           np.array([True], dtype=np.bool_)):
+                with self.assertRaises(TypeError):
+                    evaluate(A=values)
+        for source in ("A scipy_special_logit B", "scipy_special_logit axis 0 A"):
+            with self.assertRaises(ValueError):
+                jj.prepare(source)
+
+    @requires_scipy
+    def test_prepared_logit_reference(self):
+        from scipy import special
+        self.check_prepared_unary("scipy_special_logit", special.logit, 4)
+        # Center and both algorithm boundaries, with immediate Float64 neighbors.
+        centers = np.array([0.3, 0.5, 0.65, 1.0])
+        values = np.concatenate((np.nextafter(centers, -np.inf), centers,
+                                 np.nextafter(centers, np.inf),
+                                 np.array([np.nextafter(0., 1.), np.finfo(np.float64).tiny])))
+        with np.errstate(all="ignore"):
+            expected = special.logit(values)
+        self.check_float_values(jj.prepare("scipy_special_logit A")(A=values), expected, 4)
+
     def test_prepared_softplus(self):
         # Rounded mathematics from exact binary64 inputs at 100/200-dp mpmath.
         # Special results pin zero signs and classifications; no SciPy import.
