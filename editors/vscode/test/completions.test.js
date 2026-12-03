@@ -79,3 +79,13 @@ test("completes predicate words without an axis modifier", () => {
   assert.deepEqual(h.items(0).map(i => i.label), ["numpy_isfinite", "numpy_isinf", "numpy_isnan"]);
   assert.deepEqual(h.items(1, "numpy_signbit ".length, " "), []);
 });
+
+
+test("completes logit as a verb without an axis modifier", () => {
+  const word = "scipy_special_logit";
+  const h = fixture("scipy_special_logi", word + " ");
+  const items = h.items(0);
+  assert.deepEqual(items.map(i => i.label), [word]);
+  assert.equal(items[0].kind, h.kinds.Function);
+  assert.deepEqual(h.items(1, word.length + 1, " "), []);
+});
