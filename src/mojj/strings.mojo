@@ -1,6 +1,7 @@
 """Compile literal J phrases into the same typed verbs used by Mojo callers."""
 from std.collections import List
 from std.math import isnan
+from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _lower, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
     _reduce_map, _sum_pair_means,
@@ -122,6 +123,7 @@ struct _VerbAt[index: Int, *candidates: Verb]:
 struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime ast = _Syntax[Self.source, Self.session].lowered
     comptime current = Self.ast.nodes[Self.node]
+    comptime adjacent_terms = _adjacent_terms(Self.ast, Self.node)
     comptime Region = _VectorRegion[Self.ast, Self.node]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
@@ -246,7 +248,16 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     def monad(y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
-        comptime if Self.Region.supported:
+        comptime if len(Self.adjacent_terms) > 0:
+            if (y.is_vector() and y.is_float64() and y.length() >= 2
+                and len(y._dimensions) == 0 and len(y.int_values) == 0 and len(y.bool_values) == 0):
+                comptime Map = _Verb[Self.source, Self.adjacent_terms[0], Self.session].Implementation
+                comptime Pair = _Verb[Self.source, Self.adjacent_terms[1], Self.session].Implementation
+                var total = _adjacent_sum[Map, Pair](y)
+                # Replay the original schedule when a NaN payload may be observable.
+                if not isnan(total):
+                    return Noun(total)
+        elif Self.Region.supported:
             if Self.Region.accepts(y):
                 return Self.Region.run(y)
         elif n.kind == Kind.SUFFIX and _is_sum(ast, n.a):

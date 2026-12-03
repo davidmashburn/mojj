@@ -174,8 +174,12 @@ struct MatchHalve(AtomicKernel):
         return NounDType.FLOAT64
 
     @staticmethod
+    def float64_monad(value: Float64) -> Float64:
+        return value * 0.5
+
+    @staticmethod
     def scalar_monad(y: Noun) raises -> Noun:
-        return Noun(y.as_float() * 0.5)
+        return Noun(Self.float64_monad(y.as_float()))
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:

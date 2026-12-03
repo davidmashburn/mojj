@@ -12,6 +12,7 @@ from mojj._window_product import _is_window_product, _window_vector
 from mojj.arrays import ReverseRotate
 from mojj.verbs import Atop, Left, Right, Times
 from mojj.arrays import Drop, Curtail
+from mojj.predicates import MatchHalve
 from mojj.real_verbs import MagnitudeResidue
 from mojj.verbs import Plus, Minus, Squared, Insert, Fork, Divide, Tally
 
@@ -37,6 +38,11 @@ def check(x: Noun) raises:
     var diffs = Minus.dyad(Drop.monad(x), Curtail.monad(x))
     same(evaluate["(behead x) - curtail x"](env), diffs)
     same(Expr["behead minus curtail"].monad(x), diffs)
+    var pairs = Plus.dyad(Drop.monad(x), Curtail.monad(x))
+    same(Expr["sum of halve of (behead plus curtail)"].monad(x), Sum.monad(MatchHalve.monad(pairs)))
+    same(Expr["sum of abs of (behead minus curtail)"].monad(x), Sum.monad(MagnitudeResidue.monad(diffs)))
+    same(Expr["sum of (abs of (behead plus curtail))"].monad(x), Sum.monad(MagnitudeResidue.monad(pairs)))
+    same(Expr["sum of (halve of (behead minus curtail))"].monad(x), Sum.monad(MatchHalve.monad(diffs)))
     same(evaluate["sum square x"](env), Sum.monad(Squared.monad(x)))
     same(Expr["sum of abs"].monad(x), Sum.monad(MagnitudeResidue.monad(x)))
     same(evaluate["mean square x - mean x"](env), Mean.monad(Squared.monad(Minus.dyad(x, Mean.monad(x)))))
@@ -120,6 +126,9 @@ def check_vector_region() raises:
         _ = Expr[source].dyad(Noun(1.), Noun(2.))
     var malformed = Noun(List[Float64]([1.]))
     malformed.int_values.append(7)
+    var valid = Noun(List[Float64]([1.]))
+    same(Expr["halve atop numpy_sin"].monad(malformed), Expr["halve atop numpy_sin"].monad(valid))
+    same(Expr["abs atop numpy_sin"].monad(malformed), Expr["abs atop numpy_sin"].monad(valid))
     assert_true(not V.Region.accepts(malformed))
     with assert_raises(contains="malformed Float64 noun storage"):
         _ = Expr[source].monad(malformed)

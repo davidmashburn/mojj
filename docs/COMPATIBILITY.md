@@ -57,6 +57,13 @@ Descriptions retain the source expression.
 The [phrase benchmark](../tests/perf/phrase-optimizer/README.md) measures these
 rules against both the earlier evaluator and handwritten Mojo.
 
+A sum can also consume adjacent pairs directly. In
+`sum of halve of (behead plus curtail)`, each pair contributes half its sum.
+In `sum of abs of (behead minus curtail)`, each pair contributes the magnitude
+of its difference. The rule accepts either pairing verb with either map on
+Float64 vectors of length two or greater. It preserves the right fold and
+replays the original verbs when the sum is NaN. [Examples and timings](../tests/perf/phrase-extensibility/README.md)
+
 Whole-result compositions of scalar-bound addition, subtraction, multiplication,
 division and first differences can share one output loop on Float64 vectors. For example,
 `numpy_diff of (2.5 bind numpy_add)` reads and offsets adjacent input

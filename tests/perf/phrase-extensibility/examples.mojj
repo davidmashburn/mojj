@@ -1,0 +1,11 @@
+neighbors =: behead plus curtail
+area =: sum of halve of neighbors
+area 1.0 4.0 9.0
+(sum of halve of (behead plus curtail)) 1.0 4.0 9.0
+steps =: behead minus curtail
+journey =: sum of abs of steps
+steps 1.0 4.0 2.0 6.0
+journey 1.0 4.0 2.0 6.0
+(sum of abs of (behead minus curtail)) 1.0 4.0 2.0 6.0
+journey =: sum of steps
+journey 1.0 4.0 2.0 6.0

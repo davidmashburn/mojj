@@ -146,12 +146,15 @@ struct MagnitudeResidue(AtomicKernel):
         return _common_numeric_dtype(x, y)
 
     @staticmethod
+    def float64_monad(value: Float64) -> Float64:
+        return -value if value < 0.0 else value
+
+    @staticmethod
     def scalar_monad(y: Noun) raises -> Noun:
         if y.dtype == NounDType.BOOL:
             return y.copy()
         if y.dtype == NounDType.FLOAT64:
-            var value = y.as_float()
-            return Noun(-value if value < 0.0 else value)
+            return Noun(Self.float64_monad(y.as_float()))
         var value = y.as_int()
         if value == Int.MIN:
             return Noun(-Float64(value))
