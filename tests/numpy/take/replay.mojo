@@ -6,6 +6,8 @@ from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun, NumpyTakeMode, numpy_take
 from mojj import numpy_argsort, numpy_sort, numpy_take_along_axis
+from mojj.numpy_take import _TakeReader
+from mojj.numpy_take_along_axis import _AlongAxisPlan
 from _checks import check
 
 
@@ -17,7 +19,35 @@ def exact(name: String, result: Noun, expected: Noun) raises:
     check(name, result, expected, List[Float64](length=expected.length(), fill=0.))
 
 
+def borrowed_readers() raises:
+    var values = List[Float64]([10., 20., 30.])
+    var positions = List[Int]([0, -1])
+    # Untracked pointers model the Python descriptor boundary. Both owners
+    # remain live while the shared readers are used below.
+    var data = Pointer[Float64, MutUntrackedOrigin](unsafe_from_address=Int(UInt(values.unsafe_ptr())))
+    var indices = Pointer[Int, MutUntrackedOrigin](unsafe_from_address=Int(UInt(positions.unsafe_ptr())))
+    var source = _TakeReader(Float64(0), data, len(values))
+    var index_reader = _TakeReader(0, indices, len(positions))
+    var plan = _AlongAxisPlan([3], [2], -1, 8)
+    assert_equal(plan.gather(source, index_reader, Float64(0)), [10., 30.])
+    # Constructing a reader/plan cannot freeze a previous index validation.
+    # Every fetched value must be checked before source-offset arithmetic.
+    for bad in [3, -4, (1 << 53) + 1, -((1 << 53) + 1), Int.MIN, Int.MAX]:
+        positions[1] = bad
+        with assert_raises(contains="index " + String(bad) + " out of bounds"):
+            _ = plan.gather(source, index_reader, Float64(0))
+    positions[1] = -3
+    values[0] = 17.
+    assert_equal(plan.gather(source, index_reader, Float64(0)), [17., 17.])
+    var no_data: Optional[Pointer[Float64, ImmutAnyOrigin]] = None
+    var no_indices: Optional[Pointer[Int, ImmutAnyOrigin]] = None
+    var empty = _AlongAxisPlan([0, 0], [1, 1], -1, 8)
+    assert_equal(empty.dims, [0, 1])
+    assert_equal(empty.gather(_TakeReader(Float64(0), no_data), _TakeReader(Int.MAX, no_indices), Float64(0)), [])
+
+
 def main() raises:
+    borrowed_readers()
     var a = vector([0., 1., 10., 11., 20., 21., 100., 101., 110., 111., 120., 121.])
     a.set_shape([2, 3, 2])
     var indices = Noun(List[Int]([-1, 0, 1, 1])).with_shape([2, 2])
