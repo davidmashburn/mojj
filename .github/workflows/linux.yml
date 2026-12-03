@@ -2,7 +2,7 @@ name: Linux
 
 on:
   push:
-    branches: [main]
+    branches: [main, verify/scientific-predicates-dec03]
   pull_request:
     branches: [main]
 
