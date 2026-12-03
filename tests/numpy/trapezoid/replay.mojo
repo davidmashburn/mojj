@@ -1,4 +1,4 @@
-"""Typed uniform-spacing trapezoids: validation, ownership, panel and axis order."""
+"""Typed trapezoids: validation, ownership, spacing, panel and axis order."""
 
 from std.math import inf, isnan, nan
 from std.memory import bitcast
@@ -7,6 +7,7 @@ from std.testing import assert_equal, assert_raises, assert_true
 import mojj as jj
 from fixtures import reference_cases
 from dx_fixtures import reference_dx_cases
+from coordinate_fixtures import reference_coordinate_cases
 from mojj import Expr
 
 
@@ -185,11 +186,109 @@ def unit_spacing_regression() raises:
         _same(Expr["scipy_integrate_trapezoid"].monad(y), jj.scipy_integrate_trapezoid(y, dx=1.))
 
 
+def _coordinates[scipy: Bool](y: jj.Noun, x: jj.Noun, axis: Int = -1) raises -> jj.Noun:
+    comptime if scipy:
+        return jj.scipy_integrate_trapezoid(y, axis, x=x)
+    else:
+        return jj.numpy_trapezoid(y, axis, x=x)
+
+
+def coordinate_contract[scipy: Bool]() raises:
+    var samples = jj.Noun(List[Float64]([1., 3., -2., 4.]))
+    var x = jj.Noun(List[Float64]([0., 2., 2., -1.]))
+    # Repeated and nonmonotonic coordinates preserve their supplied order.
+    assert_equal(_coordinates[scipy](samples, x).as_float(), 1.)
+    var decreasing = jj.Noun(List[Float64]([4., 3., 2., 1.]))
+    assert_equal(_coordinates[scipy](samples, decreasing).as_float(), -3.5)
+    var matrix = jj.Noun(List[Float64]([1., 3., -2., 4., 1., 3., -2., 4.])).with_shape([2, 4])
+    var result = _coordinates[scipy](matrix, x)
+    assert_equal(result.dims(), [2])
+    assert_equal(result.float_values, [1., 1.])
+    assert_equal(x.float_values, [0., 2., 2., -1.])
+    x.float_values[0] = 10.
+    assert_equal(_coordinates[scipy](matrix, x).float_values, [-19., -19.])
+    assert_equal(result.float_values, [1., 1.])
+    result.float_values[0] = 99.
+    assert_equal(matrix.float_values[0], 1.)
+    assert_equal(x.float_values[0], 10.)
+    # Temporary coordinates and aliased y/x remain valid throughout evaluation;
+    # returned storage is independent of either input's lifetime.
+    assert_equal(_coordinates[scipy](samples, jj.Noun(List[Float64]([0., 2., 2., -1.]))).as_float(), 1.)
+    assert_equal(_coordinates[scipy](samples, samples).as_float(), 7.5)
+
+    var infinity = inf[DType.float64]()
+    for value in [nan[DType.float64](), infinity, -infinity, -0.]:
+        var singleton = jj.Noun(List[Float64]([value]))
+        _same_value(_coordinates[scipy](singleton, singleton).as_float(), 0.)
+        var single_axis = jj.Noun(List[Float64]([value, value])).with_shape([2, 1])
+        for zero in _coordinates[scipy](single_axis, singleton).float_values:
+            _same_value(zero, 0.)
+    var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])
+    var zero_lanes = _coordinates[scipy](empty, jj.Noun(List[Float64]()), 1)
+    assert_equal(zero_lanes.dims(), [2, 3])
+    for value in zero_lanes.float_values:
+        _same_value(value, 0.)
+    assert_equal(_coordinates[scipy](empty, jj.Noun(List[Float64]([0., infinity])), 0).dims(), [0, 3])
+
+    # No upstream length-one panel broadcasting, even for empty frames.
+    for invalid_x in [jj.Noun(List[Float64]()), jj.Noun(List[Float64]([0.])), jj.Noun(List[Float64]([0., 1.])), jj.Noun(List[Float64]([0., 1., 2., 3., 4.]))]:
+        with assert_raises(contains="one coordinate per sample"):
+            _ = _coordinates[scipy](samples, invalid_x)
+    with assert_raises(contains="one coordinate per sample"):
+        _ = _coordinates[scipy](jj.Noun(List[Float64]()), jj.Noun(List[Float64]([0.])))
+    with assert_raises(contains="one coordinate per sample"):
+        _ = _coordinates[scipy](empty, jj.Noun(List[Float64]([0.])), 2)
+    for invalid_x in [jj.Noun(1.), samples.with_shape([1, 4]), samples.with_shape([2, 2])]:
+        with assert_raises(contains="one-dimensional"):
+            _ = _coordinates[scipy](samples, invalid_x)
+    for invalid_x in [jj.Noun(1), jj.Noun(True), jj.Noun(List[Int]([0, 1, 2, 3])), jj.Noun(List[Bool]([False, True, False, True]))]:
+        with assert_raises(contains="Float64"):
+            _ = _coordinates[scipy](samples, invalid_x)
+    for axis in [Int.MIN, -2, 1, Int.MAX]:
+        with assert_raises(contains="axis out of range"):
+            _ = _coordinates[scipy](samples, x, axis)
+    with assert_raises(contains="axis out of range"):
+        _ = _coordinates[scipy](jj.Noun(1.), jj.Noun(List[Float64]([0.])))
+    var malformed = samples.copy()
+    malformed._dimensions.append(4)
+    with assert_raises(contains="malformed"):
+        _ = _coordinates[scipy](samples, malformed)
+    malformed = samples.copy()
+    malformed.int_values.append(1)
+    with assert_raises(contains="malformed"):
+        _ = _coordinates[scipy](samples, malformed)
+    malformed = samples.copy()
+    malformed.rank = -1
+    with assert_raises(contains="malformed"):
+        _ = _coordinates[scipy](samples, malformed)
+    malformed = samples.with_shape([2, 2])
+    malformed._dimensions[0] = 1
+    with assert_raises(contains="malformed"):
+        _ = _coordinates[scipy](samples, malformed)
+    for invalid_y in [jj.Noun(1), jj.Noun(True), malformed.copy(), jj.Noun(List[Int]([1, 2, 3, 4]))]:
+        with assert_raises():
+            _ = _coordinates[scipy](invalid_y, x)
+    var too_many = jj.Noun(List[Float64]([1.])).with_shape(List[Int](length=65, fill=1))
+    with assert_raises(contains="at most 64"):
+        _ = _coordinates[scipy](too_many, jj.Noun(List[Float64]([0.])))
+    with assert_raises(contains="at most 64"):
+        _ = _coordinates[scipy](samples, too_many)
+    var overflow = jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1])
+    with assert_raises(contains="shape byte count overflows"):
+        _ = _coordinates[scipy](overflow, jj.Noun(List[Float64]()), 0)
+
+
 def main() raises:
     contract[jj.numpy_trapezoid]()
     contract[jj.scipy_integrate_trapezoid]()
     dx_contract()
     unit_spacing_regression()
+    coordinate_contract[False]()
+    coordinate_contract[True]()
+    var samples = jj.Noun(List[Float64]([1., 3., -2., 4.]))
+    var x = jj.Noun(List[Float64]([0., 2., 2., -1.]))
+    _same_value(jj.numpy_trapezoid(samples, x=x).as_float(), 1.)
+    _same_value(jj.scipy_integrate_trapezoid(samples, axis=-1, x=x).as_float(), 1.)
     var matrix = jj.Noun(List[Float64]([1., 3., -2., 4.])).with_shape([2, 2])
     assert_equal(jj.numpy_trapezoid(matrix).float_values, [2., 1.])
     assert_equal(jj.scipy_integrate_trapezoid(matrix).float_values, [2., 1.])
@@ -210,4 +309,5 @@ def main() raises:
         _ = Expr["scipy_integrate_trapezoid"].dyad(matrix, matrix)
     reference_cases()
     reference_dx_cases()
+    reference_coordinate_cases()
     print("typed trapezoid axis replay passed")
