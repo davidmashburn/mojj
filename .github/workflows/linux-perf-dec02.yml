@@ -31,6 +31,19 @@ jobs:
           activate-environment: false
           # The sole upload is the pinned result artifact, never a cache write.
           cache: false
+      - name: Extract Ubuntu OpenBLAS for the optional dense comparison
+        timeout-minutes: 2
+        run: |
+          mkdir -p "$RUNNER_TEMP/openblas"
+          cd "$RUNNER_TEMP/openblas"
+          if apt-get download libopenblas0-pthread:amd64; then
+            dpkg-deb --field ./*.deb Package Version Architecture
+            dpkg-deb --extract ./*.deb root
+            library=$(find "$PWD/root" -name libopenblas.so.0 -print -quit)
+            if [ -n "$library" ]; then
+              echo "MOJJ_TRIAL_OPENBLAS=$library" >> "$GITHUB_ENV"
+            fi
+          fi
       - name: Run one serial bounded experiment
         timeout-minutes: 12
         run: |

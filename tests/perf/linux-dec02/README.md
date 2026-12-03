@@ -50,13 +50,15 @@ reuse. This is a warm, allocating API experiment; it excludes Python conversion.
 
 Linux public matmul has **no OpenBLAS dispatch** at this revision: the optional
 provider is guarded by `CompilationTarget.is_macos()`. The scratch OpenBLAS arm
-explicitly loads an already-installed LP64 `libopenblas.so`, uses Int32 CBLAS
+explicitly loads LP64 OpenBLAS, uses Int32 CBLAS
 arguments, copies the existing public validation/allocation/result construction,
 and includes scoped library/symbol loading in each timed call. It is not a
 public Mojj backend change. The driver records the actual library path, SHA256,
 OpenBLAS configuration and queried thread count. Requested and queried threads
 must both be one; ILP64, missing query symbols, or no eligible library means a
-recorded skip. Nothing is installed to manufacture a BLAS pair. Native-only raw
+recorded skip. The runner checks system libraries first and can also use the
+Ubuntu `libopenblas0-pthread:amd64` package extracted under the job’s temporary
+directory. The setup log records its package version. Native-only raw
 blocks are retained, labeled unpaired, and cannot establish a BLAS speedup.
 
 `openblas_stub.c` is a **correctness-only ABI fixture**, never an eligible

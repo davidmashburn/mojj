@@ -137,14 +137,16 @@ def summarize(pairs):
     return output
 
 
-def find_openblas():
-    """Use only a preinstalled LP64 OpenBLAS with queryable thread count."""
+def find_openblas(package_path=None):
+    """Require LP64 OpenBLAS with a queryable thread count."""
     try:
         probe = subprocess.run(["/sbin/ldconfig", "-p"], capture_output=True, text=True, check=True)
     except (OSError, subprocess.CalledProcessError) as exc:
         return dict(path=None, reason=f"OpenBLAS discovery unavailable: {exc}; no installation attempted", rejected=[])
     paths = sorted({line.split("=>", 1)[1].strip() for line in probe.stdout.splitlines()
                     if "libopenblas.so" in line and "=>" in line})
+    if package_path:
+        paths.append(package_path)
     rejected = []
     for path in paths:
         try:
@@ -165,7 +167,7 @@ def find_openblas():
                         sha256=hashlib.sha256(resolved.read_bytes()).hexdigest(), rejected=rejected)
         except (AttributeError, OSError, ValueError) as exc:
             rejected.append(dict(path=path, reason=str(exc)))
-    return dict(path=None, reason="No eligible preinstalled LP64 OpenBLAS; no installation attempted", rejected=rejected)
+    return dict(path=None, reason="No eligible single-threaded LP64 OpenBLAS", rejected=rejected)
 
 
 def broadcast_cases():
@@ -227,7 +229,7 @@ def main():
     for filename in ("/proc/cpuinfo", "/proc/meminfo", "/proc/self/status", "/proc/loadavg"):
         (out / (Path(filename).name + ".txt")).write_text(Path(filename).read_text())
     command(["python3", "-m", "unittest", "discover", "-s", str(HERE), "-p", "test_*.py"], "driver-tests")
-    metadata["openblas"] = find_openblas()
+    metadata["openblas"] = find_openblas(env.get("MOJJ_TRIAL_OPENBLAS"))
     (out / "m4-reference.json").write_bytes((HERE / "m4-reference.json").read_bytes())
     source_paths = [ROOT / "pixi.toml", ROOT / "pixi.lock", *sorted(HERE.glob("*.*")),
                     *sorted((ROOT / "src/mojj").glob("*.mojo")),
@@ -240,7 +242,7 @@ def main():
     build.mkdir()
     archive = subprocess.check_output(["git", "archive", BROADCAST_BASE, "src"], cwd=ROOT, timeout=15)
     (out / "broadcast-baseline.tar").write_bytes(archive)
-    old = build / "baseline"
+    old = build / "historical-source"
     old.mkdir()
     with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
         bundle.extractall(old, filter="data")
