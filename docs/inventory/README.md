@@ -113,9 +113,13 @@ out-of-range indices. Clip maps negative indices to zero. Arrays support up to
 `jj.numpy_take_along_axis(a, indices, axis=-1)` gathers with a separate Int64
 index vector for each lane. Other axes may broadcast. For example, passing
 `jj.numpy_argsort(a)` as the indices returns each row in stable sorted order.
-With `axis=None`, the data flattens and the indices must be a vector. Signed
-axes work through rank 64, including the case where NumPy 2.5.5 reaches its
-63-index-array limit. [Gather checks](../../tests/numpy/take/along.py)
+The phrase `data numpy_take_along_axis indices` uses the last axis, and
+`data numpy_take_along_axis axis k indices` selects axis `k`. The typed
+`axis=None` call flattens the data and requires a vector of indices. See the
+[phrase replay](../../tests/numpy/take/replay.mojo) and
+[pinned NumPy comparison](../../tests/numpy/take/along.py). Signed axes work
+through rank 64, including the case where NumPy 2.5.5 reaches its 63-index-array
+limit.
 
 `jj.numpy_searchsorted(sorted, keys)` returns Int64 insertion indices with
 the shape of `keys`. Supply a sorted vector and keys of the same type

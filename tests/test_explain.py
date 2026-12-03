@@ -110,6 +110,17 @@ class ExplainTest(unittest.TestCase):
             ("conjunction", "axis"), ("noun", "_1"), ("noun", "A"), ("verb", "numpy_add"), ("noun", "offset"),
         ])
 
+    def test_gather_along_axis_dyad(self):
+        phrase = "A numpy_take_along_axis axis _1 I"
+        ranges = self.ranges(phrase)
+        self.assertEqual([(role, phrase[start:end]) for role, start, end in ranges["groups"]], [
+            ("derived-verb", "numpy_take_along_axis axis _1"), ("dyad", phrase),
+        ])
+        self.assertEqual([(role, phrase[start:end]) for role, start, end in ranges["tokens"]], [
+            ("noun", "A"), ("verb", "numpy_take_along_axis"), ("conjunction", "axis"),
+            ("noun", "_1"), ("noun", "I"),
+        ])
+
     def test_axis_conjunction_and_session_noun(self):
         phrase = "numpy_sum axis 0"
         ranges = self.ranges(phrase)
