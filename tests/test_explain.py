@@ -48,6 +48,19 @@ class ExplainTest(unittest.TestCase):
             result = self.ranges(f"{word} A")
             self.assertEqual(result["tokens"], [["verb", 0, len(word)], ["noun", len(word) + 1, len(word) + 2]])
 
+    def test_logical_not_predicate(self):
+        word = "numpy_logical_not"
+        result = self.ranges(f"{word} A")
+        self.assertEqual(result["tokens"], [["verb", 0, len(word)], ["noun", len(word) + 1, len(word) + 2]])
+
+    def test_logical_not_composition(self):
+        phrase = "numpy_any axis 0 of numpy_logical_not A"
+        result = self.ranges(phrase)
+        self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
+            ("verb", "numpy_any"), ("conjunction", "axis"), ("noun", "0"),
+            ("conjunction", "of"), ("verb", "numpy_logical_not"), ("noun", "A"),
+        ])
+
     def test_nested_numpy_calls(self):
         phrase = "  numpy_sum axis 1\r\n numpy_diff\taxis _1 A numpy_add offset  "
         ranges = self.ranges(phrase)

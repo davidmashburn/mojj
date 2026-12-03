@@ -105,6 +105,7 @@
     "numpy_log1p",
     "numpy_log2",
     "numpy_logaddexp",
+    "numpy_logical_not",
     "numpy_max",
     "numpy_maximum",
     "numpy_mean",

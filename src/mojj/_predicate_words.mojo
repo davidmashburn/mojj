@@ -18,6 +18,7 @@ comptime PREDICATES = List[_PredicateEntry]([
     _PredicateEntry("numpy_signbit", _Predicate.SIGN),
     _PredicateEntry("numpy_isposinf", _Predicate.POSITIVE_INFINITY),
     _PredicateEntry("numpy_isneginf", _Predicate.NEGATIVE_INFINITY),
+    _PredicateEntry("numpy_logical_not", _Predicate.LOGICAL_NOT),
 ])
 
 

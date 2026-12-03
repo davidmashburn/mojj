@@ -4,7 +4,7 @@ from std.collections import List
 from ._axis_reductions import REDUCTIONS, reduction_index
 from ._syntax import Kind, Syntax
 from .nouns import Noun
-from .numpy_predicates import _negative, _Predicate, _test, _validate_predicate_input
+from .numpy_predicates import _bool_not, _int_not, _negative, _Predicate, _test, _validate_predicate_input
 from .numpy_truth import _bool_truth, _constant_truth, _lane, _reduce, _scalar, _Truth
 
 
@@ -22,7 +22,11 @@ def _composed_truth_kind[ast: Syntax, index: Int]() -> Optional[Int]:
 def _supports_truth_axis[predicate: Int](y: Noun, axis: Int) -> Bool:
     # Constant classifiers need only the output shape. Reading through a wide
     # stride can cost more than materializing and reducing a contiguous Bool mask.
-    if y.rank <= 1 or y.is_bool() or (y.is_int() and predicate != _Predicate.SIGN):
+    if y.rank <= 1:
+        return True
+    if predicate != _Predicate.LOGICAL_NOT and (
+        y.is_bool() or (y.is_int() and predicate != _Predicate.SIGN)
+    ):
         return True
     var selected = axis if axis >= 0 else y.rank + axis
     if selected < 0 or selected >= y.rank or len(y._dimensions) != y.rank:
@@ -51,6 +55,7 @@ def _mapped_numpy_truth[predicate: Int, kind: Int, axis: Optional[Int] = None](y
     comptime assert predicate == _Predicate.FINITE or predicate == _Predicate.INFINITE or (
         predicate == _Predicate.NAN or predicate == _Predicate.SIGN
         or predicate == _Predicate.POSITIVE_INFINITY or predicate == _Predicate.NEGATIVE_INFINITY
+        or predicate == _Predicate.LOGICAL_NOT
     ), "expected a total NumPy classifier"
     comptime assert kind == _Truth.COUNT or kind == _Truth.ANY or kind == _Truth.ALL, (
         "expected a NumPy truth reduction"
@@ -62,6 +67,10 @@ def _mapped_numpy_truth[predicate: Int, kind: Int, axis: Optional[Int] = None](y
     comptime if predicate == _Predicate.SIGN:
         if y.is_int():
             return _fold[kind, Int, _negative, axis](y, y.int_value, y.int_values)
+    comptime if predicate == _Predicate.LOGICAL_NOT:
+        if y.is_int():
+            return _fold[kind, Int, _int_not, axis](y, y.int_value, y.int_values)
+        return _fold[kind, Bool, _bool_not, axis](y, y.bool_value, y.bool_values)
     # All remaining integer and Bool classifications are constant.
     comptime value = predicate == _Predicate.FINITE
     comptime if axis:

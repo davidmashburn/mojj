@@ -38,7 +38,7 @@ class HighlightTest(unittest.TestCase):
         ])
 
     def test_predicates(self):
-        for word in ("numpy_isposinf", "numpy_isneginf"):
+        for word in ("numpy_isposinf", "numpy_isneginf", "numpy_logical_not"):
             self.check_roles(f"{word} A", [(word, Role.VERB), ("A", Role.NOUN)])
             self.assertNotIn(word, AXIS_VERBS)
         self.check_roles("numpy_count_nonzero of numpy_signbit samples", [
@@ -146,11 +146,20 @@ negative =: numpy_signbit
 negative A
 numpy_count_nonzero of numpy_signbit A
 numpy_any axis 0 of numpy_signbit A
+logical =: numpy_logical_not
+logical A
+numpy_count_nonzero axis 0 of numpy_logical_not A
+numpy_any axis _1 of numpy_logical_not A
+numpy_logical_not _0. 0. _ __
 """
         result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
                                 capture_output=True, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.splitlines(), ["shape [2, 2] [True, False, False, True]", "2", "[True, True]"])
+        self.assertEqual(result.stdout.splitlines(), [
+            "shape [2, 2] [True, False, False, True]", "2", "[True, True]",
+            "shape [2, 2] [False, True, False, False]", "[0, 1]", "[True, False]",
+            "[True, True, False, False]",
+        ])
         phrase = "numpy_count_nonzero of numpy_signbit A"
         explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
                                  capture_output=True, check=True)

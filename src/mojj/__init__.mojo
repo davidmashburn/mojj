@@ -37,7 +37,7 @@ from .numpy_flip import numpy_flip, numpy_fliplr, numpy_flipud
 from .numpy_sort import numpy_argsort, numpy_sort
 from .numpy_join import numpy_concatenate, numpy_stack
 from .numpy_average import numpy_average
-from .numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_isneginf, numpy_isposinf, numpy_signbit
+from .numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_isneginf, numpy_isposinf, numpy_logical_not, numpy_signbit
 from .numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
 from .numpy_where import numpy_where
 from .numpy_searchsorted import NumpySearchSide, numpy_searchsorted
