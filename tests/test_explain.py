@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import runpy
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -23,7 +24,8 @@ class ExplainTest(unittest.TestCase):
         return result
 
     def test_compiled_parser_reused_until_dependency_changes(self):
-        parser = runpy.run_path(str(CLI))["explain_parser"]
+        with patch.object(sys, "path", [str(CLI.parent), *sys.path]):
+            parser = runpy.run_path(str(CLI))["explain_parser"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in ["pixi.toml", "pixi.lock", "bin/explain.mojo", "src/mojj/_syntax.mojo"]:
