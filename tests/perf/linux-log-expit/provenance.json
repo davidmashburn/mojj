@@ -1,0 +1,12 @@
+{
+  "library_base": "50433693590f5101e653906567758e1f9bbbac25",
+  "experiment_seed": "38a0100fbd84308bf25692e07f9e9dbb807f61bb",
+  "original_m4_files_sha256": {
+    "candidate.patch": "81e8b301efba91872e5f7a50b0dd5db2a9dde13760cf848584396d211205fce9",
+    "trial.mojo": "268be2ea3ceb176fc15dd57721e4839161c05a91dd98b5494931217940dd1422",
+    "replay.mojo": "e3160746640194cd454767b117a14ea91318daf8422220c190019f05fce65c5f",
+    "candidate-source.mojo": "56bf7231fb237017b4ef381046d0554a8252fd1f0399afa0ab44c249f16096c8",
+    "RESULT.md": "d7309c68a4056614ef4e472817f6b78784e9997ba0c9c9234e106615e09a7dbd",
+    "timing-gate.py": "0b2206b5a4668145fb416f22fef729000cf9ed4851b82813a4a58ecab3110fda"
+  }
+}

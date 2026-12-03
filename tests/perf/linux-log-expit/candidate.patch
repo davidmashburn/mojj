@@ -1,0 +1,16 @@
+--- a/src/mojj/_mapped_numpy_sum.mojo
++++ b/src/mojj/_mapped_numpy_sum.mojo
+@@ -14,0 +15 @@
++from .scipy_special import LogExpit, _WordLogExpit
+@@ -25 +26 @@
+-comptime _MappedUnaryRegistry = _Registry[_WordAbsolute, _WordEntr]
++comptime _MappedUnaryRegistry = _Registry[_WordAbsolute, _WordEntr, _WordLogExpit]
+@@ -57 +58 @@
+-    # Nonnegative mapped values can only produce a NaN sum through NaN data.
++    # These maps cannot produce opposing infinities, so a NaN sum comes from NaN data.
+@@ -91,0 +93,2 @@
++    elif producer_index == 1:
++        return _mapped_numpy_sum_kernel[mean, Entr](y)
+@@ -93 +96 @@
+-        return _mapped_numpy_sum_kernel[mean, Entr](y)
++        return _mapped_numpy_sum_kernel[mean, LogExpit](y)
