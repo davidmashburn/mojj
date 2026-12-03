@@ -24,6 +24,7 @@ from mojj.matmul import matmul
 from mojj.solve import solve
 from mojj.numpy_signal import numpy_convolve, numpy_correlate
 from mojj.numpy_searchsorted import numpy_searchsorted
+from mojj.numpy_take import numpy_take
 from mojj.numpy_gradient import numpy_gradient
 from mojj.diagonal import diagonal
 from mojj.numpy_permutations import numpy_transpose
@@ -88,6 +89,8 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
     comptime SOLVE = Self(58)
     comptime SCIPY_INTEGRATE_SIMPSON = Self(59)
     comptime SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID = Self(60)
+    comptime NUMPY_TAKE = Self(61)
+    comptime NAME_INT64 = Self(62)
 
 
 comptime _NO_AXIS = UInt8(255)
@@ -139,10 +142,12 @@ def _emit_truth_compose(tree: Syntax, index: Int, mut steps: List[UInt8]) raises
     steps.append(UInt8(axis.value() + 2))
 
 
-def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
+def emit_array(
+    tree: Syntax, index: Int, mut steps: List[UInt8], name_step: ArrayStep = ArrayStep.NAME,
+) raises:
     var n = tree.nodes[index]
     if n.kind == Kind.NAME:
-        steps.append(ArrayStep.NAME.code)
+        steps.append(name_step.code)
         steps.append(UInt8(n.position % 256))
         steps.append(UInt8(n.position // 256))
         return
@@ -153,7 +158,12 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
     var op = tree.nodes[n.a]
     emit_array(tree, n.b, steps)
     if n.kind == Kind.DYAD:
-        emit_array(tree, n.c, steps)
+        # Only a direct index binding changes input storage. Computed indices
+        # retain their producer's contract (for example Float64 -> argsort).
+        if op.kind == Kind.NUMPY_TAKE and tree.nodes[n.c].kind == Kind.NAME:
+            emit_array(tree, n.c, steps, ArrayStep.NAME_INT64)
+        else:
+            emit_array(tree, n.c, steps)
         if op.kind == Kind.NUMPY_ADD:
             steps.append(ArrayStep.ADD.code)
         elif op.kind == Kind.NUMPY_SUBTRACT:
@@ -172,6 +182,8 @@ def emit_array(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
             steps.append(ArrayStep.SOLVE.code)
         elif op.kind == Kind.NUMPY_SEARCHSORTED:
             steps.append(ArrayStep.NUMPY_SEARCHSORTED.code)
+        elif op.kind == Kind.NUMPY_TAKE:
+            steps.append(ArrayStep.NUMPY_TAKE.code)
         elif op.kind == Kind.SCIENTIFIC_DYAD:
             var index = dyad_index(tree.name_at(op.position))
             if index < 0:
@@ -330,8 +342,22 @@ struct ArrayView(Copyable, Movable):
                 raise Error("invalid scientific input address range or alignment")
         return dims^
 
-    def noun(self) raises -> Noun:
+    def noun(self, name_step: ArrayStep = ArrayStep.NAME) raises -> Noun:
         var dims = self.validated_shape()
+        if name_step == ArrayStep.NAME_INT64:
+            # The descriptor is unchanged: the instruction supplies the storage
+            # type. Read Int64 directly, never through a Float64 conversion.
+            var integers = List[Int](capacity=self.count)
+            if self.count:
+                var pointer = Pointer[Int, MutUntrackedOrigin](
+                    unsafe_from_address=Int(UInt(self.data.value()))
+                )
+                for i in range(self.count):
+                    integers.append(pointer[unsafe_offset=i])
+            var result = Noun(List[Int]())
+            result.int_values = integers^
+            result.set_shape(dims)
+            return result^
         var data = List[Float64](capacity=self.count)
         for i in range(self.count):
             data.append(self.data.value()[unsafe_offset=i])
@@ -612,14 +638,14 @@ def run_array(
     while pc < size:
         var op = ArrayStep(program[unsafe_offset=pc])
         pc += 1
-        if op == ArrayStep.NAME:
+        if op == ArrayStep.NAME or op == ArrayStep.NAME_INT64:
             if pc >= size:
                 raise Error("missing scientific input index")
             var index = Int(program[unsafe_offset=pc])
             pc += 1
             if index >= nviews:
                 raise Error("invalid scientific input index")
-            stack.append(views[unsafe_offset=index].noun())
+            stack.append(views[unsafe_offset=index].noun(op))
             continue
         if len(stack) == 0:
             raise Error("missing scientific operand")
@@ -814,6 +840,8 @@ def run_array(
                 stack.append(solve(x, y))
             elif op == ArrayStep.NUMPY_SEARCHSORTED:
                 stack.append(numpy_searchsorted(x, y))
+            elif op == ArrayStep.NUMPY_TAKE:
+                stack.append(numpy_take(x, y))
             else:
                 raise Error("invalid scientific operation or arity")
         else:
