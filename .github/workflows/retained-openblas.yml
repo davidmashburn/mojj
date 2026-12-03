@@ -1,0 +1,54 @@
+name: Verify retained OpenBLAS on native Linux
+
+on:
+  push:
+    branches: [verify/retained-openblas-dec03]
+
+permissions:
+  contents: read
+
+jobs:
+  real-provider:
+    if: github.ref == 'refs/heads/verify/retained-openblas-dec03'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MODULAR_TELEMETRY_ENABLED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      BLIS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.81.0
+          locked: true
+          activate-environment: false
+          cache: false
+      - name: Test packaged Mojj with Ubuntu OpenBLAS
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          export PATH="$PWD/.pixi/envs/default/bin:$PATH"
+          export MODULAR_HOME="$PWD/.pixi/envs/default/share/max"
+          out="$RUNNER_TEMP/provider"
+          mkdir -p "$out"
+          (
+            cd "$out"
+            apt-get download libopenblas0-pthread:amd64
+            dpkg-deb --field ./*.deb Package Version Architecture
+            sha256sum ./*.deb
+            dpkg-deb --extract ./*.deb root
+          )
+          library=$(find "$out/root" -name libopenblas.so.0 -print -quit)
+          test -f "$library"
+          sha256sum "$library"
+          ldd "$library"
+          sh tests/openblas/run-fixtures.sh "$out/fixtures"
+          mojo precompile src/mojj -o "$out/mojj.mojoc"
+          mojo build --fp-mode contract=off -I "$out" tests/test_openblas.mojo -o "$out/test-openblas"
+          "$out/test-openblas" "$library"
