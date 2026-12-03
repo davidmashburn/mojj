@@ -2,6 +2,8 @@
 
 Work package [I1](/Users/davmash/code/mojj-planning/plans/work-packages.md) compares pinned-release public APIs against [scientific.csv](/Users/davmash/code/mojj/docs/inventory/scientific.csv) before I2 regenerates the census. Generator rules live in [inventory_scientific.py](/Users/davmash/code/mojj/tools/inventory_scientific.py) and [docs/inventory/README.md](/Users/davmash/code/mojj/docs/inventory/README.md).
 
+The table below records the original 6,203-row census. [The subsequent regeneration](https://github.com/davidmashburn/mojj/commit/5d1f899) added 774 Fortran wrapper rows on macOS, including both flagged sentinels. Reproduction on a second platform remains open.
+
 ## Environment note
 
 `pixi run python` in [/Users/davmash/code/mojj](/Users/davmash/code/mojj) raised `ModuleNotFoundError: No module named 'numpy'`. Sentinel checks below use `uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0` (the same pins as the inventory README reproduction block). Pixi did not provide the pinned imports.
@@ -35,7 +37,7 @@ These rows are **not** the Fortran `dgemm` / `dgesv` wrappers; they are SciPy’
 | `numpy.random.Generator.normal` | NumPy 2.5.5 | Import: method on `numpy.random.Generator` | **Yes** | `numpy.random.default_rng` (factory, separate row) | **Already in the census:** exact row present (`terrible`, generator family rule). |
 | `scipy.stats.Normal.pdf` | SciPy 1.18.0 | Import: method on `scipy.stats.Normal` | **Yes** | `scipy.stats.rv_continuous.pdf` (continuous base); no `scipy.stats.norm.pdf` row | **Already in the census:** exact row present (`middle`). Legacy `stats.norm.pdf` is an `rv_continuous` instance bound method and is not this row. |
 
-## Why `dgemm` and `dgesv` are missing
+## Why the original census missed `dgemm` and `dgesv`
 
 Checked with `uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0` on 2026-12-02. Both objects import, have type `builtins.fortran`, and are callable. Two generator paths miss them:
 

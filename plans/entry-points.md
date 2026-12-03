@@ -64,11 +64,11 @@ Typed = public `jj.*` import. Phrase = compiled parser word (optional `axis _k` 
 | `numpy.conjugate` | `jj.numpy_conjugate` | `numpy_conjugate A` | yes | shape-preserving Float64 unary; real conjugate is the identity, including signed zeros and NaN payloads |
 | `numpy.real` | `jj.numpy_real` | `numpy_real A` | yes | shape-preserving Float64 unary; real part of a real value is the identity, including signed zeros and NaN payloads |
 | `numpy.imag` | `jj.numpy_imag` | `numpy_imag A` | yes | shape-preserving Float64 unary; imaginary part of every real value is +0, including NaN and −0 |
-| `numpy.nanmin` | `jj.numpy_nanmin` | `numpy_nanmin` / `numpy_nanmin axis k` | yes | Float64 reduction; skips NaNs when a finite value is present; mixed zeros become −0; an all-NaN lane returns the first NaN with quiet bit 51 set |
-| `numpy.nanmax` | `jj.numpy_nanmax` | `numpy_nanmax` / `numpy_nanmax axis k` | yes | Float64 reduction; skips NaNs when a finite value is present; mixed zeros become +0; an all-NaN lane returns the first NaN with quiet bit 51 set |
-| `numpy.nansum` | `jj.numpy_nansum` | `numpy_nansum` / `numpy_nansum axis k` | yes | Float64 reduction; starts at +0 and skips NaNs; a lone −0 becomes +0; an empty or all-NaN lane stays +0 |
+| `numpy.nanmin` | `jj.numpy_nanmin` | `numpy_nanmin` / `numpy_nanmin axis k` | yes | Float64 reduction; skips NaNs when a non-NaN value is present; mixed zeros become −0; an all-NaN lane returns the first NaN with quiet bit 51 set |
+| `numpy.nanmax` | `jj.numpy_nanmax` | `numpy_nanmax` / `numpy_nanmax axis k` | yes | Float64 reduction; skips NaNs when a non-NaN value is present; mixed zeros become +0; an all-NaN lane returns the first NaN with quiet bit 51 set |
+| `numpy.nansum` | `jj.numpy_nansum` | `numpy_nansum` / `numpy_nansum axis k` | yes | Float64 reduction; uses sum’s grouping with each NaN replaced by +0; a lone −0 becomes +0; an empty or all-NaN lane stays +0 |
 | `numpy.nanprod` | `jj.numpy_nanprod` | `numpy_nanprod` / `numpy_nanprod axis k` | yes | Float64 reduction; starts at +1 and skips NaNs; a lone −0 stays −0; an empty or all-NaN lane is +1 |
-| `numpy.nanmean` | `jj.numpy_nanmean` | `numpy_nanmean` / `numpy_nanmean axis k` | yes | Float64 reduction; averages only finite values from a +0 sum; a lone −0 becomes +0; an empty or all-NaN lane is quiet NaN `0x7ff8000000000000` |
+| `numpy.nanmean` | `jj.numpy_nanmean` | `numpy_nanmean` / `numpy_nanmean axis k` | yes | Float64 reduction; uses mean’s summation order and counts all non-NaN values, including infinities; a lone −0 becomes +0; an empty or all-NaN lane is quiet NaN `0x7ff8000000000000` |
 | `numpy.ptp` | `jj.numpy_ptp` | `numpy_ptp` / `numpy_ptp axis k` | yes | Float64 reduction; maximum minus minimum; the first NaN is returned with quiet bit 51 set; a single finite value is +0; an empty reduction raises |
 | `scipy.special.erf` | `jj.scipy_special_erf` | `scipy_special_erf` | yes | other dtypes, `out=` |
 | `scipy.special.erfc` | `jj.scipy_special_erfc` | `scipy_special_erfc` | yes | same |

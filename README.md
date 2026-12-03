@@ -5,7 +5,7 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
-The [December 2 restart queue](plans/work-packages.md#where-to-resume-after-the-december-2-feature-run) records the feature snapshot, pending trials, dependencies and acceptance checks.
+The [December 2 restart queue](plans/work-packages.md#december-2-cleanup-and-next-verification) records the feature snapshot, pending trials, dependencies and acceptance checks.
 
 [One Mojj across phrases, Python and tabular data](plans/integrated-roadmap.md)
 records the IEEE mean, installed Python binding with scalar and vector prepared results, and host-assisted CSV sales workflow.
