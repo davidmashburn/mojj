@@ -52,6 +52,7 @@ class Step(IntEnum):
     NUMPY_TAKE = 61
     NAME_INT64 = 62
     NUMPY_TAKE_ALONG_AXIS = 63
+    NUMPY_TRAPEZOID = 64
 
 
 _AXIS_OPERAND_MAX = 4
@@ -156,6 +157,7 @@ def bind(source, parsed):
                 pc += 1
         elif step in (Step.DIFF, Step.NUMPY_SORT, Step.NUMPY_ARGSORT,
                       Step.SCIPY_INTEGRATE_SIMPSON, Step.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID,
+                      Step.NUMPY_TRAPEZOID,
                       Step.NUMPY_AVERAGE,
                       Step.NUMPY_AVERAGE_WEIGHTED, Step.SCIPY_SPECIAL_LOGSUMEXP,
                       Step.SCIPY_SPECIAL_SOFTMAX, Step.SCIPY_SPECIAL_LOG_SOFTMAX,

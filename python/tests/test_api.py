@@ -351,6 +351,31 @@ class NativeContractTests(unittest.TestCase):
         self.assertIs(_native.Status(status), _native.Status.DOMAIN_ERROR)
         self.assertIn(b"axis out of range", bytes(self.diagnostic))
 
+    def test_numpy_trapezoid_wire(self):
+        from mojj._arrays import Step
+
+        self.assertIs(Step(64), Step.NUMPY_TRAPEZOID)
+        cases = (
+            (b"numpy_trapezoid A", 1),
+            (b"scipy_integrate_trapezoid A", 1),
+            (b"numpy_trapezoid axis 0 A", 2),
+            (b"scipy_integrate_trapezoid axis 1 A", 3),
+            (b"numpy_trapezoid axis _1 A", 1),
+            (b"scipy_integrate_trapezoid axis _2 A", 0),
+        )
+        for phrase, axis_byte in cases:
+            parsed = (ctypes.c_uint8 * 24)()
+            written = ctypes.c_ssize_t()
+            status = _native.library.mojj_python_prepare(
+                phrase, len(phrase), parsed, len(parsed), ctypes.byref(written),
+                self.diagnostic, len(self.diagnostic),
+            )
+            self.assertIs(_native.Status(status), _native.Status.OK)
+            self.assertEqual(
+                list(parsed[:written.value]),
+                [16, 17, len(phrase) - 1, 0, 64, axis_byte],
+            )
+
     def test_take_descriptor_guards_and_recovery(self):
         data = (ctypes.c_double * 3)(10., 20., 30.)
         indices = (ctypes.c_int64 * 2)(-1, 0)
@@ -4872,6 +4897,46 @@ class NumpyTests(unittest.TestCase):
                     jj.prepare(phrase)(A=panel)
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("A scipy_integrate_cumulative_trapezoid B")
+
+    def test_prepared_numpy_trapezoid(self):
+        matrix = np.array([[1., 3., 8.], [-2., 4., -5.]])
+        for name in ("numpy_trapezoid", "scipy_integrate_trapezoid"):
+            for modifier, axis in (("", -1), (" axis 0", 0), (" axis 1", 1),
+                                   (" axis _1", -1), (" axis _2", -2)):
+                evaluate = jj.prepare(f"{name}{modifier} A")
+                for values in (matrix, matrix.T, matrix[::-1, ::-1], matrix[:0],
+                               matrix[:, :0], np.array([[np.nan]])):
+                    with self.subTest(name=name, axis=modifier, shape=values.shape):
+                        actual = evaluate(A=values)
+                        expected = np.trapezoid(values, axis=axis)
+                        self.assertEqual(actual.dtype, np.float64)
+                        self.assertTrue(actual.flags.owndata)
+                        np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+            evaluate = jj.prepare(f"{name} A")
+            for values in (matrix[0], matrix[0, :0], np.array([np.nan])):
+                actual = evaluate(A=values)
+                self.assertEqual(np.shape(actual), ())
+                np.testing.assert_array_equal(np.float64(actual).view(np.uint64),
+                                              np.trapezoid(values).view(np.uint64))
+            with self.assertRaisesRegex(ValueError, "axis out of range"):
+                evaluate(A=np.array(1.))
+            with self.assertRaises(ValueError):
+                evaluate(A=matrix[None])
+            with self.assertRaises(TypeError):
+                evaluate(A=matrix.astype(np.float32))
+            for invalid in ("2", "_3"):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(f"{name} axis {invalid} A")(A=matrix)
+            with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+                jj.prepare(f"A {name} B")
+
+    @requires_scipy
+    def test_prepared_scipy_trapezoid_reference(self):
+        from scipy.integrate import trapezoid
+
+        values = np.array([[3., 5., -1.], [7., 2., 4.]])
+        actual = jj.prepare("scipy_integrate_trapezoid axis 0 A")(A=values)
+        np.testing.assert_array_equal(actual, trapezoid(values, axis=0))
 
     def test_prepared_numpy_average_weighted(self):
         average_all = jj.prepare("A numpy_average B")

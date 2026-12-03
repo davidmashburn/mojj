@@ -274,6 +274,10 @@ x log(y) and x log(1 + y). Both give positive zero when x is zero and y is
 any non-NaN value. The binary operations accept owned Float64 scalars and
 arrays with trailing-axis broadcasting. [High-precision checks](../../tests/scipy/entropy/holdout.py)
 
+## Trapezoidal integration along an array axis
+
+`jj.numpy_trapezoid(y, axis=-1, dx=1.0)` and `jj.scipy_integrate_trapezoid(y, axis=-1, dx=1.0)` integrate an owned Float64 array with scalar Float64 spacing. Alternatively, pass keyword-only `x: Noun`: one owned Float64 coordinate vector shared by all lanes, with length exactly equal to the selected axis extent. Coordinates are used in supplied order without sorting. The signed `axis` may be positional; `x` and `dx` are exclusive keyword-only overloads. Both typed calls remove the chosen axis, which defaults to the last axis. Lanes with zero or one sample integrate to positive zero, including nonfinite spacing or coordinates. Each panel evaluates `spacing * (right + left) / 2` before summation, where spacing is `dx` or `x[i+1] - x[i]`. In a Mojj phrase or Python `prepare`, use `numpy_trapezoid A` or `scipy_integrate_trapezoid axis k A`, replacing `k` with a signed integer; these forms retain unit spacing. Prepared inputs are Float64 vectors and matrices. The list overloads of `jj.trapezoid` also accept a scalar spacing or explicit sample coordinates. [Axis examples and numerical checks](../../tests/numpy/trapezoid/README.md)
+
 ## Cumulative trapezoidal integration
 
 `jj.scipy_integrate_cumulative_trapezoid(y, dx=1.0, axis=-1)` returns
