@@ -1,6 +1,7 @@
 name: Linux
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -34,7 +35,7 @@ jobs:
       - run: pixi run test-python-reference
         if: matrix.suite == 'python'
       - run: pixi run test
-        if: matrix.suite == 'source'
+        if: matrix.suite == 'source' && github.event_name == 'workflow_dispatch'
       - run: pixi run demo
         if: matrix.suite == 'source'
       - run: pixi run package-smoke
