@@ -14,6 +14,8 @@ struct _Predicate:
     comptime INFINITE = 1
     comptime NAN = 2
     comptime SIGN = 3
+    comptime POSITIVE_INFINITY = 4
+    comptime NEGATIVE_INFINITY = 5
 
 
 @always_inline
@@ -26,6 +28,10 @@ def _test[kind: Int](value: Float64) -> Bool:
         # A floating comparison can raise FE_INVALID for a signaling NaN.
         var magnitude = bitcast[DType.uint64](value) & 0x7fffffffffffffff
         return magnitude > 0x7ff0000000000000
+    elif kind == _Predicate.POSITIVE_INFINITY:
+        return bitcast[DType.uint64](value) == 0x7ff0000000000000
+    elif kind == _Predicate.NEGATIVE_INFINITY:
+        return bitcast[DType.uint64](value) == 0xfff0000000000000
     else:
         return bitcast[DType.int64](value) < 0
 
@@ -95,3 +101,13 @@ def numpy_isnan(y: Noun) raises -> Noun:
 def numpy_signbit(y: Noun) raises -> Noun:
     """Return the sign bit, including for signed zeros and NaNs."""
     return _classify[_Predicate.SIGN](y)
+
+
+def numpy_isposinf(y: Noun) raises -> Noun:
+    """Return whether each value is positive infinity."""
+    return _classify[_Predicate.POSITIVE_INFINITY](y)
+
+
+def numpy_isneginf(y: Noun) raises -> Noun:
+    """Return whether each value is negative infinity."""
+    return _classify[_Predicate.NEGATIVE_INFINITY](y)

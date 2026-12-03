@@ -3,7 +3,7 @@
 from std.math import isnan
 
 from mojj._axis_reductions import reduction_index
-from mojj._predicate_words import predicate_index
+from mojj._predicate_words import PREDICATES, predicate_index
 from mojj.numpy_argextrema import numpy_argmax, numpy_argmin
 from mojj.numpy_extrema import numpy_nanmax, numpy_nanmin, numpy_ptp
 from mojj.numpy_reductions import numpy_nanmean, numpy_nanprod, numpy_nansum
@@ -31,7 +31,7 @@ from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.scipy_simpson import scipy_integrate_simpson
 from mojj.scipy_cumulative_trapezoid import scipy_integrate_cumulative_trapezoid
 from mojj.numpy_unary import UnaryRegistry
-from mojj.numpy_predicates import numpy_isfinite, numpy_isinf, numpy_isnan, numpy_signbit
+from mojj.numpy_predicates import _classify
 
 
 struct ArrayStep(ImplicitlyCopyable, Equatable):
@@ -93,7 +93,7 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
 comptime _NO_AXIS = UInt8(255)
 comptime _AXIS_OPERAND_MAX = UInt8(4)
 comptime _REDUCTION_COUNT = 11
-comptime _PREDICATE_COUNT = 4
+comptime _PREDICATE_COUNT = len(PREDICATES)
 
 
 def _run_scientific_dyad(index: Int, x: Noun, y: Noun) raises -> Noun:
@@ -568,14 +568,9 @@ def _array_storage(noun: Noun) raises -> Int:
 
 
 def _run_predicate(index: Int, y: Noun) raises -> Noun:
-    if index == 0:
-        return numpy_isfinite(y)
-    if index == 1:
-        return numpy_isinf(y)
-    if index == 2:
-        return numpy_isnan(y)
-    if index == 3:
-        return numpy_signbit(y)
+    comptime for i in range(len(PREDICATES)):
+        if index == i:
+            return _classify[PREDICATES[i].classifier](y)
     raise Error("invalid scientific predicate")
 
 

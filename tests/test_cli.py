@@ -38,6 +38,9 @@ class HighlightTest(unittest.TestCase):
         ])
 
     def test_predicates(self):
+        for word in ("numpy_isposinf", "numpy_isneginf"):
+            self.check_roles(f"{word} A", [(word, Role.VERB), ("A", Role.NOUN)])
+            self.assertNotIn(word, AXIS_VERBS)
         self.check_roles("numpy_count_nonzero of numpy_signbit samples", [
             ("numpy_count_nonzero", Role.VERB), ("of", Role.MODIFIER),
             ("numpy_signbit", Role.VERB), ("samples", Role.NOUN),

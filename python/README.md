@@ -129,9 +129,10 @@ axes 0 and _1.
 `numpy_all` and `numpy_any` reduce a Float64 array to Boolean. `numpy_count_nonzero`
 returns an Int64 count. `numpy_argmax` and `numpy_argmin` return Int64 indices.
 Each of those five accepts one axis from −2 through 1. `numpy_isfinite`,
-`numpy_isinf`, `numpy_isnan`, and `numpy_signbit` keep the input shape and return
+`numpy_isinf`, `numpy_isnan`, `numpy_signbit`, `numpy_isposinf`, and
+`numpy_isneginf` keep the input shape and return
 Boolean values. Each of `numpy_all`, `numpy_any`, and `numpy_count_nonzero` may
-compose with those four predicates, with or without one axis from −2 through 1
+compose with those six predicates, with or without one axis from −2 through 1
 (for example `(numpy_any of numpy_isnan) A` or
 `numpy_all axis _1 of numpy_isfinite A`). Compositions with `numpy_argmax`,
 `numpy_argmin`, a non-predicate producer such as `numpy_sqrt`, or another

@@ -43,6 +43,11 @@ class ExplainTest(unittest.TestCase):
                 self.assertNotEqual(parser(), first)
                 self.assertEqual(compiler.call_count, 2)
 
+    def test_signed_infinity_predicates(self):
+        for word in ("numpy_isposinf", "numpy_isneginf"):
+            result = self.ranges(f"{word} A")
+            self.assertEqual(result["tokens"], [["verb", 0, len(word)], ["noun", len(word) + 1, len(word) + 2]])
+
     def test_nested_numpy_calls(self):
         phrase = "  numpy_sum axis 1\r\n numpy_diff\taxis _1 A numpy_add offset  "
         ranges = self.ranges(phrase)

@@ -372,14 +372,14 @@ numpy.isclose,function,middle,Needs a dedicated adapter or algorithm beyond a di
 numpy.iscomplex,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.iscomplexobj,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.isdtype,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
-numpy.isfinite,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
+numpy.isfinite,callable,great,Numeric classification fits the shared Boolean predicate map
 numpy.isfortran,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.isin,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
-numpy.isinf,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
-numpy.isnan,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
+numpy.isinf,callable,great,Numeric classification fits the shared Boolean predicate map
+numpy.isnan,callable,great,Numeric classification fits the shared Boolean predicate map
 numpy.isnat,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
-numpy.isneginf,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
-numpy.isposinf,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
+numpy.isneginf,function,great,Numeric classification fits the shared Boolean predicate map
+numpy.isposinf,function,great,Numeric classification fits the shared Boolean predicate map
 numpy.isreal,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.isrealobj,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.isscalar,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
@@ -2339,7 +2339,7 @@ numpy.shares_memory,function,middle,Needs a dedicated adapter or algorithm beyon
 numpy.show_config,function,terrible,Host runtime or testing machinery
 numpy.show_runtime,function,terrible,Host runtime or testing machinery
 numpy.sign,callable,great,Real unary kernel fits ScalarOp and Map
-numpy.signbit,callable,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
+numpy.signbit,callable,great,Numeric classification fits the shared Boolean predicate map
 numpy.sin,callable,great,Real unary kernel fits ScalarOp and Map
 numpy.sinc,function,middle,Needs a dedicated adapter or algorithm beyond a direct scalar map
 numpy.sinh,callable,great,Real unary kernel fits ScalarOp and Map

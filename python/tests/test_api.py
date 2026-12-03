@@ -40,6 +40,16 @@ if find_spec("numpy") is None:
 else:
     import numpy as np
 
+NUMPY_PREDICATES = (
+    ("numpy_isfinite", np.isfinite),
+    ("numpy_isinf", np.isinf),
+    ("numpy_isnan", np.isnan),
+    ("numpy_signbit", np.signbit),
+    ("numpy_isposinf", np.isposinf),
+    ("numpy_isneginf", np.isneginf),
+) if np is not None else ()
+
+
 requires_scipy = unittest.skipIf(find_spec("scipy") is None, "SciPy oracle is unavailable")
 
 
@@ -248,6 +258,41 @@ class NativeContractTests(unittest.TestCase):
         finally:
             _native.library.mojj_python_release_array(result.owner)
 
+    def test_predicate_and_reduction_wire_tags(self):
+        def encoded(source):
+            program = (ctypes.c_uint8 * 32)()
+            size = ctypes.c_ssize_t(-1)
+            status = _native.library.mojj_python_prepare(
+                source, len(source), program, len(program), ctypes.byref(size),
+                self.diagnostic, len(self.diagnostic),
+            )
+            self.assertIs(_native.Status(status), _native.Status.OK)
+            return list(program[:size.value])
+
+        # Independent wire literals preserve the four older tags and append two.
+        for tag, word in enumerate(("numpy_isfinite", "numpy_isinf", "numpy_isnan",
+                                    "numpy_signbit", "numpy_isposinf", "numpy_isneginf")):
+            source = f"{word} A".encode()
+            self.assertEqual(encoded(source), [16, 17, len(source) - 1, 0, 39, tag])
+        for tag, word in enumerate(("numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin",
+                                    "numpy_count_nonzero", "numpy_nanmin", "numpy_nanmax",
+                                    "numpy_nansum", "numpy_nanprod", "numpy_nanmean", "numpy_ptp")):
+            source = f"{word} axis 1 A".encode()
+            self.assertEqual(encoded(source), [16, 17, len(source) - 1, 0, 38, 77, tag, 3])
+        view = _native.ArrayView(ctypes.addressof(self.source), 2, 1, 2, 0)
+        for suffix, message in (([], "missing scientific predicate index"),
+                                ([6], "invalid scientific predicate"),
+                                ([255], "invalid scientific predicate")):
+            program = bytes([17, 0, 39, *suffix])
+            result = _native.ArrayResult(0, 0, -1, 0, 0, 0)
+            status = _native.library.mojj_python_run_array(
+                program, len(program), ctypes.byref(view), 1, ctypes.byref(result),
+                self.diagnostic, len(self.diagnostic),
+            )
+            self.assertIs(_native.Status(status), _native.Status.DOMAIN_ERROR)
+            self.assertEqual((result.owner, result.rank), (0, -1))
+            self.assertIn(message, bytes(self.diagnostic).split(b"\0", 1)[0].decode())
+
     def test_array_region_rejects_truncated_instructions(self):
         view = _native.ArrayView(ctypes.addressof(self.source), 2, 2, 1, 2)
         result = _native.ArrayResult(0, 0, -1, 0, 0, 0)
@@ -414,25 +459,50 @@ class NumpyTests(unittest.TestCase):
         self.assertEqual(jj.prepare("numpy_count_nonzero A")(A=np.array([], dtype=np.float64)), 0)
 
     def test_prepared_predicates(self):
-        values = np.array([np.nan, -0., 1., np.inf], dtype=np.float64)
-        matrix = values.reshape(2, 2)
-        for name, predicate in (
-            ("numpy_isfinite", np.isfinite),
-            ("numpy_isinf", np.isinf),
-            ("numpy_isnan", np.isnan),
-            ("numpy_signbit", np.signbit),
-        ):
+        bits = np.array([
+            0, 0x8000000000000000, 1, 0x8000000000000001,
+            0x7ff0000000000000, 0xfff0000000000000,
+            0x7ff8000000000021, 0xfff0000000000013,
+            0x7fefffffffffffff, 0xffefffffffffffff,
+            0x0010000000000000, 0x8010000000000000,
+            0xfff8000000000021, 0x7ff0000000000013,
+            0x3ff0000000000000, 0xbff0000000000000,
+        ], dtype=np.uint64)
+        original_bits = bits.copy()
+        values = bits.view(np.float64)
+        matrix = values.reshape(4, 4)
+        cases = (values, matrix, matrix.T, matrix[:, ::-2], values[::-1],
+                 np.broadcast_to(values[4:5], (2, 3)), matrix[:0], matrix[:, :0], *(np.array(value) for value in values))
+        for name, predicate in NUMPY_PREDICATES:
             evaluate = jj.prepare(f"{name} A")
-            for array in (values, matrix, matrix.T, np.array(np.nan), np.array([])):
-                with self.subTest(name=name, shape=array.shape):
+            for array in cases:
+                with self.subTest(name=name, shape=array.shape), np.errstate(invalid="ignore"):
                     expected = predicate(array)
                     actual = evaluate(A=array)
                     self.assertEqual(actual.shape, expected.shape)
-                    self.assertEqual(actual.dtype, expected.dtype)
+                    self.assertEqual(actual.dtype, np.dtype(np.bool_))
+                    self.assertTrue(actual.flags.owndata)
+                    self.assertFalse(np.shares_memory(actual, array))
                     np.testing.assert_array_equal(actual, expected)
+            for array in (np.array([True]), np.array([1], dtype=np.int64),
+                          np.array([1], dtype=np.float32), np.array([1], dtype=">f8")):
+                with self.subTest(name=name, dtype=array.dtype), self.assertRaises(TypeError):
+                    evaluate(A=array)
+            with self.assertRaisesRegex(ValueError, "rank zero, one or two"):
+                evaluate(A=matrix.reshape(2, 2, 4))
+            source = values.copy()
+            actual = evaluate(A=source)
+            del source
+            gc.collect()
+            with np.errstate(invalid="ignore"):
+                np.testing.assert_array_equal(actual, predicate(values))
+            actual[...] = False
+            with np.errstate(invalid="ignore"):
+                np.testing.assert_array_equal(evaluate(A=values), predicate(values))
+        np.testing.assert_array_equal(values.view(np.uint64), original_bits)
 
     def test_prepared_predicate_reductions(self):
-        values = np.array([np.nan, -0., 1., np.inf], dtype=np.float64)
+        values = np.array([np.nan, -0., -np.inf, np.inf], dtype=np.float64)
         matrix = values.reshape(2, 2)
         scalar = np.array(np.nan, dtype=np.float64)
         cases = (
@@ -449,12 +519,7 @@ class NumpyTests(unittest.TestCase):
             ("numpy_any", np.any),
             ("numpy_count_nonzero", np.count_nonzero),
         )
-        predicates = (
-            ("numpy_isfinite", np.isfinite),
-            ("numpy_isinf", np.isinf),
-            ("numpy_isnan", np.isnan),
-            ("numpy_signbit", np.signbit),
-        )
+        predicates = NUMPY_PREDICATES
         for red_name, red_fn in reductions:
             for pred_name, pred_fn in predicates:
                 for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):

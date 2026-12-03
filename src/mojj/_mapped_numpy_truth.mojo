@@ -50,6 +50,7 @@ def _mapped_numpy_truth[predicate: Int, kind: Int, axis: Optional[Int] = None](y
     """Evaluate a truth reduction after checking the classifier input."""
     comptime assert predicate == _Predicate.FINITE or predicate == _Predicate.INFINITE or (
         predicate == _Predicate.NAN or predicate == _Predicate.SIGN
+        or predicate == _Predicate.POSITIVE_INFINITY or predicate == _Predicate.NEGATIVE_INFINITY
     ), "expected a total NumPy classifier"
     comptime assert kind == _Truth.COUNT or kind == _Truth.ANY or kind == _Truth.ALL, (
         "expected a NumPy truth reduction"
