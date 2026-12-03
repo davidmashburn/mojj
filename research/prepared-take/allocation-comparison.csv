@@ -1,0 +1,10 @@
+case,data_bytes,index_bytes,python_normalization_bytes,python_output_copy_bytes,before_calls,before_native_bytes,after_calls,after_native_bytes,removed_native_bytes
+special-matrix,56,48,0,48,18,864,8,264,600
+scalar,8,8,0,8,7,576,2,144,432
+empty-both,0,0,0,0,15,712,7,216,496
+equal-large,8388608,8388608,0,8388608,13,25166424,5,8388768,16777656
+large-data-small-indices,67108864,32768,0,32768,18,67175112,8,32984,67142128
+large-data-empty-indices,67108864,0,0,0,16,67109576,7,216,67109360
+strided-both,16777216,32768,16809984,32768,15,16843392,6,32944,16810448
+broadcast-indices,67108864,32768,32768,32768,18,67175112,8,32984,67142128
+unaligned-indices,67108864,32768,32768,32768,15,67175040,6,32944,67142096
