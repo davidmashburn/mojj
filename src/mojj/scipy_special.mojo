@@ -51,6 +51,18 @@ struct LogExpit(ScalarOp):
         return "log_expit"
 
 
+struct Softplus(ScalarOp):
+    """Stable log(1 + exp(x)), retaining the representable negative tail."""
+
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return -LogExpit.apply(-x)
+
+    @staticmethod
+    def describe() -> String:
+        return "softplus"
+
+
 struct Erf(ScalarOp):
     """Real error function."""
 
@@ -105,6 +117,7 @@ comptime _WordErf = _UnaryWord["scipy_special_erf", Erf]
 comptime _WordErfc = _UnaryWord["scipy_special_erfc", Erfc]
 comptime _WordNdtr = _UnaryWord["scipy_special_ndtr", Ndtr]
 comptime _WordExprel = _UnaryWord["scipy_special_exprel", Exprel]
+comptime _WordSoftplus = _UnaryWord["scipy_special_softplus", Softplus]
 
 
 def scipy_special_log_expit(y: Noun) raises -> Noun:
@@ -125,3 +138,7 @@ def scipy_special_ndtr(y: Noun) raises -> Noun:
 
 def scipy_special_exprel(y: Noun) raises -> Noun:
     return _WordExprel.monad(y)
+
+
+def scipy_special_softplus(y: Noun) raises -> Noun:
+    return _WordSoftplus.monad(y)

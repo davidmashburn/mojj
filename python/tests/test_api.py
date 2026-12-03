@@ -1850,6 +1850,80 @@ class NumpyTests(unittest.TestCase):
         for name in ("log_expit", "erf", "erfc", "ndtr"):
             self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
 
+    def test_prepared_softplus(self):
+        # Rounded mathematics from exact binary64 inputs at 100/200-dp mpmath.
+        # Special results pin zero signs and classifications; no SciPy import.
+        cases = (
+            (0x0000000000000000, 0x3fe62e42fefa39ef),
+            (0x8000000000000000, 0x3fe62e42fefa39ef),
+            (0x0000000000000001, 0x3fe62e42fefa39ef),
+            (0x8000000000000001, 0x3fe62e42fefa39ef),
+            (0x0010000000000000, 0x3fe62e42fefa39ef),
+            (0x8010000000000000, 0x3fe62e42fefa39ef),
+            (0x7fefffffffffffff, 0x7fefffffffffffff),
+            (0xffefffffffffffff, 0x0000000000000000),
+            (0x7ff0000000000000, 0x7ff0000000000000),
+            (0xfff0000000000000, 0x0000000000000000),
+            (0x7ff8000000000000, 0x7ff8000000000000),
+            (0x7ff8000000000001, 0x7ff8000000000000),
+            (0xfff8000000000001, 0x7ff8000000000000),
+            (0x7ff0000000000001, 0x7ff8000000000000),
+            (0xfff0000000000001, 0x7ff8000000000000),
+            (0xbff0000000000000, 0x3fd40c7abfbec124),
+            (0x3ff0000000000000, 0x3ff5031eafefb049),
+            (0xc000000000000000, 0x3fc03f2d54301d49),
+            (0x4000000000000000, 0x400103f2d54301d5),
+            (0xbfc0000000000000, 0x3fe43e4055056374),
+            (0x3fc0000000000000, 0x3fe83e4055056374),
+            (0xbe45798ee2308c3a, 0x3fe62e42fc4b0813),
+            (0x3e45798ee2308c3a, 0x3fe62e4301a96bcc),
+            (0xc085e00000000000, 0x00d14f2b0fb9307f),
+            (0x4085e00000000000, 0x4085e00000000000),
+            (0xc086300000000000, 0x00033802fd28b3c3),
+            (0x4086300000000000, 0x4086300000000000),
+            (0xc087400000000000, 0x0000000000000002),
+            (0x4087400000000000, 0x4087400000000000),
+            (0xc087480000000000, 0x0000000000000001),
+            (0x4087480000000000, 0x4087480000000000),
+            (0xc087500000000000, 0x0000000000000000),
+        )
+        inputs, outputs = np.array(cases, dtype=np.uint64).T.copy()
+        matrix = inputs.view(np.float64).reshape(4, 8)
+        expected = outputs.view(np.float64).reshape(4, 8)
+        for source in ("scipy_special_softplus A", "scipy_special_softplus numpy_positive A"):
+            evaluate = jj.prepare(source)
+            for values, want in (
+                (matrix, expected), (matrix.T, expected.T),
+                (matrix[:, ::-2], expected[:, ::-2]),
+                (matrix[:0], expected[:0]), (matrix[:, :0], expected[:, :0]),
+                (np.empty((0,), dtype=np.float64), np.empty((0,), dtype=np.float64)),
+                (matrix[0, 0:1].reshape(()), expected[0, 0:1].reshape(())),
+            ):
+                with self.subTest(source=source, shape=values.shape, strides=values.strides):
+                    before = values.view(np.uint64).copy()
+                    actual = evaluate(A=values)
+                    self.assertEqual(actual.shape, want.shape)
+                    self.assertEqual(actual.dtype, np.dtype(np.float64))
+                    self.assertTrue(actual.flags.owndata)
+                    self.assertFalse(np.shares_memory(actual, values))
+                    np.testing.assert_array_equal(actual == 0., want == 0.)
+                    self.check_float_values(actual, want, 2)
+                    np.testing.assert_array_equal(values.view(np.uint64), before)
+            for values in (matrix.reshape(2, 2, 8), np.empty((2, 0, 3), dtype=np.float64)):
+                with self.assertRaisesRegex(ValueError, "rank zero, one or two"):
+                    evaluate(A=values)
+            for values in (np.array([1], dtype=np.int64), np.array([1], dtype=np.float32)):
+                with self.assertRaises(TypeError):
+                    evaluate(A=values)
+        for source in ("A scipy_special_softplus B", "scipy_special_softplus axis 0 A"):
+            with self.assertRaises(ValueError):
+                jj.prepare(source)
+
+    @requires_scipy
+    def test_prepared_softplus_reference(self):
+        from scipy import special
+        self.check_prepared_unary("scipy_special_softplus", special.softplus, 2)
+
     def test_prepared_exprel(self):
         # Frozen SciPy 1.18.0 special lanes; this test needs no SciPy import.
         cases = (

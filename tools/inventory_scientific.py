@@ -61,7 +61,7 @@ def classify(name, obj):
     for prefix, reason in families.items():
         if name.startswith(prefix + "."):
             return Fit.TERRIBLE, reason
-    if name in {"scipy.special.expit", "scipy.special.entr"} or (
+    if name in {"scipy.special.expit", "scipy.special.entr", "scipy.special.softplus"} or (
         name.startswith(("numpy.", "scipy.special.")) and isinstance(obj, np.ufunc)
         and obj.nin == obj.nout == 1 and "d->d" in obj.types
     ):

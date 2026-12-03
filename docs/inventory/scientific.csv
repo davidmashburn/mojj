@@ -5988,7 +5988,7 @@ scipy.special.sindg,callable,great,Real unary kernel fits ScalarOp and Map
 scipy.special.smirnov,callable,middle,Requires a dedicated numerical kernel and domain checks
 scipy.special.smirnovi,callable,middle,Requires a dedicated numerical kernel and domain checks
 scipy.special.softmax,function,middle,Requires a dedicated numerical kernel and domain checks
-scipy.special.softplus,function,middle,Requires a dedicated numerical kernel and domain checks
+scipy.special.softplus,function,great,Real unary kernel fits ScalarOp and Map
 scipy.special.spence,callable,great,Real unary kernel fits ScalarOp and Map
 scipy.special.sph_harm_y,callable,middle,Requires a dedicated numerical kernel and domain checks
 scipy.special.sph_harm_y_all,callable,middle,Requires a dedicated numerical kernel and domain checks
