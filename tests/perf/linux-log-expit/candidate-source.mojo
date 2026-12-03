@@ -73,18 +73,22 @@ def _single_nan_payload[S: _Float64Source](source: S, count: Int, value: Float64
     return True
 
 
-def _raw_single_nan_payload[Op: ScalarOp, origin: Origin[mut=False]](
-    values: Pointer[Float64, origin], count: Int, value: Float64,
+def _raw_nan_payloads_agree[Op: ScalarOp, origin: Origin[mut=False]](
+    values: Pointer[Float64, origin], count: Int,
 ) -> Bool:
-    # LogExpit only: finite/infinite inputs cannot generate NaNs.
-    # Apply the actual map on NaN lanes; do not infer sign/quieting from raw bits.
-    var result = bitcast[DType.uint64](value)
+    # LogExpit only; actual mapped NaN bits determine conflict identity.
+    var found = False
+    var result = UInt64(0)
     for i in range(count):
         var raw = values[unsafe_offset=i]
         var bits = bitcast[DType.uint64](raw)
         if (bits & 0x7fffffffffffffff) > 0x7ff0000000000000:
-            if _conflicting_nan(_rounded_intermediate(Op.apply(raw)), result):
+            var mapped = _rounded_intermediate(Op.apply(raw))
+            var quiet = bitcast[DType.uint64](mapped) | 0x0008000000000000
+            if found and quiet != result:
                 return False
+            result = quiet
+            found = True
     return True
 
 
@@ -96,14 +100,13 @@ def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Option
         y.float_values.unsafe_ptr()
     )
     var count = y.length()
+    comptime if Op == LogExpit:
+        if not _raw_nan_payloads_agree[Op](source.values, count):
+            return None
     var value = _Sum[mean].source_lane(source, 0, count, 1)
-    if isnan(value):
-        comptime if Op == LogExpit:
-            if not _raw_single_nan_payload[Op](source.values, count, value):
-                return None
-        else:
-            if not _single_nan_payload(source, count, value):
-                return None
+    comptime if Op != LogExpit:
+        if isnan(value) and not _single_nan_payload(source, count, value):
+            return None
     return value
 
 

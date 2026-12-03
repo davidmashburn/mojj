@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded native Linux postscan follow-up; no product-tree edits or downloads."""
+"""Bounded native Linux preflight follow-up; no product-tree edits or downloads."""
 import argparse
 from collections import defaultdict
 import csv
@@ -23,9 +23,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BASE = "50433693590f5101e653906567758e1f9bbbac25"
 SEED = "38a0100fbd84308bf25692e07f9e9dbb807f61bb"
-EXPERIMENT_PARENT = "8dcabe231408eeed2a2c20476cc36c4f54a77e9f"
-POSTSCAN_SOURCE_SHA256 = (
-    "1faf62be4189ca4f4d9a3804b95ad67f91348968368e3e5967d188add7e91bcf"
+EXPERIMENT_PARENT = "84393a9f550bf0dbed3d4dca435da9126b73349b"
+PREFLIGHT_SOURCE_SHA256 = (
+    "6fba44bb5d0cbdb2f8626f9a26e7b9406c040b46f9f15c3aa65213e8dbba7b6a"
 )
 HELD_SOURCE_SHA256 = "56bf7231fb237017b4ef381046d0554a8252fd1f0399afa0ab44c249f16096c8"
 MODES = ("default", "contract-off")
@@ -46,6 +46,11 @@ class Case(IntEnum):
     SINGLE_SIGNALING = 2
     CONFLICT_AB = 3
     CONFLICT_BA = 4
+
+
+class CountTree(StrEnum):
+    HELD = "held"
+    PREFLIGHT = "preflight"
 
 
 class Arm(StrEnum):
@@ -239,7 +244,7 @@ def protocol():
         base=BASE,
         seed=SEED,
         experiment_parent=EXPERIMENT_PARENT,
-        candidate="postscan-A",
+        candidate="preflight-B",
         held_reference="fusion-nan-diagnosis held candidate",
         modes=MODES,
         cells=[(n, c.name, m) for n, c, m in CELLS],
@@ -301,20 +306,30 @@ def parse_map_count_row(line: str):
     )
 
 
-def valid_probe_counts(n: int, case: Case, postscan: bool):
-    # (map calls, raw visits). A conflict may select either NaN payload
-    # on this target. The held verifier reads whole blocks of eight.
-    if case == Case.FINITE:
-        return {(n, 0)}
-    if case in (Case.SINGLE_QUIET, Case.SINGLE_SIGNALING):
-        return {(n + 1, n)} if postscan else {(2 * n, 0)}
-    positions = (n // 4, 3 * n // 4)
-    if postscan:
-        return {(n + index, pos + 1) for index, pos in enumerate(positions, 1)}
-    return {(n + (pos // 8 + 1) * 8, 0) for pos in positions}
+def valid_probe_counts(n: int, case: Case, kind: CountTree):
+    # (map calls, raw visits). Held conflicts may select either payload and scan
+    # eight lanes at a time. Preflight B always raw-scans finite inputs and maps
+    # conflicting NaN lanes; conflict at n/4 and 3n/4 terminates at the first clash.
+    if kind is CountTree.HELD:
+        if case == Case.FINITE:
+            return {(n, 0)}
+        if case in (Case.SINGLE_QUIET, Case.SINGLE_SIGNALING):
+            return {(2 * n, 0)}
+        positions = (n // 4, 3 * n // 4)
+        return {(n + (pos // 8 + 1) * 8, 0) for pos in positions}
+    if kind is CountTree.PREFLIGHT:
+        if case == Case.FINITE:
+            return {(n, n)}
+        if case in (Case.SINGLE_QUIET, Case.SINGLE_SIGNALING):
+            return {(n + 1, n)}
+        if case in (Case.CONFLICT_AB, Case.CONFLICT_BA):
+            # Probe stops before the fused reduction after a failed raw-NaN agreement.
+            return {(2, 3 * n // 4 + 1)}
+        raise ValueError("unexpected case for preflight")
+    raise ValueError(f"unknown map-count tree: {kind}")
 
 
-def validate_map_counts(text: str, postscan: bool) -> list[dict]:
+def validate_map_counts(text: str, kind: CountTree) -> list[dict]:
     rows = [parse_map_count_row(line) for line in text.splitlines() if line.startswith("counts,")]
     observed = [(r["n"], r["case"], r["mean"]) for r in rows]
     if len(rows) != len(CELLS) or set(observed) != set(CELLS):
@@ -323,7 +338,7 @@ def validate_map_counts(text: str, postscan: bool) -> list[dict]:
         n, case, _ = row["n"], Case(row["case"]), row["mean"]
         selected = case not in (Case.CONFLICT_AB, Case.CONFLICT_BA)
         probe = (row["probe_ops"], row["probe_raws"])
-        if (probe not in valid_probe_counts(n, case, postscan)
+        if (probe not in valid_probe_counts(n, case, kind)
                 or row["selected"] != int(selected) or row["eager_ops"] != n
                 or row["compiled_ops"] != row["probe_ops"] + (0 if selected else n)
                 or row["compiled_raws"] != row["probe_raws"]):
@@ -400,8 +415,8 @@ def main():
         write_json(out/"environment.json", metadata)
         provenance = json.loads((HERE/"provenance.json").read_text())
         digest = lambda name: hashlib.sha256((HERE/name).read_bytes()).hexdigest()
-        if digest("candidate-source.mojo") != provenance["postscan_source_sha256"]:
-            raise ValueError("candidate A postscan source hash mismatch")
+        if digest("candidate-source.mojo") != provenance["preflight_source_sha256"]:
+            raise ValueError("candidate B preflight source hash mismatch")
         if digest("held-source.mojo") != provenance["held_source_sha256"]:
             raise ValueError("held reference source hash mismatch")
         if digest("candidate.patch") != provenance["candidate_patch_sha256"]:
@@ -429,7 +444,7 @@ def main():
         command(["cc", "-O2", "-c", str(HERE/"counter.c"), "-o", counter_o], "build-counter", 15)
         for mode in MODES:
             flags = [] if mode == MODES[0] else ["--fp-mode", "contract=off"]
-            for tree_name, source_path in (("held", "held-source.mojo"), ("postscan", "candidate-source.mojo")):
+            for tree_name, source_path in ((CountTree.HELD, "held-source.mojo"), (CountTree.PREFLIGHT, "candidate-source.mojo")):
                 workspace = out/f"map-src-{tree_name}"
                 workspace.mkdir(parents=True, exist_ok=True)
                 with tarfile.open(archive) as tar:
@@ -446,10 +461,10 @@ def main():
                     70,
                 )
                 text = command([binary], f"map-count-{mode}-{tree_name}", 40)
-                map_records[f"{mode}:{tree_name}"] = validate_map_counts(text, tree_name == "postscan")
+                map_records[f"{mode}:{tree_name}"] = validate_map_counts(text, tree_name)
         write_json(
             out/"map-count-precheck.json",
-            dict(rows=sum(len(v) for v in map_records.values()), held_vs_postscan=True, records=map_records),
+            dict(rows=sum(len(v) for v in map_records.values()), held_vs_preflight=True, records=map_records),
         )
         binaries = {}
         replay_records = {}

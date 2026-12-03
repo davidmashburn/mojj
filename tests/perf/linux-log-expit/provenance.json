@@ -1,23 +1,24 @@
 {
   "library_base": "50433693590f5101e653906567758e1f9bbbac25",
   "experiment_seed": "38a0100fbd84308bf25692e07f9e9dbb807f61bb",
-  "experiment_parent": "8dcabe231408eeed2a2c20476cc36c4f54a77e9f",
-  "candidate_label": "postscan-A",
-  "postscan_source_sha256": "1faf62be4189ca4f4d9a3804b95ad67f91348968368e3e5967d188add7e91bcf",
+  "experiment_parent": "84393a9f550bf0dbed3d4dca435da9126b73349b",
+  "candidate_label": "preflight-B",
+  "preflight_source_sha256": "6fba44bb5d0cbdb2f8626f9a26e7b9406c040b46f9f15c3aa65213e8dbba7b6a",
   "held_source_sha256": "56bf7231fb237017b4ef381046d0554a8252fd1f0399afa0ab44c249f16096c8",
-  "candidate_patch_sha256": "d8fdff3d99e6c7bf85cbd887b1c4d81154821d2d6c04a83a696b89695c7ec8cd",
+  "candidate_patch_sha256": "e5a2f437d960baf4c1e5cfe1b625cf4455b898581c39df365ea7742ee8d92513",
   "harness_files_sha256": {
     "counter.c": "bc00493cba52b8cac4ceecbc47110dceadfbf2b60e273883d28300f64477bf3b",
     "map-count-precheck.mojo": "f72c87bc23275922702dadf5a75bf74193f95c538116247d66173037cff2cdac",
-    "run.py": "f17e180ce6ffddb2f1767584291ec00b69e7d9c4ba793a5ac64af3b28e722b38",
-    "test_run.py": "ccd9f110b06de2d2c7b23c3643a85b3bede7408b39388ed7fda4e3d59f3a86fc",
+    "run.py": "887a8bdfdb2c805b1950b1133534b348bde748f32a028afb499f82507ae971c6",
+    "test_run.py": "16961de147b1d228afe786c772be15c8d8567b676903108717099a1a8a8b963f",
     "trial.mojo": "c8708230710f8598c176179b238ca44c5a4a5668b0aa28753ae9b00083f6be4f",
     "replay.mojo": "d86b6f49f18de74c1c0196933dcf58325e95195f673038b54967146ef17c7546",
     "m4-trial.mojo": "268be2ea3ceb176fc15dd57721e4839161c05a91dd98b5494931217940dd1422",
-    "README.md": "2514b47bafedef02c177407e5b9e9168b85e4892cce28933f379a768057c53e2"
+    "README.md": "393685ec9e8363a470155483938432857d79ebfd65103d1d79e109c2632b06b2"
   },
   "preserved_m4_files_sha256": {
-    "candidate-source.mojo": "56bf7231fb237017b4ef381046d0554a8252fd1f0399afa0ab44c249f16096c8"
+    "held-source.mojo": "56bf7231fb237017b4ef381046d0554a8252fd1f0399afa0ab44c249f16096c8"
   },
-  "workflow_postscan_sha256": "7af266ed05ceccc43ad20d23bba83fe5a53829077a7bf24a1c5c6f861954be39"
+  "workflow_preflight_sha256": "c6c5e7092a97eae716f4af6cded8aaff1f97557b794c5c23e81c26d65baff18d",
+  "postscan_harness_reference": "84393a9f550bf0dbed3d4dca435da9126b73349b"
 }
