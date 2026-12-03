@@ -9,6 +9,7 @@ from .strings import Expr, jj
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal, diagonal_dot
 from .matmul import matmul, matmul_native
+from .openblas import load_openblas_matmul
 from .solve import solve
 from .spatial_distance import (
     scipy_spatial_distance_braycurtis, scipy_spatial_distance_canberra,
