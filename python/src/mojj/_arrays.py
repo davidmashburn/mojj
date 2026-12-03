@@ -49,22 +49,27 @@ class Step(IntEnum):
     SOLVE = 58
     SCIPY_INTEGRATE_SIMPSON = 59
     SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID = 60
+    NUMPY_TAKE = 61
+    NAME_INT64 = 62
 
 
 _AXIS_OPERAND_MAX = 4
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
 
-def _inputs(np, names, arguments):
+def _inputs(np, names, arguments, name_steps=None):
     owners = []
     views = (_native.ArrayView * len(names))()
     for index, name in enumerate(names):
         value = arguments[name]
+        integer = name_steps is not None and name_steps[index] is Step.NAME_INT64
+        dtype = np.int64 if integer else np.float64
+        label = "Int64" if integer else "Float64"
         if not isinstance(value, np.ndarray):
-            raise TypeError(f"{name} requires a native Float64 ndarray")
+            raise TypeError(f"{name} requires a native {label} ndarray")
         array = np.asarray(value)
-        if array.dtype != np.dtype(np.float64):
-            raise TypeError(f"{name} requires a native-endian Float64 ndarray")
+        if array.dtype != np.dtype(dtype):
+            raise TypeError(f"{name} requires a native-endian {label} ndarray")
         if array.ndim > 2:
             raise ValueError(f"{name} requires rank zero, one or two")
         if not (array.flags.c_contiguous and array.flags.aligned):
@@ -120,18 +125,22 @@ def _lower_axis_reduction(instructions) -> int | None:
 def bind(source, parsed):
     """Replace parsed name positions with indices into the call's input table."""
     names = []
+    name_steps = []
     instructions = []
     pc = 1
     while pc < len(parsed):
         step = Step(parsed[pc])
         pc += 1
         instruction = [step]
-        if step is Step.NAME:
+        if step in (Step.NAME, Step.NAME_INT64):
             position = int.from_bytes(parsed[pc:pc + 2], "little")
             pc += 2
             name = _IDENTIFIER.match(source, position).group()
             if name not in names:
                 names.append(name)
+                name_steps.append(step)
+            elif name_steps[names.index(name)] is not step:
+                raise ValueError(f"scientific input {name} requires both Float64 and Int64")
             instruction.append(names.index(name))
         elif step is Step.REDUCTION:
             if parsed[pc] == 77:
@@ -177,7 +186,7 @@ def bind(source, parsed):
             raise TypeError("invalid scientific bindings: " + "; ".join(details))
         import numpy as np
 
-        owners, views = _inputs(np, names, arguments)
+        owners, views = _inputs(np, names, arguments, name_steps)
         result = _native.ArrayResult()
         diagnostic = (ctypes.c_uint8 * _native.DIAGNOSTIC_CAPACITY)()
         status = _native.library.mojj_python_run_array(

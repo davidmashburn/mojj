@@ -60,9 +60,10 @@ to the input that triggered them. The callable remains usable for another input.
 
 ## Prepare an array sentence
 
-Pass native-endian Float64 ndarrays as keyword arguments. Their names come
-from the Mojj source. Prepare once and reuse the callable with different
-values or shapes.
+Pass native-endian ndarrays as keyword arguments, using the names from the
+Mojj source. Data bindings accept Float64. A direct index binding for
+`numpy_take` accepts Int64. Prepare once and reuse the callable with
+different values or shapes.
 
 ```python
 import mojj as jj
@@ -92,6 +93,16 @@ weights, and an axis selects that lane.
 `A matmul B` multiplies two Float64 matrices.
 `A solve B` solves the square Float64 system `A x = B`.
 `A numpy_searchsorted B` returns Int64 insertion indices for side LEFT.
+`A numpy_take B` gathers from flattened C-order Float64 data using native-endian
+Int64 indices. Direct index bindings must be Int64 ndarrays; other named inputs
+remain Float64. Data and indices accept rank zero through two, and the owned
+Float64 result has the index shape. Negative indices count from the end;
+out-of-bounds indices raise `ValueError`. Indices are read exactly, including
+values beyond 2**53. Noncontiguous or unaligned inputs use aligned C-order
+scratch storage. Axis and mode operands are not supported by preparation.
+Computed indices such as `A numpy_take numpy_argsort B` use their producer's
+input contract (`B` remains Float64). A name used as both Float64 data and
+direct Int64 indices is rejected during preparation.
 `numpy_gradient A` is the first derivative of a Float64 vector with spacing 1 and edge order 1.
 `scipy_special_logsumexp` reduces every element when no axis is written, and an
 empty lane is negative infinity.

@@ -259,6 +259,56 @@ class NativeContractTests(unittest.TestCase):
         finally:
             _native.library.mojj_python_release_array(result.owner)
 
+    def test_take_wire_and_int64_contract(self):
+        from mojj._arrays import Step
+
+        self.assertIs(Step(61), Step.NUMPY_TAKE)
+        self.assertIs(Step(62), Step.NAME_INT64)
+        source = b"A numpy_take B"
+        parsed = (ctypes.c_uint8 * 32)()
+        written = ctypes.c_ssize_t()
+        status = _native.library.mojj_python_prepare(
+            source, len(source), parsed, len(parsed), ctypes.byref(written),
+            self.diagnostic, len(self.diagnostic),
+        )
+        self.assertIs(_native.Status(status), _native.Status.OK)
+        self.assertEqual(list(parsed[:written.value]), [16, 17, 0, 0, 62, 13, 0, 61])
+        # Preserve the five-field descriptor layout and read indices as Int64.
+        data = (ctypes.c_double * 3)(10., 20., 30.)
+        index = (ctypes.c_int64 * 2)(-1, 0)
+        views = (_native.ArrayView * 2)(
+            _native.ArrayView(ctypes.addressof(data), 3, 1, 3, 0),
+            _native.ArrayView(ctypes.addressof(index), 2, 1, 2, 0),
+        )
+        program = bytes([17, 0, 62, 1, 61])
+
+        def evaluate():
+            result = _native.ArrayResult(0, 0, -1, 0, 0, 0)
+            status = _native.library.mojj_python_run_array(
+                program, len(program), views, 2, ctypes.byref(result),
+                self.diagnostic, len(self.diagnostic),
+            )
+            return _native.Status(status), result
+
+        status, result = evaluate()
+        self.assertIs(status, _native.Status.OK)
+        try:
+            self.assertEqual((result.rank, result.first, result.storage), (1, 2, 0))
+            self.assertEqual(list((ctypes.c_double * 2).from_address(result.data)), [30., 10.])
+        finally:
+            _native.library.mojj_python_release_array(result.owner)
+        for bad in (2**53 + 1, -(2**53 + 1), -(2**63), 2**63 - 1):
+            index[0] = bad
+            status, result = evaluate()
+            self.assertIs(status, _native.Status.DOMAIN_ERROR)
+            self.assertEqual((result.owner, result.rank), (0, -1))
+            diagnostic = bytes(self.diagnostic).split(b"\0", 1)[0].decode()
+            self.assertIn(f"index {bad} out of bounds for size 3", diagnostic)
+        views[1].data = ctypes.addressof(index) + 1
+        status, _ = evaluate()
+        self.assertIs(status, _native.Status.DOMAIN_ERROR)
+        self.assertIn(b"alignment", bytes(self.diagnostic))
+
     def test_predicate_and_reduction_wire_tags(self):
         def encoded(source):
             program = (ctypes.c_uint8 * 32)()
@@ -3954,6 +4004,187 @@ class NumpyTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
             jj.prepare("solve A")
+
+    def test_prepared_numpy_take(self):
+        take = jj.prepare("A numpy_take B")
+        unaligned_data = np.ndarray((6,), dtype=np.float64, buffer=bytearray(49), offset=1)
+        unaligned_data[:] = np.arange(6.)
+        unaligned_indices = np.ndarray((3,), dtype=np.int64, buffer=bytearray(25), offset=1)
+        unaligned_indices[:] = [0, -1, 0]
+        readonly = np.array([0., -0., np.nan, np.inf, -np.inf, 3.])
+        readonly.flags.writeable = False
+        readonly_indices = np.array([0, -1], dtype=np.int64)
+        readonly_indices.flags.writeable = False
+        sources = (
+            np.array(-0.), np.arange(6.), np.arange(6.)[::-2],
+            np.arange(6.).reshape(2, 3), np.arange(6.).reshape(2, 3).T,
+            np.arange(12.).reshape(3, 4)[::-1, ::2],
+            np.broadcast_to(np.array(7.), (2, 3)), unaligned_data, readonly,
+        )
+        indices = (
+            np.array(0, dtype=np.int64), np.array(-1, dtype=np.int64),
+            np.array([0, -1, 0], dtype=np.int64),
+            np.array([[0, -1], [-1, 0]], dtype=np.int64).T,
+            np.array([0, -1, 0, -1], dtype=np.int64)[::-2],
+            np.broadcast_to(np.array(-1, dtype=np.int64), (2, 3)),
+            unaligned_indices, readonly_indices, np.empty((0,), dtype=np.int64),
+            np.empty((2, 0), dtype=np.int64), np.empty((0, 3), dtype=np.int64),
+        )
+        for data in sources:
+            before = data.copy()
+            for index in indices:
+                with self.subTest(shape=data.shape, strides=data.strides,
+                                  index_shape=index.shape, index_strides=index.strides):
+                    original = index.copy()
+                    expected = np.asarray(np.take(data, index))
+                    actual = take(B=index, A=data)
+                    self.assertEqual(actual.dtype, np.float64)
+                    self.assertEqual(actual.shape, expected.shape)
+                    self.assertTrue(actual.flags.owndata)
+                    self.assertFalse(np.shares_memory(actual, data))
+                    self.assertFalse(np.shares_memory(actual, index))
+                    np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+                    np.testing.assert_array_equal(index, original)
+            np.testing.assert_array_equal(data, before)
+
+    def test_prepared_numpy_take_bounds_and_empty(self):
+        take = jj.prepare("A numpy_take B")
+        data = np.array([10., 20., 30.])
+        np.testing.assert_array_equal(
+            take(A=data, B=np.array([-3, -1, 2], dtype=np.int64)),
+            np.take(data, [-3, -1, 2]),
+        )
+        for bad in (-4, 3, 2**53 + 1, -(2**53 + 1), np.iinfo(np.int64).min,
+                    np.iinfo(np.int64).max):
+            for index in (np.array(bad, dtype=np.int64), np.array([0, bad], dtype=np.int64)):
+                with self.subTest(bad=bad, shape=index.shape):
+                    with self.assertRaises(IndexError):
+                        np.take(data, index)
+                    with self.assertRaisesRegex(ValueError, f"index {bad} out of bounds for size 3"):
+                        take(A=data, B=index)
+        for data in (np.empty(0), np.empty((0, 3)), np.empty((2, 0))):
+            for index in (np.empty(0, dtype=np.int64), np.empty((2, 0), dtype=np.int64)):
+                actual = take(A=data, B=index)
+                expected = np.take(data, index)
+                self.assertEqual(actual.shape, expected.shape)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_array_equal(actual, expected)
+            with self.assertRaises(IndexError):
+                np.take(data, np.array([0], dtype=np.int64))
+            with self.assertRaisesRegex(ValueError, "empty axis"):
+                take(A=data, B=np.array([0], dtype=np.int64))
+        # A domain error must not poison later evaluations of the callable.
+        np.testing.assert_array_equal(take(A=np.array([4.]), B=np.array([0], dtype=np.int64)), [4.])
+
+    def test_prepared_numpy_take_bindings_and_composition(self):
+        data = np.array([10., 20., 30.])
+        indices = np.array([2, 0, -1], dtype=np.int64)
+        take = jj.prepare("values numpy_take positions")
+        np.testing.assert_array_equal(take(positions=indices, values=data), np.take(data, indices))
+        grouped = jj.prepare("A numpy_take (B)")
+        np.testing.assert_array_equal(grouped(A=data, B=indices), np.take(data, indices))
+        # Both name positions exceed one byte, including the new typed name.
+        padded = jj.prepare(" " * 260 + "values numpy_take positions")
+        np.testing.assert_array_equal(padded(positions=indices, values=data), np.take(data, indices))
+        with self.assertRaisesRegex(TypeError, "missing positions"):
+            take(values=data)
+        with self.assertRaisesRegex(TypeError, "unexpected extra"):
+            take(values=data, positions=indices, extra=data)
+        with self.assertRaises(TypeError):
+            take(data, indices)
+        with self.assertRaisesRegex(ValueError, "requires both Float64 and Int64"):
+            jj.prepare("A numpy_take A")
+        with self.assertRaisesRegex(ValueError, "requires both Float64 and Int64"):
+            jj.prepare("(A numpy_take B) numpy_take A")
+        with self.assertRaises(ValueError):
+            jj.prepare("numpy_take A")
+        for phrase in ("A numpy_take axis 0 B", "A numpy_take mode wrap B"):
+            with self.subTest(phrase=phrase), self.assertRaises(ValueError):
+                jj.prepare(phrase)
+        keys = np.array([3., 1., 2.])
+        np.testing.assert_array_equal(
+            jj.prepare("A numpy_take numpy_argsort B")(A=data, B=keys),
+            np.take(data, np.argsort(keys, kind="stable")),
+        )
+        np.testing.assert_array_equal(
+            jj.prepare("A numpy_take numpy_argsort A")(A=keys),
+            np.take(keys, np.argsort(keys, kind="stable")),
+        )
+        np.testing.assert_array_equal(
+            jj.prepare("numpy_sum A numpy_take B")(A=data, B=indices),
+            np.sum(np.take(data, indices)),
+        )
+        np.testing.assert_array_equal(
+            jj.prepare("(A numpy_take B) numpy_add (A numpy_take B)")(A=data, B=indices),
+            2 * np.take(data, indices),
+        )
+
+    def test_prepared_numpy_take_dtype_and_shape_guards(self):
+        take = jj.prepare("A numpy_take B")
+        data = np.array([1., 2.])
+        indices = np.array([0], dtype=np.int64)
+        for dtype in (np.float64, np.float32, np.int32, np.uint64, np.bool_, object,
+                      np.dtype(">i8" if sys.byteorder == "little" else "<i8")):
+            with self.subTest(index_dtype=dtype), self.assertRaisesRegex(TypeError, "Int64"):
+                take(A=data, B=np.zeros(1, dtype=dtype))
+        for dtype in (np.int64, np.float32, np.bool_, np.complex128, object,
+                      np.dtype(">f8" if sys.byteorder == "little" else "<f8")):
+            with self.subTest(data_dtype=dtype), self.assertRaisesRegex(TypeError, "Float64"):
+                take(A=np.zeros(2, dtype=dtype), B=indices)
+        for value in ([0], 0, array("q", [0])):
+            with self.assertRaisesRegex(TypeError, "Int64"):
+                take(A=data, B=value)
+        for bindings in ({"A": np.zeros((1, 1, 1)), "B": indices},
+                         {"A": data, "B": np.zeros((1, 1, 1), dtype=np.int64)}):
+            with self.assertRaisesRegex(ValueError, "rank zero, one or two"):
+                take(**bindings)
+        # Int64 acceptance belongs to a direct take index, not other operands.
+        for phrase, bindings in (
+            ("numpy_sum A", {"A": indices}),
+            ("numpy_argsort A", {"A": indices}),
+            ("A numpy_add B", {"A": data, "B": indices}),
+            ("A numpy_searchsorted B", {"A": data, "B": indices}),
+            ("A numpy_take numpy_argsort B", {"A": data, "B": indices}),
+            ("A numpy_take (B numpy_add C)", {"A": data, "B": indices, "C": data}),
+        ):
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(TypeError, "Float64"):
+                jj.prepare(phrase)(**bindings)
+        # Computed Float64 indices retain their dtype and are rejected by take.
+        with self.assertRaisesRegex(ValueError, "Int64"):
+            jj.prepare("A numpy_take numpy_positive B")(A=data, B=data)
+
+    def test_prepared_numpy_take_ownership_and_boundary_copies(self):
+        from mojj import _arrays
+
+        take = jj.prepare("A numpy_take B")
+        data = np.arange(6.)
+        indices = np.array([5, 0, 2], dtype=np.int64)
+        steps = [_arrays.Step.NAME, _arrays.Step.NAME_INT64]
+        owners, views = _arrays._inputs(np, ["A", "B"], {"A": data, "B": indices}, steps)
+        self.assertIs(owners[0], data)
+        self.assertIs(owners[1], indices)
+        self.assertEqual(views[1].data, indices.ctypes.data)
+        for values in (indices[::-1], np.broadcast_to(indices[:1], (4,))):
+            owners, views = _arrays._inputs(np, ["A", "B"], {"A": data, "B": values}, steps)
+            self.assertFalse(np.shares_memory(owners[1], values))
+            self.assertEqual(owners[1].dtype, np.int64)
+            np.testing.assert_array_equal(owners[1], values)
+        with patch.object(_arrays.ctypes, "memmove", wraps=ctypes.memmove) as copy:
+            result = take(A=data, B=indices)
+            copy.assert_called_once()
+            self.assertEqual(copy.call_args.args[0], result.ctypes.data)
+            self.assertEqual(copy.call_args.args[2], result.nbytes)
+        refs = weakref.ref(data), weakref.ref(indices)
+        del owners, views
+        data[:] = -100.
+        indices[:] = 0
+        del data, indices, values
+        gc.collect()
+        self.assertIsNone(refs[0]())
+        self.assertIsNone(refs[1]())
+        np.testing.assert_array_equal(result, [5., 0., 2.])
+        result[0] = 99.
+        self.assertEqual(result[0], 99.)
 
     def test_prepared_numpy_searchsorted(self):
         searchsorted = jj.prepare("A numpy_searchsorted B")
