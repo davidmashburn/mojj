@@ -162,6 +162,7 @@
     "rotate",
     "scipy_integrate_cumulative_trapezoid",
     "scipy_integrate_simpson",
+    "scipy_special_cbrt",
     "scipy_special_entr",
     "scipy_special_erf",
     "scipy_special_erfc",
