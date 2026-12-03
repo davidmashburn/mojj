@@ -24,6 +24,7 @@ The fit measures how naturally the operation composes in Mojj. A unary real kern
 | scipy.special.erf, erfc, log_expit, ndtr | `scipy_special_ndtr y` and corresponding typed functions | Elementwise Float64, including pinned tail cutoffs | Other dtypes and supplied output. [Accuracy](../../tests/scipy/special/README.md) |
 | scipy.special.expit | `scipy_special_expit y`, `jj.scipy_special_expit(y)` | Elementwise Float64 logistic sigmoid, including exceptional values | Other dtypes and supplied output |
 | scipy.special.exprel | `scipy_special_exprel y`, `jj.scipy_special_exprel(y)`, `jj.Exprel.apply(x)` | Shape-preserving Float64 relative exponential with SciPy's tiny-unity and overflow conventions | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/exprel/README.md) |
+| scipy.special.softplus | `scipy_special_softplus y`, `jj.scipy_special_softplus(y)`, `jj.Softplus.apply(x)` | Shape-preserving Float64 log(1 + exp(x)), including subnormal negative tails | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/softplus/README.md) |
 | numpy.add | `x numpy_add y`, `jj.numpy_add(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.subtract | `x numpy_subtract y`, `jj.numpy_subtract(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
 | numpy.multiply | `x numpy_multiply y`, `jj.numpy_multiply(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
@@ -155,7 +156,7 @@ The [searchable CSV](scientific.csv) records one qualified name, its discovery k
 | Release | Great | Middle | Terrible | Total |
 | --- | ---: | ---: | ---: | ---: |
 | NumPy 2.5.5 | 113 | 1,298 | 1,076 | 2,487 |
-| SciPy 1.18.0 | 67 | 2,191 | 2,232 | 4,490 |
+| SciPy 1.18.0 | 68 | 2,190 | 2,232 | 4,490 |
 
 Coverage combines public Python function and method entries from each project's Sphinx inventory with non-class callable exports of the documented public modules. The generator also follows canonical submodules in explicit export lists. Runtime discovery captures ufuncs, distribution objects, aliases, and public Fortran wrappers, including BLAS and LAPACK symbols that a module's `__all__` omits. Qualified aliases have separate rows. Classes, undocumented instance methods, private names, C/Cython-only APIs and the optional NumPy mypy plugin are outside this census. See the [NumPy reference](https://numpy.org/doc/2.5/reference/) and [SciPy reference](https://docs.scipy.org/doc/scipy-1.18.0/reference/).
 
