@@ -1,0 +1,37 @@
+name: Native Linux leaf throughput build/check
+on:
+  push:
+    branches: [experiment/linux-leaf-codegen-dec03]
+permissions:
+  contents: read
+jobs:
+  native-build-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e
+        with:
+          pixi-version: v0.81.0
+          locked: true
+      - name: Stage verified inputs and check native code generation
+        shell: bash
+        run: |
+          set -eu
+          scratch=build/leaf-codegen-scratch
+          python3 tests/perf/pairwise-leaves/leaf-codegen/seal_inputs.py --stage "$scratch"
+          mkdir "$scratch/stop"
+          pixi run python3 "$scratch/run_native_build.py" \
+            --mojo "$PWD/.pixi/envs/default/bin/mojo" \
+            --stop-root "$scratch/stop" \
+            --deadline 2026-12-03T14:58:39+00:00 \
+            --scratch "$scratch" \
+            --out build/leaf-codegen-results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: leaf-codegen-native-build-check
+          retention-days: 7
+          path: build/leaf-codegen-results/
