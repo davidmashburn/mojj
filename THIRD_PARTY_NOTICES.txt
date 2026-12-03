@@ -79,7 +79,14 @@ include/xsf/cephes/chbevl.h at XSF commit
 f7b85f505a94fd398024478d2e747b01dd2d7a6d, pinned by SciPy 1.18.0.
 The XSF BSD-3-Clause license above applies along with the bundled notice below.
 Original Stephen L. Moshier headers are retained in src/mojj/_i0e.mojo.
+The I1e kernel in src/mojj/_i1e.mojo translates the 29/25 coefficients and
+reverse-order recurrence from i1.h and chbevl.h at the same pin, with an
+explicit FMA recurrence. Original i1 headers are retained in that source:
+Copyright 1985, 1987, 2000 Stephen L. Moshier; chbevl Copyright 1985, 1987
+Stephen L. Moshier. C++ translation Copyright (c) 2024 SciPy. The XSF BSD
+license above and bundled Cephes notice below apply to both kernels.
 Sources:
+https://github.com/scipy/xsf/blob/f7b85f505a94fd398024478d2e747b01dd2d7a6d/include/xsf/cephes/i1.h
 https://github.com/scipy/xsf/blob/f7b85f505a94fd398024478d2e747b01dd2d7a6d/include/xsf/cephes/i0.h
 https://github.com/scipy/xsf/blob/f7b85f505a94fd398024478d2e747b01dd2d7a6d/include/xsf/cephes/chbevl.h
 Bundled license: https://github.com/scipy/xsf/blob/f7b85f505a94fd398024478d2e747b01dd2d7a6d/LICENSES_bundled.txt
