@@ -8,6 +8,15 @@ or named; `dx` is keyword-only. Defaults select the last axis and spacing 1.
 The result removes that axis and owns its storage. Reducing a vector returns a
 Float64 scalar.
 
+Both names also accept `jj.numpy_trapezoid(y, axis=-1, x=x)` with keyword-only
+`x: Noun`. This overload requires an owned, one-dimensional Float64 coordinate
+vector whose length **exactly equals** the selected axis extent. All lanes share
+that vector, including strided lanes. Coordinates are used in supplied order:
+descending coordinates reverse the sign, repeated coordinates have zero spacing,
+and nonmonotonic coordinates are not sorted. The `x` and `dx` overloads are
+exclusive; supplying both is a compile-time error. The original two-argument
+function values `(Noun, Int) raises -> Noun` remain available.
+
 ```mojo
 import mojj as jj
 
@@ -15,6 +24,8 @@ var y = jj.Noun(List[Float64]([1., 3., -2., 4.])).with_shape([2, 2])
 var rows = jj.numpy_trapezoid(y)                  # [2., 1.], shape [2]
 var cols = jj.scipy_integrate_trapezoid(y, axis=0) # [-0.5, 3.5], shape [2]
 var scaled = jj.numpy_trapezoid(y, 0, dx=-2.)     # [1., -7.], shape [2]
+var x = jj.Noun(List[Float64]([3., 1.]))
+var at_x = jj.numpy_trapezoid(y, x=x)             # [-4., -2.], shape [2]
 ```
 
 Zero or one sample produces positive zero per surviving lane, even when the
@@ -36,9 +47,22 @@ operation order. NaN sign and payload are unspecified. There is no finite
 overflow recovery or more accurate integration promise. Panels are read on
 demand; no full array of panels is allocated.
 
+With coordinates, each panel instead evaluates the separately rounded
+`(x[i+1] - x[i]) * (y[i+1] + y[i]) / 2` before the same reduction. Coordinate
+subtraction may overflow before multiplication; repeated infinite coordinates
+produce NaN spacing. A repeated finite coordinate does not bypass adjacent-sample
+overflow (`0 * inf` yields NaN). Empty and singleton axes still produce positive
+zero, even for nonfinite coordinates/samples, but both inputs are validated first.
+An empty frame still requires the exact coordinate length. The coordinate pointer
+borrows the input for the synchronous reduction; neither samples nor coordinates
+are copied per lane, and no differences array is allocated.
+
 Configurable spacing is available in typed calls. Phrase and Python `prepare`
-forms retain unit spacing. Coordinates, broadcasting `x`, `keepdims`, other
-dtypes and spacing grammar are outside this slice. The existing
+forms retain unit spacing. Multidimensional or broadcastable `x`, scalar `x`,
+implicit dtype conversion, simultaneous `x` and `dx`, `keepdims`, other dtypes
+and spacing grammar are outside this slice. In particular, upstream sometimes
+broadcasts a single interval from a length-two `x` across more samples; this API
+rejects that mismatch. The existing
 `jj.trapezoid(List[Float64], dx)` and
 coordinate-list overloads retain their APIs and semantics.
 
@@ -65,6 +89,14 @@ validation, shape-limit checks, and typed default-versus-explicit-1 and phrase
 default regressions.
 The existing scientific tests retain the list-API checks.
 
+`coordinate_fixtures.mojo` adds 203 compact cases covering both public names,
+descending/repeated/nonmonotonic and nonfinite coordinates, subtraction/addition/
+product overflow ordering, signed zeros, subnormals, empty/singleton axes, empty
+frames, and contiguous/interior/strided axes through rank 64. The handwritten
+replay checks coordinate shape/dtype/storage/length rejection, aliasing, temporary
+coordinate lifetime, output ownership, and the unchanged two-argument callbacks,
+unit/dx, and phrase contracts. Replay needs no Python reference packages.
+
 ## Pinned differential
 
 Use an existing environment containing exactly NumPy 2.5.5 and SciPy 1.18.0;
@@ -90,6 +122,22 @@ It separately reports error against exact integration of the input samples;
 finite representable sample-magnitude budgets use the same formula with the
 sample count and `sum(abs(samples))`. Matching rounded reference semantics
 does not imply an exact integral.
+
+For coordinates, freeze the complete 775-case corpus **before** changing the
+evaluator; `--reference` consumes those frozen inputs and gates without
+recomputing expected answers. Use the same four source/package and FP builds:
+
+```sh
+"$ORACLE_PYTHON" tests/numpy/trapezoid/coordinates_holdout.py --freeze /tmp/trapezoid-x-reference.json.gz
+"$ORACLE_PYTHON" tests/numpy/trapezoid/coordinates_holdout.py --reference /tmp/trapezoid-x-reference.json.gz default=/tmp/trapezoid-default strict=/tmp/trapezoid-strict
+```
+
+The coordinate corpus uses seed `0xC004D2026`, exact-length shared vectors,
+long axes across pairwise boundaries, raw binary64 values and random finite
+data. Both references must agree before freezing. It preserves the same bit,
+shape, NaN and exact-rounded-panel sum gates; it makes no error promise against
+the unrounded mathematical integral. Regenerate the compact replay with
+`coordinates_holdout.py --fixtures tests/numpy/trapezoid/coordinate_fixtures.mojo`.
 
 The scalar-dx holdout contains 1,974 frozen cases using deterministic
 seed `0xD07A4F2026`: 1,728 valid cases and 246 axis errors. It checks both public
