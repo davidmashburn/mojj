@@ -1,0 +1,25 @@
+weights is head
+gradient is identity
+observations is (identity laminate square) of gradient of weights
+
+retained is 1.0 0.9 0.999 0.9 0.999 bind times
+freshMoments is (0.1 0.001 bind times) of observations
+incoming is (_5 bind take) of freshMoments
+remember is retained plus incoming
+
+powers is 1 2 bind gather
+moments is 3 4 bind gather
+corrected is moments divide (complement of powers)
+scale is 1e_8 plus (sqrt of tail)
+direction is (head divide scale) of corrected
+step is 0.01 times direction
+move is (weights minus step) append behead
+adam is move of remember
+
+constantRows is (left rank 0) table
+
+w is 3.0 _4.0 2.0
+powersAndMoments is 1 1 0 0 constantRows w
+initial is w append powersAndMoments
+result is (adam repeat 100) initial
+weights result
