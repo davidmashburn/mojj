@@ -1,0 +1,6 @@
+solution is
+    iterate trial
+    retry shrink until settled
+    next grow
+    until finished
+    yield report

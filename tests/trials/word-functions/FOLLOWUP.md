@@ -30,6 +30,8 @@ In the [adaptive integration trial](adaptive/README.md), the [recursive poem](ad
 
 This example earns a role for recursion as a description. It provides no native performance comparison and gives little reason on its own to ship a fixed-point combinator, or even to make binary split-and-fold a language primitive. A further test should choose an algorithm where the first recursive answer determines the next subproblem. That would put pressure on the fixed two-child pattern used here.
 
+The [adaptive ODE trial](adaptive-ode/README.md) tests that dependency. A rejected step retries from the previous state. An accepted step supplies the value and error used to start the next one. The recursive poem and a two-loop poem agreed on every attempt in the Python trial.
+
 ## Reproduction
 
 Run from the repository root. Build logs, generated binaries, compiler outcomes and raw timing pairs go under `build/word-functions/`.

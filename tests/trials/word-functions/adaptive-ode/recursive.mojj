@@ -1,0 +1,9 @@
+settle candidate is
+    choose (settled candidate)
+           candidate
+           (settle (shrink candidate))
+
+solution state is
+    choose (finished state)
+           (report state)
+           (solution (grow (settle (trial state))))
