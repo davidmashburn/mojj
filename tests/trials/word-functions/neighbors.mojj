@@ -1,0 +1,5 @@
+modifier betweenNeighbors f is behead f curtail
+
+area is sum of halve of plus betweenNeighbors
+journey is sum of abs of minus betweenNeighbors
+steps is minus betweenNeighbors

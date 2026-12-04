@@ -1,0 +1,16 @@
+delayed self input is self self input
+knot build self is build (delayed self)
+fix build is knot build (knot build)
+
+immediate build self is build (self self)
+y build is immediate build (immediate build)
+
+empty base step is base
+prepend first rest base step is step first rest
+
+join recur first rest is first of (recur rest)
+assemble recur words is words identity (join recur)
+
+recipe is prepend increment (prepend square empty)
+transform is fix assemble recipe
+classical is y assemble recipe

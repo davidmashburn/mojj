@@ -1,0 +1,5 @@
+integral interval is
+    choose (settled interval)
+           (estimate interval)
+           (plus (integral (left interval))
+                 (integral (right interval)))

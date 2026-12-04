@@ -1,0 +1,4 @@
+modifier twice f is f of f
+
+quarter is halve twice
+sixteenth is halve twice twice
