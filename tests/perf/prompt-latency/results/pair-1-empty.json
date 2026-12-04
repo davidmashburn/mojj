@@ -1,0 +1,274 @@
+{
+  "worker_entry_ns": 999862305532375,
+  "run_start_ns": 999862356819541,
+  "ready_ns": 999870923883125,
+  "run_end_ns": 1000115321544708,
+  "returncode": 0,
+  "child_user_seconds": 291.419181,
+  "child_system_seconds": 13.43934,
+  "events": [
+    {
+      "pass": 0,
+      "line": 1,
+      "phase": "definition",
+      "sentence": "neighbors =: behead plus curtail",
+      "expanded": " behead plus curtail",
+      "start_ns": 999870924072250,
+      "end_ns": 999879391430416,
+      "elapsed_ns": 8467358166
+    },
+    {
+      "pass": 0,
+      "line": 2,
+      "phase": "definition",
+      "sentence": "area =: sum of halve of neighbors",
+      "expanded": " sum of halve of (behead plus curtail)",
+      "start_ns": 999879391720083,
+      "end_ns": 999896422109083,
+      "elapsed_ns": 17030389000
+    },
+    {
+      "pass": 0,
+      "line": 3,
+      "phase": "first_application",
+      "sentence": "area 1.0 4.0 9.0",
+      "expanded": "(sum of halve of (behead plus curtail)) 1.0 4.0 9.0",
+      "start_ns": 999896422437041,
+      "end_ns": 999908895034208,
+      "elapsed_ns": 12472597167
+    },
+    {
+      "pass": 0,
+      "line": 4,
+      "phase": "reuse",
+      "sentence": "(sum of halve of (behead plus curtail)) 1.0 4.0 9.0",
+      "expanded": "(sum of halve of (behead plus curtail)) 1.0 4.0 9.0",
+      "start_ns": 999908895490500,
+      "end_ns": 999920601130208,
+      "elapsed_ns": 11705639708
+    },
+    {
+      "pass": 0,
+      "line": 5,
+      "phase": "definition",
+      "sentence": "steps =: behead minus curtail",
+      "expanded": " behead minus curtail",
+      "start_ns": 999920601449791,
+      "end_ns": 999936592409708,
+      "elapsed_ns": 15990959917
+    },
+    {
+      "pass": 0,
+      "line": 6,
+      "phase": "definition",
+      "sentence": "journey =: sum of abs of steps",
+      "expanded": " sum of abs of (behead minus curtail)",
+      "start_ns": 999936592672708,
+      "end_ns": 999948239612083,
+      "elapsed_ns": 11646939375
+    },
+    {
+      "pass": 0,
+      "line": 7,
+      "phase": "first_application",
+      "sentence": "steps 1.0 4.0 2.0 6.0",
+      "expanded": "(behead minus curtail) 1.0 4.0 2.0 6.0",
+      "start_ns": 999948239851333,
+      "end_ns": 999962155227666,
+      "elapsed_ns": 13915376333
+    },
+    {
+      "pass": 0,
+      "line": 8,
+      "phase": "first_application",
+      "sentence": "journey 1.0 4.0 2.0 6.0",
+      "expanded": "(sum of abs of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "start_ns": 999962155633666,
+      "end_ns": 999970541409000,
+      "elapsed_ns": 8385775334
+    },
+    {
+      "pass": 0,
+      "line": 9,
+      "phase": "reuse",
+      "sentence": "(sum of abs of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "expanded": "(sum of abs of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "start_ns": 999970541876791,
+      "end_ns": 999979649140000,
+      "elapsed_ns": 9107263209
+    },
+    {
+      "pass": 0,
+      "line": 10,
+      "phase": "definition",
+      "sentence": "journey =: sum of steps",
+      "expanded": " sum of (behead minus curtail)",
+      "start_ns": 999979649409416,
+      "end_ns": 999989788680541,
+      "elapsed_ns": 10139271125
+    },
+    {
+      "pass": 0,
+      "line": 11,
+      "phase": "first_application",
+      "sentence": "journey 1.0 4.0 2.0 6.0",
+      "expanded": "(sum of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "start_ns": 999989788932500,
+      "end_ns": 999996885315416,
+      "elapsed_ns": 7096382916
+    },
+    {
+      "pass": 1,
+      "line": 1,
+      "phase": "definition",
+      "sentence": "neighbors =: behead plus curtail",
+      "expanded": " behead plus curtail",
+      "start_ns": 999996885595416,
+      "end_ns": 1000009295484333,
+      "elapsed_ns": 12409888917
+    },
+    {
+      "pass": 1,
+      "line": 2,
+      "phase": "definition",
+      "sentence": "area =: sum of halve of neighbors",
+      "expanded": " sum of halve of (behead plus curtail)",
+      "start_ns": 1000009295924666,
+      "end_ns": 1000020078062791,
+      "elapsed_ns": 10782138125
+    },
+    {
+      "pass": 1,
+      "line": 3,
+      "phase": "reuse",
+      "sentence": "area 1.0 4.0 9.0",
+      "expanded": "(sum of halve of (behead plus curtail)) 1.0 4.0 9.0",
+      "start_ns": 1000020078464291,
+      "end_ns": 1000028430969333,
+      "elapsed_ns": 8352505042
+    },
+    {
+      "pass": 1,
+      "line": 4,
+      "phase": "reuse",
+      "sentence": "(sum of halve of (behead plus curtail)) 1.0 4.0 9.0",
+      "expanded": "(sum of halve of (behead plus curtail)) 1.0 4.0 9.0",
+      "start_ns": 1000028431310166,
+      "end_ns": 1000035221247541,
+      "elapsed_ns": 6789937375
+    },
+    {
+      "pass": 1,
+      "line": 5,
+      "phase": "definition",
+      "sentence": "steps =: behead minus curtail",
+      "expanded": " behead minus curtail",
+      "start_ns": 1000035221525708,
+      "end_ns": 1000046804229583,
+      "elapsed_ns": 11582703875
+    },
+    {
+      "pass": 1,
+      "line": 6,
+      "phase": "definition",
+      "sentence": "journey =: sum of abs of steps",
+      "expanded": " sum of abs of (behead minus curtail)",
+      "start_ns": 1000046804504916,
+      "end_ns": 1000059267494583,
+      "elapsed_ns": 12462989667
+    },
+    {
+      "pass": 1,
+      "line": 7,
+      "phase": "reuse",
+      "sentence": "steps 1.0 4.0 2.0 6.0",
+      "expanded": "(behead minus curtail) 1.0 4.0 2.0 6.0",
+      "start_ns": 1000059267820916,
+      "end_ns": 1000067333423958,
+      "elapsed_ns": 8065603042
+    },
+    {
+      "pass": 1,
+      "line": 8,
+      "phase": "reuse",
+      "sentence": "journey 1.0 4.0 2.0 6.0",
+      "expanded": "(sum of abs of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "start_ns": 1000067333749208,
+      "end_ns": 1000077193460375,
+      "elapsed_ns": 9859711167
+    },
+    {
+      "pass": 1,
+      "line": 9,
+      "phase": "reuse",
+      "sentence": "(sum of abs of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "expanded": "(sum of abs of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "start_ns": 1000077193902166,
+      "end_ns": 1000087636595208,
+      "elapsed_ns": 10442693042
+    },
+    {
+      "pass": 1,
+      "line": 10,
+      "phase": "definition",
+      "sentence": "journey =: sum of steps",
+      "expanded": " sum of (behead minus curtail)",
+      "start_ns": 1000087636986541,
+      "end_ns": 1000103111812583,
+      "elapsed_ns": 15474826042
+    },
+    {
+      "pass": 1,
+      "line": 11,
+      "phase": "reuse",
+      "sentence": "journey 1.0 4.0 2.0 6.0",
+      "expanded": "(sum of (behead minus curtail)) 1.0 4.0 2.0 6.0",
+      "start_ns": 1000103112400250,
+      "end_ns": 1000115021166166,
+      "elapsed_ns": 11908765916
+    }
+  ],
+  "cache": "empty",
+  "pair": 1,
+  "launch_ns": 999862245496375,
+  "exit_ns": 1000115351850958,
+  "command": [
+    "pixi",
+    "run",
+    "--locked",
+    "python3",
+    "tests/perf/prompt-latency/run.py",
+    "--worker",
+    "tests/perf/prompt-latency/results/pair-1-empty.json",
+    "--replays",
+    "1"
+  ],
+  "host_before": {
+    "utc": "2026-12-04T21:47:44.877653+00:00",
+    "load_average": [
+      7.39990234375,
+      5.99560546875,
+      6.94091796875
+    ]
+  },
+  "host_after": {
+    "utc": "2026-12-04T21:51:58.077969+00:00",
+    "load_average": [
+      19.5126953125,
+      13.0546875,
+      9.81640625
+    ]
+  },
+  "cache_before": {
+    "files": 0,
+    "bytes": 0
+  },
+  "cache_after": {
+    "files": 92,
+    "bytes": 22419473
+  },
+  "output_verified": true,
+  "completed": true,
+  "pending": null,
+  "phase_classification": "First appearance of exact expanded application; timings unchanged"
+}

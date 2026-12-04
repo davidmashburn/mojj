@@ -1,0 +1,2 @@
+run,cache,to_final_result_s,launcher_and_import_s,startup_s,definitions_s,first_applications_s,original_reuse_s,replay_application_median_s,replay_applications_s,replay_definitions_s,teardown_s,full_process_s
+pair-1-existing,existing,87.815695625,0.295673208,10.3945725,41.613366084,22.831682458,12.6618,6.6869373335,42.880202625,47.618307582,0.344750667,178.702282583
