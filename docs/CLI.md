@@ -24,6 +24,10 @@ mojj> avg 1 2 3 4 5
 
 A verb definition keeps the meanings of earlier verbs it uses. Reassigning one of those names later leaves the saved definition intact. The usual phrase limits apply after expanding named verbs.
 
+To name a pattern that takes a verb, enter `modifier twice f is f of f`. Then
+`increment twice 3` prints `5`. The same declaration works in a `.mojj` file.
+See the [neighbor measures example](../examples/algorithms/neighbor-measures.mojj).
+
 ## Read the colors
 
 The interactive prompt highlights each token as you type. Try `totals =: sum rank 1 readings` after assigning `readings`.

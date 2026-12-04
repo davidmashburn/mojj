@@ -2,14 +2,16 @@
 import json
 import re
 
-from mojj_prompt import expand_verbs
+from mojj_prompt import expand_verbs, with_modifiers
 
 NAME = r"[A-Za-z][A-Za-z0-9_]*"
 ASSIGN = re.compile(rf"^({NAME})(?:\s*=:|[ \t]+is\b)(.*)$", re.DOTALL)
 VISIT = re.compile(rf"visit\s+({NAME})\s+from\s+({NAME})\s+by\s+(.+)")
 
 
-def lower_visit(header: str, body: list[str], verbs: dict[str, str]) -> str:
+def lower_visit(header: str, body: list[str], verbs: dict[str, str],
+                modifiers: dict[str, str] | None = None) -> str:
+    modifiers = modifiers or {}
     match = VISIT.fullmatch(header)
     if not match:
         raise ValueError("expected 'visit site from frontier by priorities'")
@@ -19,7 +21,7 @@ def lower_visit(header: str, body: list[str], verbs: dict[str, str]) -> str:
         phrase = expand_verbs(phrase, verbs).strip()
         if not phrase or not phrase.isascii() or not phrase.replace("\t", " ").isprintable():
             raise ValueError("expected an ASCII Mojj phrase in visit")
-        return f"evaluate[{json.dumps(phrase)}](env)"
+        return f"evaluate[{json.dumps(with_modifiers(phrase, modifiers))}](env)"
 
     names = {site}
     steps = []
@@ -45,6 +47,8 @@ def lower_visit(header: str, body: list[str], verbs: dict[str, str]) -> str:
         raise ValueError("visit requires an indented body")
     if names.intersection(verbs):
         raise ValueError("visit bindings must be noun names")
+    if names.intersection(modifiers):
+        raise ValueError("visit bindings cannot replace modifiers")
     return "\n".join([
         *(f'validate_name("{name}")' for name in sorted(names)),
         f"var worklist = SiteWorklist({value(priority)})",

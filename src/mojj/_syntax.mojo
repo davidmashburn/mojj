@@ -144,6 +144,9 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_TRAPEZOID = Self(98)
     comptime SCIPY_INTEGRATE_TRAPEZOID = Self(99)
     comptime FLOOD = Self(100)
+    # Internal to authored modifier templates; never present in the result AST.
+    comptime MODIFIER_PARAMETER = Self(101)
+    comptime AUTHORED_MODIFIER = Self(102)
 
     def is_statistic(self) -> Bool:
         return (
@@ -290,6 +293,7 @@ struct Term(ImplicitlyCopyable):
     var node: Int
     var kind: Kind
     var position: Int
+    var modifier: Int
 
     # Written extent, tracked only when explaining a phrase. position stays
     # anchored at the operator for diagnostics, even after a reduction.
@@ -301,6 +305,7 @@ struct Term(ImplicitlyCopyable):
         self.node = node
         self.kind = kind
         self.position = position
+        self.modifier = -1
         self.start = position
         self.end = position
 
@@ -330,6 +335,22 @@ struct WrittenGroup(ImplicitlyCopyable):
         self.kind = kind
         self.start = start
         self.end = end
+
+
+struct _AuthoredModifier:
+    var name: String
+    var nodes: List[Node]
+    var numbers: List[Number]
+    var root: Int
+
+    def __init__(
+        out self, var name: String, var nodes: List[Node],
+        var numbers: List[Number], root: Int,
+    ):
+        self.name = name^
+        self.nodes = nodes^
+        self.numbers = numbers^
+        self.root = root
 
 
 def _digit(ch: Int) -> Bool:
@@ -465,6 +486,12 @@ struct Syntax:
     var root: Int
     var part: Part
     var error: String
+    var modifiers: List[_AuthoredModifier]
+    var limit: Int
+    var parameter: String
+    var parameter_used: Bool
+    var body_modifier: String
+    var unavailable_modifiers: List[String]
 
     def __init__(out self, var source: String, trace: Bool = False):
         self.source = source^
@@ -478,6 +505,12 @@ struct Syntax:
         self.root = 0
         self.part = Part.VERB
         self.error = ""
+        self.modifiers = List[_AuthoredModifier]()
+        self.limit = self.source.byte_length()
+        self.parameter = ""
+        self.parameter_used = False
+        self.body_modifier = ""
+        self.unavailable_modifiers = List[String]()
 
     def name_at(self, var i: Int) -> String:
         var name = String()
@@ -487,7 +520,7 @@ struct Syntax:
         return name
 
     def byte(self, index: Int) -> Int:
-        if index < 0 or index >= self.source.byte_length():
+        if index < 0 or index >= self.limit:
             return -1
         return Int(self.source.as_bytes()[index])
 
@@ -498,6 +531,105 @@ struct Syntax:
     def fail(mut self, position: Int, message: String):
         if self.error == "":
             self.error = "Mojj syntax at byte " + String(position) + ": " + message
+
+    def modifier_index(self, name: String) -> Int:
+        for index in range(len(self.modifiers)):
+            if self.modifiers[index].name == name:
+                return index
+        return -1
+
+    def reserved_name(self, name: String) -> Bool:
+        if (
+            name == "modifier" or name == "is" or name == "axis"
+            or name == "group" or name == "end"
+        ):
+            return True
+        var probe = Syntax(name)
+        probe.tokenize(False)
+        return probe.error == ""
+
+    def declaration_word(mut self) -> String:
+        while self.byte(self.position) == 32 or self.byte(self.position) == 9:
+            self.position += 1
+        if not _letter(self.byte(self.position)):
+            return ""
+        var word = self.name_at(self.position)
+        self.position += word.byte_length()
+        return word
+
+    def declarations(mut self):
+        self.skip()
+        while self.error == "" and self.name_at(self.position) == "modifier":
+            var start = self.position
+            if len(self.modifiers) >= 8:
+                self.fail(start, "at most 8 authored modifiers are supported")
+                return
+            self.position += 8
+            var name = self.declaration_word()
+            var parameter = self.declaration_word()
+            var keyword = self.declaration_word()
+            if name == "" or parameter == "" or keyword != "is":
+                self.fail(start, "expected 'modifier NAME PARAMETER is VERB'")
+                return
+            if self.reserved_name(name):
+                self.fail(start, "modifier name collides with a built-in or reserved word")
+                return
+            if self.modifier_index(name) >= 0:
+                self.fail(start, "duplicate modifier declaration '" + name + "'")
+                return
+            if name == parameter or self.reserved_name(parameter):
+                self.fail(start, "modifier parameter must be a distinct unbound name")
+                return
+            var body_end = self.position
+            while self.byte(body_end) != -1 and self.byte(body_end) != 10 and self.byte(body_end) != 13:
+                body_end += 1
+            var body = Syntax(self.source)
+            body.position = self.position
+            body.limit = body_end
+            body.parameter = parameter
+            body.body_modifier = name
+            for index in range(len(self.modifiers)):
+                body.unavailable_modifiers.append(self.modifiers[index].name)
+            body.tokenize(False)
+            body.finish()
+            if body.error != "":
+                self.error = body.error
+                return
+            if body.part != Part.VERB:
+                self.fail(start, "modifier body must produce a verb")
+                return
+            if not body.parameter_used:
+                self.fail(start, "modifier body must use its verb parameter")
+                return
+            var root = body.root
+            self.modifiers.append(
+                _AuthoredModifier(name^, body.nodes.copy(), body.numbers.copy(), root)
+            )
+            self.position = body_end
+            self.skip()
+
+    def instantiate(mut self, modifier: Int, operand: Int) -> Int:
+        # Template children precede their parents. Map each template node once;
+        # every parameter occurrence reuses the existing operand node.
+        var number_offset = len(self.numbers)
+        for index in range(len(self.modifiers[modifier].numbers)):
+            self.numbers.append(self.modifiers[modifier].numbers[index])
+        var mapped = List[Int]()
+        mapped.append(0)
+        for index in range(1, len(self.modifiers[modifier].nodes)):
+            var node = self.modifiers[modifier].nodes[index]
+            if node.kind == Kind.MODIFIER_PARAMETER:
+                mapped.append(operand)
+            elif node.kind == Kind.LITERAL:
+                mapped.append(self.add(
+                    node.kind, node.position, node.a + number_offset, node.b, node.c
+                ))
+            else:
+                mapped.append(self.add(
+                    node.kind, node.position,
+                    mapped[node.a], mapped[node.b], mapped[node.c],
+                ))
+        return mapped[self.modifiers[modifier].root]
 
     def add(mut self, kind: Kind, position: Int, a: Int = 0, b: Int = 0, c: Int = 0) -> Int:
         if self.error != "":
@@ -705,6 +837,27 @@ struct Syntax:
                 ):
                     word += String(chr(self.byte(self.position)))
                     self.position += 1
+                if self.parameter != "" and word == self.parameter:
+                    var node = self.add(Kind.MODIFIER_PARAMETER, start)
+                    self.tokens.append(Term(Part.VERB, start, node))
+                    self.parameter_used = True
+                    continue
+                if self.body_modifier != "" and word == self.body_modifier:
+                    self.fail(start, "a modifier body cannot reference itself")
+                    continue
+                var unavailable = False
+                for index in range(len(self.unavailable_modifiers)):
+                    if word == self.unavailable_modifiers[index]:
+                        unavailable = True
+                if unavailable:
+                    self.fail(start, "authored modifiers in modifier bodies are not supported")
+                    continue
+                var modifier = self.modifier_index(word)
+                if modifier >= 0:
+                    var term = Term(Part.ADVERB, start, kind=Kind.AUTHORED_MODIFIER)
+                    term.modifier = modifier
+                    self.tokens.append(term)
+                    continue
                 if word.startswith("numpy_") or word.startswith("scipy_"):
                     if predicate_index(word) >= 0:
                         self.verb(Kind.SCIENTIFIC_PREDICATE, start)
@@ -918,7 +1071,10 @@ struct Syntax:
                         self.tokens.append(Term(Part.NOUN, start, node))
                         continue
                     else:
-                        self.fail(start, "unknown word '" + word + "'")
+                        if self.body_modifier != "":
+                            self.fail(start, "unknown or captured name '" + word + "' in modifier body")
+                        else:
+                            self.fail(start, "unknown word '" + word + "'")
                     self.verb(kind, start)
                     continue
             if ch == 40 or ch == 41:
@@ -1190,9 +1346,20 @@ struct Syntax:
                 )
             var node = self.add(Kind.DYAD, r.position, r.node, q.node, s.node)
             self.replace(1, 3, Term(Part.NOUN, r.position, node), GroupKind.DYAD)
-        elif _edge_avn(p.part) and _vn(q.part) and r.part == Part.ADVERB:
+        elif (
+            (
+                _edge_avn(p.part)
+                # Authored postfix syntax binds its immediate verb operand
+                # before surrounding composition; existing J adverbs retain
+                # the original parse-table edge rule.
+                or (p.part == Part.CONJUNCTION and r.kind == Kind.AUTHORED_MODIFIER)
+            )
+            and _vn(q.part) and r.part == Part.ADVERB
+        ):
             if q.part != Part.VERB or self.is_cap(q):
-                if r.kind == Kind.INSERT:
+                if r.kind == Kind.AUTHORED_MODIFIER:
+                    self.fail(r.position, "authored modifier requires a verb operand")
+                elif r.kind == Kind.INSERT:
                     self.fail(r.position, "insertion requires a supported verb")
                 elif r.kind == Kind.REFLEX:
                     self.fail(r.position, "reflex requires a supported verb")
@@ -1200,7 +1367,11 @@ struct Syntax:
                     self.fail(
                         r.position, "prefix or suffix requires a supported verb"
                     )
-            var node = self.add(r.kind, r.position, q.node)
+            var node: Int
+            if r.kind == Kind.AUTHORED_MODIFIER:
+                node = self.instantiate(r.modifier, q.node)
+            else:
+                node = self.add(r.kind, r.position, q.node)
             self.replace(1, 2, Term(Part.VERB, r.position, node), GroupKind.DERIVED_VERB)
         elif (
             _edge_avn(p.part)
@@ -1295,13 +1466,19 @@ struct Syntax:
             if self.byte(index) > 127:
                 self.fail(index, "only ASCII syntax is supported")
                 return
+        self.declarations()
+        if self.error != "":
+            return
         self.tokenize(session)
+        self.finish()
+
+    def finish(mut self):
         if len(self.tokens) == 1:
-            self.fail(0, "expected an expression")
+            self.fail(self.position, "expected an expression")
         if self.trace:
             # The scanner sometimes consumes trailing whitespace (e.g. after
             # a numeric vector). Exclude it from the written token extent.
-            var end = self.source.byte_length()
+            var end = self.limit
             for i in reversed(range(1, len(self.tokens))):
                 while end > self.tokens[i].position and _space(self.byte(end - 1)):
                     end -= 1

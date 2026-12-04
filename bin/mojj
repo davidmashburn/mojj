@@ -13,7 +13,7 @@ from pathlib import Path
 from textwrap import indent
 
 from mojj_frontier import FrontierRules
-from mojj_prompt import expand_verbs
+from mojj_prompt import expand_verbs, with_modifiers
 from mojj_worklist import ASSIGN, VISIT, lower_visit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,21 +49,33 @@ def exchange(proc, code):
     return lines
 
 
-def submit(proc, sentence, verbs, frontier):
+def submit(proc, sentence, verbs, frontier, modifiers):
+    if any(not c.isascii() or (ord(c) < 32 and c not in "\t\n\r") for c in sentence):
+        raise ValueError("expected an ASCII Mojj phrase")
+    if sentence.split(maxsplit=1)[:1] == ["modifier"]:
+        words = sentence.split()
+        name = words[1] if len(words) > 1 else ""
+        if name in modifiers or name in verbs or name in frontier.rules:
+            raise ValueError("name already bound: " + name)
+        source = sentence + "\nidentity " + name
+        action = f'validate_modifier[{json.dumps(source)}](env, {json.dumps(name)})'
+        exchange(proc, f'try:\n    {action}\nexcept e:\n    print("{ERROR}", e, sep="")')
+        modifiers[name] = sentence
+        return
     assignment = ASSIGN.fullmatch(sentence)
     if assignment:
         name, sentence = assignment.groups()
+        if name in modifiers:
+            raise ValueError("name already bound as modifier: " + name)
     # Keep the submitted Mojo cell on one physical line even for multiline
     # phrases. Quoting also keeps input inside a literal at the REPL boundary.
-    if any(not c.isascii() or (ord(c) < 32 and c not in "\t\n\r") for c in sentence):
-        raise ValueError("expected an ASCII Mojj phrase")
     rule = frontier.parse(sentence) if assignment else None
     if rule is not None:
         action = f'validate_name("{name}")\n    env.forget("{name}")'
     else:
         sentence = expand_verbs(sentence, verbs).strip()
-        literal = json.dumps(sentence)
-        call = frontier.call(sentence)
+        literal = json.dumps(with_modifiers(sentence, modifiers))
+        call = frontier.call(sentence, modifiers)
         if call and assignment:
             action = f'env.assign("{name}", {call})'
         elif assignment:
@@ -89,6 +101,7 @@ def interact(proc, source):
     interactive = source is sys.stdin and source.isatty()
     failed = False
     verbs = {}
+    modifiers = {}
     frontier = FrontierRules()
     pending = []
     visit = []
@@ -97,7 +110,7 @@ def interact(proc, source):
         nonlocal failed
         if visit:
             try:
-                code = lower_visit(visit[0], visit[1:], verbs)
+                code = lower_visit(visit[0], visit[1:], verbs, modifiers)
                 exchange(proc, 'try:\n' + indent(code, "    ") +
                          f'\nexcept e:\n    print("{ERROR}", e, sep="")')
             except ValueError as exc:
@@ -116,7 +129,7 @@ def interact(proc, source):
         ):
             from mojj_prompt import highlighted_prompt
 
-            read_line = highlighted_prompt(verbs)
+            read_line = highlighted_prompt(verbs, modifiers)
     while True:
         try:
             if interactive:
@@ -150,7 +163,7 @@ def interact(proc, source):
             pending.clear()
             if sentence:
                 try:
-                    submit(proc, sentence, verbs, frontier)
+                    submit(proc, sentence, verbs, frontier, modifiers)
                 except ValueError as exc:
                     print(exc, file=sys.stderr, flush=True)
                     failed = True
@@ -240,7 +253,7 @@ def run(source):
         text=True, errors="replace",
     ) as proc:
         try:
-            exchange(proc, "from mojj._session import Session, assign_phrase, evaluate, display, validate_name\nfrom mojj._site_worklist import SiteWorklist, frontier_choice\nfrom mojj._footprint_flood import footprint_flood, footprint_neighbors\nfrom mojj import Noun\nvar env = Session()")
+            exchange(proc, "from mojj._session import Session, assign_phrase, evaluate, display, validate_name, validate_modifier\nfrom mojj._site_worklist import SiteWorklist, frontier_choice\nfrom mojj._footprint_flood import footprint_flood, footprint_neighbors\nfrom mojj import Noun\nvar env = Session()")
             return interact(proc, source)
         finally:
             if proc.poll() is None:

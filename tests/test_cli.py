@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
-from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, highlight
+from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, highlight, with_modifiers
 from mojj_frontier import FrontierRules
 from mojj_worklist import lower_visit
 
@@ -33,6 +33,31 @@ class HighlightTest(unittest.TestCase):
         self.check_roles("group v dot w end", [
             ("v", Role.NOUN), ("dot", Role.VERB), ("w", Role.NOUN),
         ])
+
+    def test_authored_modifier_roles(self):
+        self.check_roles("modifier twice f is f of f", [
+            ("modifier", Role.MODIFIER), ("twice", Role.MODIFIER),
+            ("f", Role.VERB), ("f", Role.VERB), ("of", Role.MODIFIER), ("f", Role.VERB),
+        ])
+        fragments = highlight("step twice samples", {"step": "increment"}, {"twice": "unused"})
+        self.assertEqual([(token, Role(style)) for style, token in fragments if style], [
+            ("step", Role.VERB), ("twice", Role.MODIFIER), ("samples", Role.NOUN),
+        ])
+        fragments = highlight("modifier once twice is twice", {}, {"twice": "unused"})
+        self.assertEqual([(token, Role(style)) for style, token in fragments if style], [
+            ("modifier", Role.MODIFIER), ("once", Role.MODIFIER),
+            ("twice", Role.VERB), ("twice", Role.VERB),
+        ])
+
+    def test_only_used_modifier_declarations_are_supplied(self):
+        twice = "modifier twice f is f of f"
+        neighbors = "modifier betweenNeighbors f is behead f curtail"
+        modifiers = {"twice": twice, "betweenNeighbors": neighbors}
+        self.assertEqual(with_modifiers("increment 2", modifiers), "increment 2")
+        self.assertEqual(with_modifiers("sum twice_values", modifiers), "sum twice_values")
+        self.assertEqual(with_modifiers("increment twice 2", modifiers), twice + "\nincrement twice 2")
+        phrase = "minus betweenNeighbors of increment twice samples"
+        self.assertEqual(with_modifiers(phrase, modifiers), twice + "\n" + neighbors + "\n" + phrase)
 
     def test_numpy_words(self):
         self.check_roles("numpy_sum axis _1 X numpy_add axis_data", [
@@ -137,6 +162,83 @@ class HighlightTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_native_modifier_program(self):
+        program = (ROOT / "examples/algorithms/neighbor-measures.mojj").read_text()
+        extra = """modifier twice f is f of f
+increment twice 3
+grow is increment twice
+grow twice 3
+increment twice twice 3
+samples is 5
+samples
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "modifiers.mojj"
+            path.write_text(program + "\n" + extra)
+            result = subprocess.run([ROOT / "bin/mojj", "run", path], text=True,
+                                    capture_output=True, timeout=240)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["[3.0, -2.0, 4.0]", "9.0", "9.5", "5", "7", "7", "5"])
+
+    def test_modifier_declaration_validation_and_recovery(self):
+        commands = """modifier broken f is f of
+broken is 7
+broken
+modifier captured f is f of missing
+captured is 8
+captured
+modifier ignored f is identity
+ignored is 9
+ignored
+modifier twice f is f of f
+modifier twice f is f
+twice is 9
+3 twice
+increment twice 3
+bound is 6
+modifier bound f is f
+bound
+named is increment
+modifier named f is f
+named 1
+chosen is oldest among lowest
+modifier chosen f is f
+(0 1) chosen (8 2)
+modifier plus f is f
+3 plus 4
+"""
+        result = subprocess.run([ROOT / "bin/mojj"], input=commands, text=True,
+                                capture_output=True, timeout=240)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["7", "8", "9", "5", "6", "2", "1", "7"], result.stderr)
+        self.assertIn("Mojj syntax", result.stderr)
+        for message in ("unknown or captured name 'missing'", "modifier body must use its verb parameter",
+                        "authored modifier requires a verb operand", "modifier name collides"):
+            self.assertIn(message, result.stderr)
+        for message in ("name already bound: twice", "name already bound as modifier: twice",
+                        "name already bound: bound", "name already bound: named", "name already bound: chosen"):
+            self.assertIn(message, result.stderr)
+
+    def test_modifiers_in_frontier_and_visit_operands(self):
+        commands = """modifier twice f is f of f
+chosen is oldest among lowest
+(increment twice 0 1) chosen (4 2 3 1)
+levels is 2 1
+seeds is 0
+order is iota 0
+visit site from seeds by levels
+    order is order append increment twice site
+order
+visit twice from seeds by levels
+    enqueue iota 0
+increment twice 3
+"""
+        result = subprocess.run([ROOT / "bin/mojj"], input=commands, text=True,
+                                capture_output=True, timeout=240)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["3", "[2]", "5"], result.stderr)
+        self.assertIn("visit bindings cannot replace modifiers", result.stderr)
+
     def test_visit_statement_errors(self):
         header = "visit site from seeds by levels"
         for body, diagnostic in [
@@ -149,6 +251,8 @@ class CliTest(unittest.TestCase):
         ]:
             with self.subTest(body=body), self.assertRaisesRegex(ValueError, diagnostic):
                 lower_visit(header, body, {"current": "tally"})
+        with self.assertRaisesRegex(ValueError, "cannot replace modifiers"):
+            lower_visit(header, ["    twice is 0"], {}, {"twice": "modifier twice f is f of f"})
 
     def test_standalone_watershed(self):
         program = (ROOT / "examples/algorithms/watershed.mojj").read_text()

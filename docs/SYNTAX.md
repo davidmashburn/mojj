@@ -89,6 +89,24 @@ verb from `+`. A conjunction takes a left and a right operand. In
 is `axis`, and the right operand is the noun `0`. The whole phrase is a
 **derived verb**. In `numpy_sum axis 0 A`, that verb takes one argument, `A`.
 
+You can define a postfix modifier with one verb parameter. Read
+`modifier betweenNeighbors f is behead f curtail` as “between neighbors,
+apply *f* to each next value and its predecessor.” In `minus betweenNeighbors`,
+`f` stands for `minus`, so the phrase computes next minus previous.
+Substitute `plus` to add the same pairs. [Run the neighbor measures poem](../examples/algorithms/neighbor-measures.mojj).
+
+The parameter denotes the same verb wherever it occurs in the body.
+This native Mojo expression uses it twice.
+
+<pre data-mojj="mojo"><code>comptime NegateDifference = Expr["<ins>modifier</ins> <ins>twice</ins> <strong>f</strong> is <strong>f</strong> <ins>of</ins> <strong>f</strong>\n<strong>minus</strong> <ins>twice</ins>"]</code></pre>
+
+Applied to 7 and 3, it computes their difference and then negates it,
+giving −4. The outer application in `f of f` is monadic. Each declaration
+occupies one line before its uses. In a script or prompt session its name
+remains available to later sentences. A body can use its parameter, literals,
+and built-in words. In `sum of halve of plus betweenNeighbors`, the modifier
+applies to `plus`. Group a compound operand in parentheses to modify it as a unit.
+
 A **train** forms a verb by juxtaposition. Two verbs form a **hook**,
 as in `(- square)`. Three verbs form a **fork**, as in `sum divide tally`. The three tokens in `numpy_sum axis 0`
 form a verb by conjunction.
@@ -157,7 +175,7 @@ arithmetic retain integer storage.
 constant branch. Noun binding supports scalar/vector nouns and noun sentences:
 `10&-`, `-&10`, `0.5&*`, `(10 + 2)&-`.
 
-Words are lowercase whole tokens. Space, tab, CR, and LF are whitespace;
+Names are case-sensitive whole tokens. Space, tab, CR, and LF are whitespace;
 a triple-quoted Mojo string can span several lines within one phrase. Punctuation delimits words. Words and symbols may be mixed. Unsupported
 operators, names, assignments, Unicode, and arbitrary
 modifier trains are rejected in standalone phrase literals. The [Mojj CLI](CLI.md) adds assignment and session names for nouns and verbs.
@@ -342,7 +360,9 @@ Negative real square roots fail explicitly until complex nouns are supported.
 ## Bounds and validation
 
 Limits are 512 ASCII source bytes, 64 AST nodes, 16 nested groups, and 16 derived
-AST levels. Alias expansions count toward the node limit. Runtime vector lengths
+AST levels. A phrase can include up to eight modifier declarations within the
+source limit. Repeated references to an operand share its syntax node. Alias
+expansions count toward the node limit. Runtime vector lengths
 are independent of these parser bounds. Syntax errors include a zero-based byte
 offset into the original literal. A merely declared, unused alias need not
 instantiate a method and is not itself a validation guarantee.

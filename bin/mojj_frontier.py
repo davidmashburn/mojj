@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 
 from mojj_worklist import NAME
+from mojj_prompt import with_modifiers
 
 
 @dataclass(frozen=True)
@@ -68,7 +69,7 @@ class FrontierRules:
         self.rules[name] = rule
         return True
 
-    def call(self, sentence):
+    def call(self, sentence, modifiers=None):
         """Recognize a complete dyadic rule application with noun operands."""
         words = sentence.split()
         positions = [i for i, word in enumerate(words) if word in self.rules]
@@ -82,7 +83,7 @@ class FrontierRules:
             source = " ".join(parts)
             if len(parts) != 1 and not (source.startswith("(") and source.endswith(")")):
                 raise ValueError("group a compound frontier operand in parentheses")
-            return f"evaluate[{json.dumps(source)}](env)"
+            return f"evaluate[{json.dumps(with_modifiers(source, modifiers or {}))}](env)"
 
         left, right = operand(words[:i]), operand(words[i + 1:])
         if isinstance(rule, Choice):

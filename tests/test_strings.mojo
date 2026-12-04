@@ -8,6 +8,7 @@ from test_numeric_literals import test_numeric_literals
 from test_flood import test_flood
 from test_site_worklist import test_site_worklist
 from mojj import jj
+from mojj._syntax import parse
 from mojj.modifiers import Repeat
 from mojj.strings import Expr
 from mojj.nouns import Noun
@@ -310,12 +311,36 @@ def test_multiline_literals() raises:
     assert_equal(RMS.apply(3.0), 3.0)
 
 
+def test_authored_modifier_structure() raises:
+    comptime chain = "modifier twice f is f of f\nhalve twice twice twice twice twice twice twice"
+    var syntax = parse(String(chain))
+    assert_equal(syntax.error, "")
+    # Each derivation points twice at the same operand, even at the seventh level.
+    var node = syntax.root
+    for _ in range(7):
+        assert_equal(syntax.nodes[node].a, syntax.nodes[node].b)
+        assert_true(syntax.nodes[node].a > 0)
+        node = syntax.nodes[node].a
+    assert_equal(Expr["modifier twice f is f of f\nmodifier once g is g\nhalve once twice"].apply(20.0), 5.0)
+    assert_equal(Expr["modifier twice f is f of f\nmodifier across twice is twice\nincrement twice across"].apply(3.0), 5.0)
+    var rejected: List[String] = [
+        "modifier twice f is square\nhalve twice",
+        "modifier twice f is f of unknownName\nhalve twice",
+        "modifier twice f is f twice\nhalve twice",
+        "modifier twice f is f of f\n3 twice",
+        "modifier twice f is f\nmodifier twice g is g\nhalve twice",
+    ]
+    for bad in rejected:
+        assert_true(parse(String(bad), session=True).error != "")
+
+
 def main() raises:
     test_axis_registry()
     test_flood()
     test_site_worklist()
     test_numeric_literals()
     test_multiline_literals()
+    test_authored_modifier_structure()
     test_jj_data()
     test_jj_call_arity()
     test_trains_and_composition()
@@ -329,4 +354,4 @@ def main() raises:
     test_double_map_bits()
     test_owned_consumers()
     test_owned_identity()
-    print("PASS test_strings: 17 J semantic test groups")
+    print("PASS test_strings: J semantic test groups")

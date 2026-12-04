@@ -175,6 +175,22 @@ comptime EagerConv = Fork[
 ]
 
 
+def check_authored_modifiers() raises:
+    comptime area = "modifier betweenNeighbors f is behead f curtail\nsum of halve of plus betweenNeighbors"
+    comptime journey = "modifier betweenNeighbors f is behead f curtail\nsum of abs of minus betweenNeighbors"
+    comptime Area = Expr[area]
+    comptime Journey = Expr[journey]
+    comptime assert len(_Verb[area, Area.ast.root].adjacent_terms) == 2
+    comptime assert len(_Verb[journey, Journey.ast.root].adjacent_terms) == 2
+    assert_equal(Area.describe(), Expr["sum of halve of (behead plus curtail)"].describe())
+    assert_equal(Journey.describe(), Expr["sum of abs of (behead minus curtail)"].describe())
+    var samples = Noun(List[Float64]([1., 4., 2., 6.]))
+    same(Area.monad(samples), Noun(9.5))
+    same(Journey.monad(samples), Noun(9.))
+    same(Expr["modifier twice f is f of f\nminus twice"].dyad(Noun(7), Noun(3)), Noun(-4))
+    same(Expr["modifier twice f is f of f\nhalve twice twice"].monad(Noun(16.)), Noun(1.))
+
+
 def check_window_product() raises:
     comptime assert _is_window_product(Conv.ast, Conv.ast.root)
     comptime Correlation = Expr["((# @ [) ]\\ ]) (+/ . *) ["]
@@ -219,6 +235,7 @@ def check_window_product() raises:
 
 
 def main() raises:
+    check_authored_modifiers()
     check_window_product()
     check_vector_region()
     check_scalar_dyad_regions()

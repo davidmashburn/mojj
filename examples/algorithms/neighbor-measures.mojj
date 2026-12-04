@@ -1,0 +1,10 @@
+modifier betweenNeighbors f is behead f curtail
+
+steps is minus betweenNeighbors
+journey is sum of abs of steps
+area is sum of halve of plus betweenNeighbors
+
+samples is 1.0 4.0 2.0 6.0
+steps samples
+journey samples
+area samples

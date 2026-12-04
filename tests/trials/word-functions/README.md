@@ -42,6 +42,6 @@ python3 -B "$d/test_derive.py" -v
 
 Both commands emit `increment of (square of identity)`. On `2 3`, Mojj returns `[5, 10]`. Reversing the two verbs gives `[9, 16]`.
 
-This trial exercises recursion over words known before array execution. Data-dependent recursion would need a representation that survives into the compiled program. The normal prompt accepts the emitted sentences. Reading the experimental definitions requires `derive.py`.
+This trial exercises recursion over words known before array execution. Data-dependent recursion would need a representation that survives into the compiled program. The normal prompt accepts the emitted sentences. The recursive definitions in `fix.mojj` require `derive.py`. The [native neighbor measures example](../../../examples/algorithms/neighbor-measures.mojj) uses the one-verb modifier syntax directly.
 
 [A second trial](FOLLOWUP.md) uses one modifier in two array poems, compares two ways to express adaptive integration, and measures how nested modifiers affect compilation and execution.

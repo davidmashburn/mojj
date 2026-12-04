@@ -66,6 +66,15 @@ _TOKEN = re.compile(
     rf"|(?P<symbol>{_SYMBOL_PATTERN})"
     r"|(?P<word>[a-zA-Z][a-zA-Z0-9_]*)|\s+|."
 )
+_DECLARATION = re.compile(r"^\s*modifier\b(?:\s+([A-Za-z][A-Za-z0-9_]*))?(?:\s+([A-Za-z][A-Za-z0-9_]*))?")
+
+
+def with_modifiers(sentence, modifiers):
+    """Supply the native parser only the authored declarations a phrase uses."""
+    names = {match[0] for match in _TOKEN.finditer(sentence)
+             if match.lastgroup == "word"}
+    declarations = [declaration for name, declaration in modifiers.items() if name in names]
+    return "\n".join([*declarations, sentence])
 
 
 def expand_verbs(sentence, verbs):
@@ -88,12 +97,15 @@ def expand_verbs(sentence, verbs):
     return "".join(fragments)
 
 
-def highlight(line, verbs=()):
+def highlight(line, verbs=(), modifiers=()):
     """Color lexical roles even while a sentence is incomplete."""
     if line.strip() == ":quit":
         return [(Role.PLAIN.value, line)]
     fragments = []
     previous = None
+    declaration = _DECLARATION.match(line)
+    authored = declaration.group(1) if declaration else None
+    formal = declaration.group(2) if declaration else None
     for match in _TOKEN.finditer(line):
         token = match[0]
         role = Role.PLAIN
@@ -102,11 +114,15 @@ def highlight(line, verbs=()):
         elif match.lastgroup == "symbol":
             role = SYMBOLS[token]
         elif match.lastgroup == "word":
-            if token in MODIFIER_WORDS or (token == "axis" and previous in AXIS_VERBS):
+            if token == formal:
+                role = Role.VERB
+            elif (token in MODIFIER_WORDS or token in modifiers
+                    or (declaration and token in {"modifier", authored})
+                    or (token == "axis" and previous in AXIS_VERBS)):
                 role = Role.MODIFIER
             elif token in VERB_WORDS or token in verbs:
                 role = Role.VERB
-            elif token not in GROUP_WORDS:
+            elif token not in GROUP_WORDS and not (declaration and token == "is"):
                 role = Role.NOUN
         fragments.append((role.value, token))
         if not token.isspace():
@@ -114,7 +130,7 @@ def highlight(line, verbs=()):
     return fragments
 
 
-def highlighted_prompt(verbs):
+def highlighted_prompt(verbs, modifiers=()):
     from prompt_toolkit import PromptSession, print_formatted_text
     from prompt_toolkit.formatted_text import FormattedText
     from prompt_toolkit.lexers import Lexer
@@ -123,7 +139,7 @@ def highlighted_prompt(verbs):
     class MojjLexer(Lexer):
         def lex_document(self, document):
             lines = document.lines
-            return lambda i: highlight(lines[i], verbs) if 0 <= i < len(lines) else []
+            return lambda i: highlight(lines[i], verbs, modifiers) if 0 <= i < len(lines) else []
 
     style = Style.from_dict({
         "noun": "ansigreen",

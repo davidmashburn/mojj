@@ -41,6 +41,16 @@ def validate_name(name: String) raises:
         raise Error("reserved or invalid name: " + name)
 
 
+def validate_modifier[source: StringLiteral](env: Session, name: String) raises:
+    comptime ast = _Syntax[source, True].ast
+    comptime assert ast.error == "", ast.error
+    comptime assert ast.part == Part.VERB, "expected a verb modifier declaration"
+    validate_name(name)
+    for i in range(len(env.names)):
+        if env.names[i] == name:
+            raise Error("name already bound: " + name)
+
+
 def assign_phrase[source: StringLiteral](mut env: Session, name: String) raises -> Bool:
     comptime ast = _Syntax[source, True].ast
     comptime assert ast.error == "", ast.error
