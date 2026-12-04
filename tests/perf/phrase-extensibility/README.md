@@ -57,3 +57,5 @@ pixi run --locked mojo build -I src -Xlinker "$PWD/$out/count.dylib" \
   "$trial/allocations.mojo" -o "$out/allocations"
 DYLD_INSERT_LIBRARIES="$PWD/$out/count.dylib" "$out/allocations"
 ```
+
+The [seeded watershed study](../watershed/README.md) tries a program that must choose which pixel to visit next and remember which neighbors it has already claimed.

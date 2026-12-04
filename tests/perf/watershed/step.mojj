@@ -1,0 +1,9 @@
+slot =: numpy_argmin frontier gather surface
+site =: slot gather frontier
+frontier =: ((iota tally frontier) unequal slot) filter frontier
+vertical =: abs rows minus site gather rows
+horizontal =: abs columns minus site gather columns
+adjacent =: 1 equal vertical plus horizontal
+fresh =: adjacent and labels equal 0
+labels =: labels plus fresh times site gather labels
+frontier =: frontier append fresh filter sites

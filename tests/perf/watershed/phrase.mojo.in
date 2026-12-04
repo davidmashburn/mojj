@@ -1,0 +1,11 @@
+from mojj._session import Session, assign_phrase
+from mojj import Noun
+def flood(heights: List[Int], seeds: List[Int], width: Int) raises -> List[Int]:
+    var env = Session()
+    env.assign("surface", Noun(heights))
+    env.assign("labels", Noun(seeds))
+    env.assign("width", Noun(width))
+INITIALIZE_BLOCK
+    for _ in range(len(heights)):
+STEP_BLOCK
+    return env.lookup("labels").as_ints()

@@ -1,0 +1,8 @@
+for site in marked labels
+    enqueue site by 0
+while queued
+    site =: pop lowest
+    for near in four neighbors of site
+        if zero near gather labels
+            store successor of site gather labels at near
+            enqueue near by 0

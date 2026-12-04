@@ -1,0 +1,41 @@
+from std.sys import argv
+from std.time import perf_counter_ns
+
+
+def main() raises:
+    var args = argv()
+    var h = Int(args[1])
+    var w = Int(args[2])
+    var n = h * w
+    var reps = 0
+    if h < 1 or w < 1 or (len(args) != 3 + 2*n and len(args) != 4 + 2*n):
+        raise Error("expected positive height, width, one height and marker per pixel, and optional repetitions")
+    if len(args) == 4 + 2*n:
+        reps = Int(args[3 + 2*n])
+    var heights = List[Height]()
+    var seeds = List[Int]()
+    var seeded = False
+    for i in range(n):
+        var x = Int(args[3+i])
+        var m = Int(args[3+n+i])
+        if x < 0 or x > 255 or m < 0:
+            raise Error("expected uint8 heights and nonnegative seed labels")
+        heights.append(Height(x))
+        seeds.append(m)
+        seeded = seeded or m != 0
+    if not seeded:
+        raise Error("expected at least one seed")
+    var result = flood(heights, seeds, w)
+    if reps > 0:
+        var sink = 0
+        var start = perf_counter_ns()
+        for r in range(reps):
+            var labels = flood(heights, seeds, w)
+            sink += labels[r % n]
+        print(perf_counter_ns() - start, sink)
+    else:
+        for i in range(n):
+            if i > 0:
+                print(end=" ")
+            print(result[i], end="")
+        print()

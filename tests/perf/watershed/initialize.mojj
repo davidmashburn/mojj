@@ -1,0 +1,4 @@
+sites =: iota tally surface
+rows =: floor sites divide width
+columns =: width residue sites
+frontier =: (labels unequal 0) filter sites

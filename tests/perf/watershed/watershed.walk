@@ -1,0 +1,8 @@
+for site in marked labels
+    enqueue site by site gather surface
+while queued
+    site =: pop lowest
+    for near in four neighbors of site
+        if zero near gather labels
+            store site gather labels at near
+            enqueue near by near gather surface
