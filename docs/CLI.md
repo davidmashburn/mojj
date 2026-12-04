@@ -12,7 +12,7 @@ mojj&gt; <em>readings</em>
 mojj&gt; <em>doubled</em>
 [2, 4, 6, 8]</code></pre>
 
-A noun assignment evaluates the right side once. Reassigning `readings` does not recompute `doubled`; it retains the values calculated at its assignment. A failed assignment preserves the previous binding. Use `=:` for assignment and `=` for equality.
+A noun assignment evaluates the right side once. Reassigning `readings` does not recompute `doubled`; it retains the values calculated at its assignment. A failed assignment preserves the previous binding. Use `is` or `=:` to bind a name. Use `equal` or `=` to compare values.
 
 You can also name a verb, including a fork, and apply it on a later line.
 
@@ -66,6 +66,31 @@ mojj&gt; <strong>sum</strong> <ins>rank</ins> <em>1</em> <em>batches</em>
 [6, 14]</code></pre>
 
 Higher-rank arrays display their shape followed by the elements in row-major order. Enter `:quit` to leave the session. For a script, put the same commands in a text file without the prompts and run `pixi run mojj < readings.mojj`. Errors go to standard error. A script continues after a failed sentence and exits with a nonzero status if any sentence failed.
+
+## Describe a watershed with a footprint
+
+Run `pixi run mojj run examples/algorithms/footprint-watershed.mojj`. The final expression, `surface watershed markers`, returns a new label matrix with the shape of the surface. Heights are integers from 0 through 255. Positive markers supply the starting labels. A zero is available to claim.
+
+The example defines `footprint` as a cross in a 3×3 binary matrix. Each one selects a neighbor relative to the center. Change just that noun to `1 3 reshape 0 0 1` and each label can spread only to the right. Either dimension can be any positive odd size. Offsets that fall outside the image are skipped. A pixel no seed can reach stays zero.
+
+You can try two lines of the poem independently. With its original inputs, `0 fresh markers` returns `[1, 5]`, the still-unmarked neighbors of the upper-left pixel in row-major order. Given `waiting is 2 1 0` and `levels is 9 1 1`, `waiting chosen levels` returns site 2. Sites 2 and 1 tie for the lowest height, and site 2 arrived first. Changing `lowest` to `highest` in the definition picks site 0.
+
+The prompt and file runner compose these named frontier rules. A visit gives each fresh pixel its parent's label as it enters the queue. The traversal reads the footprint at the time of the call, so rebinding it changes the next flood. The compiler recognizes this composition and emits a sparse bucket traversal. This syntax is currently specific to frontier rules in the CLI. [Read the runnable poem](../examples/algorithms/footprint-watershed.mojj)
+
+## Visit sites in priority order
+
+`visit site from frontier by priorities` starts with the site IDs in `frontier`. Each visit binds `site` to the waiting ID with the lowest priority. IDs with equal priority leave in arrival order. The priority vector is evaluated once and holds an integer from 0 through 255 for each site, starting at site zero.
+
+<pre data-mojj="mojj"><code><em>priorities</em> =: <em>9</em> <em>1</em> <em>1</em>
+<em>frontier</em> =: <em>2</em> <em>1</em> <em>0</em>
+<em>order</em> =: <strong>iota</strong> <em>0</em>
+<em>visit</em> <em>site</em> <em>from</em> <em>frontier</em> <em>by</em> <em>priorities</em>
+    <em>order</em> =: <em>order</em> <strong>append</strong> <em>site</em>
+<em>order</em></code></pre>
+
+This prints `[2, 1, 0]`. To schedule more work inside the block, write `enqueue` followed by a noun sentence producing one site ID or a vector of IDs. A waiting site keeps its place if enqueued again. Once popped, it can be scheduled again. The block ends when the queue empties.
+
+Indent each body statement by four spaces. Assignments and enqueues run in written order and use the current bindings. Assignments remain visible after the block, including any that completed before an error. A blank line submits the block at the interactive prompt. In a file, the next unindented statement or end of file closes it. Run a file with `pixi run mojj run FILE`. [Watershed with a growing frontier](../examples/algorithms/worklist-watershed.mojj)
 
 ## How execution works
 

@@ -1,0 +1,21 @@
+surface is 4 5 reshape 2 1 1 8 2  4 0 6 3 1  5 2 7 0 3  2 8 2 4 1
+markers is 4 5 reshape 7 0 0 0 3  0 0 0 0 0  0 0 0 0 0  0 0 9 0 0
+
+dimensions is shape surface
+width is tail dimensions
+priorities is ravel surface
+labels is ravel markers
+sites is iota tally labels
+rows is floor sites divide width
+columns is width residue sites
+frontier is (labels unequal 0) filter sites
+
+visit site from frontier by priorities
+    vertical is abs rows minus site gather rows
+    horizontal is abs columns minus site gather columns
+    adjacent is 1 equal vertical plus horizontal
+    fresh is adjacent and labels equal 0
+    labels is labels plus fresh times site gather labels
+    enqueue fresh filter sites
+
+dimensions reshape labels

@@ -1,0 +1,8 @@
+begin is label from markers then queue marked sites in reading order
+
+choose is take oldest among lowest on surface
+claim is give unmarked four neighbors the chosen label
+visit is choose then claim then queue newly claimed sites in reading order
+
+flood is visit until frontier empty
+watershed is begin then flood then return label grid

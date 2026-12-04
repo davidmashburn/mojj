@@ -5,17 +5,18 @@ import errno
 import hashlib
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
 from importlib.util import find_spec
 from pathlib import Path
+from textwrap import indent
 
+from mojj_frontier import FrontierRules
 from mojj_prompt import expand_verbs
+from mojj_worklist import ASSIGN, VISIT, lower_visit
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSIGN = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)\s*=:(.*)$", re.DOTALL)
 DONE = "__MOJJ_REPL_DONE__"
 OK = "__MOJJ_REPL_OK__"
 ERROR = "__MOJJ_REPL_ERROR__"
@@ -48,7 +49,7 @@ def exchange(proc, code):
     return lines
 
 
-def submit(proc, sentence, verbs):
+def submit(proc, sentence, verbs, frontier):
     assignment = ASSIGN.fullmatch(sentence)
     if assignment:
         name, sentence = assignment.groups()
@@ -56,27 +57,54 @@ def submit(proc, sentence, verbs):
     # phrases. Quoting also keeps input inside a literal at the REPL boundary.
     if any(not c.isascii() or (ord(c) < 32 and c not in "\t\n\r") for c in sentence):
         raise ValueError("expected an ASCII Mojj phrase")
-    sentence = expand_verbs(sentence, verbs).strip()
-    literal = json.dumps(sentence)
-    if assignment:
-        action = (f'if assign_phrase[{literal}](env, "{name}"):\n'
-                  f'        print("{VERB}")')
+    rule = frontier.parse(sentence) if assignment else None
+    if rule is not None:
+        action = f'validate_name("{name}")\n    env.forget("{name}")'
     else:
-        action = (f'var value = evaluate[{literal}](env)\n'
-                  '    print("result> ", end="")\n    display(value)')
+        sentence = expand_verbs(sentence, verbs).strip()
+        literal = json.dumps(sentence)
+        call = frontier.call(sentence)
+        if call and assignment:
+            action = f'env.assign("{name}", {call})'
+        elif assignment:
+            action = (f'if assign_phrase[{literal}](env, "{name}"):\n'
+                      f'        print("{VERB}")')
+        else:
+            value = call or f'evaluate[{literal}](env)'
+            action = (f'var value = {value}\n'
+                      '    print("result> ", end="")\n    display(value)')
     lines = exchange(proc, f'try:\n    {action}\nexcept e:\n    print("{ERROR}", e, sep="")')
     if assignment:
+        if rule is None:
+            frontier.rules.pop(name, None)
+        else:
+            frontier.rules[name] = rule
         if VERB in lines:
             verbs[name] = sentence
         else:
             verbs.pop(name, None)
 
 
-def interact(proc):
-    interactive = sys.stdin.isatty()
+def interact(proc, source):
+    interactive = source is sys.stdin and source.isatty()
     failed = False
     verbs = {}
+    frontier = FrontierRules()
     pending = []
+    visit = []
+
+    def finish_visit():
+        nonlocal failed
+        if visit:
+            try:
+                code = lower_visit(visit[0], visit[1:], verbs)
+                exchange(proc, 'try:\n' + indent(code, "    ") +
+                         f'\nexcept e:\n    print("{ERROR}", e, sep="")')
+            except ValueError as exc:
+                print(exc, file=sys.stderr, flush=True)
+                failed = True
+            visit.clear()
+
     read_line = input
     if interactive:
         print("Mojj (Mojo REPL)   name =: sentence   :quit to exit")
@@ -92,16 +120,27 @@ def interact(proc):
     while True:
         try:
             if interactive:
-                entry = read_line("... " if pending else "mojj> ")
+                entry = read_line("... " if pending or visit else "mojj> ")
             else:
-                entry = next(sys.stdin).rstrip("\n")
+                entry = next(source).rstrip("\n")
         except (EOFError, StopIteration):
+            finish_visit()
             if pending:
                 print("incomplete multiline phrase", file=sys.stderr)
                 failed = True
             break
         # Bracketed paste can deliver several physical lines in one read.
         for line in entry.split("\n"):
+            if visit:
+                if line.strip() and line[0].isspace():
+                    visit.append(line)
+                    continue
+                if not line.strip() and not interactive:
+                    continue
+                finish_visit()
+            if not pending and VISIT.fullmatch(line.rstrip()):
+                visit.append(line.strip())
+                continue
             if line.strip() == ":quit":
                 return int(failed and not interactive)
             pending.append(line)
@@ -111,7 +150,7 @@ def interact(proc):
             pending.clear()
             if sentence:
                 try:
-                    submit(proc, sentence, verbs)
+                    submit(proc, sentence, verbs, frontier)
                 except ValueError as exc:
                     print(exc, file=sys.stderr, flush=True)
                     failed = True
@@ -182,19 +221,27 @@ def main():
     if sys.argv[1:] in (["--help"], ["-h"]):
         print(__doc__)
         print("Usage: mojj < script.mojj   (or run interactively)")
+        print("       mojj run FILE")
         print("       mojj explain [--html] (PHRASE | --stdin)")
         return 0
-    if sys.argv[1:]:
-        print("usage: mojj [--help] [explain ...]", file=sys.stderr)
+    if sys.argv[1:2] == ["run"] and len(sys.argv) == 3 and sys.argv[2] != "-":
+        with open(sys.argv[2], encoding="utf-8") as script:
+            return run(script)
+    if sys.argv[1:] not in ([], ["run", "-"]):
+        print("usage: mojj [run FILE | explain ...]", file=sys.stderr)
         return 2
+    return run(sys.stdin)
+
+
+def run(source):
     with subprocess.Popen(
         ["pixi", "run", "mojo", "repl"], cwd=ROOT / "src",
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, errors="replace",
     ) as proc:
         try:
-            exchange(proc, "from mojj._session import Session, assign_phrase, evaluate, display\nvar env = Session()")
-            return interact(proc)
+            exchange(proc, "from mojj._session import Session, assign_phrase, evaluate, display, validate_name\nfrom mojj._site_worklist import SiteWorklist, frontier_choice\nfrom mojj._footprint_flood import footprint_flood, footprint_neighbors\nfrom mojj import Noun\nvar env = Session()")
+            return interact(proc, source)
         finally:
             if proc.poll() is None:
                 try:

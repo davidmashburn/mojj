@@ -45,7 +45,7 @@ AXIS_VERBS = frozenset({
 })
 VERB_WORDS = VERB_WORDS | AXIS_VERBS
 MODIFIER_WORDS = frozenset("""
-    atop bind infix insert of outfix prefix rank reflex repeat scan suffix table
+    atop bind flood infix insert of outfix prefix rank reflex repeat scan suffix table
 """.split())
 GROUP_WORDS = {"group", "end"}
 

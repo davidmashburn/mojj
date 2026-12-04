@@ -2,7 +2,11 @@
 
 Mojj is a pre-alpha, J-inspired numerical library in Mojo. Its goal is to let
 you write an algorithm as a short phrase of words with little punctuation.
-You can read the phrase aloud and change a word to change the calculation.
+The design goal is to compress the ideas of an algorithm until you can read
+the program aloud and hear how it works. In the watershed poem,
+`oldest among lowest` picks the lowest waiting pixel and breaks ties by
+arrival order. Change `lowest` to `highest` and the tie rule still holds.
+
 The phrase itself is the program. The aim is for the compiler to make it
 competitive with a hand-tuned implementation. Today Mojj offers compiled
 phrases and a separate typed composition API.
@@ -27,6 +31,9 @@ mojj&gt; <strong>sum</strong> <ins>prefix</ins> <em>v</em>
 [1, 3, 6, 10]</code></pre>
 
 See [the command-line guide](docs/CLI.md) for assignment, multiline input, scripts, and the equivalent Mojo REPL code.
+
+A watershed can describe its neighborhood with a small array. The ones in its footprint say where a label can spread. The poem names which waiting pixel wins a tie, which neighbors inherit its label, and when the flood is complete. Run it with `pixi run mojj run examples/algorithms/footprint-watershed.mojj`. [Read the poem](examples/algorithms/footprint-watershed.mojj) · [See the label checks and timings](tests/perf/watershed/README.md#compile-the-footprint-poem)
+
 
 ## First example
 

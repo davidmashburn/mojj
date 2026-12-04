@@ -103,6 +103,7 @@ form a verb by conjunction.
 | <code data-mojj><ins>reflex</ins></code> | <code data-mojj><ins>&#126;</ins></code> | Adverb | Apply a dyad to the same argument twice, or swap its arguments |
 | <code data-mojj><ins>rank</ins></code> | <code data-mojj><ins>"</ins></code> | Conjunction | Apply a verb to cells of specified ranks |
 | <ins>axis</ins> | — | Conjunction | Select a dimension for a supported array verb |
+| <ins>flood</ins> | — | Conjunction | Grow labeled regions using a priority verb and a child-label verb |
 | <code data-mojj><ins>prefix</ins></code> | <code data-mojj><ins>&#92;</ins></code> | Adverb | Prefixes, sliding windows, or disjoint blocks |
 | <code data-mojj><ins>suffix</ins></code> | <code data-mojj><ins>&#92;.</ins></code> | Adverb | Suffixes or complements of windows |
 | <code data-mojj><strong>dot</strong></code> | <code data-mojj><strong>+</strong><ins>/</ins> <ins>.</ins> <strong>&#42;</strong></code> | Verb | Contract the last left and first right axes |
@@ -110,6 +111,19 @@ form a verb by conjunction.
 
 In the spelling `+/ . *`, the adverb `/` derives `+/` and the conjunction
 `.` combines `+/` and `*`. The single word `dot` names the resulting verb.
+
+In `surface (priority flood childLabel) seeds`, both arguments are nonempty
+matrices of the same shape. Each can contain integers or Booleans (0 and 1).
+Heights in `surface` range from 0 to 255.
+In `seeds`, positive integers label the starting pixels and zero marks
+unclaimed pixels. Supply at least one seed. The result is a new label matrix.
+The left verb maps each pixel's height to an integer priority from 0 to 255.
+The right verb maps a parent's label to the positive integer label its newly
+claimed neighbors receive. The lowest priority visits first. Ties follow
+arrival order, starting with seeds in row-major order and visiting neighbors
+up, left, right, then down. [Runnable watershed example](../examples/algorithms/watershed.mojj)
+
+For a flood whose neighbor and labeling rules are themselves Mojj sentences, use the CLI’s [priority worklist block](CLI.md#visit-sites-in-priority-order). Its body can read and update several named arrays on each visit.
 
 Use `u ^: n`, `u repeat n`, or the typed `jj.Repeat[Op, n]` for a literal integer
 from 0 through 1024. Each step uses the noun produced by the previous step.

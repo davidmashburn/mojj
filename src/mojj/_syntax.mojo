@@ -143,6 +143,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     comptime NUMPY_TAKE_ALONG_AXIS = Self(97)
     comptime NUMPY_TRAPEZOID = Self(98)
     comptime SCIPY_INTEGRATE_TRAPEZOID = Self(99)
+    comptime FLOOD = Self(100)
 
     def is_statistic(self) -> Bool:
         return (
@@ -733,6 +734,11 @@ struct Syntax:
                         Term(Part.CONJUNCTION, start, kind=Kind.ATOP)
                     )
                     continue
+                elif word == "flood":
+                    self.tokens.append(
+                        Term(Part.CONJUNCTION, start, kind=Kind.FLOOD)
+                    )
+                    continue
                 elif word == "bind":
                     self.tokens.append(
                         Term(Part.CONJUNCTION, start, kind=Kind.BIND)
@@ -1236,7 +1242,10 @@ struct Syntax:
                         "dot requires +/ on the left and * on the right",
                     )
             elif q.part != Part.VERB or s.part != Part.VERB:
-                self.fail(r.position, "composition requires two verbs")
+                if kind == Kind.FLOOD:
+                    self.fail(r.position, "flood requires two policy verbs")
+                else:
+                    self.fail(r.position, "composition requires two verbs")
             if self.is_cap(q) or self.is_cap(s):
                 self.fail(
                     r.position,

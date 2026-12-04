@@ -1,0 +1,5 @@
+watershed is identity flood identity
+surface is 1 4 reshape 1 0 0 1
+seeds is 1 4 reshape 7 0 0 3
+labels is surface watershed seeds
+labels

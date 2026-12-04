@@ -27,6 +27,13 @@ struct Session:
         self.names.append(name)
         self.values.append(value^)
 
+    def forget(mut self, name: String):
+        for i in range(len(self.names)):
+            if self.names[i] == name:
+                _ = self.names.pop(i)
+                _ = self.values.pop(i)
+                break
+
 
 def validate_name(name: String) raises:
     var ast = parse(name, True)
@@ -42,11 +49,7 @@ def assign_phrase[source: StringLiteral](mut env: Session, name: String) raises 
         comptime for i in range(len(ast.nodes)):
             comptime if ast.nodes[i].kind == Kind.NAME:
                 raise Error("session names in a derived verb require a literal operand")
-        for i in range(len(env.names)):
-            if env.names[i] == name:
-                _ = env.names.pop(i)
-                _ = env.values.pop(i)
-                break
+        env.forget(name)
         return True
     else:
         var value = evaluate[source](env)

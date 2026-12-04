@@ -4,6 +4,7 @@ import math
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
 from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, highlight
+from mojj_frontier import FrontierRules
+from mojj_worklist import lower_visit
 
 
 class HighlightTest(unittest.TestCase):
@@ -134,6 +137,94 @@ class HighlightTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_visit_statement_errors(self):
+        header = "visit site from seeds by levels"
+        for body, diagnostic in [
+            ([], "indented body"),
+            (["  enqueue site"], "four spaces"),
+            (["    site =: 5"], "current site"),
+            (["    sum site"], "noun assignment or enqueue"),
+            (["    enqueue"], "noun assignment or enqueue"),
+            (["    current =: 0"], "noun names"),
+        ]:
+            with self.subTest(body=body), self.assertRaisesRegex(ValueError, diagnostic):
+                lower_visit(header, body, {"current": "tally"})
+
+    def test_standalone_watershed(self):
+        program = (ROOT / "examples/algorithms/watershed.mojj").read_text()
+        result = subprocess.run([ROOT / "bin" / "mojj"], input=program, text=True,
+                                capture_output=True, timeout=180)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["shape [1, 4] [7, 7, 7, 3]"])
+
+    def test_footprint_watershed(self):
+        program = (ROOT / "examples/algorithms/footprint-watershed.mojj").read_text()
+        variations = """
+0 fresh markers
+surface is 1 4 reshape 1 0 0 1
+markers is 1 4 reshape 7 0 0 3
+surface watershed markers
+top is oldest among highest
+near is unmarked neighbors of top under footprint
+spread is label near from top and enqueue near
+ridges is spread until frontier empty
+surface ridges markers
+footprint is 1 3 reshape 1 0 0
+surface watershed markers
+markers
+waiting is 2 1 0
+levels is 9 1 1
+waiting chosen levels
+waiting top levels
+"""
+        run = subprocess.run([ROOT / "bin/mojj"], input=program + variations,
+                             capture_output=True, text=True, timeout=240)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.splitlines(), [
+            "shape [4, 5] [7, 7, 7, 7, 3, 7, 7, 7, 3, 3, 7, 7, 9, 3, 3, 7, 9, 9, 9, 3]",
+            "[1, 5]", "shape [1, 4] [7, 7, 7, 3]", "shape [1, 4] [7, 7, 3, 3]",
+            "shape [1, 4] [7, 3, 3, 3]", "shape [1, 4] [7, 0, 0, 3]", "2", "0",
+        ])
+
+    def test_frontier_composition_errors(self):
+        rules = FrontierRules()
+        rules.define("first", "oldest among lowest")
+        rules.define("last", "oldest among highest")
+        rules.define("near", "unmarked neighbors of first under mask")
+        for phrase, message in [
+            ("label near from last and enqueue near", "same neighbors"),
+            ("label near from first and enqueue other", "same neighbors"),
+            ("near until frontier empty", "visit rule"),
+            ("unmarked neighbors of missing under mask", "choice rule"),
+        ]:
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, message):
+                rules.parse(phrase)
+
+    def test_worklist_program(self):
+        watershed = ROOT / "examples/algorithms/worklist-watershed.mojj"
+        # The second block uses the same scheduler without an image or labels.
+        extra = """levels =: 2 1 1
+starts =: 0
+more =: 2 1 2
+order =: iota 0
+record =: append
+visit task from starts by levels
+    order =: order record task
+    enqueue more
+    more =: iota 0
+order
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "program.mojj"
+            path.write_text(watershed.read_text() + "\n" + extra)
+            run = subprocess.run([ROOT / "bin/mojj", "run", path], capture_output=True,
+                                 text=True, timeout=240)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.splitlines(), [
+            "shape [4, 5] [7, 7, 7, 7, 3, 7, 7, 7, 3, 3, 7, 7, 9, 3, 3, 7, 9, 9, 9, 3]",
+            "[0, 2, 1]",
+        ])
+
     def test_session(self):
         commands = """v =: 1 2 3 4
 snapshot =: v

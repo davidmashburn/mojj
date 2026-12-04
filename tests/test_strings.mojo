@@ -5,6 +5,8 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true, assert_raises
 from test_axis_registry import test_axis_registry
 from test_numeric_literals import test_numeric_literals
+from test_flood import test_flood
+from test_site_worklist import test_site_worklist
 from mojj import jj
 from mojj.modifiers import Repeat
 from mojj.strings import Expr
@@ -310,6 +312,8 @@ def test_multiline_literals() raises:
 
 def main() raises:
     test_axis_registry()
+    test_flood()
+    test_site_worklist()
     test_numeric_literals()
     test_multiline_literals()
     test_jj_data()
@@ -325,4 +329,4 @@ def main() raises:
     test_double_map_bits()
     test_owned_consumers()
     test_owned_identity()
-    print("PASS test_strings: 16 J semantic test groups")
+    print("PASS test_strings: 17 J semantic test groups")
