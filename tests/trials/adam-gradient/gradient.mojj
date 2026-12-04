@@ -1,0 +1,1 @@
+gradient is (minus bind 0.25 1.25) of (identity plus (halve of reverse))

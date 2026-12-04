@@ -18,3 +18,21 @@ Naming `neighbors` made it a word you could use in `area`. The first test of Moj
 The second test is speed. The compiler recognizes the pattern in `area` and reads neighboring samples as it sums. The same rule works for `sum of abs of (behead minus curtail)`, the total distance traveled by a sequence that can change direction. On one Apple M4 with 8,192 Float64 samples, the compiled area phrase took about 5.3 microseconds and total variation about 5.8 microseconds. Both met the target of taking at most 10% longer than a hand-written Mojo loop with the same arithmetic and grouping. The challenge is to get that result for the next algorithm someone writes. [Examples, measurements and limits](../tests/perf/phrase-extensibility/README.md)
 
 [Try naming your own verbs](CLI.md) or [compare longer algorithms side by side](ALGORITHMS.md).
+
+## Writing a whole algorithm
+
+Start a runnable example with Mojj words such as `divide`, `bind`, and `gather`. For an iterative algorithm, include how the state starts, how one step changes it, and how the program reaches its result. The [dense Adam example](../examples/algorithms/adam.mojj) names its step `adam is move of remember`. Read it from the input outward: update the optimizer's memory, then move the weights using that updated memory. A fixed training run reads `(adam repeat 100) initial`.
+
+When a phrase is hard to explain, look at the data it builds. Adam starts with a row of weights, two powers initialized to one, and two moments initialized to zero. Each of the last four rows is constant and as wide as the weights. That observation gives the initializer its shape:
+
+```text
+constantRows is (left rank 0) table
+powersAndMoments is 1 1 0 0 constantRows w
+initial is w append powersAndMoments
+```
+
+With three weights, predict five rows of width three. With two weights, the same four constants describe rows of width two. A name like `constantRows` earns its place by telling the reader how the shape changes on the next input.
+
+When helping someone revise a phrase, show the runnable expression early. Carry the reader's choices into each revision. For Adam, the two moments can share an equation inside the step while the caller still reads `adam repeat 100`. If the reader asks why a line is awkward, draw its result on a tiny input and try another way to build it. A suggestion to append five rows tells you which shape the reader wants. Verify how `append` handles vectors, then look for the clearest way to produce that shape.
+
+Check the initialized state and every state row against a reference after one step and several steps. Name the entry point you ran. A verb applied through Mojo's `Expr` API and a complete prompt sentence can hit different compiler limits, as the [Adam regression trial](../tests/trials/adam-gradient/README.md) shows. A speed comparison needs its own measurement.
