@@ -1,0 +1,14 @@
+notBit is nand reflex
+both is notBit of nand
+either is (notBit of left) nand (notBit of right)
+neither is notBit of either
+
+notBit 0 1
+0 0 1 1 both 0 1 0 1
+0 0 1 1 either 0 1 0 1
+0 0 1 1 neither 0 1 0 1
+
+belowOne is less bind 1
+bothFromOrder is (belowOne of left) less right
+nandFromOrder is belowOne of bothFromOrder
+0 0 1 1 nandFromOrder 0 1 0 1

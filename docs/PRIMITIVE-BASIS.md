@@ -1,0 +1,51 @@
+# Which operations does Mojj need?
+
+A minimum is meaningful once we fix what a definition may use. If a single primitive can interpret an encoded Mojj program, a count of one hides the whole language inside it. For each candidate below, count the supplied operations, give an executable derivation, and identify what breaks when an operation is removed. Readability then decides which derived words a programmer should see.
+
+## Boolean truth functions
+
+On inputs already known to be bits, **integer less-than and the constant one suffice to derive every Boolean truth function**. No additional Boolean gate is required if the language already has that comparison, admits bits as 0 and 1, and can select, reuse and compose inputs.
+
+Start with a useful property of two bits. The only pair for which `left < right` is true is `(0, 1)`. Comparing a bit with one therefore flips it. Flipping the left bit before comparing makes the comparison true exactly on the original pair `(1, 1)`. That gives AND. Negating AND gives NAND.
+
+```text
+belowOne is less bind 1
+bothFromOrder is (belowOne of left) less right
+nandFromOrder is belowOne of bothFromOrder
+```
+
+Read `0 0 1 1 nandFromOrder 0 1 0 1` across the four possible pairs. Its result is `[True, True, True, False]`. The Boolean scalar kernels use the same integer order as integer comparisons. Complement on bits is negation, AND uses the comparison above, NAND negates AND, OR applies NAND to the negated arguments, and NOR negates OR. These names keep the intermediate ideas visible. [Implementation](../src/mojj/predicates.mojo) · [Runnable Mojj definitions](../tests/trials/primitive-basis/boolean.mojj)
+
+### Where the lower bound changes
+
+Suppose the only free operations are selecting an argument, reusing it, and composing expressions. With zero gates, induction on expression construction leaves only projections. Neither projection can negate a bit. With one binary gate, NAND alone suffices. Tie its inputs together for NOT, negate NAND for AND, and NAND the two negated inputs for OR. Any Boolean function of finitely many inputs can be written as a disjunction of conjunctions of literals. For positive arity, constants can also be built as `x OR NOT x` and its negation.
+
+The exact count depends on what else is free. The checker enumerates each of the 16 possible binary gates, starts with the available truth tables, and repeatedly adds all compositions until the set stops growing. Each new table has a corresponding expression. Conversely, induction on expression depth shows that the closure contains the table of every expression. Reaching all 16 binary tables includes AND, OR and negation, so it proves completeness for positive arity.
+
+| Starting operations | Minimum number of added binary gates | Complete single gates |
+| --- | ---: | --- |
+| Two projections | 1 | NAND and NOR |
+| Two projections and both Boolean constants | 1 | Six, including strict less-than |
+| Two projections, integer less-than on bits, and one | 0 | AND and NOT are constructed above |
+
+With constants alone, expressions still return only a constant or one of their inputs, which proves the second lower bound. Run `python3 tests/trials/primitive-basis/boolean.py` to reproduce the classification. [Exhaustive checker](../tests/trials/primitive-basis/boolean.py)
+
+The pair **{less-than, one} is inclusion-minimal** when only wiring is free and all values are bits. Remove the constant and every remaining expression returns zero on all-zero inputs. Both projections return zero, and comparing two zeros returns false. Such an expression cannot implement NOT. Remove less-than and the only results available are an input or the constant one, which also cannot implement NOT. Neither member can be dropped from this pair, even though a different basis, {NAND}, has fewer members. Mojj already supplies integer order and one for other words. Whether either can be derived from the rest of Mojj is a separate question.
+
+### What a public word adds
+
+Mojj accepts numeric 0 and 1 at its Boolean dyads, including a documented tolerance near floating-point one. Both inputs must satisfy that domain. For example, `0 and 2` raises an error even though the left bit alone determines the truth result. The order formula above assumes validation has already happened. Numeric complement of the integer 2 returns −1, and empty insertion has an identity for AND and OR while NAND and NOR raise an error. Shape agreement, result dtype, empty inputs and these additional meanings belong to the public verb. [Boundary and truth-table tests](../tests/test_predicates.mojo)
+
+## What the first pass establishes for arrays
+
+A lower bound can identify a *capability* before it identifies a particular primitive. For example, any expression built solely by composing shape-preserving unary elementwise verbs preserves input shape, by induction. Applied to a three-element vector it cannot implement `tally`, which returns a scalar. The full basis therefore needs some route outside that restricted class. This argument leaves open whether counting, shape observation, selection or traversal supplies it.
+
+Given shape observation, monadic tally itself is derivable. Take the shape, append a one, and read the first entry.
+
+```text
+leadingCount is head of (append bind 1) of shape
+```
+
+An atom has no axes, so the appended one becomes its count. For every positive rank, the first axis supplies the count. A 2-by-0 matrix thus has two leading items and a 0-by-2 matrix has zero, even though both contain zero atoms. The runnable phrase returned `1 3 0 2 2 0` for an atom, a three-item list, an empty list, and matrices of shapes 2-by-3, 2-by-0 and 0-by-2 respectively. The public dyad already delegates to `Copy` for replication. [Runnable tally derivation](../tests/trials/primitive-basis/tally.mojj) · [Public tally](../src/mojj/verbs.mojo)
+
+Likewise, the familiar formula “square is multiply with a repeated input” describes one valence. Mojj gives the same verb a dyadic NAND meaning. A definition for the whole word must account for both, along with dtype and overflow behavior. The whole-language basis remains open. [Square implementation](../src/mojj/verbs.mojo)

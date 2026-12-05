@@ -46,13 +46,17 @@ struct _Relation(Equatable, ImplicitlyCopyable):
     comptime UNORDERED = Self(2)
 
 
+def _integer_less(left: Int, right: Int) -> Bool:
+    return left < right
+
+
 def _compare(left: Noun, right: Noun) raises -> _Relation:
     if not left.is_float64() and not right.is_float64():
         var a = _numeric_int(left)
         var b = _numeric_int(right)
         if a == b:
             return _Relation.EQUAL
-        return _Relation.LESS if a < b else _Relation.GREATER
+        return _Relation.LESS if _integer_less(a, b) else _Relation.GREATER
     var a = left.as_float()
     var b = right.as_float()
     if tolerant_equal(a, b):
@@ -201,6 +205,25 @@ struct MatchHalve(AtomicKernel):
         return WHOLE_NOUN_RANK
 
 
+# Scalar truth functions. Domain conversion and rank lifting happen at the
+# verb boundary, so these definitions operate only on validated bits.
+def _not(value: Bool) -> Bool:
+    return _integer_less(Int(value), 1)
+
+
+def _and(left: Bool, right: Bool) -> Bool:
+    # For bits, a < b holds only on (0, 1).
+    return _integer_less(Int(_not(left)), Int(right))
+
+
+def _nand(left: Bool, right: Bool) -> Bool:
+    return _not(_and(left, right))
+
+
+def _or(left: Bool, right: Bool) -> Bool:
+    return _nand(_not(left), _not(right))
+
+
 struct Complement(AtomicKernel):
     """Boolean not or the numeric complement 1-y."""
 
@@ -215,7 +238,7 @@ struct Complement(AtomicKernel):
     @staticmethod
     def scalar_monad(y: Noun) raises -> Noun:
         if y.is_bool():
-            return Noun(not y.as_bool())
+            return Noun(_not(y.as_bool()))
         if y.is_int():
             return Noun(_checked_sub(1, y.as_int(), "complement"))
         return Noun(1.0 - y.as_float())
@@ -266,13 +289,13 @@ struct _Boolean[kind: Int](AtomicKernel):
         var left = boolean_value(x)
         var right = boolean_value(y)
         comptime if Self.kind == _BooleanKind.OR:
-            return Noun(left or right)
+            return Noun(_or(left, right))
         elif Self.kind == _BooleanKind.AND:
-            return Noun(left and right)
+            return Noun(_and(left, right))
         elif Self.kind == _BooleanKind.NOR:
-            return Noun(not (left or right))
+            return Noun(_not(_or(left, right)))
         else:
-            return Noun(not (left and right))
+            return Noun(_nand(left, right))
 
     @staticmethod
     def insert_identity(dtype: NounDType) raises -> Noun:

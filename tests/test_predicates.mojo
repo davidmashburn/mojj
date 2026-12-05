@@ -122,6 +122,16 @@ def test_match_and_numeric_monads() raises:
 
 
 def test_boolean_verbs_and_insert() raises:
+    for left in [False, True]:
+        for right in [False, True]:
+            var x = Noun(left)
+            var y = Noun(right)
+            assert_bool_scalar(Nand.dyad(x, y), not (left and right))
+            assert_bool_scalar(Nor.dyad(x, y), not (left or right))
+            assert_bool_scalar(And.dyad(x, y), left and right)
+            assert_bool_scalar(Or.dyad(x, y), left or right)
+            assert_bool_scalar(Complement.monad(x), not left)
+
     var flags = Noun(List[Bool]([True, False, True]))
     assert_bool_vector(Complement.monad(flags), [False, True, False])
     assert_equal(
