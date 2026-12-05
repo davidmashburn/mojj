@@ -11,6 +11,10 @@ The phrase itself is the program. The aim is for the compiler to make it
 competitive with a hand-tuned implementation. Today Mojj offers compiled
 phrases and a separate typed composition API.
 
+Mojj's design goal is to build its vocabulary from a minimal set of primitives
+and show how each derived word is made. For example, `sum` is `plus insert`,
+and `mean` is the fork `sum divide tally`.
+
 [The project goal](docs/PROJECT-GOAL.md) walks through a three-line example
 and shows how to judge its readability and speed.
 

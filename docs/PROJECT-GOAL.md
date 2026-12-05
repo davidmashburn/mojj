@@ -19,6 +19,14 @@ The second test is speed. The compiler recognizes the pattern in `area` and read
 
 [Try naming your own verbs](CLI.md) or [compare longer algorithms side by side](ALGORITHMS.md).
 
+## Build the vocabulary from primitives
+
+Mojj aims for a minimal basis of array operations and ways to combine them. A reader should be able to start at a public word, expand its definition one step at a time, and see which primitives supply its behavior. The current implementation already does this for part of the vocabulary. A complete basis for Mojj is still open.
+
+Take the mean of four readings. The fork `sum divide tally` computes their sum on one branch and their count on the other, then divides. Expand `sum` once more and you get `plus insert`, which adds the readings by folding from the right. On `1.0 2.0 3.0 4.0` the two branches give 10 and 4, so the result is 2.5. Mojj actually builds this tree for `mean`. Its expression tests check the tree as well as the result, including NaN for the mean of an empty Float64 vector. [Parser expansion](../src/mojj/_syntax.mojo) · [Executable checks](../tests/test_strings.mojo)
+
+When adding a word, publish its defining phrase if the existing vocabulary can express it. Check that the expansion preserves the supported one- and two-argument meanings, ranks, shapes, numeric behavior and errors. When a primitive is needed, document the missing operation and an input that reveals the gap. A compiler can give a common phrase a fast implementation while keeping the expansion as its definition and correctness reference.
+
 ## Writing a whole algorithm
 
 Start a runnable example with Mojj words such as `divide`, `bind`, and `gather`. For an iterative algorithm, include how the state starts, how one step changes it, and how the program reaches its result. The [dense Adam example](../examples/algorithms/adam.mojj) names its step `adam is move of remember`. Read it from the input outward: update the optimizer's memory, then move the weights using that updated memory. A fixed training run reads `(adam repeat 100) initial`.
