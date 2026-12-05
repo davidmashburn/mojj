@@ -1,0 +1,16 @@
+selfProduct is times reflex
+selfSum is plus reflex
+halfByTimes is times bind 0.5
+halfByDivide is divide bind 2
+
+selfProduct 3
+square 3
+selfSum 4
+double 4
+halfByTimes 4
+halfByDivide 4
+halve 4
+
+5 minimum 2
+5 maximum 2
+3 minimum 5.2
