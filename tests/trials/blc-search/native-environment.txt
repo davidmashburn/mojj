@@ -1,0 +1,30 @@
+Captured UTC: 2026-12-05T07:15:23.310855+00:00
+Architecture: arm64
+Command: git rev-parse HEAD
+b67a16bf6eabd21cbdcc64db20f958112f570dad
+Command: pixi run --locked mojo --version
+Mojo 1.1.0 (8189361e)
+Command: sw_vers
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+Command: sysctl -n machdep.cpu.brand_string
+Apple M4
+SHA256 native.mojo: b30c3693ac31b33aab793c7986e077f390462bf1c051ff8cb2925cd0aade990c
+SHA256 native_allocations.mojo: 2adf40dede46fbc68a82df85345f426ac990183e8f2f5afbf1ec46872a8970c6
+Build/include: current checkout src, pinned Mojo 1.1.0, --fp-mode contract=off.
+Input storage: public Noun List[Int], 64-bit machine Int on arm64; values in [-15,15].
+Correctness: full rank/dtype/shape/lane comparison for lengths 0,1,16,8192 and 17 seeds each; square checked against x^4.
+Timing: no-inline public Expr evaluations; warm adaptive calibration, ~8 ms/arm target, 12 alternating paired blocks, one process per length; input lane changes each iteration; sink checked.
+Allocation scope: warmed evaluation only; input construction, correctness comparisons, and result destruction excluded. Counts KGEN_CompilerRT_AlignedAlloc requests on the calling thread, not all system allocations or peak live memory.
+Lowering scope: compile-time assertions inspect reachable square root/children as COMPOSE(SQUARE,SQUARE); equal public descriptions. Separate disassembly inspection is documented in README.md.
+Skipped: core suite/demo/package smoke (no core changes), package-import replay, Float64/multidimensional/overflow/other hardware cases, end-to-end parsing/search/compilation timing.
+Reproduce from repository root:
+mkdir -p /tmp/mojj-blc-native
+pixi run --locked mojo build --fp-mode contract=off -I src tests/trials/blc-search/native.mojo -o /tmp/mojj-blc-native/native
+/tmp/mojj-blc-native/native
+for n in 0 1 16 8192; do /tmp/mojj-blc-native/native "$n" 12; done
+cc -O2 -dynamiclib tests/perf/fusion-research/prepared-borrow/count_mojo_allocs.c -L "$PWD/.pixi/envs/default/lib" -lKGENCompilerRTShared -Wl,-rpath,"$PWD/.pixi/envs/default/lib" -o /tmp/mojj-blc-native/count.dylib
+pixi run --locked mojo build --fp-mode contract=off -I src -I tests/trials/blc-search -Xlinker /tmp/mojj-blc-native/count.dylib tests/trials/blc-search/native_allocations.mojo -o /tmp/mojj-blc-native/native-allocations
+DYLD_INSERT_LIBRARIES=/tmp/mojj-blc-native/count.dylib /tmp/mojj-blc-native/native-allocations
+SHA256 compiled native: 91423e89b63c6a287c21f162aae0231bd50276a19065d3eddd78ff8daf657e38

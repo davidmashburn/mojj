@@ -1,0 +1,30 @@
+Paired warm timing; each cell is median ns/call over 12 alternating blocks.
+Ratio = ns/call(twice) / ns/call(identity or explicit); no end-to-end search/compile costs.
+reverse n=0: twice=229.53, identity=7.38; paired ratio median=30.9753, range=[24.8912,33.0581]
+reverse n=1: twice=425.04, identity=51.68; paired ratio median=8.2004, range=[7.1100,30.7723]
+reverse n=16: twice=1252.89, identity=57.78; paired ratio median=21.6713, range=[20.4507,28.1071]
+reverse n=8192: twice=169677.08, identity=764.95; paired ratio median=218.1357, range=[186.3911,254.4460]
+square n=0: twice=38.94, explicit=39.13; paired ratio median=1.0018, range=[0.9730,1.0123]
+square n=1: twice=228.04, explicit=227.58; paired ratio median=1.0001, range=[0.5100,1.0117]
+square n=16: twice=496.51, explicit=499.75; paired ratio median=0.9977, range=[0.9809,1.0057]
+square n=8192: twice=113687.50, explicit=113226.03; paired ratio median=1.0021, range=[0.9898,1.0236]
+
+Single-call KGEN allocation observations, 3 replicates per arm:
+reverse n=0 twice: calls=4, requested_bytes=32
+reverse n=0 identity: calls=0, requested_bytes=0
+reverse n=1 twice: calls=8, requested_bytes=64
+reverse n=1 identity: calls=1, requested_bytes=8
+reverse n=16 twice: calls=16, requested_bytes=784
+reverse n=16 identity: calls=1, requested_bytes=128
+reverse n=8192 twice: calls=34, requested_bytes=393232
+reverse n=8192 identity: calls=1, requested_bytes=65536
+square n=0 twice: calls=0, requested_bytes=0
+square n=0 explicit: calls=0, requested_bytes=0
+square n=1 twice: calls=4, requested_bytes=32
+square n=1 explicit: calls=4, requested_bytes=32
+square n=16 twice: calls=4, requested_bytes=512
+square n=16 explicit: calls=4, requested_bytes=512
+square n=8192 twice: calls=4, requested_bytes=262144
+square n=8192 explicit: calls=4, requested_bytes=262144
+
+Interpretation: high confidence in the allocation difference and tested-result equivalence. Local timing favors identity in every reverse pair; the exact factor is noisy and hardware/workload specific. Square timing is a control, not evidence of an optimization.

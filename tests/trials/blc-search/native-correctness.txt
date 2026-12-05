@@ -1,0 +1,8 @@
+square_lowered_tree,COMPOSE(SQUARE SQUARE)
+square_description,compose_all(*:, *:)
+reverse_description,compose_all(reverse-rotate, reverse-rotate)
+identity_description,]
+correctness,0,17,PASS
+correctness,1,17,PASS
+correctness,16,17,PASS
+correctness,8192,17,PASS
