@@ -24,6 +24,21 @@ Work through a [signal filter and a neural-network training step](docs/ALGORITHM
 
 For the argument behind the notation, read [Why terseness still matters in the age of LLMs](docs/TERSENESS.md).
 
+## When to use Python, Mojo, or Mojj
+
+Use **Python** for the surrounding application and when an existing library call
+already says what you mean. Use **Mojo** when you need to control details such
+as how a queue stores and updates its entries. Use **Mojj** when its array
+vocabulary makes the algorithm easier to read and change. In the watershed
+example above, a reader can change the priority rule while preserving the tie
+rule by editing one word.
+
+You can make this choice for a single calculation. A Python notebook can load
+and plot a signal while calling a [prepared Mojj phrase](python/README.md)
+to compute its energy. A Mojo program can likewise import `mojj` and evaluate
+a phrase alongside ordinary Mojo code. If speed drives the choice, benchmark
+the calculation on representative inputs.
+
 On GitHub, Mojj examples use **bold** for verbs, *italics* for nouns, and <ins>underlining</ins> for modifiers. To read the same guides in the prompt’s colors, run `pixi run docs` and open `build/docs/README.html`. When editing a guide, you can write ordinary code fences and table code spans, then run `pixi run docs-format` to apply the formatting.
 
 ## Try the Mojj prompt
