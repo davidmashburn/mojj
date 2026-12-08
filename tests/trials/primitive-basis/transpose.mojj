@@ -1,0 +1,40 @@
+matrix is 2 3 reshape 1 2 3  4 5 6
+dimensions is shape matrix
+srcHeight is head dimensions
+srcWidth is tail dimensions
+outShape is srcWidth stitch srcHeight
+outWidth is tail outShape
+sites is iota tally (ravel (outShape reshape 0))
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+sourceFlat is (outCol times srcWidth) plus outRow
+derived is outShape reshape sourceFlat gather ravel matrix
+derived
+|: matrix
+numpy_transpose matrix
+
+emptyAcross is 2 0 reshape 0
+dimensions is shape emptyAcross
+srcHeight is head dimensions
+srcWidth is tail dimensions
+outShape is srcWidth stitch srcHeight
+outWidth is tail outShape
+sites is iota tally (ravel (outShape reshape 0))
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+sourceFlat is (outCol times srcWidth) plus outRow
+outShape reshape sourceFlat gather ravel emptyAcross
+|: emptyAcross
+
+emptyDown is 0 2 reshape 0
+dimensions is shape emptyDown
+srcHeight is head dimensions
+srcWidth is tail dimensions
+outShape is srcWidth stitch srcHeight
+outWidth is tail outShape
+sites is iota tally (ravel (outShape reshape 0))
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+sourceFlat is (outCol times srcWidth) plus outRow
+outShape reshape sourceFlat gather ravel emptyDown
+|: emptyDown
