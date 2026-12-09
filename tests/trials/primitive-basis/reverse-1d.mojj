@@ -1,0 +1,15 @@
+source is 1 2 3 4 5 6
+outLen is tally source
+sites is iota outLen
+sourceFlat is (outLen minus 1) minus sites
+derived is outLen reshape sourceFlat gather ravel source
+derived
+reverse source
+
+source is 0
+outLen is tally source
+sites is iota outLen
+sourceFlat is (outLen minus 1) minus sites
+derived is outLen reshape sourceFlat gather ravel source
+derived
+reverse source

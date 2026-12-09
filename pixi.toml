@@ -21,7 +21,10 @@ test-explain = "python3 -m unittest discover -s tests -p 'test_explain*.py'"
 test-python = "python python/test_installed.py"
 test-python-reference = "python python/test_installed.py --reference"
 test-tables = "mojo run --fp-mode contract=off -I src tests/test_tables.mojo"
-test = { depends-on = ["test-tables", "test-numpy", "test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-cli", "test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-syntax", "test-reference-harness"] }
+test-primitive-basis-indexing = "mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-rank3.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-rank4.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flipud.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/fliplr.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank2-all.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank2-compose.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/shape.mojo"
+test-primitive-basis-mojj = "python3 tests/trials/primitive-basis/run_mojj.py"
+test-primitive-basis-mojj-derived = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py"
+test = { depends-on = ["test-tables", "test-numpy", "test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-cli", "test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-syntax", "test-reference-harness", "test-primitive-basis-indexing", "test-primitive-basis-mojj"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
 test-circle = "mojo run --fp-mode contract=off -I src tests/test_circle.mojo"
 test-predicates = "mojo run --fp-mode contract=off -I src tests/test_predicates.mojo"

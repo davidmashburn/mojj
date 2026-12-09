@@ -1,0 +1,108 @@
+# Primitive-basis trials
+
+Runnable Mojj phrases that show how public array words decompose under a fixed leaf set. See [PRIMITIVE-BASIS.md](../../../docs/PRIMITIVE-BASIS.md). Public-word census: [inventory.md](inventory.md).
+
+## Inventory census
+
+Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
+
+**211** rows — 5 derived, 152 native, 54 trial, 0 open.
+
+| Status | Count |
+| --- | ---: |
+| `derived` | 5 |
+| `native` | 152 |
+| `trial` | 54 |
+| `open` | 0 |
+
+## Runnable Mojj checks
+
+`pixi run test-primitive-basis-mojj` evaluates every `*.mojj` file here with `bin/mojj run` (one fresh REPL per file), then runs [boolean.py](boolean.py). The script phrases in [boolean.mojj](boolean.mojj) are part of that loop; the Python checker reproduces the exhaustive two-input gate classification from the basis doc (assertions on universal gates and `less` closure). Native gather/index sweeps live under `pixi run test-primitive-basis-indexing`.
+
+### Derived check (`DERIVED_CHECK=1`)
+
+Pass trial paths to evaluate only those files; [boolean.py](boolean.py) runs only when no paths are given. With `DERIVED_CHECK=1`, the runner compares every display sentence in each `source is …` block: all results in the block must print identically (so a transpose block may check `derived`, `|: source`, and `numpy_transpose source` together). Trials without `source is` blocks still compare only the last two printed lines.
+
+```sh
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/fliplr.mojj tests/trials/primitive-basis/flipud.mojj
+```
+
+Printed lines must match exactly (`shape [2, 3] [3, 2, 1, 6, 5, 4]`, etc.). Float64 `[0.0, 1.0, 2.0]` does not match Int64 `[0, 1, 2]` ([iota-open.md](iota-open.md)). Witness-only files ([arithmetic.mojj](arithmetic.mojj), [tally.mojj](tally.mojj), [rot90.mojj](rot90.mojj)) omit `source is` blocks or references; [boolean.mojj](boolean.mojj) relies on the last-two-lines fallback for its gate table pair.
+
+## Monadic increment
+
+[increment.mojj](increment.mojj) shows `greater_equal` (monad) agrees with `plus bind 1` on an Int64 scalar, a Float64 scalar, and vectors. Overflow is not in the script because it would stop the run: the native increment reports `Int overflow in increment`, while `plus bind 1` reports `Int overflow in addition`. A phrase using `1 plus` as a right-section does not parse; `bind` supplies the left argument.
+
+## Shape observation and tally (SPUC lower bound)
+
+[shape-lower-bound.md](shape-lower-bound.md) argues what monadic `tally` requires outside shape-preserving unary composition. Native check: `mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/shape.mojo`. Phrase derivation of leading count from `shape`: [tally.mojj](tally.mojj).
+
+## Rank-2 transpose (thirteen leaves)
+
+The phrase in [transpose.mojj](transpose.mojj) builds a gather index map without `|:` or a precomputed table. It matches `numpy_transpose` on a 2-by-3 sample and on empty shapes 2-by-0 and 0-by-2 ([transpose.mojo](transpose.mojo) sweeps smaller extents).
+
+### Which leaves look derivable today?
+
+| Leaf / constant | Role here | Verdict |
+| --- | --- | --- |
+| `tally`, `ravel`, `reshape`, `0` | Size the site grid via `iota tally (ravel (outShape reshape 0))` | **Drop from this phrase**: `iota times insert outShape` (or `iota head outShape times tail outShape`) matches on 2-by-3. `insert` is billed as its own leaf ([counting rules](../../../docs/PRIMITIVE-BASIS-COUNTING.md#modifiers)). |
+| `stitch`, `head`, `tail` (swap line) | `swappedShape is (tail stitch head) of shape` | **Partial**: for rank two only, `reverse of shape` swaps the two axes and removes `stitch` from the swap; `head` / `tail` stay for `outWidth` and the index (`tail shape source`). |
+| `tally` (monad) | Not used after the site-grid change | Elsewhere derivable as `head of (append bind 1) of shape` ([tally.mojj](tally.mojj)). |
+| `shape`, `iota`, `floor`, `divide`, `residue`, `times`, `plus` | Watershed-style coordinates and row-major flat index | **Keep** for this construction; no shorter Mojj phrase tested without them. |
+| `gather`, `ravel`, `reshape` | Reindex idiom from the moving-atoms section | **Keep** unless the basis admits a single take primitive instead. |
+
+### Shorter runnable phrase (tested)
+
+```text
+swappedShape is reverse of shape
+sites is iota times insert outShape
+```
+
+Full body is in [transpose.mojj](transpose.mojj). Leaf count for *this* derivation is **thirteen**: drop `stitch`, `head`, monadic `tally`, and literal `0`; add `reverse` and `insert`.
+
+### What we did not shorten
+
+- **Stitch entirely**: still needed if shape reversal is not in the counted basis (then keep `(tail stitch head) of shape`).
+- **Gather path**: `outShape reshape … gather ravel source` is the same structural move as `indices gather (ravel source)` in [reindex.mojo](reindex.mojo).
+- **Public `|:`**: remains the readable word; this trial only bounds implemented primitives.
+
+## Rank-2 column reverse / `numpy_fliplr` (fourteen leaves)
+
+Output shape matches the source. Row-major flat index is `outRow * width + (width - 1 - outCol)` using the same watershed site grid as transpose. [fliplr.mojj](fliplr.mojj) matches `numpy_fliplr` on a 2-by-3 sample and on empty shapes 2-by-0 and 0-by-2.
+
+Compared to the thirteen-leaf transpose phrase, drop axis-swap `reverse` and add dyadic `minus` plus literal `1` for the mirrored column coordinate. No shorter Mojj phrase was tested.
+
+```text
+sourceFlat is (outRow times outWidth) plus ((outWidth minus 1) minus outCol)
+```
+
+## Rank-2 row reverse / `numpy_flipud` (fifteen leaves)
+
+Output shape matches the source. The same watershed site grid supplies `outRow` and `outCol`. Row-major flat index is `((head outShape) - 1 - outRow) * outWidth + outCol`. [flipud.mojj](flipud.mojj) matches `numpy_flipud` on a 2-by-3 sample and on empty shapes 2-by-0 and 0-by-2. Compared to the fourteen-leaf `fliplr` phrase, add monadic `head` as `outHeight`.
+
+```text
+rowPart is (outHeight minus 1) minus outRow
+sourceFlat is (rowPart times outWidth) plus outCol
+```
+
+A one-line `sourceFlat` with `times` and `plus` misparses (same class of issue as rank-3 transpose); the `rowPart` assignment is required.
+
+### Rank-3 full axis reversal (`numpy_transpose` / monadic `|:`)
+
+[transpose-rank3.mojj](transpose-rank3.mojj) extends the rank-2 watershed split to three axes: peel the trailing output width, then split the remaining sites into middle and leading coordinates. Row-major indices use `outCol * srcLead + outRow * srcMid + zCoord` with `srcLead is times insert behead shape source` and `srcMid is tail shape source`. The 2-by-2-by-2 sample matches `numpy_transpose` and `|:`.
+
+**Phrase limits (not primitive gaps).** Parentheses are not valid in Mojj sentences, so a single line like `outCol times srcLead plus outRow times srcMid plus zCoord` does not parse as three summed products. Chained `plus` must be split across assignments (`colPart plus outRow`, then `partAB plus zCoord`). Rank-two [transpose.mojj](transpose.mojj) uses the same split via `colPart` and `sourceFlat`. Avoid binding names such as `outPlane`; the parser treats `out` as a modifier prefix.
+
+Native checks: [transpose.mojo](transpose.mojo) and [flipud.mojo](flipud.mojo) sweep rank-two extents 0 through 2; [transpose-rank3.mojo](transpose-rank3.mojo) sweeps all three axes (`pixi run test-primitive-basis-indexing`).
+
+## Rank-2 flip-all / `numpy_flip` (composition)
+
+On rank-2, mirroring every axis matches `numpy_flipud numpy_fliplr` in application order. [flip-rank2-compose.mojj](flip-rank2-compose.mojj) witnesses that against monadic `numpy_flip` on 2-by-3 and empty shapes. A single gather map (both axes mirrored) is in [flip-rank2-all.mojj](flip-rank2-all.mojj).
+
+## Rank-2 `numpy_swapaxes` (0↔1) as transpose
+
+For a matrix, swapping axes 0 and 1 is the same permutation as moving axis 0 to the end or reversing the axis order. The typed export `numpy_moveaxis` is not callable in phrases; [moveaxis-rank2.mojj](moveaxis-rank2.mojj) implements `moveAxis is (axisOrder of left) transpose right` with `axisOrder is (rotate bind 0 1) of (tail minus head)` for moves `0↔1`. [swapaxes-rank2.mojj](swapaxes-rank2.mojj) also witnesses gather and `bind transpose` routes on rectangular, singleton, and empty matrices. [swapaxes-rank2-compose.mojj](swapaxes-rank2-compose.mojj) compares monadic `|:` and `numpy_transpose`.
+
+## Rank-2 monadic `reverse` / `|.` (gather)
+
+J-style monadic `reverse` on a matrix reverses the leading axis only (same values as `numpy_flipud`, not `numpy_flip`). [reverse-2d.mojj](reverse-2d.mojj) uses the flipud watershed index; chained `minus` needs parentheses like [flipud.mojj](flipud.mojj). Witnesses `reverse` and `|.` on 2-by-3 and empty shapes.

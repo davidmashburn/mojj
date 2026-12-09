@@ -37,7 +37,7 @@ How do you sum each row of a matrix? In NumPy and NuMojo you choose an axis. In 
 
 The `1` in `rank 1` means “give sum a vector.” Each row is one trailing vector, so the result has one total per row. To add the rows together, drop `rank 1`. That result is the three column totals `3 5 7`.
 
-[Build and select arrays](#build-and-select-arrays) · [Calculate and compare](#calculate-and-compare) · [Reduce and combine](#reduce-and-combine) · [Windows and blocks](#windows-and-blocks) · [Compose a calculation](#compose-a-calculation) · [Replace a loop or callback](#replace-a-loop-or-callback) · [Use runtime data](#use-runtime-data) · [Where J and Mojj differ](#where-j-and-mojj-differ)
+[Build and select arrays](#build-and-select-arrays) · [Calculate and compare](#calculate-and-compare) · [Reduce and combine](#reduce-and-combine) · [Windows and blocks](#windows-and-blocks) · [Compose a calculation](#compose-a-calculation) · [Replace a loop or callback](#replace-a-loop-or-callback) · [Derive transpose and flips from gather](#derive-transpose-and-flips-from-gather) · [Use runtime data](#use-runtime-data) · [Where J and Mojj differ](#where-j-and-mojj-differ)
 
 ## Set up the other columns
 
@@ -174,6 +174,41 @@ Each library has a running sum. What if each step takes the cosine of the **prev
 - **Repetition** feeds each result back into cosine. From `x = 3.0`, twelve steps give approximately `0.7357345683`. J’s `2&o.` selects cosine. Mojj accepts both that spelling and `cos`.
 - **Insertion** groups from the right. The two-verb hook `(+ %)` combines a coefficient and a tail as `a + 1/tail`. For `1 2 3 4`, the fraction is `1 + 1/(2 + 1/(3 + 1/4)) = 43/30`. Python’s `reduce` visits left to right, so it receives the reversed vector.
 - **Outfix** (dyadic `\.`) passes the complement of each window to the verb. Omitting pairs from `1 2 3 4` leaves `3 4`, then `1 4`, then `1 2`. Their minima are `3 1 1`. Replace `min insert` with `max insert` to ask for the maxima over the same selections.
+
+## Derive transpose and flips from gather
+
+Transpose and the flips only move existing values. One `gather` can perform each of them once arithmetic supplies the flat source position of every output value. The [primitive-basis study](PRIMITIVE-BASIS.md#moving-existing-atoms) uses these derivations to count which operations Mojj needs. Run them at the [Mojj prompt](CLI.md), not the Mojo REPL: start it with `pixi run mojj` from the repository root, paste this block, and press Enter.
+
+<pre data-mojj="mojj"><code><em>source</em> =: <em>2</em> <em>3</em> <strong>reshape</strong> <em>1</em> <em>2</em> <em>3</em> <em>4</em> <em>5</em> <em>6</em>
+<em>outShape</em> =: <strong>reverse</strong> <strong>shape</strong> <em>source</em>
+<em>outWidth</em> =: <strong>tail</strong> <em>outShape</em>
+<em>sites</em> =: <strong>iota</strong> <strong>times</strong> <ins>insert</ins> <em>outShape</em>
+<em>outRow</em> =: <strong>floor</strong> <em>sites</em> <strong>divide</strong> <em>outWidth</em>
+<em>outCol</em> =: <em>outWidth</em> <strong>residue</strong> <em>sites</em>
+<em>outShape</em> <strong>reshape</strong> ((<em>outCol</em> <strong>times</strong> <strong>tail</strong> <strong>shape</strong> <em>source</em>) <strong>plus</strong> <em>outRow</em>) <strong>gather</strong> <strong>ravel</strong> <em>source</em>
+<strong>transpose</strong> <em>source</em></code></pre>
+
+The last two lines both print `shape [3, 2] [1, 4, 2, 5, 3, 6]`. Two choices decide that answer: `reverse shape source` swaps the axes, and `(outCol times tail shape source) plus outRow` fills output row `r`, column `c` from flat position `c×3 + r` of the three-column source, giving the index map `0 3 1 4 2 5`. The other lines number the output sites, split each number into a row and a column, gather from the flattened source, and restore the output shape. A flip keeps the source shape and mirrors one or both coordinates instead. Paste this block next.
+
+<pre data-mojj="mojj"><code><em>outShape</em> =: <strong>shape</strong> <em>source</em>
+<em>outWidth</em> =: <strong>tail</strong> <em>outShape</em>
+<em>sites</em> =: <strong>iota</strong> <strong>times</strong> <ins>insert</ins> <em>outShape</em>
+<em>outRow</em> =: <strong>floor</strong> <em>sites</em> <strong>divide</strong> <em>outWidth</em>
+<em>outCol</em> =: <em>outWidth</em> <strong>residue</strong> <em>sites</em>
+<em>mirrorRow</em> =: ((<strong>head</strong> <em>outShape</em>) <strong>minus</strong> <em>1</em>) <strong>minus</strong> <em>outRow</em>
+<em>mirrorCol</em> =: (<em>outWidth</em> <strong>minus</strong> <em>1</em>) <strong>minus</strong> <em>outCol</em>
+<em>outShape</em> <strong>reshape</strong> ((<em>outRow</em> <strong>times</strong> <em>outWidth</em>) <strong>plus</strong> <em>mirrorCol</em>) <strong>gather</strong> <strong>ravel</strong> <em>source</em>
+<strong>numpy_fliplr</strong> <em>source</em>
+<em>outShape</em> <strong>reshape</strong> ((<em>mirrorRow</em> <strong>times</strong> <em>outWidth</em>) <strong>plus</strong> <em>outCol</em>) <strong>gather</strong> <strong>ravel</strong> <em>source</em>
+<strong>numpy_flipud</strong> <em>source</em>
+<em>outShape</em> <strong>reshape</strong> ((<em>mirrorRow</em> <strong>times</strong> <em>outWidth</em>) <strong>plus</strong> <em>mirrorCol</em>) <strong>gather</strong> <strong>ravel</strong> <em>source</em>
+<strong>numpy_flip</strong> <em>source</em></code></pre>
+
+Each derived line prints the same matrix as the `numpy_` word after it, in shape `[2, 3]`: `[3, 2, 1, 6, 5, 4]` with the columns mirrored, `[4, 5, 6, 1, 2, 3]` with the rows mirrored, and `[6, 5, 4, 3, 2, 1]` with both. Under the [counting rules](PRIMITIVE-BASIS-COUNTING.md), each distinct word, modifier, and literal in a derivation counts once. Naming, parentheses, and the lines that build `source` and apply the target are free. Transpose uses 13 primitives. The `numpy_fliplr` derivation drops `reverse` and adds `minus` and `1`, for 14. Mirroring the row adds `head`, so `numpy_flipud` and `numpy_flip` use 15. The [checked-in trials](../tests/trials/primitive-basis/README.md) repeat each derivation on 2-by-0 and 0-by-2 empty shapes. With `DERIVED_CHECK=1`, the trial runner requires every display sentence in each `source is …` block to print the same result (derived phrase, monadic `|:`, and `numpy_transpose` together on transpose). Every sentence compiles before it runs, so the permutation files take several minutes.
+
+```sh
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/{transpose,fliplr,flipud,flip-rank2-all}.mojj
+```
 
 ## Use runtime data
 

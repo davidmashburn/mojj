@@ -1,0 +1,17 @@
+axisOrder is (rotate bind 0 1) of (tail minus head)
+moveAxis is (axisOrder of left) transpose right
+
+source is 2 3 reshape 1 2 3 4 5 6
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source
+
+source is 2 0 reshape 7
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source
+
+source is 0 2 reshape 0.0
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source

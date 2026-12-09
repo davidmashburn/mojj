@@ -16,6 +16,8 @@ Import the nine original ports with `import mojj as jj`. The scalar operators wo
 
 The fit measures how naturally the operation composes in Mojj. A unary real kernel can plug directly into `Map`. Differences and integration need access to neighboring samples. Packing and formatting work as standalone Mojo utilities. The integration helpers take either a spacing or a coordinate vector as their second argument. Repeated and decreasing coordinates are processed in the supplied order.
 
+Monadic and elementwise scalar equivalences checked in primitive-basis trials: [scalar-derivations.mojj](../../tests/trials/primitive-basis/scalar-derivations.mojj) ([inventory census](../../tests/trials/primitive-basis/inventory.md)).
+
 ## Native array words
 
 | Upstream name | Mojj phrase and typed entry point | Verified slice | Remaining options include |
@@ -110,7 +112,9 @@ Int64 zero respectively.
 Int64 indices. With a signed axis, the index shape replaces that axis.
 Choose `NumpyTakeMode.RAISE` (the default), `WRAP`, or `CLIP` to handle
 out-of-range indices. Clip maps negative indices to zero. Arrays support up to
-64 dimensions.
+64 dimensions. The rank-two transpose index map applied with `numpy_take`
+versus `gather ravel` is the same atom move with different structural reads:
+[take-vs-gather.mojj](../../tests/trials/primitive-basis/take-vs-gather.mojj).
 
 `jj.numpy_take_along_axis(a, indices, axis=-1)` gathers with a separate Int64
 index vector for each lane. Other axes may broadcast. For example, passing

@@ -1,0 +1,11 @@
+source is 2 3 reshape 1 2 3 4 5 6
+derived is numpy_transpose numpy_fliplr source
+derived
+
+source is 2 0 reshape 0
+derived is numpy_transpose numpy_fliplr source
+derived
+
+source is 0 2 reshape 0
+derived is numpy_transpose numpy_fliplr source
+derived

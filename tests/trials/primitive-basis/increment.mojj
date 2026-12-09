@@ -1,0 +1,10 @@
+incrementByPlus is plus bind 1
+
+incrementByPlus 3
+greater_equal 3
+incrementByPlus 2.5
+greater_equal 2.5
+incrementByPlus 1 2 3
+greater_equal 1 2 3
+incrementByPlus 3 1 4
+greater_equal 3 1 4

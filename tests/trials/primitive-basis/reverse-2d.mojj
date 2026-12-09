@@ -1,0 +1,39 @@
+source is 2 3 reshape 1 2 3 4 5 6
+outShape is shape source
+outWidth is tail outShape
+outHeight is head outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+rowPart is (outHeight minus 1) minus outRow
+sourceFlat is (rowPart times outWidth) plus outCol
+derived is outShape reshape sourceFlat gather ravel source
+derived
+reverse source
+|. source
+
+source is 2 0 reshape 0
+outShape is shape source
+outWidth is tail outShape
+outHeight is head outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+rowPart is (outHeight minus 1) minus outRow
+sourceFlat is (rowPart times outWidth) plus outCol
+derived is outShape reshape sourceFlat gather ravel source
+derived
+reverse source
+
+source is 0 2 reshape 0
+outShape is shape source
+outWidth is tail outShape
+outHeight is head outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+rowPart is (outHeight minus 1) minus outRow
+sourceFlat is (rowPart times outWidth) plus outCol
+derived is outShape reshape sourceFlat gather ravel source
+derived
+reverse source

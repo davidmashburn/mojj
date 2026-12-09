@@ -1,0 +1,32 @@
+source is 2 3 reshape 1 2 3 4 5 6
+outShape is shape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+sourceFlat is (outRow times outWidth) plus ((outWidth minus 1) minus outCol)
+derived is outShape reshape sourceFlat gather ravel source
+derived
+numpy_fliplr source
+
+source is 2 0 reshape 0
+outShape is shape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+sourceFlat is (outRow times outWidth) plus ((outWidth minus 1) minus outCol)
+derived is outShape reshape sourceFlat gather ravel source
+derived
+numpy_fliplr source
+
+source is 0 2 reshape 0
+outShape is shape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+sourceFlat is (outRow times outWidth) plus ((outWidth minus 1) minus outCol)
+derived is outShape reshape sourceFlat gather ravel source
+derived
+numpy_fliplr source

@@ -1,0 +1,50 @@
+width is tail of shape
+rows is iota of head of shape
+rowStarts is rows times width
+columns is iota of width
+sourceIndices is columns (plus table) rowStarts
+swapAxes is sourceIndices gather ravel
+moveFirstToEnd is 0 bind transpose
+swapViaAxisOrder is 1 0 bind transpose
+axisOrder is (rotate bind 0 1) of (tail minus head)
+moveAxis is (axisOrder of left) transpose right
+
+source is 2 3 reshape 1 2 3 4 5 6
+moveFirstToEnd source
+swapAxes source
+swapViaAxisOrder source
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source
+
+source is 3 2 reshape _0.0 0.25 1.5 _2.0 4.5 8.0
+moveFirstToEnd source
+swapAxes source
+swapViaAxisOrder source
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source
+
+source is 1 3 reshape (1 0 1 equal 1)
+moveFirstToEnd source
+swapAxes source
+swapViaAxisOrder source
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source
+
+source is 2 0 reshape 7
+moveFirstToEnd source
+swapAxes source
+swapViaAxisOrder source
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source
+
+source is 0 2 reshape 0.0
+moveFirstToEnd source
+swapAxes source
+swapViaAxisOrder source
+0 1 moveAxis source
+1 0 moveAxis source
+numpy_transpose source

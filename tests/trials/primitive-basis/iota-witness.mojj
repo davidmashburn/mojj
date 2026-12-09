@@ -1,0 +1,19 @@
+ones is 3 reshape 1.0
+flat is numpy_cumsum ones
+witness is flat minus 1
+witness
+iota 3
+
+ext is 2 _3
+mag is abs ext
+ones is mag reshape increment 0
+asc is mag reshape decrement numpy_cumsum ones
+asc
+reverse rank 1 asc
+i. ext
+
+ext is 2 3
+ones is ext reshape increment 0
+derived is ext reshape decrement numpy_cumsum ones
+derived
+i. ext

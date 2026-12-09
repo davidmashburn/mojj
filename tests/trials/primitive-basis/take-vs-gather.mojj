@@ -1,0 +1,17 @@
+swappedShape is reverse of shape
+
+source is 2 3 reshape 1 2 3 4 5 6
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+indices is outShape reshape sourceFlat
+derived is indices gather ravel source
+indices
+numpy_transpose source
+derived
+source numpy_take indices

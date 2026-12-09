@@ -117,3 +117,29 @@ Mojo also accepts a triple-quoted string for a single Mojj phrase. Line breaks s
 )"""]().as_ints())  # [6, 14]</code></pre>
 
 Session names start with an ASCII letter and can contain letters, digits, and underscores. Mojj vocabulary words are reserved. Assignment stores scalars, arrays, and verbs. Use literals for noun operands inside a verb definition, such as the rank in `sum rank 1`. To give a verb a reusable name in Mojo, use a compile-time `Expr` as shown in the [words walkthrough](WORDS.md#run-it-as-a-program). Each input phrase is subject to the library’s [syntax limits](SYNTAX.md#bounds-and-validation).
+
+## Primitive-basis trial tasks
+
+[Primitive-basis trials](../tests/trials/primitive-basis/README.md) check that Mojj phrases decompose public array words under a fixed leaf set. See [PRIMITIVE-BASIS.md](PRIMITIVE-BASIS.md). From the repository root:
+
+```sh
+pixi run test-primitive-basis-indexing
+```
+
+runs native Mojo gather and index sweeps (`transpose.mojo`, rank-3 and rank-4 transpose, flip trials, `shape.mojo`). These assert whole domains against host reference formulas.
+
+```sh
+pixi run test-primitive-basis-mojj
+```
+
+evaluates every `tests/trials/primitive-basis/*.mojj` file with `bin/mojj run` (one fresh session per file), then runs `boolean.py`. The plain task fails when a phrase cannot be evaluated; it does not compare printed values.
+
+To require each trial’s last two printed lines to match (the derived phrase, then the native word it replaces), set `DERIVED_CHECK=1`. Pass trial paths after the task name to run only those files; `boolean.py` runs only when no paths are given:
+
+```sh
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj \
+  tests/trials/primitive-basis/fliplr.mojj \
+  tests/trials/primitive-basis/flipud.mojj
+```
+
+End derived trials with `derived` followed by its reference word so the final pair is the one under test. Both tasks are included in `pixi run test`.

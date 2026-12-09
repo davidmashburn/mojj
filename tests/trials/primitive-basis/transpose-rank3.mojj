@@ -1,0 +1,21 @@
+swappedShape is reverse of shape
+
+source is 2 2 2 reshape 0 1 2 3 4 5 6 7
+outShape is swappedShape source
+sites is iota times insert outShape
+outWidth is tail outShape
+inner is floor sites divide outWidth
+outCol is outWidth residue sites
+midWidth is head behead outShape
+outRow is midWidth residue inner
+zCoord is floor inner divide midWidth
+srcMid is tail shape source
+srcLead is times insert behead shape source
+chunkA is outCol times srcLead
+chunkB is outRow times srcMid
+partAB is chunkA plus chunkB
+sourceFlat is partAB plus zCoord
+derived is outShape reshape sourceFlat gather ravel source
+derived
+|: source
+numpy_transpose source
