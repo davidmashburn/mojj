@@ -15,6 +15,8 @@ The first pass ends with a working Boolean slice and a stated lower bound under 
 
 ## Investigate the whole-language minimum
 
+Main at `81c103d` closes the two basis-wide **open** inventory rows via [whole-language-ledger.md](https://github.com/davidmashburn/mojj/blob/main/tests/trials/primitive-basis/whole-language-ledger.md) and [ambivalent-verbs-ledger.md](https://github.com/davidmashburn/mojj/blob/main/tests/trials/primitive-basis/ambivalent-verbs-ledger.md); rank-2 `moveaxis` phrase witness in [moveaxis-rank2.mojj](https://github.com/davidmashburn/mojj/blob/main/tests/trials/primitive-basis/moveaxis-rank2.mojj).
+
 Open as of 2026-12-07. At the inspected implementation revision, the Boolean study gives exact minima under specific assumptions. The reindexing study establishes one data-moving operation when a shaped tensor of valid flat indices is supplied. Its 1,551 comparisons cover small shapes and three dtypes. The whole-language question begins where that assumption ends. [Implementation evidence at c421b4b](https://github.com/davidmashburn/mojj/blob/c421b4bccca1b68e4d7a122b0967a9e48e060c72/docs/PRIMITIVE-BASIS.md) · [Literature review](../research/primitive-basis.md)
 
 1. **Fix the rules for counting.** Pin the Mojj revision and enumerate admissible primitives and free expression forms. Declare the cost of literals, wiring, branching, iteration, noun construction and host operations. Expand any interpreter or opcode dispatcher into the behaviors it supplies. Record which observations define equivalence, including result shape, dtype, values and public diagnostics.
