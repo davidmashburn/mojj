@@ -127,9 +127,56 @@ def check_registry() raises:
     comptime assert UnaryRegistry.index("scipy_special_i1") == 53
 
 
+def check_oracle(x: UInt64, mathematical: UInt64, scipy: UInt64) raises:
+    # Assert the independent reference only where it already agrees with the
+    # frozen SciPy lane within eight ULP. Divergent overflow rows stay in the
+    # call list and follow the SciPy contract instead.
+    var math_value = bitcast[DType.float64](mathematical)
+    var scipy_value = bitcast[DType.float64](scipy)
+    if not (isfinite(math_value) and isfinite(scipy_value) and (
+            max(mathematical, scipy) - min(mathematical, scipy) <= 8)):
+        return
+    var value = bitcast[DType.float64](x)
+    for got in [
+        I1.apply(value),
+        scipy_special_i1(Noun(value)).as_float(),
+        Expr["scipy_special_i1"].monad(Noun(value)).as_float(),
+    ]:
+        check_value(got, mathematical, 8)
+
+
+def check_mathematical_oracle() raises:
+    check_oracle(0x0000000000000000, 0x0000000000000000, 0x0000000000000000)
+    check_oracle(0x8000000000000000, 0x0000000000000000, 0x0000000000000000)
+    check_oracle(0x0000000000000001, 0x0000000000000001, 0x0000000000000001)
+    check_oracle(0x8000000000000001, 0x8000000000000001, 0x8000000000000001)
+    check_oracle(0x0000000000000003, 0x0000000000000002, 0x0000000000000002)
+    check_oracle(0x0000000000000005, 0x0000000000000003, 0x0000000000000003)
+    check_oracle(0x001fffffffffffff, 0x0010000000000000, 0x0010000000000000)
+    check_oracle(0x0020000000000000, 0x0010000000000000, 0x0010000000000001)
+    check_oracle(0x401d54f1efe3cb77, 0x406aa97e6f59db0b, 0x406aa97e6f59db01)
+    check_oracle(0x401fa86000000000, 0x40770d7966fe85e8, 0x40770d7966fe85de)
+    check_oracle(0x4020000000000000, 0x4078fdf85e46607c, 0x4078fdf85e466079)
+    check_oracle(0x4020000000000038, 0x4078fdf85e466311, 0x4078fdf85e466312)
+    check_oracle(0x40862e42fefa39ee, 0x7f8ea6b608fac639, 0x7f8ea6b608fac639)
+    check_oracle(0x40862e42fefa39ef, 0x7f8ea6b608faca0d, 0x7f8ea6b608faca0d)
+    check_oracle(0x40862e42fefa39f0, 0x7f8ea6b608facde1, 0x7ff0000000000000)
+    check_oracle(0x4086300000000000, 0x7f930acfd85a04ef, 0x7ff0000000000000)
+    check_oracle(0x40864fe69ff9fec7, 0x7feffffffffffc38, 0x7ff0000000000000)
+    check_oracle(0x40864fe69ff9fec8, 0x7ff0000000000000, 0x7ff0000000000000)
+    check_oracle(0x40864fe69ff9fec9, 0x7ff0000000000000, 0x7ff0000000000000)
+    check_oracle(0x4086500000000000, 0x7ff0000000000000, 0x7ff0000000000000)
+    check_oracle(0x7fefffffffffffff, 0x7ff0000000000000, 0x7ff0000000000000)
+    check_oracle(0xffefffffffffffff, 0xfff0000000000000, 0xfff0000000000000)
+    check_oracle(0x7ff0000000000000, 0x7ff0000000000000, 0x7ff8000000000000)
+    check_oracle(0xfff0000000000000, 0xfff0000000000000, 0xfff8000000000000)
+    check_oracle(0x7ff800000000002a, 0x7ff8000000000000, 0x7ff800000000002a)
+
+
 def main() raises:
     check_registry()
     check_shapes()
+    check_mathematical_oracle()
     check_point(0x0000000000000000, 0x0000000000000000)
     check_point(0x8000000000000000, 0x0000000000000000)
     check_point(0x0000000000000001, 0x0000000000000001)
