@@ -8,6 +8,7 @@ from mojj import Expr, Noun, scipy_special_log_expit
 from mojj._mapped_numpy_sum import _supports_mapped_numpy_sum, _mapped_numpy_sum_kernel
 from mojj.scipy_special import LogExpit
 from mojj.strings import _Verb
+from mojj._syntax import Kind
 
 
 @no_inline
@@ -23,7 +24,9 @@ def check[phrase: StringLiteral](y: Noun) raises:
     var eager = evaluate[phrase, False](y)
     var compiled = evaluate[phrase, True](y)
     var mapped = scipy_special_log_expit(y)
-    comptime if phrase == "numpy_sum of scipy_special_log_expit":
+    comptime ast = Expr[phrase].ast
+    comptime consumer = ast.nodes[ast.nodes[ast.root].a]
+    comptime if consumer.kind == Kind.NUMPY_SUM:
         var explicit = numpy_sum(mapped).as_float()
         assert_equal(bitcast[DType.uint64](eager), bitcast[DType.uint64](explicit), "explicit sum")
     else:
@@ -131,6 +134,17 @@ def replay[phrase: StringLiteral](seed: Int) raises:
             check[phrase](y.with_shape([1, 1, n, 1]))
 
 
+def check_fallback[phrase: StringLiteral](y: Noun) raises:
+    comptime ast = Expr[phrase].ast
+    var expected = _Verb[phrase, ast.root].Implementation.monad(y)
+    var observed = Expr[phrase].monad(y)
+    assert_true(observed.same_shape(expected))
+    assert_true(observed.dtype == expected.dtype)
+    for i in range(expected.length()):
+        assert_equal(bitcast[DType.uint64](observed.float_values[i]),
+                     bitcast[DType.uint64](expected.float_values[i]))
+
+
 def selected[phrase: StringLiteral]() -> Bool:
     comptime ast = Expr[phrase].ast
     comptime matched = _supports_mapped_numpy_sum(ast, ast.root)
@@ -144,6 +158,7 @@ def main() raises:
     assert_equal(selected["numpy_sum @: scipy_special_log_expit"](), expect_selected)
     assert_true(not selected["numpy_sum atop scipy_special_log_expit"]())
     assert_true(not selected["numpy_sum axis 0 of scipy_special_log_expit"]())
+    assert_true(not selected["numpy_mean axis 0 of scipy_special_log_expit"]())
     assert_equal(
         Expr["(numpy_sum of scipy_special_log_expit) 0.5 1.0"].value().as_float(),
         scipy_special_log_expit(Noun(0.5)).float_value + scipy_special_log_expit(Noun(1.)).float_value,
@@ -160,6 +175,14 @@ def main() raises:
     assert_true(Bool(_mapped_numpy_sum_kernel[False, LogExpit](finite)))
     assert_true(Bool(_mapped_numpy_sum_kernel[True, LogExpit](finite)))
     assert_true(not _mapped_numpy_sum_kernel[False, LogExpit](Noun(1.)))
+    assert_true(not _mapped_numpy_sum_kernel[True, LogExpit](Noun(1.)))
+    check["numpy_sum @: scipy_special_log_expit"](finite)
+    check["numpy_mean @: scipy_special_log_expit"](finite)
+    var matrix = finite.with_shape([2, 3])
+    check_fallback["numpy_sum axis 0 of scipy_special_log_expit"](matrix)
+    check_fallback["numpy_mean axis 0 of scipy_special_log_expit"](matrix)
+    check_fallback["numpy_sum atop scipy_special_log_expit"](matrix)
+    check_fallback["numpy_mean atop scipy_special_log_expit"](matrix)
     for seed in [117, 261, 501]:
         replay["numpy_sum of scipy_special_log_expit"](seed)
         replay["numpy_mean of scipy_special_log_expit"](seed)
