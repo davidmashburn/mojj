@@ -5,6 +5,8 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+The [next burninate plan](plans/next-scientific-burninate.md) sets the provider reserves, first experiments and criteria for keeping a change.
+
 The [December 2 restart queue](plans/work-packages.md#december-2-cleanup-and-next-verification) records the feature snapshot, pending trials, dependencies and acceptance checks.
 
 [One Mojj across phrases, Python and tabular data](plans/integrated-roadmap.md)

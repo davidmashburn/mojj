@@ -2,7 +2,7 @@
 
 Work package [I1](/Users/davmash/code/mojj-planning/plans/work-packages.md) compares pinned-release public APIs against [scientific.csv](/Users/davmash/code/mojj/docs/inventory/scientific.csv) before I2 regenerates the census. Generator rules live in [inventory_scientific.py](/Users/davmash/code/mojj/tools/inventory_scientific.py) and [docs/inventory/README.md](/Users/davmash/code/mojj/docs/inventory/README.md).
 
-The table below records the original 6,203-row census. [The subsequent regeneration](https://github.com/davidmashburn/mojj/commit/5d1f899) added 774 Fortran wrapper rows on macOS, including both flagged sentinels. Reproduction on a second platform remains open.
+The table below records the original 6,203-row census. [The subsequent regeneration](https://github.com/davidmashburn/mojj/commit/5d1f899) added 774 Fortran wrapper rows on macOS, including both flagged sentinels. On December 2, the pinned generator at `5043369` independently reproduced the committed CSV byte for byte on emulated x86-64 Linux with CPython 3.13.18, NumPy 2.5.5 and SciPy 1.18.0. Both platforms yielded 6,977 qualified APIs with identical kinds, fit categories and reasons. CSV SHA-256 is `1404f3717422f0e7d656233428ef7d6652188fa0f7506f3fd075b137be509872`.
 
 ## Environment note
 
