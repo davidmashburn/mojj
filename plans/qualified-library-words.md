@@ -14,7 +14,7 @@ The reader can identify the numerical conventions from the names and the evaluat
 
 Resolve each complete spelling to one registered phrase operation, retaining its valence, axis rules, dtype and shape contract, and expression structure. A missing word fails at its source position and identifies the attempted name. Local bindings such as `entropyTerms` still use simple names. Reserve qualified definitions for the library in this slice. An ordinary binding named `numpy` must have no effect on `numpy.sum`.
 
-J supplies the precedent that a qualified word composes as a verb. Its locales also support search paths, indirect lookup, and object state. Mojj's pilot needs only exact lookup. The [two-file module trial](phrase-modules.md) supplies a separate use case for authored words. Runtime member access and host package loading remain outside both trials. [J locales](https://jsoftware.com/help/learning/24.htm)
+J supplies the precedent that a qualified word composes as a verb. Its locales also support search paths, indirect lookup, and object state. Mojj's pilot needs only exact lookup. The [two-file module trial](phrase-modules.md) now implements dotted lookup of authored words in the CLI. It shows how a module verb composes across files. Registering a qualified scientific spelling in the native parser and in Python remains part of this pilot. Runtime member access and host package loading remain outside both trials. [J locales](https://jsoftware.com/help/learning/24.htm)
 
 ## Wrapping a function and naming a word
 

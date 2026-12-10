@@ -21,9 +21,9 @@ reconciled public API inventory and a three-operation array program. It defines
 separate conformance and performance gates and identifies the decisions that
 govern the later numerical, stateful, and interoperability work.
 
-[Polynomial phrases and derivatives](plans/polynomial-phrases.md) proposes deriving exact coefficients from a scalar phrase, differentiating them with array operations, and measuring when reusing the result pays off.
+[Polynomial phrases and derivatives](plans/polynomial-phrases.md) records the shipped scalar derivative modifier and array gradients used to train XOR. Exact coefficient extraction and its numerical and timing trials remain proposed.
 
-[A two-file trial for phrase modules](plans/phrase-modules.md) proposes file-based imports, default visibility for locally defined words, and predictable noun evaluation.
+[A two-file trial for phrase modules](plans/phrase-modules.md) records the CLI file import rules, default visibility for locally defined words, and the reusable XOR layer.
 
 [Checking Mojj transformations with Lean](plans/lean-rewrite-checks.md) starts with the coefficients emitted by the polynomial trial and identifies the transpose index map as a second proof candidate.
 

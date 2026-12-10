@@ -15,15 +15,8 @@ by `total A`. A reader can see where `total` comes from, but has to find its
 declaration to understand the phrase. The existing `numpy_sum A` fits on one
 line and carries that information at the call site.
 
-## Open questions
+## Outcome and open questions
 
-- Where would an import apply in a CLI session or a packaged `Expr`? What
-  should happen when a vocabulary exports an existing word such as `sum`?
-- Could aliases resolve to the same verb before optimization? What should
-  `describe()` show to someone reading a phrase outside its import scope?
-- Is selecting built-in vocabulary enough? What real program would benefit
-  from defining a verb in one Mojj file and exporting it to another?
+The [two-file module trial](../plans/phrase-modules.md) answers the authored-library question. A caller imports a sibling file and selects its local words by exact dotted name. The XOR example uses one dense layer for both hidden and output activations.
 
-A useful next discussion would start with one mixed-vocabulary program written
-both ways. The import spelling, scope rules, and user-defined modules are open.
-See the [NumPy and SciPy roadmap](../plans/numpy-scipy.md) for the array pilot.
+The [scientific vocabulary proposal](../plans/qualified-library-words.md) still has a separate question to test. Can a qualified built-in resolve to the same operation and retain a useful description outside its source context? See the [NumPy and SciPy roadmap](../plans/numpy-scipy.md) for coverage.
