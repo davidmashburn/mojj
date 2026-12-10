@@ -23,6 +23,8 @@ govern the later numerical, stateful, and interoperability work.
 
 [Polynomial phrases and derivatives](plans/polynomial-phrases.md) proposes deriving exact coefficients from a scalar phrase, differentiating them with array operations, and measuring when reusing the result pays off.
 
+[Checking Mojj transformations with Lean](plans/lean-rewrite-checks.md) starts with the coefficients emitted by the polynomial trial and identifies the transpose index map as a second proof candidate.
+
 [Dotted library words](plans/qualified-library-words.md) proposes an exact-lookup pilot for
 `numpy.sum` and `scipy.special.entr` across phrases, Python preparation, and editors.
 
