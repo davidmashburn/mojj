@@ -5,8 +5,9 @@ import re
 from mojj_prompt import expand_verbs, with_modifiers
 
 NAME = r"[A-Za-z][A-Za-z0-9_]*"
+REFERENCE = rf"{NAME}(?:\.{NAME})*"
 ASSIGN = re.compile(rf"^({NAME})(?:\s*=:|[ \t]+is\b)(.*)$", re.DOTALL)
-VISIT = re.compile(rf"visit\s+({NAME})\s+from\s+({NAME})\s+by\s+(.+)")
+VISIT = re.compile(rf"visit\s+({NAME})\s+from\s+({REFERENCE})\s+by\s+(.+)")
 
 
 def lower_visit(header: str, body: list[str], verbs: dict[str, str],

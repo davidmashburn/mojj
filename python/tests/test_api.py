@@ -125,6 +125,45 @@ class PlainPythonTests(unittest.TestCase):
 
 
 class PreparedTests(unittest.TestCase):
+    def test_scalar_derivatives(self):
+        cases = [
+            ("identity derivative", lambda x: 1.0),
+            ("4.25: derivative", lambda x: 0.0),
+            ("square derivative", lambda x: 2.0 * x),
+            ("sin derivative", math.cos),
+            ("numpy_tanh derivative", lambda x: 1.0 - math.tanh(x) ** 2),
+            ("(square plus sin) derivative", lambda x: 2.0 * x + math.cos(x)),
+            ("(square times sin) derivative", lambda x: 2.0 * x * math.sin(x) + x * x * math.cos(x)),
+            ("(square of sin) derivative", lambda x: 2.0 * math.sin(x) * math.cos(x)),
+            ("(square atop sin) derivative", lambda x: 2.0 * math.sin(x) * math.cos(x)),
+            ("(square & sin) derivative", lambda x: 2.0 * math.sin(x) * math.cos(x)),
+            ("square derivative of sin", lambda x: 2.0 * math.sin(x)),
+            ("square of sin derivative", lambda x: math.cos(x) ** 2),
+            ("square derivative derivative", lambda x: 2.0),
+            ("(3&*) derivative", lambda x: 3.0),
+            ("modifier slope u is u derivative\nsquare slope", lambda x: 2.0 * x),
+        ]
+        for phrase, oracle in cases:
+            prepared = jj.prepare(phrase)
+            for x in [-2.0, -0.5, 0.0, 0.25, 1.5]:
+                with self.subTest(phrase=phrase, x=x):
+                    result = prepared(x)
+                    self.assertIs(type(result), float)
+                    self.assertAlmostEqual(result, oracle(x), delta=2e-13)
+            with self.assertRaisesRegex(ValueError, "requires a scalar argument"):
+                prepared([1.0])
+            self.assertAlmostEqual(prepared(0.25), oracle(0.25), delta=2e-13)
+        for phrase in ["floor derivative", "sum derivative", "numpy_exp derivative"]:
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, "derivative does not support"):
+                jj.prepare(phrase)
+
+    def test_scalar_support_preserves_vector_surface(self):
+        for phrase in ["sum @ square", "sum & square", "identity", "3:", "3&*", "numpy_sin", "times reflex"]:
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, "unsupported as a monad"):
+                jj.prepare(phrase)
+        unused = jj.prepare("modifier slope u is u derivative\nsum")
+        self.assertEqual(unused([1.0, 2.0, 3.0]), 6.0)
+
     def test_compiled_parity(self):
         prepared = {}
         rows = REFERENCE.read_text().splitlines()

@@ -25,6 +25,12 @@ def _bounded(text: str) -> str:
 
 def _fixture(source: str, entrypoint: str) -> str:
     literal = json.dumps(source, ensure_ascii=False)
+    if entrypoint == "gradient":
+        return (
+            "from mojj import ArrayGrad, Bindings\n\n"
+            "def main() raises:\n"
+            f"    _ = ArrayGrad[{literal}].gradient(Bindings())\n"
+        )
     if entrypoint == "describe":
         operation = f"    comptime description = Candidate.describe()\n    print(description)"
     elif entrypoint == "value":
@@ -159,6 +165,8 @@ def _negative_cases() -> list[tuple[str, str, str, str]]:
         raise AssertionError("node-limit fixture must stay within 512 bytes")
 
     cases = [
+        ("unsupported-gradient", "numpy_sin x", "gradient", "no array gradient rule for monad at byte 0"),
+        ("unsupported-gradient-axis", "numpy_sum axis 0 x", "gradient", "no array gradient rule for monad"),
         ("empty", "", "describe", "Mojj syntax at byte 0:"),
         ("unknown-word", "mystery", "apply", "Mojj syntax at byte 0:"),
         ("dotted-numpy-name", "numpy.add", "describe", "unknown word 'numpy'"),

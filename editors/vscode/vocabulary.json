@@ -237,6 +237,7 @@
   "modifiers": [
     "atop",
     "bind",
+    "derivative",
     "flood",
     "infix",
     "insert",

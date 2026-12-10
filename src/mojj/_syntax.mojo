@@ -147,6 +147,7 @@ struct Kind(ImplicitlyCopyable, Equatable):
     # Internal to authored modifier templates; never present in the result AST.
     comptime MODIFIER_PARAMETER = Self(101)
     comptime AUTHORED_MODIFIER = Self(102)
+    comptime DERIVATIVE = Self(103)
 
     def is_statistic(self) -> Bool:
         return (
@@ -620,6 +621,9 @@ struct Syntax:
             var node = self.modifiers[modifier].nodes[index]
             if node.kind == Kind.MODIFIER_PARAMETER:
                 mapped.append(operand)
+            elif node.kind == Kind.DERIVATIVE:
+                # A template's operand is a verb parameter until substitution.
+                mapped.append(self.derivative(mapped[node.a], node.position))
             elif node.kind == Kind.LITERAL:
                 mapped.append(self.add(
                     node.kind, node.position, node.a + number_offset, node.b, node.c
@@ -651,6 +655,164 @@ struct Syntax:
     def verb(mut self, kind: Kind, position: Int):
         var node = self.add(kind, position)
         self.tokens.append(Term(Part.VERB, position, node, kind))
+
+    def derivative_node(mut self, kind: Kind, position: Int, a: Int = 0, b: Int = 0, c: Int = 0) -> Int:
+        """Share generated subexpressions without copying their authored trees."""
+        for index in range(len(self.nodes)):
+            var node = self.nodes[index]
+            if node.kind == kind and node.a == a and node.b == b and node.c == c:
+                return index
+        return self.add(kind, position, a, b, c)
+
+    def derivative_literal(mut self, value: Int, position: Int) -> Int:
+        for index in range(len(self.numbers)):
+            if self.numbers[index].kind != NumberKind.REAL and self.numbers[index].integer == value:
+                return self.derivative_node(Kind.LITERAL, position, index, 1)
+        var index = len(self.numbers)
+        self.numbers.append(Number(NumberKind.INTEGER, value, Float64(value)))
+        return self.derivative_node(Kind.LITERAL, position, index, 1)
+
+    def derivative_constant(mut self, value: Int, position: Int) -> Int:
+        var noun = self.derivative_literal(value, position)
+        return self.derivative_node(Kind.CONSTANT, position, noun)
+
+    def derivative_circle(mut self, selector: Int, position: Int) -> Int:
+        var noun = self.derivative_literal(selector, position)
+        var circle = self.derivative_node(Kind.CIRCLE, position)
+        return self.derivative_node(Kind.BIND_LEFT, position, noun, circle)
+
+    def derivative_error(mut self, node: Node):
+        var token = self.name_at(node.position)
+        if token == "":
+            token = String(chr(self.byte(node.position)))
+        self.fail(node.position, "derivative does not support '" + token + "' in this scalar role")
+
+    def derivative_binary(
+        mut self, operator: Int, left: Int, right: Int,
+        dleft: Int, dright: Int, position: Int,
+    ) -> Int:
+        var kind = self.nodes[operator].kind
+        if kind == Kind.PLUS or kind == Kind.MINUS:
+            return self.derivative_node(Kind.FORK, position, dleft, operator, dright)
+        if kind == Kind.TIMES:
+            var first = self.derivative_node(Kind.FORK, position, dleft, operator, right)
+            var second = self.derivative_node(Kind.FORK, position, left, operator, dright)
+            var plus = self.derivative_node(Kind.PLUS, position)
+            return self.derivative_node(Kind.FORK, position, first, plus, second)
+        var unsupported = self.nodes[operator]
+        self.derivative_error(unsupported)
+        return 0
+
+    def differentiate(mut self, index: Int, mut cache: List[Int]) -> Int:
+        if self.error != "":
+            return 0
+        if cache[index] >= 0:
+            return cache[index]
+        var node = self.nodes[index]
+        var kind = node.kind
+        var result = 0
+        if kind == Kind.RIGHT or kind == Kind.LEFT or kind == Kind.PLUS:
+            result = self.derivative_constant(1, node.position)
+        elif kind == Kind.MINUS:
+            result = self.derivative_constant(-1, node.position)
+        elif kind == Kind.DOUBLE:
+            result = self.derivative_constant(2, node.position)
+        elif kind == Kind.SQUARE:
+            var noun = self.derivative_literal(2, node.position)
+            var times = self.derivative_node(Kind.TIMES, node.position)
+            result = self.derivative_node(Kind.BIND_LEFT, node.position, noun, times)
+        elif kind == Kind.CONSTANT:
+            var value = self.nodes[node.a]
+            if value.kind != Kind.LITERAL or value.b != 1:
+                self.derivative_error(value)
+            result = self.derivative_constant(0, node.position)
+        elif kind == Kind.DERIVATIVE:
+            result = self.differentiate(node.a, cache)
+        elif kind == Kind.COMPOSE or kind == Kind.ATOP or kind == Kind.BOND_VERBS:
+            var outer = self.differentiate(node.a, cache)
+            var inner = self.differentiate(node.b, cache)
+            var chain = self.derivative_node(Kind.COMPOSE, node.position, outer, node.b)
+            var times = self.derivative_node(Kind.TIMES, node.position)
+            result = self.derivative_node(Kind.FORK, node.position, chain, times, inner)
+        elif kind == Kind.FORK:
+            var left = self.differentiate(node.a, cache)
+            var right = self.differentiate(node.c, cache)
+            result = self.derivative_binary(node.b, node.a, node.c, left, right, node.position)
+        elif kind == Kind.HOOK:
+            var identity = self.derivative_node(Kind.RIGHT, node.position)
+            var one = self.derivative_constant(1, node.position)
+            var right = self.differentiate(node.b, cache)
+            result = self.derivative_binary(node.a, identity, node.b, one, right, node.position)
+        elif kind == Kind.REFLEX:
+            var identity = self.derivative_node(Kind.RIGHT, node.position)
+            var one = self.derivative_constant(1, node.position)
+            result = self.derivative_binary(node.a, identity, identity, one, one, node.position)
+        elif kind == Kind.BIND_LEFT or kind == Kind.BIND_RIGHT:
+            var noun = self.nodes[node.a if kind == Kind.BIND_LEFT else node.b]
+            var operator = self.nodes[node.b if kind == Kind.BIND_LEFT else node.a]
+            if noun.kind != Kind.LITERAL or noun.b != 1:
+                self.derivative_error(noun)
+            elif operator.kind == Kind.PLUS:
+                result = self.derivative_constant(1, node.position)
+            elif operator.kind == Kind.MINUS:
+                result = self.derivative_constant(-1 if kind == Kind.BIND_LEFT else 1, node.position)
+            elif operator.kind == Kind.TIMES:
+                result = self.derivative_node(Kind.CONSTANT, node.position, node.a if kind == Kind.BIND_LEFT else node.b)
+            elif operator.kind == Kind.CIRCLE and kind == Kind.BIND_LEFT:
+                var selector = self.numbers[noun.a].real
+                if selector == 1:
+                    result = self.derivative_circle(2, node.position)
+                elif selector == 2:
+                    var negate = self.derivative_node(Kind.MINUS, node.position)
+                    var sine = self.derivative_circle(1, node.position)
+                    result = self.derivative_node(Kind.COMPOSE, node.position, negate, sine)
+                elif selector == 7:
+                    var one = self.derivative_constant(1, node.position)
+                    var square = self.derivative_node(Kind.SQUARE, node.position)
+                    var squared = self.derivative_node(Kind.COMPOSE, node.position, square, index)
+                    var minus = self.derivative_node(Kind.MINUS, node.position)
+                    result = self.derivative_node(Kind.FORK, node.position, one, minus, squared)
+                else:
+                    self.derivative_error(operator)
+            else:
+                self.derivative_error(operator)
+        elif kind == Kind.SCIENTIFIC_UNARY:
+            var word = self.name_at(node.position)
+            if word == "numpy_sin":
+                result = self.derivative_circle(2, node.position)
+            elif word == "numpy_cos":
+                var negate = self.derivative_node(Kind.MINUS, node.position)
+                var sine = self.derivative_circle(1, node.position)
+                result = self.derivative_node(Kind.COMPOSE, node.position, negate, sine)
+            elif word == "numpy_tanh":
+                var one = self.derivative_constant(1, node.position)
+                var square = self.derivative_node(Kind.SQUARE, node.position)
+                var squared = self.derivative_node(Kind.COMPOSE, node.position, square, index)
+                var minus = self.derivative_node(Kind.MINUS, node.position)
+                result = self.derivative_node(Kind.FORK, node.position, one, minus, squared)
+            elif word == "numpy_square":
+                var noun = self.derivative_literal(2, node.position)
+                var times = self.derivative_node(Kind.TIMES, node.position)
+                result = self.derivative_node(Kind.BIND_LEFT, node.position, noun, times)
+            elif word == "numpy_positive":
+                result = self.derivative_constant(1, node.position)
+            elif word == "numpy_negative":
+                result = self.derivative_constant(-1, node.position)
+            else:
+                self.derivative_error(node)
+        else:
+            self.derivative_error(node)
+        cache[index] = result
+        return result
+
+    def derivative(mut self, operand: Int, position: Int) -> Int:
+        if self.parameter != "":
+            return self.add(Kind.DERIVATIVE, position, operand)
+        var cache = List[Int]()
+        for _ in range(len(self.nodes)):
+            cache.append(-1)
+        var result = self.differentiate(operand, cache)
+        return self.add(Kind.DERIVATIVE, position, result)
 
     def derived(mut self, mean: Bool, position: Int):
         var plus = self.add(Kind.PLUS, position)
@@ -906,6 +1068,9 @@ struct Syntax:
                     self.tokens.append(
                         Term(Part.ADVERB, start, kind=Kind.REFLEX)
                     )
+                    continue
+                elif word == "derivative":
+                    self.tokens.append(Term(Part.ADVERB, start, kind=Kind.DERIVATIVE))
                     continue
                 elif word == "rank":
                     self.tokens.append(
@@ -1352,13 +1517,15 @@ struct Syntax:
                 # Authored postfix syntax binds its immediate verb operand
                 # before surrounding composition; existing J adverbs retain
                 # the original parse-table edge rule.
-                or (p.part == Part.CONJUNCTION and r.kind == Kind.AUTHORED_MODIFIER)
+                or (p.part == Part.CONJUNCTION and (r.kind == Kind.AUTHORED_MODIFIER or r.kind == Kind.DERIVATIVE))
             )
             and _vn(q.part) and r.part == Part.ADVERB
         ):
             if q.part != Part.VERB or self.is_cap(q):
                 if r.kind == Kind.AUTHORED_MODIFIER:
                     self.fail(r.position, "authored modifier requires a verb operand")
+                elif r.kind == Kind.DERIVATIVE:
+                    self.fail(r.position, "derivative requires a verb operand")
                 elif r.kind == Kind.INSERT:
                     self.fail(r.position, "insertion requires a supported verb")
                 elif r.kind == Kind.REFLEX:
@@ -1370,6 +1537,8 @@ struct Syntax:
             var node: Int
             if r.kind == Kind.AUTHORED_MODIFIER:
                 node = self.instantiate(r.modifier, q.node)
+            elif r.kind == Kind.DERIVATIVE:
+                node = self.derivative(q.node, r.position)
             else:
                 node = self.add(r.kind, r.position, q.node)
             self.replace(1, 2, Term(Part.VERB, r.position, node), GroupKind.DERIVED_VERB)

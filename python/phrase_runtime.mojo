@@ -4,7 +4,10 @@ from mojj._syntax import Kind, Node, Part, Syntax, parse
 from mojj._optimizer import _is_mean, _is_sum, _mapped_sum
 from mojj.core import Compose, Identity, Negate, ScalarOp, Square
 from mojj.nouns import Noun
-from mojj.verbs import Divide, Insert, Minus, Plus, Squared, Tally, Times
+from mojj.circle import Circle
+from mojj.numpy_unary import UnaryRegistry
+from std.memory import bitcast
+from mojj.verbs import Divide, Doubled, Insert, Minus, Plus, Squared, Tally, Times
 
 
 struct Step(ImplicitlyCopyable, Equatable):
@@ -34,10 +37,16 @@ struct Step(ImplicitlyCopyable, Equatable):
     comptime IDENTITY = Self(13)
     comptime MEAN = Self(14)
     comptime VECTOR = Self(15)
+    comptime SCALAR = Self(64)
+    comptime CONSTANT = Self(65)
+    comptime CIRCLE = Self(66)
+    comptime SCIENTIFIC_UNARY = Self(67)
+    comptime CHECK_SCALAR = Self(68)
+    comptime DOUBLE = Self(69)
 
 
-# The parser permits 64 syntax nodes. A fork contributes at most three
-# instructions of its own, and every other supported node contributes fewer.
+# Bound bytecode separately: symbolic differentiation retains shared AST nodes,
+# while the stack program can visit a shared node more than once.
 comptime MAX_PROGRAM = 1 + 3 * 64  # Optional vector-result prefix.
 
 
@@ -62,24 +71,76 @@ def binary_step(tree: Syntax, index: Int) raises -> Step:
     raise unsupported(tree, node, "a dyad")
 
 
-def emit(tree: Syntax, index: Int, scalar: Bool, mut steps: List[UInt8]) raises -> Bool:
+def emit(
+    tree: Syntax, index: Int, scalar: Bool, mut steps: List[UInt8], scalar_program: Bool = False,
+) raises -> Bool:
     """Emit a whole-noun monad and infer whether its result is an atom."""
     var node = tree.nodes[index]
-    if node.kind == Kind.COMPOSE:
-        var inner_scalar = emit(tree, node.b, scalar, steps)
-        return emit(tree, node.a, inner_scalar, steps)
+    if len(steps) >= MAX_PROGRAM:
+        raise Error("prepared phrase exceeds the bounded instruction budget")
+    if node.kind == Kind.DERIVATIVE:
+        steps.append(Step.CHECK_SCALAR.code)
+        _ = emit(tree, node.a, True, steps, True)
+        return True
+    if scalar_program and (node.kind == Kind.RIGHT or node.kind == Kind.LEFT or node.kind == Kind.PLUS):
+        steps.append(Step.IDENTITY.code)
+        return scalar
+    if scalar_program and node.kind == Kind.DOUBLE:
+        steps.append(Step.DOUBLE.code)
+        return scalar
+    if scalar_program and node.kind == Kind.CONSTANT:
+        var noun = tree.nodes[node.a]
+        if noun.kind != Kind.LITERAL or noun.b != 1:
+            raise unsupported(tree, noun, "a scalar constant")
+        steps.append(Step.CONSTANT.code)
+        var bits = bitcast[DType.uint64](tree.numbers[noun.a].real)
+        for byte in range(8):
+            steps.append(UInt8((bits >> UInt64(byte * 8)) & 255))
+        return True
+    if scalar_program and (node.kind == Kind.BIND_LEFT or node.kind == Kind.BIND_RIGHT):
+        var noun = tree.nodes[node.a if node.kind == Kind.BIND_LEFT else node.b]
+        var operator = tree.nodes[node.b if node.kind == Kind.BIND_LEFT else node.a]
+        if noun.kind != Kind.LITERAL or noun.b != 1:
+            raise unsupported(tree, noun, "a scalar binding")
+        if operator.kind == Kind.CIRCLE and node.kind == Kind.BIND_LEFT:
+            var selector = tree.numbers[noun.a].real
+            if selector == 1 or selector == 2 or selector == 7:
+                steps.append(Step.CIRCLE.code)
+                steps.append(UInt8(selector))
+                return scalar
+            raise unsupported(tree, operator, "a circular selector")
+        steps.append(Step.DUP.code)
+        steps.append(Step.CONSTANT.code)
+        var bits = bitcast[DType.uint64](tree.numbers[noun.a].real)
+        for byte in range(8):
+            steps.append(UInt8((bits >> UInt64(byte * 8)) & 255))
+        if node.kind == Kind.BIND_LEFT:
+            steps.append(Step.SWAP.code)
+        steps.append(binary_step(tree, node.b if node.kind == Kind.BIND_LEFT else node.a).code)
+        return scalar
+    if scalar_program and node.kind == Kind.SCIENTIFIC_UNARY:
+        steps.append(Step.SCIENTIFIC_UNARY.code)
+        steps.append(UInt8(UnaryRegistry.index(tree.name_at(node.position))))
+        return scalar
+    if node.kind == Kind.COMPOSE or (scalar_program and (node.kind == Kind.ATOP or node.kind == Kind.BOND_VERBS)):
+        var inner_scalar = emit(tree, node.b, scalar, steps, scalar_program)
+        return emit(tree, node.a, inner_scalar, steps, scalar_program)
     if node.kind == Kind.FORK:
         steps.append(Step.DUP.code)
-        var left_scalar = emit(tree, node.a, scalar, steps)
+        var left_scalar = emit(tree, node.a, scalar, steps, scalar_program)
         steps.append(Step.SWAP.code)
-        var right_scalar = emit(tree, node.c, scalar, steps)
+        var right_scalar = emit(tree, node.c, scalar, steps, scalar_program)
         steps.append(binary_step(tree, node.b).code)
         return left_scalar and right_scalar
     if node.kind == Kind.HOOK:
         steps.append(Step.DUP.code)
-        var right_scalar = emit(tree, node.b, scalar, steps)
+        var right_scalar = emit(tree, node.b, scalar, steps, scalar_program)
         steps.append(binary_step(tree, node.a).code)
         return scalar and right_scalar
+    if scalar_program and node.kind == Kind.REFLEX:
+        steps.append(Step.DUP.code)
+        steps.append(binary_step(tree, node.a).code)
+        return scalar
     if node.kind == Kind.INSERT:
         var op = tree.nodes[node.a]
         if op.kind == Kind.PLUS:
@@ -101,6 +162,22 @@ def emit(tree: Syntax, index: Int, scalar: Bool, mut steps: List[UInt8]) raises 
     raise unsupported(tree, node, "a monad")
 
 
+def contains_derivative(tree: Syntax, index: Int) -> Bool:
+    """Inspect the reachable verb, excluding unused authored definitions."""
+    var node = tree.nodes[index]
+    if node.kind == Kind.DERIVATIVE:
+        return True
+    if node.kind == Kind.FORK:
+        return contains_derivative(tree, node.a) or contains_derivative(tree, node.c)
+    if node.kind == Kind.COMPOSE or node.kind == Kind.ATOP or node.kind == Kind.BOND_VERBS or node.kind == Kind.HOOK:
+        return contains_derivative(tree, node.a) or contains_derivative(tree, node.b)
+    if node.kind == Kind.BIND_LEFT:
+        return contains_derivative(tree, node.b)
+    if node.kind == Kind.BIND_RIGHT or node.kind == Kind.REFLEX or node.kind == Kind.INSERT:
+        return contains_derivative(tree, node.a)
+    return False
+
+
 def prepare_phrase(source: String) raises -> List[UInt8]:
     from array_runtime import ArrayStep, emit_array
 
@@ -114,6 +191,12 @@ def prepare_phrase(source: String) raises -> List[UInt8]:
         emit_array(tree, tree.root, program)
         return program^
     var steps = List[UInt8]()
+    if contains_derivative(tree, tree.root):
+        steps.append(Step.SCALAR.code)
+        _ = emit(tree, tree.root, True, steps, True)
+        if len(steps) > MAX_PROGRAM:
+            raise Error("prepared phrase exceeds the bounded instruction budget")
+        return steps^
     if not emit(tree, tree.root, False, steps):
         steps.insert(0, Step.VECTOR.code)
         return steps^
@@ -140,15 +223,22 @@ def prepare_phrase(source: String) raises -> List[UInt8]:
 
 def evaluate_program(
     program: Pointer[UInt8, ImmutAnyOrigin], size: Int,
-    src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
+    src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int, scalar: Bool = False,
 ) raises -> Noun:
     var stack = List[Noun]()
     var values = List[Float64](capacity=count)
     for i in range(count):
         values.append(src.value()[unsafe_offset=i])
-    stack.append(Noun.from_owned_float64(values^))
-    for i in range(size):
+    if scalar:
+        if count != 1:
+            raise Error("prepared scalar phrase requires exactly one scalar value")
+        stack.append(Noun(values[0]))
+    else:
+        stack.append(Noun.from_owned_float64(values^))
+    var i = 0
+    while i < size:
         var op = Step(program[unsafe_offset=i])
+        i += 1
         if not len(stack):
             raise Error("invalid prepared program: missing operand")
         var right = stack.pop()
@@ -159,12 +249,40 @@ def evaluate_program(
             stack.append(Squared.monad(right))
         elif op == Step.NEGATE:
             stack.append(Minus.monad(right))
+        elif op == Step.IDENTITY:
+            stack.append(right^)
+        elif op == Step.DOUBLE:
+            stack.append(Doubled.monad(right))
         elif op == Step.COUNT:
             stack.append(Tally.monad(right))
         elif op == Step.SUM:
             stack.append(Insert[Plus].monad(right))
         elif op == Step.PRODUCT:
             stack.append(Insert[Times].monad(right))
+        elif op == Step.CONSTANT:
+            if i + 8 > size:
+                raise Error("invalid prepared program: truncated constant")
+            var bits = UInt64(0)
+            for byte in range(8):
+                bits |= UInt64(program[unsafe_offset=i + byte]) << UInt64(byte * 8)
+            i += 8
+            stack.append(Noun(bitcast[DType.float64](bits)))
+        elif op == Step.CHECK_SCALAR:
+            if not right.is_scalar():
+                raise Error("derivative requires a scalar argument")
+            stack.append(Noun(right.as_float()))
+        elif op == Step.CIRCLE:
+            if i >= size:
+                raise Error("invalid prepared program: missing circle selector")
+            var selector = Int(program[unsafe_offset=i])
+            i += 1
+            stack.append(Circle.dyad(Noun(selector), right))
+        elif op == Step.SCIENTIFIC_UNARY:
+            if i >= size:
+                raise Error("invalid prepared program: missing unary operation")
+            var unary = Int(program[unsafe_offset=i])
+            i += 1
+            stack.append(UnaryRegistry.run(unary, right))
         else:
             if not len(stack):
                 raise Error("invalid prepared program: missing dyadic operand")
@@ -205,6 +323,8 @@ def evaluate_buffer(
     src: Optional[Pointer[Float64, ImmutAnyOrigin]], count: Int,
 ) raises -> Float64:
     var first = Step(program[])
+    if first == Step.SCALAR:
+        return evaluate_program(program.unsafe_offset(1), size - 1, src, count, True).as_float()
     if first == Step.COUNT and size == 1:
         return Float64(count)
     if first == Step.STREAM:

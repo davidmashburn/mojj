@@ -1,0 +1,3 @@
+activation is numpy_tanh
+affine is (((append bind 1.0) of left) dot right) rank 1 2
+dense is activation of affine

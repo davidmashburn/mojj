@@ -24,6 +24,37 @@ mojj> avg 1 2 3 4 5
 
 A verb definition keeps the meanings of earlier verbs it uses. Reassigning one of those names later leaves the saved definition intact. The usual phrase limits apply after expanding named verbs.
 
+To reuse definitions from another file, put them in `stats.mojj`:
+
+```text
+helper is square
+energy is sum of helper
+samples is 3 4
+```
+
+Then write `import stats` and `stats.energy stats.samples` in the caller.
+Each import resolves exactly `NAME.mojj` under one source root. The root defaults
+to the script's directory for `mojj run FILE`, or the current directory for stdin
+and the prompt. Set it explicitly with `mojj --source-root DIRECTORY run FILE`.
+Nested imports use that same root.
+Module names are single ASCII identifiers; `i` and `o` are reserved to preserve
+the J spellings `i.` and `o.`.
+
+A module runs once per session in its own namespace and exposes its defined
+nouns, verbs, modifiers, and frontier rules. Imports belong only to their
+importing file and are not re-exported. Qualified members use exact names;
+`stats.energgy` is an error. Helpers keep their defining file's meanings even
+when the caller defines the same names. Nouns compute when their assignments
+run; verbs retain phrase structure for later arguments. As in the prompt,
+binding a session noun inside a derived verb requires a literal operand instead.
+
+Import evaluates ordinary value sentences silently. Assignments and `visit`
+mutations still run in source order. If any statement fails, loading stops there
+and the caller receives no module binding. Earlier effects, including successful
+dependency imports, remain; a later import retries the failed module. Circular
+imports report their path. The ordinary file runner continues after errors as
+described below.
+
 To name a pattern that takes a verb, enter `modifier twice f is f of f`. Then
 `increment twice 3` prints `5`. The same declaration works in a `.mojj` file.
 See the [neighbor measures example](../examples/algorithms/neighbor-measures.mojj).
@@ -57,6 +88,13 @@ Try `(+ *:) 3` to see a hook inside a monadic application, or `X (+ * -) Y` to s
 Use `--stdin` to read a selection or multiline phrase. For an assignment, select the expression to the right of `=:`. Omit `--html` for JSON containing the original source, token roles, and groups in reduction order. Each range is a triple of role, start byte (inclusive), and end byte (exclusive).
 
 In VS Code, select the phrase and run **Mojj: Explain Selection** to follow it as you type. An incomplete edit shows the parser’s diagnostic, and the underlines return when the phrase parses again. See the [extension setup](../editors/vscode/README.md).
+
+Inside a running session, `:explain stats.energy` prints JSON for the expanded
+phrase, including already imported helper definitions. It does not evaluate
+the phrase or load more files. Its ranges refer to the expanded source in the
+JSON; noun and modifier references retain their readable qualified names.
+Standalone `mojj explain` remains a parse-only
+command and does not process imports.
 
 ## Continue a sentence on the next line
 

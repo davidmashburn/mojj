@@ -1,0 +1,244 @@
+"""File modules through the shipped CLI and its persistent Mojo session."""
+import json
+import select
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "bin/mojj"
+sys.path.insert(0, str(ROOT / "bin"))
+from mojj_modules import BindingKind, Modules
+
+
+class ModuleStateTest(unittest.TestCase):
+    def test_failed_scope_cleanup_preserves_initialized_dependencies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "failed.mojj").write_text("")
+            (root / "dependency.mojj").write_text("")
+            modules = Modules(root)
+            disposed = []
+
+            def discard(scope):
+                disposed.extend(scope.names.values())
+                modules.discard(scope)
+
+            def execute(source, scope):
+                if Path(source.name).stem == "dependency":
+                    modules.bind(scope, "value", BindingKind.NOUN)
+                    return
+                modules.import_into("dependency", scope, execute, discard)
+                modules.bind(scope, "value", BindingKind.NOUN)
+                modules.bind(scope, "verb", BindingKind.VERB, "square")
+                modifier = modules.name(scope, "twice")
+                modules.modifiers[modifier] = "modifier " + modifier + " f is f of f"
+                modules.bind(scope, "twice", BindingKind.MODIFIER)
+                choice = modules.name(scope, "chosen")
+                modules.frontier.define(choice, "oldest among lowest")
+                modules.bind(scope, "chosen", BindingKind.FRONTIER)
+                modules.name(scope, "partialVisitBinding")
+                raise ValueError("initializer failed")
+
+            with self.assertRaisesRegex(ValueError, "initializer failed"):
+                modules.import_into("failed", modules.main, execute, discard)
+            self.assertEqual(len(disposed), 5)
+            self.assertFalse(modules.main.imports)
+            self.assertEqual(set(modules.loaded), {"dependency"})
+            self.assertEqual(modules.used_names, set(modules.loaded["dependency"].names.values()))
+            for registry in (modules.verbs, modules.modifiers, modules.frontier.rules):
+                self.assertFalse(registry)
+
+
+class ModuleTest(unittest.TestCase):
+    def run_program(self, directory, program, *options, stdin=False):
+        if stdin:
+            return subprocess.run([CLI, *options], input=program, cwd=directory,
+                                  text=True, capture_output=True, timeout=240)
+        path = Path(directory) / "main.mojj"
+        path.write_text(program)
+        return subprocess.run([CLI, "run", path, *options], cwd=ROOT,
+                              text=True, capture_output=True, timeout=240)
+
+    def test_lexical_definitions_exact_members_and_explanation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "helpers.mojj").write_text("squared is square\n")
+            (root / "stats.mojj").write_text("""import helpers
+helper is helpers.squared
+energy is sum of helper
+samples is 3 4
+snapshot is samples
+samples is samples plus 1
+modifier twice f is f of f
+fourSteps is increment twice twice
+scalarLoss is square of increment
+chosen is oldest among lowest
+energy samples
+""")
+            result = self.run_program(directory, """helper is square
+localEnergy is sum of helper
+helper is increment
+samples is 90
+modifier twice f is f
+import stats
+stats.energy stats.snapshot
+stats.samples
+stats.fourSteps 2
+increment stats.twice 2
+increment twice 2
+(0 1) stats.chosen (9 2)
+stats.scalarLoss derivative 2.0
+:explain stats.energy
+:explain localEnergy
+:explain stats.samples
+stats.energgy 3
+stats.helpers.squared 3
+helpers.squared 3
+stats.samples.extra
+samples
+helper 2
+""")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines[:7], ["25", "[4, 5]", "6", "4", "3", "1", "6.0"], result.stderr)
+        self.assertEqual(json.loads(lines[7]), json.loads(lines[8]))
+        self.assertEqual(json.loads(lines[7])["source"], "sum of (square)")
+        self.assertEqual(json.loads(lines[9]), {"source": "stats.samples", "tokens": [["noun", 0, 13]], "groups": []})
+        self.assertEqual(lines[10:], ["90", "3"], result.stderr)
+        for message in ("undefined module member: stats.energgy", "undefined module member: stats.helpers.squared",
+                        "module not imported: helpers", "undefined module member: stats.samples.extra"):
+            self.assertIn(message, result.stderr)
+
+    def test_failed_imports_do_not_capture_or_publish_caller_bindings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "nounLeak.mojj").write_text("copied is callerOnly\n")
+            (root / "verbLeak.mojj").write_text("derived is callerVerb\n")
+            (root / "capture.mojj").write_text("offset is 2\nshift is plus bind offset\n")
+            (root / "a.mojj").write_text("import b\n")
+            (root / "b.mojj").write_text("import a\n")
+            result = self.run_program(directory, """callerOnly is 8
+callerVerb is square
+offset is 99
+import nounLeak
+nounLeak.copied
+import verbLeak
+verbLeak.derived 3
+import capture
+capture.offset
+import a
+a.value
+import absent
+import a.b
+import nounLeak as alias
+copied
+callerOnly
+callerVerb 3
+offset
+""")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["8", "9", "99"], result.stderr)
+        for message in ("nounLeak.mojj:1: undefined name: callerOnly", "verbLeak.mojj:1: undefined name: callerVerb",
+                        "session names in a derived verb require a literal operand", "module not imported: nounLeak",
+                        "module not imported: verbLeak", "module not imported: capture", "circular import: a -> b -> a",
+                        "module not imported: a", "cannot import absent:", "expected 'import NAME'", "undefined name: copied"):
+            self.assertIn(message, result.stderr)
+
+    def test_module_visit_effects_and_noun_scope(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "flow.mojj").write_text("""levels is 2 1
+seeds is 0 1
+order is iota 0
+visit site from seeds by levels
+    order is order append site
+snapshot is order
+99
+""")
+            result = self.run_program(directory, """order is 90
+import flow
+flow.order
+flow.snapshot
+order
+visit task from flow.seeds by flow.levels
+    order is order append task
+order
+""", stdin=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["[1, 0]", "[1, 0]", "90", "[90, 1, 0]"], result.stderr)
+
+    def test_cached_initialization_failed_retry_and_explicit_source_root(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as caller:
+            root = Path(directory)
+            stats = root / "stats.mojj"
+            shared = root / "shared.mojj"
+            broken = root / "broken.mojj"
+            stats.write_text("value is 1\nvalue\n")
+            shared.write_text("value is 10\n")
+            broken.write_text("import shared\nvalue is sqrt _1\nimport neverReached\n")
+            with subprocess.Popen([CLI, "--source-root", root, "run", "-"], cwd=caller,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  text=True) as process:
+                def send(program, expected):
+                    process.stdin.write(program)
+                    process.stdin.flush()
+                    self.assertTrue(select.select([process.stdout], [], [], 180)[0], "CLI did not respond")
+                    self.assertEqual(process.stdout.readline().rstrip(), expected)
+
+                try:
+                    send("import stats\nstats.value\n", "1")
+                    stats.write_text("value is 2\n")
+                    send("import stats\nstats.value\n", "1")
+                    send("import broken\nbroken.value\n7\n", "7")
+                    shared.write_text("value is 20\n")
+                    broken.write_text("import shared\nvalue is increment shared.value\n")
+                    send("import broken\nbroken.value\n", "11")
+                    process.stdin.write(":quit\n")
+                    process.stdin.flush()
+                    output, errors = process.communicate(timeout=180)
+                except BaseException:
+                    process.kill()
+                    process.communicate()
+                    raise
+        self.assertEqual(process.returncode, 1, errors)
+        self.assertEqual(output, "")
+        self.assertIn("broken.mojj:2:", errors)
+        self.assertIn("module not imported: broken", errors)
+        self.assertNotIn("neverReached", errors)
+
+    def test_source_root_overrides_script_directory(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as modules:
+            (Path(directory) / "stats.mojj").write_text("value is 1\n")
+            (Path(modules) / "stats.mojj").write_text("value is 2\n")
+            result = self.run_program(directory, "import stats\nstats.value\n", "--source-root", modules)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["2"])
+
+    def test_internal_name_collisions_axis_and_j_spellings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "stats.mojj").write_text("value is 2\n")
+            result = self.run_program(directory, """M1Xvalue is 40
+axis is 9
+import stats
+stats.value
+M1Xvalue
+M2Xvalue is 50
+M2Xvalue
+numpy_sum axis 0 1 2 3
+import i
+import o
+i. 3
+o. 1
+""")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["2", "40", "50", "6", "[0, 1, 2]", "3.141592653589793"], result.stderr)
+        self.assertIn("module name collides with J spelling: i.", result.stderr)
+        self.assertIn("module name collides with J spelling: o.", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

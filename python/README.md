@@ -58,6 +58,27 @@ phrase or unsupported operand raises `ValueError` before the first call. Syntax 
 diagnostics report a zero-based byte offset. Runtime domain errors apply only
 to the input that triggered them. The callable remains usable for another input.
 
+## Prepare a scalar derivative
+
+The postfix `derivative` modifier returns a composable scalar verb. Parenthesize
+the operand to differentiate a whole composition.
+
+```python
+slope = jj.prepare("(square of sin) derivative")
+slope(0.5)  # 2 * sin(0.5) * cos(0.5)
+jj.prepare("square derivative of sin")(0.5)  # 2 * sin(0.5)
+jj.prepare("numpy_tanh derivative")(0.5)     # 1 - tanh(0.5)**2
+```
+
+Prepared verb phrases containing `derivative` take a numeric scalar or rank-zero
+Float64 buffer and return a Python float. They reject vectors, including
+one-element vectors. Construction uses the native parser's bounded symbolic
+sum, product, and chain rules; it does not approximate derivatives numerically.
+See [the supported scalar rules](../docs/SYNTAX.md). Unsupported leaves fail
+during preparation. Large expansions can hit the prepared instruction budget
+before the syntax-node limit. Named array sentences do not accept this scalar
+modifier.
+
 ## Prepare an array sentence
 
 Pass native-endian ndarrays as keyword arguments, using the names from the

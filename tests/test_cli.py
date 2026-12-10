@@ -162,6 +162,16 @@ class HighlightTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_xor_with_imported_layers(self):
+        path = ROOT / "examples/algorithms/xor/xor.mojj"
+        result = subprocess.run([ROOT / "bin/mojj", "run", path], text=True,
+                                capture_output=True, timeout=240)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        scores, labels, slope = result.stdout.splitlines()
+        self.assertEqual([score > 0 for score in json.loads(scores)], [False, True, True, False])
+        self.assertEqual(labels, "[False, True, True, False]")
+        self.assertEqual(float(slope), 1.0)
+
     def test_native_modifier_program(self):
         program = (ROOT / "examples/algorithms/neighbor-measures.mojj").read_text()
         extra = """modifier twice f is f of f

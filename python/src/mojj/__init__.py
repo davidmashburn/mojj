@@ -138,7 +138,7 @@ def _vector_output(value: object, count: int):
 
 
 def prepare(source: str) -> Callable[..., object]:
-    """Prepare a vector verb or a named scientific sentence on ndarrays.
+    """Prepare a vector verb, scalar derivative verb, or named scientific sentence.
 
     Scientific sentences take keyword bindings and return an owned ndarray.
     Named inputs are Float64, except direct numpy_take and
@@ -164,8 +164,16 @@ def prepare(source: str) -> Callable[..., object]:
     if program[0] == _arrays.Step.PROGRAM:
         return _arrays.bind(source, program)
 
+    scalar = program[0] == _native.PreparedMarker.SCALAR
+
     def convert_and_reduce(value: object) -> float:
-        storage = _vector_storage(value)
+        if scalar:
+            data = _prepare(value)
+            if not data.scalar:
+                raise ValueError("a prepared scalar derivative requires a scalar argument")
+            storage = data.storage
+        else:
+            storage = _vector_storage(value)
         output = ctypes.c_double()
         diagnostic = (ctypes.c_uint8 * _native.DIAGNOSTIC_CAPACITY)()
         status = _native.library.mojj_python_run_prepared(
@@ -175,4 +183,6 @@ def prepare(source: str) -> Callable[..., object]:
         _native.check_status(status, diagnostic)
         return output.value
 
+    if scalar:
+        return convert_and_reduce
     return _prepared.bind(program, convert_and_reduce, _native.check_status, _vector_storage, _vector_output)

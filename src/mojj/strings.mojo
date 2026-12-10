@@ -14,6 +14,7 @@ from ._vector_region import _VectorRegion
 from ._window_product import _is_window_product, _window_product
 from ._seeded_flood import SeededFlood
 from ._syntax import Kind, NumberKind, Part, parse
+from ._scalar_derivative import ScalarDerivative
 from .array_modifiers import Dot, Prefix, Rank, Suffix
 from .arrays import (
     ShapeReshape, Iota, RavelAppend, Stitch, Laminate, Gather, Head, Tail,
@@ -244,6 +245,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_TRAPEZOID, Self.has_axis, Self.axis],
         NumpyVerb[Kind.SCIPY_INTEGRATE_TRAPEZOID, Self.has_axis, Self.axis],
         SeededFlood[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
+        Right,  # MODIFIER_PARAMETER
+        Right,  # AUTHORED_MODIFIER
+        ScalarDerivative[_Verb[Self.source, Self.current.a, Self.session]],
     ].Type
 
     @staticmethod

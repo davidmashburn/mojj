@@ -45,7 +45,7 @@ AXIS_VERBS = frozenset({
 })
 VERB_WORDS = VERB_WORDS | AXIS_VERBS
 MODIFIER_WORDS = frozenset("""
-    atop bind flood infix insert of outfix prefix rank reflex repeat scan suffix table
+    atop bind derivative flood infix insert of outfix prefix rank reflex repeat scan suffix table
 """.split())
 GROUP_WORDS = {"group", "end"}
 
@@ -64,7 +64,7 @@ _SYMBOL_PATTERN = "|".join(re.escape(s) for s in sorted(SYMBOLS, key=len, revers
 _TOKEN = re.compile(
     r"(?P<number>(?:_?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][_+-]?[0-9]+)?|__?):?)"
     rf"|(?P<symbol>{_SYMBOL_PATTERN})"
-    r"|(?P<word>[a-zA-Z][a-zA-Z0-9_]*)|\s+|."
+    r"|(?P<word>[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)|\s+|."
 )
 _DECLARATION = re.compile(r"^\s*modifier\b(?:\s+([A-Za-z][A-Za-z0-9_]*))?(?:\s+([A-Za-z][A-Za-z0-9_]*))?")
 

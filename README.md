@@ -121,6 +121,12 @@ numerical policies, reference evidence, and limits. A bounded
 [live comparison with J](tests/reference/RESULTS.md) records conformance and
 performance for the compiled `Expr` API.
 
+For differentiation, use `derivative` on a scalar verb or `ArrayGrad` on a
+Float64 array sentence. The [XOR training example](tests/trials/xor-network/xor.mojo)
+derives its gradients from the forward loss. The [two-file XOR example](examples/algorithms/xor/README.md)
+imports a reusable dense layer and differentiates its activation in the caller.
+See the [array gradient API](docs/AUTODIFF.md) and [CLI import rules](docs/CLI.md).
+
 ## Working with Python and tables
 
 The optional Python package runs `mojj.square` and `mojj.mean` in process using

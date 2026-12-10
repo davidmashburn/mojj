@@ -1,0 +1,11 @@
+import layers
+
+inputs is 4 2 reshape 0 0 0 1 1 0 1 1
+hiddenWeights is 3 2 reshape 10.0 10 10 10 _5 _15
+outputWeights is 5.0 _5 _5
+
+hidden is inputs layers.dense hiddenWeights
+scores is hidden layers.dense outputWeights
+scores
+scores greater 0
+layers.activation derivative 0.0

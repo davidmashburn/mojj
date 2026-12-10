@@ -119,6 +119,7 @@ form a verb by conjunction.
 | <code data-mojj><ins>bind</ins></code> | <code data-mojj><ins>&amp;</ins></code> | Conjunction | Bind a noun, or apply the right verb to each argument of the left verb |
 | <code data-mojj><ins>repeat</ins></code> | <code data-mojj><ins>^:</ins></code> | Conjunction | Apply a verb a fixed number of times |
 | <code data-mojj><ins>reflex</ins></code> | <code data-mojj><ins>&#126;</ins></code> | Adverb | Apply a dyad to the same argument twice, or swap its arguments |
+| <code data-mojj><ins>derivative</ins></code> | — | Adverb | Derive a composable monadic scalar verb |
 | <code data-mojj><ins>rank</ins></code> | <code data-mojj><ins>"</ins></code> | Conjunction | Apply a verb to cells of specified ranks |
 | <ins>axis</ins> | — | Conjunction | Select a dimension for a supported array verb |
 | <ins>flood</ins> | — | Conjunction | Grow labeled regions using a priority verb and a child-label verb |
@@ -129,6 +130,33 @@ form a verb by conjunction.
 
 In the spelling `+/ . *`, the adverb `/` derives `+/` and the conjunction
 `.` combines `+/` and `*`. The single word `dot` names the resulting verb.
+
+`derivative` differentiates a scalar verb symbolically. For example,
+`(square of sin) derivative` computes `2 sin(x) cos(x)`. The result is an
+ordinary composable verb: `square derivative of sin` computes `2 sin(x)`,
+while `square of sin derivative` computes `cos(x)` squared. A postfix
+`derivative` binds its immediate verb; group a compound operand to
+differentiate the whole composition. Repeating it differentiates the result.
+
+The supported rules cover identity, scalar literal constants, negation,
+doubling, square, `sin`, `cos`, and `numpy_tanh`; the corresponding
+`numpy_positive`, `numpy_negative`, `numpy_square`, `numpy_sin`, and
+`numpy_cos` words are supported too. Bound circle selectors 1, 2, and 7 have
+the same rules. Composition uses the chain rule. Hooks, forks, and reflexes
+using addition, subtraction, or multiplication use the sum and product rules.
+Literal noun bindings support these three arithmetic dyads.
+
+`describe()` shows the generated phrase under `scalar_derivative(...)`.
+Derivative construction shares syntax nodes and keeps the parser's limits
+of 64 nodes and 16 nesting levels. Evaluation uses ordinary verbs; syntax
+sharing does not promise evaluation caching or an optimization. Unsupported
+leaves report their source location. The derived verb accepts one scalar,
+converts it to Float64, and returns a Float64 scalar; arrays and dyadic calls
+raise errors. This is symbolic real differentiation evaluated in Float64,
+with ordinary floating-point rounding, rather than a derivative of rounding
+or an array gradient. The Python `prepare` entry point accepts scalar verb
+phrases containing `derivative` with the same rules and a separate bounded
+instruction budget.
 
 In `surface (priority flood childLabel) seeds`, both arguments are nonempty
 matrices of the same shape. Each can contain integers or Booleans (0 and 1).
