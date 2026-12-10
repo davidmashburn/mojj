@@ -182,7 +182,7 @@ order
             stats = root / "stats.mojj"
             shared = root / "shared.mojj"
             broken = root / "broken.mojj"
-            stats.write_text("value is 1\nvalue\n")
+            stats.write_text("value is 7\nvalue\n")
             shared.write_text("value is 10\n")
             broken.write_text("import shared\nvalue is sqrt _1\nimport neverReached\n")
             with subprocess.Popen([CLI, "--source-root", root, "run", "-"], cwd=caller,
@@ -195,9 +195,9 @@ order
                     self.assertEqual(process.stdout.readline().rstrip(), expected)
 
                 try:
-                    send("import stats\nstats.value\n", "1")
-                    stats.write_text("value is 2\n")
-                    send("import stats\nstats.value\n", "1")
+                    send("import stats\nstats.value\n", "7")
+                    stats.write_text("value is 8\n")
+                    send("import stats\nstats.value\n", "7")
                     send("import broken\nbroken.value\n7\n", "7")
                     shared.write_text("value is 20\n")
                     broken.write_text("import shared\nvalue is increment shared.value\n")
