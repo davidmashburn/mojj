@@ -21,6 +21,8 @@ reconciled public API inventory and a three-operation array program. It defines
 separate conformance and performance gates and identifies the decisions that
 govern the later numerical, stateful, and interoperability work.
 
+[Polynomial phrases and derivatives](plans/polynomial-phrases.md) proposes deriving exact coefficients from a scalar phrase, differentiating them with array operations, and measuring when reusing the result pays off.
+
 [Dotted library words](plans/qualified-library-words.md) proposes an exact-lookup pilot for
 `numpy.sum` and `scipy.special.entr` across phrases, Python preparation, and editors.
 
