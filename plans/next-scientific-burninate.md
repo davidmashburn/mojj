@@ -2,6 +2,8 @@
 
 Proposed December 2, 2026, against [main at 5043369](https://github.com/davidmashburn/mojj/tree/50433693590f5101e653906567758e1f9bbbac25). The aim is to make more scientific operations usable from Mojj and Python and to find reusable ways to execute their compositions faster. Report usable entry points and measured wins separately. The [restart queue](work-packages.md#december-2-cleanup-and-next-verification) holds the preceding results.
 
+December 10 reconciliation at main `81c103d`: the heads of draft implementation PRs 2–6 and 9–10 are already ancestors of main. Before restarting those items, check main for the shipped behavior. [Planning PR 8](https://github.com/davidmashburn/mojj/pull/8) requires a separate comparison with this branch for unique findings. The numbered experiments below record the original run proposal.
+
 ## Budget and stop procedure
 
 Use the active Codex account’s **weekly** window and the default Cursor account’s **monthly Cursor Models** window used by Composer. For each, remaining percentage is 100 minus the provider’s reported used percentage. Test each independently, at the precision the provider supplies. Other sessions using either account draw from the same allowance.

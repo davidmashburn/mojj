@@ -14,7 +14,36 @@ The reader can identify the numerical conventions from the names and the evaluat
 
 Resolve each complete spelling to one registered phrase operation, retaining its valence, axis rules, dtype and shape contract, and expression structure. A missing word fails at its source position and identifies the attempted name. Local bindings such as `entropyTerms` still use simple names. Reserve qualified definitions for the library in this slice. An ordinary binding named `numpy` must have no effect on `numpy.sum`.
 
-J supplies the precedent that a qualified word composes as a verb. Its locales also support search paths, indirect lookup, and object state. Mojj's pilot needs only exact lookup. Imports, user modules, runtime member access, and host package loading can each wait for a separate use case. [J locales](https://jsoftware.com/help/learning/24.htm)
+J supplies the precedent that a qualified word composes as a verb. Its locales also support search paths, indirect lookup, and object state. Mojj's pilot needs only exact lookup. The [two-file module trial](phrase-modules.md) supplies a separate use case for authored words. Runtime member access and host package loading remain outside both trials. [J locales](https://jsoftware.com/help/learning/24.htm)
+
+## Wrapping a function and naming a word
+
+Choose the interface from the caller's use case. A Python or Mojo program can call its library directly. A Mojo author who wants a scalar function inside a typed Mojj composition can supply a `ScalarOp` in the calling project. A phrase author who wants to write that operation in a `.mojj` file also needs a word the parser can resolve. Exposing a phrase word earns its place when there is a concrete phrase that becomes easier to write or understand.
+
+This standalone program was compiled against `main` at `81c103d` and printed `2.0`:
+
+```mojo
+import mojj as jj
+from std.math import sqrt
+from std.collections import List
+
+struct Root(jj.ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return sqrt(x)
+
+    @staticmethod
+    def describe() -> String:
+        return "root"
+
+def main() raises:
+    var data: List[Float64] = [1.0, 4.0, 9.0]
+    print(jj.evaluate[jj.Mean[jj.Map[Root]]](data))
+```
+
+`apply` supplies the kernel and `describe` labels it in the typed expression. Phrase lookup happens separately. Today the scientific vocabulary maps recognized spellings to supported operations. Python can supply a NumPy array to a prepared Mojj phrase, and typed Mojo can call OpenBLAS through a specific adapter. Neither path imports an installed package's vocabulary. The dotted-name pilot selects existing Mojj operations by name. [Parser](https://github.com/davidmashburn/mojj/blob/81c103d/src/mojj/_syntax.mojo) · [Python binding](https://github.com/davidmashburn/mojj/blob/81c103d/python/README.md) · [OpenBLAS provider](https://github.com/davidmashburn/mojj/blob/81c103d/tests/openblas/README.md)
+
+The wrapper's interface determines which optimizations are available. Above, `Mean` reads `Map[Root]` one element at a time, so the reduction needs no temporary list of roots. That follows from the typed evaluator. A whole-array foreign call returning a completed array would expose a different boundary. Operation-specific rewrites require known semantics, and a symbolic derivative needs a mathematical rule. A display name supplies neither. The example establishes execution and the source establishes traversal; inlining and speed were unmeasured. [Typed evaluator](https://github.com/davidmashburn/mojj/blob/81c103d/src/mojj/core.mojo) · [Phrase optimizer](https://github.com/davidmashburn/mojj/blob/81c103d/src/mojj/_optimizer.mojo)
 
 ## First implementation slice
 
