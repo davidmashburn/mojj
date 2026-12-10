@@ -6,6 +6,7 @@ from mojj.core import Compose, Identity, Negate, ScalarOp, Square
 from mojj.nouns import Noun
 from mojj.circle import Circle
 from mojj.numpy_unary import UnaryRegistry
+from mojj.predicates import GreaterEqual, LessEqual
 from std.memory import bitcast
 from mojj.verbs import Divide, Doubled, Insert, Minus, Plus, Squared, Tally, Times
 
@@ -43,6 +44,8 @@ struct Step(ImplicitlyCopyable, Equatable):
     comptime SCIENTIFIC_UNARY = Self(67)
     comptime CHECK_SCALAR = Self(68)
     comptime DOUBLE = Self(69)
+    comptime INCREMENT = Self(70)
+    comptime DECREMENT = Self(71)
 
 
 # Bound bytecode separately: symbolic differentiation retains shared AST nodes,
@@ -87,6 +90,9 @@ def emit(
         return scalar
     if scalar_program and node.kind == Kind.DOUBLE:
         steps.append(Step.DOUBLE.code)
+        return scalar
+    if scalar_program and (node.kind == Kind.GREATER_EQUAL or node.kind == Kind.LESS_EQUAL):
+        steps.append((Step.INCREMENT if node.kind == Kind.GREATER_EQUAL else Step.DECREMENT).code)
         return scalar
     if scalar_program and node.kind == Kind.CONSTANT:
         var noun = tree.nodes[node.a]
@@ -253,6 +259,10 @@ def evaluate_program(
             stack.append(right^)
         elif op == Step.DOUBLE:
             stack.append(Doubled.monad(right))
+        elif op == Step.INCREMENT:
+            stack.append(GreaterEqual.monad(right))
+        elif op == Step.DECREMENT:
+            stack.append(LessEqual.monad(right))
         elif op == Step.COUNT:
             stack.append(Tally.monad(right))
         elif op == Step.SUM:

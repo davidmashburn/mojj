@@ -138,8 +138,8 @@ while `square of sin derivative` computes `cos(x)` squared. A postfix
 `derivative` binds its immediate verb; group a compound operand to
 differentiate the whole composition. Repeating it differentiates the result.
 
-The supported rules cover identity, scalar literal constants, negation,
-doubling, square, `sin`, `cos`, and `numpy_tanh`; the corresponding
+The supported rules cover identity, scalar literal constants, increment,
+decrement, negation, doubling, square, `sin`, `cos`, and `numpy_tanh`; the corresponding
 `numpy_positive`, `numpy_negative`, `numpy_square`, `numpy_sin`, and
 `numpy_cos` words are supported too. Bound circle selectors 1, 2, and 7 have
 the same rules. Composition uses the chain rule. Hooks, forks, and reflexes

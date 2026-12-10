@@ -128,6 +128,10 @@ class PreparedTests(unittest.TestCase):
     def test_scalar_derivatives(self):
         cases = [
             ("identity derivative", lambda x: 1.0),
+            ("increment derivative", lambda x: 1.0),
+            ("decrement derivative", lambda x: 1.0),
+            ("(square of increment) derivative", lambda x: 2.0 * (x + 1.0)),
+            ("(square of decrement) derivative", lambda x: 2.0 * (x - 1.0)),
             ("4.25: derivative", lambda x: 0.0),
             ("square derivative", lambda x: 2.0 * x),
             ("sin derivative", math.cos),
@@ -145,7 +149,7 @@ class PreparedTests(unittest.TestCase):
         ]
         for phrase, oracle in cases:
             prepared = jj.prepare(phrase)
-            for x in [-2.0, -0.5, 0.0, 0.25, 1.5]:
+            for x in [-2.0, -0.5, 0.0, 0.25, 1.5, 2.0]:
                 with self.subTest(phrase=phrase, x=x):
                     result = prepared(x)
                     self.assertIs(type(result), float)
@@ -158,7 +162,7 @@ class PreparedTests(unittest.TestCase):
                 jj.prepare(phrase)
 
     def test_scalar_support_preserves_vector_surface(self):
-        for phrase in ["sum @ square", "sum & square", "identity", "3:", "3&*", "numpy_sin", "times reflex"]:
+        for phrase in ["sum @ square", "sum & square", "identity", "increment", "decrement", "3:", "3&*", "numpy_sin", "times reflex"]:
             with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, "unsupported as a monad"):
                 jj.prepare(phrase)
         unused = jj.prepare("modifier slope u is u derivative\nsum")

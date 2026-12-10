@@ -711,7 +711,10 @@ struct Syntax:
         var node = self.nodes[index]
         var kind = node.kind
         var result = 0
-        if kind == Kind.RIGHT or kind == Kind.LEFT or kind == Kind.PLUS:
+        if (
+            kind == Kind.RIGHT or kind == Kind.LEFT or kind == Kind.PLUS
+            or kind == Kind.LESS_EQUAL or kind == Kind.GREATER_EQUAL
+        ):
             result = self.derivative_constant(1, node.position)
         elif kind == Kind.MINUS:
             result = self.derivative_constant(-1, node.position)

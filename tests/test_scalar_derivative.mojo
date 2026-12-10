@@ -10,8 +10,12 @@ def close(actual: Float64, expected: Float64) raises:
 
 
 def test_analytic() raises:
-    for x in [-2.0, -0.5, 0.0, 0.25, 1.5]:
+    for x in [-2.0, -0.5, 0.0, 0.25, 1.5, 2.0]:
         close(jj.Expr["identity derivative"].apply(x), 1.0)
+        close(jj.Expr["increment derivative"].apply(x), 1.0)
+        close(jj.Expr["decrement derivative"].apply(x), 1.0)
+        close(jj.Expr["(square of increment) derivative"].apply(x), 2.0 * (x + 1.0))
+        close(jj.Expr["(square of decrement) derivative"].apply(x), 2.0 * (x - 1.0))
         close(jj.Expr["4.25: derivative"].apply(x), 0.0)
         close(jj.Expr["square derivative"].apply(x), 2.0 * x)
         close(jj.Expr["sin derivative"].apply(x), cos(x))
