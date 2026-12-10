@@ -21,6 +21,9 @@ reconciled public API inventory and a three-operation array program. It defines
 separate conformance and performance gates and identifies the decisions that
 govern the later numerical, stateful, and interoperability work.
 
+[Dotted library words](plans/qualified-library-words.md) proposes an exact-lookup pilot for
+`numpy.sum` and `scipy.special.entr` across phrases, Python preparation, and editors.
+
 All 28 vocabulary families marked Include through P3 have shipped within their
 documented scope. The [vocabulary roadmap](plans/j-vocabulary.md) records the
 deferred families. [Bounded verb repetition](plans/j-vocabulary.md#post-p3-milestone-bounded-repetition)
