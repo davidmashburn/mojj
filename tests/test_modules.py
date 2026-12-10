@@ -225,22 +225,23 @@ order
 
     def test_internal_name_collisions_axis_and_j_spellings(self):
         with tempfile.TemporaryDirectory() as directory:
-            (Path(directory) / "stats.mojj").write_text("value is 2\n")
+            (Path(directory) / "stats.mojj").write_text("value is 2\naxis is 9\ntotal is numpy_sum axis 0 1.0 2.0 3.0\n")
             result = self.run_program(directory, """M1Xvalue is 40
 axis is 9
 import stats
 stats.value
+stats.total
 M1Xvalue
 M2Xvalue is 50
 M2Xvalue
-numpy_sum axis 0 1 2 3
+numpy_sum axis 0 1.0 2.0 3.0
 import i
 import o
 i. 3
 o. 1
 """)
         self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertEqual(result.stdout.splitlines(), ["2", "40", "50", "6", "[0, 1, 2]", "3.141592653589793"], result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["2", "6.0", "40", "50", "6.0", "[0, 1, 2]", "3.141592653589793"], result.stderr)
         self.assertIn("module name collides with J spelling: i.", result.stderr)
         self.assertIn("module name collides with J spelling: o.", result.stderr)
 
