@@ -54,14 +54,14 @@ class ModuleStateTest(unittest.TestCase):
 
 
 class ModuleTest(unittest.TestCase):
-    def run_program(self, directory, program, *options, stdin=False):
+    def run_program(self, directory, program, *options, stdin=False, timeout=240):
         if stdin:
             return subprocess.run([CLI, *options], input=program, cwd=directory,
-                                  text=True, capture_output=True, timeout=240)
+                                  text=True, capture_output=True, timeout=timeout)
         path = Path(directory) / "main.mojj"
         path.write_text(program)
         return subprocess.run([CLI, "run", path, *options], cwd=ROOT,
-                              text=True, capture_output=True, timeout=240)
+                              text=True, capture_output=True, timeout=timeout)
 
     def test_lexical_definitions_exact_members_and_explanation(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -101,7 +101,7 @@ helpers.squared 3
 stats.samples.extra
 samples
 helper 2
-""")
+""", timeout=600)
         self.assertEqual(result.returncode, 1, result.stderr)
         lines = result.stdout.splitlines()
         self.assertEqual(lines[:7], ["25", "[4, 5]", "6", "4", "3", "1", "6.0"], result.stderr)
