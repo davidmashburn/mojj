@@ -9,7 +9,7 @@ from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_WORDS, VERB_WORDS, _TO
 from mojj_worklist import NAME, REFERENCE
 
 
-_NATIVE_WORDS = VERB_WORDS | MODIFIER_WORDS | GROUP_WORDS | {"axis"}
+_NATIVE_WORDS = VERB_WORDS | MODIFIER_WORDS | GROUP_WORDS
 _STATEMENTS = tuple(re.compile(pattern, re.DOTALL) for pattern in (
     r"oldest among (?:lowest|highest)",
     rf"unmarked neighbors of ({REFERENCE}) under ({REFERENCE})",
@@ -105,12 +105,13 @@ class Modules:
                 self.loading.pop()
         caller.imports[name] = self.loaded[name]
 
-    def qualify(self, sentence, scope, extra=None, skip=()):
+    def qualify(self, sentence, scope, extra=None, skip=(), frontier=False, worklist=False):
         """Resolve exact members before the native parser sees a phrase."""
         bindings = scope.bindings if extra is None else scope.bindings | extra
         stripped = sentence.strip()
         offset = len(sentence) - len(sentence.lstrip())
-        structure = next((match for pattern in _STATEMENTS
+        patterns = _STATEMENTS[4:] if worklist else _STATEMENTS[:4] if frontier else ()
+        structure = next((match for pattern in patterns
                           if (match := pattern.fullmatch(stripped))), None)
         operands = [structure.span(i) for i in range(1, len(structure.groups()) + 1)] if structure else []
         fragments = []

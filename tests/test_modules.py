@@ -118,16 +118,20 @@ helper 2
             root = Path(directory)
             (root / "nounLeak.mojj").write_text("copied is callerOnly\n")
             (root / "verbLeak.mojj").write_text("derived is callerVerb\n")
+            (root / "axisLeak.mojj").write_text("copied is axis\n")
             (root / "capture.mojj").write_text("offset is 2\nshift is plus bind offset\n")
             (root / "a.mojj").write_text("import b\n")
             (root / "b.mojj").write_text("import a\n")
             result = self.run_program(directory, """callerOnly is 8
 callerVerb is square
 offset is 99
+axis is 9
 import nounLeak
 nounLeak.copied
 import verbLeak
 verbLeak.derived 3
+import axisLeak
+axisLeak.copied
 import capture
 capture.offset
 import a
@@ -144,6 +148,7 @@ offset
         self.assertEqual(result.stdout.splitlines(), ["8", "9", "99"], result.stderr)
         for message in ("nounLeak.mojj:1: undefined name: callerOnly", "verbLeak.mojj:1: undefined name: callerVerb",
                         "session names in a derived verb require a literal operand", "module not imported: nounLeak",
+                        "axisLeak.mojj:1: undefined name: axis", "module not imported: axisLeak",
                         "module not imported: verbLeak", "module not imported: capture", "circular import: a -> b -> a",
                         "module not imported: a", "cannot import absent:", "expected 'import NAME'", "undefined name: copied"):
             self.assertIn(message, result.stderr)

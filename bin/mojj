@@ -96,7 +96,7 @@ def submit(proc, sentence, modules, scope, show=True):
         if binding and binding.kind is BindingKind.MODIFIER:
             raise ValueError("name already bound as modifier: " + local)
         name = modules.name(scope, local)
-    sentence = modules.qualify(sentence, scope)
+    sentence = modules.qualify(sentence, scope, frontier=bool(assignment))
     # Keep the submitted Mojo cell on one physical line even for multiline
     # phrases. Quoting also keeps input inside a literal at the REPL boundary.
     rule = frontier.parse(sentence) if assignment else None
@@ -173,7 +173,7 @@ def interact(proc, source, modules, scope=None, imported=False):
                     if previous and previous.kind is BindingKind.MODIFIER:
                         raise ValueError("visit bindings cannot replace modifiers")
                     additions[local] = Binding(BindingKind.NOUN, modules.name(scope, local))
-                lines = [modules.qualify(line, scope, additions) for line in visit]
+                lines = [modules.qualify(line, scope, additions, worklist=True) for line in visit]
                 code = lower_visit(lines[0], lines[1:], modules.verbs, modules.modifiers)
                 code = "\n".join([*(f'validate_name({json.dumps(local)})' for local in sorted(locals_)), code])
                 for local in locals_:
