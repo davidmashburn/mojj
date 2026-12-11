@@ -1,0 +1,778 @@
+[
+  {
+    "case": "match-original",
+    "status": "pass",
+    "matched": true
+  },
+  {
+    "case": "original-caller",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "match-renamed",
+    "status": "pass",
+    "matched": true
+  },
+  {
+    "case": "renamed",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "match-swapped-symbol-spellings",
+    "status": "pass",
+    "matched": true
+  },
+  {
+    "case": "swapped-symbol-spellings",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "match-signed-axis",
+    "status": "pass",
+    "matched": true
+  },
+  {
+    "case": "signed-axis",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "match-same-symbol",
+    "status": "pass",
+    "matched": true
+  },
+  {
+    "case": "same-symbol-shape-replay",
+    "status": "pass",
+    "route": "REPLAY"
+  },
+  {
+    "case": "finite-2x3",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-53x137",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      53
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-257x513",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      257
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-1024x32",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      1024
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-4x8193",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-0x0",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      0
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-0x5",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      0
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x0",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-1x0",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      1
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x1",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x7",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x8",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x9",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x127",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x128",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-3x129",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "signed-zero",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      1
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "finite-subnormal-and-overflow",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      1
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "nan-matrix-3",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-conflict-3",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-offset-3",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-matrix-9",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-conflict-9",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-offset-9",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-matrix-129",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-conflict-129",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "nan-offset-129",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      4
+    ],
+    "dtype": "float64",
+    "nan_count": 4
+  },
+  {
+    "case": "infinity",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      1
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "infinity-minus-infinity",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      1
+    ],
+    "dtype": "float64",
+    "nan_count": 1
+  },
+  {
+    "case": "empty-rows-nonfinite-offset",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      0
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "broadcast-scalar",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "broadcast-length-one",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "broadcast-row",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "broadcast-column",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "broadcast-matrix",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "broadcast-promoted-a",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "broadcast-empty-width-broadcast",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "strided",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "fortran",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "aliased",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "unaligned-normalized",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      3
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "guard-missing",
+    "status": "pass",
+    "error": [
+      "TypeError",
+      "invalid scientific bindings: missing offset"
+    ]
+  },
+  {
+    "case": "guard-extra",
+    "status": "pass",
+    "error": [
+      "TypeError",
+      "invalid scientific bindings: unexpected spare"
+    ]
+  },
+  {
+    "case": "guard-dtype",
+    "status": "pass",
+    "error": [
+      "TypeError",
+      "A requires a native-endian Float64 ndarray"
+    ]
+  },
+  {
+    "case": "guard-not-ndarray",
+    "status": "pass",
+    "error": [
+      "TypeError",
+      "A requires a native Float64 ndarray"
+    ]
+  },
+  {
+    "case": "guard-rank-three",
+    "status": "pass",
+    "error": [
+      "ValueError",
+      "A requires rank zero, one or two"
+    ]
+  },
+  {
+    "case": "guard-invalid-broadcast",
+    "status": "pass",
+    "error": [
+      "ValueError",
+      "numpy broadcast shape mismatch"
+    ]
+  },
+  {
+    "case": "guard-empty-guard",
+    "status": "pass",
+    "error": [
+      "ValueError",
+      "numpy broadcast shape mismatch"
+    ]
+  },
+  {
+    "case": "guard-rank-one-axis",
+    "status": "pass",
+    "error": [
+      "ValueError",
+      "numpy axis out of range"
+    ]
+  },
+  {
+    "case": "guard-scalar-axis",
+    "status": "pass",
+    "error": [
+      "ValueError",
+      "numpy axis out of range"
+    ]
+  },
+  {
+    "case": "match-operation-order",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-operation-order",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "match-axis-zero",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-axis-zero",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "match-axis-minus-two",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-axis-minus-two",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "match-invalid-axis",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-invalid-axis",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": [
+      "ValueError",
+      "numpy axis out of range"
+    ]
+  },
+  {
+    "case": "match-different-reducer",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-different-reducer",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "match-different-dyad",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-different-dyad",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "match-missing-map",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-missing-map",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "match-extra-map",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-extra-map",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "match-computed-operand",
+    "status": "pass",
+    "matched": false
+  },
+  {
+    "case": "refused-computed-operand",
+    "status": "pass",
+    "route": "ORIGINAL",
+    "error": null
+  },
+  {
+    "case": "plan-refusal-empty",
+    "status": "pass",
+    "route": "REPLAY"
+  },
+  {
+    "case": "plan-refusal-trailing",
+    "status": "pass",
+    "route": "REPLAY"
+  },
+  {
+    "case": "plan-refusal-opcode",
+    "status": "pass",
+    "route": "REPLAY"
+  },
+  {
+    "case": "plan-refusal-slot",
+    "status": "pass",
+    "route": "REPLAY"
+  },
+  {
+    "case": "plan-refusal-axis",
+    "status": "pass",
+    "route": "REPLAY"
+  },
+  {
+    "case": "permuted-descriptor-slots",
+    "status": "pass",
+    "route": "OK"
+  },
+  {
+    "case": "rebind-fresh-owners",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "rebind-mutated-in-place",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "rebind-broadcast",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "rebind-nonfinite",
+    "status": "pass",
+    "route": "REPLAY",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 2
+  },
+  {
+    "case": "rebind-return-to-finite",
+    "status": "pass",
+    "route": "OK",
+    "shape": [
+      2
+    ],
+    "dtype": "float64",
+    "nan_count": 0
+  },
+  {
+    "case": "retained-output-after-rebinding",
+    "status": "pass"
+  },
+  {
+    "case": "release-on-output-error-fused",
+    "status": "pass",
+    "releases": 1
+  },
+  {
+    "case": "release-on-output-error-replay",
+    "status": "pass",
+    "releases": 1
+  },
+  {
+    "case": "descriptor-negative",
+    "status": "pass",
+    "route": "REPLAY",
+    "eager_status": 3,
+    "diagnostic": "shape axes must be nonnegative"
+  },
+  {
+    "case": "descriptor-count",
+    "status": "pass",
+    "route": "REPLAY",
+    "eager_status": 3,
+    "diagnostic": "invalid scientific input shape or storage size"
+  },
+  {
+    "case": "descriptor-rank",
+    "status": "pass",
+    "route": "REPLAY",
+    "eager_status": 3,
+    "diagnostic": "scientific inputs require ranks zero through two"
+  },
+  {
+    "case": "descriptor-null",
+    "status": "pass",
+    "route": "REPLAY",
+    "eager_status": 3,
+    "diagnostic": "null scientific input buffer"
+  }
+]

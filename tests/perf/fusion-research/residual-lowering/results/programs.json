@@ -1,0 +1,576 @@
+[
+  {
+    "case": "original",
+    "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      60,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": true,
+    "emitted": [
+      1,
+      0,
+      1,
+      3
+    ]
+  },
+  {
+    "case": "renamed",
+    "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute observations numpy_subtract bias",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      71,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "names": [
+      "observations",
+      "bias"
+    ],
+    "matched": true,
+    "emitted": [
+      1,
+      0,
+      1,
+      3
+    ]
+  },
+  {
+    "case": "swapped-symbol-spellings",
+    "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute offset numpy_subtract A",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      65,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "names": [
+      "offset",
+      "A"
+    ],
+    "matched": true,
+    "emitted": [
+      1,
+      0,
+      1,
+      3
+    ]
+  },
+  {
+    "case": "signed-axis",
+    "source": "numpy_sum axis _1 numpy_sqrt numpy_absolute samples2 numpy_subtract center3",
+    "parsed": [
+      16,
+      17,
+      44,
+      0,
+      17,
+      68,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      1
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      1
+    ],
+    "names": [
+      "samples2",
+      "center3"
+    ],
+    "matched": true,
+    "emitted": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "case": "same-symbol",
+    "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract A",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      60,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "names": [
+      "A"
+    ],
+    "matched": true,
+    "emitted": [
+      1,
+      0,
+      0,
+      3
+    ]
+  },
+  {
+    "case": "operation-order",
+    "source": "numpy_sum axis 1 numpy_absolute numpy_sqrt A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      60,
+      0,
+      25,
+      32,
+      4,
+      32,
+      5,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      4,
+      32,
+      5,
+      21,
+      3
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "axis-zero",
+    "source": "numpy_sum axis 0 numpy_sqrt numpy_absolute A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      60,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      2
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      2
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "axis-minus-two",
+    "source": "numpy_sum axis _2 numpy_sqrt numpy_absolute A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      44,
+      0,
+      17,
+      61,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      0
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      0
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "invalid-axis",
+    "source": "numpy_sum axis 2 numpy_sqrt numpy_absolute A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      60,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      4
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      4
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "different-reducer",
+    "source": "numpy_mean axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      44,
+      0,
+      17,
+      61,
+      0,
+      25,
+      32,
+      5,
+      32,
+      4,
+      34,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      4,
+      34,
+      3
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "different-dyad",
+    "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_multiply offset",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      60,
+      0,
+      26,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      26,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "missing-map",
+    "source": "numpy_sum axis 1 numpy_absolute A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      32,
+      0,
+      17,
+      49,
+      0,
+      25,
+      32,
+      5,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      21,
+      3
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "extra-map",
+    "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute numpy_absolute A numpy_subtract offset",
+    "parsed": [
+      16,
+      17,
+      58,
+      0,
+      17,
+      75,
+      0,
+      25,
+      32,
+      5,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      25,
+      32,
+      5,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  },
+  {
+    "case": "computed-operand",
+    "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract numpy_absolute offset",
+    "parsed": [
+      16,
+      17,
+      43,
+      0,
+      17,
+      75,
+      0,
+      32,
+      5,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "bound": [
+      17,
+      0,
+      17,
+      1,
+      32,
+      5,
+      25,
+      32,
+      5,
+      32,
+      4,
+      21,
+      3
+    ],
+    "names": [
+      "A",
+      "offset"
+    ],
+    "matched": false,
+    "emitted": null
+  }
+]

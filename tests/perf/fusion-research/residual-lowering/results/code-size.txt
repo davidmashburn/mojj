@@ -1,0 +1,43 @@
+unmodified-native
+Segment __TEXT: 671744
+	Section __text: 620740
+	Section __stubs: 552
+	Section __const: 23266
+	Section __unwind_info: 2440
+	Section __eh_frame: 14536
+	total 661534
+Segment __DATA_CONST: 16384
+	Section __got: 368
+	total 368
+Segment __LINKEDIT: 131072
+total 819200
+lowering-additional-image
+Segment __TEXT: 16384
+	Section __text: 11268
+	Section __stubs: 120
+	Section __const: 1676
+	Section __unwind_info: 312
+	Section __eh_frame: 1248
+	total 14624
+Segment __DATA_CONST: 16384
+	Section __got: 80
+	total 80
+Segment __LINKEDIT: 16384
+total 49152
+unchanged-cpython-shim
+Segment __TEXT: 16384
+	Section __text: 2028
+	Section __stubs: 252
+	Section __stub_helper: 276
+	Section __cstring: 300
+	Section __unwind_info: 112
+	total 2968
+Segment __DATA_CONST: 16384
+	Section __got: 32
+	total 32
+Segment __DATA: 16384
+	Section __la_symbol_ptr: 168
+	Section __data: 256
+	total 424
+Segment __LINKEDIT: 16384
+total 65536

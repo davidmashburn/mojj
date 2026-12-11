@@ -1,0 +1,10 @@
+Included from <scratch>/source/python/native.mojo:2:
+Included from <scratch>/source/src/mojj/__init__.mojo:8:
+<scratch>/source/src/mojj/strings.mojo:402:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <scratch>/source/python/native.mojo:2:
+Included from <scratch>/source/src/mojj/__init__.mojo:8:
+<scratch>/source/src/mojj/strings.mojo:405:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^

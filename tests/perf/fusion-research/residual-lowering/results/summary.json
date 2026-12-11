@@ -1,0 +1,95 @@
+{
+  "numpy": "2.5.5",
+  "checks": 96,
+  "preparation": {
+    "matched": {
+      "median_wall_ns": {
+        "original": 15742.085,
+        "prepare-and-lower": 20226.875,
+        "lower-existing": 3274.58
+      },
+      "median_block_added_ns": 4271.25,
+      "min_block_added_ns": 2013.3349999999991,
+      "max_block_added_ns": 4899.794999999998
+    },
+    "renamed": {
+      "median_wall_ns": {
+        "original": 17055.84,
+        "prepare-and-lower": 21660.205,
+        "lower-existing": 3405.0
+      },
+      "median_block_added_ns": 4592.705000000002,
+      "min_block_added_ns": 812.7050000000017,
+      "max_block_added_ns": 11073.740000000002
+    },
+    "axis-miss": {
+      "median_wall_ns": {
+        "original": 18918.33,
+        "prepare-and-lower": 20450.835,
+        "lower-existing": 1482.91
+      },
+      "median_block_added_ns": 2718.5449999999983,
+      "min_block_added_ns": -4895.205000000002,
+      "max_block_added_ns": 7198.959999999999
+    }
+  },
+  "prior_handwritten_context": {
+    "tiny": {
+      "pairs": 28,
+      "public_median_us": 8.305165109034267,
+      "handwritten_trial_median_us": 6.386682242990654,
+      "median_paired_ratio": 1.3022965695690045
+    },
+    "medium": {
+      "pairs": 28,
+      "public_median_us": 50.53786597624124,
+      "handwritten_trial_median_us": 9.98141060006092,
+      "median_paired_ratio": 5.075426464403561
+    },
+    "large": {
+      "pairs": 28,
+      "public_median_us": 715.0922589285714,
+      "handwritten_trial_median_us": 53.49772321428571,
+      "median_paired_ratio": 13.342968036056476
+    },
+    "short-rows": {
+      "pairs": 28,
+      "public_median_us": 180.527125,
+      "handwritten_trial_median_us": 19.444293103448274,
+      "median_paired_ratio": 9.298506113759233
+    },
+    "long-rows": {
+      "pairs": 28,
+      "public_median_us": 178.3973596176822,
+      "handwritten_trial_median_us": 18.086464157706093,
+      "median_paired_ratio": 9.869775437918815
+    },
+    "strided": {
+      "pairs": 28,
+      "public_median_us": 51.956474210526316,
+      "handwritten_trial_median_us": 14.84583,
+      "median_paired_ratio": 3.579533778020968
+    },
+    "broadcast-replay": {
+      "pairs": 28,
+      "public_median_us": 49.49707894736843,
+      "handwritten_trial_median_us": 50.81506140350877,
+      "median_paired_ratio": 0.9718075039546513
+    },
+    "nan-replay": {
+      "pairs": 28,
+      "public_median_us": 48.645911027976574,
+      "handwritten_trial_median_us": 52.31998113207547,
+      "median_paired_ratio": 0.9283322418271264
+    }
+  },
+  "program_sizes_bytes": {
+    "original_bound": 11,
+    "emitted": 4,
+    "retained_total": 15
+  },
+  "experiment_source_bytes": {
+    "lowering.py": 4011,
+    "bridge.mojo": 3025
+  }
+}
