@@ -1,0 +1,29 @@
+captured=2026-12-11T04:36:50.190953+00:00
+macOS-27.2.1-arm64-arm-64bit-Mach-O
+Mojo 1.1.0 (8189361e)
+HEAD=4101239b9ab9f19e0e9955c87aab38311f8e72a1; working-tree polynomial sources
+flags=--fp-mode contract=off -O3 -I src; preparation_reps=200; rounds=7
+sha256 src/mojj/polynomial.mojo e211659c8c672f58f7f066229e57a4df4511be2229e5cf85c7cb18e3b228808a
+sha256 tests/trials/polynomial/cases.mojo b848cdccff27d8a41a796b20796b7c93778e2badc3bc1d634392d695678e725a
+sha256 tests/trials/polynomial/benchmark.mojo 7824dba6543379ea1cafb774a9ea696ca3ac6a92431a186a790c4f1e37d0563b
+
+Median ns/operation (extract/derivative include result consumption):
+difference: cold_single_use_ns=187000; extraction_ns=21555.0; derivative_ns=3845.0
+  maximum absolute Horner/source discrepancy over benchmark inputs: 0; hand/source discrepancy: 0
+  batch=1: source=2000.00, horner=0.00, hand=0.00
+  batch=16: source=125.00, horner=0.00, hand=0.00
+  batch=256: source=113.28, horner=3.91, hand=0.00
+  batch=4096: source=111.82, horner=5.62, hand=1.71
+  batch=65536: source=112.50, horner=3.88, hand=1.45
+  first sampled reuse count paying for extraction: 256
+near-root: cold_single_use_ns=122000; extraction_ns=112800.0; derivative_ns=7350.0
+  maximum absolute Horner/source discrepancy over benchmark inputs: 1.8727686e-11; hand/source discrepancy: 0
+  batch=1: source=3000.00, horner=0.00, hand=0.00
+  batch=16: source=250.00, horner=62.50, hand=0.00
+  batch=256: source=269.53, horner=42.97, hand=0.00
+  batch=4096: source=311.04, horner=43.70, hand=1.46
+  batch=65536: source=411.79, horner=45.65, hand=2.01
+  first sampled reuse count paying for extraction: 4096
+Cold timing is one observation per case; short batches are timer-limited.
+Break-even compares median extraction + median Horner batch with median source batch; it is not an exact crossover.
+See the correctness trial for numerical errors: the near-root arms have different accuracy.
