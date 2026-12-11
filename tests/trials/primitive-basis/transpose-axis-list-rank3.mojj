@@ -1,0 +1,19 @@
+source is 2 3 4 reshape iota 24
+axes is 2 0 1
+
+sourceShape is shape source
+sourceDepth is tail sourceShape
+sourceLead is (head behead sourceShape) times sourceDepth
+partialStrides is sourceLead append sourceDepth
+sourceStrides is partialStrides append 1
+outShape is axes gather sourceShape
+outStrides is axes gather sourceStrides
+rowOffsets is (iota head outShape) times head outStrides
+columnOffsets is (iota head behead outShape) times head behead outStrides
+depthOffsets is (iota tail outShape) times tail outStrides
+planeIndices is rowOffsets (plus table) columnOffsets
+sourceIndices is (ravel planeIndices) (plus table) depthOffsets
+derived is outShape reshape (ravel sourceIndices) gather ravel source
+
+derived
+axes transpose source
