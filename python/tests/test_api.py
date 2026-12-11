@@ -3840,6 +3840,42 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate(scale=scale, A=matrix)
 
+    def test_prepared_multiply_dtype_boundary(self):
+        # Computed Bool/Int64 nouns use the shared multiply kernel. Data bindings stay Float64.
+        a = np.array([[-1., 0., -2.], [1., -3., 0.]])
+        b = np.array([3., 1., 2.])
+        for left, right in (("numpy_signbit A", "numpy_argsort B"),
+                            ("numpy_argsort B", "numpy_signbit A")):
+            evaluate = jj.prepare(f"({left}) numpy_multiply ({right})")
+            for x in (a, a[:0], a[:, ::-1]):
+                observed = evaluate(A=x, B=b)
+                expected = np.multiply(np.signbit(x), np.argsort(b, kind="stable"))
+                self.assertEqual(observed.dtype, np.dtype(np.int64))
+                self.assertEqual(observed.shape, expected.shape)
+                np.testing.assert_array_equal(observed, expected)
+                self.assertTrue(observed.flags.owndata)
+            with self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+                evaluate(A=a, B=np.ones(2))
+
+        direct = jj.prepare("A numpy_multiply B")
+        np.testing.assert_array_equal(direct(A=a, B=b), np.multiply(a, b))
+        integer_product = jj.prepare("(numpy_argsort A) numpy_multiply (numpy_argsort B)")
+        indices = integer_product(A=a, B=b)
+        self.assertEqual(indices.dtype, np.dtype(np.int64))
+        np.testing.assert_array_equal(indices, np.argsort(a, kind="stable") * np.argsort(b, kind="stable"))
+        for x, y in ((np.array([True, False]), np.array([30, -3], dtype=np.int64)),
+                     (np.array([], dtype=np.bool_), np.array([], dtype=np.int64))):
+            for left, right in ((x, y), (y, x)):
+                with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
+                    direct(A=left, B=right)
+        for source in ("(numpy_signbit A) numpy_multiply B",
+                       "B numpy_multiply (numpy_signbit A)",
+                       "(numpy_argsort A) numpy_multiply B",
+                       "B numpy_multiply (numpy_argsort A)",
+                       "(numpy_signbit A) numpy_multiply (numpy_signbit B)"):
+            with self.assertRaisesRegex(ValueError, "same dtype"):
+                jj.prepare(source)(A=a, B=b)
+
     def test_prepared_numpy_sort(self):
         sort_default = jj.prepare("numpy_sort A")
         sort_axis0 = jj.prepare("numpy_sort axis 0 A")

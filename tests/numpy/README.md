@@ -84,3 +84,35 @@ scalar diff. Exact error text is not compared to NumPy's Python-specific
 messages. Other dtypes, optional NumPy arguments,
 random/exhaustive testing, NaN payloads, performance, and other toolchains or
 platforms are outside this corpus.
+
+## Bool × Int64 multiply pilot
+
+[`bool_int_multiply/replay.mojo`](bool_int_multiply/replay.mojo) pins
+`numpy.multiply` on Bool × Int64 in both argument orders to NumPy 2.5.5.
+Every successful case checks exact Int64 dtype, rank, dimensions, atom count
+and values through both the typed function and compiled `Expr`. Cases cover
+both signed endpoints under true and false masks, integers above Float64's
+exact range, scalar/vector and matrix broadcasting, alternating higher-rank
+axes, singleton and empty shapes, and incompatible dimensions even under
+zero masks or empty axes. NumPy views are materialized in logical C order.
+The exact-sales trial supplies the billable sales/credit caller.
+
+The generator checks both NumPy operand orders and independently verifies
+each result with Python integers. It also records NumPy's result dtypes for
+Bool × Bool, Bool × Float64 and Int64 × Float64; these pairs intentionally
+remain dtype errors in Mojj, including empty inputs. Handwritten controls
+check malformed Bool/Int64 storage, result ownership, literal binding and
+composition. `int_add/replay.mojo` retains like-typed wrapping arithmetic and
+Bool/Int64 rejection for add and subtract. Python prepared data bindings
+retain their Float64 domain; computed Bool/Int64 operands use the shared
+multiply kernel without a new binding or ABI.
+
+```sh
+uv run --python 3.13 --with numpy==2.5.5 python tests/numpy/bool_int_multiply/generate.py --check
+pixi run mojo run --fp-mode contract=off -I src tests/numpy/bool_int_multiply/replay.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/numpy/int_add/replay.mojo
+pixi run mojo run -I src tests/trials/exact-sales/check.mojo
+```
+
+Omit `--check` to regenerate the multiply replay. It is discovered by the
+existing source and package replay tasks and needs no NumPy at replay time.

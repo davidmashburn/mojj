@@ -3,7 +3,7 @@
 from std.collections import List
 from std.testing import assert_equal, assert_raises
 
-from mojj import Noun
+from mojj import Expr, Noun, numpy_multiply
 from mojj.tables import ColumnType, SchemaField, TextColumn, _parse_int, convert, parse_csv
 from mojj.verbs import Insert, Plus, Times
 
@@ -58,6 +58,22 @@ def main() raises:
     assert_equal(saved.column("total").as_text().at(0), "0.85")
     assert_equal(prices(saved.column("total").as_text()).at(0).as_int(), total)
 
+    var billing = parse_csv("amount,billable\n0.30,true\n0.58,false\n-0.03,true\n-0.11,false\n")
+    var billable = convert(billing, [
+        SchemaField("amount", ColumnType.TEXT), SchemaField("billable", ColumnType.BOOL),
+    ]).column("billable").as_noun()
+    var amounts = prices(billing.column("amount").as_text())
+    var charged = numpy_multiply(billable, amounts)
+    assert_equal(charged.as_ints(), List[Int]([30, 0, -3, 0]))
+    assert_equal(numpy_multiply(amounts, billable).as_ints(), charged.as_ints())
+    assert_equal(Expr["numpy_multiply"].dyad(billable, amounts).as_ints(), charged.as_ints())
+    var billed_total = Insert[Plus].monad(charged).as_int()
+    assert_equal(billed_total, 27)
+    var billed_saved = parse_csv("total\n" + decimal_price(billed_total) + "\n")
+    assert_equal(billed_saved.column("total").as_text().at(0), "0.27")
+    assert_equal(prices(billed_saved.column("total").as_text()).at(0).as_int(), billed_total)
+    assert_equal(amounts.as_ints(), List[Int]([30, 58, -3, -11]))
+
     var probes = List[Int]([Int.MIN, Int.MIN + 1, -101, -100, -99, -1, 0, 1, 99, 100, Int.MAX])
     for v in probes:
         assert_equal(cents(decimal_price(v)), v)
@@ -76,4 +92,4 @@ def main() raises:
         _ = Times.dyad(Noun(Int.MAX), Noun(2))
     with assert_raises(contains="overflow"):
         _ = Insert[Plus].monad(Noun(List[Int]([Int.MAX, 1])))
-    print("exact sales total 0.85; signed cents, round trips and rejection controls passed")
+    print("exact sales total 0.85; billable sales/credits 0.27; signed cents, round trips and rejection controls passed")

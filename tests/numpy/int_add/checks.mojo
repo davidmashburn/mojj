@@ -42,15 +42,21 @@ def mismatch(x: Noun, y: Noun) raises:
         _ = Expr["numpy_add"].dyad(x, y)
 
 
-def _reject_pair(x: Noun, y: Noun) raises:
+def _reject_add_subtract(x: Noun, y: Noun) raises:
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
         _ = numpy_subtract(x, y)
-    with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
-        _ = numpy_multiply(x, y)
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
         _ = numpy_add(x, y)
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
         _ = Expr["numpy_add"].dyad(x, y)
+
+
+def _reject_pair(x: Noun, y: Noun) raises:
+    _reject_add_subtract(x, y)
+    with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
+        _ = numpy_multiply(x, y)
+    with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
+        _ = Expr["numpy_multiply"].dyad(x, y)
 
 
 def _reject_storage(x: Noun) raises:
@@ -68,9 +74,10 @@ def check_contract() raises:
         _ = Expr["1 bind numpy_add"].monad(x)  # J literal 1 is Bool.
     with assert_raises(contains="overflow"):
         _ = Expr["+"].dyad(Noun(Int.MAX), Noun(1))
-    for v in [Noun(True), Noun(1.0)]:
-        _reject_pair(x, v)
-        _reject_pair(v, x)
+    _reject_add_subtract(x, Noun(True))
+    _reject_add_subtract(Noun(True), x)
+    _reject_pair(x, Noun(1.0))
+    _reject_pair(Noun(1.0), x)
     _reject_pair(Noun(True), Noun(False))
     _reject_pair(Noun(True), Noun(1.0))
     _reject_pair(Noun(1.0), Noun(True))

@@ -100,6 +100,13 @@ jj.prepare("numpy_sum A")(A=A)  # array(23.), shape ()
 The expression adds the offset to each row, takes adjacent differences across
 columns, and sums each resulting row. The native Mojj parser handles grouping
 and evaluation order. `numpy_add`, `numpy_subtract`, `numpy_multiply`, and `numpy_divide` use trailing-axis broadcasting.
+Within a sentence, `numpy_multiply` accepts computed Bool and Int64 nouns
+in either order and returns Int64. For example,
+`(numpy_signbit A) numpy_multiply (numpy_argsort B)` masks the integer indices.
+Bool × Bool, Bool × Float64 and Int64 × Float64 raise dtype errors. Named data
+bindings still require Float64 ndarrays; Bool or Int64 multiplication inputs
+cannot be bound directly. Native Mojo and compiled `Expr` callers can supply
+Bool/Int64 nouns directly.
 `numpy_diff` takes first differences along the last axis by default.
 `numpy_sort` and `numpy_argsort` stable-sort along the last axis by default.
 Each accepts one signed axis from −2 through 1. `numpy_sort` returns Float64.
@@ -267,8 +274,9 @@ Composed takes, including computed data or `numpy_argsort` indices, and other
 sentences outside these paths materialize their input nouns.
 
 The result is copied
-into a fresh ndarray: Float64 for arithmetic, Boolean for predicates and truth
-reductions, and Int64 for index and count reductions, including scalar and empty
+into a fresh ndarray: Float64 for Float64 arithmetic, Boolean for predicates and truth
+reductions, and Int64 for index and count reductions and supported integer
+arithmetic, including scalar and empty
 results. Invalid
 or missing bindings raise `TypeError`; invalid rank, axis, and incompatible
 broadcast dimensions raise `ValueError`. The installed-package tests replay

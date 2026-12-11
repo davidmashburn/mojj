@@ -5,7 +5,7 @@ from std.ffi import external_call
 from std.math import isinf, isnan
 from std.memory import bitcast
 
-from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64, _validate_int64
+from ._numpy_layout import _axis, _output_size, _owned_array, _validate_bool, _validate_float64, _validate_int64
 from ._verb_base import WHOLE_NOUN_RANK, Verb
 from .verbs import Divide, Minus, Plus, Times
 from .scientific import diff
@@ -56,8 +56,28 @@ def numpy_subtract(x: Noun, y: Noun) raises -> Noun:
     return _numeric_broadcast[Minus, _subtract_int64](x, y)
 
 
+def _multiply_bool_int64(mask: Noun, values: Noun) raises -> Noun:
+    _validate_bool(mask)
+    _validate_int64(values)
+    if mask.is_scalar() and values.is_scalar():
+        return Noun(_multiply_int64(Int(mask.bool_value), values.int_value))
+    # Promote only the mask, retaining exact Int64 atoms and the shared layout rules.
+    var integer_mask = List[Int](capacity=len(mask.bool_values))
+    for value in mask.bool_values:
+        integer_mask.append(Int(value))
+    var dims = List[Int]()
+    var data = _broadcast_arrays[Int, _multiply_int64](
+        mask, values, Int(mask.bool_value), values.int_value, integer_mask, values.int_values, 0, dims
+    )
+    return _owned_array(data^, dims)
+
+
 def numpy_multiply(x: Noun, y: Noun) raises -> Noun:
-    """Multiply like-typed Float64 or Int64 nouns. Integer results wrap modulo 2**64."""
+    """Multiply like-typed Float64/Int64 or mixed Bool/Int64 nouns; Int64 wraps modulo 2**64."""
+    if x.is_bool() and y.is_int():
+        return _multiply_bool_int64(x, y)
+    if x.is_int() and y.is_bool():
+        return _multiply_bool_int64(y, x)
     return _numeric_broadcast[Times, _multiply_int64](x, y)
 
 
