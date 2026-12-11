@@ -110,8 +110,17 @@ because another full test run was already active in the shared checkout. The
 retained `test-suite-partial.log` covers passing scalar derivative, array-gradient,
 XOR, and table checks and progressing NumPy replays; it is not a full-suite pass.
 A later integrated run passed the first seven test groups, then the Mojo driver
-reported `No such file or directory` in the optimizer group. Full-suite
-verification remains open.
+reported `No such file or directory` in the optimizer group. A separate
+checkout then passed the optimizer group and each of the 16 remaining groups.
+Together the runs covered all 24 dependencies of `pixi run test` on macOS
+arm64. The primitive-basis runner executed all 22 phrase files present at
+`a06744d` and its Boolean check.
+
+The two captured manifests matched 901 of 912 and 928 of 933 files,
+respectively, against `a06744d`. The differences were confined to the VS Code
+completion provider and its test, Markdown, and recorded Lean trial evidence.
+These results establish group-by-group coverage. The original aggregate
+command exited with an error, and later trial additions have separate checks.
 
 `pixi run package-smoke` exited 1 in the concurrent qualified-name fixtures at
 `tests/test_qualified_names.mojo:48`: the package reported the old modifier-name
