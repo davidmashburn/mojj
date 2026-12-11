@@ -1,0 +1,40 @@
+-9223372036854775808	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:-9223372036854775807	error:Int overflow in multiplication	error:Int overflow in multiplication
+-9223372036854775807	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:-9223372036854775806	error:Int overflow in multiplication	error:Int overflow in multiplication
+-9223372036854775806	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:-9223372036854775805	error:Int overflow in multiplication	error:Int overflow in multiplication
+-9223372036854775805	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:-9223372036854775804	error:Int overflow in multiplication	error:Int overflow in multiplication
+-4611686018427387906	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:-4611686018427387905	error:Int overflow in multiplication	error:Int overflow in multiplication
+-4611686018427387905	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:-4611686018427387904	error:Int overflow in multiplication	error:Int overflow in multiplication
+-4611686018427387904	error:Int overflow in multiplication	ok:-9223372036854775807	ok:-9223372036854775807	error:Int overflow in multiplication	ok:-4611686018427387903	error:Int overflow in multiplication	error:Int overflow in multiplication
+-4611686018427387903	error:Int overflow in multiplication	ok:-9223372036854775805	ok:-9223372036854775805	error:Int overflow in multiplication	ok:-4611686018427387902	error:Int overflow in multiplication	error:Int overflow in multiplication
+-4611686018427387902	error:Int overflow in multiplication	ok:-9223372036854775803	ok:-9223372036854775803	error:Int overflow in multiplication	ok:-4611686018427387901	error:Int overflow in multiplication	error:Int overflow in multiplication
+-3037000501	error:Int overflow in multiplication	ok:-6074001001	ok:-6074001001	error:Int overflow in multiplication	ok:-3037000500	error:Int overflow in multiplication	error:Int overflow in multiplication
+-3037000500	error:Int overflow in multiplication	ok:-6074000999	ok:-6074000999	error:Int overflow in multiplication	ok:-3037000499	ok:9223372030926249001	error:Int overflow in multiplication
+-3037000499	ok:-6074000997	ok:-6074000997	ok:-6074000997	ok:-6074000997	ok:-3037000498	ok:9223372024852248004	ok:9223372030926249001
+-3037000498	ok:-6074000995	ok:-6074000995	ok:-6074000995	ok:-6074000995	ok:-3037000497	ok:9223372018778247009	ok:9223372024852248004
+-3037000497	ok:-6074000993	ok:-6074000993	ok:-6074000993	ok:-6074000993	ok:-3037000496	ok:9223372012704246016	ok:9223372018778247009
+-5	ok:-9	ok:-9	ok:-9	ok:-9	ok:-4	ok:16	ok:25
+-4	ok:-7	ok:-7	ok:-7	ok:-7	ok:-3	ok:9	ok:16
+-3	ok:-5	ok:-5	ok:-5	ok:-5	ok:-2	ok:4	ok:9
+-2	ok:-3	ok:-3	ok:-3	ok:-3	ok:-1	ok:1	ok:4
+-1	ok:-1	ok:-1	ok:-1	ok:-1	ok:0	ok:0	ok:1
+0	ok:1	ok:1	ok:1	ok:1	ok:1	ok:1	ok:0
+1	ok:3	ok:3	ok:3	ok:3	ok:2	ok:4	ok:1
+2	ok:5	ok:5	ok:5	ok:5	ok:3	ok:9	ok:4
+3	ok:7	ok:7	ok:7	ok:7	ok:4	ok:16	ok:9
+4	ok:9	ok:9	ok:9	ok:9	ok:5	ok:25	ok:16
+5	ok:11	ok:11	ok:11	ok:11	ok:6	ok:36	ok:25
+3037000496	ok:6074000993	ok:6074000993	ok:6074000993	ok:6074000993	ok:3037000497	ok:9223372018778247009	ok:9223372012704246016
+3037000497	ok:6074000995	ok:6074000995	ok:6074000995	ok:6074000995	ok:3037000498	ok:9223372024852248004	ok:9223372018778247009
+3037000498	ok:6074000997	ok:6074000997	ok:6074000997	ok:6074000997	ok:3037000499	ok:9223372030926249001	ok:9223372024852248004
+3037000499	error:Int overflow in multiplication	ok:6074000999	ok:6074000999	error:Int overflow in multiplication	ok:3037000500	error:Int overflow in multiplication	ok:9223372030926249001
+3037000500	error:Int overflow in multiplication	ok:6074001001	ok:6074001001	error:Int overflow in multiplication	ok:3037000501	error:Int overflow in multiplication	error:Int overflow in multiplication
+4611686018427387901	error:Int overflow in multiplication	ok:9223372036854775803	ok:9223372036854775803	error:Int overflow in multiplication	ok:4611686018427387902	error:Int overflow in multiplication	error:Int overflow in multiplication
+4611686018427387902	error:Int overflow in multiplication	ok:9223372036854775805	ok:9223372036854775805	error:Int overflow in multiplication	ok:4611686018427387903	error:Int overflow in multiplication	error:Int overflow in multiplication
+4611686018427387903	error:Int overflow in multiplication	ok:9223372036854775807	ok:9223372036854775807	error:Int overflow in multiplication	ok:4611686018427387904	error:Int overflow in multiplication	error:Int overflow in multiplication
+4611686018427387904	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:4611686018427387905	error:Int overflow in multiplication	error:Int overflow in multiplication
+4611686018427387905	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:4611686018427387906	error:Int overflow in multiplication	error:Int overflow in multiplication
+9223372036854775804	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:9223372036854775805	error:Int overflow in multiplication	error:Int overflow in multiplication
+9223372036854775805	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:9223372036854775806	error:Int overflow in multiplication	error:Int overflow in multiplication
+9223372036854775806	error:Int overflow in multiplication	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in multiplication	ok:9223372036854775807	error:Int overflow in multiplication	error:Int overflow in multiplication
+9223372036854775807	error:Int overflow in addition	error:Int overflow in polynomial integer Horner	error:Int overflow in multiplication	error:Int overflow in addition	error:Int overflow in addition	error:Int overflow in addition	error:Int overflow in multiplication
+PASS native checked polynomial paths

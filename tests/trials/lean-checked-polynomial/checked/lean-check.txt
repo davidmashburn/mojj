@@ -1,0 +1,22 @@
+'CheckedPolynomialTrial.integer_identity' depends on axioms: [propext, Quot.sound]
+'CheckedPolynomialTrial.square_fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.source_bounds_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.source_success_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.horner_success_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.source_domain_machine_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.source_domain_horner_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.successful_agreement_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.guarded_eq_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.guard_preserves_failures' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CheckedPolynomialTrial.endpoints' does not depend on any axioms
+'CheckedPolynomialTrial.unconditional_replacement_changes_success' does not depend on any axioms
+'CheckedPolynomialTrial.extrema_and_order' does not depend on any axioms
+'checked_bind_assoc' does not depend on any axioms
+'checked_ok_bind' does not depend on any axioms
+'checked_bind_ok' does not depend on any axioms
+'exported_integer_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exported_tree_correspondence' depends on axioms: [propext, Quot.sound]
+'exported_coefficients_order' does not depend on any axioms
+'exported_horner_correspondence' depends on axioms: [propext, Quot.sound]
+'exported_success_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exported_guarded_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]

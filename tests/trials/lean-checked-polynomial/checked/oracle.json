@@ -1,0 +1,1448 @@
+[
+  {
+    "x": -9223372036854775808,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-9223372036854775807",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -9223372036854775807,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -9223372036854775807,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 85070591730234615847396907784232501249,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -9223372036854775807,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-9223372036854775806",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -9223372036854775806,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -9223372036854775806,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 85070591730234615828950163710522949636,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -9223372036854775806,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-9223372036854775805",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -9223372036854775805,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -9223372036854775805,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 85070591730234615810503419636813398025,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -9223372036854775805,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-9223372036854775804",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -9223372036854775804,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -9223372036854775804,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 85070591730234615792056675563103846416,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -4611686018427387906,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-4611686018427387905",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -4611686018427387905,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -4611686018427387905,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653975684285001340289025,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -4611686018427387905,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-4611686018427387904",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -4611686018427387904,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -4611686018427387904,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653966460912964485513216,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -4611686018427387904,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:-9223372036854775807",
+      "simplified": "ok:-9223372036854775807",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-4611686018427387903",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -4611686018427387903,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -4611686018427387903,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653957237540927630737409,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -4611686018427387903,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:-9223372036854775805",
+      "simplified": "ok:-9223372036854775805",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-4611686018427387902",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -4611686018427387902,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -4611686018427387902,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653948014168890775961604,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -4611686018427387902,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:-9223372036854775803",
+      "simplified": "ok:-9223372036854775803",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-4611686018427387901",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -4611686018427387901,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -4611686018427387901,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653938790796853921185801,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -3037000501,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:-6074001001",
+      "simplified": "ok:-6074001001",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-3037000500",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -3037000500,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -3037000500,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372037000250000,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -3037000500,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:-6074000999",
+      "simplified": "ok:-6074000999",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:-3037000499",
+      "left_product": "ok:9223372030926249001",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -3037000499,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -3037000499,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372030926249001,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9223372037000250000,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": -3037000499,
+    "expected": {
+      "source": "ok:-6074000997",
+      "horner": "ok:-6074000997",
+      "simplified": "ok:-6074000997",
+      "guarded": "ok:-6074000997",
+      "plus_one": "ok:-3037000498",
+      "left_product": "ok:9223372024852248004",
+      "right_product": "ok:9223372030926249001"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -3037000498,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -3037000498,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372024852248004,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9223372030926249001,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -6074000997,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": -3037000498,
+    "expected": {
+      "source": "ok:-6074000995",
+      "horner": "ok:-6074000995",
+      "simplified": "ok:-6074000995",
+      "guarded": "ok:-6074000995",
+      "plus_one": "ok:-3037000497",
+      "left_product": "ok:9223372018778247009",
+      "right_product": "ok:9223372024852248004"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -3037000497,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -3037000497,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372018778247009,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9223372024852248004,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -6074000995,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": -3037000497,
+    "expected": {
+      "source": "ok:-6074000993",
+      "horner": "ok:-6074000993",
+      "simplified": "ok:-6074000993",
+      "guarded": "ok:-6074000993",
+      "plus_one": "ok:-3037000496",
+      "left_product": "ok:9223372012704246016",
+      "right_product": "ok:9223372018778247009"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -3037000496,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -3037000496,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372012704246016,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9223372018778247009,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -6074000993,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": -5,
+    "expected": {
+      "source": "ok:-9",
+      "horner": "ok:-9",
+      "simplified": "ok:-9",
+      "guarded": "ok:-9",
+      "plus_one": "ok:-4",
+      "left_product": "ok:16",
+      "right_product": "ok:25"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -4,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -4,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 16,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 25,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -9,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": -4,
+    "expected": {
+      "source": "ok:-7",
+      "horner": "ok:-7",
+      "simplified": "ok:-7",
+      "guarded": "ok:-7",
+      "plus_one": "ok:-3",
+      "left_product": "ok:9",
+      "right_product": "ok:16"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -3,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -3,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 16,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -7,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": -3,
+    "expected": {
+      "source": "ok:-5",
+      "horner": "ok:-5",
+      "simplified": "ok:-5",
+      "guarded": "ok:-5",
+      "plus_one": "ok:-2",
+      "left_product": "ok:4",
+      "right_product": "ok:9"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -2,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -2,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 4,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -5,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": -2,
+    "expected": {
+      "source": "ok:-3",
+      "horner": "ok:-3",
+      "simplified": "ok:-3",
+      "guarded": "ok:-3",
+      "plus_one": "ok:-1",
+      "left_product": "ok:1",
+      "right_product": "ok:4"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": -1,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": -1,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 1,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 4,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -3,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": -1,
+    "expected": {
+      "source": "ok:-1",
+      "horner": "ok:-1",
+      "simplified": "ok:-1",
+      "guarded": "ok:-1",
+      "plus_one": "ok:0",
+      "left_product": "ok:0",
+      "right_product": "ok:1"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 0,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 0,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 0,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 1,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": -1,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 0,
+    "expected": {
+      "source": "ok:1",
+      "horner": "ok:1",
+      "simplified": "ok:1",
+      "guarded": "ok:1",
+      "plus_one": "ok:1",
+      "left_product": "ok:1",
+      "right_product": "ok:0"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 1,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 1,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 1,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 0,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 1,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 1,
+    "expected": {
+      "source": "ok:3",
+      "horner": "ok:3",
+      "simplified": "ok:3",
+      "guarded": "ok:3",
+      "plus_one": "ok:2",
+      "left_product": "ok:4",
+      "right_product": "ok:1"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 2,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 2,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 4,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 1,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 3,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 2,
+    "expected": {
+      "source": "ok:5",
+      "horner": "ok:5",
+      "simplified": "ok:5",
+      "guarded": "ok:5",
+      "plus_one": "ok:3",
+      "left_product": "ok:9",
+      "right_product": "ok:4"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 3,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 3,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 4,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 5,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 3,
+    "expected": {
+      "source": "ok:7",
+      "horner": "ok:7",
+      "simplified": "ok:7",
+      "guarded": "ok:7",
+      "plus_one": "ok:4",
+      "left_product": "ok:16",
+      "right_product": "ok:9"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 4,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 4,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 16,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 7,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 4,
+    "expected": {
+      "source": "ok:9",
+      "horner": "ok:9",
+      "simplified": "ok:9",
+      "guarded": "ok:9",
+      "plus_one": "ok:5",
+      "left_product": "ok:25",
+      "right_product": "ok:16"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 5,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 5,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 25,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 16,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 9,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 5,
+    "expected": {
+      "source": "ok:11",
+      "horner": "ok:11",
+      "simplified": "ok:11",
+      "guarded": "ok:11",
+      "plus_one": "ok:6",
+      "left_product": "ok:36",
+      "right_product": "ok:25"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 6,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 6,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 36,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 25,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 11,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 3037000496,
+    "expected": {
+      "source": "ok:6074000993",
+      "horner": "ok:6074000993",
+      "simplified": "ok:6074000993",
+      "guarded": "ok:6074000993",
+      "plus_one": "ok:3037000497",
+      "left_product": "ok:9223372018778247009",
+      "right_product": "ok:9223372012704246016"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 3037000497,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 3037000497,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372018778247009,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9223372012704246016,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 6074000993,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 3037000497,
+    "expected": {
+      "source": "ok:6074000995",
+      "horner": "ok:6074000995",
+      "simplified": "ok:6074000995",
+      "guarded": "ok:6074000995",
+      "plus_one": "ok:3037000498",
+      "left_product": "ok:9223372024852248004",
+      "right_product": "ok:9223372018778247009"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 3037000498,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 3037000498,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372024852248004,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9223372018778247009,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 6074000995,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 3037000498,
+    "expected": {
+      "source": "ok:6074000997",
+      "horner": "ok:6074000997",
+      "simplified": "ok:6074000997",
+      "guarded": "ok:6074000997",
+      "plus_one": "ok:3037000499",
+      "left_product": "ok:9223372030926249001",
+      "right_product": "ok:9223372024852248004"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 3037000499,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 3037000499,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372030926249001,
+        "fits": true
+      },
+      {
+        "path": "root.right",
+        "operation": "multiplication",
+        "exact_value": 9223372024852248004,
+        "fits": true
+      },
+      {
+        "path": "root",
+        "operation": "subtraction",
+        "exact_value": 6074000997,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "x": 3037000499,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:6074000999",
+      "simplified": "ok:6074000999",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:3037000500",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "ok:9223372030926249001"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 3037000500,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 3037000500,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372037000250000,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 3037000500,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:6074001001",
+      "simplified": "ok:6074001001",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:3037000501",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 3037000501,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 3037000501,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 9223372043074251001,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 4611686018427387901,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:9223372036854775803",
+      "simplified": "ok:9223372036854775803",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:4611686018427387902",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 4611686018427387902,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 4611686018427387902,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653948014168890775961604,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 4611686018427387902,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:9223372036854775805",
+      "simplified": "ok:9223372036854775805",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:4611686018427387903",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 4611686018427387903,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 4611686018427387903,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653957237540927630737409,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 4611686018427387903,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "ok:9223372036854775807",
+      "simplified": "ok:9223372036854775807",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:4611686018427387904",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 4611686018427387904,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 4611686018427387904,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653966460912964485513216,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 4611686018427387904,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:4611686018427387905",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 4611686018427387905,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 4611686018427387905,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653975684285001340289025,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 4611686018427387905,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:4611686018427387906",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 4611686018427387906,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 4611686018427387906,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 21267647932558653984907657038195064836,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 9223372036854775804,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:9223372036854775805",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 9223372036854775805,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 9223372036854775805,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 85070591730234615810503419636813398025,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 9223372036854775805,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:9223372036854775806",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 9223372036854775806,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 9223372036854775806,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 85070591730234615828950163710522949636,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 9223372036854775806,
+    "expected": {
+      "source": "error:Int overflow in multiplication",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in multiplication",
+      "plus_one": "ok:9223372036854775807",
+      "left_product": "error:Int overflow in multiplication",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 9223372036854775807,
+        "fits": true
+      },
+      {
+        "path": "root.left.right",
+        "operation": "addition",
+        "exact_value": 9223372036854775807,
+        "fits": true
+      },
+      {
+        "path": "root.left",
+        "operation": "multiplication",
+        "exact_value": 85070591730234615847396907784232501249,
+        "fits": false
+      }
+    ]
+  },
+  {
+    "x": 9223372036854775807,
+    "expected": {
+      "source": "error:Int overflow in addition",
+      "horner": "error:Int overflow in polynomial integer Horner",
+      "simplified": "error:Int overflow in multiplication",
+      "guarded": "error:Int overflow in addition",
+      "plus_one": "error:Int overflow in addition",
+      "left_product": "error:Int overflow in addition",
+      "right_product": "error:Int overflow in multiplication"
+    },
+    "source_trace": [
+      {
+        "path": "root.left.left",
+        "operation": "addition",
+        "exact_value": 9223372036854775808,
+        "fits": false
+      }
+    ]
+  }
+]

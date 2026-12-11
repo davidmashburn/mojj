@@ -1,0 +1,18 @@
+rounding,difference,source=0.0,horner=1.8014398509481984e+16,exact=18014398509481985
+rounding,near-root,factored=6.223015277861142e-61,horner=-1.2973844221164654e-11,exact=6.223015277861142e-61
+PASS checked polynomial trial
+Included from tests/trials/polynomial/test_polynomial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:392:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+Included from tests/trials/polynomial/test_polynomial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:402:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/polynomial/test_polynomial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:405:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
