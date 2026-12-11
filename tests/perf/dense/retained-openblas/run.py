@@ -72,6 +72,26 @@ def float_class(bits):
     return "subnormal" if abs(number) < sys.float_info.min else "finite"
 
 
+EXCEPTION_CLASSES = {
+    "positive_inf": {"positive_inf"},
+    "negative_inf": {"negative_inf"},
+    "nan": {"nan"},
+    "negative_zero": {"negative_zero", "positive_zero"},
+    "subnormal": {"subnormal"},
+    "overflow": {"positive_inf"},
+    "inf_times_zero": {"nan"},
+}
+
+
+def checked_exception(name, bits):
+    category = float_class(bits)
+    if category not in EXCEPTION_CLASSES.get(name, ()):
+        raise ValueError(f"unexpected {name} result: {category}")
+    if name == "subnormal" and int(bits).to_bytes(8, "big") != struct.pack(">d", 1e-310):
+        raise ValueError("subnormal product differs from 1e-310")
+    return category
+
+
 def compilation_snapshot():
     # Names/counts only: never retain other processes' arguments or user paths.
     proc = subprocess.run(["ps", "-Ao", "comm="], capture_output=True, text=True)
@@ -109,7 +129,7 @@ def main():
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "platform": {"system": platform.system(), "release": platform.release(),
                      "machine": platform.machine(), "python": platform.python_version()},
-        "conditions": "macOS arm64 capture has concurrent compilation; no isolation, affinity or thermal control. Linux replay is supported but unmeasured.",
+        "conditions": f"{platform.system()} {platform.machine()}; no workload isolation, affinity or thermal control. Process snapshots count compiler executables; CPU contention was not measured.",
         "thread_environment_child_process_only": THREAD_ENV,
         "shapes_m_k_n": SHAPES, "pairs_per_shape": args.pairs,
         "input_variants": VARIANTS, "target_faster_batch_ns": 5_000_000,
@@ -212,14 +232,14 @@ def main():
                             "ns_per_call": elapsed / reps, "sink": float(sink), "expected_sink": expected})
                     elif row[0] == "exception":
                         name, native_bits, provider_bits = row[1:]
-                        native_class, provider_class = float_class(native_bits), float_class(provider_bits)
-                        expected_classes = {"positive_inf": "positive_inf", "negative_inf": "negative_inf",
-                            "nan": "nan", "subnormal": "subnormal", "overflow": "positive_inf", "inf_times_zero": "nan"}
-                        if name in expected_classes and (native_class != expected_classes[name] or provider_class != expected_classes[name]):
-                            raise RuntimeError(f"exceptional-value classification failed: {name}")
+                        native_class = checked_exception(name, native_bits)
+                        provider_class = checked_exception(name, provider_bits)
                         exceptions.append({"case": name, "native_bits_hex": f"{int(native_bits):016x}",
                             "provider_bits_hex": f"{int(provider_bits):016x}", "native_class": native_class,
                             "provider_class": provider_class})
+                if (len(exceptions) != len(EXCEPTION_CLASSES)
+                        or {row["case"] for row in exceptions} != EXCEPTION_CLASSES.keys()):
+                    raise RuntimeError("missing or duplicated exceptional-value case")
                 if parsed[-1] != ["checks", "oracle_ownership_threads_passed"]:
                     raise RuntimeError("missing final correctness/ownership marker")
                 group = [row for row in samples if (row["m"], row["k"], row["n"]) == (m, k, n)]
@@ -241,7 +261,7 @@ def main():
         # Keep raw durations, not merely rounded per-call values or summaries.
         for filename, rows in (("samples.csv", samples), ("initialization.csv", initializations)):
             with (output / filename).open("w", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+                writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(rows)
         summary = []

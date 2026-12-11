@@ -152,3 +152,10 @@ Full `pixi run test`, `demo`, `package-smoke`, UI checks, hosted CI, and remote
 execution were skipped as outside this bounded trial. No dependency, threshold,
 global thread setting, commit, push, or external write was introduced. All
 temporary compiled artifacts were removed; source and raw evidence remain here.
+
+
+The capture driver and its original source hashes are preserved at `0fe3a40`.
+The reviewed replay checks both backends for a zero of either sign and the
+exact subnormal product. All 42 saved exceptional-value rows passed those
+checks. The replay now reports its host and compiler-process counts separately
+from any interpretation of contention. Timing samples are from the original run.
