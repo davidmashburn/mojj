@@ -1,0 +1,5 @@
+import euclid
+rates is 48000 44100
+factor is euclid.common rates
+factor
+rates divide factor

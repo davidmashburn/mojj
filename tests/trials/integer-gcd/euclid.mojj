@@ -1,0 +1,2 @@
+step is tail append (tail residue head)
+common is abs of sum of (step repeat 96)
