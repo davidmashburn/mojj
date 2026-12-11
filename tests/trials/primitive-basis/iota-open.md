@@ -115,7 +115,7 @@ The cumsum phrase does not reach these results. [iota-witness.mojj](iota-witness
 | `_2 _3` | `reverse reverse rank 1 asc` | `shape [2, 3] [5, 4, 3, 2, 1, 0]` | spot check |
 | `_3` | `reverse asc` | `[2, 1, 0]` | spot check |
 
-Each phrase therefore covers one sign pattern, and the reader, not the phrase, picks the mirror from the signs. Every mirror adds `abs` and `reverse` to the cumsum phrase's leaves. The two that reverse the trailing axis also bill the modifier `rank`, which is `native-only`, and the literal `1` passed to it, so the checked `2 _3` repair bills nine leaves for one sign pattern. A single sign-independent phrase would compute each coordinate and mirror it only where the extent is negative. [fliplr.mojj](fliplr.mojj) and [flipud.mojj](flipud.mojj) mirror one rank-two axis unconditionally, so that phrase would be rank-specific; it has not been written.
+Each of these earlier phrases covers one sign pattern, and the reader, not the phrase, picks the mirror from the signs. Every mirror adds `abs` and `reverse` to the cumsum phrase's leaves. The two that reverse the trailing axis also bill the modifier `rank`, which is `native-only`, and the literal `1` passed to it, so the checked `2 _3` repair bills nine leaves for one sign pattern. [Section 5](#5-sign-independent-rank-two-candidate) shows a checked phrase that selects both orientations from the signs.
 
 Point 1 cannot be checked in, because `pixi run test-primitive-basis-mojj` fails any trial with a phrase that raises. [iota-witness.mojj](iota-witness.mojj) runs the `abs` form instead:
 
@@ -141,16 +141,61 @@ No checked-in sentence produces `0 … n−1` without a scan leaf. A spot check 
 
 `ravel` is required: without it, `plus insert prefix` sums leading-axis items and returns `shape [2, 3] [1, 1, 1, 2, 2, 2]`. This route trades `numpy_cumsum` for `plus`, `insert`, `prefix`, and `ravel`. `prefix` is still `native-only`, so the scan moves into a modifier rather than disappearing.
 
+### 5. Sign-independent rank-two candidate
+
+[iota-signed-rank2.mojj](iota-signed-rank2.mojj) checks one phrase on two-element integer extent vectors. It first constructs the ascending Int64 grid from the magnitudes, then lets the signs select its row and column orientations:
+
+```text
+source is 2 _3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+```
+
+`laminate` puts the unchanged and reversed grids on a new leading axis. The Boolean sign becomes a `gather` index: false selects the unchanged grid, true selects the reversed one. `reverse` changes row order; `reverse rank 1` changes column order within each row. The intended result preserves the magnitude shape, including when an axis has length one or zero. It needs no coordinate division or remainder. `iota` appears only in the oracle, never in the derivation.
+
+The phrase uses **14 distinct billed leaves**: monadic `abs`, `increment`, `numpy_cumsum`, `decrement`, `head`, `tail`, and `reverse`; dyadic `reshape`, `less`, `gather`, and `laminate`; the modifier `rank`; and literals `0` and `1` (the latter is the rank argument). `numpy_cumsum` and `rank` remain `native-only` in the inventory. This count does not establish minimality or a reduction to the thirteen-leaf transpose basis. The validation-only `ravel`, dyadic `append`, and native `iota` are not derivation leaves.
+
+The file has 17 distinct extent vectors, plus five repeated empty inputs for dtype probes:
+
+| Verified coverage | Extent vectors | Distinct inputs |
+| --- | --- | --- |
+| Four nondegenerate sign quadrants | `2 3`, `_2 3`, `2 _3`, `_2 _3` | 4 |
+| Singleton row or column | `1 3`, `_1 _3`, `2 1`, `_2 _1` | 4 |
+| One site, all sign choices | `1 1`, `_1 1`, `1 _1`, `_1 _1` | 4 |
+| Either axis zero with a signed surviving axis, or both axes zero | `0 3`, `0 _3`, `2 0`, `_2 0`, `0 0` | 5 |
+
+Every direct pair matched native `iota`, including the distinction between `shape [0, 3] []`, `shape [2, 0] []`, and `shape [0, 0] []`. Empty displays hide dtype, so five additional `source is` blocks compare `(ravel derived) append 1` with `(ravel iota source) append 1`: Int64 prints `[1]`, Float64 would print `[1.0]`, and Bool would print `[True]`. These probes are separate because the runner requires every display within a block to match.
+
+Run only this file, without native sweeps or core gates:
+
+```sh
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/iota-signed-rank2.mojj
+```
+
+**Verified December 11, 2026.** The scoped run passed all 22 blocks and 44
+displays. Seventeen pairs checked shape and ordered values, including all four
+sign quadrants. Five further pairs distinguished the dtype of an empty result.
+A separate calculation from the signed row and column coordinates reproduced
+all 44 displays. The 12 nonempty shapes covered 38 grid atoms per side.
+
+An empty leading axis also exposes an allocation difference. For shape `0 × Int.MAX`, native `iota` can return an empty grid. In the candidate, `reverse rank 1` calls [rank_monad](../../../src/mojj/array_modifiers.mojo), which builds a prototype row of length `Int.MAX` for the empty frame. The candidate is therefore unsuitable for that input. This follows from the allocation path; the trial does not attempt the allocation.
+
+The verified domain consists of the 17 extent vectors above. Scalar controls, empty or longer extent lists, float near-integer controls, higher-rank controls, Int64 boundary values, allocation limits, and error equivalence are outside this trial. No performance or optimization claim is made.
+
 ## Verdict
 
 | Question | Answer |
 | --- | --- |
-| Can monadic `iota` on a shape vector be derived **with full native semantics** without the `iota` leaf? | **Not demonstrated.** Negative extents are unmatched: the phrase raises, and the sign-specific mirrors do not combine into one phrase. Float near-integer controls and controls above rank one were not tried. With Int64 ones, dtype and the empty extent list now match on the nonnegative samples above. |
-| Is there **any** partial phrase without `iota`? | **Yes**, for nonnegative extents: ones shaped by the extent, then `numpy_cumsum`, `decrement`, and `reshape`. [iota-witness.mojj](iota-witness.mojj) checks `2 3` exactly, keeps the Float64 phrase for `3`, and shows the `2 _3` mismatch and its sign-specific repair. |
+| Can monadic `iota` on a shape vector be derived **with full native semantics** without the `iota` leaf? | **Not demonstrated.** The phrase passed all 17 two-element extent fixtures. The empty-frame prototype allocation limits its domain. Float near-integer controls, other extent-list lengths, higher-rank controls, boundary values, and errors are not covered by it. The earlier nonnegative spot checks include scalar controls and the empty extent list. |
+| Is there **any** partial phrase without `iota`? | **Yes**, the original nonnegative cumsum witness in [iota-witness.mojj](iota-witness.mojj). [iota-signed-rank2.mojj](iota-signed-rank2.mojj) adds a verified rank-two witness that selects row and column orientations from the extent signs. Both retain a scan leaf. |
 | Can transpose-style trials drop `iota` today? | **Only by billing a scan in its place.** Site-grid extents come from `shape`, so the negative-extent gap does not arise there. `decrement numpy_cumsum outShape reshape increment 0` gives the same Int64 site vector as `iota times insert outShape` on `3 2` and on the empty `0 2` (spot check). In the rank-two phrases the swap trades `iota` and `insert` for `numpy_cumsum`, `increment`, `decrement`, and `0`, so the thirteen-leaf transpose count would rise to fifteen; no trial runs the swap. |
 
 **Suggested next checks**
 
-- Decide which scan the basis bills, `numpy_cumsum` or `prefix` with `plus insert`, and check in that phrase.
-- Write a sign-independent rank-two phrase for negative extents (for example, `floor`/`residue` coordinates with each mirror gated by `ext less 0`), or record negative extents as a reason to keep `iota`.
+- Decide which scan the basis bills: the phrases use `numpy_cumsum`; the `prefix` route with `plus insert` remains a spot check.
 - Add a native sweep comparing the cumsum phrase to `Iota.monad` on small extent tuples, akin to [transpose.mojo](transpose.mojo).

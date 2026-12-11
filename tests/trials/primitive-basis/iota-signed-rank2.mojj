@@ -1,0 +1,197 @@
+source is 2 3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is _2 3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 2 _3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is _2 _3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 1 3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is _1 _3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 2 1
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is _2 _1
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 1 1
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is _1 1
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 1 _1
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is _1 _1
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 0 3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 0 _3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 2 0
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is _2 0
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 0 0
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+derived
+iota source
+
+source is 0 3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+(ravel derived) append 1
+(ravel iota source) append 1
+
+source is 0 _3
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+(ravel derived) append 1
+(ravel iota source) append 1
+
+source is 2 0
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+(ravel derived) append 1
+(ravel iota source) append 1
+
+source is _2 0
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+(ravel derived) append 1
+(ravel iota source) append 1
+
+source is 0 0
+mag is abs source
+asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+negative is source less 0
+rows is (head negative) gather (asc laminate reverse asc)
+derived is (tail negative) gather (rows laminate reverse rank 1 rows)
+(ravel derived) append 1
+(ravel iota source) append 1
