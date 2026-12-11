@@ -1,0 +1,116 @@
+{
+  "captured_at_utc": "2026-12-11T08:01:11.640301+00:00",
+  "python": "3.13.11",
+  "numpy": "2.5.5",
+  "scipy": "1.18.0",
+  "platform": "Darwin",
+  "machine": "arm64",
+  "learning_rate": 0.015625,
+  "runs": [
+    {
+      "runner": "s4-pullback-default",
+      "outcome": "PASS",
+      "valid_cases": 20,
+      "rejected_shapes_or_descriptors": 26,
+      "adjoint_identities": 20,
+      "owned_transpose_and_native_ownership_checks": 20,
+      "exact_forward_values": 271,
+      "exact_pullback_values": 286,
+      "finite_difference_coordinates": 57,
+      "training_steps": {
+        "loss_decreased": 14,
+        "zero_gradient_unchanged": 6
+      },
+      "square_training_loss": {
+        "before": 134.0,
+        "after": 121.0606689453125
+      },
+      "wrong_orientation": {
+        "mismatched_values": 15,
+        "correct_inner_product": 128.0,
+        "wrong_inner_product": -56.0
+      }
+    },
+    {
+      "runner": "s4-pullback-contract-off",
+      "outcome": "PASS",
+      "valid_cases": 20,
+      "rejected_shapes_or_descriptors": 26,
+      "adjoint_identities": 20,
+      "owned_transpose_and_native_ownership_checks": 20,
+      "exact_forward_values": 271,
+      "exact_pullback_values": 286,
+      "finite_difference_coordinates": 57,
+      "training_steps": {
+        "loss_decreased": 14,
+        "zero_gradient_unchanged": 6
+      },
+      "square_training_loss": {
+        "before": 134.0,
+        "after": 121.0606689453125
+      },
+      "wrong_orientation": {
+        "mismatched_values": 15,
+        "correct_inner_product": 128.0,
+        "wrong_inner_product": -56.0
+      }
+    }
+  ],
+  "valid_cases": [
+    "square-3",
+    "wrong-orientation-forward",
+    "sources-more-than-targets",
+    "targets-more-than-sources",
+    "rectangle-0-channels",
+    "rectangle-1-channels",
+    "rectangle-2-channels",
+    "third-channel-only",
+    "channel-order",
+    "reversed-edge-storage",
+    "negated-seed",
+    "empty-target-seeds-changed",
+    "isolated-source-features-changed",
+    "explicit-zero-edge",
+    "ignored-trailing-storage",
+    "edgeless",
+    "no-sources",
+    "no-targets",
+    "no-nodes-0-channels",
+    "no-nodes-3-channels"
+  ],
+  "rejected_cases": [
+    "negative-target-count",
+    "negative-source-count",
+    "negative-feature-rows",
+    "negative-seed-rows",
+    "negative-channels",
+    "wrong-feature-rows",
+    "wrong-seed-rows",
+    "short-features",
+    "long-features",
+    "short-seed",
+    "long-seed",
+    "short-target",
+    "long-target",
+    "wrong-feature-rows-0",
+    "wrong-seed-rows-0",
+    "nonempty-features-0",
+    "nonempty-seed-0",
+    "nonempty-target-0",
+    "short-indptr",
+    "unequal-data-indices",
+    "nonzero-first-offset",
+    "bad-final-offset--1",
+    "bad-final-offset-10",
+    "decreasing-offset",
+    "bad-column--1-0",
+    "bad-column-7-0"
+  ],
+  "sha256": {
+    "tests/trials/sparse-graph-pullback/pullback.mojo": "bbece012d75100bc359d97dc53123b3cbaf5964797fefc5f7562a44108bff4dc",
+    "tests/trials/sparse-graph-pullback/check.py": "35eaca2f5e99ca58329e2953143fbd8258ef8e8505ac1f4595ff7843a9236456",
+    "tests/trials/sparse-features/aggregate.mojo": "283972fbfc4d7822f6274553389fc2633a2faac7c4ebc747e5419340aa6b1b12",
+    "tests/trials/sparse-features/check.py": "bf4792cb2b000761217642eb88ffc3cbbca4df0988a89b33044253c2d3419541",
+    "src/mojj/sparse_csr.mojo": "45e009533c8128c80c31c2703908bb86c96b189d246d8e3e3b3acafb70051512"
+  }
+}
