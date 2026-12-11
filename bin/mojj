@@ -50,9 +50,28 @@ def exchange(proc, code):
     return lines
 
 
-def submit(proc, sentence, modules, scope, show=True):
+def validate_sentence_text(sentence):
     if any(not c.isascii() or (ord(c) < 32 and c not in "\t\n\r") for c in sentence):
         raise ValueError("expected an ASCII Mojj phrase")
+
+
+def parse_prompt_assignment(sentence, scope):
+    qualified_assignment = re.fullmatch(rf"({REFERENCE})(?:\s*=:|[ \t]+is\b)(.*)", sentence, re.DOTALL)
+    if qualified_assignment and "." in qualified_assignment[1]:
+        raise ValueError("Mojj syntax at byte 0: qualified definitions are reserved: '"
+                         + qualified_assignment[1] + "'")
+    assignment = ASSIGN.fullmatch(sentence)
+    if assignment:
+        local = assignment[1]
+        scope.require_binding(local)
+        binding = scope.bindings.get(local)
+        if binding and binding.kind is BindingKind.MODIFIER:
+            raise ValueError("name already bound as modifier: " + local)
+    return assignment
+
+
+def submit(proc, sentence, modules, scope, show=True):
+    validate_sentence_text(sentence)
     if sentence.split(maxsplit=1)[:1] == ["import"]:
         words = sentence.split()
         if len(words) != 2:
@@ -89,17 +108,9 @@ def submit(proc, sentence, modules, scope, show=True):
         scope.modifiers[local] = sentence
         modules.bind(scope, local, BindingKind.MODIFIER)
         return
-    qualified_assignment = re.fullmatch(rf"({REFERENCE})(?:\s*=:|[ \t]+is\b)(.*)", sentence, re.DOTALL)
-    if qualified_assignment and "." in qualified_assignment[1]:
-        raise ValueError("Mojj syntax at byte 0: qualified definitions are reserved: '"
-                         + qualified_assignment[1] + "'")
-    assignment = ASSIGN.fullmatch(sentence)
+    assignment = parse_prompt_assignment(sentence, scope)
     if assignment:
         local, sentence = assignment.groups()
-        scope.require_binding(local)
-        binding = scope.bindings.get(local)
-        if binding and binding.kind is BindingKind.MODIFIER:
-            raise ValueError("name already bound as modifier: " + local)
         name = modules.name(scope, local)
     sentence = modules.qualify(sentence, scope, frontier=bool(assignment))
     # Keep the submitted Mojo cell on one physical line even for multiline
