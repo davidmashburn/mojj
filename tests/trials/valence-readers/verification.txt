@@ -1,0 +1,17 @@
+Captured UTC: 2026-12-11T05:41:49.451920+00:00
+HEAD: 7aaddf95e24b1830bc1f0c482f9f31d5568161d0
+Host: Darwin arm64
+Tracked changes to runtime/corpus/toolchain: none
+Toolchain: Mojo 1.1.0 (8189361e)
+Reference SHA256: d390d7e66209a73522cdec9dee53567bf004013e4d0ca84ddc3c03a0be100c03
+CORPUS|at-most|dyad|1
+CORPUS|decrement|monad|1
+SCRIPT|tests/trials/primitive-basis/iota-signed-rank2.mojj|22
+SCRIPT|tests/trials/primitive-basis/iota-witness.mojj|2
+SCRIPT|tests/trials/primitive-basis/scalar-derivations.mojj|1
+FIXTURES|PASS
+Parsed reference cases: 142; target-bearing: 2; target nodes: 2
+Card-B role review: at-most unchanged; decrement needs `decrement 4`.
+This role review covers only the two asserted direct-call ASTs.
+Scanned 48 tracked .mojj files under tests/ and examples/; 25 target lines in 3 files parsed as monadic `decrement`, unchanged under B.
+Checked 19 scalar fixtures, 8 alias calls, 2 vectors, 4 refused bindings, 1 accepted binding/read, and missing-right parse.
