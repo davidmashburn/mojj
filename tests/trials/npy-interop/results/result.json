@@ -1,0 +1,54 @@
+{
+  "outcome": "PASS",
+  "captured_at_utc": "2026-12-11T04:45:04.112370+00:00",
+  "phrase": "numpy_mean axis 0 samples",
+  "reference": "math.fsum of each fixture column / sample count",
+  "comparison": "exact shape, Float64 dtype and values; no tolerance",
+  "source": {
+    "file": "samples.npy",
+    "shape": [
+      8,
+      3
+    ],
+    "dtype": "<f8",
+    "load_mode": "r",
+    "writeable_during_evaluation": false,
+    "sha256_before": "9d4be4e1c53619abc69e2a86c78737c1627754f43d43aac6af994eb55e94fb25",
+    "sha256_after": "9d4be4e1c53619abc69e2a86c78737c1627754f43d43aac6af994eb55e94fb25",
+    "reopened_bits_match_fixture": true
+  },
+  "summary": {
+    "file": "channel-mean.npy",
+    "shape": [
+      3
+    ],
+    "dtype": "<f8",
+    "values": [
+      2.0,
+      -1.0,
+      1000.0
+    ],
+    "reference_values": [
+      2.0,
+      -1.0,
+      1000.0
+    ],
+    "sha256": "2eaf14aa742c8469be529feb394931246751ff5a8540ff43b14b7738accdff33",
+    "independent_owned_result": true
+  },
+  "environment": {
+    "python": "3.13.11 (main, Jan 14 2026, 23:14:53) [Clang 21.1.4 ]",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "numpy_version": "2.5.5",
+    "mojj_version": "0.1.0",
+    "mojj_wheel_metadata": "Wheel-Version: 1.0\nGenerator: setuptools (84.2.1)\nRoot-Is-Purelib: false\nTag: cp311-abi3-macosx_27_0_arm64\n\n",
+    "mojj_installed_sha256": {
+      "mojj/THIRD_PARTY_NOTICES.txt": "6f3858af1fa7ab8511ba1922efc68bbd11233db0f38b7f1daaf76f3a2f532506",
+      "mojj/__init__.py": "d39aab740d1e071c5685f31ec5dc87c2564194be16795a86af1caadb2147a195",
+      "mojj/_arrays.py": "97e934ed9bd102840c1703518ce34e8a7bab7332da1ecba5e8de444c8175846c",
+      "mojj/_native.py": "141732ea734ea7f9f8b3dafb0f765ee83feeaefbfa367e6fd3cdca0bda7cfd3f",
+      "mojj/_prepared.abi3.so": "67154d00bf186286352889359805cbe0884aab9a169681a414875afbb32ac02b",
+      "mojj/libmojj_python.dylib": "3285f59279cf1642ec40ef5bdcffdb6d61948fee191fe66bac5b4bc3575ee18f"
+    }
+  }
+}
