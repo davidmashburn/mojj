@@ -153,7 +153,44 @@ The existing [test_verbs.mojo](../../test_verbs.mojo) already covers a Float64 c
 
 Verification on base revision `590af38640c831412b337ab6ca3bdf81eae43187`, Mojo `1.1.0 (8189361e)`: both commands above passed; the native trial also passed with default FP settings, and the unchanged `shape.mojo` passed with `--fp-mode contract=off`. The native sum trial also passed on `afd9e03` with contraction disabled. Broad test/demo/package builds were intentionally skipped for this trial-only change.
 
-## Suggested next checks
+## Can `mean`’s fork be replaced with `numpy_mean`?
 
-- Completed here: bounded dyadic wiring enumerator and native leading-axis checks, linked above.
-- Bound whether `mean`’s fork can drop `+/` in favor of `numpy_mean` without changing empty-vector semantics (NaN vs J).
+**No general substitution preserves current Mojj behavior (high confidence for this revision).** Default `numpy_mean` averages all atoms, whereas `mean` is the leading-axis fork `(+/ % #)`. Selecting `axis=0` fixes the matrix axis choice but does not fix rounding order, zero signs or the accepted input domain. This is a substitution result, not a proof that the `insert` leaf is indispensable in every basis.
+
+[mean-substitution.mojo](mean-substitution.mojo) calls actual public `Expr["mean"]`, `Expr["+/ % #"]` and typed `Fork[Insert[Plus], Divide, Tally]`, checking each against literal expectations. It separately calls both public `numpy_mean` functions (default and `axis=0`) and their `Expr` spellings. It reuses [sum.mojo](sum.mojo)'s rank/full-shape/dtype/atom assertions, adds exact Float64 bit comparisons for finite results, and checks NaN classification and rejection messages. All successful outputs below are Float64; `[]` denotes scalar output shape, `[0]` an empty vector.
+
+| Input (Float64 unless stated) | Current `mean` / fork | `numpy_mean` default | `numpy_mean` axis `0` |
+| --- | --- | --- | --- |
+| `[1,2,3,4]`, shape `[4]` | `[]: 2.5` | `[]: 2.5` | `[]: 2.5` |
+| `0…5`, shape `[2,3]` | `[3]: 1.5 2.5 3.5` | `[]: 2.5` | `[3]: 1.5 2.5 3.5` |
+| Empty, shape `[0]` | `[]: NaN` | `[]: NaN` | `[]: NaN` |
+| Empty, shape `[0,3]` | `[3]: NaN NaN NaN` | `[]: NaN` | `[3]: NaN NaN NaN` |
+| Empty, shape `[2,0]` | `[0]: empty` | `[]: NaN` | `[0]: empty` |
+| `[1,1e16,-1e16]`, shape `[3]` | `[]: 1/3` | `[]: +0.0` | `[]: +0.0` |
+| Same cancellation atoms, shape `[3,1]` | `[1]: 1/3` | `[]: +0.0` | `[1]: +0.0` |
+| `[-1e16,1e16,1]`, shape `[3]` | `[]: +0.0` | `[]: 1/3` | `[]: 1/3` |
+| `[-0.0]`, shape `[1]` | `[]: -0.0` | `[]: +0.0` | `[]: +0.0` |
+| Scalar `-0.0` | `[]: -0.0` | `[]: +0.0` | Rejects: `axis out of range` |
+| Int `[1,2,3,4]` / Bool `[true,false,true]` | `[]: 2.5` / `[]: 2/3` | Rejects both: `require Float64` | Rejects both: `require Float64` |
+
+**One sufficient witness against both candidates:** the nonempty Float64 vector `[1,1e16,-1e16]`. The fork's right fold sums to `1`, then divides by `3`, yielding bits `0x3fd5555555555555`. Both NumPy candidates sum these three contiguous atoms forward and yield `0x0000000000000000`. Rank, shape and dtype agree, so the mismatch is numerical, independently of empty or matrix behavior. The `[3,1]` case also distinguishes right-folded leading cells from the forward axis lane. Singleton negative zero independently distinguishes `0x8000000000000000` from `0x0000000000000000`. See [`Insert`](../../../src/mojj/verbs.mojo), [`numpy_reductions.mojo`](../../../src/mojj/numpy_reductions.mojo) and [`_pairwise_sum.mojo`](../../../src/mojj/_pairwise_sum.mojo) for the respective implementations.
+
+**Empty mean and J are separate questions.** Current Mojj's fork computes IEEE `0.0 / 0` on the empty Float64 vector; both NumPy candidates also return NaN. The `empty-mean` record in [results.json](../../reference/results.json) pins **J 9.6.3's Float64 scalar zero**, using the runtime hashes in [runtime.json](../../reference/runtime.json). That historical report is from revision `f6b05c82ac3251876a2e8a8af394f52581ebfcee` and also records Mojj zero then; it is not evidence for current Mojj empty-mean behavior. Current [cases.json](../../reference/cases.json)'s `empty-mean` expectation is `different`. Thus neither current Mojj operation matches that J result. A fresh run of this corpus input on checksum-pinned J 9.6.3 (macOS arm64) also returned Float64 scalar zero. The other witnesses compare Mojj paths only.
+
+**Bounded agreement only:** all forms agree bit-for-bit on the `[1,2,3,4]` Float64 vector; `axis=0` also agrees on the `[2,3]` matrix above and on the shapes/NaN classification of the tested empty layouts. NaN payload/sign equality is not asserted. These controls do not establish equivalence for arbitrary Float64 vectors or matrices. A replacement would require a narrower, separately justified contract or changed semantics; neither is implemented here.
+
+Focused replay on `a06744dc86c1519ef22e3ca98c23ed00a8ee2a44`, Mojo `1.1.0 (8189361e)`, passed:
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/mean-substitution.mojo
+```
+
+For the independent J replay, the reference harness verified the pinned executable and libraries, then ran this sentence with its standard `emit` helper:
+
+```j
+'empty-mean' emit (+/ % #) (0$0.0)
+```
+
+The recorded line was `RESULT|empty-mean|8|0||0` (Float64, rank zero, no dimensions, value zero). J reported the pinned 9.6.3 version and completed the script.
+
+The mean trial covers the native command above and the one J reference case. Default FP settings, long pairwise reductions, arbitrary axes, NaN payloads, malformed nouns and broad suites were outside this replay.
