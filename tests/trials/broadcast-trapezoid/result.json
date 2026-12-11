@@ -1,0 +1,1549 @@
+{
+  "captured_at": "2026-12-11T06:13:34.821097+00:00",
+  "git_head": "fdfaad63ecba71dfff09d2e56dfdb7f079b99220",
+  "planning_head": "9d6b4c2195e03658f46d4a76bfb031f87573c15d",
+  "machine": "arm64",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.11",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "numpy": "2.5.5",
+  "scipy": "1.18.0",
+  "scipy_quadrature_sha256": "350828fd4e972e0d291ae252ce9fcb6c77dd70dae6989e9a80247be4e03091a0",
+  "sources": {
+    "tests/trials/broadcast-trapezoid/trial.mojo": "b870fbbec856b96b1a2bcb0cbe3a4bb98fcb508dabe78ee7f6ed3a231a341ed7",
+    "tests/trials/broadcast-trapezoid/replay.mojo": "1aff58155fbdd94f863eb5c25779a9dc7252479c004a35a71371422911fea5f8",
+    "tests/trials/broadcast-trapezoid/check.py": "70cc5723c16578b6f33748ee63f2c9ac8d462545e8e527c9c22844f3552dd5a4",
+    "pixi.toml": "7fc9d4dd5199a40b1a3a859af89fc749b6f68f3b82b27861fd0fd0ce30f9bbd9",
+    "src/mojj/numpy_trapezoid.mojo": "07ba7f314d2766fd2035b8ce4adca29c30352e934ada0fdd6cb5d9cdf8c01f49",
+    "src/mojj/scipy_cumulative_trapezoid.mojo": "9ffb531772825ce420728a0f671634b3b4c6e4f13685c12bc47ed1eb7c2f49fa",
+    "src/mojj/_numpy_layout.mojo": "6445ce8c08986b13e95b20ab0ec37afca212d941fb367c6683ea593c477203c9",
+    "src/mojj/_noun_storage.mojo": "33ca52af58886bbac92502e0e74012a2c8bfcfa9681d7d11593014d164f673d3",
+    "src/mojj/_pairwise_sum.mojo": "f1b1c19159f2b1211846401369750d58efa284ddc020e4fed1dda6968e30e7a8",
+    "src/mojj/scientific.mojo": "9de09497cfbee92d1bf8912d975a8d35b6ce565be63b15be3ea02650dabbfd42"
+  },
+  "seed": 181021,
+  "cases": 105,
+  "requests_per_build": 315,
+  "protocol_sha256": "84f1d29217f945959658e1422dd78672605f30844883779c84f017f5f88c4923",
+  "output_negative_controls": 3,
+  "scipy_shape_probes": [
+    {
+      "name": "vector",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        4
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            13.5,
+            16.5,
+            19.5
+          ],
+          [
+            49.5,
+            52.5,
+            55.5
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          2,
+          3,
+          3
+        ],
+        "values": [
+          [
+            [
+              1.5,
+              2.5,
+              3.5
+            ],
+            [
+              6.0,
+              8.0,
+              10.0
+            ],
+            [
+              13.5,
+              16.5,
+              19.5
+            ]
+          ],
+          [
+            [
+              13.5,
+              14.5,
+              15.5
+            ],
+            [
+              30.0,
+              32.0,
+              34.0
+            ],
+            [
+              49.5,
+              52.5,
+              55.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "same-rank-singleton-lanes",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        1,
+        4,
+        1
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            13.5,
+            16.5,
+            19.5
+          ],
+          [
+            49.5,
+            52.5,
+            55.5
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          2,
+          3,
+          3
+        ],
+        "values": [
+          [
+            [
+              1.5,
+              2.5,
+              3.5
+            ],
+            [
+              6.0,
+              8.0,
+              10.0
+            ],
+            [
+              13.5,
+              16.5,
+              19.5
+            ]
+          ],
+          [
+            [
+              13.5,
+              14.5,
+              15.5
+            ],
+            [
+              30.0,
+              32.0,
+              34.0
+            ],
+            [
+              49.5,
+              52.5,
+              55.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "distinct-recording-grids",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        2,
+        4,
+        1
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            13.5,
+            16.5,
+            19.5
+          ],
+          [
+            49.5,
+            52.5,
+            55.5
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          2,
+          3,
+          3
+        ],
+        "values": [
+          [
+            [
+              1.5,
+              2.5,
+              3.5
+            ],
+            [
+              6.0,
+              8.0,
+              10.0
+            ],
+            [
+              13.5,
+              16.5,
+              19.5
+            ]
+          ],
+          [
+            [
+              13.5,
+              14.5,
+              15.5
+            ],
+            [
+              30.0,
+              32.0,
+              34.0
+            ],
+            [
+              49.5,
+              52.5,
+              55.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "distinct-channel-grids",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        1,
+        4,
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            40.5,
+            49.5,
+            58.5
+          ],
+          [
+            148.5,
+            157.5,
+            166.5
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          2,
+          3,
+          3
+        ],
+        "values": [
+          [
+            [
+              4.5,
+              7.5,
+              10.5
+            ],
+            [
+              18.0,
+              24.0,
+              30.0
+            ],
+            [
+              40.5,
+              49.5,
+              58.5
+            ]
+          ],
+          [
+            [
+              40.5,
+              43.5,
+              46.5
+            ],
+            [
+              90.0,
+              96.0,
+              102.0
+            ],
+            [
+              148.5,
+              157.5,
+              166.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "full-grid",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        2,
+        4,
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            40.5,
+            49.5,
+            58.5
+          ],
+          [
+            148.5,
+            157.5,
+            166.5
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          2,
+          3,
+          3
+        ],
+        "values": [
+          [
+            [
+              4.5,
+              7.5,
+              10.5
+            ],
+            [
+              18.0,
+              24.0,
+              30.0
+            ],
+            [
+              40.5,
+              49.5,
+              58.5
+            ]
+          ],
+          [
+            [
+              40.5,
+              43.5,
+              46.5
+            ],
+            [
+              90.0,
+              96.0,
+              102.0
+            ],
+            [
+              148.5,
+              157.5,
+              166.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "lower-rank",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        4,
+        1
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            13.5,
+            16.5,
+            19.5
+          ],
+          [
+            49.5,
+            52.5,
+            55.5
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, shape of x must be 1-D or the same as y."
+      }
+    },
+    {
+      "name": "higher-rank",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        1,
+        2,
+        4,
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "error",
+        "error": "input operand has more dimensions than allowed by the axis remapping"
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, shape of x must be 1-D or the same as y."
+      }
+    },
+    {
+      "name": "scalar",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, shape of x must be 1-D or the same as y."
+      }
+    },
+    {
+      "name": "sample-dimension-one",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        2,
+        1,
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, length of x along axis must be the same as y."
+      }
+    },
+    {
+      "name": "sample-dimension-two",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        2,
+        2,
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "error",
+        "error": "operands could not be broadcast together with remapped shapes [original->remapped]: (2,2,3)  and requested shape (2,4,3)"
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, length of x along axis must be the same as y."
+      }
+    },
+    {
+      "name": "two-point-vector",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        2
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            13.5,
+            16.5,
+            19.5
+          ],
+          [
+            49.5,
+            52.5,
+            55.5
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, length of x along axis must be the same as y."
+      }
+    },
+    {
+      "name": "short-vector",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "error",
+        "error": "operands could not be broadcast together with shapes (1,2,1) (2,3,3) "
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, length of x along axis must be the same as y."
+      }
+    },
+    {
+      "name": "long-sample-dimension",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        2,
+        5,
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "error",
+        "error": "operands could not be broadcast together with remapped shapes [original->remapped]: (2,5,3)  and requested shape (2,4,3)"
+      },
+      "prefix": {
+        "status": "error",
+        "error": "If given, length of x along axis must be the same as y."
+      }
+    },
+    {
+      "name": "bad-nonintegrated-extent",
+      "y_shape": [
+        2,
+        4,
+        3
+      ],
+      "x_shape": [
+        2,
+        4,
+        2
+      ],
+      "axis": 1,
+      "total": {
+        "status": "error",
+        "error": "operands could not be broadcast together with remapped shapes [original->remapped]: (2,4,2)  and requested shape (2,4,3)"
+      },
+      "prefix": {
+        "status": "error",
+        "error": "operands could not be broadcast together with shapes (2,3,2) (2,3,3) "
+      }
+    },
+    {
+      "name": "expand-y-lanes",
+      "y_shape": [
+        1,
+        4,
+        3
+      ],
+      "x_shape": [
+        2,
+        4,
+        3
+      ],
+      "axis": 1,
+      "total": {
+        "status": "error",
+        "error": "operands could not be broadcast together with remapped shapes [original->remapped]: (2,4,3)  and requested shape (1,4,3)"
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          2,
+          3,
+          3
+        ],
+        "values": [
+          [
+            [
+              4.5,
+              7.5,
+              10.5
+            ],
+            [
+              18.0,
+              24.0,
+              30.0
+            ],
+            [
+              40.5,
+              49.5,
+              58.5
+            ]
+          ],
+          [
+            [
+              4.5,
+              7.5,
+              10.5
+            ],
+            [
+              18.0,
+              24.0,
+              30.0
+            ],
+            [
+              40.5,
+              49.5,
+              58.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "singleton-empty-vector",
+      "y_shape": [
+        2,
+        1,
+        3
+      ],
+      "x_shape": [
+        0
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          2,
+          0,
+          3
+        ],
+        "values": [
+          [],
+          []
+        ]
+      }
+    },
+    {
+      "name": "empty-samples",
+      "y_shape": [
+        2,
+        0,
+        3
+      ],
+      "x_shape": [
+        0
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "prefix": {
+        "status": "error",
+        "error": "At least one point is required along `axis`."
+      }
+    },
+    {
+      "name": "zero-lanes",
+      "y_shape": [
+        0,
+        4,
+        3
+      ],
+      "x_shape": [
+        1,
+        4,
+        1
+      ],
+      "axis": 1,
+      "total": {
+        "status": "ok",
+        "shape": [
+          0,
+          3
+        ],
+        "values": []
+      },
+      "prefix": {
+        "status": "ok",
+        "shape": [
+          0,
+          3,
+          3
+        ],
+        "values": []
+      }
+    }
+  ],
+  "builds": [
+    {
+      "mode": "strict",
+      "counts": {
+        "exact": 242,
+        "rejected": 70,
+        "rounding": 3
+      },
+      "native_controls": "Recording joules (shape [2, 2] ): [16.3125, 9.3125, 14.25, 11.875]\nCumulative shape: [2, 6, 2]\nNative controls: 7 rejections, shared-vector control, alias and ownership PASS",
+      "compiler_diagnostics": "",
+      "recording": [
+        {
+          "rule": "total",
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            [
+              16.3125,
+              9.3125
+            ],
+            [
+              14.25,
+              11.875
+            ]
+          ],
+          "exact_rationals": [
+            "261/16",
+            "149/16",
+            "57/4",
+            "95/8"
+          ]
+        },
+        {
+          "rule": "prefix",
+          "shape": [
+            2,
+            5,
+            2
+          ],
+          "values": [
+            [
+              [
+                0.4375,
+                0.1875
+              ],
+              [
+                2.3125,
+                0.9375
+              ],
+              [
+                6.4375,
+                3.5625
+              ],
+              [
+                9.8125,
+                5.8125
+              ],
+              [
+                16.3125,
+                9.3125
+              ]
+            ],
+            [
+              [
+                0.625,
+                0.375
+              ],
+              [
+                1.625,
+                1.875
+              ],
+              [
+                3.875,
+                4.5
+              ],
+              [
+                8.0,
+                7.5
+              ],
+              [
+                14.25,
+                11.875
+              ]
+            ]
+          ],
+          "exact_rationals": [
+            "7/16",
+            "3/16",
+            "37/16",
+            "15/16",
+            "103/16",
+            "57/16",
+            "157/16",
+            "93/16",
+            "261/16",
+            "149/16",
+            "5/8",
+            "3/8",
+            "13/8",
+            "15/8",
+            "31/8",
+            "9/2",
+            "8",
+            "15/2",
+            "57/4",
+            "95/8"
+          ]
+        },
+        {
+          "rule": "prefix-zero",
+          "shape": [
+            2,
+            6,
+            2
+          ],
+          "values": [
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.4375,
+                0.1875
+              ],
+              [
+                2.3125,
+                0.9375
+              ],
+              [
+                6.4375,
+                3.5625
+              ],
+              [
+                9.8125,
+                5.8125
+              ],
+              [
+                16.3125,
+                9.3125
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.625,
+                0.375
+              ],
+              [
+                1.625,
+                1.875
+              ],
+              [
+                3.875,
+                4.5
+              ],
+              [
+                8.0,
+                7.5
+              ],
+              [
+                14.25,
+                11.875
+              ]
+            ]
+          ],
+          "exact_rationals": [
+            "0",
+            "0",
+            "7/16",
+            "3/16",
+            "37/16",
+            "15/16",
+            "103/16",
+            "57/16",
+            "157/16",
+            "93/16",
+            "261/16",
+            "149/16",
+            "0",
+            "0",
+            "5/8",
+            "3/8",
+            "13/8",
+            "15/8",
+            "31/8",
+            "9/2",
+            "8",
+            "15/2",
+            "57/4",
+            "95/8"
+          ]
+        }
+      ],
+      "ordinary_vector_control": {
+        "shape": [
+          2,
+          2
+        ],
+        "values": [
+          [
+            16.3125,
+            9.3125
+          ],
+          [
+            12.4375,
+            10.4375
+          ]
+        ]
+      },
+      "rounding_witness": [
+        {
+          "rule": "total",
+          "shape": [
+            1,
+            2
+          ],
+          "native_final": [
+            [
+              1008.0,
+              1008.0
+            ]
+          ],
+          "scipy_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "exact_final": [
+            [
+              1022.0,
+              1022.0
+            ]
+          ],
+          "scipy_contiguous_lane_total": 1008.0,
+          "max_absolute_error": 14.0
+        },
+        {
+          "rule": "prefix",
+          "shape": [
+            1,
+            1024,
+            2
+          ],
+          "native_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "scipy_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "exact_final": [
+            [
+              1022.0,
+              1022.0
+            ]
+          ],
+          "scipy_contiguous_lane_total": null,
+          "max_absolute_error": 1022.0
+        },
+        {
+          "rule": "prefix-zero",
+          "shape": [
+            1,
+            1025,
+            2
+          ],
+          "native_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "scipy_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "exact_final": [
+            [
+              1022.0,
+              1022.0
+            ]
+          ],
+          "scipy_contiguous_lane_total": null,
+          "max_absolute_error": 1022.0
+        }
+      ]
+    },
+    {
+      "mode": "default",
+      "counts": {
+        "exact": 242,
+        "rejected": 70,
+        "rounding": 3
+      },
+      "native_controls": "Recording joules (shape [2, 2] ): [16.3125, 9.3125, 14.25, 11.875]\nCumulative shape: [2, 6, 2]\nNative controls: 7 rejections, shared-vector control, alias and ownership PASS",
+      "compiler_diagnostics": "",
+      "recording": [
+        {
+          "rule": "total",
+          "shape": [
+            2,
+            2
+          ],
+          "values": [
+            [
+              16.3125,
+              9.3125
+            ],
+            [
+              14.25,
+              11.875
+            ]
+          ],
+          "exact_rationals": [
+            "261/16",
+            "149/16",
+            "57/4",
+            "95/8"
+          ]
+        },
+        {
+          "rule": "prefix",
+          "shape": [
+            2,
+            5,
+            2
+          ],
+          "values": [
+            [
+              [
+                0.4375,
+                0.1875
+              ],
+              [
+                2.3125,
+                0.9375
+              ],
+              [
+                6.4375,
+                3.5625
+              ],
+              [
+                9.8125,
+                5.8125
+              ],
+              [
+                16.3125,
+                9.3125
+              ]
+            ],
+            [
+              [
+                0.625,
+                0.375
+              ],
+              [
+                1.625,
+                1.875
+              ],
+              [
+                3.875,
+                4.5
+              ],
+              [
+                8.0,
+                7.5
+              ],
+              [
+                14.25,
+                11.875
+              ]
+            ]
+          ],
+          "exact_rationals": [
+            "7/16",
+            "3/16",
+            "37/16",
+            "15/16",
+            "103/16",
+            "57/16",
+            "157/16",
+            "93/16",
+            "261/16",
+            "149/16",
+            "5/8",
+            "3/8",
+            "13/8",
+            "15/8",
+            "31/8",
+            "9/2",
+            "8",
+            "15/2",
+            "57/4",
+            "95/8"
+          ]
+        },
+        {
+          "rule": "prefix-zero",
+          "shape": [
+            2,
+            6,
+            2
+          ],
+          "values": [
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.4375,
+                0.1875
+              ],
+              [
+                2.3125,
+                0.9375
+              ],
+              [
+                6.4375,
+                3.5625
+              ],
+              [
+                9.8125,
+                5.8125
+              ],
+              [
+                16.3125,
+                9.3125
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.625,
+                0.375
+              ],
+              [
+                1.625,
+                1.875
+              ],
+              [
+                3.875,
+                4.5
+              ],
+              [
+                8.0,
+                7.5
+              ],
+              [
+                14.25,
+                11.875
+              ]
+            ]
+          ],
+          "exact_rationals": [
+            "0",
+            "0",
+            "7/16",
+            "3/16",
+            "37/16",
+            "15/16",
+            "103/16",
+            "57/16",
+            "157/16",
+            "93/16",
+            "261/16",
+            "149/16",
+            "0",
+            "0",
+            "5/8",
+            "3/8",
+            "13/8",
+            "15/8",
+            "31/8",
+            "9/2",
+            "8",
+            "15/2",
+            "57/4",
+            "95/8"
+          ]
+        }
+      ],
+      "ordinary_vector_control": {
+        "shape": [
+          2,
+          2
+        ],
+        "values": [
+          [
+            16.3125,
+            9.3125
+          ],
+          [
+            12.4375,
+            10.4375
+          ]
+        ]
+      },
+      "rounding_witness": [
+        {
+          "rule": "total",
+          "shape": [
+            1,
+            2
+          ],
+          "native_final": [
+            [
+              1008.0,
+              1008.0
+            ]
+          ],
+          "scipy_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "exact_final": [
+            [
+              1022.0,
+              1022.0
+            ]
+          ],
+          "scipy_contiguous_lane_total": 1008.0,
+          "max_absolute_error": 14.0
+        },
+        {
+          "rule": "prefix",
+          "shape": [
+            1,
+            1024,
+            2
+          ],
+          "native_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "scipy_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "exact_final": [
+            [
+              1022.0,
+              1022.0
+            ]
+          ],
+          "scipy_contiguous_lane_total": null,
+          "max_absolute_error": 1022.0
+        },
+        {
+          "rule": "prefix-zero",
+          "shape": [
+            1,
+            1025,
+            2
+          ],
+          "native_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "scipy_final": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "exact_final": [
+            [
+              1022.0,
+              1022.0
+            ]
+          ],
+          "scipy_contiguous_lane_total": null,
+          "max_absolute_error": 1022.0
+        }
+      ]
+    }
+  ],
+  "case_names": [
+    "recording-axis-0",
+    "recording-axis--3",
+    "recording-axis-1",
+    "recording-axis--2",
+    "recording-axis-2",
+    "recording-axis--1",
+    "ordinary-shared-vector",
+    "ordinary-vector-lane",
+    "clock-per-channel-shared-recordings",
+    "clock-per-channel-and-recording",
+    "matrix-axis-1",
+    "matrix-axis--1",
+    "matrix-transposed-axis-0",
+    "matrix-transposed-axis--2",
+    "reverse-both",
+    "decreasing-clocks",
+    "repeated-clocks",
+    "nonmonotone-clocks",
+    "degenerate-(0,)-axis-0",
+    "degenerate-vector-(0,)-axis-0",
+    "degenerate-(1,)-axis--1",
+    "degenerate-vector-(1,)-axis--1",
+    "degenerate-(2, 0, 3)-axis-1",
+    "degenerate-vector-(2, 0, 3)-axis-1",
+    "degenerate-(2, 1, 3)-axis--2",
+    "degenerate-vector-(2, 1, 3)-axis--2",
+    "degenerate-(0, 4, 3)-axis-1",
+    "degenerate-vector-(0, 4, 3)-axis-1",
+    "degenerate-(2, 4, 0)-axis--2",
+    "degenerate-vector-(2, 4, 0)-axis--2",
+    "degenerate-(0, 0, 3)-axis-1",
+    "degenerate-vector-(0, 0, 3)-axis-1",
+    "degenerate-(0, 1, 3)-axis-1",
+    "degenerate-vector-(0, 1, 3)-axis-1",
+    "degenerate-(2, 3, 0)-axis--1",
+    "degenerate-vector-(2, 3, 0)-axis--1",
+    "degenerate-(1, 0, 3)-axis-0",
+    "degenerate-vector-(1, 0, 3)-axis-0",
+    "dyadic-(7,)-0-axis-0",
+    "dyadic-(7,)-0-axis--1",
+    "dyadic-(7,)-1-axis-0",
+    "dyadic-(7,)-1-axis--1",
+    "dyadic-(7,)-2-axis-0",
+    "dyadic-(7,)-2-axis--1",
+    "dyadic-(7,)-3-axis-0",
+    "dyadic-(7,)-3-axis--1",
+    "dyadic-(3, 9)-0-axis-1",
+    "dyadic-(3, 9)-0-axis--1",
+    "dyadic-(3, 9)-1-axis-1",
+    "dyadic-(3, 9)-1-axis--1",
+    "dyadic-(3, 9)-2-axis-1",
+    "dyadic-(3, 9)-2-axis--1",
+    "dyadic-(3, 9)-3-axis-1",
+    "dyadic-(3, 9)-3-axis--1",
+    "dyadic-(11, 2)-0-axis-0",
+    "dyadic-(11, 2)-0-axis--2",
+    "dyadic-(11, 2)-1-axis-0",
+    "dyadic-(11, 2)-1-axis--2",
+    "dyadic-(11, 2)-2-axis-0",
+    "dyadic-(11, 2)-2-axis--2",
+    "dyadic-(11, 2)-3-axis-0",
+    "dyadic-(11, 2)-3-axis--2",
+    "dyadic-(2, 7, 3)-0-axis-1",
+    "dyadic-(2, 7, 3)-0-axis--2",
+    "dyadic-(2, 7, 3)-1-axis-1",
+    "dyadic-(2, 7, 3)-1-axis--2",
+    "dyadic-(2, 7, 3)-2-axis-1",
+    "dyadic-(2, 7, 3)-2-axis--2",
+    "dyadic-(2, 7, 3)-3-axis-1",
+    "dyadic-(2, 7, 3)-3-axis--2",
+    "dyadic-(5, 2, 3)-0-axis-0",
+    "dyadic-(5, 2, 3)-0-axis--3",
+    "dyadic-(5, 2, 3)-1-axis-0",
+    "dyadic-(5, 2, 3)-1-axis--3",
+    "dyadic-(5, 2, 3)-2-axis-0",
+    "dyadic-(5, 2, 3)-2-axis--3",
+    "dyadic-(5, 2, 3)-3-axis-0",
+    "dyadic-(5, 2, 3)-3-axis--3",
+    "dyadic-(2, 3, 6)-0-axis-2",
+    "dyadic-(2, 3, 6)-0-axis--1",
+    "dyadic-(2, 3, 6)-1-axis-2",
+    "dyadic-(2, 3, 6)-1-axis--1",
+    "dyadic-(2, 3, 6)-2-axis-2",
+    "dyadic-(2, 3, 6)-2-axis--1",
+    "dyadic-(2, 3, 6)-3-axis-2",
+    "dyadic-(2, 3, 6)-3-axis--1",
+    "scalar-y",
+    "rank-four-y",
+    "axis-high",
+    "axis-low",
+    "axis-int-min",
+    "scalar-x",
+    "rank-two-x",
+    "rank-four-x",
+    "two-point-vector",
+    "short-vector",
+    "long-vector",
+    "singleton-sample-dimension",
+    "short-shaped-x",
+    "channel-mismatch",
+    "lane-expansion",
+    "zero-lane-mismatch",
+    "singleton-empty-x",
+    "empty-extra-coordinate",
+    "strided-cancellation"
+  ],
+  "limitations": [
+    "Finite dyadic fixtures and one cancellation witness; no general error bound or nonfinite sweep.",
+    "Copied lanes and gathered outputs; no performance or allocation-cost measurement.",
+    "Trial only, rank 1-3, fixed y shape, exact sample counts; no public API, phrase or Python binding change."
+  ]
+}
