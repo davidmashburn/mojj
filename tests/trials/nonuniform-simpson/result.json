@@ -1,0 +1,796 @@
+{
+  "captured_at": "2026-12-11T05:31:42.247288+00:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "git_head": "590af38640c831412b337ab6ca3bdf81eae43187",
+  "planning_head": "9d6b4c2195e03658f46d4a76bfb031f87573c15d",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "pixi": "pixi 0.81.0",
+  "python": "3.13.11",
+  "numpy": "2.5.5",
+  "scipy": "1.18.0",
+  "seed": 181017,
+  "sources": {
+    "tests/trials/nonuniform-simpson/signal.mojo": "79748dcbdd366c4f3e0ee3b517c0939aa15987dbdba622704111b9a92d2ff2c1",
+    "tests/trials/nonuniform-simpson/check.py": "2c5f2d47f0cbc9e87c3702fc07a225768e708c642b12b1b5ce524d1a9ba932f5",
+    "pixi.toml": "7fc9d4dd5199a40b1a3a859af89fc749b6f68f3b82b27861fd0fd0ce30f9bbd9",
+    "src/mojj/nouns.mojo": "7ea0596fe0f23b721b91358bcc20917a9ead26137e2b53fcdd588956183b27b1",
+    "src/mojj/_noun_storage.mojo": "33ca52af58886bbac92502e0e74012a2c8bfcfa9681d7d11593014d164f673d3",
+    "src/mojj/scipy_simpson.mojo": "100e5f9f57834afd578490c4bb5bd7f8dc12393526345526a4ea3b55242e7fe7"
+  },
+  "scipy_quadrature_sha256": "350828fd4e972e0d291ae252ce9fcb6c77dd70dae6989e9a80247be4e03091a0",
+  "builds": [
+    {
+      "mode": "default",
+      "cases": 181,
+      "counts": {
+        "scipy-parity": 122,
+        "exact-only-numerical-limit": 12,
+        "contract-rejection": 47
+      },
+      "analytic_polynomial_cases": 47,
+      "native_rejection_checks": 8,
+      "same_noun_operand_control": 1,
+      "demo": "Irregular power recording: energy (J) = 18.805555555555554\nInput samples retained: 7 native checks: 8 rejections + 1 alias PASS",
+      "compiler_diagnostics": "",
+      "max_exact_error_fraction_of_budget": 0.046875,
+      "numerical_and_caller_results": [
+        {
+          "name": "power-odd",
+          "actual": 18.805555555555554,
+          "exact": "677/36",
+          "scipy": 18.805555555555554
+        },
+        {
+          "name": "power-even",
+          "actual": 11.315972222222221,
+          "exact": "3259/288",
+          "scipy": 11.315972222222221
+        },
+        {
+          "name": "power-odd-reversed",
+          "actual": -18.805555555555554,
+          "exact": "-677/36",
+          "scipy": -18.805555555555554
+        },
+        {
+          "name": "power-even-reversed",
+          "actual": -10.519097222222221,
+          "exact": "-6059/576",
+          "scipy": -10.519097222222221
+        },
+        {
+          "name": "power-offset",
+          "actual": 18.805555555555554,
+          "exact": "677/36",
+          "scipy": 18.805555555555554
+        },
+        {
+          "name": "power-sign",
+          "actual": -18.805555555555554,
+          "exact": "-677/36",
+          "scipy": -18.805555555555554
+        },
+        {
+          "name": "scaled-n3-1e+200",
+          "actual": 3e+200,
+          "exact_rounded": 3e+200,
+          "scipy": 7.5e+199,
+          "absolute_error": 0.0,
+          "budget": 1.087770609288739e+186
+        },
+        {
+          "name": "scaled-n3-1e-200",
+          "actual": 3.0,
+          "exact_rounded": 3.0,
+          "scipy": 0.75,
+          "absolute_error": 1.4449984616522063e-16,
+          "budget": 1.4210854715202004e-14
+        },
+        {
+          "name": "scaled-n3-1e-308",
+          "actual": 3.0,
+          "exact_rounded": 2.9999999999999996,
+          "scipy": 0.7499999999999999,
+          "absolute_error": 2.3908293309993325e-16,
+          "budget": 1.4210854715202004e-14
+        },
+        {
+          "name": "scaled-n4-1e+200",
+          "actual": 4e+200,
+          "exact_rounded": 4e+200,
+          "scipy": "nan",
+          "absolute_error": 0.0,
+          "budget": 2.175541218577478e+186
+        },
+        {
+          "name": "scaled-n4-1e-200",
+          "actual": 4.0,
+          "exact_rounded": 4.0,
+          "scipy": 0.75,
+          "absolute_error": 1.9266646155362751e-16,
+          "budget": 2.842170943040401e-14
+        },
+        {
+          "name": "scaled-n4-1e-308",
+          "actual": 4.000000000000001,
+          "exact_rounded": 3.9999999999999996,
+          "scipy": 0.7499999999999999,
+          "absolute_error": 1.2069556638333696e-15,
+          "budget": 2.842170943040401e-14
+        },
+        {
+          "name": "subnormal-spacing",
+          "actual": 2.37e-322,
+          "exact_rounded": 2.37e-322,
+          "scipy": 6e-323,
+          "absolute_error": 0.0,
+          "budget": 1.6e-322
+        },
+        {
+          "name": "subnormal-ordinates",
+          "actual": 1.5e-323,
+          "exact_rounded": 1.5e-323,
+          "scipy": 1.5e-323,
+          "absolute_error": 0.0,
+          "budget": 1.6e-322
+        },
+        {
+          "name": "amplified-subnormal-ordinates",
+          "actual": 1.6653345369377348e-16,
+          "exact_rounded": 1.6653345369377348e-16,
+          "scipy": 5.551115123125783e-17,
+          "absolute_error": 0.0,
+          "budget": 7.888609052210118e-31
+        },
+        {
+          "name": "overflowing-conditioning-scale",
+          "actual": -2.996155224770526e+307,
+          "exact_rounded": -2.9961552247705263e+307,
+          "scipy": -2.996155224770526e+307,
+          "absolute_error": 3.3264005158911995e+291,
+          "budget": 1.2773377981022207e+294
+        },
+        {
+          "name": "result-underflow",
+          "actual": 0.0,
+          "exact_rounded": 0.0,
+          "scipy": 0.0,
+          "absolute_error": 0.0,
+          "budget": 1.6e-322
+        },
+        {
+          "name": "large-two-no-sum-overflow",
+          "actual": 1.7976931348623157e+308,
+          "exact_rounded": 1.7976931348623157e+308,
+          "scipy": "inf",
+          "absolute_error": 0.0,
+          "budget": 6.386688990511104e+293
+        }
+      ],
+      "rejections": [
+        {
+          "name": "empty",
+          "error": "nonuniform Simpson needs at least one sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "x-short",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "x-long",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "empty-x",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "empty-y",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "one-length-mismatch",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "repeat-two",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.0
+        },
+        {
+          "name": "repeat-first",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.6666666666666666
+        },
+        {
+          "name": "repeat-tail",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 2.0
+        },
+        {
+          "name": "repeat-descending",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": -1.3333333333333333
+        },
+        {
+          "name": "signed-zero-repeat",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.6666666666666666
+        },
+        {
+          "name": "nonmonotone",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 1.0
+        },
+        {
+          "name": "nonmonotone-tail",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 1.5
+        },
+        {
+          "name": "offset-collapses-coordinates",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-2-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-2-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-2-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-2-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-2--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-2--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-3-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-3-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-3-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-3-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-3--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-3--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-4-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-4--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "step-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "inf"
+        },
+        {
+          "name": "panel-span-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        },
+        {
+          "name": "ratio-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        },
+        {
+          "name": "tail-ratio-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        },
+        {
+          "name": "scale-underflow-two",
+          "error": "quadrature scale underflow",
+          "scipy": 0.0
+        },
+        {
+          "name": "scale-underflow-panel",
+          "error": "quadrature scale underflow",
+          "scipy": 0.0
+        },
+        {
+          "name": "scale-underflow-tail",
+          "error": "quadrature scale underflow",
+          "scipy": 3e-323
+        },
+        {
+          "name": "true-result-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "inf"
+        },
+        {
+          "name": "intermediate-overflow-finite-answer",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        }
+      ]
+    },
+    {
+      "mode": "contract-off",
+      "cases": 181,
+      "counts": {
+        "scipy-parity": 122,
+        "exact-only-numerical-limit": 12,
+        "contract-rejection": 47
+      },
+      "analytic_polynomial_cases": 47,
+      "native_rejection_checks": 8,
+      "same_noun_operand_control": 1,
+      "demo": "Irregular power recording: energy (J) = 18.805555555555554\nInput samples retained: 7 native checks: 8 rejections + 1 alias PASS",
+      "compiler_diagnostics": "",
+      "max_exact_error_fraction_of_budget": 0.046875,
+      "numerical_and_caller_results": [
+        {
+          "name": "power-odd",
+          "actual": 18.805555555555554,
+          "exact": "677/36",
+          "scipy": 18.805555555555554
+        },
+        {
+          "name": "power-even",
+          "actual": 11.315972222222221,
+          "exact": "3259/288",
+          "scipy": 11.315972222222221
+        },
+        {
+          "name": "power-odd-reversed",
+          "actual": -18.805555555555554,
+          "exact": "-677/36",
+          "scipy": -18.805555555555554
+        },
+        {
+          "name": "power-even-reversed",
+          "actual": -10.519097222222221,
+          "exact": "-6059/576",
+          "scipy": -10.519097222222221
+        },
+        {
+          "name": "power-offset",
+          "actual": 18.805555555555554,
+          "exact": "677/36",
+          "scipy": 18.805555555555554
+        },
+        {
+          "name": "power-sign",
+          "actual": -18.805555555555554,
+          "exact": "-677/36",
+          "scipy": -18.805555555555554
+        },
+        {
+          "name": "scaled-n3-1e+200",
+          "actual": 3e+200,
+          "exact_rounded": 3e+200,
+          "scipy": 7.5e+199,
+          "absolute_error": 0.0,
+          "budget": 1.087770609288739e+186
+        },
+        {
+          "name": "scaled-n3-1e-200",
+          "actual": 3.0,
+          "exact_rounded": 3.0,
+          "scipy": 0.75,
+          "absolute_error": 1.4449984616522063e-16,
+          "budget": 1.4210854715202004e-14
+        },
+        {
+          "name": "scaled-n3-1e-308",
+          "actual": 3.0,
+          "exact_rounded": 2.9999999999999996,
+          "scipy": 0.7499999999999999,
+          "absolute_error": 2.3908293309993325e-16,
+          "budget": 1.4210854715202004e-14
+        },
+        {
+          "name": "scaled-n4-1e+200",
+          "actual": 4e+200,
+          "exact_rounded": 4e+200,
+          "scipy": "nan",
+          "absolute_error": 0.0,
+          "budget": 2.175541218577478e+186
+        },
+        {
+          "name": "scaled-n4-1e-200",
+          "actual": 4.0,
+          "exact_rounded": 4.0,
+          "scipy": 0.75,
+          "absolute_error": 1.9266646155362751e-16,
+          "budget": 2.842170943040401e-14
+        },
+        {
+          "name": "scaled-n4-1e-308",
+          "actual": 4.000000000000001,
+          "exact_rounded": 3.9999999999999996,
+          "scipy": 0.7499999999999999,
+          "absolute_error": 1.2069556638333696e-15,
+          "budget": 2.842170943040401e-14
+        },
+        {
+          "name": "subnormal-spacing",
+          "actual": 2.37e-322,
+          "exact_rounded": 2.37e-322,
+          "scipy": 6e-323,
+          "absolute_error": 0.0,
+          "budget": 1.6e-322
+        },
+        {
+          "name": "subnormal-ordinates",
+          "actual": 1.5e-323,
+          "exact_rounded": 1.5e-323,
+          "scipy": 1.5e-323,
+          "absolute_error": 0.0,
+          "budget": 1.6e-322
+        },
+        {
+          "name": "amplified-subnormal-ordinates",
+          "actual": 1.6653345369377348e-16,
+          "exact_rounded": 1.6653345369377348e-16,
+          "scipy": 5.551115123125783e-17,
+          "absolute_error": 0.0,
+          "budget": 7.888609052210118e-31
+        },
+        {
+          "name": "overflowing-conditioning-scale",
+          "actual": -2.996155224770526e+307,
+          "exact_rounded": -2.9961552247705263e+307,
+          "scipy": -2.996155224770526e+307,
+          "absolute_error": 3.3264005158911995e+291,
+          "budget": 1.2773377981022207e+294
+        },
+        {
+          "name": "result-underflow",
+          "actual": 0.0,
+          "exact_rounded": 0.0,
+          "scipy": 0.0,
+          "absolute_error": 0.0,
+          "budget": 1.6e-322
+        },
+        {
+          "name": "large-two-no-sum-overflow",
+          "actual": 1.7976931348623157e+308,
+          "exact_rounded": 1.7976931348623157e+308,
+          "scipy": "inf",
+          "absolute_error": 0.0,
+          "budget": 6.386688990511104e+293
+        }
+      ],
+      "rejections": [
+        {
+          "name": "empty",
+          "error": "nonuniform Simpson needs at least one sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "x-short",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "x-long",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "empty-x",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "empty-y",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "one-length-mismatch",
+          "error": "nonuniform Simpson needs one coordinate per sample",
+          "scipy": "ValueError"
+        },
+        {
+          "name": "repeat-two",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.0
+        },
+        {
+          "name": "repeat-first",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.6666666666666666
+        },
+        {
+          "name": "repeat-tail",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 2.0
+        },
+        {
+          "name": "repeat-descending",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": -1.3333333333333333
+        },
+        {
+          "name": "signed-zero-repeat",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.6666666666666666
+        },
+        {
+          "name": "nonmonotone",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 1.0
+        },
+        {
+          "name": "nonmonotone-tail",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 1.5
+        },
+        {
+          "name": "offset-collapses-coordinates",
+          "error": "coordinates must be strictly monotone without repeats",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-1--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": 0.0
+        },
+        {
+          "name": "nonfinite-2-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-2-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-2-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-2-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-2--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-2--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-3-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-3-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-3-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-3-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-3--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-3--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4-nan-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4-nan-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4-inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "inf"
+        },
+        {
+          "name": "nonfinite-4-inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "nonfinite-4--inf-False",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "-inf"
+        },
+        {
+          "name": "nonfinite-4--inf-True",
+          "error": "nonuniform Simpson requires finite coordinates and samples",
+          "scipy": "nan"
+        },
+        {
+          "name": "step-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "inf"
+        },
+        {
+          "name": "panel-span-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        },
+        {
+          "name": "ratio-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        },
+        {
+          "name": "tail-ratio-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        },
+        {
+          "name": "scale-underflow-two",
+          "error": "quadrature scale underflow",
+          "scipy": 0.0
+        },
+        {
+          "name": "scale-underflow-panel",
+          "error": "quadrature scale underflow",
+          "scipy": 0.0
+        },
+        {
+          "name": "scale-underflow-tail",
+          "error": "quadrature scale underflow",
+          "scipy": 3e-323
+        },
+        {
+          "name": "true-result-overflow",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "inf"
+        },
+        {
+          "name": "intermediate-overflow-finite-answer",
+          "error": "nonfinite quadrature intermediate or result",
+          "scipy": "nan"
+        }
+      ]
+    }
+  ]
+}
