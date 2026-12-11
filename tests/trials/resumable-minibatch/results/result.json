@@ -1,0 +1,389 @@
+{
+  "outcome": "PASS",
+  "captured_at_utc": "2026-12-11T07:23:13.163230+00:00",
+  "fixture": {
+    "trial": "mean-square-regression-v1",
+    "seed": 20261211,
+    "bit_generator": "PCG64",
+    "epochs": 3,
+    "batch_sizes_per_epoch": [
+      4,
+      4,
+      1
+    ],
+    "stop_after_batches": 4,
+    "stop_epoch_zero_based": 1,
+    "stop_cursor": 4,
+    "phrases": {
+      "residual": "(X matmul weights) numpy_subtract target",
+      "gradient": "((numpy_transpose X) matmul residual) numpy_divide count",
+      "update": "weights numpy_subtract (rate numpy_multiply gradient)"
+    }
+  },
+  "expected_epoch_orders": [
+    [
+      1,
+      6,
+      3,
+      8,
+      2,
+      7,
+      0,
+      5,
+      4
+    ],
+    [
+      7,
+      4,
+      2,
+      8,
+      0,
+      3,
+      5,
+      1,
+      6
+    ],
+    [
+      0,
+      4,
+      6,
+      2,
+      5,
+      7,
+      1,
+      3,
+      8
+    ]
+  ],
+  "oracle": {
+    "method": "scalar fractions.Fraction and pinned literal sample orders",
+    "comparison": "exact float.hex at every update; no tolerance",
+    "final_weights_fraction": [
+      "17294309677/34359738368",
+      "76372505643/68719476736"
+    ],
+    "initial_mse": 6.3125,
+    "final_mse": 0.02428721983480908
+  },
+  "uninterrupted_trace": [
+    {
+      "epoch": 0,
+      "samples": [
+        1,
+        6,
+        3,
+        8
+      ],
+      "weights_hex": [
+        "0x1.5000000000000p-2",
+        "-0x1.2000000000000p-3"
+      ]
+    },
+    {
+      "epoch": 0,
+      "samples": [
+        2,
+        7,
+        0,
+        5
+      ],
+      "weights_hex": [
+        "0x1.d100000000000p-3",
+        "0x1.c000000000000p-3"
+      ]
+    },
+    {
+      "epoch": 0,
+      "samples": [
+        4
+      ],
+      "weights_hex": [
+        "0x1.09b8000000000p-1",
+        "0x1.9af0000000000p-1"
+      ]
+    },
+    {
+      "epoch": 1,
+      "samples": [
+        7,
+        4,
+        2,
+        8
+      ],
+      "weights_hex": [
+        "0x1.284b800000000p-1",
+        "0x1.d1d7c00000000p-1"
+      ]
+    },
+    {
+      "epoch": 1,
+      "samples": [
+        0,
+        3,
+        5,
+        1
+      ],
+      "weights_hex": [
+        "0x1.117d080000000p-1",
+        "0x1.fd4dc40000000p-1"
+      ]
+    },
+    {
+      "epoch": 1,
+      "samples": [
+        6
+      ],
+      "weights_hex": [
+        "0x1.fdee3f0000000p-2",
+        "0x1.07e9d64000000p+0"
+      ]
+    },
+    {
+      "epoch": 2,
+      "samples": [
+        0,
+        4,
+        6,
+        2
+      ],
+      "weights_hex": [
+        "0x1.f72db1e800000p-2",
+        "0x1.17abee7c00000p+0"
+      ]
+    },
+    {
+      "epoch": 2,
+      "samples": [
+        5,
+        7,
+        1,
+        3
+      ],
+      "weights_hex": [
+        "0x1.fb3d797a80000p-2",
+        "0x1.186cadb4b0000p+0"
+      ]
+    },
+    {
+      "epoch": 2,
+      "samples": [
+        8
+      ],
+      "weights_hex": [
+        "0x1.01b48e4b40000p-1",
+        "0x1.1c827f42b0000p+0"
+      ]
+    }
+  ],
+  "remaining_sample_order": [
+    0,
+    3,
+    5,
+    1,
+    6,
+    0,
+    4,
+    6,
+    2,
+    5,
+    7,
+    1,
+    3,
+    8
+  ],
+  "resumed_trace_equals_uninterrupted_suffix": true,
+  "final_weights_hex": [
+    "0x1.01b48e4b40000p-1",
+    "0x1.1c827f42b0000p+0"
+  ],
+  "final_rng_states_equal": true,
+  "checkpoint_sha256": "c6d90e8e4f1ebcb51aa37d1637e47e7a83b513ce1b8eb252de586f3e8724bdb7",
+  "fresh_worker_processes": 8,
+  "all_workers_same_installed_artifacts": true,
+  "controls": {
+    "reseeded_rng": {
+      "same_remaining_order": false,
+      "same_final_model": false,
+      "remaining_order": [
+        0,
+        3,
+        5,
+        1,
+        6,
+        1,
+        6,
+        3,
+        8,
+        2,
+        7,
+        0,
+        5,
+        4
+      ],
+      "final_weights_hex": [
+        "0x1.0e94163420000p-1",
+        "0x1.2c37df40d0000p+0"
+      ]
+    },
+    "advanced_rng": {
+      "same_remaining_order": false,
+      "same_final_model": false,
+      "remaining_order": [
+        0,
+        3,
+        5,
+        1,
+        6,
+        4,
+        0,
+        2,
+        5,
+        7,
+        6,
+        8,
+        1,
+        3
+      ],
+      "final_weights_hex": [
+        "0x1.f08418b170000p-2",
+        "0x1.182551a5bc000p+0"
+      ]
+    },
+    "stale_permutation": {
+      "same_remaining_order": false,
+      "same_final_model": false,
+      "remaining_order": [
+        2,
+        7,
+        0,
+        5,
+        4,
+        0,
+        4,
+        6,
+        2,
+        5,
+        7,
+        1,
+        3,
+        8
+      ],
+      "final_weights_hex": [
+        "0x1.20d09e7e06000p-1",
+        "0x1.1db08db6de000p+0"
+      ]
+    },
+    "reset_model": {
+      "same_remaining_order": true,
+      "same_final_model": false,
+      "remaining_order": [
+        0,
+        3,
+        5,
+        1,
+        6,
+        0,
+        4,
+        6,
+        2,
+        5,
+        7,
+        1,
+        3,
+        8
+      ],
+      "final_weights_hex": [
+        "0x1.f51a000000000p-3",
+        "0x1.e489a00000000p-1"
+      ]
+    },
+    "wrong_cursor": {
+      "same_remaining_order": false,
+      "same_final_model": false,
+      "remaining_order": [
+        7,
+        4,
+        2,
+        8,
+        0,
+        3,
+        5,
+        1,
+        6,
+        0,
+        4,
+        6,
+        2,
+        5,
+        7,
+        1,
+        3,
+        8
+      ],
+      "final_weights_hex": [
+        "0x1.0d0a137e0e000p-1",
+        "0x1.1e2ecda889800p+0"
+      ]
+    }
+  },
+  "rejected_checkpoints": [
+    {
+      "field": "rng_state",
+      "diagnostic": "checkpoint fields must match, including rng_state"
+    },
+    {
+      "field": "schema_version",
+      "diagnostic": "unsupported checkpoint schema_version"
+    },
+    {
+      "field": "numpy_version",
+      "diagnostic": "checkpoint trial/NumPy version mismatch"
+    },
+    {
+      "field": "permutation",
+      "diagnostic": "invalid permutation"
+    },
+    {
+      "field": "cursor",
+      "diagnostic": "invalid batch cursor"
+    },
+    {
+      "field": "weights_hex",
+      "diagnostic": "nonfinite model weights"
+    }
+  ],
+  "environment": {
+    "python": "3.13.11 (main, Jan 14 2026, 23:14:53) [Clang 21.1.4 ]",
+    "numpy": "2.5.5",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "mojj_version": "0.1.0",
+    "wheel_metadata": "Wheel-Version: 1.0\nGenerator: setuptools (84.2.1)\nRoot-Is-Purelib: false\nTag: cp311-abi3-macosx_27_0_arm64\n\n",
+    "installed_file_sha256": {
+      "mojj/THIRD_PARTY_NOTICES.txt": "6f3858af1fa7ab8511ba1922efc68bbd11233db0f38b7f1daaf76f3a2f532506",
+      "mojj/__init__.py": "d39aab740d1e071c5685f31ec5dc87c2564194be16795a86af1caadb2147a195",
+      "mojj/_arrays.py": "97e934ed9bd102840c1703518ce34e8a7bab7332da1ecba5e8de444c8175846c",
+      "mojj/_native.py": "141732ea734ea7f9f8b3dafb0f765ee83feeaefbfa367e6fd3cdca0bda7cfd3f",
+      "mojj/_prepared.abi3.so": "9bbe5e2fc3a68f83fc3ba7526814d75c83ad43ef61856529676840444d7e5d6f",
+      "mojj/libmojj_python.dylib": "49e440d681be9ed369a39d1f274f33c539a2e1131ba0a4cc748df1b35d9b9117"
+    }
+  },
+  "build": {
+    "mojo_version": "Mojo 1.1.0 (8189361e)",
+    "tools": {
+      "numpy": "2.5.5",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0"
+    },
+    "wheel_sha256": "5c91f7f37b85a50b5262034970147f0af302f9bf002d56e46490aef4867ee88d",
+    "source_snapshot_sha256": "4b2019be634297067a2892aaad85e4692cecc4a33392ed6a2bc3081067738a43",
+    "source_revision": "218dd0389059605bdd8febf27f4295efafdd252b",
+    "planning_revision": "9d6b4c2195e03658f46d4a76bfb031f87573c15d",
+    "source_changes": "",
+    "trial_sha256": {
+      "run.py": "8ea34593a94430c439c30ec0ec7ba48fa68edc3c6ca1024d18613f44eb2efbde",
+      "trial.py": "8e1b01f5e8f5b377c04d1461b56cdc7f8dca48d6fe7978bc207f4b908f7fb2dc"
+    },
+    "build_and_install_offline": true,
+    "installed_outside_checkout": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "trial": "mean-square-regression-v1",
+  "numpy_version": "2.5.5",
+  "weights_hex": [
+    "0x1.284b800000000p-1",
+    "0x1.d1d7c00000000p-1"
+  ],
+  "rng_state": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 270394064765337898089042269564420134430,
+      "inc": 11328437467018310209065142451807518811
+    },
+    "has_uint32": 0,
+    "uinteger": 3852715746
+  },
+  "permutation": [
+    7,
+    4,
+    2,
+    8,
+    0,
+    3,
+    5,
+    1,
+    6
+  ],
+  "epoch": 1,
+  "cursor": 4
+}
