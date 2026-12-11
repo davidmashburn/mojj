@@ -1,0 +1,13 @@
+phase,pair,position,arm,calls,total_ns
+prepare,0,0,derived,2048,30029250
+prepare,0,1,authored,2048,33200875
+prepare,1,0,authored,2048,34277041
+prepare,1,1,derived,2048,30103375
+prepare,2,0,derived,2048,28106291
+prepare,2,1,authored,2048,34892875
+prepare,3,0,authored,2048,33370084
+prepare,3,1,derived,2048,28790167
+prepare,4,0,derived,2048,39241041
+prepare,4,1,authored,2048,33620417
+prepare,5,0,authored,2048,34740417
+prepare,5,1,derived,2048,34200083
