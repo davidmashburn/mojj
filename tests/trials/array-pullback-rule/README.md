@@ -109,15 +109,16 @@ finite differences, and intentionally wrong rule provide evidence for this
 particular rule and caller; they are not a proof over every accepted Float64
 input or of machine-rounding derivatives.
 
-This is **manual composition at a graph boundary**, not registration inside
-`ArrayGrad`. `unsupported.mojo` intentionally attempts to put
-`scipy_special_logsumexp axis 1` directly in an `ArrayGrad` sentence and must
-fail compilation with “no array gradient rule for monad.” First-class support
-would need an explicit way to associate a forward node with its supplied
-reverse rule and domain, then have the parser/compiler's reverse traversal
-resolve and invoke it. Handling saved intermediates, shared nodes, and composed
-loss branches automatically would remain library work. The local pair does
-not add expression-tree metadata or let a Python/Mojj phrase register a rule.
+This trial calls the reverse rule manually. Its negative control,
+`unsupported.mojo`, puts `scipy_special_logsumexp axis 1` in an
+`ArrayGrad` sentence without supplying a callback. That specialization
+still fails compilation with “no array gradient rule for monad.”
+
+To have `ArrayGrad` propagate the same rule through a larger sentence,
+supply `logsumexp_axis1_backward` when specializing it. The callback
+applies to each explicit axis-1 logsumexp node in that sentence. The
+[ArrayGrad example](../../../docs/AUTODIFF.md) shows the typed call and
+explains which domain checks belong to its author.
 
 No training run, neural-network framework, higher-order derivatives,
 data-dependent graph, optimizer, timing, allocation, or performance comparison

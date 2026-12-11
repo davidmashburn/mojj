@@ -44,3 +44,58 @@ a shared bias and a tanh activation into one loss. It checks a rectangular
 layer against exact gradients and checks every input to the full loss against
 centered finite differences before updating the weights. Run it with
 `pixi run test-xor-network`.
+
+## Supply a row-logsumexp backward rule
+
+Native Mojo callers can opt in to one additional unary reverse rule with
+`ArrayGrad[source, logsumexp_axis1_backward=rule]`. The optional compile-time
+parameter has type `Optional[def(Noun, Noun) raises thin -> Noun]` and defaults
+to `None`. It applies only to the exact operation
+`scipy_special_logsumexp axis 1` within that specialization's sentence.
+The original forward operation still runs; the callback receives its input
+and the actual output cotangent after downstream reverse rules have run.
+It returns the input cotangent, which must be Float64 and have exactly the
+input's shape. ArrayGrad checks both before propagating it upstream.
+
+<pre data-mojj="mojo"><code>import mojj as jj
+
+def row_backward(logits: jj.Noun, seed: jj.Noun) raises -&gt; jj.Noun:
+    if logits.rank != 2:
+        raise Error("row_backward expects matrix logits")
+    # Prefix agreement extends a row seed over the trailing class axis.
+    return jj.Expr["<strong>times</strong>"].dyad(jj.scipy_special_softmax(logits, 1), seed)
+
+def main() raises:
+    var inputs = jj.Bindings()
+    inputs.assign("x", jj.Expr["<em>2</em> <em>3</em> <strong>reshape</strong> <em>0.25</em> <em>_0.5</em> <em>0.75</em> <em>_0.375</em> <em>0.625</em> <em>0.125</em>"].value())
+    comptime Loss = jj.ArrayGrad[
+        "numpy_sum square (scipy_special_logsumexp axis 1 (x times 2.0))",
+        logsumexp_axis1_backward=row_backward,
+    ]
+    print(Loss.value(inputs).as_float())
+    print(Loss.gradient(inputs).lookup("x").as_floats())</code></pre>
+
+This function asserts the real-valued identity
+`dlogits[i,j] = seed[i] * softmax(logits, axis=1)[i,j]` for matrix logits. With three axes, the seed also has a trailing axis.
+Prefix agreement can then scale the wrong entries even when the gradient has
+the expected shape. The example checks the rank before multiplying.
+The author is responsible for that identity and for checking any narrower
+input domain their rule requires. ArrayGrad's dtype and shape checks do not
+establish derivative correctness or reject nonfinite cotangents. Exceptions
+from a supplied rule propagate to the caller.
+
+Supplying the callback does not install a global rule, affect another
+`ArrayGrad` specialization, or enable other operations, omitted axes, or other
+axis values (including equivalent negative axes). Each matching node in that
+sentence uses the supplied function. Existing `ArrayGrad[source]` behavior
+and unsupported-rule diagnostics remain unchanged. `value` never calls the
+backward rule. Root seeds retain the existing Float64/result-shape checks;
+`gradient` still requires a scalar result. Repeated input names accumulate
+their contributions from both supplied and built-in reverse rules.
+
+Run `pixi run test-array-grad` for the native composition, rejection, and
+retained-default tests. The supplied-rule fixture embeds the manual
+[array pullback caller](../tests/trials/array-pullback-rule/README.md)'s
+rectangular affine graph in a larger sentence. It checks all 17 input atoms
+against independent scalar gradients and finite differences, and verifies
+that a plausible but incorrect rule disagrees with both.

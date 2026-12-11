@@ -3,8 +3,12 @@
 from ._session import Session as Bindings, evaluate
 from ._syntax import Kind, Part
 from .nouns import Noun
+from ._noun_storage import _validate_owned
 from .numpy_reductions import numpy_sum
 from .strings import Expr, _Syntax, _Value, _Verb
+
+
+comptime _UnaryBackward = def(Noun, Noun) raises thin -> Noun
 
 
 def _prefix_gradient(var g: Noun, operand: Noun) raises -> Noun:
@@ -24,14 +28,17 @@ def _fill_like(x: Noun, value: Float64) raises -> Noun:
     return result^
 
 
-struct _Node[source: StringLiteral, index: Int]:
+struct _Node[
+    source: StringLiteral, index: Int,
+    logsumexp_axis1_backward: Optional[_UnaryBackward],
+]:
     comptime ast = _Syntax[Self.source, True].ast
     comptime n = Self.ast.nodes[Self.index]
     comptime op = Self.ast.nodes[
         Self.n.a
     ] if Self.n.kind == Kind.MONAD or Self.n.kind == Kind.DYAD else Self.n
-    comptime Y = _Node[Self.source, Self.n.b]
-    comptime Z = _Node[Self.source, Self.n.c]
+    comptime Y = _Node[Self.source, Self.n.b, Self.logsumexp_axis1_backward]
+    comptime Z = _Node[Self.source, Self.n.c, Self.logsumexp_axis1_backward]
 
     @staticmethod
     def forward(env: Bindings, mut values: List[Noun]) raises:
@@ -94,6 +101,24 @@ struct _Node[source: StringLiteral, index: Int]:
                 Self.Y.reverse(
                     values, _fill_like(values[n.b], g.as_float()), gradients
                 )
+            elif (
+                Self.logsumexp_axis1_backward
+                and op.kind == Kind.SCIPY_SPECIAL_LOGSUMEXP
+                and _Verb[Self.source, n.a, True].has_axis
+                and _Verb[Self.source, n.a, True].axis == 1
+            ):
+                var input_gradient = Self.logsumexp_axis1_backward.value()(
+                    values[n.b], g
+                )
+                _validate_owned(input_gradient)
+                if not input_gradient.is_float64() or not input_gradient.same_shape(
+                    values[n.b]
+                ):
+                    raise Error(
+                        "supplied array backward rule must return Float64 with"
+                        " the input shape"
+                    )
+                Self.Y.reverse(values, input_gradient, gradients)
             else:
                 comptime assert False, (
                     "no array gradient rule for monad at byte "
@@ -155,12 +180,15 @@ struct _Node[source: StringLiteral, index: Int]:
         # A literal contributes no named input gradient.
 
 
-struct ArrayGrad[source: StringLiteral]:
+struct ArrayGrad[
+    source: StringLiteral,
+    logsumexp_axis1_backward: Optional[_UnaryBackward] = None,
+]:
     """Compile a reverse pass from one noun sentence with named Float64 inputs.
     """
 
     comptime ast = _Syntax[Self.source, True].ast
-    comptime Root = _Node[Self.source, Self.ast.root]
+    comptime Root = _Node[Self.source, Self.ast.root, Self.logsumexp_axis1_backward]
 
     @staticmethod
     def _run(env: Bindings, seed: Noun) raises -> Bindings:
