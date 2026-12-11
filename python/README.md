@@ -367,6 +367,14 @@ verification remains open for other Python minors, threaded calls, actual
 memory exhaustion, malformed or indirect exporters, and relocation to a clean
 machine without Pixi.
 
+The same installed-wheel suite passed on the hosted Ubuntu 24.04 x86-64 runner
+at revision `4d1137b`. Of 152 tests, 30 ran with site packages disabled, 136
+with NumPy 2.5.5, and all 152 with NumPy and SciPy 1.18.0. All three runs used
+the same locally built wheel from outside the checkout. On Linux the stable-ABI
+extension uses `$ORIGIN` to find the adjacent `libmojj_python.so`. The build's
+Pixi runtime was present throughout. Moving the wheel to a machine without
+that runtime remains unverified. [Linux wheel job](https://github.com/davidmashburn/mojj/actions/runs/48657279859/job/149548420429)
+
 ## Private ABI
 
 `native.mojo` exports ABI version 5, scalar and vector forms of square and mean,
