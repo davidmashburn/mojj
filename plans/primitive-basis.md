@@ -1,5 +1,8 @@
 # Build Mojj from an explicit primitive basis
 
+Signed single-axis flip and moveaxis and a rank-generic transpose gather have executable witnesses. The transpose result assumes a valid permutation. Admission differences and whole-language minimality remain open. [December 11 implementation and remaining work](december-11-implementation.md).
+
+
 Implementation baseline on 2026-12-05 is [42121f0](https://github.com/davidmashburn/mojj/commit/42121f0). Success means each supported public meaning can be traced through executable definitions to named leaves. A reader should be able to explain a definition before worrying about its cost. Use brevity to choose between equally understandable definitions. Lowering, fusion, and storage optimizations can evolve independently under equivalence tests.
 
 ## How to decide what is primitive

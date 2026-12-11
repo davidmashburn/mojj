@@ -1,5 +1,8 @@
 # One Mojj across phrases, Python and tabular data
 
+The named-column sales trial, exact cents pipeline, general prepared dyad experiment and mean-substitution counterexamples are recorded in the December 11 reconciliation. [December 11 implementation and remaining work](december-11-implementation.md).
+
+
 Adopt one pre-alpha Mojj default. Keep the J train grammar and its ability to compose verbs. Choose the meanings of individual verbs on their merits. Make a user-defined average the first test of those choices, make user-authored phrases the goal of the Python API, and use a small sales analysis to decide how much table support belongs in the language. The average, two Python calls and the library sales workflow have local implementations. Python supports runtime-prepared scalar reductions and owned vector results. The local array pilot also accepts named Float64 ndarrays for add/diff/sum sentences. The host-loaded table prompt remains an experiment. The vocabulary changes are under study.
 
 ## 1. Make the user's average the contract

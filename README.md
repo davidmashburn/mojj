@@ -5,6 +5,8 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+The [December 11 implementation reconciliation](plans/december-11-implementation.md) tracks the current main revision, the 26 work packages, and verification still outstanding.
+
 The [next burninate plan](plans/next-scientific-burninate.md) sets the provider reserves, first experiments and criteria for keeping a change.
 
 The [December 2 restart queue](plans/work-packages.md#december-2-cleanup-and-next-verification) records the feature snapshot, pending trials, dependencies and acceptance checks.
@@ -21,14 +23,13 @@ reconciled public API inventory and a three-operation array program. It defines
 separate conformance and performance gates and identifies the decisions that
 govern the later numerical, stateful, and interoperability work.
 
-[Polynomial phrases and derivatives](plans/polynomial-phrases.md) records the shipped scalar derivative modifier and array gradients used to train XOR. Exact coefficient extraction and its numerical and timing trials remain proposed.
+[Polynomial phrases and derivatives](plans/polynomial-phrases.md) records the shipped scalar derivative modifier and array gradients used to train XOR. Checked coefficient extraction, Horner evaluation and scoped array pullbacks have landed.
 
 [A two-file trial for phrase modules](plans/phrase-modules.md) records the CLI file import rules, default visibility for locally defined words, and the reusable XOR layer.
 
-[Checking Mojj transformations with Lean](plans/lean-rewrite-checks.md) starts with the coefficients emitted by the polynomial trial and identifies the transpose index map as a second proof candidate.
+[Checking Mojj transformations with Lean](plans/lean-rewrite-checks.md) records the polynomial, checked-integer and transpose correspondence experiments.
 
-[Dotted library words](plans/qualified-library-words.md) proposes an exact-lookup pilot for
-`numpy.sum` and `scipy.special.entr` across phrases, Python preparation, and editors.
+[Dotted library words](plans/qualified-library-words.md) records the exact-lookup pilot and the completed conversion of 121 scientific phrase words.
 
 All 28 vocabulary families marked Include through P3 have shipped within their
 documented scope. The [vocabulary roadmap](plans/j-vocabulary.md) records the

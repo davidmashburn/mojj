@@ -1,5 +1,8 @@
 # Dotted names for scientific library words
 
+The two-word pilot, migration inventory and coordinated conversion landed. All 121 phrase-visible scientific words use exact dotted names. Flat spellings are available for local bindings. Native Mojo identifiers stay stable. [December 11 implementation and remaining work](december-11-implementation.md).
+
+
 Proposed for implementation on `main`. Baseline inspected December 10, 2026 at [81c103d](https://github.com/davidmashburn/mojj/tree/81c103daace6296c3396cdb31ddce101e18ac2a4). Dots are the chosen spelling. The lookup and rollout below are proposed.
 
 ## What a phrase means

@@ -1,5 +1,8 @@
 # Polynomial phrases and derivatives
 
+Checked polynomial extraction, derivative coefficients, Horner evaluation, and a scoped ArrayGrad callback for row logsumexp landed. General symbolic rewriting and user-defined reverse-rule registration remain open. [December 11 implementation and remaining work](december-11-implementation.md).
+
+
 Proposed December 10, 2026 against [main at 81c103d](https://github.com/davidmashburn/mojj/tree/81c103daace6296c3396cdb31ddce101e18ac2a4). Give an author who knows a scalar phrase represents a polynomial a way to extract, inspect, differentiate, and reuse that polynomial. Start with a runnable trial using the current parser. The equations below are mathematical notation. Public syntax can follow the trial.
 
 ## First slice

@@ -1,5 +1,8 @@
 # Checking Mojj transformations with Lean
 
+The polynomial correspondence and rank-two transpose pilots landed. A third trial proves the exact Int64 success domain of one simplification and checks its native correspondence on 39 inputs. [December 11 implementation and remaining work](december-11-implementation.md).
+
+
 Proposed December 10, 2026 against [main at 81c103d](https://github.com/davidmashburn/mojj/tree/81c103daace6296c3396cdb31ddce101e18ac2a4). Use Lean during development to check transformations whose meaning can be stated independently of their implementation. Keep the proof tools in the trial environment so running a Mojj phrase requires only Mojj. Begin when the [polynomial extraction trial](polynomial-phrases.md) has an expression tree and coefficients to inspect.
 
 ## A checked example and its scope

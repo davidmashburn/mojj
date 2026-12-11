@@ -1,5 +1,8 @@
 # Mojj work packages
 
+The December 11 reconciliation covers all 26 packages and records which experiments still need a decision or a broader replay. [December 11 implementation and remaining work](december-11-implementation.md).
+
+
 On 2026-12-01 the implementation baseline was local `main` at [b4eac7b](https://github.com/davidmashburn/mojj/tree/b4eac7b). This is a menu of independently reviewable changes and experiments. A dependency means the next package consumes a particular result. The order within a group implies no release date or authorization.
 
 ## Where to resume after the December 2 five-hour stop
