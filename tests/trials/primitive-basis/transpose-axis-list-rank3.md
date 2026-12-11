@@ -126,6 +126,12 @@ shape [4, 2, 3] [0, 4, 8, 12, 16, 20, 1, 5, 9, 13, 17, 21, 2, 6, 10, 14, 18, 22,
 derived check: 1 block(s), 2 compared result(s) match
 ```
 
+At revision `99c4208`, six separate CLI runs used the same file and replaced
+only the `axes` binding, once for each permutation of `0 1 2`. For each run,
+an independent coordinate loop mapped every output coordinate back to the
+source offset `12*row + 4*column + depth`. Both displays matched the expected
+shape and all 24 Int64 values in order, for 12 displays and 288 atom comparisons.
+
 The sentence-parity and leaf census were also run from the repository root:
 
 ```sh
