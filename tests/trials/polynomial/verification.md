@@ -121,10 +121,13 @@ were updated at 23:14. The failure is retained in `package-smoke-failed.log`.
 Rebuilding and rerunning `pixi run package-strings-smoke` passed all four affected
 groups, giving high confidence in the stale-artifact diagnosis. The final
 polynomial fixtures also passed against a package rebuilt after the polynomial
-boundary fix. The trial worker did not repeat the full package smoke after rebuilding.
-The combined package smoke is tracked separately in the integration run.
-Reproducing the diagnostic failure with matching package and source inputs would
-change the stale-artifact diagnosis.
+boundary fix.
+
+A fresh integrated build subsequently passed the complete `pixi run package-smoke`
+on macOS arm64. Its captured manifest matched 929 of 933 files against
+`95622e2`, including every package source and replay input. The four differences
+were the VS Code completion provider, its test, and two trial Markdown files.
+The qualified-name smoke passed with the rebuilt package.
 
 No Linux or second-host run, exhaustive generated-tree sweep, nonfinite-input
 sweep, allocator-instrumented budget check, isolated source/hand first-call
