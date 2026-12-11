@@ -1,0 +1,16 @@
+PASS source/model mapping: all three blocks of the real transpose.mojj
+PASS Lean: 15 laws, complete axiom reports
+PASS reject: residue operand order
+PASS reject: source width
+PASS reject: quotient divisor
+PASS reject: missing shape reversal
+PASS reject: unfinished proof report
+PASS reject: missing axiom report
+PASS reject: wrong source stride
+PASS reject: wrong empty shape
+PASS actual transpose.mojj: seven displays, values and empty shapes
+PASS instrumented source: 25 layouts, 225 intermediate/result displays
+Observed tolerant-floor mismatch: h= 35184372088832 w= 1 k= 35184372088831 exact row= 0 runtime row= 1 runtime offset= 35184372088832
+Observed Float64 conversion mismatch: h= 1 w= 9007199254740994 k= 9007199254740993 exact row= 9007199254740993 runtime row= 9007199254740992
+PASS native transpose: 243 typed shape cases (extents 0..8), shape boundaries, two arithmetic counterexamples
+Recorded successful evidence in tests/trials/lean-transpose/checked/

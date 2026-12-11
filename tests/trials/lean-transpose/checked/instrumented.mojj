@@ -1,0 +1,476 @@
+swappedShape is reverse of shape
+source is 0 0 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 0 1 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 0 2 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 0 3 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 0 4 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 1 0 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 1 1 reshape iota 1
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 1 2 reshape iota 2
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 1 3 reshape iota 3
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 1 4 reshape iota 4
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 2 0 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 2 1 reshape iota 2
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 2 2 reshape iota 4
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 2 3 reshape iota 6
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 2 4 reshape iota 8
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 3 0 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 3 1 reshape iota 3
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 3 2 reshape iota 6
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 3 3 reshape iota 9
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 3 4 reshape iota 12
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 4 0 reshape iota 0
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 4 1 reshape iota 4
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 4 2 reshape iota 8
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 4 3 reshape iota 12
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source
+source is 4 4 reshape iota 16
+outShape is swappedShape source
+outWidth is tail outShape
+sites is iota times insert outShape
+outRow is floor sites divide outWidth
+outCol is outWidth residue sites
+srcWidth is tail shape source
+colPart is outCol times srcWidth
+sourceFlat is colPart plus outRow
+derived is outShape reshape sourceFlat gather ravel source
+outRow
+outCol
+sourceFlat
+shape derived
+ravel derived
+shape |: source
+ravel |: source
+shape numpy_transpose source
+ravel numpy_transpose source

@@ -1,0 +1,3 @@
+Observed tolerant-floor mismatch: h= 35184372088832 w= 1 k= 35184372088831 exact row= 0 runtime row= 1 runtime offset= 35184372088832
+Observed Float64 conversion mismatch: h= 1 w= 9007199254740994 k= 9007199254740993 exact row= 9007199254740993 runtime row= 9007199254740992
+PASS native transpose: 243 typed shape cases (extents 0..8), shape boundaries, two arithmetic counterexamples
