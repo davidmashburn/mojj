@@ -1,0 +1,58 @@
+{
+  "captured_at_utc": "2026-12-11T06:19:15.274886+00:00",
+  "base_revision": "adeb1fddeda1227acf9205720a141e26c3b1b7ae",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "toolchain": "Mojo 1.1.0 (8189361e)",
+  "source_sha256": {
+    "rules.mojo": "36a34ca74f43039c3f5abfa56ea3d40dd94bd5f0d0893c0a61a862a7ed6a3ae8",
+    "trial.mojo": "e4c9b441d7671bf9b17dde86201dbda669038be5b9559b589f78e1ba41927ebb",
+    "unsupported.mojo": "b42fbb13a74fed25782f7ee61574d1297375742ae1b09ae24537d79fe28b6aee",
+    "check.py": "9c815257f8c269a7403f6e02ae3c6c94101219be7f94be6823eec2ce49963ad2"
+  },
+  "checks": [
+    {
+      "name": "contract-off",
+      "command": [
+        "mojo",
+        "run",
+        "--fp-mode",
+        "contract=off",
+        "-I",
+        "src",
+        "tests/trials/array-pullback-rule/trial.mojo"
+      ],
+      "returncode": 0,
+      "expected_diagnostic": null,
+      "passed": true,
+      "log": "contract-off.log"
+    },
+    {
+      "name": "default-mode",
+      "command": [
+        "mojo",
+        "run",
+        "-I",
+        "src",
+        "tests/trials/array-pullback-rule/trial.mojo"
+      ],
+      "returncode": 0,
+      "expected_diagnostic": null,
+      "passed": true,
+      "log": "default-mode.log"
+    },
+    {
+      "name": "unsupported",
+      "command": [
+        "mojo",
+        "run",
+        "-I",
+        "src",
+        "tests/trials/array-pullback-rule/unsupported.mojo"
+      ],
+      "returncode": 1,
+      "expected_diagnostic": "no array gradient rule for monad",
+      "passed": true,
+      "log": "unsupported.log"
+    }
+  ]
+}

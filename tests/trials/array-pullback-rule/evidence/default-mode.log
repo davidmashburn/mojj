@@ -1,0 +1,39 @@
+Included from tests/trials/array-pullback-rule/trial.mojo:6:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:402:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/trial.mojo:6:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:405:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/trial.mojo:6:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:413:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/trial.mojo:6:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:416:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/trial.mojo:6:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:424:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+Included from tests/trials/array-pullback-rule/trial.mojo:6:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:427:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+signed row objective: 0.22391693649550293
+row VJP max finite-difference error (17 atoms): 4.8859680190638244e-11
+weighted class loss: 5.36545899568323
+class loss max finite-difference error (17 atoms): 6.387806950058916e-11
+seed linearity, zero seed, row sums, large row shifts, singleton classes: PASS
+repeated calls, independent outputs, unchanged inputs/seeds, x/weights/bias rebinding: PASS
+wrong uniform rule rejected by reference and finite differences; max gradient gap: 0.5743313238664063
+bounded domain, dtype, rank, empty axes, seed/output shape and finiteness: PASS
+array pullback rule trial: PASS

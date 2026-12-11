@@ -1,0 +1,67 @@
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:402:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:405:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:413:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:416:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:424:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:427:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+tests/trials/array-pullback-rule/unsupported.mojo:6:5: error: function instantiation failed
+def main() raises:
+    ^
+tests/trials/array-pullback-rule/unsupported.mojo:10:71: note: call expansion failed with parameter value(s): ("source.value`": scipy_special_logsumexp axis 1 logits)
+    _ = jj.ArrayGrad["scipy_special_logsumexp axis 1 logits"].pullback(env, seed)
+                                                                      ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:64:
+src/mojj/autodiff.mojo:195:9: note: function instantiation failed
+    def pullback(env: Bindings, seed: Noun) raises -> Bindings:
+        ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:64:
+src/mojj/autodiff.mojo:197:25: note: call expansion failed with parameter value(s): ("source.value`": scipy_special_logsumexp axis 1 logits)
+        return Self._run(env, seed)
+                        ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:64:
+src/mojj/autodiff.mojo:166:9: note: function instantiation failed
+    def _run(env: Bindings, seed: Noun) raises -> Bindings:
+        ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:64:
+src/mojj/autodiff.mojo:180:26: note: call expansion failed with parameter value(s): ("source.value`": scipy_special_logsumexp axis 1 logits, "index": 4)
+        Self.Root.reverse(values, seed, gradients)
+                         ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:64:
+src/mojj/autodiff.mojo:63:9: note: function instantiation failed
+    def reverse(values: List[Noun], g: Noun, mut gradients: Bindings) raises:
+        ^
+Included from tests/trials/array-pullback-rule/unsupported.mojo:3:
+Included from src/mojj/__init__.mojo:64:
+src/mojj/autodiff.mojo:98:17: note: constraint failed: no array gradient rule for monad at byte 0 in scipy_special_logsumexp axis 1 logits
+                comptime assert False, (
+                ^
+mojo: error: failed to run the pass manager
