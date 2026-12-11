@@ -12,10 +12,19 @@ Candidates from [inventory.md](inventory.md) that are still **native-only** (or 
 | 6 | `numpy_swapaxes` | [swapaxes-rank2.mojj](swapaxes-rank2.mojj), [swapaxes-rank2-compose.mojj](swapaxes-rank2-compose.mojj) | **Rank-2 `(0,1)` witness:** `1 0 bind transpose` sets the output axis order explicitly. It matches `0 bind transpose`, monadic `numpy_transpose`, and the gather using `col + row * width` indices on rectangular, singleton, and empty matrices. `numpy_swapaxes` is typed-only. [Rank-three witness](swapaxes-rank3.mojj) gathers whole trailing cells to swap axes 0 and 1. |
 | 7 | `numpy_moveaxis` | [moveaxis-rank2.mojj](moveaxis-rank2.mojj), [swapaxes-rank2.mojj](swapaxes-rank2.mojj) | **Proven (rank-2 swap):** `moveAxis is (axisOrder of left) transpose right` with `axisOrder is (rotate bind 0 1) of (tail minus head)` — mirrors typed `numpy_moveaxis` semantics for axes `0`↔`1` without calling the export. Parser still rejects the `numpy_moveaxis` word in phrases. Higher ranks, signed axes, and invalid controls remain open. |
 | 8 | `numpy_transpose` (`axes` list) | [swapaxes-rank3.mojj](swapaxes-rank3.mojj) | The gather witness covers `(1,0,2)`. Deriving an arbitrary permutation from its axis list remains open. |
-| 9 | `numpy_flip` (one signed axis, rank≥3) | stub | **Harder than rank-2:** mirror one coordinate inside a multi-axis site grid; native may gather or swap in place ([numpy_flip.mojo](../../src/mojj/numpy_flip.mojo)). Expect extra `floor`/`residue`/`head behead` peels per untouched trailing axis. |
+| 9 | `numpy_flip` (one signed axis, rank≥3) | [flip-rank3-middle.mojj](flip-rank3-middle.mojj), [typed check](flip-rank3-middle.mojo) | **Partial — fixed rank-3 middle axis:** `reverse rank 2` reverses the rows of each trailing matrix, matching typed `numpy_flip(y, 1)` and `numpy_flip(y, -2)`. Three leaves; no coordinate arithmetic. Other ranks/axes and general signed-axis selection remain open. |
 | 10 | `rot90` (NumPy; not a public Mojj word) | [rot90.mojj](rot90.mojj) | **Proven k=1 (CCW) on rank-2 via composition:** `numpy_transpose numpy_fliplr` (matches `numpy.rot90` on tested shapes). `k>1` repeats composition; not a single gather map. |
 
 Mirroring every coordinate of a nonempty row-major array sends flat index `i` to `n - 1 - i`, where `n` is the atom count. The rank-3 flip-all phrase therefore ravels, reverses, and restores the original shape. It uses four leaves (`shape`, `reshape`, `reverse`, `ravel`) and fits the parser's 64-node limit.
+
+For row 9, `flipMiddle is reverse rank 2` treats shape `h w d` as `h` cells of shape `w d`. Monadic `reverse` reverses each cell's leading `w` axis while carrying all `d` atoms of each row together: output `[i,j,k]` comes from input `[i,w-1-j,k]`. The `h` frame is retained. This is a fixed rank-3 middle-axis derivation, separate from the rank-3 swap and flip-all witnesses. Under the [counting rules](../../../docs/PRIMITIVE-BASIS-COUNTING.md), its **three-leaf upper bound** is monadic `reverse`, the `rank` conjunction, and the Int64 rank literal `2`; binding and application are free. Fixture construction and reference calls are not part of the derivation. This establishes neither minimality nor a whole-word bound for `numpy_flip`.
+
+The [phrase trial](flip-rank3-middle.mojj) compares 9 source blocks (18 displayed results) with phrase-callable `numpy_fliplr`, the axis-1 reference. Fixtures include asymmetric multi-atom trailing rows, Bool/Int64/Float64 data, each singleton position, and each zero-axis position. The [typed check](flip-rank3-middle.mojo) evaluates the parsed `Expr["reverse rank 2"]` itself against both signed `numpy_flip` calls over all 125 shapes with extents 0 through 4: **375 input nouns, 750 signed-axis comparisons**. It asserts shape, dtype, and atoms for every shape/dtype combination, with bitwise Float64 comparison including signed zeros, infinities, and NaN payloads. These are bounded fixtures, not exhaustive atom values; other ranks, other axes, invalid controls, and resource limits remain untested. Run only this trial and its companion:
+
+```sh
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/flip-rank3-middle.mojj
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank3-middle.mojo
+```
 
 ## Related gather–shape targets (inventory `native-only`, lower priority)
 
@@ -29,7 +38,7 @@ Mirroring every coordinate of a nonempty row-major array sends flat index `i` to
 
 ## Selection rationale
 
-Ten rows cover the **NumPy permutation + flip** surface from inventory (`numpy_transpose`, `numpy_swapaxes`, `numpy_moveaxis`, `numpy_flip`, `numpy_flipud`, `numpy_fliplr`) plus **`rot90`** as the usual composition benchmark. The rank-2 swap witness covers both move directions and both same-axis identities without calling the typed `numpy_moveaxis` export. General moves, gather-based derivations for explicit NumPy transpose orders, and rank≥3 single-axis flip remain open.
+Ten rows cover the **NumPy permutation + flip** surface from inventory (`numpy_transpose`, `numpy_swapaxes`, `numpy_moveaxis`, `numpy_flip`, `numpy_flipud`, `numpy_fliplr`) plus **`rot90`** as the usual composition benchmark. The rank-2 swap witness covers both move directions and both same-axis identities without calling the typed `numpy_moveaxis` export. General moves and gather-based derivations for arbitrary explicit NumPy transpose orders remain open. Row 9 now covers only the fixed rank-3 middle-axis flip (`1`/`-2`); the remaining rank≥3 single-axis cases remain open.
 
 ## Open inventory topics
 
