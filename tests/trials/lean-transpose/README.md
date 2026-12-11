@@ -157,3 +157,29 @@ Native execution is finite evidence, not a proof over every machine input.
 No core code changed, so the full `pixi run test`, `pixi run demo`, and
 `pixi run package-smoke` suites and unrelated primitive-basis trials were
 skipped for this trial.
+
+### Transpose with integer indices
+
+The [integer-table phrase](../primitive-basis/swapaxes-rank2.mojj) builds an
+index matrix directly. For a source with height `h` and width `w`, its row
+starts are `0, w, …, (h−1)w`. Each source column `c` adds its index to these
+starts, so the entry at output coordinate `(c,r)` is `r*w+c`. This is the
+source offset in `coordinate_transpose`. For an occupied cell, the row start
+and final offset both lie between zero and `h*w−1`. They therefore fit Int64
+whenever the positive atom count fits. The phrase uses checked integer
+multiplication and addition throughout the index calculation.
+
+Run the [table checker](check_table_indices.py) with
+`pixi run --frozen python3 tests/trials/lean-transpose/check_table_indices.py`.
+It loads the actual verb definitions into the CLI and checks both the index
+matrix and gathered data on rectangular, singleton and empty inputs. At the
+two large coordinates from the counterexamples above, plus one near the Int64
+limit, it exercises the row-start multiplication and table addition on
+one-element vectors. All seven layouts and all three arithmetic probes passed
+on Mojo 1.1.0 using the library sources at `29b8d94`. The large probes
+exercise only the arithmetic.
+
+The phrase materializes both axis vectors as well as the index matrix. Even
+a zero-height input with a large width requires a column vector of that
+width. The Lean bound concerns integer offsets. Allocation feasibility and
+the runtime implementation of table and gather remain outside that proof.
