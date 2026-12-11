@@ -3,7 +3,7 @@ from std.collections import List
 from std.math import isnan
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
-    _lower, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
+    _Syntax, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
     _reduce_map, _sum_pair_means,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum, _mapped_producer_index, _supports_mapped_numpy_sum
@@ -13,7 +13,7 @@ from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_
 from ._vector_region import _VectorRegion
 from ._window_product import _is_window_product, _window_product
 from ._seeded_flood import SeededFlood
-from ._syntax import Kind, NumberKind, Part, parse
+from ._syntax import Kind, NumberKind, Part
 from ._scalar_derivative import ScalarDerivative
 from .array_modifiers import Dot, Prefix, Rank, Suffix
 from .arrays import (
@@ -39,11 +39,6 @@ from .verbs import (
     Left, Right, Tally, Insert, Hook, Fork, ComposeAll, Atop,
     BindLeftNoun, BindRightNoun, ConstantNoun,
 )
-
-
-struct _Syntax[source: StringLiteral, session: Bool = False]:
-    comptime ast = parse(String(Self.source), Self.session)
-    comptime lowered = _lower(Self.ast)
 
 
 struct _Value[source: StringLiteral, node: Int, session: Bool = False](NounProvider):
@@ -127,7 +122,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime ast = _Syntax[Self.source, Self.session].lowered
     comptime current = Self.ast.nodes[Self.node]
     comptime adjacent_terms = _adjacent_terms(Self.ast, Self.node)
-    comptime Region = _VectorRegion[Self.ast, Self.node]
+    comptime Region = _VectorRegion[Self.source, Self.node, Self.session]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
     comptime has_axis = Self.current.a != 0 and Self.current.kind.accepts_axis()

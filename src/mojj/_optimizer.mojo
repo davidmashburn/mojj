@@ -3,7 +3,7 @@
 from std.collections import List
 
 from ._float64 import _rounded_intermediate, _rounded_product
-from ._syntax import Kind, Node, Syntax
+from ._syntax import Kind, Node, Syntax, parse
 from .core import ScalarOp, Square
 from .nouns import Noun
 from ._verb_base import _float_divide
@@ -162,3 +162,8 @@ def _sum_pair_means(y: Noun) -> Noun:
         var mean = (y.float_values[j] + y.float_values[j + 1]) / 2.0
         total = _rounded_intermediate(mean) + total
     return Noun(total)
+
+
+struct _Syntax[source: StringLiteral, session: Bool = False]:
+    comptime ast = parse(String(Self.source), Self.session)
+    comptime lowered = _lower(Self.ast)

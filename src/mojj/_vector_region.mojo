@@ -1,5 +1,6 @@
 """Compile whole-result Float64 pointwise pipelines and vector differences."""
 
+from ._optimizer import _Syntax
 from ._syntax import Kind, NumberKind, Syntax
 from ._float64 import _rounded_intermediate, _rounded_product
 from ._numpy_layout import _validate_float64
@@ -77,7 +78,9 @@ def _difference_count(ast: Syntax, stages: List[Int]) -> Int:
     return count
 
 
-struct _VectorRegion[ast: Syntax, node: Int]:
+struct _VectorRegion[source: StringLiteral, node: Int, session: Bool]:
+    # Passing the tree as a type parameter embeds its storage in linker symbols.
+    comptime ast = _Syntax[Self.source, Self.session].lowered
     comptime stages = _stages(Self.ast, Self.node)
     comptime differences = _difference_count(Self.ast, Self.stages)
     # Keep ordinary unary calls on their native map. Bound pull recomputation
