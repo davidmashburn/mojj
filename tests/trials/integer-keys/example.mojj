@@ -1,0 +1,17 @@
+import keys
+
+k is 3 _2 3 7 _2 3
+values is 10 20 _4 8 5 1
+queries is 7 99 _2 3 99
+keys.firstSeen k
+keys.duplicates k
+keys.unique k
+queries keys.member k
+k keys.sums values
+
+empty is iota 0
+keys.firstSeen empty
+keys.unique empty
+queries keys.member empty
+empty keys.member k
+empty keys.sums empty

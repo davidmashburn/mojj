@@ -1,0 +1,8 @@
+same is equal insert reflex
+earlier is greater insert reflex of iota of tally
+firstSeen is (0 bind equal) of numpy_any axis 1 of (same times earlier)
+duplicates is (0 bind equal) of firstSeen
+unique is firstSeen filter right
+member is numpy_any axis 1 of (equal insert)
+groups is unique equal insert right
+sums is (groups of left) dot right
