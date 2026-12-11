@@ -1,0 +1,380 @@
+[
+  {
+    "m": 8,
+    "k": 8,
+    "n": 8,
+    "all_7_variants_exact_integer_oracle": true,
+    "inputs_unchanged_after_timing": true,
+    "independent_outputs": true,
+    "provider_reports_one_thread_before_and_after": true,
+    "all_measured_first_element_checksums_exact": true,
+    "exceptional_values": [
+      {
+        "case": "positive_inf",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "negative_inf",
+        "native_bits_hex": "fff0000000000000",
+        "provider_bits_hex": "fff0000000000000",
+        "native_class": "negative_inf",
+        "provider_class": "negative_inf"
+      },
+      {
+        "case": "nan",
+        "native_bits_hex": "7fffffffffffffff",
+        "provider_bits_hex": "7fffffffffffffff",
+        "native_class": "nan",
+        "provider_class": "nan"
+      },
+      {
+        "case": "negative_zero",
+        "native_bits_hex": "0000000000000000",
+        "provider_bits_hex": "0000000000000000",
+        "native_class": "positive_zero",
+        "provider_class": "positive_zero"
+      },
+      {
+        "case": "subnormal",
+        "native_bits_hex": "000012688b70e62b",
+        "provider_bits_hex": "000012688b70e62b",
+        "native_class": "subnormal",
+        "provider_class": "subnormal"
+      },
+      {
+        "case": "overflow",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "inf_times_zero",
+        "native_bits_hex": "7ff8000000000000",
+        "provider_bits_hex": "7ff8000000000000",
+        "native_class": "nan",
+        "provider_class": "nan"
+      }
+    ],
+    "decimal_max_absolute_error": 6.661338147750939e-16,
+    "decimal_budget": "5e-15 * sum(abs(products)) per output, both backends"
+  },
+  {
+    "m": 32,
+    "k": 32,
+    "n": 32,
+    "all_7_variants_exact_integer_oracle": true,
+    "inputs_unchanged_after_timing": true,
+    "independent_outputs": true,
+    "provider_reports_one_thread_before_and_after": true,
+    "all_measured_first_element_checksums_exact": true,
+    "exceptional_values": [
+      {
+        "case": "positive_inf",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "negative_inf",
+        "native_bits_hex": "fff0000000000000",
+        "provider_bits_hex": "fff0000000000000",
+        "native_class": "negative_inf",
+        "provider_class": "negative_inf"
+      },
+      {
+        "case": "nan",
+        "native_bits_hex": "7fffffffffffffff",
+        "provider_bits_hex": "7fffffffffffffff",
+        "native_class": "nan",
+        "provider_class": "nan"
+      },
+      {
+        "case": "negative_zero",
+        "native_bits_hex": "0000000000000000",
+        "provider_bits_hex": "0000000000000000",
+        "native_class": "positive_zero",
+        "provider_class": "positive_zero"
+      },
+      {
+        "case": "subnormal",
+        "native_bits_hex": "000012688b70e62b",
+        "provider_bits_hex": "000012688b70e62b",
+        "native_class": "subnormal",
+        "provider_class": "subnormal"
+      },
+      {
+        "case": "overflow",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "inf_times_zero",
+        "native_bits_hex": "7ff8000000000000",
+        "provider_bits_hex": "7ff8000000000000",
+        "native_class": "nan",
+        "provider_class": "nan"
+      }
+    ],
+    "decimal_max_absolute_error": 6.661338147750939e-16,
+    "decimal_budget": "5e-15 * sum(abs(products)) per output, both backends"
+  },
+  {
+    "m": 40,
+    "k": 40,
+    "n": 40,
+    "all_7_variants_exact_integer_oracle": true,
+    "inputs_unchanged_after_timing": true,
+    "independent_outputs": true,
+    "provider_reports_one_thread_before_and_after": true,
+    "all_measured_first_element_checksums_exact": true,
+    "exceptional_values": [
+      {
+        "case": "positive_inf",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "negative_inf",
+        "native_bits_hex": "fff0000000000000",
+        "provider_bits_hex": "fff0000000000000",
+        "native_class": "negative_inf",
+        "provider_class": "negative_inf"
+      },
+      {
+        "case": "nan",
+        "native_bits_hex": "7fffffffffffffff",
+        "provider_bits_hex": "7fffffffffffffff",
+        "native_class": "nan",
+        "provider_class": "nan"
+      },
+      {
+        "case": "negative_zero",
+        "native_bits_hex": "0000000000000000",
+        "provider_bits_hex": "0000000000000000",
+        "native_class": "positive_zero",
+        "provider_class": "positive_zero"
+      },
+      {
+        "case": "subnormal",
+        "native_bits_hex": "000012688b70e62b",
+        "provider_bits_hex": "000012688b70e62b",
+        "native_class": "subnormal",
+        "provider_class": "subnormal"
+      },
+      {
+        "case": "overflow",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "inf_times_zero",
+        "native_bits_hex": "7ff8000000000000",
+        "provider_bits_hex": "7ff8000000000000",
+        "native_class": "nan",
+        "provider_class": "nan"
+      }
+    ],
+    "decimal_max_absolute_error": 6.661338147750939e-16,
+    "decimal_budget": "5e-15 * sum(abs(products)) per output, both backends"
+  },
+  {
+    "m": 64,
+    "k": 64,
+    "n": 64,
+    "all_7_variants_exact_integer_oracle": true,
+    "inputs_unchanged_after_timing": true,
+    "independent_outputs": true,
+    "provider_reports_one_thread_before_and_after": true,
+    "all_measured_first_element_checksums_exact": true,
+    "exceptional_values": [
+      {
+        "case": "positive_inf",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "negative_inf",
+        "native_bits_hex": "fff0000000000000",
+        "provider_bits_hex": "fff0000000000000",
+        "native_class": "negative_inf",
+        "provider_class": "negative_inf"
+      },
+      {
+        "case": "nan",
+        "native_bits_hex": "7fffffffffffffff",
+        "provider_bits_hex": "7fffffffffffffff",
+        "native_class": "nan",
+        "provider_class": "nan"
+      },
+      {
+        "case": "negative_zero",
+        "native_bits_hex": "0000000000000000",
+        "provider_bits_hex": "0000000000000000",
+        "native_class": "positive_zero",
+        "provider_class": "positive_zero"
+      },
+      {
+        "case": "subnormal",
+        "native_bits_hex": "000012688b70e62b",
+        "provider_bits_hex": "000012688b70e62b",
+        "native_class": "subnormal",
+        "provider_class": "subnormal"
+      },
+      {
+        "case": "overflow",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "inf_times_zero",
+        "native_bits_hex": "7ff8000000000000",
+        "provider_bits_hex": "7ff8000000000000",
+        "native_class": "nan",
+        "provider_class": "nan"
+      }
+    ],
+    "decimal_max_absolute_error": 6.661338147750939e-16,
+    "decimal_budget": "5e-15 * sum(abs(products)) per output, both backends"
+  },
+  {
+    "m": 128,
+    "k": 128,
+    "n": 128,
+    "all_7_variants_exact_integer_oracle": true,
+    "inputs_unchanged_after_timing": true,
+    "independent_outputs": true,
+    "provider_reports_one_thread_before_and_after": true,
+    "all_measured_first_element_checksums_exact": true,
+    "exceptional_values": [
+      {
+        "case": "positive_inf",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "negative_inf",
+        "native_bits_hex": "fff0000000000000",
+        "provider_bits_hex": "fff0000000000000",
+        "native_class": "negative_inf",
+        "provider_class": "negative_inf"
+      },
+      {
+        "case": "nan",
+        "native_bits_hex": "7fffffffffffffff",
+        "provider_bits_hex": "7fffffffffffffff",
+        "native_class": "nan",
+        "provider_class": "nan"
+      },
+      {
+        "case": "negative_zero",
+        "native_bits_hex": "0000000000000000",
+        "provider_bits_hex": "0000000000000000",
+        "native_class": "positive_zero",
+        "provider_class": "positive_zero"
+      },
+      {
+        "case": "subnormal",
+        "native_bits_hex": "000012688b70e62b",
+        "provider_bits_hex": "000012688b70e62b",
+        "native_class": "subnormal",
+        "provider_class": "subnormal"
+      },
+      {
+        "case": "overflow",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "inf_times_zero",
+        "native_bits_hex": "7ff8000000000000",
+        "provider_bits_hex": "7ff8000000000000",
+        "native_class": "nan",
+        "provider_class": "nan"
+      }
+    ],
+    "decimal_max_absolute_error": 6.661338147750939e-16,
+    "decimal_budget": "5e-15 * sum(abs(products)) per output, both backends"
+  },
+  {
+    "m": 128,
+    "k": 32,
+    "n": 64,
+    "all_7_variants_exact_integer_oracle": true,
+    "inputs_unchanged_after_timing": true,
+    "independent_outputs": true,
+    "provider_reports_one_thread_before_and_after": true,
+    "all_measured_first_element_checksums_exact": true,
+    "exceptional_values": [
+      {
+        "case": "positive_inf",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "negative_inf",
+        "native_bits_hex": "fff0000000000000",
+        "provider_bits_hex": "fff0000000000000",
+        "native_class": "negative_inf",
+        "provider_class": "negative_inf"
+      },
+      {
+        "case": "nan",
+        "native_bits_hex": "7fffffffffffffff",
+        "provider_bits_hex": "7fffffffffffffff",
+        "native_class": "nan",
+        "provider_class": "nan"
+      },
+      {
+        "case": "negative_zero",
+        "native_bits_hex": "0000000000000000",
+        "provider_bits_hex": "0000000000000000",
+        "native_class": "positive_zero",
+        "provider_class": "positive_zero"
+      },
+      {
+        "case": "subnormal",
+        "native_bits_hex": "000012688b70e62b",
+        "provider_bits_hex": "000012688b70e62b",
+        "native_class": "subnormal",
+        "provider_class": "subnormal"
+      },
+      {
+        "case": "overflow",
+        "native_bits_hex": "7ff0000000000000",
+        "provider_bits_hex": "7ff0000000000000",
+        "native_class": "positive_inf",
+        "provider_class": "positive_inf"
+      },
+      {
+        "case": "inf_times_zero",
+        "native_bits_hex": "7ff8000000000000",
+        "provider_bits_hex": "7ff8000000000000",
+        "native_class": "nan",
+        "provider_class": "nan"
+      }
+    ],
+    "decimal_max_absolute_error": 6.661338147750939e-16,
+    "decimal_budget": "5e-15 * sum(abs(products)) per output, both backends"
+  }
+]

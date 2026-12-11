@@ -1,0 +1,7 @@
+$ROOT/tests/openblas/move_library.mojo:11:24: error: use of uninitialized value 'library'
+    _ = provider.matmul(empty, empty)
+                       ^
+$ROOT/tests/openblas/move_library.mojo:7:9: note: 'library' declared here
+    var library = OwnedDLHandle("/unused/compiler-only-provider.so")
+        ^
+mojo: error: failed to run the pass manager

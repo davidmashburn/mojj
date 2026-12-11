@@ -1,0 +1,43 @@
+$ git rev-parse HEAD
+491b1f969036adae9767f781b96f4b46ed05f74b
+exit=0
+$ git rev-parse origin/project-planning
+9d6b4c2195e03658f46d4a76bfb031f87573c15d
+exit=0
+$ pixi run mojo --version
+Mojo 1.1.0 (8189361e)
+exit=0
+$ pixi --version
+pixi 0.81.0
+exit=0
+$ sysctl -n machdep.cpu.brand_string
+Apple M4
+exit=0
+$ git status --short
+?? tests/perf/dense/retained-openblas/
+exit=0
+$ pixi run mojo precompile src/mojj -o '$BUILD/mojj.mojoc'
+src/mojj/strings.mojo:382:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+src/mojj/strings.mojo:392:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:395:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:403:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:406:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+src/mojj/strings.mojo:414:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+src/mojj/strings.mojo:417:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+exit=0
+$ pixi run mojo build --fp-mode contract=off -I '$BUILD' -I tests '$ROOT/tests/perf/dense/retained-openblas/trial.mojo' -o '$BUILD/trial'
+exit=0

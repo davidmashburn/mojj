@@ -1,0 +1,7 @@
+$ROOT/tests/openblas/escape_library.mojo:9:35: error: cannot implicitly convert '_OpenBLASMatmul[origin_of(library)]' value to '_OpenBLASMatmul[origin_of(unrelated)]'
+    return jj.load_openblas_matmul(library)
+           ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+$ROOT/tests/openblas/escape_library.mojo:9:35: note: .origin of the first value is 'origin_of(library)' but the second value is 'origin_of(unrelated)'
+    return jj.load_openblas_matmul(library)
+                                  ^
+mojo: error: failed to parse the provided Mojo source module

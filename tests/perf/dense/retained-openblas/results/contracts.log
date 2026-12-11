@@ -1,0 +1,10 @@
+$ pixi run sh tests/openblas/run-fixtures.sh '$BUILD/fixtures' '$BUILD'
+Provider: OpenBLAS 0.3.26 TEST_DOUBLE
+OpenBLAS retained matmul correctness checks passed (serial callers)
+Fixture load/unload and no-probe checks passed
+Borrowed-library compile-failure checks passed
+exit=0
+$ '$BUILD/fixtures/test-openblas' '$OPENBLAS_LIBRARY'
+Provider: OpenBLAS 0.3.34 DYNAMIC_ARCH NO_AFFINITY USE_OPENMP vortexm4 MAX_THREADS=56
+OpenBLAS retained matmul correctness checks passed (serial callers)
+exit=0
