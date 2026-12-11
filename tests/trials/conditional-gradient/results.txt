@@ -1,0 +1,37 @@
+Mojo 1.1.0 (8189361e); macOS 27.2.1 arm64; 2026-12-11 UTC
+Source revision: 8c0b03bce4c32a23713c2aa05ac36a23cbc076f3
+trial.mojo SHA-256: 29c3063b5f724792882048866c1670bceae3eef29b35b659fe6dc6b31ca2e418
+
+Native conditional trial, contract=off, exit 0:
+PASS raw ArrayGrad omits the two inactive exclusive names
+PASS rebound x: -1.0 left: True prediction: 0.702723428580931
+PASS rebound x: 0.75 left: False prediction: 0.5818995835240734
+PASS rebound x: -0.5 left: True prediction: -0.22636171429046548
+PASS rebound x: 1.25 left: False prediction: -0.09658786794500729
+PASS analytic values and all 56 signed scalar gradients; exact inactive zeros
+Max absolute finite-difference gradient error: 2.1289192631002152e-11
+PASS rejected wrong branch; max analytic gradient error: 1.3327732276258328
+PASS rejected ignored negative seed; max analytic gradient error: 1.8176002634212187
+PASS tie selects right; selected branch pullback dx: 1.5
+PASS switch h: 0.0001 left: -0.7499999993748618 right: 1.4999999949999454 centered: 0.3749999978125418
+PASS switch h: 1e-05 left: -0.7499999999938111 right: 1.4999999999487643 centered: 0.37499999997747663
+Switch: unequal one-sided slopes; no two-sided input derivative.
+PASS conditional-gradient (published ArrayGrad; host hard routing)
+
+Native conditional trial, default floating-point mode, exit 0:
+PASS raw ArrayGrad omits the two inactive exclusive names
+PASS rebound x: -1.0 left: True prediction: 0.702723428580931
+PASS rebound x: 0.75 left: False prediction: 0.5818995835240734
+PASS rebound x: -0.5 left: True prediction: -0.22636171429046548
+PASS rebound x: 1.25 left: False prediction: -0.09658786794500729
+PASS analytic values and all 56 signed scalar gradients; exact inactive zeros
+Max absolute finite-difference gradient error: 2.3454571618231057e-11
+PASS rejected wrong branch; max analytic gradient error: 1.3327732276258328
+PASS rejected ignored negative seed; max analytic gradient error: 1.8176002634212187
+PASS tie selects right; selected branch pullback dx: 1.5
+PASS switch h: 0.0001 left: -0.7499999993748618 right: 1.4999999949999454 centered: 0.3749999978125418
+PASS switch h: 1e-05 left: -0.7499999999938111 right: 1.4999999999487643 centered: 0.37499999997747663
+Switch: unequal one-sided slopes; no two-sided input derivative.
+PASS conditional-gradient (published ArrayGrad; host hard routing)
+
+Existing native tests/test_array_grad.mojo, contract=off: PASS, exit 0 (no numerical stdout)
