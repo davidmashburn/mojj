@@ -20,8 +20,47 @@ Median microseconds per complete call, seven fresh processes per path and shape.
 | 8192 | 7 | 8296.000 | 123.252 | 114.813 | 67.3 | 57302 |
 | 8192 | 15 | 15964.000 | 324.385 | 287.877 | 49.2 | 122670 |
 
-The final column counts logical Float64 elements from the eager matrix shape, output length times width. Eager also collects one window vector per placement, reverses the kernel and creates a width-element product vector for each output. The finite fused path accumulates in scalars and allocates its output list at final capacity. For 8192 × 15 the assembled matrix alone holds 981,360 bytes of Float64 elements. These are source-level storage counts. No allocator tracing, peak RSS or compiler temporary-buffer measurements were made.
+The final column counts logical Float64 elements from the eager matrix shape, output length times width. Eager also collects one window vector per placement, reverses the kernel and creates a width-element product vector for each output. The finite fused path accumulates in scalars and allocates its output list at final capacity. For 8192 × 15 the assembled matrix alone holds 981,360 bytes of Float64 elements. These are source-level storage counts. The timing run recorded no allocator trace or compiler temporary-buffer measurements.
 
 Run `python tests/perf/convolution/fused/run.py` with NumPy and Pixi available. Use `--check-only` for the oracle without timing. The harness checks every output for binary-fraction inputs against NumPy where the operations agree and uses explicit empty outputs when the kernel is longer. Each process warms its own path, varies the first signal element, keeps each output buffer observable and verifies the accumulated first element. Execution order rotates and [raw samples](measurements.csv) include repetition counts. The optimizer tests cover zero width, both kernel directions, ranks, signed zero, cancellation, contraction and NaN payloads.
 
 Measured on Apple M4 arm64, macOS 27.2.1, Mojo 1.1.0, NumPy 2.5.5, in the working tree based on b4eac7b, with `--fp-mode contract=off`. CPU frequency and background activity were uncontrolled. The largest observed public-Expr sample range was 1.65× at 8192 × 7. Absolute speed, relative overhead versus direct and allocation behavior on other systems remain unmeasured.
+
+## Peak resident memory on macOS
+
+The same benchmark executable ran on Apple M4, macOS 27.2.1, from
+`363b0d3` with Mojo 1.1.0 and FP contraction disabled. For each path
+and shape, three fresh processes each ran one warm-up and one measured
+call. The path order rotated each round. BSD `time -l` reported the
+maximum resident set size of each executable in bytes. The table shows
+the median in MiB. [All 36 observations](peak-rss.csv) include the
+checksum from the measured call.
+
+| Signal length | Kernel width | Public phrase (MiB) | Eager fork (MiB) | Direct loop (MiB) |
+| ---: | ---: | ---: | ---: | ---: |
+| 32 | 3 | 11.34 | 11.58 | 11.38 |
+| 8,192 | 15 | 11.41 | 16.42 | 11.48 |
+| 32,768 | 15 | 11.83 | 31.28 | 11.81 |
+| 32,768 | 63 | 11.83 | 70.58 | 11.81 |
+
+At length 32,768 the eager fork's peak grew by about 39 MiB when the
+kernel widened from 15 to 63. The public phrase and the direct loop
+stayed within 0.1 MiB of their respective width-15 medians. These peaks
+include the process image, runtime, inputs, outputs and allocator state.
+The measurements cannot isolate an allocation count or assign the whole
+difference to the window matrix. Each reported first-output checksum
+matched the independent sum of exact binary fractions for the fixture.
+This memory run covered finite signals and kernels on one host.
+
+To reproduce a single observation on macOS, run from the checkout root
+in the pinned Pixi environment. Use `eager`, `phrase` or `direct` as
+the first executable argument. Keep the final repetition count at one.
+
+```sh
+(
+  scratch=$(mktemp -d) || exit 1
+  trap 'rm -rf "$scratch"' EXIT
+  mojo build --fp-mode contract=off -I src tests/perf/convolution/fused/trial.mojo -o "$scratch/trial" &&
+    /usr/bin/time -l "$scratch/trial" eager 32768 63 1
+)
+```
