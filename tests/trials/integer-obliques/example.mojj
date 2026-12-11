@@ -1,0 +1,18 @@
+import obliques
+
+a is 2 _3 1
+b is _1 4 2 _1
+products is a times insert b
+products
+obliques.sums products
+a obliques.convolve b
+
+matrix is 3 4 reshape 11 12 13 14 21 22 23 24 31 32 33 34
+obliques.sums matrix
+
+emptyRows is 0 4 reshape 2
+emptyColumns is 4 0 reshape 2
+obliques.sums emptyRows
+obliques.sums emptyColumns
+empty is iota 0
+empty obliques.convolve b

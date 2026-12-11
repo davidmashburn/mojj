@@ -1,0 +1,9 @@
+rowSites is iota of head of shape
+columnSites is iota of tail of shape
+labels is ravel of (rowSites plus insert columnSites)
+span is (minus bind 1) of (plus insert) of shape
+present is (minimum bind 1) of tally of ravel
+ids is iota of (span times present)
+groups is ids equal insert labels
+sums is groups dot ravel
+convolve is sums of (times insert)
