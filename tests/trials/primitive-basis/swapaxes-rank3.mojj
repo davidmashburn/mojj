@@ -1,0 +1,34 @@
+height is head of shape
+width is head of behead of shape
+depth is tail of shape
+cellShape is (height times width) append depth
+cells is cellShape reshape ravel
+rowStarts is (iota of height) times width
+columns is iota of width
+sourceCells is columns (plus table) rowStarts
+swapFirstTwo is sourceCells gather cells
+axisOrder is 1 0 2 bind transpose
+
+source is 2 3 4 reshape iota 24
+swapFirstTwo source
+axisOrder source
+
+source is 3 2 1 reshape _0.5 7.0 3.25 1.0 _2.0 4.5
+swapFirstTwo source
+axisOrder source
+
+source is 1 2 3 reshape (1 0 1 0 0 1 equal 1)
+swapFirstTwo source
+axisOrder source
+
+source is 0 2 3 reshape 7
+shape swapFirstTwo source
+shape axisOrder source
+
+source is 2 0 3 reshape 7
+shape swapFirstTwo source
+shape axisOrder source
+
+source is 2 3 0 reshape 7
+shape swapFirstTwo source
+shape axisOrder source

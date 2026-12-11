@@ -103,6 +103,14 @@ On rank-2, mirroring every axis matches `numpy_flipud numpy_fliplr` in applicati
 
 For a matrix, swapping axes 0 and 1 is the same permutation as moving axis 0 to the end or reversing the axis order. The typed export `numpy_moveaxis` is not callable in phrases; [moveaxis-rank2.mojj](moveaxis-rank2.mojj) implements `moveAxis is (axisOrder of left) transpose right` with `axisOrder is (rotate bind 0 1) of (tail minus head)` for moves `0↔1`. [swapaxes-rank2.mojj](swapaxes-rank2.mojj) also witnesses gather and `bind transpose` routes on rectangular, singleton, and empty matrices. [swapaxes-rank2-compose.mojj](swapaxes-rank2-compose.mojj) compares monadic `|:` and `numpy_transpose`.
 
+## Swapping the first two axes of a rank-three array
+
+[swapaxes-rank3.mojj](swapaxes-rank3.mojj) groups each trailing row as one
+cell. For input shape `h w d`, the cells form a matrix of shape `(h*w) d`.
+A `w` by `h` table selects cell `column + row * w` at each output position.
+Gather carries all `d` elements of that cell together, giving shape `w h d`.
+The reference is the existing dyadic transpose with axis order `1 0 2`.
+
 ## Rank-2 monadic `reverse` / `|.` (gather)
 
 J-style monadic `reverse` on a matrix reverses the leading axis only (same values as `numpy_flipud`, not `numpy_flip`). [reverse-2d.mojj](reverse-2d.mojj) uses the flipud watershed index; chained `minus` needs parentheses like [flipud.mojj](flipud.mojj). Witnesses `reverse` and `|.` on 2-by-3 and empty shapes.
