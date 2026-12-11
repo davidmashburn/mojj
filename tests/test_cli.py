@@ -7,11 +7,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
-from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, highlight, with_modifiers
+from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, completion_words, highlight, highlighted_prompt, with_modifiers
 from mojj_frontier import FrontierRules
 from mojj_worklist import lower_visit
 
@@ -64,6 +65,34 @@ class HighlightTest(unittest.TestCase):
             ("numpy_sum", Role.VERB), ("axis", Role.MODIFIER), ("_1", Role.NOUN),
             ("X", Role.NOUN), ("numpy_add", Role.VERB), ("axis_data", Role.NOUN),
         ])
+
+    def test_qualified_scientific_words(self):
+        self.check_roles("numpy.sum axis 0 scipy.special.entr A", [
+            ("numpy.sum", Role.VERB), ("axis", Role.MODIFIER), ("0", Role.NOUN),
+            ("scipy.special.entr", Role.VERB), ("A", Role.NOUN),
+        ])
+        self.assertEqual(completion_words("numpy.s"), ["numpy.sum"])
+        self.assertEqual(completion_words("scipy.special."), ["scipy.special.entr"])
+        self.assertEqual(completion_words("scipy.special.en"), ["scipy.special.entr"])
+        self.assertEqual(completion_words("scipy.special.log."), [])
+        self.assertTrue(all(not word.startswith(("numpy", "scipy")) for word in completion_words("")))
+
+    def test_prompt_completion_replaces_qualified_prefixes(self):
+        try:
+            from prompt_toolkit.completion import CompleteEvent
+            from prompt_toolkit.document import Document
+        except ImportError:
+            self.skipTest("prompt_toolkit is optional")
+        with patch("prompt_toolkit.PromptSession") as session, patch("prompt_toolkit.print_formatted_text"):
+            highlighted_prompt({}, {})
+        completer = session.call_args.kwargs["completer"]
+        for prefix, expected in (("numpy.s", "numpy.sum"), ("scipy.special.", "scipy.special.entr")):
+            source = "(" + prefix
+            matches = list(completer.get_completions(Document(source), CompleteEvent()))
+            self.assertEqual(len(matches), 1)
+            completion = matches[0]
+            self.assertEqual(source[:len(source) + completion.start_position] + completion.text,
+                             "(" + expected)
 
     def test_predicates(self):
         for word in ("numpy_isposinf", "numpy_isneginf", "numpy_logical_not"):

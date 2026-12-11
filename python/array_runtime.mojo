@@ -216,123 +216,142 @@ def emit_array(
             raise Error("unsupported scientific operation at byte " + String(op.position))
         return
     if n.kind == Kind.MONAD:
-        if op.kind == Kind.COMPOSE:
-            _emit_truth_compose(tree, n.a, steps)
-            return
-        if op.kind == Kind.SCIENTIFIC_UNARY:
-            steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
-            steps.append(UInt8(UnaryRegistry.index(tree.name_at(op.position))))
-            return
-        elif op.kind == Kind.SCIENTIFIC_PREDICATE:
-            steps.append(ArrayStep.SCIENTIFIC_PREDICATE.code)
-            steps.append(UInt8(predicate_index(tree.name_at(op.position))))
-            return
-        elif op.kind == Kind.SCIENTIFIC_REDUCTION:
-            steps.append(ArrayStep.REDUCTION.code)
-            steps.append(UInt8(Kind.SCIENTIFIC_REDUCTION.code))
-            steps.append(UInt8(reduction_index(tree.name_at(op.position))))
-            if not op.a:
-                steps.append(_NO_AXIS)
-                return
-        elif op.kind.is_statistic():
-            steps.append(ArrayStep.REDUCTION.code)
-            steps.append(UInt8(op.kind.code))
-            if not op.a:
-                steps.append(_NO_AXIS)
-                return
-        elif op.kind == Kind.NUMPY_DIFF:
-            steps.append(ArrayStep.DIFF.code)
-        elif op.kind == Kind.NUMPY_SORT:
-            steps.append(ArrayStep.NUMPY_SORT.code)
-        elif op.kind == Kind.NUMPY_ARGSORT:
-            steps.append(ArrayStep.NUMPY_ARGSORT.code)
-        elif op.kind == Kind.SCIPY_INTEGRATE_SIMPSON:
-            steps.append(ArrayStep.SCIPY_INTEGRATE_SIMPSON.code)
-        elif op.kind == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
-            steps.append(ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID.code)
-        elif op.kind == Kind.NUMPY_TRAPEZOID or op.kind == Kind.SCIPY_INTEGRATE_TRAPEZOID:
-            steps.append(ArrayStep.NUMPY_TRAPEZOID.code)
-        elif op.kind == Kind.NUMPY_GRADIENT:
-            steps.append(ArrayStep.NUMPY_GRADIENT.code)
-            return
-        elif op.kind == Kind.NUMPY_FLIPUD:
-            steps.append(ArrayStep.NUMPY_FLIPUD.code)
-            return
-        elif op.kind == Kind.NUMPY_FLIPLR:
-            steps.append(ArrayStep.NUMPY_FLIPLR.code)
-            return
-        elif op.kind == Kind.NUMPY_TRANSPOSE:
-            steps.append(ArrayStep.NUMPY_TRANSPOSE.code)
-            return
-        elif op.kind == Kind.DIAGONAL:
-            steps.append(ArrayStep.DIAGONAL.code)
-            return
-        elif op.kind == Kind.NUMPY_AVERAGE:
-            steps.append(ArrayStep.NUMPY_AVERAGE.code)
-            if not op.a:
-                steps.append(_NO_AXIS)
-                return
-            var avg_axis = tree.numbers[tree.nodes[op.a].a].integer
-            steps.append(UInt8(avg_axis + 2) if -2 <= avg_axis <= 1 else 4)
-            return
-        elif op.kind == Kind.SCIPY_SPECIAL_LOGSUMEXP:
-            steps.append(ArrayStep.SCIPY_SPECIAL_LOGSUMEXP.code)
-            if not op.a:
-                steps.append(_NO_AXIS)
-                return
-            var lse_axis = tree.numbers[tree.nodes[op.a].a].integer
-            steps.append(UInt8(lse_axis + 2) if -2 <= lse_axis <= 1 else 4)
-            return
-        elif op.kind == Kind.SCIPY_SPECIAL_SOFTMAX:
-            steps.append(ArrayStep.SCIPY_SPECIAL_SOFTMAX.code)
-            if not op.a:
-                steps.append(_NO_AXIS)
-                return
-            var softmax_axis = tree.numbers[tree.nodes[op.a].a].integer
-            steps.append(UInt8(softmax_axis + 2) if -2 <= softmax_axis <= 1 else 4)
-            return
-        elif op.kind == Kind.SCIPY_SPECIAL_LOG_SOFTMAX:
-            steps.append(ArrayStep.SCIPY_SPECIAL_LOG_SOFTMAX.code)
-            if not op.a:
-                steps.append(_NO_AXIS)
-                return
-            var log_softmax_axis = tree.numbers[tree.nodes[op.a].a].integer
-            steps.append(UInt8(log_softmax_axis + 2) if -2 <= log_softmax_axis <= 1 else 4)
-            return
-        elif op.kind == Kind.NUMPY_FLIP:
-            steps.append(ArrayStep.FLIP.code)
-            if not op.a:
-                return
-            var flip_axis = tree.numbers[tree.nodes[op.a].a].integer
-            steps.append(UInt8(flip_axis + 2) if -2 <= flip_axis <= 1 else _AXIS_OPERAND_MAX)
-            return
-        elif op.kind == Kind.NUMPY_SUM:
-            steps.append(ArrayStep.SUM_AXIS.code if op.a else ArrayStep.SUM.code)
-        elif op.kind == Kind.NUMPY_MEAN:
-            steps.append(ArrayStep.MEAN_AXIS.code if op.a else ArrayStep.MEAN.code)
-        elif op.kind == Kind.NUMPY_PROD:
-            steps.append(ArrayStep.PROD_AXIS.code if op.a else ArrayStep.PROD.code)
-        elif op.kind == Kind.NUMPY_CUMSUM:
-            steps.append(ArrayStep.CUMSUM_AXIS.code if op.a else ArrayStep.CUMSUM.code)
-        elif op.kind == Kind.NUMPY_CUMPROD:
-            steps.append(ArrayStep.CUMPROD_AXIS.code if op.a else ArrayStep.CUMPROD.code)
-        else:
-            raise Error("unsupported scientific operation at byte " + String(op.position))
-        if (
-            not op.a and op.kind != Kind.NUMPY_DIFF and op.kind != Kind.NUMPY_SORT
-            and op.kind != Kind.NUMPY_ARGSORT
-            and op.kind != Kind.SCIPY_INTEGRATE_SIMPSON
-            and op.kind != Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID
-            and op.kind != Kind.NUMPY_TRAPEZOID
-            and op.kind != Kind.SCIPY_INTEGRATE_TRAPEZOID
-            and op.kind != Kind.NUMPY_AVERAGE
-        ):
-            return
-        var axis = tree.numbers[tree.nodes[op.a].a].integer if op.a else -1
-        # For supported ranks all axes outside [-2,1] are equivalent errors.
-        steps.append(UInt8(axis + 2) if -2 <= axis <= 1 else 4)
+        emit_array_monad(tree, n.a, steps)
         return
     raise Error("unsupported scientific operation at byte " + String(op.position))
+
+
+def _float_composition(tree: Syntax, index: Int) -> Bool:
+    """The pilot composes Float64 elementwise words and sum only."""
+    var op = tree.nodes[index]
+    if op.kind == Kind.COMPOSE:
+        return _float_composition(tree, op.a) and _float_composition(tree, op.b)
+    return op.kind == Kind.SCIENTIFIC_UNARY or op.kind == Kind.NUMPY_SUM
+
+
+def emit_array_monad(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
+    """Emit each whole-noun operand in the authored composition order."""
+    var op = tree.nodes[index]
+    if op.kind == Kind.COMPOSE:
+        if _float_composition(tree, index):
+            emit_array_monad(tree, op.b, steps)
+            emit_array_monad(tree, op.a, steps)
+        else:
+            _emit_truth_compose(tree, index, steps)
+        return
+    if op.kind == Kind.SCIENTIFIC_UNARY:
+        steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
+        steps.append(UInt8(UnaryRegistry.index(tree.name_at(op.position))))
+        return
+    elif op.kind == Kind.SCIENTIFIC_PREDICATE:
+        steps.append(ArrayStep.SCIENTIFIC_PREDICATE.code)
+        steps.append(UInt8(predicate_index(tree.name_at(op.position))))
+        return
+    elif op.kind == Kind.SCIENTIFIC_REDUCTION:
+        steps.append(ArrayStep.REDUCTION.code)
+        steps.append(UInt8(Kind.SCIENTIFIC_REDUCTION.code))
+        steps.append(UInt8(reduction_index(tree.name_at(op.position))))
+        if not op.a:
+            steps.append(_NO_AXIS)
+            return
+    elif op.kind.is_statistic():
+        steps.append(ArrayStep.REDUCTION.code)
+        steps.append(UInt8(op.kind.code))
+        if not op.a:
+            steps.append(_NO_AXIS)
+            return
+    elif op.kind == Kind.NUMPY_DIFF:
+        steps.append(ArrayStep.DIFF.code)
+    elif op.kind == Kind.NUMPY_SORT:
+        steps.append(ArrayStep.NUMPY_SORT.code)
+    elif op.kind == Kind.NUMPY_ARGSORT:
+        steps.append(ArrayStep.NUMPY_ARGSORT.code)
+    elif op.kind == Kind.SCIPY_INTEGRATE_SIMPSON:
+        steps.append(ArrayStep.SCIPY_INTEGRATE_SIMPSON.code)
+    elif op.kind == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
+        steps.append(ArrayStep.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID.code)
+    elif op.kind == Kind.NUMPY_TRAPEZOID or op.kind == Kind.SCIPY_INTEGRATE_TRAPEZOID:
+        steps.append(ArrayStep.NUMPY_TRAPEZOID.code)
+    elif op.kind == Kind.NUMPY_GRADIENT:
+        steps.append(ArrayStep.NUMPY_GRADIENT.code)
+        return
+    elif op.kind == Kind.NUMPY_FLIPUD:
+        steps.append(ArrayStep.NUMPY_FLIPUD.code)
+        return
+    elif op.kind == Kind.NUMPY_FLIPLR:
+        steps.append(ArrayStep.NUMPY_FLIPLR.code)
+        return
+    elif op.kind == Kind.NUMPY_TRANSPOSE:
+        steps.append(ArrayStep.NUMPY_TRANSPOSE.code)
+        return
+    elif op.kind == Kind.DIAGONAL:
+        steps.append(ArrayStep.DIAGONAL.code)
+        return
+    elif op.kind == Kind.NUMPY_AVERAGE:
+        steps.append(ArrayStep.NUMPY_AVERAGE.code)
+        if not op.a:
+            steps.append(_NO_AXIS)
+            return
+        var avg_axis = tree.numbers[tree.nodes[op.a].a].integer
+        steps.append(UInt8(avg_axis + 2) if -2 <= avg_axis <= 1 else 4)
+        return
+    elif op.kind == Kind.SCIPY_SPECIAL_LOGSUMEXP:
+        steps.append(ArrayStep.SCIPY_SPECIAL_LOGSUMEXP.code)
+        if not op.a:
+            steps.append(_NO_AXIS)
+            return
+        var lse_axis = tree.numbers[tree.nodes[op.a].a].integer
+        steps.append(UInt8(lse_axis + 2) if -2 <= lse_axis <= 1 else 4)
+        return
+    elif op.kind == Kind.SCIPY_SPECIAL_SOFTMAX:
+        steps.append(ArrayStep.SCIPY_SPECIAL_SOFTMAX.code)
+        if not op.a:
+            steps.append(_NO_AXIS)
+            return
+        var softmax_axis = tree.numbers[tree.nodes[op.a].a].integer
+        steps.append(UInt8(softmax_axis + 2) if -2 <= softmax_axis <= 1 else 4)
+        return
+    elif op.kind == Kind.SCIPY_SPECIAL_LOG_SOFTMAX:
+        steps.append(ArrayStep.SCIPY_SPECIAL_LOG_SOFTMAX.code)
+        if not op.a:
+            steps.append(_NO_AXIS)
+            return
+        var log_softmax_axis = tree.numbers[tree.nodes[op.a].a].integer
+        steps.append(UInt8(log_softmax_axis + 2) if -2 <= log_softmax_axis <= 1 else 4)
+        return
+    elif op.kind == Kind.NUMPY_FLIP:
+        steps.append(ArrayStep.FLIP.code)
+        if not op.a:
+            return
+        var flip_axis = tree.numbers[tree.nodes[op.a].a].integer
+        steps.append(UInt8(flip_axis + 2) if -2 <= flip_axis <= 1 else _AXIS_OPERAND_MAX)
+        return
+    elif op.kind == Kind.NUMPY_SUM:
+        steps.append(ArrayStep.SUM_AXIS.code if op.a else ArrayStep.SUM.code)
+    elif op.kind == Kind.NUMPY_MEAN:
+        steps.append(ArrayStep.MEAN_AXIS.code if op.a else ArrayStep.MEAN.code)
+    elif op.kind == Kind.NUMPY_PROD:
+        steps.append(ArrayStep.PROD_AXIS.code if op.a else ArrayStep.PROD.code)
+    elif op.kind == Kind.NUMPY_CUMSUM:
+        steps.append(ArrayStep.CUMSUM_AXIS.code if op.a else ArrayStep.CUMSUM.code)
+    elif op.kind == Kind.NUMPY_CUMPROD:
+        steps.append(ArrayStep.CUMPROD_AXIS.code if op.a else ArrayStep.CUMPROD.code)
+    else:
+        raise Error("unsupported scientific operation at byte " + String(op.position))
+    if (
+        not op.a and op.kind != Kind.NUMPY_DIFF and op.kind != Kind.NUMPY_SORT
+        and op.kind != Kind.NUMPY_ARGSORT
+        and op.kind != Kind.SCIPY_INTEGRATE_SIMPSON
+        and op.kind != Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID
+        and op.kind != Kind.NUMPY_TRAPEZOID
+        and op.kind != Kind.SCIPY_INTEGRATE_TRAPEZOID
+        and op.kind != Kind.NUMPY_AVERAGE
+    ):
+        return
+    var axis = tree.numbers[tree.nodes[op.a].a].integer if op.a else -1
+    # For supported ranks all axes outside [-2,1] are equivalent errors.
+    steps.append(UInt8(axis + 2) if -2 <= axis <= 1 else 4)
+    return
 
 
 @fieldwise_init

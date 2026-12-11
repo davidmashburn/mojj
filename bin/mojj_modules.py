@@ -5,7 +5,7 @@ from enum import Enum
 from pathlib import Path
 
 from mojj_frontier import FrontierRules
-from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_WORDS, VERB_WORDS, _TOKEN
+from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_WORDS, SCIENTIFIC_ROOTS, VERB_WORDS, _TOKEN
 from mojj_worklist import NAME, REFERENCE
 
 
@@ -78,6 +78,8 @@ class Modules:
             raise ValueError("expected 'import NAME'")
         if name in {"i", "o"}:
             raise ValueError(f"module name collides with J spelling: {name}.")
+        if name in SCIENTIFIC_ROOTS:
+            raise ValueError("module name is reserved for scientific words: " + name)
         if name in caller.bindings:
             raise ValueError("name already bound: " + name)
         if name in caller.imports:
@@ -123,7 +125,13 @@ class Modules:
             if match.lastgroup == "word" and token not in skip and not keyword and not axis:
                 if "." in token:
                     module, _, member = token.partition(".")
-                    if module in scope.imports:
+                    if module in SCIENTIFIC_ROOTS:
+                        # Native exact lookup owns these names, including its
+                        # full-name diagnostics. A local numpy/scipy is unrelated.
+                        fragments.append(token)
+                        previous = token
+                        continue
+                    elif module in scope.imports:
                         binding = scope.imports[module].bindings.get(member)
                         if binding is None:
                             raise ValueError("undefined module member: " + token)

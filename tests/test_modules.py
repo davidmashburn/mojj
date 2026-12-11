@@ -63,6 +63,70 @@ class ModuleTest(unittest.TestCase):
         return subprocess.run([CLI, "run", path, *options], cwd=ROOT,
                               text=True, capture_output=True, timeout=timeout)
 
+    def test_scientific_pilot_in_main_imported_modules_and_stdin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "stats.mojj").write_text("""numpy is 7
+scipy is 8
+axis is 9
+columnSums is numpy.sum axis 0
+entropyTerms is numpy.sum of scipy.special.entr
+""")
+            program = """numpy is 99
+scipy is 88
+axis is 12
+import stats
+A is 2 3 reshape 1.0 2.0 3.0 4.0 5.0 6.0
+numpy.sum axis 0 A
+stats.columnSums A
+numpy
+scipy
+stats.numpy
+P is 0.125 0.25 0.625
+entropyTerms is numpy.sum of scipy.special.entr
+entropyTerms P
+stats.entropyTerms P
+(numpy_sum of scipy_special_entr) P
+:explain stats.entropyTerms
+"""
+            for stdin in (False, True):
+                with self.subTest(stdin=stdin):
+                    result = self.run_program(directory, program, stdin=stdin, timeout=600)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    lines = result.stdout.splitlines()
+                    self.assertEqual(lines[:5], ["[5.0, 7.0, 9.0]", "[5.0, 7.0, 9.0]", "99", "88", "7"])
+                    self.assertEqual(lines[5], lines[6])
+                    self.assertEqual(lines[6], lines[7])
+                    explanation = json.loads(lines[8])
+                    source = explanation["source"]
+                    self.assertEqual(source, "numpy.sum of scipy.special.entr")
+                    self.assertEqual([(role, source[start:end]) for role, start, end in explanation["tokens"]], [
+                        ("verb", "numpy.sum"), ("conjunction", "of"), ("verb", "scipy.special.entr"),
+                    ])
+
+    def test_scientific_paths_fail_exactly_and_recover(self):
+        program = """numpy.sum is square
+scipy.special.entr =: square
+numpy.missing 1.0
+numpy.sum.extra 1.0
+scipy.special.log.expit 1.0
+import numpy
+import scipy
+numpy is 9
+numpy.sum 1.0 2.0 3.0
+numpy
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_program(directory, program, timeout=600)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["6.0", "9"])
+        for name in ("numpy.sum", "scipy.special.entr"):
+            self.assertIn("qualified definitions are reserved: '" + name + "'", result.stderr)
+        for name in ("numpy.missing", "numpy.sum.extra", "scipy.special.log.expit"):
+            self.assertIn("Mojj syntax at byte 0: unknown qualified word '" + name + "'", result.stderr)
+        for root in ("numpy", "scipy"):
+            self.assertIn("module name is reserved for scientific words: " + root, result.stderr)
+
     def test_lexical_definitions_exact_members_and_explanation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

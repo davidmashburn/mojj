@@ -210,6 +210,29 @@ modifier trains are rejected in standalone phrase literals. The [Mojj CLI](CLI.m
 
 ## NumPy array words
 
+The scientific dotted-name pilot registers exactly `numpy.sum` and
+`scipy.special.entr`, as aliases for `numpy_sum` and `scipy_special_entr`.
+They retain those operations' valences, axes, dtypes, and shapes. For example:
+
+```text
+numpy.sum axis 0 A
+entropyTerms is numpy.sum of scipy.special.entr
+entropyTerms probabilities
+```
+
+Descriptions retain the dotted names and composition structure. Qualified
+words use exact, contiguous spellings: `numpy.sum.extra` and
+`scipy.special.log.expit` are unknown words, and whitespace around a period
+does not qualify a name. The flat spellings remain pilot controls; other
+scientific words still use their documented flat names. This pilot does not
+commit to permanent aliases or retire flat spellings.
+
+`numpy` and `scipy` may still name ordinary local data, independently of these
+qualified words. Their roots are reserved for scientific lookup rather than
+file imports, and qualified definitions are reserved for the library. Lookup
+does not import NumPy, SciPy, or any other host package. Existing `i.`, `o.`,
+decimal literals, and the `+/ . *` inner product keep their J meanings.
+
 The `numpy_` prefix marks native Mojj words that follow NumPy array semantics.
 The `axis` conjunction takes a supported array verb on its left and one integer
 literal on its right. In `numpy_sum axis 0`, the noun `0` selects the first

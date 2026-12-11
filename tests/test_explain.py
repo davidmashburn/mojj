@@ -14,6 +14,15 @@ CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
 
 class ExplainTest(unittest.TestCase):
+    def test_qualified_scientific_source_ranges(self):
+        phrase = "numpy.sum axis 0 of scipy.special.entr A"
+        result = self.ranges(phrase)
+        self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
+            ("verb", "numpy.sum"), ("conjunction", "axis"), ("noun", "0"),
+            ("conjunction", "of"), ("verb", "scipy.special.entr"), ("noun", "A"),
+        ])
+        self.assertIn(["derived-verb", 0, len("numpy.sum axis 0")], result["groups"])
+
     def ranges(self, source):
         output = subprocess.run(
             [CLI, "explain", "--stdin"], input=source.encode(), capture_output=True,

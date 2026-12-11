@@ -11,6 +11,7 @@ from ._axis_reductions import reduction_index
 from .numpy_unary import UnaryRegistry
 from ._predicate_words import predicate_index
 from ._scientific_dyad_words import dyad_index
+from ._scientific_names import scientific_name
 from .modifiers import MAX_REPEAT_COUNT
 from .predicates import tolerant_equal
 
@@ -518,6 +519,15 @@ struct Syntax:
         while _letter(self.byte(i)) or _digit(self.byte(i)) or self.byte(i) == 95:
             name += String(chr(self.byte(i)))
             i += 1
+        # Only the library roots extend an ordinary identifier. i., o.,
+        # decimal literals and the dot conjunction keep their existing lexer.
+        if name == "numpy" or name == "scipy":
+            while self.byte(i) == 46 and _letter(self.byte(i + 1)):
+                name += "."
+                i += 1
+                while _letter(self.byte(i)) or _digit(self.byte(i)) or self.byte(i) == 95:
+                    name += String(chr(self.byte(i)))
+                    i += 1
         return name
 
     def byte(self, index: Int) -> Int:
@@ -567,10 +577,18 @@ struct Syntax:
                 return
             self.position += 8
             var name = self.declaration_word()
+            var name_start = self.position - name.byte_length()
             var parameter = self.declaration_word()
+            var parameter_start = self.position - parameter.byte_length()
             var keyword = self.declaration_word()
             if name == "" or parameter == "" or keyword != "is":
                 self.fail(start, "expected 'modifier NAME PARAMETER is VERB'")
+                return
+            if name.find(".") >= 0:
+                self.fail(name_start, "qualified definitions are reserved: '" + name + "'")
+                return
+            if parameter.find(".") >= 0:
+                self.fail(parameter_start, "modifier parameter must be a simple name: '" + parameter + "'")
                 return
             if self.reserved_name(name):
                 self.fail(start, "modifier name collides with a built-in or reserved word")
@@ -994,14 +1012,12 @@ struct Syntax:
                 self.verb(Kind.IOTA if ch == 105 else Kind.CIRCLE, start)
                 continue
             if _letter(ch):
-                var word = String(chr(ch))
-                while (
-                    _letter(self.byte(self.position))
-                    or _digit(self.byte(self.position))
-                    or self.byte(self.position) == 95
-                ):
-                    word += String(chr(self.byte(self.position)))
-                    self.position += 1
+                var written = self.name_at(start)
+                self.position = start + written.byte_length()
+                var word = scientific_name(written)
+                if written.find(".") >= 0 and word == written:
+                    self.fail(start, "unknown qualified word '" + written + "'")
+                    continue
                 if self.parameter != "" and word == self.parameter:
                     var node = self.add(Kind.MODIFIER_PARAMETER, start)
                     self.tokens.append(Term(Part.VERB, start, node))

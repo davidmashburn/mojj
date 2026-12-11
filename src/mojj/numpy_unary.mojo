@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.sys import llvm_intrinsic
 
 from ._unary_word import _UnaryWord
+from ._scientific_names import scientific_name
 from ._verb_base import Verb
 from .core import ScalarOp, Sqrt
 from .nouns import Noun
@@ -277,8 +278,9 @@ comptime _WordNumpyI0 = _UnaryWord["numpy_i0", I0]
 struct _Registry[*words: Verb]:
     @staticmethod
     def index(name: String) -> Int:
+        var canonical = scientific_name(name)
         comptime for i in range(len(Self.words)):
-            if name == Self.words[i].describe():
+            if canonical == Self.words[i].describe():
                 return i
         return -1
 

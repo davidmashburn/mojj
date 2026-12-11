@@ -169,7 +169,7 @@ def _negative_cases() -> list[tuple[str, str, str, str]]:
         ("unsupported-gradient-axis", "numpy_sum axis 0 x", "gradient", "no array gradient rule for monad"),
         ("empty", "", "describe", "Mojj syntax at byte 0:"),
         ("unknown-word", "mystery", "apply", "Mojj syntax at byte 0:"),
-        ("dotted-numpy-name", "numpy.add", "describe", "unknown word 'numpy'"),
+        ("dotted-numpy-name", "numpy.add", "describe", "unknown qualified word 'numpy.add'"),
         ("missing-axis", "numpy_sum axis", "describe", "axis requires an integer literal"),
         ("real-axis", "numpy_diff axis 1.0", "describe", "axis requires an integer literal"),
         ("trailing-junk", "square ?", "map", "Mojj syntax at byte 7:"),

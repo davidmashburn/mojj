@@ -158,6 +158,25 @@ and shortens that axis by one, and an axis selects that lane.
 matrix at unit spacing. Both default to the last axis. For example,
 `numpy_trapezoid axis 0 A` integrates down each matrix column and returns a
 vector. Zero or one sample along the selected axis gives positive zero.
+
+The pilot aliases `numpy.sum` and `scipy.special.entr` select the same native
+operations as `numpy_sum` and `scipy_special_entr`. For example:
+
+```python
+columns = jj.prepare("numpy.sum axis 0 A")
+entropy = jj.prepare("(numpy.sum of scipy.special.entr) A")
+columns(A=np.array([[1., 2., 3.], [4., 5., 6.]]))  # array([5., 7., 9.])
+entropy(A=np.array([0.125, 0.25, 0.625]))
+```
+
+Composition of scientific elementwise words and sum applies the inner operation
+before the outer operation.
+These phrases use named Float64 NumPy inputs, like the flat-spelling controls.
+Only the two dotted spellings above are registered; unknown words and invented
+path segments fail at their source byte. Dotted names do not load host package
+vocabularies. Typed Mojo exports keep their existing names. Flat phrase names
+remain available during the pilot without a permanent alias commitment.
+
 `numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
 An empty sum is zero, an empty mean is NaN, and an empty product is one.
 `numpy_cumsum` and `numpy_cumprod` accumulate in flattened C order by default.

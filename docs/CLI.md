@@ -38,7 +38,10 @@ to the script's directory for `mojj run FILE`, or the current directory for stdi
 and the prompt. Set it explicitly with `mojj --source-root DIRECTORY run FILE`.
 Nested imports use that same root.
 Module names are single ASCII identifiers; `i` and `o` are reserved to preserve
-the J spellings `i.` and `o.`.
+the J spellings `i.` and `o.`. `numpy` and `scipy` are reserved scientific
+roots. Their registered words `numpy.sum` and `scipy.special.entr` need no
+import and are independent of ordinary data bindings named `numpy` or `scipy`.
+Qualified definitions remain library-owned.
 
 A module runs once per session in its own namespace and exposes its defined
 nouns, verbs, modifiers, and frontier rules. Imports belong only to their
@@ -60,6 +63,10 @@ To name a pattern that takes a verb, enter `modifier twice f is f of f`. Then
 See the [neighbor measures example](../examples/algorithms/neighbor-measures.mojj).
 
 ## Read the colors
+
+Press Tab to complete a word. `numpy.s` offers `numpy.sum`, and
+`scipy.special.` offers `scipy.special.entr`. An empty prefix offers core words
+and local verbs and modifiers; scientific suggestions appear after a prefix.
 
 The interactive prompt highlights each token as you type. Try `totals =: sum rank 1 readings` after assigning `readings`.
 

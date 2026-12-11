@@ -22,6 +22,7 @@ from .arrays import (
 )
 from .circle import Circle
 from .numpy_unary import UnaryRegistry
+from ._scientific_names import NUMPY_SUM, SCIPY_SPECIAL_ENTR
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
 from .dense import Diagonal, Matmul, Solve
@@ -335,7 +336,16 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
 
     @staticmethod
     def describe() -> String:
-        return Self.Implementation.describe()
+        comptime name = Self.ast.name_at(Self.current.position)
+        comptime if Self.current.kind == Kind.NUMPY_SUM and name == NUMPY_SUM:
+            var description = name
+            comptime if Self.has_axis:
+                description += " axis " + String(Self.axis).replace("-", "_")
+            return description^
+        elif Self.current.kind == Kind.SCIENTIFIC_UNARY and name == SCIPY_SPECIAL_ENTR:
+            return name
+        else:
+            return Self.Implementation.describe()
 
     @staticmethod
     def monad_rank() -> Int:

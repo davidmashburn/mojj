@@ -125,6 +125,18 @@ class PlainPythonTests(unittest.TestCase):
 
 
 class PreparedTests(unittest.TestCase):
+    def test_qualified_lookup_diagnostics(self):
+        for name in ("numpy.missing", "numpy.sum.extra", "scipy.special.entr.extra",
+                     "scipy.special.log.expit", "scipy.special.log_expit"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unknown qualified word") as failure:
+                jj.prepare("  " + name + " A")
+            self.assertIn("byte 2", str(failure.exception))
+            self.assertIn("'" + name + "'", str(failure.exception))
+        for name in ("numpy.sum", "numpy.custom", "scipy.special.entr"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "byte 9: qualified definitions are reserved") as failure:
+                jj.prepare(f"modifier {name} f is f\nnumpy.sum A")
+            self.assertIn("'" + name + "'", str(failure.exception))
+
     def test_scalar_derivatives(self):
         cases = [
             ("identity derivative", lambda x: 1.0),
@@ -668,6 +680,37 @@ class NativeContractTests(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    def test_qualified_scientific_pilot(self):
+        matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
+        for axis in (None, 0, -1):
+            suffix = "" if axis is None else f" axis {str(axis).replace('-', '_')}"
+            source = f"numpy.sum{suffix} A"
+            actual = jj.prepare(source)(A=matrix)
+            np.testing.assert_array_equal(actual, np.sum(matrix, axis=axis))
+            np.testing.assert_array_equal(actual, jj.prepare(f"numpy_sum{suffix} A")(A=matrix))
+            self.assertEqual(np.asarray(actual).dtype, np.dtype("float64"))
+        # Local root names remain ordinary data bindings, never namespaces.
+        np.testing.assert_array_equal(jj.prepare("numpy.sum axis 0 numpy")(numpy=matrix), [5., 7., 9.])
+        probabilities = np.array([0.125, 0.25, 0.625], dtype=np.float64)
+        expected = -(probabilities * np.log(probabilities)).sum()
+        for source in ("(numpy.sum of scipy.special.entr) A",
+                       "(numpy_sum of scipy_special_entr) A",
+                       "numpy.sum scipy.special.entr A",
+                       "(numpy.sum of (scipy.special.entr of numpy_positive)) A"):
+            with self.subTest(source=source):
+                actual = jj.prepare(source)(A=probabilities)
+                self.assertAlmostEqual(float(actual), float(expected), delta=2e-15)
+                self.assertEqual(np.asarray(actual).dtype, np.dtype("float64"))
+        vector = jj.prepare("scipy.special.entr A")(A=probabilities)
+        np.testing.assert_array_equal(vector, jj.prepare("scipy_special_entr A")(A=probabilities))
+        by_column = jj.prepare("(numpy.sum axis 0 of scipy.special.entr) A")
+        np.testing.assert_array_equal(by_column(A=matrix), jj.prepare("numpy_sum axis 0 scipy_special_entr A")(A=matrix))
+        with self.assertRaisesRegex(ValueError, "axis out of range"):
+            jj.prepare("numpy.sum axis 2 A")(A=matrix)
+        for source in ("(numpy.sum of numpy_isnan) A", "(numpy.sum of numpy_add) A"):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
+                jj.prepare(source)
+
     def test_prepared_typed_reductions(self):
         matrix = np.array([[0., 1., 2.], [3., 0., 4.]], dtype=np.float64)
         scalar = np.array(5., dtype=np.float64)

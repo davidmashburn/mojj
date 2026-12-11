@@ -5,6 +5,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true, assert_raises
 from test_axis_registry import test_axis_registry
 from test_numeric_literals import test_numeric_literals
+from test_qualified_names import test_qualified_names
 from test_flood import test_flood
 from test_site_worklist import test_site_worklist
 from mojj import jj
@@ -335,6 +336,7 @@ def test_authored_modifier_structure() raises:
 
 
 def main() raises:
+    test_qualified_names()
     test_axis_registry()
     test_flood()
     test_site_worklist()

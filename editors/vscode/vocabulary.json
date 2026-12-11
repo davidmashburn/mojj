@@ -53,6 +53,7 @@
     "negate",
     "nor",
     "not",
+    "numpy.sum",
     "numpy_absolute",
     "numpy_acosh",
     "numpy_add",
@@ -161,6 +162,7 @@
     "right",
     "root",
     "rotate",
+    "scipy.special.entr",
     "scipy_integrate_cumulative_trapezoid",
     "scipy_integrate_simpson",
     "scipy_integrate_trapezoid",
@@ -200,6 +202,7 @@
     "unequal"
   ],
   "axisVerbs": [
+    "numpy.sum",
     "numpy_all",
     "numpy_any",
     "numpy_argmax",

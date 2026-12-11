@@ -37,6 +37,44 @@ test("replaces the whole identifier including an existing suffix", () => {
   assert.deepEqual([items[0].range.start, items[0].range.end], [2, 12]);
 });
 
+test("completes exact qualified words and replaces every path segment", () => {
+  const phrase = "A scipy.special.enZZ B";
+  const h = fixture("numpy.s", "scipy.special.", phrase, "numpy.sum ", "scipy.special.entr ", "fake.numpy.sum ax", "");
+  assert.deepEqual(h.items(0).map(i => i.label), ["numpy.sum"]);
+  assert.deepEqual(h.items(1).map(i => i.label), ["scipy.special.entr"]);
+  const [item] = h.items(2, phrase.indexOf("ZZ"));
+  assert.equal(item.label, "scipy.special.entr");
+  assert.equal(phrase.slice(0, item.range.start) + item.label + phrase.slice(item.range.end),
+    "A scipy.special.entr B");
+  assert.deepEqual(h.items(3, 10, " ").map(i => i.label), ["axis"]);
+  assert.deepEqual(h.items(4, 19, " "), []);
+  assert.deepEqual(h.items(5), []);
+  assert.ok(h.items(6).every(i => !/^(numpy|scipy)[_.]/.test(i.label)));
+});
+
+test("keeps operands next to completed dotted J verbs", () => {
+  for (const [phrase, glyph] of [["+/i.3", "i."], ["o.1", "o."]]) {
+    const end = phrase.indexOf(glyph) + glyph.length;
+    const item = fixture(phrase).items(0, end).find(entry => entry.label === glyph);
+    assert.ok(item);
+    assert.equal(phrase.slice(0, item.range.start) + item.label + phrase.slice(item.range.end), phrase);
+  }
+});
+
+test("keeps an adjacent decimal outside a qualified completion", () => {
+  const phrase = "numpy.sum.5";
+  const h = fixture(phrase);
+  const [item] = h.items(0, "numpy.su".length);
+  assert.equal(item.label, "numpy.sum");
+  assert.equal(phrase.slice(0, item.range.start) + item.label + phrase.slice(item.range.end), phrase);
+});
+
+test("offers axis after an adjacent arithmetic symbol", () => {
+  const h = fixture("1+numpy_sum ax", "1+numpy.sum ax");
+  assert.deepEqual(h.items(0).map(i => i.label), ["axis"]);
+  assert.deepEqual(h.items(1).map(i => i.label), ["axis"]);
+});
+
 test("offers axis after supported verbs across whitespace and only there", () => {
   const h = fixture("numpy_diff", "  ax", "numpy_sum ", "numpy_add ", "mynumpy_sum ax");
   const axis = h.items(1)[0];

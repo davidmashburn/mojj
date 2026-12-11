@@ -1,5 +1,11 @@
 # Mojj Explain for VS Code
 
+The scientific pilot completes `numpy.sum` and `scipy.special.entr`, including
+after `numpy.s` or `scipy.special.`. Completion replaces the whole qualified
+name; `numpy.sum ` offers `axis`. Empty-prefix suggestions focus on core words.
+Explain highlights each registered dotted spelling as one verb with its original
+source range. Other scientific words retain their flat spellings during the pilot.
+
 Open a `.mojj` file and type to see completions. For example, typing `numpy_`
 offers scientific words such as `numpy_multiply` and `numpy_cumsum`. After
 a word that accepts an axis, the editor suggests the `axis` conjunction. Names assigned with `=:` on

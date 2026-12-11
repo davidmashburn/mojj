@@ -1,5 +1,6 @@
 const vocabulary = require("./vocabulary.json");
 const axisVerbs = new Set(vocabulary.axisVerbs);
+const verbSymbols = new Set(vocabulary.verbSymbols);
 
 function registerCompletions(vscode, context) {
   const kind = vscode.CompletionItemKind;
@@ -38,19 +39,19 @@ function registerCompletions(vscode, context) {
 
   function allowsAxis(document, line, before) {
     while (!before.trim() && line > 0) before = document.lineAt(--line).text + "\n";
-    return axisVerbs.has(/\b([A-Za-z][A-Za-z0-9_]*)\s+$/.exec(before)?.[1]);
+    return axisVerbs.has(/\b([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*)\s+$/.exec(before)?.[1]);
   }
 
   context.subscriptions.push(vscode.languages.registerCompletionItemProvider("mojj", {
     provideCompletionItems(document, position, _token, completionContext) {
       const line = document.lineAt(position.line).text;
       const left = line.slice(0, position.character);
-      const word = /[A-Za-z0-9_]+$/.exec(left)?.[0];
+      const word = /[A-Za-z0-9_]+(?:\.[A-Za-z][A-Za-z0-9_]*)*\.?$/.exec(left)?.[0];
       if (word && !/^[A-Za-z]/.test(word)) return [];
       const symbol = !word && /(?:[io]\.|[^\s\w])$/.exec(left)?.[0];
       const prefix = word || symbol || "";
       const start = position.character - prefix.length;
-      const suffix = symbol ? "" : /^[A-Za-z0-9_]*/.exec(line.slice(position.character))[0];
+      const suffix = symbol || verbSymbols.has(prefix) ? "" : /^[A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*/.exec(line.slice(position.character))[0];
       const range = new vscode.Range(position.line, start, position.line, position.character + suffix.length);
       const items = [];
       function suggest(label, role, itemKind, priority) {
@@ -69,10 +70,13 @@ function registerCompletions(vscode, context) {
           suggest(name, "Mojj noun assigned above", kind.Variable, "1");
         }
       }
-      for (const [label, { role, itemKind }] of entries) suggest(label, role, itemKind, "2");
+      for (const [label, { role, itemKind }] of entries) {
+        if (!prefix && /^(?:numpy|scipy)[_.]/.test(label)) continue;
+        suggest(label, role, itemKind, "2");
+      }
       return items;
     },
-  }, " "));
+  }, " ", "."));
 }
 
 module.exports = { registerCompletions };

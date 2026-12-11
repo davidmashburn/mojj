@@ -10,6 +10,9 @@ class Role(Enum):
     MODIFIER = "class:modifier"
 
 
+SCIENTIFIC_ROOTS = frozenset({"numpy", "scipy"})
+QUALIFIED_VERBS = frozenset({"numpy.sum", "scipy.special.entr"})
+
 # Spellings from Syntax.tokenize. In particular, the word 'dot' is a
 # derived verb, while the symbol '.' is a conjunction that takes two verbs.
 VERB_WORDS = frozenset("""
@@ -43,7 +46,8 @@ AXIS_VERBS = frozenset({
     "scipy_special_logsumexp",
     "scipy_special_softmax",
 })
-VERB_WORDS = VERB_WORDS | AXIS_VERBS
+AXIS_VERBS = AXIS_VERBS | {"numpy.sum"}
+VERB_WORDS = VERB_WORDS | AXIS_VERBS | QUALIFIED_VERBS
 MODIFIER_WORDS = frozenset("""
     atop bind derivative flood infix insert of outfix prefix rank reflex repeat scan suffix table
 """.split())
@@ -130,9 +134,17 @@ def highlight(line, verbs=(), modifiers=()):
     return fragments
 
 
+def completion_words(prefix, verbs=(), modifiers=()):
+    """Offer core words by default and library words on an explicit prefix."""
+    words = VERB_WORDS | MODIFIER_WORDS | GROUP_WORDS | set(verbs) | set(modifiers)
+    return sorted(word for word in words if word.startswith(prefix)
+                  and (prefix or not word.startswith(("numpy_", "scipy_", "numpy.", "scipy."))))
+
+
 def highlighted_prompt(verbs, modifiers=()):
     from prompt_toolkit import PromptSession, print_formatted_text
     from prompt_toolkit.formatted_text import FormattedText
+    from prompt_toolkit.completion import Completer, Completion
     from prompt_toolkit.lexers import Lexer
     from prompt_toolkit.styles import Style
 
@@ -140,6 +152,14 @@ def highlighted_prompt(verbs, modifiers=()):
         def lex_document(self, document):
             lines = document.lines
             return lambda i: highlight(lines[i], verbs, modifiers) if 0 <= i < len(lines) else []
+
+    class MojjCompleter(Completer):
+        def get_completions(self, document, complete_event):
+            match = re.search(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*\.?$",
+                              document.text_before_cursor)
+            prefix = match[0] if match else ""
+            for word in completion_words(prefix, verbs, modifiers):
+                yield Completion(word, start_position=-len(prefix))
 
     style = Style.from_dict({
         "noun": "ansigreen",
@@ -152,4 +172,4 @@ def highlighted_prompt(verbs, modifiers=()):
         (Role.MODIFIER.value, "modifiers"),
     ])
     print_formatted_text(legend, style=style)
-    return PromptSession(lexer=MojjLexer(), style=style).prompt
+    return PromptSession(lexer=MojjLexer(), completer=MojjCompleter(), style=style).prompt
