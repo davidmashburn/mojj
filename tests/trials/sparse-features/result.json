@@ -1,0 +1,50 @@
+{
+  "captured_at_utc": "2026-12-11T04:57:02.974437+00:00",
+  "python": "3.13.11",
+  "numpy": "2.5.5",
+  "scipy": "1.18.0",
+  "platform": "Darwin",
+  "machine": "arm64",
+  "runs": [
+    {
+      "runner": "s4-default",
+      "outcome": "PASS",
+      "valid_matrices": 12,
+      "rejected_shapes_or_descriptors": 10,
+      "verified_feature_values": 154
+    },
+    {
+      "runner": "s4-contract-off",
+      "outcome": "PASS",
+      "valid_matrices": 12,
+      "rejected_shapes_or_descriptors": 10,
+      "verified_feature_values": 154
+    }
+  ],
+  "valid_cases": [
+    "graph-3",
+    "graph-0",
+    "graph-1",
+    "graph-2",
+    "third-channel-only",
+    "channel-order",
+    "vertex-order",
+    "edge-storage-order",
+    "isolated-features-changed",
+    "edgeless",
+    "no-vertices-0",
+    "no-vertices-3"
+  ],
+  "rejected_cases": [
+    "wrong-feature-rows",
+    "short-feature-storage",
+    "long-feature-storage",
+    "negative-vertices",
+    "negative-feature-rows",
+    "negative-channels",
+    "wrong-feature-rows-0",
+    "nonempty-feature-storage-0",
+    "bad-column-0",
+    "bad-offset-0"
+  ]
+}
