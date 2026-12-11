@@ -1,0 +1,62 @@
+{
+  "checked_at_utc": "2026-12-11T05:12:23.089628+00:00",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "axiom_report": [
+    "'fixture0' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'fixture1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'fixture2' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'fixture3' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'fixture4' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'fixture5' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'fixture6' depends on axioms: [propext]",
+    "'fixture7' depends on axioms: [propext]",
+    "'fixture8' depends on axioms: [propext]",
+    "'fixture9' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "positive_pairs": 10,
+  "negative_controls": 10,
+  "source_sha256": {
+    "tests/trials/lean-rewrite-checks/PolynomialModel.lean": "8f9e8975fd7cf8cd02e9fbd2decc8b428a6baeac82fded9a0bb277468e943e09",
+    "tests/trials/lean-rewrite-checks/export_polynomial.mojo": "4319003b9029be76fcd908f70227e051ccbb590a1cb97aa9f3c16ab7ae8652af",
+    "tests/trials/lean-rewrite-checks/check_polynomial.py": "19ea7cbf1f8aa77f3d877d5bd653405bbbb1a818f9fb668614231362805f3bca",
+    "tests/trials/lean-rewrite-checks/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "src/mojj/_syntax.mojo": "db93f5f009e8be5a4e3aa12a2467634cf669328d38f069942f4be59ac69c0cb9",
+    "src/mojj/polynomial.mojo": "e211659c8c672f58f7f066229e57a4df4511be2229e5cf85c7cb18e3b228808a",
+    "pixi.toml": "7fc9d4dd5199a40b1a3a859af89fc749b6f68f3b82b27861fd0fd0ce30f9bbd9",
+    "pixi.lock": "ce36c9bfa6d1b1963630ff166e53e430990b6252e77ba68ce2c7aff6bd3c7c45"
+  },
+  "artifact_sha256": "ef418cfd6600f0c7a889e0c408c61fe4901dab48413ba6c19d48329d8db3e315",
+  "theorem_sha256": "86290f969a4179a8fedac440c6649f27a97d2ebeafbc621fb6c5b68a5e19c8df",
+  "coefficient_rejection": [
+    "Reject.lean:37:96: error: `grind` failed",
+    "case grind",
+    "x : Int",
+    "h : \u00ac-3 * x + -1 * (x * x) + (x + 1) * (x + 1) + -1 = 0",
+    "\u22a2 False",
+    "[grind] Goal diagnostics",
+    "  [facts] Asserted facts",
+    "    [prop] \u00ac-3 * x + -1 * (x * x) + (x + 1) * (x + 1) + -1 = 0",
+    "  [eqc] False propositions",
+    "    [prop] -3 * x + -1 * (x * x) + (x + 1) * (x + 1) + -1 = 0",
+    "  [eqc] Equivalence classes",
+    "    [eqc] {-3 * x + -1 * (x * x) + (x + 1) * (x + 1) + -1, -1 * x}",
+    "  [cutsat] Assignment satisfying linear constraints",
+    "    [assign] x := 1",
+    "  [ring] Ring `Int`",
+    "    [diseqs] Disequalities",
+    "      [_] \u00ac-1 * x = 0",
+    "'wrongCoefficients' depends on axioms: [sorryAx]"
+  ],
+  "operand_order_rejection": [
+    "Reject.lean:37:98: error: `grind` failed",
+    "case grind",
+    "x : Int",
+    "\u22a2 False",
+    "[grind] Goal diagnostics",
+    "  [facts] Asserted facts",
+    "'swappedSubtraction' depends on axioms: [sorryAx]"
+  ],
+  "unfinished_control_axioms": "'unfinished' depends on axioms: [sorryAx]",
+  "mojj_head": "407a788cc374645f7cf545f7c97447dfd6c292cd"
+}

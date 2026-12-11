@@ -1,0 +1,77 @@
+# Lean rewrite-check pilot
+
+This implements the first experiment in `origin/project-planning:plans/lean-rewrite-checks.md`: check **actual Mojj polynomial extractor output**, not a manually supplied identity. It depends on the separately implemented `mojj.polynomial` trial. Nothing here changes ordinary Mojj evaluation or adds Lean to Mojj's runtime dependencies.
+
+## Run
+
+Install the Lean toolchain named in [lean-toolchain](lean-toolchain) with Elan, then run from the repository root:
+
+```sh
+pixi run python tests/trials/lean-rewrite-checks/check_polynomial.py
+```
+
+The script uses its own directory as Lean's working directory, selecting **Lean 4.36.0**. It uses only Lean's bundled `Std` library and Python's standard library; there is no mathlib or Lake dependency. Mojo remains pinned by the repository's `pixi.toml`.
+
+To retain a successful run's exported pairs, generated standalone Lean file, and axiom/checker report:
+
+```sh
+pixi run python tests/trials/lean-rewrite-checks/check_polynomial.py \
+  --record tests/trials/lean-rewrite-checks/checked
+```
+
+Recheck the recorded equations independently:
+
+```sh
+cd tests/trials/lean-rewrite-checks
+lean checked/Checked.lean
+```
+
+The native regression checks remain separate:
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/trials/polynomial/test_polynomial.mojo
+```
+
+## What is checked
+
+[export_polynomial.mojo](export_polynomial.mojo) calls Mojj's parser in session mode and serializes the authored, recognized noun tree **before** invoking coefficient extraction. It then moves that same `Syntax` into the real `_Expansion.noun` extractor and checks its result against the public `CheckedPolynomial` API. The tree exporter never consults coefficients or extraction helpers. This is intentionally coupled to the private parser/extractor APIs so the correspondence boundary stays small and inspectable.
+
+The JSON artifact contains the original source, selected variable, ordered tree, ascending coefficients, and original byte positions. The bounded vocabulary is:
+
+| Authored Mojj node | Export | Lean interpretation |
+| --- | --- | --- |
+| `NAME` | `variable`, original name | Input `x`, only after checking the name equals the selected variable |
+| Scalar integer `LITERAL` | `integer`, exact Int64 value | Mathematical `Int` literal |
+| `DYAD` with `PLUS` | `add`, `left = node.b`, `right = node.c` | Integer addition |
+| `DYAD` with `MINUS` | `subtract`, same operand order | Integer subtraction |
+| `DYAD` with `TIMES` | `multiply`, same operand order | Integer multiplication |
+| `MONAD` with `SQUARE` | `square`, `argument = node.b` | Argument multiplied by itself |
+
+Unknown nodes/operators, nonscalar or real literals, and additional variables fail export. The Python decoder additionally rejects unknown/missing/extra fields, duplicate JSON keys, mismatched variable identities, invalid positions, excessive trees, and empty/noninteger/out-of-range/noncanonical coefficient vectors. It does not interpolate artifact text into executable Lean code: validated constructors and integer literals generate the theorem.
+
+[PolynomialModel.lean](PolynomialModel.lean) evaluates the original tree recursively and interprets the coefficient vector independently as `c₀ + x * (c₁ + x * (...))`. For each exported pair, the generated theorem states:
+
+```lean
+theorem fixtureN (x : Int) :
+    evalTree x fixtureN_tree = evalCoefficients x fixtureN_coefficients := by
+  simp [fixtureN_tree, fixtureN_coefficients, evalTree, evalCoefficients] <;> grind
+```
+
+This quantifies over **every mathematical integer**, rather than testing finitely many input values. Ten independently written fixtures check the parser/exporter mapping as well as coefficients: difference of squares, three asymmetric subtractions, square spelling, a quadratic, complete cancellation, zero, a negative literal, and a variable named `z`. The first source is `((x + 1) * (x + 1)) - (x * x)` and its actual coefficients are `[1, 2]`.
+
+The harness deliberately changes that vector to `[1, 3]` and swaps the operands in `7 - (3 * x)` while retaining `[7, -3]`. Both generated equations must fail in the proof tactic; an unrelated syntax/import failure does not count as rejection. Six schema/identity controls, duplicate keys, and a proof containing `sorry` supply eight more rejection controls. Every successful theorem's axiom report is inspected; only `propext`, `Classical.choice`, and `Quot.sound` are permitted. `sorryAx`, custom assumptions, missing reports, and other diagnostics fail the check.
+
+## Evidence and limits
+
+The retained [artifacts](checked/artifacts.jsonl), [theorems](checked/Checked.lean), and [results](checked/results.json) belong to one successful run. The report identifies toolchains, the Git base, hashes of relevant dirty or tracked sources, axiom reports, and intentional proof failures. The harness refuses to record success if these source files change during checking. Generated false-law controls are temporary and are not part of `Checked.lean`.
+
+The native polynomial acceptance trial was also run successfully; its record is [native-check.txt](checked/native-check.txt). It checks recognition, canonicalization, reuse, differentiation, degree/allocation bounds, checked arithmetic, diagnostics, preserved ordinary evaluation/description, and the separate Float64 numerical contract. The compiler emitted three unreachable-code warnings from existing compile-time rejection paths in `strings.mojo`.
+
+The proof establishes each **exported tree/vector equation**. It does not prove the parser, exporter, JSON decoder, or all future extractor outputs correct. Independently specified mapping fixtures and review of the table above provide a tested connection to the source phrase, not a formal semantics proof of Mojj. The pilot supports noun expressions in this small vocabulary; the extractor's more general verb/composition/train forms are outside it.
+
+The equations use mathematical integers. Native tests separately cover selected
+Int64 overflow, Float64 rounding, errors and allocation limits. The integrated
+replay passed all ten proofs, ten rejection controls and the native polynomial
+trial. Full core, demo and package-smoke results are tracked with the
+implementation. The [rank-two transpose pilot](../lean-transpose/README.md)
+checks coordinate and offset laws for a separate phrase.

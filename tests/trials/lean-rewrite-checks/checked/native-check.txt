@@ -1,0 +1,26 @@
+Command: pixi run mojo run --fp-mode contract=off -I src tests/trials/polynomial/test_polynomial.mojo
+Exit: 0
+sha256 tests/trials/polynomial/test_polynomial.mojo a4dfb33fe81b0f6614e98039091439030172790ecc16c88974627347e1181e4c
+sha256 src/mojj/polynomial.mojo e211659c8c672f58f7f066229e57a4df4511be2229e5cf85c7cb18e3b228808a
+sha256 src/mojj/_syntax.mojo db93f5f009e8be5a4e3aa12a2467634cf669328d38f069942f4be59ac69c0cb9
+sha256 src/mojj/_scientific_names.mojo 3ddb137c57f596317eb49101468cbf1740c9b6da3c701f102cab4d0621f46fd6
+sha256 src/mojj/strings.mojo 671cd654bdeb09896a1577b73e1a35fd51bb908eae4a3b788fa9634e2043e4ff
+
+Included from tests/trials/polynomial/test_polynomial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:392:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+Included from tests/trials/polynomial/test_polynomial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:402:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/polynomial/test_polynomial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:405:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+rounding,difference,source=0.0,horner=1.8014398509481984e+16,exact=18014398509481985
+rounding,near-root,factored=6.223015277861142e-61,horner=-1.2973844221164654e-11,exact=6.223015277861142e-61
+PASS checked polynomial trial
