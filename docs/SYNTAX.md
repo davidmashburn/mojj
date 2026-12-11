@@ -85,9 +85,9 @@ application** or two in a **dyadic application**. Both applications produce a no
 **Modifier** is the collective term for **adverbs** and **conjunctions**. An
 adverb takes one operand on its left. For example, `+ insert` derives the sum
 verb from `+`. A conjunction takes a left and a right operand. In
-`numpy_sum axis 0`, the left operand is the verb `numpy_sum`, the conjunction
+`numpy.sum axis 0`, the left operand is the verb `numpy.sum`, the conjunction
 is `axis`, and the right operand is the noun `0`. The whole phrase is a
-**derived verb**. In `numpy_sum axis 0 A`, that verb takes one argument, `A`.
+**derived verb**. In `numpy.sum axis 0 A`, that verb takes one argument, `A`.
 
 You can define a postfix modifier with one verb parameter. Read
 `modifier betweenNeighbors f is behead f curtail` as “between neighbors,
@@ -108,7 +108,7 @@ and built-in words. In `sum of halve of plus betweenNeighbors`, the modifier
 applies to `plus`. Group a compound operand in parentheses to modify it as a unit.
 
 A **train** forms a verb by juxtaposition. Two verbs form a **hook**,
-as in `(- square)`. Three verbs form a **fork**, as in `sum divide tally`. The three tokens in `numpy_sum axis 0`
+as in `(- square)`. Three verbs form a **fork**, as in `sum divide tally`. The three tokens in `numpy.sum axis 0`
 form a verb by conjunction.
 
 | Word | Symbol | Grammatical role | Meaning |
@@ -139,9 +139,9 @@ while `square of sin derivative` computes `cos(x)` squared. A postfix
 differentiate the whole composition. Repeating it differentiates the result.
 
 The supported rules cover identity, scalar literal constants, increment,
-decrement, negation, doubling, square, `sin`, `cos`, and `numpy_tanh`; the corresponding
-`numpy_positive`, `numpy_negative`, `numpy_square`, `numpy_sin`, and
-`numpy_cos` words are supported too. Bound circle selectors 1, 2, and 7 have
+decrement, negation, doubling, square, `sin`, `cos`, and `numpy.tanh`; the corresponding
+`numpy.positive`, `numpy.negative`, `numpy.square`, `numpy.sin`, and
+`numpy.cos` words are supported too. Bound circle selectors 1, 2, and 7 have
 the same rules. Composition uses the chain rule. Hooks, forks, and reflexes
 using addition, subtraction, or multiplication use the sum and product rules.
 Literal noun bindings support these three arithmetic dyads.
@@ -210,9 +210,8 @@ modifier trains are rejected in standalone phrase literals. The [Mojj CLI](CLI.m
 
 ## NumPy array words
 
-The scientific dotted-name pilot registers exactly `numpy.sum` and
-`scipy.special.entr`, as aliases for `numpy_sum` and `scipy_special_entr`.
-They retain those operations' valences, axes, dtypes, and shapes. For example:
+Scientific phrase words use the 121 exact qualified spellings in the
+[qualified vocabulary](inventory/qualified-words.csv). For example:
 
 ```text
 numpy.sum axis 0 A
@@ -220,12 +219,14 @@ entropyTerms is numpy.sum of scipy.special.entr
 entropyTerms probabilities
 ```
 
-Descriptions retain the dotted names and composition structure. Qualified
-words use exact, contiguous spellings: `numpy.sum.extra` and
-`scipy.special.log.expit` are unknown words, and whitespace around a period
-does not qualify a name. The flat spellings remain pilot controls; other
-scientific words still use their documented flat names. This pilot does not
-commit to permanent aliases or retire flat spellings.
+Each spelling retains its operation's valences, axes, dtypes and shapes.
+Descriptions preserve the qualified word and expression structure. Lookup is
+exact: `numpy.sum.extra` and `scipy.special.log.expit` are unknown words, while
+`scipy.special.log_expit` keeps the underscore within its final segment.
+Whitespace around a period does not qualify a name. Flat phrase spellings are
+unregistered and follow ordinary identifier semantics: `numpy_sum` can name
+local data or an authored verb. Native Mojo functions such as `jj.numpy_sum`
+keep their API symbols. Typed-only exports do not become phrase words.
 
 `numpy` and `scipy` may still name ordinary local data, independently of these
 qualified words. Their roots are reserved for scientific lookup rather than
@@ -233,9 +234,9 @@ file imports, and qualified definitions are reserved for the library. Lookup
 does not import NumPy, SciPy, or any other host package. Existing `i.`, `o.`,
 decimal literals, and the `+/ . *` inner product keep their J meanings.
 
-The `numpy_` prefix marks native Mojj words that follow NumPy array semantics.
+The `numpy.` phrase words follow NumPy array semantics.
 The `axis` conjunction takes a supported array verb on its left and one integer
-literal on its right. In `numpy_sum axis 0`, the noun `0` selects the first
+literal on its right. In `numpy.sum axis 0`, the noun `0` selects the first
 dimension. In `sum rank 1`, the noun `1` specifies the rank of each cell
 passed to `sum`. On a matrix, the first phrase sums down each column and
 the second sums across each row. Axes count from zero,
@@ -243,39 +244,39 @@ and negative axes count back from the end (`_1` selects the last dimension).
 
 | Phrase | Default | Supported shapes and options |
 | --- | --- | --- |
-| <code data-mojj><em>x</em> <strong>numpy&#95;add</strong> <em>y</em></code> | Add elementwise | Align trailing dimensions, extending missing and length-one dimensions. Incompatible lengths raise an error. |
-| <code data-mojj><em>x</em> <strong>numpy&#95;subtract</strong> <em>y</em></code> | Subtract elementwise | Broadcast as for add and compute left minus right. |
-| <code data-mojj><em>x</em> <strong>numpy&#95;multiply</strong> <em>y</em></code> | Multiply elementwise | Broadcast as for add and multiply corresponding values. |
-| <code data-mojj><em>x</em> <strong>numpy&#95;divide</strong> <em>y</em></code> | Divide elementwise | Broadcast as for add and divide left by right. Nonzero finite values divided by signed zero yield signed infinity. Zero divided by zero yields NaN. |
-| <code data-mojj><em>x</em> <strong>numpy&#95;convolve</strong> <em>y</em></code> | Full-mode convolution of two nonempty Float64 vectors | Both operands must be one-dimensional Float64 vectors with at least one element. Same and valid stay typed. |
-| <code data-mojj><em>x</em> <strong>numpy&#95;correlate</strong> <em>y</em></code> | Valid-mode correlation of two nonempty Float64 vectors | Both operands must be one-dimensional Float64 vectors with at least one element. Full, same, and other modes stay typed. |
-| <code data-mojj><em>sorted</em> <strong>numpy&#95;searchsorted</strong> <em>keys</em></code> | Insertion indices with side LEFT | Left is a sorted vector and right is the keys. Returns Int64 indices with the shape of the keys. `NumpySearchSide.RIGHT` stays typed. A search array that is not one-dimensional is an error. |
-| <code data-mojj><em>data</em> <strong>numpy&#95;take</strong> <em>indices</em></code> | Gather in flattened row-major order with mode RAISE | Left is the data and right is the Int64 indices. The phrase flattens the data and uses RAISE. A selected axis and the other modes stay typed. The J verb `take` is unchanged. |
-| <code data-mojj><em>data</em> <strong>numpy&#95;take&#95;along&#95;axis</strong> <em>indices</em></code> | Gather along the last axis with Int64 indices | Left is the data and right is the Int64 indices. `numpy_take_along_axis axis k` gathers along axis `k`. Other axes may broadcast. Flattening with `axis=None` stays typed. |
-| <code data-mojj><strong>numpy&#95;fliplr</strong> <em>y</em></code> | Reverse the second axis | The result is an owned copy. A vector or a scalar raises an error. |
-| <code data-mojj><strong>numpy&#95;flipud</strong> <em>y</em></code> | Reverse the first axis | The result is an owned copy. A scalar raises an error. |
-| <code data-mojj><strong>numpy&#95;transpose</strong> <em>y</em></code> | Reverse the axis order | The result is an owned copy with reversed dimensions. A vector or a scalar keeps its shape. An axes list stays typed. The J verb `transpose` is unchanged. |
-| <code data-mojj><strong>numpy&#95;gradient</strong> <em>y</em></code> | First derivative of a Float64 vector with spacing 1 and edge order 1 | Coordinates and edge order 2 stay typed. Fewer than two samples is an error. |
-| <code data-mojj><strong>numpy&#95;diff</strong> <em>y</em></code> | First differences along the last axis | `numpy_diff axis k` subtracts adjacent values along axis `k`. An axis of length zero or one gives an empty axis. A scalar raises an error. |
-| <code data-mojj><strong>numpy&#95;sum</strong> <em>y</em></code> | Sum all elements into a scalar | `numpy_sum axis k` removes that dimension. An empty reduction yields positive zero. A scalar accepts axis `0` or `_1`. |
-| <code data-mojj><strong>numpy&#95;cumsum</strong> <em>y</em></code> | Cumulative sums of the flattened values | With `axis k`, preserve the dimensions and accumulate each lane in input order. A scalar becomes a one-element vector. |
-| <code data-mojj><strong>numpy&#95;cumprod</strong> <em>y</em></code> | Cumulative products of the flattened values | The axis, shape and scalar rules are the same as for `numpy_cumsum`. |
-| <code data-mojj><strong>numpy&#95;sort</strong> <em>y</em></code> | Stable ascending sort along the last axis | `numpy_sort axis k` sorts each lane along axis `k`. The result is an owned copy. |
-| <code data-mojj><strong>numpy&#95;argsort</strong> <em>y</em></code> | Stable index sort along the last axis | `numpy_argsort axis k` returns Int64 indices along axis `k`. NaNs sort last with stable ties. |
-| <code data-mojj><strong>numpy&#95;average</strong> <em>y</em></code> | Unweighted mean of all elements | With no `axis`, average every element. `numpy_average axis k` averages along axis `k`. An empty output is an error. |
-| <code data-mojj><strong>numpy&#95;trapezoid</strong> <em>y</em></code> | Unit-spacing trapezoidal rule | With no `axis`, integrate the last axis at spacing 1. `numpy_trapezoid axis k` removes that axis. Zero or one sample along the axis yields positive zero. A scalar raises. |
-| <code data-mojj><strong>scipy&#95;integrate&#95;trapezoid</strong> <em>y</em></code> | Same unit-spacing trapezoid | Same evaluation and `axis` conjunction as `numpy_trapezoid`. |
-| <code data-mojj><strong>scipy&#95;integrate&#95;cumulative&#95;trapezoid</strong> <em>y</em></code> | Cumulative trapezoidal rule | With no `axis`, integrate the last axis at spacing 1 and shorten that axis by one. `scipy_integrate_cumulative_trapezoid axis k` selects that lane. One sample becomes an empty axis. An empty axis is an error. A scalar raises. Coordinates and an initial value stay typed. |
-| <code data-mojj><strong>scipy&#95;integrate&#95;simpson</strong> <em>y</em></code> | Composite Simpson rule | With no `axis`, integrate the last axis at spacing 1. `scipy_integrate_simpson axis k` removes that axis. An empty integration axis is an error. A scalar raises. Spacing other than 1 stays typed. |
-| <code data-mojj><strong>scipy&#95;special&#95;logsumexp</strong> <em>y</em></code> | Log-sum-exp over all elements | With no `axis`, reduce every element. `scipy_special_logsumexp axis k` removes that axis. An empty lane is negative infinity. |
-| <code data-mojj><strong>scipy&#95;special&#95;softmax</strong> <em>y</em></code> | Softmax probabilities | With no `axis`, normalize every element. `scipy_special_softmax axis k` normalizes that axis. The result keeps its shape. An empty reduction axis is an error. |
-| <code data-mojj><strong>scipy&#95;special&#95;log&#95;softmax</strong> <em>y</em></code> | Log-softmax values | With no `axis`, normalize every element in log space. `scipy_special_log_softmax axis k` normalizes that axis. The result keeps its shape. An empty reduction axis is an error. |
+| <code data-mojj><em>x</em> <strong>numpy.add</strong> <em>y</em></code> | Add elementwise | Align trailing dimensions, extending missing and length-one dimensions. Incompatible lengths raise an error. |
+| <code data-mojj><em>x</em> <strong>numpy.subtract</strong> <em>y</em></code> | Subtract elementwise | Broadcast as for add and compute left minus right. |
+| <code data-mojj><em>x</em> <strong>numpy.multiply</strong> <em>y</em></code> | Multiply elementwise | Broadcast as for add and multiply corresponding values. |
+| <code data-mojj><em>x</em> <strong>numpy.divide</strong> <em>y</em></code> | Divide elementwise | Broadcast as for add and divide left by right. Nonzero finite values divided by signed zero yield signed infinity. Zero divided by zero yields NaN. |
+| <code data-mojj><em>x</em> <strong>numpy.convolve</strong> <em>y</em></code> | Full-mode convolution of two nonempty Float64 vectors | Both operands must be one-dimensional Float64 vectors with at least one element. Same and valid stay typed. |
+| <code data-mojj><em>x</em> <strong>numpy.correlate</strong> <em>y</em></code> | Valid-mode correlation of two nonempty Float64 vectors | Both operands must be one-dimensional Float64 vectors with at least one element. Full, same, and other modes stay typed. |
+| <code data-mojj><em>sorted</em> <strong>numpy.searchsorted</strong> <em>keys</em></code> | Insertion indices with side LEFT | Left is a sorted vector and right is the keys. Returns Int64 indices with the shape of the keys. `NumpySearchSide.RIGHT` stays typed. A search array that is not one-dimensional is an error. |
+| <code data-mojj><em>data</em> <strong>numpy.take</strong> <em>indices</em></code> | Gather in flattened row-major order with mode RAISE | Left is the data and right is the Int64 indices. The phrase flattens the data and uses RAISE. A selected axis and the other modes stay typed. The J verb `take` is unchanged. |
+| <code data-mojj><em>data</em> <strong>numpy.take&#95;along&#95;axis</strong> <em>indices</em></code> | Gather along the last axis with Int64 indices | Left is the data and right is the Int64 indices. `numpy.take_along_axis axis k` gathers along axis `k`. Other axes may broadcast. Flattening with `axis=None` stays typed. |
+| <code data-mojj><strong>numpy.fliplr</strong> <em>y</em></code> | Reverse the second axis | The result is an owned copy. A vector or a scalar raises an error. |
+| <code data-mojj><strong>numpy.flipud</strong> <em>y</em></code> | Reverse the first axis | The result is an owned copy. A scalar raises an error. |
+| <code data-mojj><strong>numpy.transpose</strong> <em>y</em></code> | Reverse the axis order | The result is an owned copy with reversed dimensions. A vector or a scalar keeps its shape. An axes list stays typed. The J verb `transpose` is unchanged. |
+| <code data-mojj><strong>numpy.gradient</strong> <em>y</em></code> | First derivative of a Float64 vector with spacing 1 and edge order 1 | Coordinates and edge order 2 stay typed. Fewer than two samples is an error. |
+| <code data-mojj><strong>numpy.diff</strong> <em>y</em></code> | First differences along the last axis | `numpy.diff axis k` subtracts adjacent values along axis `k`. An axis of length zero or one gives an empty axis. A scalar raises an error. |
+| <code data-mojj><strong>numpy.sum</strong> <em>y</em></code> | Sum all elements into a scalar | `numpy.sum axis k` removes that dimension. An empty reduction yields positive zero. A scalar accepts axis `0` or `_1`. |
+| <code data-mojj><strong>numpy.cumsum</strong> <em>y</em></code> | Cumulative sums of the flattened values | With `axis k`, preserve the dimensions and accumulate each lane in input order. A scalar becomes a one-element vector. |
+| <code data-mojj><strong>numpy.cumprod</strong> <em>y</em></code> | Cumulative products of the flattened values | The axis, shape and scalar rules are the same as for `numpy.cumsum`. |
+| <code data-mojj><strong>numpy.sort</strong> <em>y</em></code> | Stable ascending sort along the last axis | `numpy.sort axis k` sorts each lane along axis `k`. The result is an owned copy. |
+| <code data-mojj><strong>numpy.argsort</strong> <em>y</em></code> | Stable index sort along the last axis | `numpy.argsort axis k` returns Int64 indices along axis `k`. NaNs sort last with stable ties. |
+| <code data-mojj><strong>numpy.average</strong> <em>y</em></code> | Unweighted mean of all elements | With no `axis`, average every element. `numpy.average axis k` averages along axis `k`. An empty output is an error. |
+| <code data-mojj><strong>numpy.trapezoid</strong> <em>y</em></code> | Unit-spacing trapezoidal rule | With no `axis`, integrate the last axis at spacing 1. `numpy.trapezoid axis k` removes that axis. Zero or one sample along the axis yields positive zero. A scalar raises. |
+| <code data-mojj><strong>scipy.integrate.trapezoid</strong> <em>y</em></code> | Same unit-spacing trapezoid | Same evaluation and `axis` conjunction as `numpy.trapezoid`. |
+| <code data-mojj><strong>scipy.integrate.cumulative&#95;trapezoid</strong> <em>y</em></code> | Cumulative trapezoidal rule | With no `axis`, integrate the last axis at spacing 1 and shorten that axis by one. `scipy.integrate.cumulative_trapezoid axis k` selects that lane. One sample becomes an empty axis. An empty axis is an error. A scalar raises. Coordinates and an initial value stay typed. |
+| <code data-mojj><strong>scipy.integrate.simpson</strong> <em>y</em></code> | Composite Simpson rule | With no `axis`, integrate the last axis at spacing 1. `scipy.integrate.simpson axis k` removes that axis. An empty integration axis is an error. A scalar raises. Spacing other than 1 stays typed. |
+| <code data-mojj><strong>scipy.special.logsumexp</strong> <em>y</em></code> | Log-sum-exp over all elements | With no `axis`, reduce every element. `scipy.special.logsumexp axis k` removes that axis. An empty lane is negative infinity. |
+| <code data-mojj><strong>scipy.special.softmax</strong> <em>y</em></code> | Softmax probabilities | With no `axis`, normalize every element. `scipy.special.softmax axis k` normalizes that axis. The result keeps its shape. An empty reduction axis is an error. |
+| <code data-mojj><strong>scipy.special.log&#95;softmax</strong> <em>y</em></code> | Log-softmax values | With no `axis`, normalize every element in log space. `scipy.special.log_softmax axis k` normalizes that axis. The result keeps its shape. An empty reduction axis is an error. |
 
 For the table, `k` stands for a literal such as `0` or `_1`. In a session:
 
 <pre data-mojj="mojj"><code><em>A</em> =: <em>2</em> <em>3</em> <strong>reshape</strong> <em>1.0</em> <em>2.0</em> <em>4.0</em> <em>3.0</em> <em>5.0</em> <em>8.0</em>
 <em>offset</em> =: <em>10.0</em> <em>20.0</em> <em>30.0</em>
-<strong>numpy_sum</strong> <ins>axis</ins> <em>1</em> <strong>numpy_diff</strong> <ins>axis</ins> <em>1</em> <em>A</em> <strong>numpy_add</strong> <em>offset</em></code></pre>
+<strong>numpy.sum</strong> <ins>axis</ins> <em>1</em> <strong>numpy.diff</strong> <ins>axis</ins> <em>1</em> <em>A</em> <strong>numpy.add</strong> <em>offset</em></code></pre>
 
 Adding the offset gives rows `[11, 22, 34]` and `[13, 25, 38]`. Their adjacent
 differences are `[11, 12]` and `[12, 13]`, so the sentence returns `[23, 25]`.
@@ -284,40 +285,40 @@ The same words work in packaged `mojj.Expr` phrases. Typed Mojo callers can use
 `mojj.numpy_divide(x, y)`, `mojj.numpy_diff(y, axis=-1)`, and `mojj.numpy_sum(y)`
 or `mojj.numpy_sum(y, axis=k)`.
 
-With two Int64 nouns, `numpy_add`, `numpy_subtract`, and `numpy_multiply`
+With two Int64 nouns, `numpy.add`, `numpy.subtract`, and `numpy.multiply`
 return Int64 and wrap modulo 2⁶⁴ on overflow. The same rule applies to each
-step of an Int64 `numpy_diff`, `numpy_cumsum`, or `numpy_cumprod`.
-`numpy_multiply` also accepts Bool × Int64 in either order and returns Int64:
+step of an Int64 `numpy.diff`, `numpy.cumsum`, or `numpy.cumprod`.
+`numpy.multiply` also accepts Bool × Int64 in either order and returns Int64:
 a true mask keeps the integer, including either signed endpoint; a false mask
 returns integer zero. It uses the same trailing-axis broadcasting, including
-scalar and empty shapes. For example, `1 0 1 numpy_multiply 30 58 _3` returns
+scalar and empty shapes. For example, `1 0 1 numpy.multiply 30 58 _3` returns
 `30 0 _3`. Bool × Bool, Bool × Float64 and Int64 × Float64 still raise dtype
-errors. Bool × Int64 remains invalid for `numpy_add` and `numpy_subtract`.
+errors. Bool × Int64 remains invalid for `numpy.add` and `numpy.subtract`.
 The literals
 `0` and `1` are Boolean in Mojj expressions. Use `1.0` for a Float64
 offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 
-The shape-preserving unary words are `numpy_absolute`, `numpy_acosh`, `numpy_angle`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sqrt`, `numpy_square`,
-`numpy_exp`, `numpy_exp2`, `numpy_expm1`, `numpy_log`, `numpy_log1p`, `numpy_log10`, `numpy_log2`, `numpy_sin`, `numpy_sinc`, `numpy_sinh`, `numpy_spacing`,
-`numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`, `scipy_special_expit`, `scipy_special_log_expit`, `scipy_special_logit`,
-`numpy_i0`, `scipy_special_i0`, `scipy_special_i0e`, `scipy_special_i1`, `scipy_special_i1e`, `scipy_special_cbrt`, `scipy_special_log1p`, `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_exprel`, `scipy_special_ndtr`, `scipy_special_softplus`,
-`scipy_special_entr`, `numpy_sign`, `numpy_ceil`, `numpy_conjugate`, `numpy_floor`, `numpy_imag`, `numpy_nan_to_num`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_real`, `numpy_reciprocal`, `numpy_rint`, and `numpy_cbrt`. The broadcasting dyadic words are
-`scipy_special_rel_entr`, `scipy_special_xlogy`, `scipy_special_xlog1py`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power`.
-`numpy_rint` rounds halfway values to the nearest even integer and preserves
+The shape-preserving unary words are `numpy.absolute`, `numpy.acosh`, `numpy.angle`, `numpy.arccos`, `numpy.arcsin`, `numpy.arctan`, `numpy.asinh`, `numpy.atanh`, `numpy.sqrt`, `numpy.square`,
+`numpy.exp`, `numpy.exp2`, `numpy.expm1`, `numpy.log`, `numpy.log1p`, `numpy.log10`, `numpy.log2`, `numpy.sin`, `numpy.sinc`, `numpy.sinh`, `numpy.spacing`,
+`numpy.cos`, `numpy.cosh`, `numpy.deg2rad`, `numpy.tan`, `numpy.tanh`, `scipy.special.expit`, `scipy.special.log_expit`, `scipy.special.logit`,
+`numpy.i0`, `scipy.special.i0`, `scipy.special.i0e`, `scipy.special.i1`, `scipy.special.i1e`, `scipy.special.cbrt`, `scipy.special.log1p`, `scipy.special.erf`, `scipy.special.erfc`, `scipy.special.exprel`, `scipy.special.ndtr`, `scipy.special.softplus`,
+`scipy.special.entr`, `numpy.sign`, `numpy.ceil`, `numpy.conjugate`, `numpy.floor`, `numpy.imag`, `numpy.nan_to_num`, `numpy.trunc`, `numpy.negative`, `numpy.positive`, `numpy.rad2deg`, `numpy.real`, `numpy.reciprocal`, `numpy.rint`, and `numpy.cbrt`. The broadcasting dyadic words are
+`scipy.special.rel_entr`, `scipy.special.xlogy`, `scipy.special.xlog1py`, `numpy.maximum`, `numpy.minimum`, `numpy.copysign`, `numpy.arctan2`, `numpy.hypot`, `numpy.logaddexp`, `numpy.nextafter`, `numpy.fmod`, `numpy.heaviside`, and `numpy.power`.
+`numpy.rint` rounds halfway values to the nearest even integer and preserves
 signed zero, independent of the caller's floating-point rounding mode.
-`numpy_power` returns one when the base is one or the exponent is zero, including
+`numpy.power` returns one when the base is one or the exponent is zero, including
 when the other operand is NaN.
-For a pair of opposite signed zeros, `numpy_maximum` returns +0 and
-`numpy_minimum` returns −0 in either operand order.
-For example, `numpy_log1p numpy_absolute y` applies both operations to each
+For a pair of opposite signed zeros, `numpy.maximum` returns +0 and
+`numpy.minimum` returns −0 in either operand order.
+For example, `numpy.log1p numpy.absolute y` applies both operations to each
 Float64 value. The same names are available as typed Mojo functions.
 
-`numpy_logical_not` accepts Bool, Int64 and Float64 nouns and returns a Bool
+`numpy.logical_not` accepts Bool, Int64 and Float64 nouns and returns a Bool
 noun with the same shape. It is true only for false Bool, integer zero, and
 either floating zero. NaNs (including signaling NaNs) and infinities return
-false. It also composes with `numpy_any`, `numpy_all` and
-`numpy_count_nonzero`, for example `numpy_count_nonzero of numpy_logical_not`
-or `numpy_any axis _1 of numpy_logical_not`.
+false. It also composes with `numpy.any`, `numpy.all` and
+`numpy.count_nonzero`, for example `numpy.count_nonzero of numpy.logical_not`
+or `numpy.any axis _1 of numpy.logical_not`.
 
 The kernels read owned row-major nouns, including values produced by Mojj
 transpose and reverse. Each array result owns fresh storage. For the example
@@ -328,36 +329,36 @@ when it reads the two named bindings. These counts follow the storage operations
 and exclude shape metadata, allocator overhead, and input construction.
 
 Contiguous sums use pairwise addition. A reduction across strided elements of
-a row-major noun adds them in input order. `numpy_mean` divides this sum by
-the size of the reduced axis and returns NaN for an empty lane. `numpy_prod`
+a row-major noun adds them in input order. `numpy.mean` divides this sum by
+the size of the reduced axis and returns NaN for an empty lane. `numpy.prod`
 multiplies each lane in order, with empty product one. Typed callers can use
 `keepdims=True` with sum, mean and product to retain reduced axes at size one. Floating-point
 grouping can change the low bits of a sum, particularly after cancellation.
 
-`numpy_min` and `numpy_max` reduce all elements or one signed axis. An empty
+`numpy.min` and `numpy.max` reduce all elements or one signed axis. An empty
 reduced dimension raises an error. With equal zeros, minimum prefers −0.0 and
 maximum prefers +0.0. With multiple NaNs, Mojj returns the first in the lane.
-`numpy_nanmin` and `numpy_nanmax` skip NaNs and include both infinities.
+`numpy.nanmin` and `numpy.nanmax` skip NaNs and include both infinities.
 An all-NaN lane returns the first NaN with the quiet bit set. Mixed signed-zero
 ties follow the same rules as minimum and maximum.
 
-`numpy_nansum` and `numpy_nanmean` use the same summation order as sum and mean,
+`numpy.nansum` and `numpy.nanmean` use the same summation order as sum and mean,
 replacing each NaN with positive zero. The mean divides by the count of non-NaN
 values, including infinities. An empty or all-NaN lane sums to positive zero
 and averages to quiet NaN. A lone negative zero sums and averages to positive zero.
-`numpy_nanprod` multiplies the non-NaN values. An empty or all-NaN lane gives one.
-`numpy_ptp` returns maximum minus minimum with NaN propagation. A lone finite
+`numpy.nanprod` multiplies the non-NaN values. An empty or all-NaN lane gives one.
+`numpy.ptp` returns maximum minus minimum with NaN propagation. A lone finite
 value, including signed zero, is positive zero. A lone infinity is quiet NaN.
 With multiple NaNs, Mojj returns the first in the lane with the quiet bit set.
 An empty reduced dimension raises an error.
 
-`numpy_var` and `numpy_std` take the population variance and standard
+`numpy.var` and `numpy.std` take the population variance and standard
 deviation using two passes. A signed axis selects the reduction dimension.
 Typed callers can pass an integer `ddof` and `keepdims=True`.
 
 Axis and shape errors raise Mojo errors. Float64 arithmetic produces IEEE Float64
 values, including infinities and NaNs. The kernels do not issue Python warnings.
-The scan words `numpy_cumsum` and `numpy_cumprod` flatten the input in
+The scan words `numpy.cumsum` and `numpy.cumprod` flatten the input in
 row-major order unless a signed axis is supplied. A scalar gives a length-one
 vector. Each partial result includes the current element in input order. Dtype
 promotion, masks, writable output buffers, and arbitrary borrowed

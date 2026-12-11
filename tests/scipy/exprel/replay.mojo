@@ -22,7 +22,7 @@ def check_point(x: UInt64, expected: UInt64, max_ulps: UInt64) raises:
         assert_true(isfinite(got) and got > 0.)
         assert_true(max(bits, expected) - min(bits, expected) <= max_ulps)
     assert_equal(bitcast[DType.uint64](scipy_special_exprel(Noun(value)).as_float()), bits)
-    assert_equal(bitcast[DType.uint64](Expr["scipy_special_exprel"].monad(Noun(value)).as_float()), bits)
+    assert_equal(bitcast[DType.uint64](Expr["scipy.special.exprel"].monad(Noun(value)).as_float()), bits)
 
 
 def same(actual: Noun, expected: Noun) raises:
@@ -42,26 +42,26 @@ def check_shapes() raises:
             expected.append(Exprel.apply(x))
         var want = Noun(expected).with_shape(dims)
         same(scipy_special_exprel(values), want)
-        same(Expr["scipy_special_exprel"].monad(values), want)
-        same(Expr["scipy_special_exprel of numpy_positive"].monad(values), want)
+        same(Expr["scipy.special.exprel"].monad(values), want)
+        same(Expr["scipy.special.exprel of numpy.positive"].monad(values), want)
         var owned = scipy_special_exprel(values)
         owned.float_values[0] = 42.
         assert_equal(bitcast[DType.uint64](values.float_values[0]), UInt64(0x8000000000000000))
     for dims in [List[Int]([0]), List[Int]([0, 3]), List[Int]([2, 0]), List[Int]([2, 0, 3])]:
         var empty = Noun(List[Float64]()).with_shape(dims)
         same(scipy_special_exprel(empty), empty)
-        same(Expr["scipy_special_exprel"].monad(empty), empty)
-        same(Expr["scipy_special_exprel of numpy_positive"].monad(empty), empty)
+        same(Expr["scipy.special.exprel"].monad(empty), empty)
+        same(Expr["scipy.special.exprel of numpy.positive"].monad(empty), empty)
     for value in [Noun(1), Noun(List[Int]([1, 2]))]:
         with assert_raises(contains="Float64"):
             _ = scipy_special_exprel(value)
         with assert_raises(contains="Float64"):
-            _ = Expr["scipy_special_exprel"].monad(value)
+            _ = Expr["scipy.special.exprel"].monad(value)
     with assert_raises(contains="scipy_special_exprel requires one argument"):
-        _ = Expr["scipy_special_exprel"].dyad(Noun(1.), Noun(2.))
-    comptime assert Expr["scipy_special_exprel axis 0"].ast.error != ""
+        _ = Expr["scipy.special.exprel"].dyad(Noun(1.), Noun(2.))
+    comptime assert Expr["scipy.special.exprel axis 0"].ast.error != ""
     assert_equal(Exprel.describe(), "exprel")
-    assert_equal(Expr["scipy_special_exprel"].describe(), "scipy_special_exprel")
+    assert_equal(Expr["scipy.special.exprel"].describe(), "scipy.special.exprel")
     # Prepared programs serialize these indices; exprel is appended at 46.
     comptime assert UnaryRegistry.index("numpy_expm1") == 0
     comptime assert UnaryRegistry.index("scipy_special_ndtr") == 13

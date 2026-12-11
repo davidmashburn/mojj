@@ -18,7 +18,7 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_arcsin"].describe(), "numpy_arcsin")
+    assert_equal(Expr["numpy.arcsin"].describe(), "numpy.arcsin")
     var xs = Noun(List[Float64]([-1., -0.5, -0., 0., 0.5, 1.]))
     var half = numpy_arcsin(Noun(0.5))
     check_float(
@@ -32,7 +32,7 @@ def main() raises:
             bitcast[DType.float64](UInt64(0x3ff921fb54442d18)),
         ])),
     )
-    check_float(Expr["numpy_arcsin"].monad(xs), numpy_arcsin(xs))
+    check_float(Expr["numpy.arcsin"].monad(xs), numpy_arcsin(xs))
 
     check_float(numpy_arcsin(Noun(-0.)), Noun(-0.))
     check_float(numpy_arcsin(Noun(0.)), Noun(0.))
@@ -64,14 +64,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_arcsin(empty), empty)
-    check_float(Expr["numpy_arcsin"].monad(empty), empty)
+    check_float(Expr["numpy.arcsin"].monad(empty), empty)
 
     var owned = numpy_arcsin(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -1.)
 
     with assert_raises(contains="numpy_arcsin requires one argument"):
-        _ = Expr["numpy_arcsin"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_arcsin axis 0"].ast.error != ""
+        _ = Expr["numpy.arcsin"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.arcsin axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_arcsin"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.arcsin"].monad(Noun(List[Int]([1, 2])))

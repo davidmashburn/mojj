@@ -58,12 +58,12 @@ def main() raises:
     var empty_axis = Noun(List[Float64](capacity=0)).with_shape([0, 2])
     assert_equal(numpy_nansum(empty_axis, 0).float_values, [pos_zero, pos_zero])
 
-    assert_equal(Expr["numpy_nansum"].describe(), "numpy_nansum")
-    assert_equal(Expr["numpy_nansum axis 0"].monad(shaped).float_values, numpy_nansum(shaped, 0).float_values)
-    comptime assert Expr["numpy_nansum axis 0"].ast.error == ""
+    assert_equal(Expr["numpy.nansum"].describe(), "numpy.nansum")
+    assert_equal(Expr["numpy.nansum axis 0"].monad(shaped).float_values, numpy_nansum(shaped, 0).float_values)
+    comptime assert Expr["numpy.nansum axis 0"].ast.error == ""
 
     with assert_raises(contains="numpy_nansum requires one argument"):
-        _ = Expr["numpy_nansum"].dyad(shaped, shaped)
+        _ = Expr["numpy.nansum"].dyad(shaped, shaped)
 
     var owned = numpy_nansum(shaped, 0)
     owned.float_values[0] = 99.

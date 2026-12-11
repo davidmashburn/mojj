@@ -1,6 +1,6 @@
 # Installed prepared row reduction
 
-The timed call reuses `mojj.prepare("numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset")` on native C-contiguous Float64 arrays. The region shares the eager reduction's floating-point grouping. Each operand still enters an owned native noun and each call returns a fresh ndarray. The row producer removes the full addition and difference arrays. It also avoids the eager broadcast and difference index calculations. Their individual contributions were not timed.
+The timed call reuses `mojj.prepare("numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset")` on native C-contiguous Float64 arrays. The region shares the eager reduction's floating-point grouping. Each operand still enters an owned native noun and each call returns a fresh ndarray. The row producer removes the full addition and difference arrays. It also avoids the eager broadcast and difference index calculations. Their individual contributions were not timed.
 
 | Rows × columns | Prepared region, µs | Same wheel forced eager, µs | Frozen eager wheel, µs |
 | --- | ---: | ---: | ---: |

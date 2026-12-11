@@ -74,7 +74,7 @@ specified shapes and values. It also
 copies the **validated file's actual stages** into a temporary instrumented
 phrase. That runs through the real parser/evaluator for every pair of extents
 0–4: 25 layouts and 225 displays. Rows, columns, offsets, derived values and
-shapes, `|:`, and `numpy_transpose` are checked against a nested-coordinate
+shapes, `|:`, and `numpy.transpose` are checked against a nested-coordinate
 oracle that does not use division/remainder. Checking intermediate displays
 helps distinguish a parser/operand-order error from a final-value coincidence.
 The generated Mojo session drivers are retained for inspection. An initial

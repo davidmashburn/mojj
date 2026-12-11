@@ -21,7 +21,7 @@ The schema adapter lives entirely in the trial.
 
 A second fixture masks exact sales and credit amounts `[30, 58, -3, -11]`
 with the table's Boolean billable column `[true, false, true, false]`.
-`numpy_multiply` accepts these Bool/Int64 nouns in either order and returns
+`numpy.multiply` accepts these Bool/Int64 nouns in either order and returns
 Int64 `[30, 0, -3, 0]`. Both a nonbillable sale and a nonbillable credit become
 zero. The checked sum is 27 cents, saved as `0.27` and read back exactly.
 Mask multiplication cannot overflow: each integer is multiplied by zero or

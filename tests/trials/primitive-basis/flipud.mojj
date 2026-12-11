@@ -9,7 +9,7 @@ rowPart is (outHeight minus 1) minus outRow
 sourceFlat is (rowPart times outWidth) plus outCol
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_flipud source
+numpy.flipud source
 
 source is 2 0 reshape 0
 outShape is shape source
@@ -22,7 +22,7 @@ rowPart is (outHeight minus 1) minus outRow
 sourceFlat is (rowPart times outWidth) plus outCol
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_flipud source
+numpy.flipud source
 
 source is 0 2 reshape 0
 outShape is shape source
@@ -35,4 +35,4 @@ rowPart is (outHeight minus 1) minus outRow
 sourceFlat is (rowPart times outWidth) plus outCol
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_flipud source
+numpy.flipud source

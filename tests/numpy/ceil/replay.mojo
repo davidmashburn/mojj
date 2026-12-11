@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_ceil"].describe(), "numpy_ceil")
+    assert_equal(Expr["numpy.ceil"].describe(), "numpy.ceil")
     var xs = Noun(List[Float64]([-1.5, -1., -0., 0., 1.5]))
     check_float(numpy_ceil(xs), Noun(List[Float64]([-1., -1., -0., 0., 2.])))
-    check_float(Expr["numpy_ceil"].monad(xs), Noun(List[Float64]([-1., -1., -0., 0., 2.])))
+    check_float(Expr["numpy.ceil"].monad(xs), Noun(List[Float64]([-1., -1., -0., 0., 2.])))
 
     check_float(numpy_ceil(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000))))
     check_float(numpy_ceil(Noun(bitcast[DType.float64](UInt64(0xfff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0xfff0000000000000))))
@@ -37,14 +37,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_ceil(empty), empty)
-    check_float(Expr["numpy_ceil"].monad(empty), empty)
+    check_float(Expr["numpy.ceil"].monad(empty), empty)
 
     var owned = numpy_ceil(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 1.25)
 
     with assert_raises(contains="numpy_ceil requires one argument"):
-        _ = Expr["numpy_ceil"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_ceil axis 0"].ast.error != ""
+        _ = Expr["numpy.ceil"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.ceil axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_ceil"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.ceil"].monad(Noun(List[Int]([1, 2])))

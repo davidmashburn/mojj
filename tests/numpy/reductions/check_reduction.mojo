@@ -40,12 +40,12 @@ def sum_overloads[
 def contract() raises:
     var y = repeated([0x4000000000000000, 0x4008000000000000], [2, 2])
     sum_overloads[jj.numpy_sum, jj.numpy_sum](y)
-    assert_equal(jj.Expr["numpy_mean of numpy_prod axis _1"].monad(y).as_float(), 6.)
+    assert_equal(jj.Expr["numpy.mean of numpy.prod axis _1"].monad(y).as_float(), 6.)
     assert_equal(y.as_floats(), List[Float64]([2., 3., 2., 3.]))
     with assert_raises(contains="requires one argument"):
-        _ = jj.Expr["numpy_prod"].dyad(y, y)
+        _ = jj.Expr["numpy.prod"].dyad(y, y)
     with assert_raises(contains="requires one argument"):
-        _ = jj.Expr["numpy_mean"].dyad(y, y)
+        _ = jj.Expr["numpy.mean"].dyad(y, y)
     with assert_raises(contains="require Float64"):
         _ = jj.numpy_mean(jj.Noun(True))
     with assert_raises(contains="require Float64"):

@@ -1,9 +1,9 @@
 # Float64 i1e
 
 `jj.I1e.apply(x)`, `jj.scipy_special_i1e(y)`, and the compiled phrase
-`scipy_special_i1e y` compute the exponentially scaled modified Bessel
+`scipy.special.i1e y` compute the exponentially scaled modified Bessel
 function of order one, `exp(-abs(x)) * I1(x)`, for real Float64 inputs.
-Installed Python uses `jj.prepare("scipy_special_i1e A")(A=A)` with NumPy;
+Installed Python uses `jj.prepare("scipy.special.i1e A")(A=A)` with NumPy;
 SciPy and mpmath are not runtime dependencies.
 
 The direct two-interval Cephes expansion comes from SciPy 1.18.0's XSF

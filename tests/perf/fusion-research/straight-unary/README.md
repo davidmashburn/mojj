@@ -1,6 +1,6 @@
 # Straight Float64 vector maps
 
-The public expression `numpy_cos of (numpy_absolute of numpy_sin)` previously took longer than its three eager maps on 32,768 atoms. This trial isolated two possible costs by changing the indexing and splitting the loop independently. The clearest gain came from removing checks that the loop bounds already establish. The production evaluator applies that change to straight vector regions. It reads one input, applies the existing scalar stages in order, and writes one result at the same index. Source and destination each have exactly the loop length. Bound arithmetic keeps its existing Float64 rounding fence.
+The public expression `numpy.cos of (numpy.absolute of numpy.sin)` previously took longer than its three eager maps on 32,768 atoms. This trial isolated two possible costs by changing the indexing and splitting the loop independently. The clearest gain came from removing checks that the loop bounds already establish. The production evaluator applies that change to straight vector regions. It reads one input, applies the existing scalar stages in order, and writes one result at the same index. Source and destination each have exactly the loop length. Bound arithmetic keeps its existing Float64 rounding fence.
 
 ## Generated code
 

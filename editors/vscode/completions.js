@@ -71,7 +71,7 @@ function registerCompletions(vscode, context) {
         }
       }
       for (const [label, { role, itemKind }] of entries) {
-        if (!prefix && /^(?:numpy|scipy)[_.]/.test(label)) continue;
+        if (!prefix && /^(?:numpy|scipy)\./.test(label)) continue;
         suggest(label, role, itemKind, "2");
       }
       return items;

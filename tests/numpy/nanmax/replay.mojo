@@ -51,12 +51,12 @@ def main() raises:
     with assert_raises(contains="no identity"):
         _ = numpy_nanmax(empty)
 
-    assert_equal(Expr["numpy_nanmax"].describe(), "numpy_nanmax")
-    assert_equal(Expr["numpy_nanmax axis 0"].monad(shaped).float_values, numpy_nanmax(shaped, 0).float_values)
-    comptime assert Expr["numpy_nanmax axis 0"].ast.error == ""
+    assert_equal(Expr["numpy.nanmax"].describe(), "numpy.nanmax")
+    assert_equal(Expr["numpy.nanmax axis 0"].monad(shaped).float_values, numpy_nanmax(shaped, 0).float_values)
+    comptime assert Expr["numpy.nanmax axis 0"].ast.error == ""
 
     with assert_raises(contains="numpy_nanmax requires one argument"):
-        _ = Expr["numpy_nanmax"].dyad(shaped, shaped)
+        _ = Expr["numpy.nanmax"].dyad(shaped, shaped)
 
     var owned = numpy_nanmax(shaped, 0)
     owned.float_values[0] = 99.

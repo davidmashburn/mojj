@@ -1,4 +1,4 @@
-"""Verify rank-2 flipud index construction against numpy_flipud and gather."""
+"""Verify rank-2 flipud index construction against numpy.flipud and gather."""
 from std.collections import List
 from std.testing import assert_equal
 

@@ -18,4 +18,4 @@ sourceFlat is partAB plus zCoord
 derived is outShape reshape sourceFlat gather ravel source
 derived
 |: source
-numpy_transpose source
+numpy.transpose source

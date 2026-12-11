@@ -20,15 +20,15 @@ def _check(actual: Noun, expected: Noun) raises:
 
 def check(x: Noun, y: Noun, expected: Noun) raises:
     _check(numpy_add(x, y), expected)
-    _check(Expr["numpy_add"].dyad(x, y), expected)
+    _check(Expr["numpy.add"].dyad(x, y), expected)
 
 
 def arithmetic(x: Noun, y: Noun, total: Noun, difference: Noun, product: Noun) raises:
     check(x, y, total)
     _check(numpy_subtract(x, y), difference)
-    _check(Expr["numpy_subtract"].dyad(x, y), difference)
+    _check(Expr["numpy.subtract"].dyad(x, y), difference)
     _check(numpy_multiply(x, y), product)
-    _check(Expr["numpy_multiply"].dyad(x, y), product)
+    _check(Expr["numpy.multiply"].dyad(x, y), product)
 
 
 def mismatch(x: Noun, y: Noun) raises:
@@ -39,7 +39,7 @@ def mismatch(x: Noun, y: Noun) raises:
     with assert_raises(contains="broadcast shape mismatch"):
         _ = numpy_add(x, y)
     with assert_raises(contains="broadcast shape mismatch"):
-        _ = Expr["numpy_add"].dyad(x, y)
+        _ = Expr["numpy.add"].dyad(x, y)
 
 
 def _reject_add_subtract(x: Noun, y: Noun) raises:
@@ -48,7 +48,7 @@ def _reject_add_subtract(x: Noun, y: Noun) raises:
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
         _ = numpy_add(x, y)
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
-        _ = Expr["numpy_add"].dyad(x, y)
+        _ = Expr["numpy.add"].dyad(x, y)
 
 
 def _reject_pair(x: Noun, y: Noun) raises:
@@ -56,7 +56,7 @@ def _reject_pair(x: Noun, y: Noun) raises:
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
         _ = numpy_multiply(x, y)
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
-        _ = Expr["numpy_multiply"].dyad(x, y)
+        _ = Expr["numpy.multiply"].dyad(x, y)
 
 
 def _reject_storage(x: Noun) raises:
@@ -68,10 +68,10 @@ def _reject_storage(x: Noun) raises:
 
 def check_contract() raises:
     var x = noun([Int.MAX, -1], [2])
-    _check(Expr["2 bind numpy_add"].monad(x), noun([Int.MIN + 1, 1], [2]))
-    _check(Expr["numpy_add bind 2"].monad(x), noun([Int.MIN + 1, 1], [2]))
+    _check(Expr["2 bind numpy.add"].monad(x), noun([Int.MIN + 1, 1], [2]))
+    _check(Expr["numpy.add bind 2"].monad(x), noun([Int.MIN + 1, 1], [2]))
     with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
-        _ = Expr["1 bind numpy_add"].monad(x)  # J literal 1 is Bool.
+        _ = Expr["1 bind numpy.add"].monad(x)  # J literal 1 is Bool.
     with assert_raises(contains="overflow"):
         _ = Expr["+"].dyad(Noun(Int.MAX), Noun(1))
     _reject_add_subtract(x, Noun(True))
@@ -83,9 +83,9 @@ def check_contract() raises:
     _reject_pair(Noun(1.0), Noun(True))
     _reject_pair(noun([], [0]), Noun(List[Float64]()))
     with assert_raises():
-        _ = Expr["2 bind numpy_add"].monad(Noun(List[Float64]([1.0])))
+        _ = Expr["2 bind numpy.add"].monad(Noun(List[Float64]([1.0])))
     with assert_raises():
-        _ = Expr["numpy_add bind 1.0"].monad(x)
+        _ = Expr["numpy.add bind 1.0"].monad(x)
     with assert_raises():
         _ = numpy_divide(x, x)
 

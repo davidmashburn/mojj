@@ -31,8 +31,8 @@ def equal(actual: Noun, expected: Noun) raises:
 def check(mask: Noun, values: Noun, expected: Noun) raises:
     equal(numpy_multiply(mask, values), expected)
     equal(numpy_multiply(values, mask), expected)
-    equal(Expr["numpy_multiply"].dyad(mask, values), expected)
-    equal(Expr["numpy_multiply"].dyad(values, mask), expected)
+    equal(Expr["numpy.multiply"].dyad(mask, values), expected)
+    equal(Expr["numpy.multiply"].dyad(values, mask), expected)
 
 
 def mismatch(mask: Noun, values: Noun) raises:
@@ -45,23 +45,23 @@ def reject(x: Noun, y: Noun, message: String = "Float64 or Int64 nouns of the sa
     with assert_raises(contains=message):
         _ = numpy_multiply(y, x)
     with assert_raises(contains=message):
-        _ = Expr["numpy_multiply"].dyad(x, y)
+        _ = Expr["numpy.multiply"].dyad(x, y)
     with assert_raises(contains=message):
-        _ = Expr["numpy_multiply"].dyad(y, x)
+        _ = Expr["numpy.multiply"].dyad(y, x)
 
 
 def check_contract() raises:
     var values = int_noun([Int.MIN, Int.MAX, -3, 0], [4])
     var mask = bool_noun([True, False, True, False], [4])
     var expected = int_noun([Int.MIN, 0, -3, 0], [4])
-    equal(Expr["(numpy_multiply bind 1) of numpy_multiply"].dyad(mask, values), expected)
-    equal(Expr["1 bind numpy_multiply"].monad(values), values)
-    equal(Expr["numpy_multiply bind 1"].monad(values), values)
-    equal(Expr["0 bind numpy_multiply"].monad(values), int_noun([0, 0, 0, 0], [4]))
-    equal(Expr["numpy_multiply bind 0"].monad(values), int_noun([0, 0, 0, 0], [4]))
-    equal(Expr["numpy_multiply bind _9223372036854775808"].monad(mask),
+    equal(Expr["(numpy.multiply bind 1) of numpy.multiply"].dyad(mask, values), expected)
+    equal(Expr["1 bind numpy.multiply"].monad(values), values)
+    equal(Expr["numpy.multiply bind 1"].monad(values), values)
+    equal(Expr["0 bind numpy.multiply"].monad(values), int_noun([0, 0, 0, 0], [4]))
+    equal(Expr["numpy.multiply bind 0"].monad(values), int_noun([0, 0, 0, 0], [4]))
+    equal(Expr["numpy.multiply bind _9223372036854775808"].monad(mask),
           int_noun([Int.MIN, 0, Int.MIN, 0], [4]))
-    assert_equal(Expr["numpy_multiply"].describe(), "numpy_multiply")
+    assert_equal(Expr["numpy.multiply"].describe(), "numpy.multiply")
     # Results own their data, even for an all-true mask.
     var result = numpy_multiply(Noun(True), values)
     result.int_values[0] = 7
@@ -114,4 +114,4 @@ def check_contract() raises:
     broken.dtype = NounDType(42)
     reject(broken, Noun(2))
     with assert_raises(contains="requires two arguments"):
-        _ = Expr["numpy_multiply"].monad(mask)
+        _ = Expr["numpy.multiply"].monad(mask)

@@ -10,7 +10,7 @@ colPart is (outWidth minus 1) minus outCol
 sourceFlat is (rowPart times outWidth) plus colPart
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_flip source
+numpy.flip source
 
 source is 2 0 reshape 0
 outShape is shape source
@@ -24,7 +24,7 @@ colPart is (outWidth minus 1) minus outCol
 sourceFlat is (rowPart times outWidth) plus colPart
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_flip source
+numpy.flip source
 
 source is 0 2 reshape 0
 outShape is shape source
@@ -38,4 +38,4 @@ colPart is (outWidth minus 1) minus outCol
 sourceFlat is (rowPart times outWidth) plus colPart
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_flip source
+numpy.flip source

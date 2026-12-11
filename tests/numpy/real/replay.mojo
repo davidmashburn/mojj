@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_real"].describe(), "numpy_real")
+    assert_equal(Expr["numpy.real"].describe(), "numpy.real")
     var xs = Noun(List[Float64]([-2., -0., 0., 1.5]))
     check_float(numpy_real(xs), xs)
-    check_float(Expr["numpy_real"].monad(xs), xs)
+    check_float(Expr["numpy.real"].monad(xs), xs)
 
     var patterns: List[UInt64] = [
         0x0,
@@ -37,7 +37,7 @@ def main() raises:
     for pattern in patterns:
         var value = Noun(bitcast[DType.float64](pattern))
         check_float(numpy_real(value), value)
-        check_float(Expr["numpy_real"].monad(value), value)
+        check_float(Expr["numpy.real"].monad(value), value)
 
     var snan = Noun(bitcast[DType.float64](UInt64(0x7ff8000000000021)))
     check_float(numpy_real(snan), snan)
@@ -50,14 +50,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_real(empty), empty)
-    check_float(Expr["numpy_real"].monad(empty), empty)
+    check_float(Expr["numpy.real"].monad(empty), empty)
 
     var owned = numpy_real(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -2.)
 
     with assert_raises(contains="numpy_real requires one argument"):
-        _ = Expr["numpy_real"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_real axis 0"].ast.error != ""
+        _ = Expr["numpy.real"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.real axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_real"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.real"].monad(Noun(List[Int]([1, 2])))

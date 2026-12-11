@@ -32,17 +32,17 @@ def main() raises:
     comptime five = UInt64(0x4014000000000000)
     comptime two = UInt64(0x4000000000000000)
 
-    assert_equal(Expr["numpy_hypot"].describe(), "numpy_hypot")
+    assert_equal(Expr["numpy.hypot"].describe(), "numpy.hypot")
 
     check_bits(
-        Expr["numpy_hypot"].dyad(
+        Expr["numpy.hypot"].dyad(
             noun(List[UInt64]([three]), List[Int]()),
             noun(List[UInt64]([four]), List[Int]()),
         ),
         five,
     )
     check_bits(
-        Expr["numpy_hypot"].dyad(
+        Expr["numpy.hypot"].dyad(
             noun(List[UInt64]([four]), List[Int]()),
             noun(List[UInt64]([three]), List[Int]()),
         ),
@@ -56,7 +56,7 @@ def main() raises:
         (neg_zero, neg_zero),
     ]):
         check_bits(
-            Expr["numpy_hypot"].dyad(
+            Expr["numpy.hypot"].dyad(
                 noun(List[UInt64]([left_bits]), List[Int]()),
                 noun(List[UInt64]([right_bits]), List[Int]()),
             ),
@@ -64,14 +64,14 @@ def main() raises:
         )
 
     check_bits(
-        Expr["numpy_hypot"].dyad(
+        Expr["numpy.hypot"].dyad(
             noun(List[UInt64]([one]), List[Int]()),
             noun(List[UInt64]([neg_zero]), List[Int]()),
         ),
         one,
     )
     check_bits(
-        Expr["numpy_hypot"].dyad(
+        Expr["numpy.hypot"].dyad(
             noun(List[UInt64]([neg_one]), List[Int]()),
             noun(List[UInt64]([pos_zero]), List[Int]()),
         ),
@@ -79,31 +79,31 @@ def main() raises:
     )
 
     check_bits(
-        Expr["numpy_hypot"].dyad(
+        Expr["numpy.hypot"].dyad(
             noun(List[UInt64]([pos_inf]), List[Int]()),
             noun(List[UInt64]([pos_zero]), List[Int]()),
         ),
         pos_inf,
     )
     check_bits(
-        Expr["numpy_hypot"].dyad(
+        Expr["numpy.hypot"].dyad(
             noun(List[UInt64]([pos_inf]), List[Int]()),
             noun(List[UInt64]([quiet_nan]), List[Int]()),
         ),
         pos_inf,
     )
 
-    var nan_left = Expr["numpy_hypot"].dyad(
+    var nan_left = Expr["numpy.hypot"].dyad(
         noun(List[UInt64]([quiet_nan]), List[Int]()),
         noun(List[UInt64]([one]), List[Int]()),
     )
     assert_true(isnan(nan_left.float_value))
-    var nan_right = Expr["numpy_hypot"].dyad(
+    var nan_right = Expr["numpy.hypot"].dyad(
         noun(List[UInt64]([one]), List[Int]()),
         noun(List[UInt64]([quiet_nan]), List[Int]()),
     )
     assert_true(isnan(nan_right.float_value))
-    var nan_both = Expr["numpy_hypot"].dyad(
+    var nan_both = Expr["numpy.hypot"].dyad(
         noun(List[UInt64]([quiet_nan]), List[Int]()),
         noun(List[UInt64]([quiet_nan]), List[Int]()),
     )
@@ -111,7 +111,7 @@ def main() raises:
 
     var left = noun(List[UInt64]([three, three]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([four, pos_zero]), List[Int]([2]))
-    var broadcasted = Expr["numpy_hypot"].dyad(left, right)
+    var broadcasted = Expr["numpy.hypot"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), five)
     check_bits(Noun(broadcasted.float_values[1]), three)
@@ -120,22 +120,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_hypot"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.hypot"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_hypot"].dyad(left, right)
+    var owned = Expr["numpy.hypot"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), three)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), four)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_hypot"].dyad(
+        _ = Expr["numpy.hypot"].dyad(
             noun(List[UInt64]([one, two, UInt64(0x4008000000000000)]), List[Int]([3])),
             noun(List[UInt64]([one, two]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_hypot requires two arguments"):
-        _ = Expr["numpy_hypot"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.hypot"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_hypot"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_hypot axis 0"].ast.error != ""
+        _ = Expr["numpy.hypot"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.hypot axis 0"].ast.error != ""

@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_trunc"].describe(), "numpy_trunc")
+    assert_equal(Expr["numpy.trunc"].describe(), "numpy.trunc")
     var xs = Noun(List[Float64]([-1.5, -1., -0., 0., 1.5]))
     check_float(numpy_trunc(xs), Noun(List[Float64]([-1., -1., -0., 0., 1.])))
-    check_float(Expr["numpy_trunc"].monad(xs), Noun(List[Float64]([-1., -1., -0., 0., 1.])))
+    check_float(Expr["numpy.trunc"].monad(xs), Noun(List[Float64]([-1., -1., -0., 0., 1.])))
 
     check_float(numpy_trunc(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000))))
     check_float(numpy_trunc(Noun(bitcast[DType.float64](UInt64(0xfff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0xfff0000000000000))))
@@ -37,14 +37,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_trunc(empty), empty)
-    check_float(Expr["numpy_trunc"].monad(empty), empty)
+    check_float(Expr["numpy.trunc"].monad(empty), empty)
 
     var owned = numpy_trunc(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 1.25)
 
     with assert_raises(contains="numpy_trunc requires one argument"):
-        _ = Expr["numpy_trunc"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_trunc axis 0"].ast.error != ""
+        _ = Expr["numpy.trunc"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.trunc axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_trunc"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.trunc"].monad(Noun(List[Int]([1, 2])))

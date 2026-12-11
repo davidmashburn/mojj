@@ -58,12 +58,12 @@ def main() raises:
     assert_equal(bits(numpy_nanmean(empty_axis, 0).float_values[0]), UInt64(0x7FF8000000000000))
     assert_equal(bits(numpy_nanmean(empty_axis, 0).float_values[1]), UInt64(0x7FF8000000000000))
 
-    assert_equal(Expr["numpy_nanmean"].describe(), "numpy_nanmean")
-    assert_equal(Expr["numpy_nanmean axis 0"].monad(shaped).float_values, numpy_nanmean(shaped, 0).float_values)
-    comptime assert Expr["numpy_nanmean axis 0"].ast.error == ""
+    assert_equal(Expr["numpy.nanmean"].describe(), "numpy.nanmean")
+    assert_equal(Expr["numpy.nanmean axis 0"].monad(shaped).float_values, numpy_nanmean(shaped, 0).float_values)
+    comptime assert Expr["numpy.nanmean axis 0"].ast.error == ""
 
     with assert_raises(contains="numpy_nanmean requires one argument"):
-        _ = Expr["numpy_nanmean"].dyad(shaped, shaped)
+        _ = Expr["numpy.nanmean"].dyad(shaped, shaped)
 
     var owned = numpy_nanmean(shaped, 0)
     owned.float_values[0] = 99.

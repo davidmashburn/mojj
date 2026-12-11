@@ -21,7 +21,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "prepared-borrow"))
 from timing import load_install
 
-SOURCE = "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset"
+SOURCE = "numpy.sum axis 1 numpy.sqrt numpy.absolute A numpy.subtract offset"
 
 
 class TrialStatus(IntEnum):

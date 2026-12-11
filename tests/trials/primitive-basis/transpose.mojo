@@ -1,4 +1,4 @@
-"""Verify rank-2 transpose index construction against numpy_transpose and gather."""
+"""Verify rank-2 transpose index construction against numpy.transpose and gather."""
 from std.collections import List
 from std.testing import assert_equal
 

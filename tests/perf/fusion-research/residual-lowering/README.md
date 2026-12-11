@@ -1,7 +1,7 @@
 # Extracting a prepared residual region (A3)
 
 This bounded experiment lowers the **real parser/binder output** for
-`numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset` to a
+`numpy.sum axis 1 numpy.sqrt numpy.absolute A numpy.subtract offset` to a
 reusable region call. It changes no shared source or public API. It advances
 the extraction/preparation/size questions left open by
 [`prepared-residual`](../prepared-residual/README.md), rather than repeating

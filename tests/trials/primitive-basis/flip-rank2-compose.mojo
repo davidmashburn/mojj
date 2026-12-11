@@ -1,4 +1,4 @@
-"""Verify numpy_flipud numpy_fliplr matches monadic numpy_flip on rank-2."""
+"""Verify numpy.flipud numpy.fliplr matches monadic numpy.flip on rank-2."""
 from std.collections import List
 from std.testing import assert_equal
 

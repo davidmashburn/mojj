@@ -28,10 +28,10 @@ def operands(shape, axis, producer):
 
 
 def sentence(reducer, axis, producer):
-    operand = "A numpy_add offset" if producer != "diff" else "A"
+    operand = "A numpy.add offset" if producer != "diff" else "A"
     if producer != "add":
-        operand = f"numpy_diff axis {axis} {operand}"
-    return f"numpy_{reducer.__name__} axis {axis} {operand}"
+        operand = f"numpy.diff axis {axis} {operand}"
+    return f"numpy.{reducer.__name__} axis {axis} {operand}"
 
 
 def sample(jj, reducer, axis, producer, matrix, offset, repeats, eager):

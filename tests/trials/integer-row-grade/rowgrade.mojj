@@ -1,6 +1,6 @@
 parent is (0 bind gather) of transpose
 orderKey is (1 bind gather) of transpose
-upColumn is numpy_argsort
+upColumn is numpy.argsort
 downColumn is upColumn of (_1 bind minus)
 secondaryUp is upColumn of orderKey
 secondaryDown is downColumn of orderKey

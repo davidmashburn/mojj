@@ -62,12 +62,12 @@ def main() raises:
     var empty_axis = Noun(List[Float64](capacity=0)).with_shape([0, 2])
     assert_equal(numpy_nanprod(empty_axis, 0).float_values, [one, one])
 
-    assert_equal(Expr["numpy_nanprod"].describe(), "numpy_nanprod")
-    assert_equal(Expr["numpy_nanprod axis 0"].monad(shaped).float_values, numpy_nanprod(shaped, 0).float_values)
-    comptime assert Expr["numpy_nanprod axis 0"].ast.error == ""
+    assert_equal(Expr["numpy.nanprod"].describe(), "numpy.nanprod")
+    assert_equal(Expr["numpy.nanprod axis 0"].monad(shaped).float_values, numpy_nanprod(shaped, 0).float_values)
+    comptime assert Expr["numpy.nanprod axis 0"].ast.error == ""
 
     with assert_raises(contains="numpy_nanprod requires one argument"):
-        _ = Expr["numpy_nanprod"].dyad(shaped, shaped)
+        _ = Expr["numpy.nanprod"].dyad(shaped, shaped)
 
     var owned = numpy_nanprod(shaped, 0)
     owned.float_values[0] = 99.

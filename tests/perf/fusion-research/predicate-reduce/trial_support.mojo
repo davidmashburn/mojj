@@ -15,19 +15,19 @@ def phrase[producer: StringLiteral, consumer: StringLiteral, fused: Bool](y: Nou
 
 def reduce[producer: StringLiteral, kind: Int, fused: Bool](y: Noun) raises -> Noun:
     comptime if kind == _Truth.ANY:
-        return phrase[producer, "numpy_any", fused](y)
+        return phrase[producer, "numpy.any", fused](y)
     elif kind == _Truth.ALL:
-        return phrase[producer, "numpy_all", fused](y)
+        return phrase[producer, "numpy.all", fused](y)
     else:
-        return phrase[producer, "numpy_count_nonzero", fused](y)
+        return phrase[producer, "numpy.count_nonzero", fused](y)
 
 
 def evaluate[predicate: Int, kind: Int, fused: Bool](y: Noun) raises -> Noun:
     comptime if predicate == _Predicate.FINITE:
-        return reduce["numpy_isfinite", kind, fused](y)
+        return reduce["numpy.isfinite", kind, fused](y)
     elif predicate == _Predicate.INFINITE:
-        return reduce["numpy_isinf", kind, fused](y)
+        return reduce["numpy.isinf", kind, fused](y)
     elif predicate == _Predicate.NAN:
-        return reduce["numpy_isnan", kind, fused](y)
+        return reduce["numpy.isnan", kind, fused](y)
     else:
-        return reduce["numpy_signbit", kind, fused](y)
+        return reduce["numpy.signbit", kind, fused](y)

@@ -43,7 +43,7 @@ def _flip(y: Noun, axes: List[Int], all_axes: Bool) raises -> Noun:
     for value in axes:
         var axis = _axis(y.rank, value)
         if selected[axis]:
-            raise Error("numpy_flip axes must be distinct")
+            raise Error("numpy.flip axes must be distinct")
         selected[axis] = True
     if y.length() < 2:
         return y.copy()

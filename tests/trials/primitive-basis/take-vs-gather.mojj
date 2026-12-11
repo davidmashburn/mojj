@@ -12,6 +12,6 @@ sourceFlat is colPart plus outRow
 indices is outShape reshape sourceFlat
 derived is indices gather ravel source
 indices
-numpy_transpose source
+numpy.transpose source
 derived
-source numpy_take indices
+source numpy.take indices

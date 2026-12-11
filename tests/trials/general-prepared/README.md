@@ -30,7 +30,7 @@ implementation of the filter are needed.
 `trial.py` imports a freshly built and installed local wheel using Python
 `-I -S`, outside both the source tree and wheel build tree. NumPy is absent.
 It runs installed `jj.prepare("square")` successfully, prepares the named
-scientific control `sales numpy_add offset`, and attempts the desired sentences
+scientific control `sales numpy.add offset`, and attempts the desired sentences
 `billable # sales` and `billable copy sales`. Both must fail at preparation.
 Both report `unsupported scientific operation at byte 9`. The exact installed
 diagnostics are retained in `results.json`.

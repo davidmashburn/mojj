@@ -85,10 +85,10 @@ Set `NO_COLOR=1` for plain input. Scripts, redirected output, and terminals with
 To see which arguments belong to each verb, save the parser’s view as an HTML file and open it in a browser.
 
 ```sh
-pixi run mojj explain --html 'numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset' > phrase.html
+pixi run mojj explain --html 'numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset' > phrase.html
 ```
 
-In the preview, `numpy_sum` has the verb color, `axis` the conjunction color, and `1` the noun color. A thin underline joins them into one derived verb. Read the applications from the right. First, `A numpy_add offset` is a dyadic application. Then `numpy_diff axis 1` applies to its result, and `numpy_sum axis 1` applies to that result. Each monadic application has its own underline. Open **Inspect** to read the group names and their exact source text.
+In the preview, `numpy.sum` has the verb color, `axis` the conjunction color, and `1` the noun color. A thin underline joins them into one derived verb. Read the applications from the right. First, `A numpy.add offset` is a dyadic application. Then `numpy.diff axis 1` applies to its result, and `numpy.sum axis 1` applies to that result. Each monadic application has its own underline. Open **Inspect** to read the group names and their exact source text.
 
 Try `(+ *:) 3` to see a hook inside a monadic application, or `X (+ * -) Y` to see a fork inside a dyadic application. Only the written phrase is analyzed. Names can stand for data you have yet to define.
 
@@ -161,7 +161,7 @@ Mojo also accepts a triple-quoted string for a single Mojj phrase. Line breaks s
     <em>2</em> <em>4</em> <em>6</em> <em>8</em>
 )"""]().as_ints())  # [6, 14]</code></pre>
 
-Session names start with an ASCII letter and can contain letters, digits, and underscores. Mojj vocabulary words are reserved. Assignment stores scalars, arrays, and verbs. Use literals for noun operands inside a verb definition, such as the rank in `sum rank 1`. To give a verb a reusable name in Mojo, use a compile-time `Expr` as shown in the [words walkthrough](WORDS.md#run-it-as-a-program). Each input phrase is subject to the library’s [syntax limits](SYNTAX.md#bounds-and-validation).
+Session names start with an ASCII letter and can contain letters, digits, and underscores. Registered Mojj vocabulary words are reserved. Scientific operations use the exact qualified vocabulary; flat spellings such as `numpy_sum` are ordinary local names. Assignment stores scalars, arrays, and verbs. Use literals for noun operands inside a verb definition, such as the rank in `sum rank 1`. To give a verb a reusable name in Mojo, use a compile-time `Expr` as shown in the [words walkthrough](WORDS.md#run-it-as-a-program). Each input phrase is subject to the library’s [syntax limits](SYNTAX.md#bounds-and-validation).
 
 ## Primitive-basis trial tasks
 

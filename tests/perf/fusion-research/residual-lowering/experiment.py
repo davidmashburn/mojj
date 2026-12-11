@@ -24,7 +24,7 @@ from lowering import Status, load_library, lower_prepared, match, prepare
 sys.path.insert(0, str(HERE.parent / "prepared-borrow"))
 from timing import load_install
 
-SOURCE = "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset"
+SOURCE = "numpy.sum axis 1 numpy.sqrt numpy.absolute A numpy.subtract offset"
 
 
 def exact(a, b):
@@ -143,7 +143,7 @@ def verify(module, library, out):
                                       ("swapped-symbol-spellings", "offset", "A", 1),
                                       ("signed-axis", "samples2", "center3", -1)):
         axis_literal = str(axis).replace("-", "_")
-        source = f"numpy_sum axis {axis_literal} numpy_sqrt numpy_absolute {left} numpy_subtract {right}"
+        source = f"numpy.sum axis {axis_literal} numpy.sqrt numpy.absolute {left} numpy.subtract {right}"
         functions = bind(label, source, True)
         check(label, a, b, functions=functions, names=(left, right), axis=axis)
     self_eager, self_trial, self_plan = bind("same-symbol", SOURCE.replace("offset", "A"), True)
@@ -204,15 +204,15 @@ def verify(module, library, out):
         records.append(dict(case="guard-" + label, status="pass", error=list(actual)))
 
     negatives = {
-        "operation-order": SOURCE.replace("numpy_sqrt numpy_absolute", "numpy_absolute numpy_sqrt"),
+        "operation-order": SOURCE.replace("numpy.sqrt numpy.absolute", "numpy.absolute numpy.sqrt"),
         "axis-zero": SOURCE.replace("axis 1", "axis 0"),
         "axis-minus-two": SOURCE.replace("axis 1", "axis _2"),
         "invalid-axis": SOURCE.replace("axis 1", "axis 2"),
-        "different-reducer": SOURCE.replace("numpy_sum", "numpy_mean"),
-        "different-dyad": SOURCE.replace("numpy_subtract", "numpy_multiply"),
-        "missing-map": SOURCE.replace("numpy_sqrt ", ""),
-        "extra-map": SOURCE.replace("numpy_absolute", "numpy_absolute numpy_absolute"),
-        "computed-operand": SOURCE.replace("numpy_subtract offset", "numpy_subtract numpy_absolute offset"),
+        "different-reducer": SOURCE.replace("numpy.sum", "numpy.mean"),
+        "different-dyad": SOURCE.replace("numpy.subtract", "numpy.multiply"),
+        "missing-map": SOURCE.replace("numpy.sqrt ", ""),
+        "extra-map": SOURCE.replace("numpy.absolute", "numpy.absolute numpy.absolute"),
+        "computed-operand": SOURCE.replace("numpy.subtract offset", "numpy.subtract numpy.absolute offset"),
     }
     for label, source in negatives.items():
         control, trial, _ = bind(label, source, False)

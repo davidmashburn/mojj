@@ -58,7 +58,7 @@ the weighted class loss
 positive weights `[0.75,1.25,0.5,1.5]`. The caller subtracts the selected-logit
 cotangent **in addition to** applying the supplied logsumexp rule. Its logit
 cotangent is `weight_i * (p_ij - 1[j == label_i])`; rows sum to zero. The
-log-probabilities also agree with the existing `scipy_special_log_softmax`.
+log-probabilities also agree with the existing `scipy.special.log_softmax`.
 This caller is a fixed small example, not a classifier abstraction or trainer.
 
 ## Contract and checks
@@ -110,7 +110,7 @@ particular rule and caller; they are not a proof over every accepted Float64
 input or of machine-rounding derivatives.
 
 This trial calls the reverse rule manually. Its negative control,
-`unsupported.mojo`, puts `scipy_special_logsumexp axis 1` in an
+`unsupported.mojo`, puts `scipy.special.logsumexp axis 1` in an
 `ArrayGrad` sentence without supplying a callback. That specialization
 still fails compilation with “no array gradient rule for monad.”
 

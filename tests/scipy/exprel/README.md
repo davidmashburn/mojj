@@ -2,9 +2,9 @@
 
 `jj.Exprel.apply(x)` evaluates `(exp(x) - 1) / x` using the existing
 `Expm1` kernel. `jj.scipy_special_exprel(y)` and the compiled phrase
-`jj.Expr["scipy_special_exprel"]` preserve Float64 noun shapes, including
+`jj.Expr["scipy.special.exprel"]` preserve Float64 noun shapes, including
 empty axes. The installed Python sentence
-`jj.prepare("scipy_special_exprel A")(A=A)` follows the existing rank-zero,
+`jj.prepare("scipy.special.exprel A")(A=A)` follows the existing rank-zero,
 vector and matrix ndarray contract. Neither the Mojo kernel nor prepared
 evaluation calls Python SciPy.
 
@@ -20,7 +20,7 @@ argument at the cutoff and its lower neighbor remain finite.
 uses `expm1(x)/x` outside the tiny-unity band. Mojj explicitly pins the
 overflow boundary rather than relying on a backend's overflowing `expm1`.
 The scalar operator describes itself as `exprel`; the noun verb retains
-the full `scipy_special_exprel` name. Unary registry index 46 is appended
+the full `scipy.special.exprel` name. Unary registry index 46 is appended
 after the existing entries, preserving prepared-program opcode meanings.
 
 ## Verification

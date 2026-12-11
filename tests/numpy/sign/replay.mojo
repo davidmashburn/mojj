@@ -18,9 +18,9 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_sign"].describe(), "numpy_sign")
+    assert_equal(Expr["numpy.sign"].describe(), "numpy.sign")
     var xs = Noun(List[Float64]([-2., -0., 0., 3.])).with_shape([2, 2])
-    check_float(Expr["numpy_sign"].monad(xs), Noun(List[Float64]([-1., -0., 0., 1.])).with_shape([2, 2]))
+    check_float(Expr["numpy.sign"].monad(xs), Noun(List[Float64]([-1., -0., 0., 1.])).with_shape([2, 2]))
     check_float(numpy_sign(xs), Noun(List[Float64]([-1., -0., 0., 1.])).with_shape([2, 2]))
     check_float(numpy_sign(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))), Noun(1.))
     check_float(numpy_sign(Noun(bitcast[DType.float64](UInt64(0xfff0000000000000)))), Noun(-1.))
@@ -36,14 +36,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_sign(empty), empty)
-    check_float(Expr["numpy_sign"].monad(empty), empty)
+    check_float(Expr["numpy.sign"].monad(empty), empty)
 
     var owned = numpy_sign(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 1.)
 
     with assert_raises(contains="numpy_sign requires one argument"):
-        _ = Expr["numpy_sign"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_sign axis 0"].ast.error != ""
+        _ = Expr["numpy.sign"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.sign axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_sign"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.sign"].monad(Noun(List[Int]([1, 2])))

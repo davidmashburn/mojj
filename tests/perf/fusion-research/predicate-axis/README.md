@@ -1,8 +1,8 @@
 # Signed-axis reductions of NumPy classifiers
 
-`numpy_any axis _1 of numpy_isnan` scans each contiguous lane directly and stops at its first NaN. The same evaluator handles the other three total classifiers and the `numpy_all` and `numpy_count_nonzero` consumers. A lane is contiguous when every trailing extent is one, including when the selected axis is last. Float64 classifiers and Int64 sign tests use the existing scalar truth-reduction loop. Each Bool classification and each remaining Int64 classification is constant for its dtype. These cases fill the output from the selected extent, on any axis.
+`numpy.any axis _1 of numpy.isnan` scans each contiguous lane directly and stops at its first NaN. The same evaluator handles the other three total classifiers and the `numpy.all` and `numpy.count_nonzero` consumers. A lane is contiguous when every trailing extent is one, including when the selected axis is last. Float64 classifiers and Int64 sign tests use the existing scalar truth-reduction loop. Each Bool classification and each remaining Int64 classification is constant for its dtype. These cases fill the output from the selected extent, on any axis.
 
-A strided, data-dependent classifier uses the two original verbs. An invalid shape, storage or dtype still raises the producer's error before an axis error. The compiler recognizes only the four named total predicates in a direct monadic composition. For example, `numpy_any axis _1 of square` still reports a late integer overflow.
+A strided, data-dependent classifier uses the two original verbs. An invalid shape, storage or dtype still raises the producer's error before an axis error. The compiler recognizes only the four named total predicates in a direct monadic composition. For example, `numpy.any axis _1 of square` still reports a late integer overflow.
 
 ## Results
 

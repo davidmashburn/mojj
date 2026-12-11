@@ -116,10 +116,10 @@ def main() raises:
     var seed = Int(args[1]) if timed else 0
     var domain = Int(args[2]) if timed else 0
     print("source,seed,domain,n,block,schedule,reps,total_ns,cpu_ticks,sink")
-    trial["numpy_cos of (numpy_absolute of numpy_sin)"](seed, timed, domain)
-    trial["numpy_sin of (numpy_absolute of numpy_cos)"](seed, timed, domain)
+    trial["numpy.cos of (numpy.absolute of numpy.sin)"](seed, timed, domain)
+    trial["numpy.sin of (numpy.absolute of numpy.cos)"](seed, timed, domain)
     if domain == 3 or not timed:
-        trial["numpy_absolute of (numpy_sqrt of numpy_absolute)"](seed, timed, domain)
+        trial["numpy.absolute of (numpy.sqrt of numpy.absolute)"](seed, timed, domain)
     if domain != 2:
-        trial["numpy_log1p of (numpy_absolute of numpy_expm1)"](seed, timed, domain)
-    trial["numpy_sqrt of (numpy_absolute of numpy_sin)"](seed, timed, domain)
+        trial["numpy.log1p of (numpy.absolute of numpy.expm1)"](seed, timed, domain)
+    trial["numpy.sqrt of (numpy.absolute of numpy.sin)"](seed, timed, domain)

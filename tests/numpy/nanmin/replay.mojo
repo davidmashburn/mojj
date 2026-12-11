@@ -52,12 +52,12 @@ def main() raises:
     with assert_raises(contains="no identity"):
         _ = numpy_nanmin(empty)
 
-    assert_equal(Expr["numpy_nanmin"].describe(), "numpy_nanmin")
-    assert_equal(Expr["numpy_nanmin axis 0"].monad(shaped).float_values, numpy_nanmin(shaped, 0).float_values)
-    comptime assert Expr["numpy_nanmin axis 0"].ast.error == ""
+    assert_equal(Expr["numpy.nanmin"].describe(), "numpy.nanmin")
+    assert_equal(Expr["numpy.nanmin axis 0"].monad(shaped).float_values, numpy_nanmin(shaped, 0).float_values)
+    comptime assert Expr["numpy.nanmin axis 0"].ast.error == ""
 
     with assert_raises(contains="numpy_nanmin requires one argument"):
-        _ = Expr["numpy_nanmin"].dyad(shaped, shaped)
+        _ = Expr["numpy.nanmin"].dyad(shaped, shaped)
 
     var owned = numpy_nanmin(shaped, 0)
     owned.float_values[0] = 99.

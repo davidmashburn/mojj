@@ -1,7 +1,7 @@
 # Float64 vector grade and NaN boundary (J3)
 
 [grade.mojj](grade.mojj) contains two verbs composed entirely from existing
-words. Ascending grade is `numpy_argsort`. Descending stably grades the
+words. Ascending grade is `numpy.argsort`. Descending stably grades the
 reversed input, maps those indices back to original positions, then reverses
 the result. The two reversals preserve input order within ties. Reversing
 ascending grade alone would reverse tied rows too.
@@ -95,7 +95,7 @@ fail. Divergences are required to match the distinct oracle predictions;
 unexpected behavior in either runtime fails. The four actual sample display
 lines are evaluated through Mojj's Session API as well.
 
-The negative control evaluates `reverse of numpy_argsort` on 17 identical
+The negative control evaluates `reverse of numpy.argsort` on 17 identical
 keys with distinct reverse-ordered IDs. Its gathered keys are correct, but
 the same assertion used for real outputs rejects both the reversed index
 permutation and reversed IDs. A separate duplicate-ID case prevents ID

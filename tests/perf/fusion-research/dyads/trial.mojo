@@ -8,10 +8,10 @@ from std.time import perf_counter_ns
 from mojj import Expr, Noun, numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 
 
-comptime mixed = "(3.0 bind numpy_divide) of ((numpy_multiply bind _0.25) of (2.0 bind numpy_subtract))"
-comptime second = "(numpy_divide bind 7.0) of (numpy_diff of (numpy_diff of (numpy_subtract bind 0.125)))"
-comptime prior = "(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add))"
-comptime third = "numpy_diff of (numpy_diff of (numpy_diff of (0.5 bind numpy_multiply)))"
+comptime mixed = "(3.0 bind numpy.divide) of ((numpy.multiply bind _0.25) of (2.0 bind numpy.subtract))"
+comptime second = "(numpy.divide bind 7.0) of (numpy.diff of (numpy.diff of (numpy.subtract bind 0.125)))"
+comptime prior = "(numpy.add bind 0.125) of ((numpy.diff axis _1) of (2.5 bind numpy.add))"
+comptime third = "numpy.diff of (numpy.diff of (numpy.diff of (0.5 bind numpy.multiply)))"
 
 
 def evaluate[source: StringLiteral, planned: Bool](x: Noun) raises -> Noun:

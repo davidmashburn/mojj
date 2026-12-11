@@ -1,13 +1,13 @@
 # Float64 cbrt (SciPy)
 
-`scipy_special_cbrt y`, `jj.scipy_special_cbrt(y)`, and installed
-`jj.prepare("scipy_special_cbrt A")(A=A)` preserve shape and apply the shared
-`_Libm["cbrt"]` scalar operator already used by `numpy_cbrt`. The 54 frozen witnesses check finite nonzero results within four ULP of each of three references: exact-input mathematical rounding, NumPy 2.5.5, and SciPy 1.18.0. The larger macOS arm64 trial observed at most one ULP across 45,612 inputs.
+`scipy.special.cbrt y`, `jj.scipy_special_cbrt(y)`, and installed
+`jj.prepare("scipy.special.cbrt A")(A=A)` preserve shape and apply the shared
+`_Libm["cbrt"]` scalar operator already used by `numpy.cbrt`. The 54 frozen witnesses check finite nonzero results within four ULP of each of three references: exact-input mathematical rounding, NumPy 2.5.5, and SciPy 1.18.0. The larger macOS arm64 trial observed at most one ULP across 45,612 inputs.
 
 Signed real cube root: finite nonzero outputs are odd (`cbrt(-x) = -cbrt(x)`),
 and signed zero, signed infinity, and NaN classifications follow NumPy.
 
-The shared unary registry appends index 54 (`scipy_special_cbrt`); indices 0
+The shared unary registry appends index 54 (`scipy.special.cbrt`); indices 0
 through 53 remain frozen by earlier replays. This is a monadic verb with no axis
 modifier.
 

@@ -24,7 +24,7 @@ def check_point(x: UInt64, expected: UInt64) raises:
     var value = bitcast[DType.float64](x)
     check_bits(Softplus.apply(value), expected)
     check_bits(scipy_special_softplus(Noun(value)).as_float(), expected)
-    check_bits(Expr["scipy_special_softplus"].monad(Noun(value)).as_float(), expected)
+    check_bits(Expr["scipy.special.softplus"].monad(Noun(value)).as_float(), expected)
 
 
 def same(actual: Noun, expected: Noun) raises:
@@ -44,26 +44,26 @@ def check_shapes() raises:
             expected.append(Softplus.apply(x))
         var want = Noun(expected).with_shape(dims)
         same(scipy_special_softplus(values), want)
-        same(Expr["scipy_special_softplus"].monad(values), want)
-        same(Expr["scipy_special_softplus of numpy_positive"].monad(values), want)
+        same(Expr["scipy.special.softplus"].monad(values), want)
+        same(Expr["scipy.special.softplus of numpy.positive"].monad(values), want)
         var owned = scipy_special_softplus(values)
         owned.float_values[0] = 42.
         assert_equal(values.float_values[0], -745.)
     for dims in [List[Int]([0]), List[Int]([0, 3]), List[Int]([2, 0]), List[Int]([2, 0, 3])]:
         var empty = Noun(List[Float64]()).with_shape(dims)
         same(scipy_special_softplus(empty), empty)
-        same(Expr["scipy_special_softplus"].monad(empty), empty)
-        same(Expr["scipy_special_softplus of numpy_positive"].monad(empty), empty)
+        same(Expr["scipy.special.softplus"].monad(empty), empty)
+        same(Expr["scipy.special.softplus of numpy.positive"].monad(empty), empty)
     for value in [Noun(1), Noun(List[Int]([1, 2]))]:
         with assert_raises(contains="Float64"):
             _ = scipy_special_softplus(value)
         with assert_raises(contains="Float64"):
-            _ = Expr["scipy_special_softplus"].monad(value)
+            _ = Expr["scipy.special.softplus"].monad(value)
     with assert_raises(contains="scipy_special_softplus requires one argument"):
-        _ = Expr["scipy_special_softplus"].dyad(Noun(1.), Noun(2.))
-    comptime assert Expr["scipy_special_softplus axis 0"].ast.error != ""
+        _ = Expr["scipy.special.softplus"].dyad(Noun(1.), Noun(2.))
+    comptime assert Expr["scipy.special.softplus axis 0"].ast.error != ""
     assert_equal(Softplus.describe(), "softplus")
-    assert_equal(Expr["scipy_special_softplus"].describe(), "scipy_special_softplus")
+    assert_equal(Expr["scipy.special.softplus"].describe(), "scipy.special.softplus")
     # Installed prepared programs serialize unary indices: append only.
     comptime assert UnaryRegistry.index("scipy_special_exprel") == 46
     comptime assert UnaryRegistry.index("scipy_special_softplus") == 47

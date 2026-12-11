@@ -63,27 +63,27 @@ Dyadic `copy` repeats **existing** atoms; it does not synthesize `0, 1, …, n�
 | `plus prefix 3 reshape 1.0` | `shape [3, 3] [1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0]` | Monadic `plus prefix` lists the prefixes, padded with zeros; it does not sum them |
 | `plus insert prefix 3 reshape increment 0` | `[1, 2, 3]` Int64 | J's `+/\` is an inclusive running sum, but it bills `prefix`, which is `native-only` in [inventory.md](inventory.md) |
 
-The last two rows are spot checks. No J-core scan is checked in; [section 4](#4-avoiding-numpy_cumsum) applies `plus insert prefix` to `2 3`.
+The last two rows are spot checks. No J-core scan is checked in; [section 4](#4-avoiding-numpy.cumsum) applies `plus insert prefix` to `2 3`.
 
 ### 3. Partial phrase: inclusive prefix on ones (tested)
 
-`numpy_cumsum` flattens its argument in row-major order and returns the running sums as a vector. Applied to ones shaped like the extent, it numbers the sites `1 … n` in row-major order. Decrementing gives `0 … n−1`, and reshaping to the extent restores the axes. The ones already have the extent's shape, so the phrase does not need the product `times insert ext`.
+`numpy.cumsum` flattens its argument in row-major order and returns the running sums as a vector. Applied to ones shaped like the extent, it numbers the sites `1 … n` in row-major order. Decrementing gives `0 … n−1`, and reshaping to the extent restores the axes. The ones already have the extent's shape, so the phrase does not need the product `times insert ext`.
 
-The result has the dtype of the ones. Literal `1` is Boolean, and `numpy_cumsum 3 reshape 1` raises `numpy kernels require Float64 nouns`. Literal `1.0` runs, but every result is Float64. `increment 0` is an Int64 one, so the scan, the decrement, and the reshape stay Int64.
+The result has the dtype of the ones. Literal `1` is Boolean, and `numpy.cumsum 3 reshape 1` raises `numpy kernels require Float64 nouns`. Literal `1.0` runs, but every result is Float64. `increment 0` is an Int64 one, so the scan, the decrement, and the reshape stay Int64.
 
 The checked-in phrase for `i. 2 3`:
 
 ```text
 ext is 2 3
 ones is ext reshape increment 0
-derived is ext reshape decrement numpy_cumsum ones
+derived is ext reshape decrement numpy.cumsum ones
 derived
 i. ext
 ```
 
 Both results print `shape [2, 3] [0, 1, 2, 3, 4, 5]`. Because the file ends with `derived` and its reference, `DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/iota-witness.mojj` compares those two lines and passes. The plain task already evaluates the file, since the runner globs every `*.mojj` here. On 2026-12-08 the plain and derived-check runs both passed and printed the same seven lines. Two earlier blocks in the file show the gaps. It opens with the Float64 phrase for scalar `3`, which prints `[0.0, 1.0, 2.0]` beside `[0, 1, 2]` from `iota 3`. A `2 _3` block then runs the same phrase on the magnitudes of a negative extent; [negative extents](#negative-extents) explains its three lines.
 
-The `2 3` phrase bills five leaves: `reshape`, `increment`, `0`, `numpy_cumsum`, and `decrement`; the extent is a fixture. The Float64 phrase for `3` also bills five: `reshape`, `1.0`, `numpy_cumsum`, `minus`, and `1`. `numpy_cumsum` is **native-only** in [inventory.md](inventory.md); it is not part of the thirteen-leaf transpose basis.
+The `2 3` phrase bills five leaves: `reshape`, `increment`, `0`, `numpy.cumsum`, and `decrement`; the extent is a fixture. The Float64 phrase for `3` also bills five: `reshape`, `1.0`, `numpy.cumsum`, `minus`, and `1`. `numpy.cumsum` is **native-only** in [inventory.md](inventory.md); it is not part of the thirteen-leaf transpose basis.
 
 **Results with Int64 ones (2026-12-08):**
 
@@ -123,7 +123,7 @@ Point 1 cannot be checked in, because `pixi run test-primitive-basis-mojj` fails
 ext is 2 _3
 mag is abs ext
 ones is mag reshape increment 0
-asc is mag reshape decrement numpy_cumsum ones
+asc is mag reshape decrement numpy.cumsum ones
 asc
 reverse rank 1 asc
 i. ext
@@ -131,7 +131,7 @@ i. ext
 
 `asc` prints the ascending `shape [2, 3] [0, 1, 2, 3, 4, 5]`, and `reverse rank 1 asc` prints the same line as `i. 2 _3`, `shape [2, 3] [2, 1, 0, 5, 4, 3]`.
 
-### 4. Avoiding `numpy_cumsum`
+### 4. Avoiding `numpy.cumsum`
 
 No checked-in sentence produces `0 … n−1` without a scan leaf. A spot check with J's running sum prints the same line as `i. 2 3`:
 
@@ -139,7 +139,7 @@ No checked-in sentence produces `0 … n−1` without a scan leaf. A spot check 
 2 3 reshape decrement plus insert prefix ravel 2 3 reshape increment 0
 ```
 
-`ravel` is required: without it, `plus insert prefix` sums leading-axis items and returns `shape [2, 3] [1, 1, 1, 2, 2, 2]`. This route trades `numpy_cumsum` for `plus`, `insert`, `prefix`, and `ravel`. `prefix` is still `native-only`, so the scan moves into a modifier rather than disappearing.
+`ravel` is required: without it, `plus insert prefix` sums leading-axis items and returns `shape [2, 3] [1, 1, 1, 2, 2, 2]`. This route trades `numpy.cumsum` for `plus`, `insert`, `prefix`, and `ravel`. `prefix` is still `native-only`, so the scan moves into a modifier rather than disappearing.
 
 ### 5. Sign-independent rank-two candidate
 
@@ -148,7 +148,7 @@ No checked-in sentence produces `0 … n−1` without a scan leaf. A spot check 
 ```text
 source is 2 _3
 mag is abs source
-asc is mag reshape decrement numpy_cumsum mag reshape increment 0
+asc is mag reshape decrement numpy.cumsum mag reshape increment 0
 negative is source less 0
 rows is (head negative) gather (asc laminate reverse asc)
 derived is (tail negative) gather (rows laminate reverse rank 1 rows)
@@ -158,7 +158,7 @@ iota source
 
 `laminate` puts the unchanged and reversed grids on a new leading axis. The Boolean sign becomes a `gather` index: false selects the unchanged grid, true selects the reversed one. `reverse` changes row order; `reverse rank 1` changes column order within each row. The intended result preserves the magnitude shape, including when an axis has length one or zero. It needs no coordinate division or remainder. `iota` appears only in the oracle, never in the derivation.
 
-The phrase uses **14 distinct billed leaves**: monadic `abs`, `increment`, `numpy_cumsum`, `decrement`, `head`, `tail`, and `reverse`; dyadic `reshape`, `less`, `gather`, and `laminate`; the modifier `rank`; and literals `0` and `1` (the latter is the rank argument). `numpy_cumsum` and `rank` remain `native-only` in the inventory. This count does not establish minimality or a reduction to the thirteen-leaf transpose basis. The validation-only `ravel`, dyadic `append`, and native `iota` are not derivation leaves.
+The phrase uses **14 distinct billed leaves**: monadic `abs`, `increment`, `numpy.cumsum`, `decrement`, `head`, `tail`, and `reverse`; dyadic `reshape`, `less`, `gather`, and `laminate`; the modifier `rank`; and literals `0` and `1` (the latter is the rank argument). `numpy.cumsum` and `rank` remain `native-only` in the inventory. This count does not establish minimality or a reduction to the thirteen-leaf transpose basis. The validation-only `ravel`, dyadic `append`, and native `iota` are not derivation leaves.
 
 The file has 17 distinct extent vectors, plus five repeated empty inputs for dtype probes:
 
@@ -193,9 +193,9 @@ The verified domain consists of the 17 extent vectors above. Scalar controls, em
 | --- | --- |
 | Can monadic `iota` on a shape vector be derived **with full native semantics** without the `iota` leaf? | **Not demonstrated.** The phrase passed all 17 two-element extent fixtures. The empty-frame prototype allocation limits its domain. Float near-integer controls, other extent-list lengths, higher-rank controls, boundary values, and errors are not covered by it. The earlier nonnegative spot checks include scalar controls and the empty extent list. |
 | Is there **any** partial phrase without `iota`? | **Yes**, the original nonnegative cumsum witness in [iota-witness.mojj](iota-witness.mojj). [iota-signed-rank2.mojj](iota-signed-rank2.mojj) adds a verified rank-two witness that selects row and column orientations from the extent signs. Both retain a scan leaf. |
-| Can transpose-style trials drop `iota` today? | **Only by billing a scan in its place.** Site-grid extents come from `shape`, so the negative-extent gap does not arise there. `decrement numpy_cumsum outShape reshape increment 0` gives the same Int64 site vector as `iota times insert outShape` on `3 2` and on the empty `0 2` (spot check). In the rank-two phrases the swap trades `iota` and `insert` for `numpy_cumsum`, `increment`, `decrement`, and `0`, so the thirteen-leaf transpose count would rise to fifteen; no trial runs the swap. |
+| Can transpose-style trials drop `iota` today? | **Only by billing a scan in its place.** Site-grid extents come from `shape`, so the negative-extent gap does not arise there. `decrement numpy.cumsum outShape reshape increment 0` gives the same Int64 site vector as `iota times insert outShape` on `3 2` and on the empty `0 2` (spot check). In the rank-two phrases the swap trades `iota` and `insert` for `numpy.cumsum`, `increment`, `decrement`, and `0`, so the thirteen-leaf transpose count would rise to fifteen; no trial runs the swap. |
 
 **Suggested next checks**
 
-- Decide which scan the basis bills: the phrases use `numpy_cumsum`; the `prefix` route with `plus insert` remains a spot check.
+- Decide which scan the basis bills: the phrases use `numpy.cumsum`; the `prefix` route with `plus insert` remains a spot check.
 - Add a native sweep comparing the cumsum phrase to `Iota.monad` on small extent tuples, akin to [transpose.mojo](transpose.mojo).

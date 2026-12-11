@@ -36,7 +36,7 @@ def main() raises:
     comptime five = UInt64(0x4014000000000000)
     comptime neg_five = UInt64(0xc014000000000000)
 
-    assert_equal(Expr["numpy_fmod"].describe(), "numpy_fmod")
+    assert_equal(Expr["numpy.fmod"].describe(), "numpy.fmod")
 
     for pair in List[Tuple[UInt64, UInt64, UInt64]]([
         (five, three, two_result),
@@ -56,7 +56,7 @@ def main() raises:
         (one, pos_zero, quiet_nan),
         (one, neg_zero, quiet_nan),
     ]):
-        var actual = Expr["numpy_fmod"].dyad(
+        var actual = Expr["numpy.fmod"].dyad(
             noun(List[UInt64]([pair[0]]), List[Int]()),
             noun(List[UInt64]([pair[1]]), List[Int]()),
         )
@@ -67,17 +67,17 @@ def main() raises:
             check_bits(actual, pair[2])
 
     check_bits(
-        Expr["numpy_fmod"].dyad(noun(List[UInt64]([payload_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
+        Expr["numpy.fmod"].dyad(noun(List[UInt64]([payload_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
         payload_nan,
     )
     check_bits(
-        Expr["numpy_fmod"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([payload_nan]), List[Int]())),
+        Expr["numpy.fmod"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([payload_nan]), List[Int]())),
         payload_nan,
     )
 
     var left = noun(List[UInt64]([five, neg_five]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([three, UInt64(0xc008000000000000)]), List[Int]([2]))
-    var broadcasted = Expr["numpy_fmod"].dyad(left, right)
+    var broadcasted = Expr["numpy.fmod"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), two_result)
     check_bits(Noun(broadcasted.float_values[1]), two_result)
@@ -86,22 +86,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_fmod"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.fmod"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_fmod"].dyad(left, right)
+    var owned = Expr["numpy.fmod"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), five)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), three)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_fmod"].dyad(
+        _ = Expr["numpy.fmod"].dyad(
             noun(List[UInt64]([one, two, UInt64(0x4008000000000000)]), List[Int]([3])),
             noun(List[UInt64]([one, two]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_fmod requires two arguments"):
-        _ = Expr["numpy_fmod"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.fmod"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_fmod"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_fmod axis 0"].ast.error != ""
+        _ = Expr["numpy.fmod"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.fmod axis 0"].ast.error != ""

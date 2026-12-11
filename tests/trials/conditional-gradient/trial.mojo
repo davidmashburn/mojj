@@ -17,10 +17,10 @@ comptime RIGHT_BIAS = "right_bias"
 comptime SCALE = "scale"
 comptime OFFSET = "offset"
 comptime Left = jj.ArrayGrad[
-    "(scale times (numpy_tanh ((left_weight times x) plus left_bias))) plus offset"
+    "(scale times (numpy.tanh ((left_weight times x) plus left_bias))) plus offset"
 ]
 comptime Right = jj.ArrayGrad[
-    "(scale times (numpy_tanh ((right_weight times x) plus right_bias))) plus offset"
+    "(scale times (numpy.tanh ((right_weight times x) plus right_bias))) plus offset"
 ]
 
 

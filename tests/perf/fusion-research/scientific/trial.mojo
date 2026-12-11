@@ -13,12 +13,12 @@ from mojj.strings import _Verb
 from mojj.numpy_unary import UnaryRegistry
 
 
-comptime chain = "numpy_cos of (numpy_absolute of numpy_sin)"
-comptime bound = "(1.75 bind numpy_subtract) of (numpy_sin of (numpy_multiply bind 0.125))"
-comptime one = "numpy_diff of numpy_sin"
-comptime two = "numpy_diff of ((numpy_add bind 0.25) of (numpy_diff of numpy_sin))"
-comptime cheap = "numpy_diff of (numpy_diff of numpy_absolute)"
-comptime prior = "numpy_diff of (numpy_diff of (numpy_multiply bind 0.125))"
+comptime chain = "numpy.cos of (numpy.absolute of numpy.sin)"
+comptime bound = "(1.75 bind numpy.subtract) of (numpy.sin of (numpy.multiply bind 0.125))"
+comptime one = "numpy.diff of numpy.sin"
+comptime two = "numpy.diff of ((numpy.add bind 0.25) of (numpy.diff of numpy.sin))"
+comptime cheap = "numpy.diff of (numpy.diff of numpy.absolute)"
+comptime prior = "numpy.diff of (numpy.diff of (numpy.multiply bind 0.125))"
 
 
 struct Schedule:
@@ -129,8 +129,8 @@ def trial[source: StringLiteral, positive: Bool = False](seed: Int, timing: Bool
 
 
 def sweep[name: StringLiteral](seed: Int, timing: Bool) raises:
-    trial["numpy_diff of " + name, True](seed, timing)
-    trial["numpy_diff of (numpy_diff of " + name + ")", True](seed, timing)
+    trial["numpy.diff of " + name, True](seed, timing)
+    trial["numpy.diff of (numpy.diff of " + name + ")", True](seed, timing)
 
 
 def main() raises:
@@ -139,14 +139,14 @@ def main() raises:
     var seed = Int(args[1]) if timing else 0
     print("seed,source,n,block,schedule,reps,total_ns,sink")
     if len(args) > 2:
-        sweep["numpy_expm1"](seed, timing)
-        sweep["numpy_log1p"](seed, timing)
-        sweep["numpy_exp"](seed, timing)
-        sweep["numpy_log"](seed, timing)
-        sweep["numpy_sqrt"](seed, timing)
-        sweep["numpy_cos"](seed, timing)
-        sweep["numpy_tanh"](seed, timing)
-        sweep["scipy_special_expit"](seed, timing)
+        sweep["numpy.expm1"](seed, timing)
+        sweep["numpy.log1p"](seed, timing)
+        sweep["numpy.exp"](seed, timing)
+        sweep["numpy.log"](seed, timing)
+        sweep["numpy.sqrt"](seed, timing)
+        sweep["numpy.cos"](seed, timing)
+        sweep["numpy.tanh"](seed, timing)
+        sweep["scipy.special.expit"](seed, timing)
         return
     trial[chain](seed, timing)
     trial[bound](seed, timing)

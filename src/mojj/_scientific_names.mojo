@@ -1,13 +1,146 @@
-"""Exact phrase aliases; qualification never imports a host package."""
+"""Exact phrase spellings mapped to stable native operation identities.
 
-comptime NUMPY_SUM = "numpy.sum"
-comptime SCIPY_SPECIAL_ENTR = "scipy.special.entr"
+This is a closed vocabulary, not a dots-to-underscores naming rule. Native API
+symbols and serialized registry indices are independent of phrase spelling.
+"""
+
+@fieldwise_init
+struct _ScientificName(ImplicitlyCopyable):
+    var phrase: StringSlice[ImmStaticOrigin]
+    var operation: StringSlice[ImmStaticOrigin]
+
+
+comptime SCIENTIFIC_NAMES = List[_ScientificName]([
+    _ScientificName("numpy.absolute", "numpy_absolute"),
+    _ScientificName("numpy.acosh", "numpy_acosh"),
+    _ScientificName("numpy.add", "numpy_add"),
+    _ScientificName("numpy.all", "numpy_all"),
+    _ScientificName("numpy.angle", "numpy_angle"),
+    _ScientificName("numpy.any", "numpy_any"),
+    _ScientificName("numpy.arccos", "numpy_arccos"),
+    _ScientificName("numpy.arcsin", "numpy_arcsin"),
+    _ScientificName("numpy.arctan", "numpy_arctan"),
+    _ScientificName("numpy.arctan2", "numpy_arctan2"),
+    _ScientificName("numpy.argmax", "numpy_argmax"),
+    _ScientificName("numpy.argmin", "numpy_argmin"),
+    _ScientificName("numpy.argsort", "numpy_argsort"),
+    _ScientificName("numpy.asinh", "numpy_asinh"),
+    _ScientificName("numpy.atanh", "numpy_atanh"),
+    _ScientificName("numpy.average", "numpy_average"),
+    _ScientificName("numpy.cbrt", "numpy_cbrt"),
+    _ScientificName("numpy.ceil", "numpy_ceil"),
+    _ScientificName("numpy.conjugate", "numpy_conjugate"),
+    _ScientificName("numpy.convolve", "numpy_convolve"),
+    _ScientificName("numpy.copysign", "numpy_copysign"),
+    _ScientificName("numpy.correlate", "numpy_correlate"),
+    _ScientificName("numpy.cos", "numpy_cos"),
+    _ScientificName("numpy.cosh", "numpy_cosh"),
+    _ScientificName("numpy.count_nonzero", "numpy_count_nonzero"),
+    _ScientificName("numpy.cumprod", "numpy_cumprod"),
+    _ScientificName("numpy.cumsum", "numpy_cumsum"),
+    _ScientificName("numpy.deg2rad", "numpy_deg2rad"),
+    _ScientificName("numpy.diff", "numpy_diff"),
+    _ScientificName("numpy.divide", "numpy_divide"),
+    _ScientificName("numpy.exp", "numpy_exp"),
+    _ScientificName("numpy.exp2", "numpy_exp2"),
+    _ScientificName("numpy.expm1", "numpy_expm1"),
+    _ScientificName("numpy.flip", "numpy_flip"),
+    _ScientificName("numpy.fliplr", "numpy_fliplr"),
+    _ScientificName("numpy.flipud", "numpy_flipud"),
+    _ScientificName("numpy.floor", "numpy_floor"),
+    _ScientificName("numpy.fmod", "numpy_fmod"),
+    _ScientificName("numpy.gradient", "numpy_gradient"),
+    _ScientificName("numpy.heaviside", "numpy_heaviside"),
+    _ScientificName("numpy.hypot", "numpy_hypot"),
+    _ScientificName("numpy.i0", "numpy_i0"),
+    _ScientificName("numpy.imag", "numpy_imag"),
+    _ScientificName("numpy.isfinite", "numpy_isfinite"),
+    _ScientificName("numpy.isinf", "numpy_isinf"),
+    _ScientificName("numpy.isnan", "numpy_isnan"),
+    _ScientificName("numpy.isneginf", "numpy_isneginf"),
+    _ScientificName("numpy.isposinf", "numpy_isposinf"),
+    _ScientificName("numpy.log", "numpy_log"),
+    _ScientificName("numpy.log10", "numpy_log10"),
+    _ScientificName("numpy.log1p", "numpy_log1p"),
+    _ScientificName("numpy.log2", "numpy_log2"),
+    _ScientificName("numpy.logaddexp", "numpy_logaddexp"),
+    _ScientificName("numpy.logical_not", "numpy_logical_not"),
+    _ScientificName("numpy.max", "numpy_max"),
+    _ScientificName("numpy.maximum", "numpy_maximum"),
+    _ScientificName("numpy.mean", "numpy_mean"),
+    _ScientificName("numpy.min", "numpy_min"),
+    _ScientificName("numpy.minimum", "numpy_minimum"),
+    _ScientificName("numpy.multiply", "numpy_multiply"),
+    _ScientificName("numpy.nan_to_num", "numpy_nan_to_num"),
+    _ScientificName("numpy.nanmax", "numpy_nanmax"),
+    _ScientificName("numpy.nanmean", "numpy_nanmean"),
+    _ScientificName("numpy.nanmin", "numpy_nanmin"),
+    _ScientificName("numpy.nanprod", "numpy_nanprod"),
+    _ScientificName("numpy.nansum", "numpy_nansum"),
+    _ScientificName("numpy.negative", "numpy_negative"),
+    _ScientificName("numpy.nextafter", "numpy_nextafter"),
+    _ScientificName("numpy.positive", "numpy_positive"),
+    _ScientificName("numpy.power", "numpy_power"),
+    _ScientificName("numpy.prod", "numpy_prod"),
+    _ScientificName("numpy.ptp", "numpy_ptp"),
+    _ScientificName("numpy.rad2deg", "numpy_rad2deg"),
+    _ScientificName("numpy.real", "numpy_real"),
+    _ScientificName("numpy.reciprocal", "numpy_reciprocal"),
+    _ScientificName("numpy.rint", "numpy_rint"),
+    _ScientificName("numpy.searchsorted", "numpy_searchsorted"),
+    _ScientificName("numpy.sign", "numpy_sign"),
+    _ScientificName("numpy.signbit", "numpy_signbit"),
+    _ScientificName("numpy.sin", "numpy_sin"),
+    _ScientificName("numpy.sinc", "numpy_sinc"),
+    _ScientificName("numpy.sinh", "numpy_sinh"),
+    _ScientificName("numpy.sort", "numpy_sort"),
+    _ScientificName("numpy.spacing", "numpy_spacing"),
+    _ScientificName("numpy.sqrt", "numpy_sqrt"),
+    _ScientificName("numpy.square", "numpy_square"),
+    _ScientificName("numpy.std", "numpy_std"),
+    _ScientificName("numpy.subtract", "numpy_subtract"),
+    _ScientificName("numpy.sum", "numpy_sum"),
+    _ScientificName("numpy.take", "numpy_take"),
+    _ScientificName("numpy.take_along_axis", "numpy_take_along_axis"),
+    _ScientificName("numpy.tan", "numpy_tan"),
+    _ScientificName("numpy.tanh", "numpy_tanh"),
+    _ScientificName("numpy.transpose", "numpy_transpose"),
+    _ScientificName("numpy.trapezoid", "numpy_trapezoid"),
+    _ScientificName("numpy.trunc", "numpy_trunc"),
+    _ScientificName("numpy.var", "numpy_var"),
+    _ScientificName("scipy.integrate.cumulative_trapezoid", "scipy_integrate_cumulative_trapezoid"),
+    _ScientificName("scipy.integrate.simpson", "scipy_integrate_simpson"),
+    _ScientificName("scipy.integrate.trapezoid", "scipy_integrate_trapezoid"),
+    _ScientificName("scipy.special.cbrt", "scipy_special_cbrt"),
+    _ScientificName("scipy.special.entr", "scipy_special_entr"),
+    _ScientificName("scipy.special.erf", "scipy_special_erf"),
+    _ScientificName("scipy.special.erfc", "scipy_special_erfc"),
+    _ScientificName("scipy.special.expit", "scipy_special_expit"),
+    _ScientificName("scipy.special.exprel", "scipy_special_exprel"),
+    _ScientificName("scipy.special.i0", "scipy_special_i0"),
+    _ScientificName("scipy.special.i0e", "scipy_special_i0e"),
+    _ScientificName("scipy.special.i1", "scipy_special_i1"),
+    _ScientificName("scipy.special.i1e", "scipy_special_i1e"),
+    _ScientificName("scipy.special.log1p", "scipy_special_log1p"),
+    _ScientificName("scipy.special.log_expit", "scipy_special_log_expit"),
+    _ScientificName("scipy.special.log_softmax", "scipy_special_log_softmax"),
+    _ScientificName("scipy.special.logit", "scipy_special_logit"),
+    _ScientificName("scipy.special.logsumexp", "scipy_special_logsumexp"),
+    _ScientificName("scipy.special.ndtr", "scipy_special_ndtr"),
+    _ScientificName("scipy.special.rel_entr", "scipy_special_rel_entr"),
+    _ScientificName("scipy.special.softmax", "scipy_special_softmax"),
+    _ScientificName("scipy.special.softplus", "scipy_special_softplus"),
+    _ScientificName("scipy.special.xlog1py", "scipy_special_xlog1py"),
+    _ScientificName("scipy.special.xlogy", "scipy_special_xlogy"),
+])
 
 
 def scientific_name(name: String) -> String:
-    """Select the existing operation while retaining the written source name."""
-    if name == NUMPY_SUM:
-        return "numpy_sum"
-    if name == SCIPY_SPECIAL_ENTR:
-        return "scipy_special_entr"
+    """Resolve only registered phrases; leave ordinary identifiers untouched."""
+    if name.find(".") < 0:
+        return name
+    comptime for i in range(len(SCIENTIFIC_NAMES)):
+        comptime entry = SCIENTIFIC_NAMES[i]
+        if name == entry.phrase:
+            return String(entry.operation)
     return name

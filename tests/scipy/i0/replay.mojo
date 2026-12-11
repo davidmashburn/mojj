@@ -31,8 +31,8 @@ def check_point(x: UInt64, mathematical: UInt64, numpy: UInt64, scipy: UInt64) r
         I0.apply(value),
         numpy_i0(Noun(value)).as_float(),
         scipy_special_i0(Noun(value)).as_float(),
-        Expr["numpy_i0"].monad(Noun(value)).as_float(),
-        Expr["scipy_special_i0"].monad(Noun(value)).as_float(),
+        Expr["numpy.i0"].monad(Noun(value)).as_float(),
+        Expr["scipy.special.i0"].monad(Noun(value)).as_float(),
     ]:
         if value == 0.0:
             assert_equal(bitcast[DType.uint64](got), UInt64(0x3ff0000000000000))
@@ -60,10 +60,10 @@ def check_shapes() raises:
         var want = Noun(outputs).with_shape(dims)
         same(numpy_i0(values), want)
         same(scipy_special_i0(values), want)
-        same(Expr["numpy_i0"].monad(values), want)
-        same(Expr["scipy_special_i0"].monad(values), want)
-        same(Expr["numpy_i0 of numpy_positive"].monad(values), want)
-        same(Expr["scipy_special_i0 of numpy_positive"].monad(values), want)
+        same(Expr["numpy.i0"].monad(values), want)
+        same(Expr["scipy.special.i0"].monad(values), want)
+        same(Expr["numpy.i0 of numpy.positive"].monad(values), want)
+        same(Expr["scipy.special.i0 of numpy.positive"].monad(values), want)
         var owned = numpy_i0(values)
         owned.float_values[0] = 42.0
         assert_equal(values.float_values[0], 0.0)
@@ -77,18 +77,18 @@ def check_shapes() raises:
         with assert_raises(contains="Float64"):
             _ = scipy_special_i0(value)
     with assert_raises(contains="numpy_i0 requires one argument"):
-        _ = Expr["numpy_i0"].dyad(Noun(0.25), Noun(0.75))
+        _ = Expr["numpy.i0"].dyad(Noun(0.25), Noun(0.75))
     with assert_raises(contains="scipy_special_i0 requires one argument"):
-        _ = Expr["scipy_special_i0"].dyad(Noun(0.25), Noun(0.75))
-    comptime assert Expr["numpy_i0 axis 0"].ast.error != ""
-    comptime assert Expr["scipy_special_i0 axis 0"].ast.error != ""
+        _ = Expr["scipy.special.i0"].dyad(Noun(0.25), Noun(0.75))
+    comptime assert Expr["numpy.i0 axis 0"].ast.error != ""
+    comptime assert Expr["scipy.special.i0 axis 0"].ast.error != ""
     assert_equal(I0.describe(), "i0")
-    assert_equal(Expr["numpy_i0"].describe(), "numpy_i0")
-    assert_equal(Expr["scipy_special_i0"].describe(), "scipy_special_i0")
-    assert_equal(Expr["numpy_i0 of numpy_positive"].describe(),
-                 "compose_all(numpy_i0, numpy_positive)")
-    assert_equal(Expr["scipy_special_i0 of numpy_positive"].describe(),
-                 "compose_all(scipy_special_i0, numpy_positive)")
+    assert_equal(Expr["numpy.i0"].describe(), "numpy.i0")
+    assert_equal(Expr["scipy.special.i0"].describe(), "scipy.special.i0")
+    assert_equal(Expr["numpy.i0 of numpy.positive"].describe(),
+                 "compose_all(numpy.i0, numpy.positive)")
+    assert_equal(Expr["scipy.special.i0 of numpy.positive"].describe(),
+                 "compose_all(scipy.special.i0, numpy.positive)")
 
 
 def check_registry() raises:

@@ -88,7 +88,7 @@ def check_intermediate_rounding() raises:
 
 
 def check_vector_region() raises:
-    comptime source = "numpy_diff axis 0 of (2.0 bind numpy_add)"
+    comptime source = "numpy.diff axis 0 of (2.0 bind numpy.add)"
     comptime V = _Verb[source, Expr[source].ast.root]
     comptime assert len(V.Region.stages) == 2 and V.Region.differences == 1
     comptime right = "(plus bind 2.0) of (behead minus curtail)"
@@ -106,11 +106,11 @@ def check_vector_region() raises:
         assert_true(V.Region.accepts(y))
         same(Expr[source].monad(y), numpy_diff(numpy_add(Noun(2.), y), 0))
         same(Expr[right].monad(y), Plus.dyad(numpy_diff(y), Noun(2.)))
-    comptime miss = "numpy_diff axis 1 of (2.0 bind numpy_add)"
+    comptime miss = "numpy.diff axis 1 of (2.0 bind numpy.add)"
     comptime assert not _Verb[miss, Expr[miss].ast.root].Region.supported
     with assert_raises(contains="axis out of range"):
         _ = Expr[miss].monad(Noun(List[Float64]()))
-    comptime deep = "numpy_diff of (numpy_diff of numpy_diff)"
+    comptime deep = "numpy.diff of (numpy.diff of numpy.diff)"
     comptime D = _Verb[deep, Expr[deep].ast.root]
     comptime assert not D.Region.supported
     var signal = Noun(List[Float64]([0., 4., 1., 6., -3.]))
@@ -127,16 +127,16 @@ def check_vector_region() raises:
     var malformed = Noun(List[Float64]([1.]))
     malformed.int_values.append(7)
     var valid = Noun(List[Float64]([1.]))
-    same(Expr["halve atop numpy_sin"].monad(malformed), Expr["halve atop numpy_sin"].monad(valid))
-    same(Expr["abs atop numpy_sin"].monad(malformed), Expr["abs atop numpy_sin"].monad(valid))
+    same(Expr["halve atop numpy.sin"].monad(malformed), Expr["halve atop numpy.sin"].monad(valid))
+    same(Expr["abs atop numpy.sin"].monad(malformed), Expr["abs atop numpy.sin"].monad(valid))
     assert_true(not V.Region.accepts(malformed))
     with assert_raises(contains="malformed Float64 noun storage"):
         _ = Expr[source].monad(malformed)
 
 
 def check_scalar_dyad_regions() raises:
-    comptime left = "(0.0 bind numpy_divide) of ((0.0 bind numpy_multiply) of (_0.0 bind numpy_subtract))"
-    comptime right = "(numpy_divide bind _0.0) of ((numpy_multiply bind _2.0) of (numpy_subtract bind 0.0))"
+    comptime left = "(0.0 bind numpy.divide) of ((0.0 bind numpy.multiply) of (_0.0 bind numpy.subtract))"
+    comptime right = "(numpy.divide bind _0.0) of ((numpy.multiply bind _2.0) of (numpy.subtract bind 0.0))"
     comptime L = _Verb[left, Expr[left].ast.root]
     comptime R = _Verb[right, Expr[right].ast.root]
     comptime assert L.Region.supported and len(L.Region.stages) == 3
@@ -153,9 +153,9 @@ def check_scalar_dyad_regions() raises:
             numpy_subtract(x, Noun(0.)), Noun(-2.)), Noun(-0.)))
     # The separately rounded product is one, even though exact 10 * Float64(0.1) exceeds one.
     var tenths = Noun(List[Float64]([0.1]))
-    same(Expr["(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply)"].monad(tenths),
+    same(Expr["(numpy.subtract bind 1.0) of (10.0 bind numpy.multiply)"].monad(tenths),
          Noun(List[Float64]([0.])))
-    comptime bad = "(numpy_multiply bind 2) of (numpy_divide bind 3.0)"
+    comptime bad = "(numpy.multiply bind 2) of (numpy.divide bind 3.0)"
     comptime assert not _Verb[bad, Expr[bad].ast.root].Region.supported
     with assert_raises(contains="require Float64"):
         _ = Expr[bad].monad(tenths)

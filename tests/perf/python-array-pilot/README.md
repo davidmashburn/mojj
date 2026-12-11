@@ -2,7 +2,7 @@
 
 These baseline measurements precede automatic row fusion. The [follow-up comparison](../fusion-research/prepared/README.md) times the current implementation against eager execution.
 
-The installed wheel evaluates `numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset` on a C-contiguous matrix and a row offset. All three scientific operations run in Mojj. The table gives median microseconds per repeated call over seven blocks. The first three columns of times are complete computations with owned outputs. The final two are separate measurements of boundary components.
+The installed wheel evaluates `numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset` on a C-contiguous matrix and a row offset. All three scientific operations run in Mojj. The table gives median microseconds per repeated call over seven blocks. The first three columns of times are complete computations with owned outputs. The final two are separate measurements of boundary components.
 
 | Matrix | Python prepared call | Mojo kernels on prepared nouns | NumPy expression | Python input/output adapters | Mojo input copies |
 | --- | ---: | ---: | ---: | ---: | ---: |

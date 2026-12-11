@@ -198,13 +198,13 @@ The last two lines both print `shape [3, 2] [1, 4, 2, 5, 3, 6]`. Two choices dec
 <em>mirrorRow</em> =: ((<strong>head</strong> <em>outShape</em>) <strong>minus</strong> <em>1</em>) <strong>minus</strong> <em>outRow</em>
 <em>mirrorCol</em> =: (<em>outWidth</em> <strong>minus</strong> <em>1</em>) <strong>minus</strong> <em>outCol</em>
 <em>outShape</em> <strong>reshape</strong> ((<em>outRow</em> <strong>times</strong> <em>outWidth</em>) <strong>plus</strong> <em>mirrorCol</em>) <strong>gather</strong> <strong>ravel</strong> <em>source</em>
-<strong>numpy_fliplr</strong> <em>source</em>
+<strong>numpy.fliplr</strong> <em>source</em>
 <em>outShape</em> <strong>reshape</strong> ((<em>mirrorRow</em> <strong>times</strong> <em>outWidth</em>) <strong>plus</strong> <em>outCol</em>) <strong>gather</strong> <strong>ravel</strong> <em>source</em>
-<strong>numpy_flipud</strong> <em>source</em>
+<strong>numpy.flipud</strong> <em>source</em>
 <em>outShape</em> <strong>reshape</strong> ((<em>mirrorRow</em> <strong>times</strong> <em>outWidth</em>) <strong>plus</strong> <em>mirrorCol</em>) <strong>gather</strong> <strong>ravel</strong> <em>source</em>
-<strong>numpy_flip</strong> <em>source</em></code></pre>
+<strong>numpy.flip</strong> <em>source</em></code></pre>
 
-Each derived line prints the same matrix as the `numpy_` word after it, in shape `[2, 3]`: `[3, 2, 1, 6, 5, 4]` with the columns mirrored, `[4, 5, 6, 1, 2, 3]` with the rows mirrored, and `[6, 5, 4, 3, 2, 1]` with both. Under the [counting rules](PRIMITIVE-BASIS-COUNTING.md), each distinct word, modifier, and literal in a derivation counts once. Naming, parentheses, and the lines that build `source` and apply the target are free. Transpose uses 13 primitives. The `numpy_fliplr` derivation drops `reverse` and adds `minus` and `1`, for 14. Mirroring the row adds `head`, so `numpy_flipud` and `numpy_flip` use 15. The [checked-in trials](../tests/trials/primitive-basis/README.md) repeat each derivation on 2-by-0 and 0-by-2 empty shapes. With `DERIVED_CHECK=1`, the trial runner requires every display sentence in each `source is …` block to print the same result (derived phrase, monadic `|:`, and `numpy_transpose` together on transpose). Every sentence compiles before it runs, so the permutation files take several minutes.
+Each derived line prints the same matrix as the `numpy.` word after it, in shape `[2, 3]`: `[3, 2, 1, 6, 5, 4]` with the columns mirrored, `[4, 5, 6, 1, 2, 3]` with the rows mirrored, and `[6, 5, 4, 3, 2, 1]` with both. Under the [counting rules](PRIMITIVE-BASIS-COUNTING.md), each distinct word, modifier, and literal in a derivation counts once. Naming, parentheses, and the lines that build `source` and apply the target are free. Transpose uses 13 primitives. The `numpy.fliplr` derivation drops `reverse` and adds `minus` and `1`, for 14. Mirroring the row adds `head`, so `numpy.flipud` and `numpy.flip` use 15. The [checked-in trials](../tests/trials/primitive-basis/README.md) repeat each derivation on 2-by-0 and 0-by-2 empty shapes. With `DERIVED_CHECK=1`, the trial runner requires every display sentence in each `source is …` block to print the same result (derived phrase, monadic `|:`, and `numpy.transpose` together on transpose). Every sentence compiles before it runs, so the permutation files take several minutes.
 
 ```sh
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/{transpose,fliplr,flipud,flip-rank2-all}.mojj

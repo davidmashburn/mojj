@@ -1,7 +1,7 @@
 # NumPy legacy Float64 scans
 
-The replay checks `numpy_cumsum` and `numpy_cumprod` through both the typed
-Mojo API and parsed expressions. With no axis, both operations scan flattened
+The replay checks parsed `numpy.cumsum` and `numpy.cumprod` against the typed
+Mojo functions `numpy_cumsum` and `numpy_cumprod`. With no axis, both operations scan flattened
 C-order input. A signed axis preserves array shape. A scalar becomes a vector
 of length one, and accepts axes 0 and -1. Each lane copies its first value,
 then accumulates left to right.

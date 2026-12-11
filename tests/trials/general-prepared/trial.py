@@ -67,7 +67,7 @@ def grammar_probe():
     assert Path(jj.__file__).resolve().is_relative_to(INSTALL)
     assert not Path(jj.__file__).resolve().is_relative_to(HERE.parents[2] / "python")
     assert jj.prepare("square")([1., 2., 3.]) == [1., 4., 9.]
-    assert callable(jj.prepare("sales numpy_add offset"))
+    assert callable(jj.prepare("sales numpy.add offset"))
     rejected = {}
     for source in ("billable # sales", "billable copy sales"):
         rejected[source] = expect_error(lambda: jj.prepare(source), ValueError)

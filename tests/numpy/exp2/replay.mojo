@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_exp2"].describe(), "numpy_exp2")
+    assert_equal(Expr["numpy.exp2"].describe(), "numpy.exp2")
     var xs = Noun(List[Float64]([-2., -1., -0., 0., 1., 2., 3.]))
     check_float(numpy_exp2(xs), Noun(List[Float64]([0.25, 0.5, 1., 1., 2., 4., 8.])))
-    check_float(Expr["numpy_exp2"].monad(xs), Noun(List[Float64]([0.25, 0.5, 1., 1., 2., 4., 8.])))
+    check_float(Expr["numpy.exp2"].monad(xs), Noun(List[Float64]([0.25, 0.5, 1., 1., 2., 4., 8.])))
 
     var one = Noun(bitcast[DType.float64](UInt64(0x3ff0000000000000)))
     check_float(numpy_exp2(Noun(-0.)), one)
@@ -41,14 +41,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_exp2(empty), empty)
-    check_float(Expr["numpy_exp2"].monad(empty), empty)
+    check_float(Expr["numpy.exp2"].monad(empty), empty)
 
     var owned = numpy_exp2(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -2.)
 
     with assert_raises(contains="numpy_exp2 requires one argument"):
-        _ = Expr["numpy_exp2"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_exp2 axis 0"].ast.error != ""
+        _ = Expr["numpy.exp2"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.exp2 axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_exp2"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.exp2"].monad(Noun(List[Int]([1, 2])))

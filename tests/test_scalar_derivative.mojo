@@ -21,7 +21,7 @@ def test_analytic() raises:
         close(jj.Expr["sin derivative"].apply(x), cos(x))
         close(jj.Expr["cos derivative"].apply(x), -sin(x))
         close(jj.Expr["(7&o.) derivative"].apply(x), 1.0 - tanh(x) * tanh(x))
-        close(jj.Expr["numpy_tanh derivative"].apply(x), 1.0 - tanh(x) * tanh(x))
+        close(jj.Expr["numpy.tanh derivative"].apply(x), 1.0 - tanh(x) * tanh(x))
         close(jj.Expr["(square plus sin) derivative"].apply(x), 2.0 * x + cos(x))
         close(jj.Expr["(square times sin) derivative"].apply(x), 2.0 * x * sin(x) + x * x * cos(x))
         close(jj.Expr["(square of sin) derivative"].apply(x), 2.0 * sin(x) * cos(x))
@@ -55,7 +55,7 @@ def test_structure_and_boundaries() raises:
     with assert_raises(contains="monadic scalar"):
         _ = jj.Expr["square derivative"].dyad(jj.jj(1.0), jj.jj(2.0))
     close(jj.Expr["square derivative 3.0"].value().as_float(), 6.0)
-    for source in ["floor derivative", "(square divide sin) derivative", "sum derivative", "numpy_exp derivative", "(3&o.) derivative"]:
+    for source in ["floor derivative", "(square divide sin) derivative", "sum derivative", "numpy.exp derivative", "(3&o.) derivative"]:
         var unsupported = parse(source)
         assert_true(unsupported.error.find("derivative does not support") >= 0)
     var noun = parse("3 derivative")

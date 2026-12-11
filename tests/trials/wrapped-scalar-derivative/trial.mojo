@@ -166,13 +166,13 @@ def test_boundaries() raises:
     print("PASS domain guards: 14 leaf and 14 caller rejections")
 
     # Existing public value support does not imply public derivative support.
-    var source = "(numpy_log1p of square) derivative"
+    var source = "(numpy.log1p of square) derivative"
     var rejected = parse(source)
     assert_equal(
         rejected.error,
-        "Mojj syntax at byte 1: derivative does not support 'numpy_log1p' in this scalar role",
+        "Mojj syntax at byte 1: derivative does not support 'numpy.log1p' in this scalar role",
     )
-    close(jj.Expr["numpy_log1p of square"].apply(2.0), reference_log(5.0))
+    close(jj.Expr["numpy.log1p of square"].apply(2.0), reference_log(5.0))
     print("PASS parser boundary:", rejected.error)
     # Existing supported symbolic composition remains a separate path.
     close(jj.Expr["(square of increment) derivative"].apply(2.0), 6.0)

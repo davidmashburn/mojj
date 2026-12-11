@@ -2,59 +2,73 @@
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 from mojj import Expr, Noun
+from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj._syntax import Kind, parse
 from mojj.numpy_argextrema import numpy_argmax, numpy_argmin
+from mojj.numpy_truth import _Truth
+
+
+def truth_kind[source: StringLiteral, kind: Int]():
+    comptime ast = Expr[source].ast
+    comptime assert _composed_truth_kind[ast, ast.root]().value() == kind
 
 
 def test_axis_registry() raises:
     var input = Noun(List[Int]([4, 1, 2, 4, 3, 2])).with_shape([2, 3])
     assert_equal(numpy_argmin(input, -1).int_values, [1, 2])
     assert_equal(numpy_argmax(input, 0).int_values, [0, 1, 0])
-    var row_min = Expr["numpy_argmin axis _1"].monad(input)
-    var col_max = Expr["numpy_argmax axis 0"].monad(input)
+    var row_min = Expr["numpy.argmin axis _1"].monad(input)
+    var col_max = Expr["numpy.argmax axis 0"].monad(input)
     assert_true(row_min.is_int() and col_max.is_int())
     assert_equal(row_min.dims(), [2])
     assert_equal(col_max.dims(), [3])
     assert_equal(row_min.int_values, [1, 2])
     assert_equal(col_max.int_values, [0, 1, 0])
-    assert_equal(Expr["numpy_argmin"].monad(input).int_value, 1)
-    assert_equal(Expr["numpy_argmax"].monad(input).int_value, 0)
-    assert_equal(Expr["numpy_argmin axis _1"].describe(), "numpy_argmin axis _1")
-    assert_equal(Expr["numpy_argmax axis 0"].describe(), "numpy_argmax axis 0")
-    assert_equal(Expr["numpy_argmin"].describe(), "numpy_argmin")
-    assert_equal(Expr["numpy_argmax of numpy_argmin axis _1"].monad(input).int_value, 1)
-    assert_equal(Expr["numpy_argmin axis 0"].monad(Noun(17.)).int_value, 0)
-    assert_equal(Expr["numpy_argmax axis _1"].monad(Noun(-11)).int_value, 0)
+    assert_equal(Expr["numpy.argmin"].monad(input).int_value, 1)
+    assert_equal(Expr["numpy.argmax"].monad(input).int_value, 0)
+    assert_equal(Expr["numpy.argmin axis _1"].describe(), "numpy.argmin axis _1")
+    assert_equal(Expr["numpy.argmax axis 0"].describe(), "numpy.argmax axis 0")
+    assert_equal(Expr["numpy.argmin"].describe(), "numpy.argmin")
+    assert_equal(Expr["numpy.argmax of numpy.argmin axis _1"].monad(input).int_value, 1)
+    assert_equal(Expr["numpy.argmin axis 0"].monad(Noun(17.)).int_value, 0)
+    assert_equal(Expr["numpy.argmax axis _1"].monad(Noun(-11)).int_value, 0)
     var nan = bitcast[DType.float64](UInt64(0x7ff0000000000065))
     var nans = Noun(List[Float64]([4., nan, 1., nan]))
-    assert_equal(Expr["numpy_argmin"].monad(nans).int_value, 1)
-    assert_equal(Expr["numpy_argmax"].monad(nans).int_value, 1)
+    assert_equal(Expr["numpy.argmin"].monad(nans).int_value, 1)
+    assert_equal(Expr["numpy.argmax"].monad(nans).int_value, 1)
     with assert_raises(contains="one argument"):
-        _ = Expr["numpy_argmax axis 0"].dyad(input, input)
+        _ = Expr["numpy.argmax axis 0"].dyad(input, input)
     with assert_raises(contains="axis out of range"):
-        _ = Expr["numpy_argmin axis 2"].monad(input)
+        _ = Expr["numpy.argmin axis 2"].monad(input)
     with assert_raises(contains="empty"):
-        _ = Expr["numpy_argmin"].monad(Noun(List[Int]()))
+        _ = Expr["numpy.argmin"].monad(Noun(List[Int]()))
     with assert_raises(contains="require a Float64 or Int64"):
-        _ = Expr["numpy_argmax"].monad(Noun(True))
-    assert_true(parse("numpy_argmin axis 1.5").error != "")
-    assert_true(parse("numpy_argmax axis nope").error != "")
+        _ = Expr["numpy.argmax"].monad(Noun(True))
+    assert_true(parse("numpy.argmin axis 1.5").error != "")
+    assert_true(parse("numpy.argmax axis nope").error != "")
     comptime assert Kind.SCIENTIFIC_UNARY.code == 70 and Kind.NUMPY_MAX.code == 76
     var truth = Noun(List[Int]([0, 2, 0, 4, 0, 2])).with_shape([2, 3])
-    var any_cols = Expr["numpy_any axis 0"].monad(truth)
-    var all_rows = Expr["numpy_all axis _1"].monad(truth)
-    var count_cols = Expr["numpy_count_nonzero axis 0"].monad(truth)
+    var any_cols = Expr["numpy.any axis 0"].monad(truth)
+    var all_rows = Expr["numpy.all axis _1"].monad(truth)
+    var count_cols = Expr["numpy.count_nonzero axis 0"].monad(truth)
     assert_true(any_cols.is_bool() and all_rows.is_bool() and count_cols.is_int())
     assert_equal(any_cols.bool_values, [True, True, True])
     assert_equal(all_rows.bool_values, [False, False])
     assert_equal(count_cols.int_values, [1, 1, 1])
-    assert_equal(Expr["numpy_count_nonzero"].monad(truth).int_value, 3)
-    assert_true(Expr["numpy_all axis 0"].monad(Noun(True)).bool_value)
-    assert_true(not Expr["numpy_any axis _1"].monad(Noun(False)).bool_value)
-    assert_equal(Expr["numpy_argmax of numpy_count_nonzero axis 1"].monad(truth).int_value, 1)
-    assert_equal(Expr["numpy_any axis _1"].describe(), "numpy_any axis _1")
-    assert_equal(Expr["numpy_all"].describe(), "numpy_all")
-    assert_equal(Expr["numpy_count_nonzero axis 0"].describe(), "numpy_count_nonzero axis 0")
+    assert_equal(Expr["numpy.count_nonzero"].monad(truth).int_value, 3)
+    assert_true(Expr["numpy.all axis 0"].monad(Noun(True)).bool_value)
+    assert_true(not Expr["numpy.any axis _1"].monad(Noun(False)).bool_value)
+    assert_equal(Expr["numpy.argmax of numpy.count_nonzero axis 1"].monad(truth).int_value, 1)
+    assert_equal(Expr["numpy.any axis _1"].describe(), "numpy.any axis _1")
+    assert_equal(Expr["numpy.all"].describe(), "numpy.all")
+    assert_equal(Expr["numpy.count_nonzero axis 0"].describe(), "numpy.count_nonzero axis 0")
+    truth_kind["numpy.any axis 0 of numpy.isfinite", _Truth.ANY]()
+    truth_kind["numpy.all axis 1 of numpy.isfinite", _Truth.ALL]()
+    truth_kind["numpy.count_nonzero of numpy.isfinite", _Truth.COUNT]()
+    var classified = nans.with_shape([2, 2])
+    assert_equal(Expr["numpy.any axis 0 of numpy.isfinite"].monad(classified).bool_values, [True, False])
+    assert_equal(Expr["numpy.all axis 1 of numpy.isfinite"].monad(classified).bool_values, [False, False])
+    assert_equal(Expr["numpy.count_nonzero of numpy.isfinite"].monad(classified).as_int(), 2)
 
 
 def main() raises:

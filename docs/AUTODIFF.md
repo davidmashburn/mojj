@@ -10,7 +10,7 @@ twice the input.
 def main() raises:
     var inputs = Bindings()
     inputs.assign("samples", Expr["<em>1.0</em> <em>2.0</em> <em>3.0</em>"].value())
-    comptime Energy = ArrayGrad["numpy_sum square samples"]
+    comptime Energy = ArrayGrad["numpy.sum square samples"]
     print(Energy.value(inputs).as_float())                         # 14.0
     print(Energy.gradient(inputs).lookup("samples").as_floats())   # [2, 4, 6]</code></pre>
 
@@ -30,8 +30,8 @@ for these operations. Rounding still affects their numerical evaluation.
 | `plus`, `minus`, `times` | Dyadic, with Mojj prefix agreement. Gradients sum over the axes on which an operand was extended. |
 | `matmul` | Two Float64 matrices. |
 | `plus rank 1` | Matrix on the left and a shared feature-bias vector on the right. |
-| `square`, `halve`, `numpy_tanh` | Elementwise monads. |
-| `numpy_sum` | Sum across all axes. |
+| `square`, `halve`, `numpy.tanh` | Elementwise monads. |
+| `numpy.sum` | Sum across all axes. |
 
 Parentheses group operations as in other noun sentences. An unsupported
 operation in the backward pass produces a compilation diagnostic. File imports
@@ -51,7 +51,7 @@ Native Mojo callers can opt in to one additional unary reverse rule with
 `ArrayGrad[source, logsumexp_axis1_backward=rule]`. The optional compile-time
 parameter has type `Optional[def(Noun, Noun) raises thin -> Noun]` and defaults
 to `None`. It applies only to the exact operation
-`scipy_special_logsumexp axis 1` within that specialization's sentence.
+`scipy.special.logsumexp axis 1` within that specialization's sentence.
 The original forward operation still runs; the callback receives its input
 and the actual output cotangent after downstream reverse rules have run.
 It returns the input cotangent, which must be Float64 and have exactly the
@@ -69,7 +69,7 @@ def main() raises:
     var inputs = jj.Bindings()
     inputs.assign("x", jj.Expr["<em>2</em> <em>3</em> <strong>reshape</strong> <em>0.25</em> <em>_0.5</em> <em>0.75</em> <em>_0.375</em> <em>0.625</em> <em>0.125</em>"].value())
     comptime Loss = jj.ArrayGrad[
-        "numpy_sum square (scipy_special_logsumexp axis 1 (x times 2.0))",
+        "numpy.sum square (scipy.special.logsumexp axis 1 (x times 2.0))",
         logsumexp_axis1_backward=row_backward,
     ]
     print(Loss.value(inputs).as_float())

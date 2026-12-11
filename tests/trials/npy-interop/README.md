@@ -3,7 +3,7 @@
 This bounded experiment uses a saved sample-by-channel measurement matrix.
 NumPy writes an 8 × 3 native-endian Float64 `.npy` file and loads it as a
 read-only memory map. The existing installed Python API prepares
-`numpy_mean axis 0 samples` once and computes one mean per channel. NumPy saves
+`numpy.mean axis 0 samples` once and computes one mean per channel. NumPy saves
 the resulting vector, then reopens it as an ordinary ndarray. Shape `(3,)`,
 Float64 dtype and every value must match an independent Python `math.fsum`
 reference exactly. The fixture uses small binary fractions with exact sums.

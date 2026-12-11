@@ -41,9 +41,9 @@ EXPECTED_ORDERS = (
     (0, 4, 6, 2, 5, 7, 1, 3, 8),
 )
 PHRASES = {
-    "residual": "(X matmul weights) numpy_subtract target",
-    "gradient": "((numpy_transpose X) matmul residual) numpy_divide count",
-    "update": "weights numpy_subtract (rate numpy_multiply gradient)",
+    "residual": "(X matmul weights) numpy.subtract target",
+    "gradient": "((numpy.transpose X) matmul residual) numpy.divide count",
+    "update": "weights numpy.subtract (rate numpy.multiply gradient)",
 }
 
 

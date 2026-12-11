@@ -7,7 +7,7 @@ outCol is outWidth residue sites
 sourceFlat is (outRow times outWidth) plus ((outWidth minus 1) minus outCol)
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_fliplr source
+numpy.fliplr source
 
 source is 2 0 reshape 0
 outShape is shape source
@@ -18,7 +18,7 @@ outCol is outWidth residue sites
 sourceFlat is (outRow times outWidth) plus ((outWidth minus 1) minus outCol)
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_fliplr source
+numpy.fliplr source
 
 source is 0 2 reshape 0
 outShape is shape source
@@ -29,4 +29,4 @@ outCol is outWidth residue sites
 sourceFlat is (outRow times outWidth) plus ((outWidth minus 1) minus outCol)
 derived is outShape reshape sourceFlat gather ravel source
 derived
-numpy_fliplr source
+numpy.fliplr source

@@ -32,8 +32,8 @@ def compare[phrase: StringLiteral](y: Noun, scenario: String, replayed: Bool) ra
 
 
 def both[scenario: StringLiteral, replayed: Bool = False](y: Noun) raises:
-    compare["numpy_sum of numpy_absolute"](y, String(scenario), replayed)
-    compare["numpy_mean of numpy_absolute"](y, String(scenario), replayed)
+    compare["numpy.sum of numpy.absolute"](y, String(scenario), replayed)
+    compare["numpy.mean of numpy.absolute"](y, String(scenario), replayed)
 
 
 def main() raises:

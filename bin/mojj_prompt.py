@@ -11,7 +11,129 @@ class Role(Enum):
 
 
 SCIENTIFIC_ROOTS = frozenset({"numpy", "scipy"})
-QUALIFIED_VERBS = frozenset({"numpy.sum", "scipy.special.entr"})
+QUALIFIED_VERBS = frozenset("""
+    numpy.absolute
+    numpy.acosh
+    numpy.add
+    numpy.all
+    numpy.angle
+    numpy.any
+    numpy.arccos
+    numpy.arcsin
+    numpy.arctan
+    numpy.arctan2
+    numpy.argmax
+    numpy.argmin
+    numpy.argsort
+    numpy.asinh
+    numpy.atanh
+    numpy.average
+    numpy.cbrt
+    numpy.ceil
+    numpy.conjugate
+    numpy.convolve
+    numpy.copysign
+    numpy.correlate
+    numpy.cos
+    numpy.cosh
+    numpy.count_nonzero
+    numpy.cumprod
+    numpy.cumsum
+    numpy.deg2rad
+    numpy.diff
+    numpy.divide
+    numpy.exp
+    numpy.exp2
+    numpy.expm1
+    numpy.flip
+    numpy.fliplr
+    numpy.flipud
+    numpy.floor
+    numpy.fmod
+    numpy.gradient
+    numpy.heaviside
+    numpy.hypot
+    numpy.i0
+    numpy.imag
+    numpy.isfinite
+    numpy.isinf
+    numpy.isnan
+    numpy.isneginf
+    numpy.isposinf
+    numpy.log
+    numpy.log10
+    numpy.log1p
+    numpy.log2
+    numpy.logaddexp
+    numpy.logical_not
+    numpy.max
+    numpy.maximum
+    numpy.mean
+    numpy.min
+    numpy.minimum
+    numpy.multiply
+    numpy.nan_to_num
+    numpy.nanmax
+    numpy.nanmean
+    numpy.nanmin
+    numpy.nanprod
+    numpy.nansum
+    numpy.negative
+    numpy.nextafter
+    numpy.positive
+    numpy.power
+    numpy.prod
+    numpy.ptp
+    numpy.rad2deg
+    numpy.real
+    numpy.reciprocal
+    numpy.rint
+    numpy.searchsorted
+    numpy.sign
+    numpy.signbit
+    numpy.sin
+    numpy.sinc
+    numpy.sinh
+    numpy.sort
+    numpy.spacing
+    numpy.sqrt
+    numpy.square
+    numpy.std
+    numpy.subtract
+    numpy.sum
+    numpy.take
+    numpy.take_along_axis
+    numpy.tan
+    numpy.tanh
+    numpy.transpose
+    numpy.trapezoid
+    numpy.trunc
+    numpy.var
+    scipy.integrate.cumulative_trapezoid
+    scipy.integrate.simpson
+    scipy.integrate.trapezoid
+    scipy.special.cbrt
+    scipy.special.entr
+    scipy.special.erf
+    scipy.special.erfc
+    scipy.special.expit
+    scipy.special.exprel
+    scipy.special.i0
+    scipy.special.i0e
+    scipy.special.i1
+    scipy.special.i1e
+    scipy.special.log1p
+    scipy.special.log_expit
+    scipy.special.log_softmax
+    scipy.special.logit
+    scipy.special.logsumexp
+    scipy.special.ndtr
+    scipy.special.rel_entr
+    scipy.special.softmax
+    scipy.special.softplus
+    scipy.special.xlog1py
+    scipy.special.xlogy
+""".split())
 
 # Spellings from Syntax.tokenize. In particular, the word 'dot' is a
 # derived verb, while the symbol '.' is a conjunction that takes two verbs.
@@ -22,31 +144,26 @@ VERB_WORDS = frozenset("""
     less_equal logarithm log lt match max maximum mean min minimum minus nand
     ne negate nor not or plus pow power ravel reshape residue reverse right
     matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
-    unequal numpy_absolute numpy_acosh numpy_add numpy_angle numpy_arccos numpy_arcsin numpy_arctan numpy_arctan2 numpy_asinh numpy_atanh numpy_correlate numpy_convolve numpy_copysign numpy_cos numpy_cosh numpy_deg2rad numpy_divide numpy_fmod numpy_heaviside numpy_hypot numpy_imag numpy_logaddexp numpy_maximum numpy_minimum numpy_exp numpy_exp2 numpy_expm1 numpy_fliplr numpy_flipud numpy_gradient
-    numpy_isfinite numpy_isinf numpy_isnan numpy_isneginf numpy_isposinf numpy_i0 numpy_log numpy_logical_not numpy_log1p numpy_log10 numpy_log2 numpy_multiply numpy_nan_to_num numpy_nanmax numpy_nanmean numpy_nanmin numpy_nanprod numpy_nansum numpy_negative numpy_nextafter numpy_positive numpy_power numpy_prod numpy_ptp numpy_rad2deg numpy_real numpy_reciprocal numpy_rint numpy_cbrt numpy_searchsorted numpy_sign numpy_signbit numpy_sin numpy_sinc numpy_sinh numpy_spacing numpy_ceil numpy_conjugate numpy_floor numpy_trunc numpy_sqrt numpy_square numpy_subtract
-    numpy_transpose numpy_take numpy_take_along_axis numpy_tan numpy_tanh scipy_special_expit scipy_special_erf scipy_special_erfc scipy_special_exprel
-    scipy_special_cbrt scipy_special_entr scipy_special_i0 scipy_special_i0e scipy_special_i1 scipy_special_i1e scipy_special_log1p scipy_special_log_expit scipy_special_log_softmax scipy_special_logit scipy_special_logsumexp scipy_special_ndtr scipy_special_rel_entr
-    scipy_special_softmax scipy_special_softplus scipy_special_xlog1py scipy_special_xlogy
-""".split())
+    unequal
+""".split()) | QUALIFIED_VERBS
 AXIS_VERBS = frozenset({
-    "numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin", "numpy_argsort", "numpy_average",
-    "numpy_count_nonzero",
-    "numpy_cumprod", "numpy_cumsum", "numpy_diff", "numpy_flip",     "numpy_max", "numpy_mean", "numpy_min",
-    "numpy_nanmax",
-    "numpy_nanmean",
-    "numpy_nanmin",
-    "numpy_nanprod",
-    "numpy_nansum",
-    "numpy_prod", "numpy_ptp", "numpy_sort", "numpy_std", "numpy_sum",
-    "numpy_take_along_axis", "numpy_trapezoid", "numpy_var",
-    "scipy_integrate_cumulative_trapezoid",
-    "scipy_integrate_simpson",
-    "scipy_integrate_trapezoid",
-    "scipy_special_log_softmax",
-    "scipy_special_logsumexp",
-    "scipy_special_softmax",
+    "numpy.all", "numpy.any", "numpy.argmax", "numpy.argmin", "numpy.argsort", "numpy.average",
+    "numpy.count_nonzero",
+    "numpy.cumprod", "numpy.cumsum", "numpy.diff", "numpy.flip",     "numpy.max", "numpy.mean", "numpy.min",
+    "numpy.nanmax",
+    "numpy.nanmean",
+    "numpy.nanmin",
+    "numpy.nanprod",
+    "numpy.nansum",
+    "numpy.prod", "numpy.ptp", "numpy.sort", "numpy.std", "numpy.sum",
+    "numpy.take_along_axis", "numpy.trapezoid", "numpy.var",
+    "scipy.integrate.cumulative_trapezoid",
+    "scipy.integrate.simpson",
+    "scipy.integrate.trapezoid",
+    "scipy.special.log_softmax",
+    "scipy.special.logsumexp",
+    "scipy.special.softmax",
 })
-AXIS_VERBS = AXIS_VERBS | {"numpy.sum"}
 VERB_WORDS = VERB_WORDS | AXIS_VERBS | QUALIFIED_VERBS
 MODIFIER_WORDS = frozenset("""
     atop bind derivative flood infix insert of outfix prefix rank reflex repeat scan suffix table
@@ -138,7 +255,7 @@ def completion_words(prefix, verbs=(), modifiers=()):
     """Offer core words by default and library words on an explicit prefix."""
     words = VERB_WORDS | MODIFIER_WORDS | GROUP_WORDS | set(verbs) | set(modifiers)
     return sorted(word for word in words if word.startswith(prefix)
-                  and (prefix or not word.startswith(("numpy_", "scipy_", "numpy.", "scipy."))))
+                  and (prefix or word not in QUALIFIED_VERBS))
 
 
 def highlighted_prompt(verbs, modifiers=()):

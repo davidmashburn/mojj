@@ -41,7 +41,8 @@ for index, array in enumerate(fixtures):
     for axis in [None, *range(-rank - 1, rank + 1)]:
         for op in [np.cumsum, np.cumprod]:
             name = "numpy_" + op.__name__
-            phrase = name if axis is None else f"{name} axis {str(axis).replace('-', '_')}"
+            word = "numpy." + op.__name__
+            phrase = word if axis is None else f"{word} axis {str(axis).replace('-', '_')}"
             typed = f"{name}(y)" if axis is None else f"{name}(y, {axis})"
             calls = (typed, f'Expr["{phrase}"].monad(y)')
             with np.errstate(all="ignore"):
@@ -64,15 +65,15 @@ for index, array in enumerate(fixtures):
 lines += ["def main() raises:", *(f"    case_{i}()" for i in range(len(fixtures)))]
 lines += [
     '    var y = noun([0x4000000000000000, 0x4008000000000000], [2])',
-    '    check("composed", Expr["numpy_cumsum of numpy_cumprod"].monad(y), noun([0x4000000000000000, 0x4020000000000000], [2]))',
+    '    check("composed", Expr["numpy.cumsum of numpy.cumprod"].monad(y), noun([0x4000000000000000, 0x4020000000000000], [2]))',
     '    assert_equal(y.as_floats(), List[Float64]([2., 3.]))',
 ]
-for op in ["numpy_cumsum", "numpy_cumprod"]:
+for op, native in [("numpy.cumsum", "numpy_cumsum"), ("numpy.cumprod", "numpy_cumprod")]:
     lines += [
         f'    assert_equal(Expr["{op} axis _1"].describe(), "{op} axis _1")',
         '    with assert_raises(contains="requires one argument"):',
         f'        _ = Expr["{op}"].dyad(y, y)',
         '    with assert_raises(contains="require Float64"):',
-        f'        _ = {op}(Noun(True))',
+        f'        _ = {native}(Noun(True))',
     ]
 Path(__file__).with_name("replay.mojo").write_text("\n".join(lines) + "\n")

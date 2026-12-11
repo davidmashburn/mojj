@@ -1,6 +1,7 @@
 """Reverse-mode differentiation of a fixed Float64 array sentence."""
 
 from ._session import Session as Bindings, evaluate
+from ._scientific_names import scientific_name
 from ._syntax import Kind, Part
 from .nouns import Noun
 from ._noun_storage import _validate_owned
@@ -87,8 +88,8 @@ struct _Node[
                 Self.Y.reverse(
                     values, Expr["times double"].dyad(g, values[n.b]), gradients
                 )
-            elif op.kind == Kind.SCIENTIFIC_UNARY and Self.ast.name_at(
-                op.position
+            elif op.kind == Kind.SCIENTIFIC_UNARY and scientific_name(
+                Self.ast.name_at(op.position)
             ) == "numpy_tanh":
                 Self.Y.reverse(
                     values,

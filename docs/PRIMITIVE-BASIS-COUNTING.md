@@ -12,7 +12,7 @@ A count is an upper bound for its target under these rules. A minimality claim m
 
 - A literal inside the derivation is a leaf, billed once per distinct value and dtype. `1` and `1.0` are two leaves.
 - A noun given to a modifier, such as the `1` in `sum rank 1`, is a literal leaf.
-- Fixture lines are inputs and are not billed. These are the lines that build the sample (`source is 2 3 reshape 1 2 3 4 5 6`) and the witness lines that apply the target (`numpy_transpose source`).
+- Fixture lines are inputs and are not billed. These are the lines that build the sample (`source is 2 3 reshape 1 2 3 4 5 6`) and the witness lines that apply the target (`numpy.transpose source`).
 - A literal may be replaced by a phrase that produces it. The phrase's leaves are then billed instead.
 
 ## Wiring

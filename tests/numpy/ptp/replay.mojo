@@ -53,12 +53,12 @@ def main() raises:
     var empty_axis = Noun(List[Float64](capacity=0)).with_shape([0, 2])
     assert_equal(len(numpy_ptp(empty_axis, 1).float_values), 0)
 
-    assert_equal(Expr["numpy_ptp"].describe(), "numpy_ptp")
-    assert_equal(Expr["numpy_ptp axis 0"].monad(shaped).float_values, numpy_ptp(shaped, 0).float_values)
-    comptime assert Expr["numpy_ptp axis 0"].ast.error == ""
+    assert_equal(Expr["numpy.ptp"].describe(), "numpy.ptp")
+    assert_equal(Expr["numpy.ptp axis 0"].monad(shaped).float_values, numpy_ptp(shaped, 0).float_values)
+    comptime assert Expr["numpy.ptp axis 0"].ast.error == ""
 
     with assert_raises(contains="numpy_ptp requires one argument"):
-        _ = Expr["numpy_ptp"].dyad(shaped, shaped)
+        _ = Expr["numpy.ptp"].dyad(shaped, shaped)
 
     var owned = numpy_ptp(shaped, 0)
     owned.float_values[0] = 99.

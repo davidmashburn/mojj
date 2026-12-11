@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
-from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, VERB_SYMBOLS, VERB_WORDS, Role, completion_words, highlight, highlighted_prompt, with_modifiers
+from mojj_prompt import AXIS_VERBS, GROUP_WORDS, MODIFIER_SYMBOLS, MODIFIER_WORDS, QUALIFIED_VERBS, VERB_SYMBOLS, VERB_WORDS, Role, completion_words, highlight, highlighted_prompt, with_modifiers
 from mojj_frontier import FrontierRules
 from mojj_worklist import lower_visit
 
@@ -61,9 +61,9 @@ class HighlightTest(unittest.TestCase):
         self.assertEqual(with_modifiers(phrase, modifiers), twice + "\n" + neighbors + "\n" + phrase)
 
     def test_numpy_words(self):
-        self.check_roles("numpy_sum axis _1 X numpy_add axis_data", [
-            ("numpy_sum", Role.VERB), ("axis", Role.MODIFIER), ("_1", Role.NOUN),
-            ("X", Role.NOUN), ("numpy_add", Role.VERB), ("axis_data", Role.NOUN),
+        self.check_roles("numpy.sum axis _1 X numpy.add axis_data", [
+            ("numpy.sum", Role.VERB), ("axis", Role.MODIFIER), ("_1", Role.NOUN),
+            ("X", Role.NOUN), ("numpy.add", Role.VERB), ("axis_data", Role.NOUN),
         ])
 
     def test_qualified_scientific_words(self):
@@ -71,8 +71,8 @@ class HighlightTest(unittest.TestCase):
             ("numpy.sum", Role.VERB), ("axis", Role.MODIFIER), ("0", Role.NOUN),
             ("scipy.special.entr", Role.VERB), ("A", Role.NOUN),
         ])
-        self.assertEqual(completion_words("numpy.s"), ["numpy.sum"])
-        self.assertEqual(completion_words("scipy.special."), ["scipy.special.entr"])
+        self.assertEqual(completion_words("numpy.s"), sorted(w for w in QUALIFIED_VERBS if w.startswith("numpy.s")))
+        self.assertEqual(completion_words("scipy.special."), sorted(w for w in QUALIFIED_VERBS if w.startswith("scipy.special.")))
         self.assertEqual(completion_words("scipy.special.en"), ["scipy.special.entr"])
         self.assertEqual(completion_words("scipy.special.log."), [])
         self.assertTrue(all(not word.startswith(("numpy", "scipy")) for word in completion_words("")))
@@ -86,21 +86,28 @@ class HighlightTest(unittest.TestCase):
         with patch("prompt_toolkit.PromptSession") as session, patch("prompt_toolkit.print_formatted_text"):
             highlighted_prompt({}, {})
         completer = session.call_args.kwargs["completer"]
-        for prefix, expected in (("numpy.s", "numpy.sum"), ("scipy.special.", "scipy.special.entr")):
+        for prefix, expected in (("numpy.su", "numpy.sum"), ("scipy.special.en", "scipy.special.entr")):
             source = "(" + prefix
             matches = list(completer.get_completions(Document(source), CompleteEvent()))
-            self.assertEqual(len(matches), 1)
-            completion = matches[0]
+            completion, = [match for match in matches if match.text == expected]
             self.assertEqual(source[:len(source) + completion.start_position] + completion.text,
                              "(" + expected)
 
+    def test_retired_words_are_local_names(self):
+        self.check_roles("numpy_sum scipy_special_entr", [
+            ("numpy_sum", Role.NOUN), ("scipy_special_entr", Role.NOUN),
+        ])
+        self.assertEqual(completion_words("numpy_s"), [])
+        self.assertEqual(completion_words("scipy_special_"), [])
+        self.assertEqual(completion_words("numpy_s", {"numpy_sum": "increment"}), ["numpy_sum"])
+
     def test_predicates(self):
-        for word in ("numpy_isposinf", "numpy_isneginf", "numpy_logical_not"):
+        for word in ("numpy.isposinf", "numpy.isneginf", "numpy.logical_not"):
             self.check_roles(f"{word} A", [(word, Role.VERB), ("A", Role.NOUN)])
             self.assertNotIn(word, AXIS_VERBS)
-        self.check_roles("numpy_count_nonzero of numpy_signbit samples", [
-            ("numpy_count_nonzero", Role.VERB), ("of", Role.MODIFIER),
-            ("numpy_signbit", Role.VERB), ("samples", Role.NOUN),
+        self.check_roles("numpy.count_nonzero of numpy.signbit samples", [
+            ("numpy.count_nonzero", Role.VERB), ("of", Role.MODIFIER),
+            ("numpy.signbit", Role.VERB), ("samples", Role.NOUN),
         ])
 
     def test_symbols_and_numbers(self):
@@ -118,57 +125,57 @@ class HighlightTest(unittest.TestCase):
         self.check_roles(":quit", [])
 
     def test_logit_is_a_verb_without_an_axis_modifier(self):
-        self.assertIn("scipy_special_logit", VERB_WORDS)
-        self.assertNotIn("scipy_special_logit", AXIS_VERBS)
-        self.check_roles("scipy_special_logit A", [
-            ("scipy_special_logit", Role.VERB), ("A", Role.NOUN),
+        self.assertIn("scipy.special.logit", VERB_WORDS)
+        self.assertNotIn("scipy.special.logit", AXIS_VERBS)
+        self.check_roles("scipy.special.logit A", [
+            ("scipy.special.logit", Role.VERB), ("A", Role.NOUN),
         ])
 
     def test_i0e_is_a_verb_without_an_axis_modifier(self):
-        self.assertIn("scipy_special_i0e", VERB_WORDS)
-        self.assertNotIn("scipy_special_i0e", AXIS_VERBS)
-        self.check_roles("scipy_special_i0e A", [
-            ("scipy_special_i0e", Role.VERB), ("A", Role.NOUN),
+        self.assertIn("scipy.special.i0e", VERB_WORDS)
+        self.assertNotIn("scipy.special.i0e", AXIS_VERBS)
+        self.check_roles("scipy.special.i0e A", [
+            ("scipy.special.i0e", Role.VERB), ("A", Role.NOUN),
         ])
 
     def test_i1e_is_a_verb_without_an_axis_modifier(self):
-        self.assertIn("scipy_special_i1e", VERB_WORDS)
-        self.assertNotIn("scipy_special_i1e", AXIS_VERBS)
-        self.check_roles("scipy_special_i1e A", [
-            ("scipy_special_i1e", Role.VERB), ("A", Role.NOUN),
+        self.assertIn("scipy.special.i1e", VERB_WORDS)
+        self.assertNotIn("scipy.special.i1e", AXIS_VERBS)
+        self.check_roles("scipy.special.i1e A", [
+            ("scipy.special.i1e", Role.VERB), ("A", Role.NOUN),
         ])
 
     def test_i0_is_a_verb_without_an_axis_modifier(self):
-        self.assertIn("numpy_i0", VERB_WORDS)
-        self.assertIn("scipy_special_i0", VERB_WORDS)
-        self.assertNotIn("numpy_i0", AXIS_VERBS)
-        self.assertNotIn("scipy_special_i0", AXIS_VERBS)
-        self.check_roles("numpy_i0 A", [
-            ("numpy_i0", Role.VERB), ("A", Role.NOUN),
+        self.assertIn("numpy.i0", VERB_WORDS)
+        self.assertIn("scipy.special.i0", VERB_WORDS)
+        self.assertNotIn("numpy.i0", AXIS_VERBS)
+        self.assertNotIn("scipy.special.i0", AXIS_VERBS)
+        self.check_roles("numpy.i0 A", [
+            ("numpy.i0", Role.VERB), ("A", Role.NOUN),
         ])
-        self.check_roles("scipy_special_i0 A", [
-            ("scipy_special_i0", Role.VERB), ("A", Role.NOUN),
+        self.check_roles("scipy.special.i0 A", [
+            ("scipy.special.i0", Role.VERB), ("A", Role.NOUN),
         ])
 
     def test_i1_is_a_verb_without_an_axis_modifier(self):
-        self.assertIn("scipy_special_i1", VERB_WORDS)
-        self.assertNotIn("scipy_special_i1", AXIS_VERBS)
-        self.check_roles("scipy_special_i1 A", [
-            ("scipy_special_i1", Role.VERB), ("A", Role.NOUN),
+        self.assertIn("scipy.special.i1", VERB_WORDS)
+        self.assertNotIn("scipy.special.i1", AXIS_VERBS)
+        self.check_roles("scipy.special.i1 A", [
+            ("scipy.special.i1", Role.VERB), ("A", Role.NOUN),
         ])
 
     def test_cbrt_is_a_verb_without_an_axis_modifier(self):
-        self.assertIn("scipy_special_cbrt", VERB_WORDS)
-        self.assertNotIn("scipy_special_cbrt", AXIS_VERBS)
-        self.check_roles("scipy_special_cbrt A", [
-            ("scipy_special_cbrt", Role.VERB), ("A", Role.NOUN),
+        self.assertIn("scipy.special.cbrt", VERB_WORDS)
+        self.assertNotIn("scipy.special.cbrt", AXIS_VERBS)
+        self.check_roles("scipy.special.cbrt A", [
+            ("scipy.special.cbrt", Role.VERB), ("A", Role.NOUN),
         ])
 
     def test_log1p_is_a_verb_without_an_axis_modifier(self):
-        self.assertIn("scipy_special_log1p", VERB_WORDS)
-        self.assertNotIn("scipy_special_log1p", AXIS_VERBS)
-        self.check_roles("scipy_special_log1p A", [
-            ("scipy_special_log1p", Role.VERB), ("A", Role.NOUN),
+        self.assertIn("scipy.special.log1p", VERB_WORDS)
+        self.assertNotIn("scipy.special.log1p", AXIS_VERBS)
+        self.check_roles("scipy.special.log1p A", [
+            ("scipy.special.log1p", Role.VERB), ("A", Role.NOUN),
         ])
 
     def test_extension_vocabulary_matches_prompt(self):
@@ -181,7 +188,8 @@ class HighlightTest(unittest.TestCase):
 
     def test_all_parser_word_aliases_have_a_role(self):
         source = (ROOT / "src/mojj/_syntax.mojo").read_text()
-        reserved = set(re.findall(r'word == "([a-z_]+)"', source))
+        reserved = {word for word in re.findall(r'word == "([a-z_]+)"', source)
+                    if not word.startswith(("numpy_", "scipy_"))}
         words = subprocess.run(
             ["pixi", "run", "mojo", "run", "-I", "src", "tests/registered_words.mojo"],
             cwd=ROOT, text=True, capture_output=True, check=True,
@@ -191,6 +199,23 @@ class HighlightTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_retired_library_names_are_available_to_authors(self):
+        program = """numpy_sum is 9
+numpy_sum
+scipy_special_entr is increment
+scipy_special_entr 2
+modifier numpy_square f is f of f
+increment numpy_square 3
+numpy.sum 1.0 2.0 3.0
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "retired-names.mojj"
+            path.write_text(program)
+            result = subprocess.run([ROOT / "bin/mojj", "run", path], text=True,
+                                    capture_output=True, timeout=600)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["9", "3", "5", "6.0"])
+
     def test_xor_with_imported_layers(self):
         path = ROOT / "examples/algorithms/xor/xor.mojj"
         result = subprocess.run([ROOT / "bin/mojj", "run", path], text=True,
@@ -402,18 +427,18 @@ M matmul M
 
     def test_registered_axis_reductions(self):
         commands = """B =: 2 3 reshape 4 1 2 4 3 2
-pick =: numpy_argmax axis 0
+pick =: numpy.argmax axis 0
 pick B
-numpy_argmin axis _1 B
-numpy_count_nonzero axis 1 B
-numpy_any B
-numpy_all B
+numpy.argmin axis _1 B
+numpy.count_nonzero axis 1 B
+numpy.any B
+numpy.all B
 """
         result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
                                 capture_output=True, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["[0, 1, 0]", "[1, 2]", "[3, 3]", "True", "True"])
-        phrase = "numpy_argmax axis _1 B"
+        phrase = "numpy.argmax axis _1 B"
         explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
                                  capture_output=True, check=True)
         self.assertEqual(json.loads(explain.stdout), {
@@ -423,15 +448,15 @@ numpy_all B
 
     def test_predicate_composition(self):
         commands = """A =: 2 2 reshape _1 0 2 _3
-negative =: numpy_signbit
+negative =: numpy.signbit
 negative A
-numpy_count_nonzero of numpy_signbit A
-numpy_any axis 0 of numpy_signbit A
-logical =: numpy_logical_not
+numpy.count_nonzero of numpy.signbit A
+numpy.any axis 0 of numpy.signbit A
+logical =: numpy.logical_not
 logical A
-numpy_count_nonzero axis 0 of numpy_logical_not A
-numpy_any axis _1 of numpy_logical_not A
-numpy_logical_not _0. 0. _ __
+numpy.count_nonzero axis 0 of numpy.logical_not A
+numpy.any axis _1 of numpy.logical_not A
+numpy.logical_not _0. 0. _ __
 """
         result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
                                 capture_output=True, timeout=180)
@@ -441,7 +466,7 @@ numpy_logical_not _0. 0. _ __
             "shape [2, 2] [False, True, False, False]", "[0, 1]", "[True, False]",
             "[True, True, False, False]",
         ])
-        phrase = "numpy_count_nonzero of numpy_signbit A"
+        phrase = "numpy.count_nonzero of numpy.signbit A"
         explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
                                  capture_output=True, check=True)
         self.assertEqual(json.loads(explain.stdout)["tokens"],
@@ -482,21 +507,21 @@ sum =: plus
     def test_numpy_session(self):
         commands = """A =: 2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0
 offset =: 10.0 20.0 30.0
-A numpy_add offset
-numpy_diff axis 1 A numpy_add offset
-numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset
-numpy_sum axis 0 A
-numpy_sum A
-numpy_diff A
-numpy_sum axis 2 A
-numpy_sum axis _1 2.0 3.0
+A numpy.add offset
+numpy.diff axis 1 A numpy.add offset
+numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset
+numpy.sum axis 0 A
+numpy.sum A
+numpy.diff A
+numpy.sum axis 2 A
+numpy.sum axis _1 2.0 3.0
 axis =: 4.0
-1.0 numpy_add axis
-numpy_sum axis 1 transpose A
-numpy_diff axis 0 reverse A
-numpy_diff A numpy_add 1.0
+1.0 numpy.add axis
+numpy.sum axis 1 transpose A
+numpy.diff axis 0 reverse A
+numpy.diff A numpy.add 1.0
 sum A
-numpy_mean axis 0 numpy_prod axis _1 A
+numpy.mean axis 0 numpy.prod axis _1 A
 """
         result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True, capture_output=True, timeout=180)
         self.assertEqual(result.returncode, 1, result.stderr)

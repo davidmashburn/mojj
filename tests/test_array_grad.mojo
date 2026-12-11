@@ -7,7 +7,7 @@ def main() raises:
     var env = Bindings()
     env.assign("x", Expr["2 3 reshape 1.0 2 3 4 5 6"].value())
     env.assign("b", Expr["10.0 20"].value())
-    var g = ArrayGrad["numpy_sum ((x times b) plus x)"].gradient(env)
+    var g = ArrayGrad["numpy.sum ((x times b) plus x)"].gradient(env)
     assert_equal(
         g.lookup("x").as_floats(), [11.0, 11.0, 11.0, 21.0, 21.0, 21.0]
     )
@@ -21,6 +21,9 @@ def main() raises:
         _ = ArrayGrad["x times 2.0"].gradient(env)
     with assert_raises(contains="undefined name"):
         _ = ArrayGrad["square missing"].gradient(env)
+    env.assign("x", Noun(List[Float64]([0., 0.])))
+    var tanh = ArrayGrad["numpy.sum numpy.tanh x"].gradient(env)
+    assert_equal(tanh.lookup("x").as_floats(), [1., 1.])
     env.assign("x", Noun(1))
     with assert_raises(contains="Float64"):
         _ = ArrayGrad["square x"].gradient(env)
@@ -28,7 +31,7 @@ def main() raises:
     # The shared scalar contributes once per output, even when there are none.
     env.assign("x", Noun(3.0))
     env.assign("b", Noun.from_owned_float64(List[Float64]()))
-    var empty = ArrayGrad["numpy_sum (x plus b)"].gradient(env)
+    var empty = ArrayGrad["numpy.sum (x plus b)"].gradient(env)
     assert_equal(empty.lookup("x").as_float(), 0.0)
     assert_equal(empty.lookup("b").length(), 0)
 

@@ -9,7 +9,7 @@ All trial code and evidence live in this directory.
 rowTotals is stitch of numpy.sum axis _1
 columnTotals is laminate of numpy.sum axis 0
 rowMean is stitch of (numpy.sum axis _1 divide (tail of shape))
-centerRows is right numpy_subtract rowMean
+centerRows is right numpy.subtract rowMean
 ```
 
 Read `rowMean` as “sum each row, divide by the sample count, make a column.”
@@ -18,7 +18,7 @@ broadcasting. If totals are not needed separately, the shipped mean word is
 shorter:
 
 ```text
-centerMean is right numpy_subtract (stitch of numpy_mean axis _1)
+centerMean is right numpy.subtract (stitch of numpy.mean axis _1)
 ```
 
 For rows `[1, 2, 3]` and `[10, 14, 18]`, the kept means are `[[2], [14]]`
@@ -27,7 +27,7 @@ and both consumers produce `[[-1, 0, 1], [-4, 0, 4]]` with shape `[2, 3]`.
 The reusable definitions are in [phrases.mojj](phrases.mojj). Their equivalent
 native expressions and typed `jj.numpy_sum(..., keepdims=True)` controls are
 in [trial.mojo](trial.mojo). Native names such as `jj.numpy_sum` and
-`jj.numpy_mean` are unchanged. Only the sum phrase has a shipped dotted alias.
+`jj.numpy_mean` are unchanged. Scientific phrases use their dotted spellings.
 
 ## Findings and measured authoring cost
 
@@ -43,7 +43,7 @@ centerPrefix is minus (numpy.sum axis _1 divide (tail of shape))
 ```
 
 Ordinary `minus` agrees on matching **leading** axes, so `[R, C] minus [R]`
-subtracts each recording's mean from its samples. `numpy_subtract` agrees
+subtracts each recording's mean from its samples. `numpy.subtract` agrees
 on **trailing** axes. Its row consumer requires `[R, 1]` for the tested
 non-square matrices: an unkept `[R]` errors on a 2-by-3 matrix, silently
 subtracts along the wrong axis on a 2-by-2 matrix, and expands a 3-by-1
@@ -203,6 +203,6 @@ its successful value/shape checks; the runner itself exits 0 on success.
   [native sum grouping](../../../src/mojj/_pairwise_sum.mojo), and
   [reshape's retained item axes](../../../src/mojj/arrays.mojo).
 
-The execution revision is recorded in `result.json`. It is the supplied
-checkout, with its available qualified-name pilot; this is not a test of an
-installed Python wheel or a newly fetched release. No remote was contacted.
+The retained run used the two-name pilot at the revision in `result.json`.
+Its hashes describe the original sources. The examples and replay now use
+the full dotted vocabulary. Paths in the retained log are checkout-relative.

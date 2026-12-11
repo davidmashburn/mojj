@@ -27,7 +27,7 @@ Fix the Mojj noun model: rank, dtype, dimensions, and a row-major atom sequence.
 
 - Numeric monads wired through `_monad_shape` and `_map_float64_vector` in [verbs.mojo](../../src/mojj/verbs.mojo) (`plus`, `minus`, `times`, `divide`, `square`, `double`, `complement`, and similar).
 - Float64 kernels lifted by [`_UnaryWord`](../../src/mojj/_unary_word.mojo) (the `numpy_*` and `scipy_special_*` shape-preserving unary words listed in [SYNTAX](../../docs/SYNTAX.md)).
-- `numpy_logical_not` and the other elementwise predicate maps that call `out.set_shape(y.dims())` in [numpy_predicates.mojo](../../src/mojj/numpy_predicates.mojo).
+- `numpy.logical_not` and the other elementwise predicate maps that call `out.set_shape(y.dims())` in [numpy_predicates.mojo](../../src/mojj/numpy_predicates.mojo).
 
 **Definition (SPUC expressions).** An expression is in SPUC when it is:
 
@@ -74,7 +74,7 @@ So the precise claim for the main doc is: **any basis that only adds SPUC verbs 
 
 ## Relation to transpose and inventory status
 
-Rank-2 transpose trials treat monadic `shape` as a billed leaf because axis lengths enter the watershed index (`tail shape source`, `reverse of shape`, and variants in [README.md](README.md)). That use reads **dimensions**, not merely atom values. The inventory marks `shape` as `trial-linked` and `tally` as `trial-linked` via [tally.mojj](tally.mojj); `numpy_count_nonzero` and friends remain `native-only` reductions that also break SPUC but are not yet tied to a primitive-basis minimality proof.
+Rank-2 transpose trials treat monadic `shape` as a billed leaf because axis lengths enter the watershed index (`tail shape source`, `reverse of shape`, and variants in [README.md](README.md)). That use reads **dimensions**, not merely atom values. The inventory marks `shape` as `trial-linked` and `tally` as `trial-linked` via [tally.mojj](tally.mojj); `numpy.count_nonzero` and friends remain `native-only` reductions that also break SPUC but are not yet tied to a primitive-basis minimality proof.
 
 ## Suggested next checks
 

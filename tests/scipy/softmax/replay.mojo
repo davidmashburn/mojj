@@ -114,74 +114,74 @@ def main() raises:
     with assert_raises(contains="malformed"):
         _ = scipy_special_softmax(malformed)
 
-    assert_equal(Expr["scipy_special_softmax"].describe(), "scipy_special_softmax")
+    assert_equal(Expr["scipy.special.softmax"].describe(), "scipy.special.softmax")
     assert_equal(
-        Expr["scipy_special_softmax axis 0"].describe(), "scipy_special_softmax axis 0"
+        Expr["scipy.special.softmax axis 0"].describe(), "scipy.special.softmax axis 0"
     )
     assert_equal(
-        Expr["scipy_special_softmax axis _1"].describe(),
-        "scipy_special_softmax axis _1",
+        Expr["scipy.special.softmax axis _1"].describe(),
+        "scipy.special.softmax axis _1",
     )
-    _same(Expr["scipy_special_softmax"].monad(wide), scipy_special_softmax(wide))
-    _same(Expr["scipy_special_softmax"].monad(rows), scipy_special_softmax(rows))
+    _same(Expr["scipy.special.softmax"].monad(wide), scipy_special_softmax(wide))
+    _same(Expr["scipy.special.softmax"].monad(rows), scipy_special_softmax(rows))
     _same(
-        Expr["scipy_special_softmax axis 0"].monad(rows),
+        Expr["scipy.special.softmax axis 0"].monad(rows),
         scipy_special_softmax(rows, 0),
     )
     _same(
-        Expr["scipy_special_softmax axis _1"].monad(rows),
+        Expr["scipy.special.softmax axis _1"].monad(rows),
         scipy_special_softmax(rows, -1),
     )
     for finite in [-0., 0., max_finite, -max_finite]:
         _same(
-            Expr["scipy_special_softmax axis 0"].monad(Noun(finite)),
+            Expr["scipy.special.softmax axis 0"].monad(Noun(finite)),
             scipy_special_softmax(Noun(finite), 0),
         )
         _same(
-            Expr["scipy_special_softmax axis _1"].monad(Noun(finite)),
+            Expr["scipy.special.softmax axis _1"].monad(Noun(finite)),
             scipy_special_softmax(Noun(finite), -1),
         )
-    var from_phrase = Expr["scipy_special_softmax axis 0"].monad(rows)
+    var from_phrase = Expr["scipy.special.softmax axis 0"].monad(rows)
     from_phrase.float_values[0] = 42.
     assert_equal(rows.float_values[0], 0.)
     with assert_raises(contains="nonempty"):
-        _ = Expr["scipy_special_softmax"].monad(empty)
+        _ = Expr["scipy.special.softmax"].monad(empty)
     with assert_raises(contains="requires one argument"):
-        _ = Expr["scipy_special_softmax"].dyad(rows, rows)
+        _ = Expr["scipy.special.softmax"].dyad(rows, rows)
 
-    assert_equal(Expr["scipy_special_log_softmax"].describe(), "scipy_special_log_softmax")
+    assert_equal(Expr["scipy.special.log_softmax"].describe(), "scipy.special.log_softmax")
     assert_equal(
-        Expr["scipy_special_log_softmax axis 0"].describe(), "scipy_special_log_softmax axis 0"
+        Expr["scipy.special.log_softmax axis 0"].describe(), "scipy.special.log_softmax axis 0"
     )
     assert_equal(
-        Expr["scipy_special_log_softmax axis _1"].describe(),
-        "scipy_special_log_softmax axis _1",
+        Expr["scipy.special.log_softmax axis _1"].describe(),
+        "scipy.special.log_softmax axis _1",
     )
-    _same(Expr["scipy_special_log_softmax"].monad(wide), scipy_special_log_softmax(wide))
-    _same(Expr["scipy_special_log_softmax"].monad(rows), scipy_special_log_softmax(rows))
+    _same(Expr["scipy.special.log_softmax"].monad(wide), scipy_special_log_softmax(wide))
+    _same(Expr["scipy.special.log_softmax"].monad(rows), scipy_special_log_softmax(rows))
     _same(
-        Expr["scipy_special_log_softmax axis 0"].monad(rows),
+        Expr["scipy.special.log_softmax axis 0"].monad(rows),
         scipy_special_log_softmax(rows, 0),
     )
     _same(
-        Expr["scipy_special_log_softmax axis _1"].monad(rows),
+        Expr["scipy.special.log_softmax axis _1"].monad(rows),
         scipy_special_log_softmax(rows, -1),
     )
     for finite in [-0., 0., max_finite, -max_finite]:
         _same(
-            Expr["scipy_special_log_softmax axis 0"].monad(Noun(finite)),
+            Expr["scipy.special.log_softmax axis 0"].monad(Noun(finite)),
             scipy_special_log_softmax(Noun(finite), 0),
         )
         _same(
-            Expr["scipy_special_log_softmax axis _1"].monad(Noun(finite)),
+            Expr["scipy.special.log_softmax axis _1"].monad(Noun(finite)),
             scipy_special_log_softmax(Noun(finite), -1),
         )
-    var from_log_phrase = Expr["scipy_special_log_softmax axis 0"].monad(rows)
+    var from_log_phrase = Expr["scipy.special.log_softmax axis 0"].monad(rows)
     from_log_phrase.float_values[0] = 42.
     assert_equal(rows.float_values[0], 0.)
     with assert_raises(contains="nonempty"):
-        _ = Expr["scipy_special_log_softmax"].monad(empty)
+        _ = Expr["scipy.special.log_softmax"].monad(empty)
     with assert_raises(contains="requires one argument"):
-        _ = Expr["scipy_special_log_softmax"].dyad(rows, rows)
+        _ = Expr["scipy.special.log_softmax"].dyad(rows, rows)
 
     print("softmax and log_softmax replay passed")

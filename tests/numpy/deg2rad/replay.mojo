@@ -21,7 +21,7 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_deg2rad"].describe(), "numpy_deg2rad")
+    assert_equal(Expr["numpy.deg2rad"].describe(), "numpy.deg2rad")
 
     assert_false(bitcast[DType.uint64](numpy_deg2rad(Noun(0.)).float_value) & UInt64(0x8000000000000000))
     assert_true(bitcast[DType.uint64](numpy_deg2rad(Noun(-0.)).float_value) & UInt64(0x8000000000000000))
@@ -52,14 +52,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_deg2rad(empty), empty)
-    check_float(Expr["numpy_deg2rad"].monad(empty), empty)
+    check_float(Expr["numpy.deg2rad"].monad(empty), empty)
 
     var owned = numpy_deg2rad(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 180.)
 
     with assert_raises(contains="numpy_deg2rad requires one argument"):
-        _ = Expr["numpy_deg2rad"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_deg2rad axis 0"].ast.error != ""
+        _ = Expr["numpy.deg2rad"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.deg2rad axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_deg2rad"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.deg2rad"].monad(Noun(List[Int]([1, 2])))

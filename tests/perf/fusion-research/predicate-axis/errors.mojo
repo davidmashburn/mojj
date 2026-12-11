@@ -54,7 +54,7 @@ def main() raises:
         invalid[p, _Truth.COUNT, "0"](wide, "numpy truth result shape byte count overflows Int")
     var values = Noun(List[Int]([1, Int.MAX])).with_shape([1, 2])
     with assert_raises(contains="Int overflow in square"):
-        _ = Expr["numpy_any axis _1 of square"].monad(values)
+        _ = Expr["numpy.any axis _1 of square"].monad(values)
     with assert_raises(contains="numpy_isnan requires one argument"):
-        _ = Expr["numpy_any axis _1 of numpy_isnan"].dyad(values, values)
+        _ = Expr["numpy.any axis _1 of numpy.isnan"].dyad(values, values)
     print("256 exact diagnostic pairs plus late producer overflow and dyadic valence")

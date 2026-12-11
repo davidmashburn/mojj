@@ -19,10 +19,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_arccos"].describe(), "numpy_arccos")
+    assert_equal(Expr["numpy.arccos"].describe(), "numpy.arccos")
     var xs = Noun(List[Float64]([-1., -0.5, -0., 0., 0.5, 1.]))
     check(
-        "numpy_arccos",
+        "numpy.arccos",
         numpy_arccos(xs),
         Noun(List[Float64]([
             bitcast[DType.float64](UInt64(0x400921fb54442d18)),
@@ -34,7 +34,7 @@ def main() raises:
         ])),
         1,
     )
-    check_float(Expr["numpy_arccos"].monad(xs), numpy_arccos(xs))
+    check_float(Expr["numpy.arccos"].monad(xs), numpy_arccos(xs))
 
     check_float(
         numpy_arccos(Noun(-0.)),
@@ -69,14 +69,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_arccos(empty), empty)
-    check_float(Expr["numpy_arccos"].monad(empty), empty)
+    check_float(Expr["numpy.arccos"].monad(empty), empty)
 
     var owned = numpy_arccos(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -1.)
 
     with assert_raises(contains="numpy_arccos requires one argument"):
-        _ = Expr["numpy_arccos"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_arccos axis 0"].ast.error != ""
+        _ = Expr["numpy.arccos"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.arccos axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_arccos"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.arccos"].monad(Noun(List[Int]([1, 2])))

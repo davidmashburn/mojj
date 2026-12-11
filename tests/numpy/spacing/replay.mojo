@@ -25,7 +25,7 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_spacing"].describe(), "numpy_spacing")
+    assert_equal(Expr["numpy.spacing"].describe(), "numpy.spacing")
 
     check_float(numpy_spacing(Noun(-0.)), Noun(_Subnormal))
     check_float(numpy_spacing(Noun(0.)), Noun(_Subnormal))
@@ -52,18 +52,18 @@ def main() raises:
     var shaped = numpy_spacing(matrix)
     assert_equal(shaped.dims(), [2, 2])
     check_float(shaped, expected)
-    check_float(Expr["numpy_spacing"].monad(matrix), expected)
+    check_float(Expr["numpy.spacing"].monad(matrix), expected)
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_spacing(empty), empty)
-    check_float(Expr["numpy_spacing"].monad(empty), empty)
+    check_float(Expr["numpy.spacing"].monad(empty), empty)
 
     var owned = numpy_spacing(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 1.)
 
     with assert_raises(contains="numpy_spacing requires one argument"):
-        _ = Expr["numpy_spacing"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_spacing axis 0"].ast.error != ""
+        _ = Expr["numpy.spacing"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.spacing axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_spacing"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.spacing"].monad(Noun(List[Int]([1, 2])))

@@ -1,6 +1,6 @@
 # Whole-array sums of absolute values
 
-The compiled phrases `numpy_sum of numpy_absolute` and `numpy_mean of numpy_absolute` reduce an owned Float64 array without building its absolute-value array. The producer supplies atoms to the existing pairwise reduction. Scalar receivers use the eager scalar implementation.
+The compiled phrases `numpy.sum of numpy.absolute` and `numpy.mean of numpy.absolute` reduce an owned Float64 array without building its absolute-value array. The producer supplies atoms to the existing pairwise reduction. Scalar receivers use the eager scalar implementation.
 
 A NaN result triggers a scan of the mapped NaN bit patterns. All finite mapped values are nonnegative, so they cannot introduce a NaN through cancellation of opposite infinities. When all NaNs agree after quieting, their operand order cannot change the result. A conflicting payload triggers eager evaluation to preserve the platform's chosen result bits. The empty mean uses the existing reduction's result.
 

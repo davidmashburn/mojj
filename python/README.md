@@ -67,7 +67,7 @@ the operand to differentiate a whole composition.
 slope = jj.prepare("(square of sin) derivative")
 slope(0.5)  # 2 * sin(0.5) * cos(0.5)
 jj.prepare("square derivative of sin")(0.5)  # 2 * sin(0.5)
-jj.prepare("numpy_tanh derivative")(0.5)     # 1 - tanh(0.5)**2
+jj.prepare("numpy.tanh derivative")(0.5)     # 1 - tanh(0.5)**2
 ```
 
 Prepared verb phrases containing `derivative` take a numeric scalar or rank-zero
@@ -83,45 +83,45 @@ modifier.
 
 Pass native-endian ndarrays as keyword arguments, using the names from the
 Mojj source. Data bindings accept Float64. A direct index binding for
-`numpy_take` accepts Int64. Prepare once and reuse the callable with
+`numpy.take` accepts Int64. Prepare once and reuse the callable with
 different values or shapes.
 
 ```python
 import mojj as jj
 import numpy as np
 
-rows = jj.prepare("numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset")
+rows = jj.prepare("numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset")
 A = np.array([[1., 2., 4.], [3., 5., 8.]])
 offset = np.array([10., 20., 30.])
 rows(A=A, offset=offset)        # array([23., 25.])
-jj.prepare("numpy_sum A")(A=A)  # array(23.), shape ()
+jj.prepare("numpy.sum A")(A=A)  # array(23.), shape ()
 ```
 
 The expression adds the offset to each row, takes adjacent differences across
 columns, and sums each resulting row. The native Mojj parser handles grouping
-and evaluation order. `numpy_add`, `numpy_subtract`, `numpy_multiply`, and `numpy_divide` use trailing-axis broadcasting.
-Within a sentence, `numpy_multiply` accepts computed Bool and Int64 nouns
+and evaluation order. `numpy.add`, `numpy.subtract`, `numpy.multiply`, and `numpy.divide` use trailing-axis broadcasting.
+Within a sentence, `numpy.multiply` accepts computed Bool and Int64 nouns
 in either order and returns Int64. For example,
-`(numpy_signbit A) numpy_multiply (numpy_argsort B)` masks the integer indices.
+`(numpy.signbit A) numpy.multiply (numpy.argsort B)` masks the integer indices.
 Bool × Bool, Bool × Float64 and Int64 × Float64 raise dtype errors. Named data
 bindings still require Float64 ndarrays; Bool or Int64 multiplication inputs
 cannot be bound directly. Native Mojo and compiled `Expr` callers can supply
 Bool/Int64 nouns directly.
-`numpy_diff` takes first differences along the last axis by default.
-`numpy_sort` and `numpy_argsort` stable-sort along the last axis by default.
-Each accepts one signed axis from −2 through 1. `numpy_sort` returns Float64.
-`numpy_argsort` returns Int64. On a scalar, `numpy_argsort` returns the index
-zero and `numpy_sort` without an explicit axis is invalid.
-`numpy_average` averages every element when no axis is written; it does not
+`numpy.diff` takes first differences along the last axis by default.
+`numpy.sort` and `numpy.argsort` stable-sort along the last axis by default.
+Each accepts one signed axis from −2 through 1. `numpy.sort` returns Float64.
+`numpy.argsort` returns Int64. On a scalar, `numpy.argsort` returns the index
+zero and `numpy.sort` without an explicit axis is invalid.
+`numpy.average` averages every element when no axis is written; it does not
 default to the last axis. An empty reduced lane raises an error, while a
-whole-array average of an empty vector is NaN. `A numpy_average B` uses `B` as
+whole-array average of an empty vector is NaN. `A numpy.average B` uses `B` as
 weights, and an axis selects that lane.
-`A numpy_convolve B` is full-mode convolution of two nonempty Float64 vectors.
-`A numpy_correlate B` is valid-mode correlation of two nonempty Float64 vectors.
+`A numpy.convolve B` is full-mode convolution of two nonempty Float64 vectors.
+`A numpy.correlate B` is valid-mode correlation of two nonempty Float64 vectors.
 `A matmul B` multiplies two Float64 matrices.
 `A solve B` solves the square Float64 system `A x = B`.
-`A numpy_searchsorted B` returns Int64 insertion indices for side LEFT.
-`A numpy_take B` gathers from flattened C-order Float64 data using native-endian
+`A numpy.searchsorted B` returns Int64 insertion indices for side LEFT.
+`A numpy.take B` gathers from flattened C-order Float64 data using native-endian
 Int64 indices. Direct index bindings must be Int64 ndarrays; other named inputs
 remain Float64. Data and indices accept rank zero through two, and the owned
 Float64 result has the index shape. Negative indices count from the end;
@@ -130,44 +130,44 @@ values beyond 2**53. Noncontiguous or unaligned inputs use aligned C-order
 scratch storage. Axis and mode operands are not supported by preparation.
 A complete direct-name take borrows these normalized buffers during gather,
 using the same checked kernel as owned take and returning an owned result.
-Computed indices such as `A numpy_take numpy_argsort B` use their producer's
+Computed indices such as `A numpy.take numpy.argsort B` use their producer's
 input contract (`B` remains Float64). A name used as both Float64 data and
 direct Int64 indices is rejected during preparation.
-`A numpy_take_along_axis B` gathers along the last axis with native-endian Int64
-indices. Use `A numpy_take_along_axis axis 0 B` to gather down columns.
+`A numpy.take_along_axis B` gathers along the last axis with native-endian Int64
+indices. Use `A numpy.take_along_axis axis 0 B` to gather down columns.
 Data and indices must have the same rank (one or two). The result is an owned
 Float64 array with the index length on the selected axis and the broadcast
 size on each other axis. Direct index bindings must be Int64 ndarrays; computed Int64 producers
-such as `numpy_argsort` keep their input contract. Out-of-bounds indices raise
+such as `numpy.argsort` keep their input contract. Out-of-bounds indices raise
 `ValueError`. Mode and flatten operands are not supported by preparation.
 A complete direct-name sentence borrows the normalized Float64 data and Int64
 indices, using the same broadcast layout and checked gather as owned execution.
 Noncontiguous or unaligned inputs still need aligned C-order scratch storage,
 and the native result is copied into an independently owned ndarray.
-`numpy_gradient A` is the first derivative of a Float64 vector with spacing 1 and edge order 1.
-`scipy_special_logsumexp` reduces every element when no axis is written, and an
+`numpy.gradient A` is the first derivative of a Float64 vector with spacing 1 and edge order 1.
+`scipy.special.logsumexp` reduces every element when no axis is written, and an
 empty lane is negative infinity.
-`scipy_special_softmax` normalizes every element when no axis is written, keeps
+`scipy.special.softmax` normalizes every element when no axis is written, keeps
 its shape, and rejects an empty reduction axis.
-`scipy_special_log_softmax` normalizes every element in log space when no axis
+`scipy.special.log_softmax` normalizes every element in log space when no axis
 is written, keeps its shape, and rejects an empty reduction axis.
-`numpy_flip` reverses every axis by default. `numpy_flip axis k` reverses
+`numpy.flip` reverses every axis by default. `numpy.flip axis k` reverses
 one signed axis from −2 through 1.
-`numpy_flipud A` reverses the first axis.
-`numpy_fliplr A` reverses the second axis.
-`numpy_transpose A` reverses the axis order.
+`numpy.flipud A` reverses the first axis.
+`numpy.fliplr A` reverses the second axis.
+`numpy.transpose A` reverses the axis order.
 `diagonal A` returns the main diagonal of a rank-2 array.
-`scipy_integrate_simpson` integrates the last Float64 axis at spacing 1, and an
+`scipy.integrate.simpson` integrates the last Float64 axis at spacing 1, and an
 axis selects that lane.
-`scipy_integrate_cumulative_trapezoid` integrates the last Float64 axis at spacing 1
+`scipy.integrate.cumulative_trapezoid` integrates the last Float64 axis at spacing 1
 and shortens that axis by one, and an axis selects that lane.
-`numpy_trapezoid A` and `scipy_integrate_trapezoid A` integrate a Float64 vector or
+`numpy.trapezoid A` and `scipy.integrate.trapezoid A` integrate a Float64 vector or
 matrix at unit spacing. Both default to the last axis. For example,
-`numpy_trapezoid axis 0 A` integrates down each matrix column and returns a
+`numpy.trapezoid axis 0 A` integrates down each matrix column and returns a
 vector. Zero or one sample along the selected axis gives positive zero.
 
-The pilot aliases `numpy.sum` and `scipy.special.entr` select the same native
-operations as `numpy_sum` and `scipy_special_entr`. For example:
+Preparation uses the same exact qualified vocabulary as native phrase literals.
+For example:
 
 ```python
 columns = jj.prepare("numpy.sum axis 0 A")
@@ -178,79 +178,82 @@ entropy(A=np.array([0.125, 0.25, 0.625]))
 
 Composition of scientific elementwise words and sum applies the inner operation
 before the outer operation.
-These phrases use named Float64 NumPy inputs, like the flat-spelling controls.
-Only the two dotted spellings above are registered; unknown words and invented
-path segments fail at their source byte. Dotted names do not load host package
-vocabularies. Typed Mojo exports keep their existing names. Flat phrase names
-remain available during the pilot without a permanent alias commitment.
+These phrases use named Float64 NumPy inputs. All 121 scientific phrase words
+use their [mapped public paths](../docs/inventory/qualified-words.csv), with
+underscores retained inside identifiers such as `numpy.count_nonzero`.
+Unknown words and invented path segments fail at their source byte. Qualified
+names do not load host package vocabularies. Native Mojo and Python API symbols
+retain their names, and typed-only Mojo exports remain outside phrase lookup.
+Flat phrase spellings are ordinary unregistered identifiers and may be used as
+input names, for example `numpy.sum numpy_sum`.
 
-`numpy_sum`, `numpy_mean`, and `numpy_prod` reduce all elements by default.
+`numpy.sum`, `numpy.mean`, and `numpy.prod` reduce all elements by default.
 An empty sum is zero, an empty mean is NaN, and an empty product is one.
-`numpy_cumsum` and `numpy_cumprod` accumulate in flattened C order by default.
+`numpy.cumsum` and `numpy.cumprod` accumulate in flattened C order by default.
 Each of these operations accepts one integer axis, including a negative axis
 spelled with J's underscore (for example `axis _1`). On scalar inputs, an
 explicit axis is invalid for mean, variance and standard deviation.
-`numpy_var` and `numpy_std` use the population convention. `numpy_min` and
-`numpy_max` accept an optional axis and reject an empty reduced dimension.
-`numpy_nanmin` and `numpy_nanmax` skip NaNs and include both infinities.
-`numpy_nansum` and `numpy_nanmean` preserve the sum and mean reduction order.
+`numpy.var` and `numpy.std` use the population convention. `numpy.min` and
+`numpy.max` accept an optional axis and reject an empty reduced dimension.
+`numpy.nanmin` and `numpy.nanmax` skip NaNs and include both infinities.
+`numpy.nansum` and `numpy.nanmean` preserve the sum and mean reduction order.
 Each NaN contributes positive zero to the sum and is excluded from the mean's
-count. `numpy_nanprod` multiplies the non-NaN values. On an empty or all-NaN
+count. `numpy.nanprod` multiplies the non-NaN values. On an empty or all-NaN
 lane, the sum is positive zero, the product is one and the mean is quiet NaN.
-`numpy_ptp` returns
+`numpy.ptp` returns
 peak-to-peak range with NaN propagation and rejects an empty reduced dimension.
 Sum and product accept
 axes 0 and _1.
-`numpy_all` and `numpy_any` reduce a Float64 array to Boolean. `numpy_count_nonzero`
-returns an Int64 count. `numpy_argmax` and `numpy_argmin` return Int64 indices.
-Each of those five accepts one axis from −2 through 1. `numpy_isfinite`,
-`numpy_isinf`, `numpy_isnan`, `numpy_signbit`, `numpy_isposinf`,
-`numpy_isneginf`, and `numpy_logical_not` keep the input shape and return
-Boolean values. On prepared Float64 inputs, `numpy_logical_not` is true for both
-signed zeros and false for every other value, including NaNs and infinities. Each of `numpy_all`,
-`numpy_any`, and `numpy_count_nonzero` may compose with those seven predicates, with or without one axis from −2 through 1
-(for example `(numpy_any of numpy_isnan) A` or
-`numpy_all axis _1 of numpy_isfinite A`). Compositions with `numpy_argmax`,
-`numpy_argmin`, a non-predicate producer such as `numpy_sqrt`, or another
-reduction such as `numpy_sum`, are rejected.
+`numpy.all` and `numpy.any` reduce a Float64 array to Boolean. `numpy.count_nonzero`
+returns an Int64 count. `numpy.argmax` and `numpy.argmin` return Int64 indices.
+Each of those five accepts one axis from −2 through 1. `numpy.isfinite`,
+`numpy.isinf`, `numpy.isnan`, `numpy.signbit`, `numpy.isposinf`,
+`numpy.isneginf`, and `numpy.logical_not` keep the input shape and return
+Boolean values. On prepared Float64 inputs, `numpy.logical_not` is true for both
+signed zeros and false for every other value, including NaNs and infinities. Each of `numpy.all`,
+`numpy.any`, and `numpy.count_nonzero` may compose with those seven predicates, with or without one axis from −2 through 1
+(for example `(numpy.any of numpy.isnan) A` or
+`numpy.all axis _1 of numpy.isfinite A`). Compositions with `numpy.argmax`,
+`numpy.argmin`, a non-predicate producer such as `numpy.sqrt`, or another
+reduction such as `numpy.sum`, are rejected.
 
-The elementwise words `numpy_expm1`, `numpy_log1p`, `numpy_log10`, `numpy_log2`, `numpy_exp`, `numpy_exp2`, `numpy_log`,
-`numpy_sqrt`, `numpy_square`, `numpy_absolute`, `numpy_acosh`, `numpy_angle`, `numpy_arccos`, `numpy_arcsin`, `numpy_arctan`, `numpy_asinh`, `numpy_atanh`, `numpy_sin`, `numpy_sinc`, `numpy_sinh`, `numpy_spacing`, `numpy_cos`, `numpy_cosh`, `numpy_deg2rad`, `numpy_tan`, `numpy_tanh`,
-`numpy_sign`, `numpy_ceil`, `numpy_conjugate`, `numpy_floor`, `numpy_imag`, `numpy_nan_to_num`, `numpy_trunc`, `numpy_negative`, `numpy_positive`, `numpy_rad2deg`, `numpy_real`, `numpy_reciprocal`, `numpy_rint`, `numpy_cbrt`, and `scipy_special_expit` preserve the input shape. The same
-applies to `scipy_special_erf`, `scipy_special_erfc`, `scipy_special_entr`,
-`scipy_special_exprel`, `numpy_i0`, `scipy_special_i0`, `scipy_special_i0e`, `scipy_special_i1`, `scipy_special_i1e`, `scipy_special_cbrt`, `scipy_special_log1p`, `scipy_special_log_expit`, `scipy_special_logit`, `scipy_special_ndtr`, and `scipy_special_softplus`. Dyadic preparation supports `scipy_special_rel_entr`, `scipy_special_xlog1py`, `scipy_special_xlogy`, `numpy_maximum`, `numpy_minimum`, `numpy_copysign`, `numpy_arctan2`, `numpy_hypot`, `numpy_logaddexp`, `numpy_nextafter`, `numpy_fmod`, `numpy_heaviside`, and `numpy_power` between two named inputs. For example,
-`jj.prepare("numpy_sqrt numpy_absolute A")(A=A)` takes the square root of
+The elementwise words `numpy.expm1`, `numpy.log1p`, `numpy.log10`, `numpy.log2`, `numpy.exp`, `numpy.exp2`, `numpy.log`,
+`numpy.sqrt`, `numpy.square`, `numpy.absolute`, `numpy.acosh`, `numpy.angle`, `numpy.arccos`, `numpy.arcsin`, `numpy.arctan`, `numpy.asinh`, `numpy.atanh`, `numpy.sin`, `numpy.sinc`, `numpy.sinh`, `numpy.spacing`, `numpy.cos`, `numpy.cosh`, `numpy.deg2rad`, `numpy.tan`, `numpy.tanh`,
+`numpy.sign`, `numpy.ceil`, `numpy.conjugate`, `numpy.floor`, `numpy.imag`, `numpy.nan_to_num`, `numpy.trunc`, `numpy.negative`, `numpy.positive`, `numpy.rad2deg`, `numpy.real`, `numpy.reciprocal`, `numpy.rint`, `numpy.cbrt`, and `scipy.special.expit` preserve the input shape. The same
+applies to `scipy.special.erf`, `scipy.special.erfc`, `scipy.special.entr`,
+`scipy.special.exprel`, `numpy.i0`, `scipy.special.i0`, `scipy.special.i0e`, `scipy.special.i1`, `scipy.special.i1e`, `scipy.special.cbrt`, `scipy.special.log1p`, `scipy.special.log_expit`, `scipy.special.logit`, `scipy.special.ndtr`, and `scipy.special.softplus`. Dyadic preparation supports `scipy.special.rel_entr`, `scipy.special.xlog1py`, `scipy.special.xlogy`, `numpy.maximum`, `numpy.minimum`, `numpy.copysign`, `numpy.arctan2`, `numpy.hypot`, `numpy.logaddexp`, `numpy.nextafter`, `numpy.fmod`, `numpy.heaviside`, and `numpy.power` between two named inputs. For example,
+`jj.prepare("numpy.sqrt numpy.absolute A")(A=A)` takes the square root of
 each magnitude. The compiled expit kernel runs without a Python SciPy dependency.
-`jj.prepare("scipy_special_exprel A")(A=A)` also runs without SciPy;
+`jj.prepare("scipy.special.exprel A")(A=A)` also runs without SciPy;
 its [Float64 contract](../tests/scipy/exprel/README.md) includes the tiny-input unity band and positive overflow cutoff.
-`jj.prepare("scipy_special_softplus A")(A=A)` computes stable `log(1 + exp(A))`,
+`jj.prepare("scipy.special.softplus A")(A=A)` computes stable `log(1 + exp(A))`,
 including subnormal negative tails, without SciPy at runtime. See its
 [Float64 contract and offline replay](../tests/scipy/softplus/README.md).
-Either `jj.prepare("numpy_i0 A")(A=A)` or `jj.prepare("scipy_special_i0 A")(A=A)`
+Either `jj.prepare("numpy.i0 A")(A=A)` or `jj.prepare("scipy.special.i0 A")(A=A)`
 computes the modified Bessel function of order zero. Both return positive
 infinity at 710 and quiet NaN at either infinity, matching NumPy 2.5.5 and
 SciPy 1.18.0. See the [I0 contract and replay](../tests/scipy/i0/README.md).
 
-`jj.prepare("scipy_special_i0e A")(A=A)` computes the exponentially scaled
+`jj.prepare("scipy.special.i0e A")(A=A)` computes the exponentially scaled
 modified Bessel I0 directly, without SciPy at runtime. Both signed zeros
 produce one, both infinities produce positive zero, and NaNs remain NaNs.
 See the [Float64 contract and offline replay](../tests/scipy/i0e/README.md).
-`jj.prepare("scipy_special_i1 A")(A=A)` computes the modified Bessel function
+`jj.prepare("scipy.special.i1 A")(A=A)` computes the modified Bessel function
 of order one. Both signed zeros produce positive zero, overflow follows SciPy
 1.18.0, and either input infinity yields quiet NaN. See the
 [I1 contract and replay](../tests/scipy/i1/README.md).
 
-`jj.prepare("scipy_special_i1e A")(A=A)` computes the exponentially scaled
+`jj.prepare("scipy.special.i1e A")(A=A)` computes the exponentially scaled
 modified Bessel I1. Both signed zeros produce positive zero. Each infinity
 produces a zero with its own sign. The smallest positive subnormal maps to
 itself. See the [I1e accuracy contract and replay](../tests/scipy/i1e/README.md).
 
-`jj.prepare("scipy_special_logit A")(A=A)` computes Float64 log odds without SciPy
+`jj.prepare("scipy.special.logit A")(A=A)` computes Float64 log odds without SciPy
 at runtime. Both signed zeros map to negative infinity, one maps to positive
 infinity, and one half maps to positive zero. Values outside [0, 1] and NaNs
 produce NaNs. See the [Float64 contract and offline replay](../tests/scipy/logit/README.md)
 for the central formula and separate mathematical/SciPy accuracy gates.
-`numpy_sign` keeps the sign bit of a zero. NumPy 2.5 returns positive zero for a negative zero.
+`numpy.sign` keeps the sign bit of a zero. NumPy 2.5 returns positive zero for a negative zero.
 
 For a sum, mean, or product along either matrix axis, preparation recognizes a
 trailing-vector addition, a first difference along the reduction axis, or both
@@ -268,9 +271,9 @@ matrices, incompatible operand shapes, and reductions that produce a NaN
 use the ordinary operations on owned input copies.
 [Axis input-copy measurements](../tests/perf/fusion-research/prepared-borrow/README.md)
 
-A complete `A numpy_take B` or `A numpy_take_along_axis [axis k] B` sentence
+A complete `A numpy.take B` or `A numpy.take_along_axis [axis k] B` sentence
 borrows its normalized inputs; brackets here denote the optional axis operand.
-Composed takes, including computed data or `numpy_argsort` indices, and other
+Composed takes, including computed data or `numpy.argsort` indices, and other
 sentences outside these paths materialize their input nouns.
 
 The result is copied

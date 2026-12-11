@@ -1,9 +1,9 @@
 # Float64 i0
 
 `jj.I0.apply(x)`, `jj.numpy_i0(y)`, `jj.scipy_special_i0(y)`, and the compiled
-phrases `numpy_i0 y` and `scipy_special_i0 y` compute the modified Bessel
+phrases `numpy.i0 y` and `scipy.special.i0 y` compute the modified Bessel
 function of order zero, `I0(x)`, for real Float64 inputs. Installed Python uses
-`jj.prepare("numpy_i0 A")` or `jj.prepare("scipy_special_i0 A")` with NumPy and
+`jj.prepare("numpy.i0 A")` or `jj.prepare("scipy.special.i0 A")` with NumPy and
 no SciPy runtime dependency.
 
 Both spellings share one direct scalar kernel: `exp(abs(x)) * I0e(x)`, where
@@ -17,8 +17,8 @@ Both signed zeros return exactly one. NaNs return quiet NaN. Payload, sign,
 errno and exception flags are unspecified. Results are positive for finite
 inputs, including positive infinity on overflow. The function is even.
 
-The shared unary registry appends indices 51 (`numpy_i0`) and 52
-(`scipy_special_i0`); indices 0 through 50 remain frozen by earlier replays.
+The shared unary registry appends indices 51 (`numpy.i0`) and 52
+(`scipy.special.i0`); indices 0 through 50 remain frozen by earlier replays.
 This is a monadic verb with no axis modifier.
 
 The offline replay freezes 51 inputs with independent mathematical references

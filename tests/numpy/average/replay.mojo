@@ -81,39 +81,39 @@ def main() raises:
     with assert_raises(contains="malformed"):
         _ = numpy_average(y, weights=bad)
 
-    assert_equal(Expr["numpy_average"].describe(), "numpy_average")
-    assert_equal(Expr["numpy_average axis 0"].describe(), "numpy_average axis 0")
-    assert_equal(Expr["numpy_average axis _1"].describe(), "numpy_average axis _1")
-    _same(Expr["numpy_average"].monad(y), numpy_average(y))
-    _same(Expr["numpy_average axis 0"].monad(y), numpy_average(y, 0))
-    _same(Expr["numpy_average axis _1"].monad(y), numpy_average(y, -1))
-    var from_phrase = Expr["numpy_average axis 0"].monad(y)
+    assert_equal(Expr["numpy.average"].describe(), "numpy.average")
+    assert_equal(Expr["numpy.average axis 0"].describe(), "numpy.average axis 0")
+    assert_equal(Expr["numpy.average axis _1"].describe(), "numpy.average axis _1")
+    _same(Expr["numpy.average"].monad(y), numpy_average(y))
+    _same(Expr["numpy.average axis 0"].monad(y), numpy_average(y, 0))
+    _same(Expr["numpy.average axis _1"].monad(y), numpy_average(y, -1))
+    var from_phrase = Expr["numpy.average axis 0"].monad(y)
     from_phrase.float_values[0] = 42.
     assert_equal(y.float_values[0], 1.)
     with assert_raises(contains="division by zero"):
-        _ = Expr["numpy_average axis 1"].monad(empty)
+        _ = Expr["numpy.average axis 1"].monad(empty)
 
-    _same(Expr["numpy_average"].dyad(y, full), numpy_average(y, weights=full))
-    var from_dyad = Expr["numpy_average"].dyad(y, full)
+    _same(Expr["numpy.average"].dyad(y, full), numpy_average(y, weights=full))
+    var from_dyad = Expr["numpy.average"].dyad(y, full)
     from_dyad.float_value = 42. if from_dyad.is_scalar() else from_dyad.float_values[0]
     assert_equal(y.float_values[0], 1.)
     _same(
-        Expr["numpy_average axis _1"].dyad(y, weights),
+        Expr["numpy.average axis _1"].dyad(y, weights),
         numpy_average(y, -1, weights=weights),
     )
     var axis_weights = Noun(List[Float64]([1., 3.]))
     _same(
-        Expr["numpy_average axis _2"].dyad(y, axis_weights),
+        Expr["numpy.average axis _2"].dyad(y, axis_weights),
         numpy_average(y, -2, weights=axis_weights),
     )
     with assert_raises(contains="axis"):
-        _ = Expr["numpy_average"].dyad(y, weights)
+        _ = Expr["numpy.average"].dyad(y, weights)
     with assert_raises(contains="weight shape"):
-        _ = Expr["numpy_average axis 0"].dyad(y, weights)
+        _ = Expr["numpy.average axis 0"].dyad(y, weights)
     with assert_raises(contains="weights sum to zero"):
-        _ = Expr["numpy_average"].dyad(empty, empty)
+        _ = Expr["numpy.average"].dyad(empty, empty)
     with assert_raises(contains="weights sum to zero"):
-        _ = Expr["numpy_average axis 1"].dyad(
+        _ = Expr["numpy.average axis 1"].dyad(
             empty, Noun(List[Float64]([1., -1., 0.]))
         )
 

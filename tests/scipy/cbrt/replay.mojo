@@ -30,7 +30,7 @@ def check_point(x: UInt64, math_bits: UInt64, numpy_bits: UInt64, scipy_bits: UI
         check_value(kernel, reference, 4)
     for got in [
         scipy_special_cbrt(Noun(value)).as_float(),
-        Expr["scipy_special_cbrt"].monad(Noun(value)).as_float(),
+        Expr["scipy.special.cbrt"].monad(Noun(value)).as_float(),
         numpy_cbrt(Noun(value)).as_float(),
     ]:
         check_value(got, bitcast[DType.uint64](kernel), 0)
@@ -51,13 +51,13 @@ def check_shapes() raises:
     var lanes = Noun(List[Float64]([-8.0, -1.0, -0.0, 0.0, 1.0, 8.0, 27.0]))
     var want = Noun(List[Float64]([-2.0, -1.0, -0.0, 0.0, 1.0, 2.0, 3.0]))
     same(scipy_special_cbrt(lanes), want)
-    same(Expr["scipy_special_cbrt"].monad(lanes), want)
-    same(Expr["scipy_special_cbrt of numpy_positive"].monad(lanes), want)
+    same(Expr["scipy.special.cbrt"].monad(lanes), want)
+    same(Expr["scipy.special.cbrt of numpy.positive"].monad(lanes), want)
     assert_equal(scipy_special_cbrt(lanes).dims(), lanes.dims())
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     same(scipy_special_cbrt(empty), empty)
-    same(Expr["scipy_special_cbrt"].monad(empty), empty)
+    same(Expr["scipy.special.cbrt"].monad(empty), empty)
 
     var shaped = Noun(List[Float64]([8.0, 1.0, -8.0, -1.0])).with_shape([2, 2])
     var out = scipy_special_cbrt(shaped)
@@ -70,12 +70,12 @@ def check_shapes() raises:
         with assert_raises(contains="Float64"):
             _ = scipy_special_cbrt(value)
     with assert_raises(contains="scipy_special_cbrt requires one argument"):
-        _ = Expr["scipy_special_cbrt"].dyad(shaped, shaped)
-    comptime assert Expr["scipy_special_cbrt axis 0"].ast.error != ""
-    assert_equal(Expr["scipy_special_cbrt"].describe(), "scipy_special_cbrt")
+        _ = Expr["scipy.special.cbrt"].dyad(shaped, shaped)
+    comptime assert Expr["scipy.special.cbrt axis 0"].ast.error != ""
+    assert_equal(Expr["scipy.special.cbrt"].describe(), "scipy.special.cbrt")
     assert_equal(
-        Expr["scipy_special_cbrt of numpy_positive"].describe(),
-        "compose_all(scipy_special_cbrt, numpy_positive)",
+        Expr["scipy.special.cbrt of numpy.positive"].describe(),
+        "compose_all(scipy.special.cbrt, numpy.positive)",
     )
 
 

@@ -10,8 +10,8 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 comptime SOURCE = "sqrt of square"
-comptime SCIENTIFIC = "numpy_sqrt of numpy_square"
-comptime SENTENCE = "numpy_sqrt numpy_square x"
+comptime SCIENTIFIC = "numpy.sqrt of numpy.square"
+comptime SENTENCE = "numpy.sqrt numpy.square x"
 comptime MIN_POWER = -511
 comptime MAX_POWER = 511
 comptime EXPONENT_BIAS = 1023

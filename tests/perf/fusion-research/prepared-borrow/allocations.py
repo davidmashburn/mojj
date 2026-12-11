@@ -30,7 +30,7 @@ def main():
         elif case == "ineligible":
             offsets = offsets[None, :]
         for axis in (0, 1):
-            source = f"numpy_sum axis {axis} numpy_diff axis {axis} A numpy_add v"
+            source = f"numpy.sum axis {axis} numpy.diff axis {axis} A numpy.add v"
             for tag, fn in (("owned", owned_control(module, source)), ("borrow", module.prepare(source))):
                 expected = fn(A=matrix, v=offsets)
                 calls, nbytes = ctypes.c_uint64(), ctypes.c_uint64()

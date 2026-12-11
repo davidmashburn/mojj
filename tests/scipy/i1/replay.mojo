@@ -28,7 +28,7 @@ def check_point(x: UInt64, scipy: UInt64) raises:
     for got in [
         I1.apply(value),
         scipy_special_i1(Noun(value)).as_float(),
-        Expr["scipy_special_i1"].monad(Noun(value)).as_float(),
+        Expr["scipy.special.i1"].monad(Noun(value)).as_float(),
     ]:
         check_value(got, scipy, 8)
 
@@ -50,8 +50,8 @@ def check_shapes() raises:
         var values = Noun(lanes).with_shape(dims)
         var want = Noun(outputs).with_shape(dims)
         same(scipy_special_i1(values), want)
-        same(Expr["scipy_special_i1"].monad(values), want)
-        same(Expr["scipy_special_i1 of numpy_positive"].monad(values), want)
+        same(Expr["scipy.special.i1"].monad(values), want)
+        same(Expr["scipy.special.i1 of numpy.positive"].monad(values), want)
         var owned = scipy_special_i1(values)
         owned.float_values[0] = 42.0
         assert_equal(values.float_values[0], 0.0)
@@ -62,12 +62,12 @@ def check_shapes() raises:
         with assert_raises(contains="Float64"):
             _ = scipy_special_i1(value)
     with assert_raises(contains="scipy_special_i1 requires one argument"):
-        _ = Expr["scipy_special_i1"].dyad(Noun(0.25), Noun(0.75))
-    comptime assert Expr["scipy_special_i1 axis 0"].ast.error != ""
+        _ = Expr["scipy.special.i1"].dyad(Noun(0.25), Noun(0.75))
+    comptime assert Expr["scipy.special.i1 axis 0"].ast.error != ""
     assert_equal(I1.describe(), "i1")
-    assert_equal(Expr["scipy_special_i1"].describe(), "scipy_special_i1")
-    assert_equal(Expr["scipy_special_i1 of numpy_positive"].describe(),
-                 "compose_all(scipy_special_i1, numpy_positive)")
+    assert_equal(Expr["scipy.special.i1"].describe(), "scipy.special.i1")
+    assert_equal(Expr["scipy.special.i1 of numpy.positive"].describe(),
+                 "compose_all(scipy.special.i1, numpy.positive)")
 
 
 def check_registry() raises:

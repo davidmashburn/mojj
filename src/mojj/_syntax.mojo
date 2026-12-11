@@ -798,7 +798,7 @@ struct Syntax:
             else:
                 self.derivative_error(operator)
         elif kind == Kind.SCIENTIFIC_UNARY:
-            var word = self.name_at(node.position)
+            var word = scientific_name(self.name_at(node.position))
             if word == "numpy_sin":
                 result = self.derivative_circle(2, node.position)
             elif word == "numpy_cos":
@@ -1014,8 +1014,10 @@ struct Syntax:
             if _letter(ch):
                 var written = self.name_at(start)
                 self.position = start + written.byte_length()
-                var word = scientific_name(written)
-                if written.find(".") >= 0 and word == written:
+                var word = written
+                var operation = scientific_name(written)
+                var scientific = operation != written
+                if written.find(".") >= 0 and not scientific:
                     self.fail(start, "unknown qualified word '" + written + "'")
                     continue
                 if self.parameter != "" and word == self.parameter:
@@ -1039,7 +1041,8 @@ struct Syntax:
                     term.modifier = modifier
                     self.tokens.append(term)
                     continue
-                if word.startswith("numpy_") or word.startswith("scipy_"):
+                word = operation
+                if scientific:
                     if predicate_index(word) >= 0:
                         self.verb(Kind.SCIENTIFIC_PREDICATE, start)
                         continue
@@ -1133,31 +1136,31 @@ struct Syntax:
                         kind = Kind.PLUS
                     elif word == "minus" or word == "negate":
                         kind = Kind.MINUS
-                    elif word == "numpy_add":
+                    elif scientific and word == "numpy_add":
                         kind = Kind.NUMPY_ADD
-                    elif word == "numpy_correlate":
+                    elif scientific and word == "numpy_correlate":
                         kind = Kind.NUMPY_CORRELATE
-                    elif word == "numpy_fliplr":
+                    elif scientific and word == "numpy_fliplr":
                         kind = Kind.NUMPY_FLIPLR
-                    elif word == "numpy_transpose":
+                    elif scientific and word == "numpy_transpose":
                         kind = Kind.NUMPY_TRANSPOSE
-                    elif word == "numpy_take":
+                    elif scientific and word == "numpy_take":
                         kind = Kind.NUMPY_TAKE
-                    elif word == "numpy_take_along_axis":
+                    elif scientific and word == "numpy_take_along_axis":
                         kind = Kind.NUMPY_TAKE_ALONG_AXIS
-                    elif word == "numpy_flipud":
+                    elif scientific and word == "numpy_flipud":
                         kind = Kind.NUMPY_FLIPUD
-                    elif word == "numpy_gradient":
+                    elif scientific and word == "numpy_gradient":
                         kind = Kind.NUMPY_GRADIENT
-                    elif word == "numpy_searchsorted":
+                    elif scientific and word == "numpy_searchsorted":
                         kind = Kind.NUMPY_SEARCHSORTED
-                    elif word == "numpy_convolve":
+                    elif scientific and word == "numpy_convolve":
                         kind = Kind.NUMPY_CONVOLVE
-                    elif word == "numpy_subtract":
+                    elif scientific and word == "numpy_subtract":
                         kind = Kind.NUMPY_SUBTRACT
-                    elif word == "numpy_multiply":
+                    elif scientific and word == "numpy_multiply":
                         kind = Kind.NUMPY_MULTIPLY
-                    elif word == "numpy_divide":
+                    elif scientific and word == "numpy_divide":
                         kind = Kind.NUMPY_DIVIDE
                     elif word == "diagonal":
                         kind = Kind.DIAGONAL
@@ -1248,7 +1251,7 @@ struct Syntax:
                         kind = Kind.REVERSE_ROTATE
                     elif word == "transpose":
                         kind = Kind.TRANSPOSE
-                    elif UnaryRegistry.index(word) >= 0:
+                    elif scientific and UnaryRegistry.index(word) >= 0:
                         kind = Kind.SCIENTIFIC_UNARY
                     elif session:
                         var node = self.add(Kind.NAME, start)

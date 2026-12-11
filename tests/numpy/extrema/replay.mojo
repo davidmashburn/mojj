@@ -13,8 +13,8 @@ def bits(value: Float64) -> UInt64:
 def main() raises:
     var values: List[Float64] = [2., -0., 11., 8., 0., -5.]
     var y = Noun(values).with_shape([2, 3])
-    assert_equal(Expr["numpy_min"].monad(y).as_float(), -5.)
-    assert_equal(Expr["numpy_max axis _1"].monad(y).float_values, [11., 8.])
+    assert_equal(Expr["numpy.min"].monad(y).as_float(), -5.)
+    assert_equal(Expr["numpy.max axis _1"].monad(y).float_values, [11., 8.])
     assert_equal(numpy_min(y).as_float(), -5.)
     assert_equal(numpy_max(y, keepdims=True).dims(), [1, 1])
     assert_equal(numpy_min(y, 0).float_values, [2., -0., -5.])

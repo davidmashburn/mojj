@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOURCE = "numpy_sum scipy_special_logsumexp axis 1 x"
+DEFAULT_SOURCE = "numpy.sum scipy.special.logsumexp axis 1 x"
 
 
 def fixture(source, *, supplied=True, bad_signature=False):
@@ -71,11 +71,11 @@ def main():
     )
     cases = [
         ("unsupplied", DEFAULT_SOURCE, False),
-        ("other-axis", "numpy_sum scipy_special_logsumexp axis 0 x", True),
-        ("implicit-axis", "scipy_special_logsumexp x", True),
-        ("negative-axis", "numpy_sum scipy_special_logsumexp axis _1 x", True),
-        ("other-operation", "numpy_sum scipy_special_softmax axis 1 x", True),
-        ("retained-default", "numpy_sum numpy_sin x", False),
+        ("other-axis", "numpy.sum scipy.special.logsumexp axis 0 x", True),
+        ("implicit-axis", "scipy.special.logsumexp x", True),
+        ("negative-axis", "numpy.sum scipy.special.logsumexp axis _1 x", True),
+        ("other-operation", "numpy.sum scipy.special.softmax axis 1 x", True),
+        ("retained-default", "numpy.sum numpy.sin x", False),
     ]
     # Compiler artifacts and generated fixtures are disposable and isolated.
     with tempfile.TemporaryDirectory(prefix="mojj-array-grad-rule-") as scratch:

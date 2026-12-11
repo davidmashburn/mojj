@@ -11,10 +11,10 @@ from pathlib import Path
 SEEDS = (641, 777, 856)
 SHAPES = {(0, 1), (2, 6), (3, 595), (2, 32640), (4, 64923), (64, 32864), (64, 0)}
 PHRASES = {
-    "(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply)": "affine",
-    "numpy_absolute of (numpy_sqrt of numpy_absolute)": "roots",
-    "numpy_cos of (numpy_absolute of numpy_sin)": "trig",
-    "scipy_special_expit of (numpy_add bind 0.25)": "odds",
+    "(numpy.subtract bind 1.0) of (10.0 bind numpy.multiply)": "affine",
+    "numpy.absolute of (numpy.sqrt of numpy.absolute)": "roots",
+    "numpy.cos of (numpy.absolute of numpy.sin)": "trig",
+    "scipy.special.expit of (numpy.add bind 0.25)": "odds",
 }
 BLOCKS = 6
 COLUMNS = ("mode", "phrase", "seed", "rank", "n", "block", "schedule", "reps", "ns", "cpu_ticks", "sink")

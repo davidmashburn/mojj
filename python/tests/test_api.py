@@ -41,13 +41,13 @@ else:
     import numpy as np
 
 NUMPY_PREDICATES = (
-    ("numpy_isfinite", np.isfinite),
-    ("numpy_isinf", np.isinf),
-    ("numpy_isnan", np.isnan),
-    ("numpy_signbit", np.signbit),
-    ("numpy_isposinf", np.isposinf),
-    ("numpy_isneginf", np.isneginf),
-    ("numpy_logical_not", np.logical_not),
+    ("numpy.isfinite", np.isfinite),
+    ("numpy.isinf", np.isinf),
+    ("numpy.isnan", np.isnan),
+    ("numpy.signbit", np.signbit),
+    ("numpy.isposinf", np.isposinf),
+    ("numpy.isneginf", np.isneginf),
+    ("numpy.logical_not", np.logical_not),
 ) if np is not None else ()
 
 
@@ -127,7 +127,7 @@ class PlainPythonTests(unittest.TestCase):
 class PreparedTests(unittest.TestCase):
     def test_qualified_lookup_diagnostics(self):
         for name in ("numpy.missing", "numpy.sum.extra", "scipy.special.entr.extra",
-                     "scipy.special.log.expit", "scipy.special.log_expit"):
+                     "scipy.special.log.expit", "numpy.abs", "scipy.sparse.csr.matvec"):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unknown qualified word") as failure:
                 jj.prepare("  " + name + " A")
             self.assertIn("byte 2", str(failure.exception))
@@ -147,7 +147,7 @@ class PreparedTests(unittest.TestCase):
             ("4.25: derivative", lambda x: 0.0),
             ("square derivative", lambda x: 2.0 * x),
             ("sin derivative", math.cos),
-            ("numpy_tanh derivative", lambda x: 1.0 - math.tanh(x) ** 2),
+            ("numpy.tanh derivative", lambda x: 1.0 - math.tanh(x) ** 2),
             ("(square plus sin) derivative", lambda x: 2.0 * x + math.cos(x)),
             ("(square times sin) derivative", lambda x: 2.0 * x * math.sin(x) + x * x * math.cos(x)),
             ("(square of sin) derivative", lambda x: 2.0 * math.sin(x) * math.cos(x)),
@@ -169,12 +169,12 @@ class PreparedTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "requires a scalar argument"):
                 prepared([1.0])
             self.assertAlmostEqual(prepared(0.25), oracle(0.25), delta=2e-13)
-        for phrase in ["floor derivative", "sum derivative", "numpy_exp derivative"]:
+        for phrase in ["floor derivative", "sum derivative", "numpy.exp derivative"]:
             with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, "derivative does not support"):
                 jj.prepare(phrase)
 
     def test_scalar_support_preserves_vector_surface(self):
-        for phrase in ["sum @ square", "sum & square", "identity", "increment", "decrement", "3:", "3&*", "numpy_sin", "times reflex"]:
+        for phrase in ["sum @ square", "sum & square", "identity", "increment", "decrement", "3:", "3&*", "numpy.sin", "times reflex"]:
             with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, "unsupported as a monad"):
                 jj.prepare(phrase)
         unused = jj.prepare("modifier slope u is u derivative\nsum")
@@ -319,7 +319,7 @@ class NativeContractTests(unittest.TestCase):
 
         self.assertIs(Step(61), Step.NUMPY_TAKE)
         self.assertIs(Step(62), Step.NAME_INT64)
-        source = b"A numpy_take B"
+        source = b"A numpy.take B"
         parsed = (ctypes.c_uint8 * 32)()
         written = ctypes.c_ssize_t()
         status = _native.library.mojj_python_prepare(
@@ -369,11 +369,11 @@ class NativeContractTests(unittest.TestCase):
 
         self.assertIs(Step(63), Step.NUMPY_TAKE_ALONG_AXIS)
         cases = (
-            (b"A numpy_take_along_axis B", 24, 1),
-            (b"A numpy_take_along_axis axis 0 B", 31, 2),
-            (b"A numpy_take_along_axis axis _1 B", 32, 1),
-            (b"A numpy_take_along_axis axis 1 B", 31, 3),
-            (b"A numpy_take_along_axis axis _2 B", 32, 0),
+            (b"A numpy.take_along_axis B", 24, 1),
+            (b"A numpy.take_along_axis axis 0 B", 31, 2),
+            (b"A numpy.take_along_axis axis _1 B", 32, 1),
+            (b"A numpy.take_along_axis axis 1 B", 31, 3),
+            (b"A numpy.take_along_axis axis _2 B", 32, 0),
         )
         for phrase, index_pos, axis_byte in cases:
             parsed = (ctypes.c_uint8 * 32)()
@@ -411,12 +411,12 @@ class NativeContractTests(unittest.TestCase):
 
         self.assertIs(Step(64), Step.NUMPY_TRAPEZOID)
         cases = (
-            (b"numpy_trapezoid A", 1),
-            (b"scipy_integrate_trapezoid A", 1),
-            (b"numpy_trapezoid axis 0 A", 2),
-            (b"scipy_integrate_trapezoid axis 1 A", 3),
-            (b"numpy_trapezoid axis _1 A", 1),
-            (b"scipy_integrate_trapezoid axis _2 A", 0),
+            (b"numpy.trapezoid A", 1),
+            (b"scipy.integrate.trapezoid A", 1),
+            (b"numpy.trapezoid axis 0 A", 2),
+            (b"scipy.integrate.trapezoid axis 1 A", 3),
+            (b"numpy.trapezoid axis _1 A", 1),
+            (b"scipy.integrate.trapezoid axis _2 A", 0),
         )
         for phrase, axis_byte in cases:
             parsed = (ctypes.c_uint8 * 24)()
@@ -518,14 +518,14 @@ class NativeContractTests(unittest.TestCase):
             return list(program[:size.value])
 
         # Independent wire literals preserve all six older tags and append logical_not.
-        for tag, word in enumerate(("numpy_isfinite", "numpy_isinf", "numpy_isnan",
-                                    "numpy_signbit", "numpy_isposinf", "numpy_isneginf",
-                                    "numpy_logical_not")):
+        for tag, word in enumerate(("numpy.isfinite", "numpy.isinf", "numpy.isnan",
+                                    "numpy.signbit", "numpy.isposinf", "numpy.isneginf",
+                                    "numpy.logical_not")):
             source = f"{word} A".encode()
             self.assertEqual(encoded(source), [16, 17, len(source) - 1, 0, 39, tag])
-        for tag, word in enumerate(("numpy_all", "numpy_any", "numpy_argmax", "numpy_argmin",
-                                    "numpy_count_nonzero", "numpy_nanmin", "numpy_nanmax",
-                                    "numpy_nansum", "numpy_nanprod", "numpy_nanmean", "numpy_ptp")):
+        for tag, word in enumerate(("numpy.all", "numpy.any", "numpy.argmax", "numpy.argmin",
+                                    "numpy.count_nonzero", "numpy.nanmin", "numpy.nanmax",
+                                    "numpy.nansum", "numpy.nanprod", "numpy.nanmean", "numpy.ptp")):
             source = f"{word} axis 1 A".encode()
             self.assertEqual(encoded(source), [16, 17, len(source) - 1, 0, 38, 77, tag, 3])
         view = _native.ArrayView(ctypes.addressof(self.source), 2, 1, 2, 0)
@@ -680,34 +680,39 @@ class NativeContractTests(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
-    def test_qualified_scientific_pilot(self):
+    def test_qualified_scientific_words(self):
         matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
         for axis in (None, 0, -1):
             suffix = "" if axis is None else f" axis {str(axis).replace('-', '_')}"
             source = f"numpy.sum{suffix} A"
             actual = jj.prepare(source)(A=matrix)
             np.testing.assert_array_equal(actual, np.sum(matrix, axis=axis))
-            np.testing.assert_array_equal(actual, jj.prepare(f"numpy_sum{suffix} A")(A=matrix))
             self.assertEqual(np.asarray(actual).dtype, np.dtype("float64"))
         # Local root names remain ordinary data bindings, never namespaces.
         np.testing.assert_array_equal(jj.prepare("numpy.sum axis 0 numpy")(numpy=matrix), [5., 7., 9.])
+        np.testing.assert_array_equal(jj.prepare("numpy.sum axis 0 numpy_sum")(numpy_sum=matrix), [5., 7., 9.])
+        for old in ("numpy_sum", "numpy_square", "scipy_special_entr"):
+            with self.subTest(old=old):
+                self.assertEqual(jj.prepare("numpy.sum " + old)(**{old: matrix}), matrix.sum())
+                with self.assertRaises(ValueError):
+                    jj.prepare(old + " A")
+        np.testing.assert_array_equal(jj.prepare("modifier numpy_sum f is f of f\nnumpy.sum A")(A=matrix), 21.)
         probabilities = np.array([0.125, 0.25, 0.625], dtype=np.float64)
         expected = -(probabilities * np.log(probabilities)).sum()
         for source in ("(numpy.sum of scipy.special.entr) A",
-                       "(numpy_sum of scipy_special_entr) A",
                        "numpy.sum scipy.special.entr A",
-                       "(numpy.sum of (scipy.special.entr of numpy_positive)) A"):
+                       "(numpy.sum of (scipy.special.entr of numpy.positive)) A"):
             with self.subTest(source=source):
                 actual = jj.prepare(source)(A=probabilities)
                 self.assertAlmostEqual(float(actual), float(expected), delta=2e-15)
                 self.assertEqual(np.asarray(actual).dtype, np.dtype("float64"))
         vector = jj.prepare("scipy.special.entr A")(A=probabilities)
-        np.testing.assert_array_equal(vector, jj.prepare("scipy_special_entr A")(A=probabilities))
+        np.testing.assert_allclose(vector, -probabilities * np.log(probabilities), rtol=2e-15)
         by_column = jj.prepare("(numpy.sum axis 0 of scipy.special.entr) A")
-        np.testing.assert_array_equal(by_column(A=matrix), jj.prepare("numpy_sum axis 0 scipy_special_entr A")(A=matrix))
+        np.testing.assert_array_equal(by_column(A=matrix), jj.prepare("numpy.sum axis 0 scipy.special.entr A")(A=matrix))
         with self.assertRaisesRegex(ValueError, "axis out of range"):
             jj.prepare("numpy.sum axis 2 A")(A=matrix)
-        for source in ("(numpy.sum of numpy_isnan) A", "(numpy.sum of numpy_add) A"):
+        for source in ("(numpy.sum of numpy.isnan) A", "(numpy.sum of numpy.add) A"):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare(source)
 
@@ -715,16 +720,16 @@ class NumpyTests(unittest.TestCase):
         matrix = np.array([[0., 1., 2.], [3., 0., 4.]], dtype=np.float64)
         scalar = np.array(5., dtype=np.float64)
         for name, reducer in (
-            ("numpy_all", np.all),
-            ("numpy_any", np.any),
-            ("numpy_argmax", np.argmax),
-            ("numpy_argmin", np.argmin),
-            ("numpy_count_nonzero", np.count_nonzero),
+            ("numpy.all", np.all),
+            ("numpy.any", np.any),
+            ("numpy.argmax", np.argmax),
+            ("numpy.argmin", np.argmin),
+            ("numpy.count_nonzero", np.count_nonzero),
         ):
             for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
                 evaluate = jj.prepare(f"{name}{suffix} A")
                 arrays = (scalar, matrix, matrix.T)
-                if name not in ("numpy_argmax", "numpy_argmin"):
+                if name not in ("numpy.argmax", "numpy.argmin"):
                     arrays = (*arrays, matrix[:0], matrix[:, :0])
                 for array in arrays:
                     with self.subTest(name=name, suffix=suffix, shape=array.shape):
@@ -734,9 +739,9 @@ class NumpyTests(unittest.TestCase):
                             actual = evaluate(A=array)
                             self.assertEqual(actual.shape, expected.shape)
                             np.testing.assert_array_equal(actual, expected)
-        self.assertTrue(jj.prepare("numpy_all A")(A=np.array([], dtype=np.float64)))
-        self.assertFalse(jj.prepare("numpy_any A")(A=np.array([], dtype=np.float64)))
-        self.assertEqual(jj.prepare("numpy_count_nonzero A")(A=np.array([], dtype=np.float64)), 0)
+        self.assertTrue(jj.prepare("numpy.all A")(A=np.array([], dtype=np.float64)))
+        self.assertFalse(jj.prepare("numpy.any A")(A=np.array([], dtype=np.float64)))
+        self.assertEqual(jj.prepare("numpy.count_nonzero A")(A=np.array([], dtype=np.float64)), 0)
 
     def test_prepared_predicates(self):
         bits = np.array([
@@ -806,9 +811,9 @@ class NumpyTests(unittest.TestCase):
             np.array([], dtype=np.float64),
         )
         reductions = (
-            ("numpy_all", np.all),
-            ("numpy_any", np.any),
-            ("numpy_count_nonzero", np.count_nonzero),
+            ("numpy.all", np.all),
+            ("numpy.any", np.any),
+            ("numpy.count_nonzero", np.count_nonzero),
         )
         predicates = NUMPY_PREDICATES
         for red_name, red_fn in reductions:
@@ -830,15 +835,15 @@ class NumpyTests(unittest.TestCase):
                                 for fn in (evaluate, alt):
                                     actual = fn(A=array)
                                     self.assertEqual(actual.shape, expected.shape)
-                                    if red_name == "numpy_count_nonzero":
+                                    if red_name == "numpy.count_nonzero":
                                         self.assertEqual(actual.dtype, np.dtype(np.int64))
                                     else:
                                         self.assertEqual(actual.dtype, np.dtype(np.bool_))
                                     np.testing.assert_array_equal(actual, expected)
         for source in (
-            "(numpy_argmax of numpy_isnan) A",
-            "(numpy_sum of numpy_isnan) A",
-            "(numpy_any of numpy_sqrt) A",
+            "(numpy.argmax of numpy.isnan) A",
+            "(numpy.sum of numpy.isnan) A",
+            "(numpy.any of numpy.sqrt) A",
         ):
             with self.subTest(source=source):
                 with self.assertRaises(ValueError):
@@ -867,7 +872,7 @@ class NumpyTests(unittest.TestCase):
 
     def test_prepared_numpy_unary(self):
         for ufunc in (np.expm1, np.log1p, np.exp, np.log, np.sqrt, np.absolute, np.sin, np.cos, np.tanh):
-            self.check_prepared_unary("numpy_" + ufunc.__name__, ufunc, 0 if ufunc in (np.sqrt, np.absolute) else 4)
+            self.check_prepared_unary("numpy." + ufunc.__name__, ufunc, 0 if ufunc in (np.sqrt, np.absolute) else 4)
 
     def test_prepared_numpy_sign(self):
         def reference(array):
@@ -875,7 +880,7 @@ class NumpyTests(unittest.TestCase):
             neg_zero = (array == 0.0) & np.signbit(array)
             return np.where(neg_zero, array, expected)
 
-        evaluate = jj.prepare("numpy_sign A")
+        evaluate = jj.prepare("numpy.sign A")
         vector = np.array([-2.0, -0.0, 0.0, 3.0], dtype=np.float64)
         matrix = vector.reshape(2, 2)
         empty = matrix[:, :0]
@@ -896,10 +901,10 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=np.array(value))
                 self.assertEqual(np.signbit(observed), np.signbit(value))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_sign B")
+            jj.prepare("A numpy.sign B")
 
     def test_prepared_numpy_square(self):
-        evaluate = jj.prepare("numpy_square A")
+        evaluate = jj.prepare("numpy.square A")
         vector = np.array([-2.0, -0.0, 0.0, 0.5, 2.0], dtype=np.float64)
         matrix = np.array([[-2.0, -0.0], [0.0, 0.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -928,10 +933,10 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=np.array(value))
                 self.assertFalse(np.signbit(observed))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_square B")
+            jj.prepare("A numpy.square B")
 
     def test_prepared_numpy_tan(self):
-        evaluate = jj.prepare("numpy_tan A")
+        evaluate = jj.prepare("numpy.tan A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -962,10 +967,10 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(observed, expected)
                 np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_tan B")
+            jj.prepare("A numpy.tan B")
 
     def test_prepared_numpy_nan_to_num(self):
-        evaluate = jj.prepare("numpy_nan_to_num A")
+        evaluate = jj.prepare("numpy.nan_to_num A")
         subnormal = np.frombuffer((0x1).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         signaling = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -1000,10 +1005,10 @@ class NumpyTests(unittest.TestCase):
                         np.zeros(nan_mask.sum(), dtype=np.uint64),
                     )
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_nan_to_num B")
+            jj.prepare("A numpy.nan_to_num B")
 
     def test_prepared_numpy_negative(self):
-        evaluate = jj.prepare("numpy_negative A")
+        evaluate = jj.prepare("numpy.negative A")
         vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = np.array([[-2.0, -0.0], [0.0, 1.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1033,10 +1038,10 @@ class NumpyTests(unittest.TestCase):
                 expected = np.negative(np.array(value))
                 self.assertEqual(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_negative B")
+            jj.prepare("A numpy.negative B")
 
     def test_prepared_numpy_positive(self):
-        evaluate = jj.prepare("numpy_positive A")
+        evaluate = jj.prepare("numpy.positive A")
         vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = np.array([[-2.0, -0.0], [0.0, 1.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1063,10 +1068,10 @@ class NumpyTests(unittest.TestCase):
                 expected = np.positive(np.array(value))
                 self.assertEqual(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_positive B")
+            jj.prepare("A numpy.positive B")
 
     def test_prepared_numpy_reciprocal(self):
-        evaluate = jj.prepare("numpy_reciprocal A")
+        evaluate = jj.prepare("numpy.reciprocal A")
         vector = np.array([-2.0, -0.0, 0.0, 0.5, 2.0], dtype=np.float64)
         matrix = np.array([[-2.0, -0.0], [0.0, 0.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1101,10 +1106,10 @@ class NumpyTests(unittest.TestCase):
                 expected = np.reciprocal(np.array(value))
                 self.assertEqual(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_reciprocal B")
+            jj.prepare("A numpy.reciprocal B")
 
     def test_prepared_numpy_floor(self):
-        evaluate = jj.prepare("numpy_floor A")
+        evaluate = jj.prepare("numpy.floor A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = vector[:4].reshape(2, 2)
         empty = matrix[:, :0]
@@ -1125,10 +1130,10 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=np.array(value))
                 self.assertEqual(np.signbit(observed), np.signbit(np.floor(value)))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_floor B")
+            jj.prepare("A numpy.floor B")
 
     def test_prepared_numpy_imag(self):
-        evaluate = jj.prepare("numpy_imag A")
+        evaluate = jj.prepare("numpy.imag A")
         vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = np.array([[-2.0, -0.0], [0.0, 1.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1168,10 +1173,10 @@ class NumpyTests(unittest.TestCase):
                         np.asarray(expected).view(np.uint64),
                     )
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_imag B")
+            jj.prepare("A numpy.imag B")
 
     def test_prepared_numpy_ceil(self):
-        evaluate = jj.prepare("numpy_ceil A")
+        evaluate = jj.prepare("numpy.ceil A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = vector[:4].reshape(2, 2)
         empty = matrix[:, :0]
@@ -1192,10 +1197,10 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=np.array(value))
                 self.assertEqual(np.signbit(observed), np.signbit(np.ceil(value)))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_ceil B")
+            jj.prepare("A numpy.ceil B")
 
     def test_prepared_numpy_conjugate(self):
-        evaluate = jj.prepare("numpy_conjugate A")
+        evaluate = jj.prepare("numpy.conjugate A")
         vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = np.array([[-2.0, -0.0], [0.0, 1.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1242,10 +1247,10 @@ class NumpyTests(unittest.TestCase):
             expected = np.conjugate(snan)
             self.assertEqual(observed.view(np.uint64), expected.view(np.uint64))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_conjugate B")
+            jj.prepare("A numpy.conjugate B")
 
     def test_prepared_numpy_real(self):
-        evaluate = jj.prepare("numpy_real A")
+        evaluate = jj.prepare("numpy.real A")
         vector = np.array([-2.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = np.array([[-2.0, -0.0], [0.0, 1.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1292,10 +1297,10 @@ class NumpyTests(unittest.TestCase):
             expected = np.real(snan)
             self.assertEqual(observed.view(np.uint64), expected.view(np.uint64))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_real B")
+            jj.prepare("A numpy.real B")
 
     def test_prepared_numpy_trunc(self):
-        evaluate = jj.prepare("numpy_trunc A")
+        evaluate = jj.prepare("numpy.trunc A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5], dtype=np.float64)
         matrix = vector[:4].reshape(2, 2)
         empty = matrix[:, :0]
@@ -1316,7 +1321,7 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=np.array(value))
                 self.assertEqual(np.signbit(observed), np.signbit(np.trunc(value)))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_trunc B")
+            jj.prepare("A numpy.trunc B")
 
     def test_rint_with_upward_rounding(self):
         # FE_UPWARD from fenv.h on our macOS arm64 and Linux x86-64 targets.
@@ -1328,7 +1333,7 @@ class NumpyTests(unittest.TestCase):
         fenv = ctypes.CDLL(None)
         previous = fenv.fegetround()
         self.assertGreaterEqual(previous, 0)
-        evaluate = jj.prepare("numpy_rint A")
+        evaluate = jj.prepare("numpy.rint A")
         values = np.array([0.1, 0.5, 1.5, -0.1, -0.5, -1.5])
         expected = np.rint(values).view(np.uint64)
         try:
@@ -1339,7 +1344,7 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(actual.view(np.uint64), expected)
 
     def test_prepared_numpy_rint(self):
-        evaluate = jj.prepare("numpy_rint A")
+        evaluate = jj.prepare("numpy.rint A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5, 2.5, -2.5], dtype=np.float64)
         matrix = np.array([[2.5, 1.5], [-2.5, -1.5]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1364,10 +1369,10 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(half=-2.5):
             self.assertEqual(evaluate(A=np.array(-2.5)), np.rint(-2.5))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_rint B")
+            jj.prepare("A numpy.rint B")
 
     def test_prepared_numpy_cbrt(self):
-        evaluate = jj.prepare("numpy_cbrt A")
+        evaluate = jj.prepare("numpy.cbrt A")
         vector = np.array([-8.0, -1.0, -0.0, 0.0, 1.0, 8.0, 27.0], dtype=np.float64)
         matrix = np.array([[8.0, 1.0], [-8.0, -1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1387,10 +1392,10 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(cube=27.0):
             np.testing.assert_array_max_ulp(evaluate(A=np.array(27.0)), np.cbrt(27.0), 1)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_cbrt B")
+            jj.prepare("A numpy.cbrt B")
 
     def test_prepared_scipy_special_cbrt(self):
-        evaluate = jj.prepare("scipy_special_cbrt A")
+        evaluate = jj.prepare("scipy.special.cbrt A")
         vector = np.array([-8.0, -1.0, -0.0, 0.0, 1.0, 8.0, 27.0], dtype=np.float64)
         matrix = np.array([[8.0, 1.0], [-8.0, -1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1402,7 +1407,7 @@ class NumpyTests(unittest.TestCase):
                 self.assertEqual(observed.dtype, np.dtype(np.float64))
                 self.assertTrue(observed.flags.owndata)
                 self.check_float_values(observed, expected, 4)
-        for source in ("scipy_special_cbrt A", "scipy_special_cbrt numpy_positive A"):
+        for source in ("scipy.special.cbrt A", "scipy.special.cbrt numpy.positive A"):
             evaluate = jj.prepare(source)
             for index in (np.s_[:], np.s_[0], np.s_[::-1, ::-2], np.s_[:0], np.s_[:, :0]):
                 values = matrix[index]
@@ -1412,15 +1417,15 @@ class NumpyTests(unittest.TestCase):
                     self.assertFalse(np.shares_memory(actual, values))
                     self.check_float_values(actual, np.cbrt(values), 4)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A scipy_special_cbrt B")
+            jj.prepare("A scipy.special.cbrt B")
 
     @requires_scipy
     def test_prepared_scipy_special_cbrt_reference(self):
         from scipy import special
-        self.check_prepared_unary("scipy_special_cbrt", special.cbrt, 4)
+        self.check_prepared_unary("scipy.special.cbrt", special.cbrt, 4)
 
     def test_prepared_scipy_special_log1p(self):
-        evaluate = jj.prepare("scipy_special_log1p A")
+        evaluate = jj.prepare("scipy.special.log1p A")
         # log1p rounds to its input for the smallest positive and negative subnormals.
         tiny_bits = np.array([1, (1 << 63) + 1], dtype=np.uint64)
         np.testing.assert_array_equal(evaluate(A=tiny_bits.view(np.float64)).view(np.uint64), tiny_bits)
@@ -1436,7 +1441,7 @@ class NumpyTests(unittest.TestCase):
                 self.assertEqual(observed.dtype, np.dtype(np.float64))
                 self.assertTrue(observed.flags.owndata)
                 self.check_float_values(observed, expected, 4)
-        for source in ("scipy_special_log1p A", "scipy_special_log1p numpy_positive A"):
+        for source in ("scipy.special.log1p A", "scipy.special.log1p numpy.positive A"):
             evaluate = jj.prepare(source)
             for index in (np.s_[:], np.s_[0], np.s_[::-1, ::-2], np.s_[:0], np.s_[:, :0]):
                 values = matrix[index]
@@ -1446,15 +1451,15 @@ class NumpyTests(unittest.TestCase):
                     self.assertFalse(np.shares_memory(actual, values))
                     self.check_float_values(actual, np.log1p(values), 4)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A scipy_special_log1p B")
+            jj.prepare("A scipy.special.log1p B")
 
     @requires_scipy
     def test_prepared_scipy_special_log1p_reference(self):
         from scipy import special
-        self.check_prepared_unary("scipy_special_log1p", special.log1p, 4)
+        self.check_prepared_unary("scipy.special.log1p", special.log1p, 4)
 
     def test_prepared_numpy_log2(self):
-        evaluate = jj.prepare("numpy_log2 A")
+        evaluate = jj.prepare("numpy.log2 A")
         vector = np.array([0.25, 0.5, 1.0, 2.0, 4.0, 8.0], dtype=np.float64)
         matrix = np.array([[0.25, 0.5], [1.0, 2.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1483,10 +1488,10 @@ class NumpyTests(unittest.TestCase):
                 expected = np.log2(value)
                 np.testing.assert_array_equal(observed, expected)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_log2 B")
+            jj.prepare("A numpy.log2 B")
 
     def test_prepared_numpy_exp2(self):
-        evaluate = jj.prepare("numpy_exp2 A")
+        evaluate = jj.prepare("numpy.exp2 A")
         vector = np.array([-2.0, -1.0, -0.0, 0.0, 1.0, 2.0, 3.0], dtype=np.float64)
         matrix = np.array([[-2.0, -1.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1516,10 +1521,10 @@ class NumpyTests(unittest.TestCase):
                 expected = np.exp2(value)
                 np.testing.assert_array_equal(observed, expected)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_exp2 B")
+            jj.prepare("A numpy.exp2 B")
 
     def test_prepared_numpy_asinh(self):
-        evaluate = jj.prepare("numpy_asinh A")
+        evaluate = jj.prepare("numpy.asinh A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1549,10 +1554,10 @@ class NumpyTests(unittest.TestCase):
                 expected = np.asinh(value)
                 np.testing.assert_array_equal(observed, expected)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_asinh B")
+            jj.prepare("A numpy.asinh B")
 
     def test_prepared_numpy_acosh(self):
-        evaluate = jj.prepare("numpy_acosh A")
+        evaluate = jj.prepare("numpy.acosh A")
         vector = np.array([1.0, 2.0, -0.0, 0.0, -1.0], dtype=np.float64)
         boundaries = np.array([
             np.nextafter(1.0, 0.0), np.nextafter(1.0, np.inf),
@@ -1591,10 +1596,10 @@ class NumpyTests(unittest.TestCase):
             np.testing.assert_array_equal(observed, expected)
             self.assertFalse(np.signbit(observed))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_acosh B")
+            jj.prepare("A numpy.acosh B")
 
     def test_prepared_numpy_angle(self):
-        evaluate = jj.prepare("numpy_angle A")
+        evaluate = jj.prepare("numpy.angle A")
         pi = np.frombuffer((0x400921FB54442D18).to_bytes(8, "little"), dtype=np.float64)[0]
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         payload_nan = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -1632,10 +1637,10 @@ class NumpyTests(unittest.TestCase):
                 self.assertEqual(observed.dtype, np.dtype(np.float64))
                 np.testing.assert_array_equal(observed, expected)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_angle B")
+            jj.prepare("A numpy.angle B")
 
     def test_prepared_numpy_arccos(self):
-        evaluate = jj.prepare("numpy_arccos A")
+        evaluate = jj.prepare("numpy.arccos A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1672,10 +1677,10 @@ class NumpyTests(unittest.TestCase):
             np.testing.assert_array_equal(observed, expected)
             self.assertFalse(np.signbit(observed))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_arccos B")
+            jj.prepare("A numpy.arccos B")
 
     def test_prepared_numpy_arcsin(self):
-        evaluate = jj.prepare("numpy_arcsin A")
+        evaluate = jj.prepare("numpy.arcsin A")
         vector = np.array([-1.0, -0.5, -0.0, 0.0, 0.5, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.5, -0.0], [0.0, 0.5, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1707,10 +1712,10 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(observed, expected)
                 np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_arcsin B")
+            jj.prepare("A numpy.arcsin B")
 
     def test_prepared_numpy_arctan(self):
-        evaluate = jj.prepare("numpy_arctan A")
+        evaluate = jj.prepare("numpy.arctan A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1741,10 +1746,10 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(observed, expected)
                 np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_arctan B")
+            jj.prepare("A numpy.arctan B")
 
     def test_prepared_numpy_atanh(self):
-        evaluate = jj.prepare("numpy_atanh A")
+        evaluate = jj.prepare("numpy.atanh A")
         vector = np.array([-1.0, -0.5, -0.0, 0.0, 0.5, 1.0], dtype=np.float64)
         boundaries = np.array([
             -2.0, np.nextafter(-1.0, 0.0), np.nextafter(-1.0, -np.inf),
@@ -1785,10 +1790,10 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(observed, expected)
                 np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_atanh B")
+            jj.prepare("A numpy.atanh B")
 
     def test_prepared_numpy_cosh(self):
-        evaluate = jj.prepare("numpy_cosh A")
+        evaluate = jj.prepare("numpy.cosh A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1817,10 +1822,10 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(observed, expected)
                 self.assertFalse(np.signbit(observed))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_cosh B")
+            jj.prepare("A numpy.cosh B")
 
     def test_prepared_numpy_deg2rad(self):
-        evaluate = jj.prepare("numpy_deg2rad A")
+        evaluate = jj.prepare("numpy.deg2rad A")
         vector = np.array([-180.0, -90.0, -0.0, 0.0, 90.0, 180.0], dtype=np.float64)
         matrix = np.array([[180.0, -180.0], [90.0, -0.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1851,10 +1856,10 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(observed, expected)
                 np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_deg2rad B")
+            jj.prepare("A numpy.deg2rad B")
 
     def test_prepared_numpy_rad2deg(self):
-        evaluate = jj.prepare("numpy_rad2deg A")
+        evaluate = jj.prepare("numpy.rad2deg A")
         pi = np.frombuffer((0x400921FB54442D18).to_bytes(8, "little"), dtype=np.float64)[0]
         half_pi = np.frombuffer((0x3FF921FB54442D18).to_bytes(8, "little"), dtype=np.float64)[0]
         vector = np.array([-pi, -half_pi, -0.0, 0.0, half_pi, pi], dtype=np.float64)
@@ -1887,10 +1892,10 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(observed, expected)
                 np.testing.assert_array_equal(np.signbit(observed), np.signbit(expected))
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_rad2deg B")
+            jj.prepare("A numpy.rad2deg B")
 
     def test_prepared_numpy_sinc(self):
-        evaluate = jj.prepare("numpy_sinc A")
+        evaluate = jj.prepare("numpy.sinc A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1918,10 +1923,10 @@ class NumpyTests(unittest.TestCase):
                 observed = evaluate(A=np.array(value))
                 self.assertEqual(observed.item(), one)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_sinc B")
+            jj.prepare("A numpy.sinc B")
 
     def test_prepared_numpy_spacing(self):
-        evaluate = jj.prepare("numpy_spacing A")
+        evaluate = jj.prepare("numpy.spacing A")
         subnormal = np.frombuffer((0x1).to_bytes(8, "little"), dtype=np.float64)[0]
         signaling = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
         two_to_52 = np.frombuffer((0x4330000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -1950,10 +1955,10 @@ class NumpyTests(unittest.TestCase):
                 self.assertEqual(observed.dtype, np.dtype(np.float64))
                 np.testing.assert_array_equal(observed, expected)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_spacing B")
+            jj.prepare("A numpy.spacing B")
 
     def test_prepared_numpy_sinh(self):
-        evaluate = jj.prepare("numpy_sinh A")
+        evaluate = jj.prepare("numpy.sinh A")
         vector = np.array([-1.0, -0.0, 0.0, 1.0], dtype=np.float64)
         matrix = np.array([[-1.0, -0.0], [0.0, 1.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -1983,10 +1988,10 @@ class NumpyTests(unittest.TestCase):
                 expected = np.sinh(value)
                 np.testing.assert_array_equal(observed, expected)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_sinh B")
+            jj.prepare("A numpy.sinh B")
 
     def test_prepared_numpy_log10(self):
-        evaluate = jj.prepare("numpy_log10 A")
+        evaluate = jj.prepare("numpy.log10 A")
         vector = np.array([0.01, 0.1, 1.0, 10.0, 100.0], dtype=np.float64)
         matrix = np.array([[0.01, 0.1], [1.0, 10.0]], dtype=np.float64)
         empty = matrix[:, :0]
@@ -2015,19 +2020,19 @@ class NumpyTests(unittest.TestCase):
                 expected = np.log10(value)
                 np.testing.assert_array_equal(observed, expected)
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
-            jj.prepare("A numpy_log10 B")
+            jj.prepare("A numpy.log10 B")
 
     @requires_scipy
     def test_prepared_expit(self):
         from scipy.special import expit
-        self.check_prepared_unary("scipy_special_expit", expit, 4)
+        self.check_prepared_unary("scipy.special.expit", expit, 4)
 
     def test_prepared_statistics(self):
         matrix = np.array([[1., 2., 3.], [2., 4., 8.]])
         for name in ("var", "std"):
             reducer = getattr(np, name)
             for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
-                evaluate = jj.prepare(f"numpy_{name}{suffix} A")
+                evaluate = jj.prepare(f"numpy.{name}{suffix} A")
                 for array in (matrix, matrix.T, matrix[:, ::-1], matrix[:0]):
                     with self.subTest(word=name, suffix=suffix, shape=array.shape), warnings.catch_warnings():
                         warnings.simplefilter("ignore", RuntimeWarning)
@@ -2042,7 +2047,7 @@ class NumpyTests(unittest.TestCase):
         for word, reduce in (("min", np.min), ("max", np.max)):
             for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
                 with self.subTest(word=word, axis=axis):
-                    evaluate = jj.prepare(f"numpy_{word}{suffix} A")
+                    evaluate = jj.prepare(f"numpy.{word}{suffix} A")
                     np.testing.assert_array_equal(evaluate(A=values), reduce(values, axis=axis))
                     if axis in (0, None):
                         with self.assertRaises(ValueError):
@@ -2057,30 +2062,30 @@ class NumpyTests(unittest.TestCase):
         mixed = np.array([[quiet_nan, quiet_nan], [1.0, -2.0]], dtype=np.float64)
         for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
             with self.subTest(suffix=suffix, axis=axis):
-                evaluate = jj.prepare(f"numpy_nanmin{suffix} A")
+                evaluate = jj.prepare(f"numpy.nanmin{suffix} A")
                 with np.errstate(all="ignore"):
                     expected = np.nanmin(np.ascontiguousarray(shaped), axis=axis)
                 actual = evaluate(A=shaped)
                 self.assertTrue(actual.flags.owndata)
                 np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
-            evaluate = jj.prepare("numpy_nanmin axis 1 A")
+            evaluate = jj.prepare("numpy.nanmin axis 1 A")
             expected = np.nanmin(mixed, axis=1)
             actual = evaluate(A=mixed)
             np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="scalars"), np.errstate(all="ignore"):
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanmin A")(A=np.array([3.0, quiet_nan, 1.0])),
+                jj.prepare("numpy.nanmin A")(A=np.array([3.0, quiet_nan, 1.0])),
                 np.nanmin([3.0, quiet_nan, 1.0]),
             )
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanmin A")(A=np.array([1.0, snan])),
+                jj.prepare("numpy.nanmin A")(A=np.array([1.0, snan])),
                 np.nanmin([1.0, snan]),
             )
         with self.assertRaises(TypeError):
-            jj.prepare("numpy_nanmin A")(A=np.array([1, 2]))
+            jj.prepare("numpy.nanmin A")(A=np.array([1, 2]))
         with self.assertRaises(ValueError):
-            jj.prepare("numpy_nanmin A")(A=shaped[:0])
+            jj.prepare("numpy.nanmin A")(A=shaped[:0])
 
     def test_prepared_numpy_nanmax(self):
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -2091,37 +2096,37 @@ class NumpyTests(unittest.TestCase):
         mixed = np.array([[quiet_nan, quiet_nan], [1.0, -2.0]], dtype=np.float64)
         for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
             with self.subTest(suffix=suffix, axis=axis):
-                evaluate = jj.prepare(f"numpy_nanmax{suffix} A")
+                evaluate = jj.prepare(f"numpy.nanmax{suffix} A")
                 with np.errstate(all="ignore"):
                     expected = np.nanmax(np.ascontiguousarray(shaped), axis=axis)
                 actual = evaluate(A=shaped)
                 self.assertTrue(actual.flags.owndata)
                 np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
-            evaluate = jj.prepare("numpy_nanmax axis 1 A")
+            evaluate = jj.prepare("numpy.nanmax axis 1 A")
             expected = np.nanmax(mixed, axis=1)
             actual = evaluate(A=mixed)
             np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="scalars"), np.errstate(all="ignore"):
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanmax A")(A=np.array([3.0, quiet_nan, 1.0])),
+                jj.prepare("numpy.nanmax A")(A=np.array([3.0, quiet_nan, 1.0])),
                 np.nanmax([3.0, quiet_nan, 1.0]),
             )
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanmax A")(A=np.array([1.0, snan])),
+                jj.prepare("numpy.nanmax A")(A=np.array([1.0, snan])),
                 np.nanmax([1.0, snan]),
             )
         with self.assertRaises(TypeError):
-            jj.prepare("numpy_nanmax A")(A=np.array([1, 2]))
+            jj.prepare("numpy.nanmax A")(A=np.array([1, 2]))
         with self.assertRaises(ValueError):
-            jj.prepare("numpy_nanmax A")(A=shaped[:0])
+            jj.prepare("numpy.nanmax A")(A=shaped[:0])
 
     def test_nan_reduction_grouping(self):
         for name in ("nansum", "nanmean"):
             oracle = getattr(np, name)
-            whole = jj.prepare(f"numpy_{name} A")
-            rows = jj.prepare(f"numpy_{name} axis 1 A")
-            columns = jj.prepare(f"numpy_{name} axis 0 A")
+            whole = jj.prepare(f"numpy.{name} A")
+            rows = jj.prepare(f"numpy.{name} axis 1 A")
+            columns = jj.prepare(f"numpy.{name} axis 0 A")
             for size in (7, 8, 9, 127, 128, 129, 1024):
                 lane = np.ones(size)
                 lane[0], lane[-1] = 1e16, -1e16
@@ -2144,31 +2149,31 @@ class NumpyTests(unittest.TestCase):
         mixed = np.array([[quiet_nan, quiet_nan], [1.0, -2.0]], dtype=np.float64)
         for suffix, axis in (("", None), (" axis 0", 0), (" axis 1", 1)):
             with self.subTest(suffix=suffix, axis=axis):
-                evaluate = jj.prepare(f"numpy_nansum{suffix} A")
+                evaluate = jj.prepare(f"numpy.nansum{suffix} A")
                 with np.errstate(all="ignore"):
                     expected = np.nansum(np.ascontiguousarray(shaped), axis=axis)
                 actual = evaluate(A=shaped)
                 self.assertTrue(actual.flags.owndata)
                 np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
-            evaluate = jj.prepare("numpy_nansum axis 1 A")
+            evaluate = jj.prepare("numpy.nansum axis 1 A")
             expected = np.nansum(mixed, axis=1)
             actual = evaluate(A=mixed)
             np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="scalars"), np.errstate(all="ignore"):
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nansum A")(A=np.array([3.0, quiet_nan, -3.0])),
+                jj.prepare("numpy.nansum A")(A=np.array([3.0, quiet_nan, -3.0])),
                 np.nansum([3.0, quiet_nan, -3.0]),
             )
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nansum A")(A=np.array([1.0, snan])),
+                jj.prepare("numpy.nansum A")(A=np.array([1.0, snan])),
                 np.nansum([1.0, snan]),
             )
         with self.assertRaises(TypeError):
-            jj.prepare("numpy_nansum A")(A=np.array([1, 2]))
+            jj.prepare("numpy.nansum A")(A=np.array([1, 2]))
         empty = np.empty((0,), dtype=np.float64)
         with self.subTest(case="empty"), np.errstate(all="ignore"):
-            np.testing.assert_array_equal(jj.prepare("numpy_nansum A")(A=empty), np.nansum(empty))
+            np.testing.assert_array_equal(jj.prepare("numpy.nansum A")(A=empty), np.nansum(empty))
 
     def test_prepared_numpy_nanprod(self):
         one = np.frombuffer((0x3FF0000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -2179,32 +2184,32 @@ class NumpyTests(unittest.TestCase):
         mixed = np.array([[quiet_nan, quiet_nan], [1.0, -2.0]], dtype=np.float64)
         for suffix, axis in (("", None), (" axis 0", 0), (" axis 1", 1)):
             with self.subTest(suffix=suffix, axis=axis):
-                evaluate = jj.prepare(f"numpy_nanprod{suffix} A")
+                evaluate = jj.prepare(f"numpy.nanprod{suffix} A")
                 with np.errstate(all="ignore"):
                     expected = np.nanprod(np.ascontiguousarray(shaped), axis=axis)
                 actual = evaluate(A=shaped)
                 self.assertTrue(actual.flags.owndata)
                 np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
-            evaluate = jj.prepare("numpy_nanprod axis 1 A")
+            evaluate = jj.prepare("numpy.nanprod axis 1 A")
             expected = np.nanprod(mixed, axis=1)
             actual = evaluate(A=mixed)
             np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="scalars"), np.errstate(all="ignore"):
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanprod A")(A=np.array([2.0, quiet_nan, 3.0])),
+                jj.prepare("numpy.nanprod A")(A=np.array([2.0, quiet_nan, 3.0])),
                 np.nanprod([2.0, quiet_nan, 3.0]),
             )
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanprod A")(A=np.array([1.0, snan])),
+                jj.prepare("numpy.nanprod A")(A=np.array([1.0, snan])),
                 np.nanprod([1.0, snan]),
             )
         with self.assertRaises(TypeError):
-            jj.prepare("numpy_nanprod A")(A=np.array([1, 2]))
+            jj.prepare("numpy.nanprod A")(A=np.array([1, 2]))
         empty = np.empty((0,), dtype=np.float64)
         with self.subTest(case="empty"), np.errstate(all="ignore"):
-            np.testing.assert_array_equal(jj.prepare("numpy_nanprod A")(A=empty), np.nanprod(empty))
-            self.assertEqual(jj.prepare("numpy_nanprod A")(A=empty).item(), one)
+            np.testing.assert_array_equal(jj.prepare("numpy.nanprod A")(A=empty), np.nanprod(empty))
+            self.assertEqual(jj.prepare("numpy.nanprod A")(A=empty).item(), one)
 
     def test_prepared_numpy_nanmean(self):
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -2213,32 +2218,32 @@ class NumpyTests(unittest.TestCase):
         mixed = np.array([[np.nan, np.nan], [1.0, 3.0]], dtype=np.float64)
         for suffix, axis in (("", None), (" axis 0", 0), (" axis 1", 1)):
             with self.subTest(suffix=suffix, axis=axis):
-                evaluate = jj.prepare(f"numpy_nanmean{suffix} A")
+                evaluate = jj.prepare(f"numpy.nanmean{suffix} A")
                 with np.errstate(all="ignore"):
                     expected = np.nanmean(np.ascontiguousarray(shaped), axis=axis)
                 actual = evaluate(A=shaped)
                 self.assertTrue(actual.flags.owndata)
                 np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="mixed axis 1"), np.errstate(all="ignore"):
-            evaluate = jj.prepare("numpy_nanmean axis 1 A")
+            evaluate = jj.prepare("numpy.nanmean axis 1 A")
             expected = np.nanmean(mixed, axis=1)
             actual = evaluate(A=mixed)
             np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="scalars"), np.errstate(all="ignore"):
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanmean A")(A=np.array([1.0, quiet_nan, 3.0])),
+                jj.prepare("numpy.nanmean A")(A=np.array([1.0, quiet_nan, 3.0])),
                 np.nanmean([1.0, quiet_nan, 3.0]),
             )
             np.testing.assert_array_equal(
-                jj.prepare("numpy_nanmean A")(A=np.array([1.0, snan])),
+                jj.prepare("numpy.nanmean A")(A=np.array([1.0, snan])),
                 np.nanmean([1.0, snan]),
             )
         with self.assertRaises(TypeError):
-            jj.prepare("numpy_nanmean A")(A=np.array([1, 2]))
+            jj.prepare("numpy.nanmean A")(A=np.array([1, 2]))
         empty = np.empty((0,), dtype=np.float64)
         with self.subTest(case="empty"), np.errstate(all="ignore"):
-            np.testing.assert_array_equal(jj.prepare("numpy_nanmean A")(A=empty), np.nanmean(empty))
-            self.assertTrue(np.isnan(jj.prepare("numpy_nanmean A")(A=empty).item()))
+            np.testing.assert_array_equal(jj.prepare("numpy.nanmean A")(A=empty), np.nanmean(empty))
+            self.assertTrue(np.isnan(jj.prepare("numpy.nanmean A")(A=empty).item()))
 
     def test_prepared_numpy_ptp(self):
         snan = np.frombuffer((0x7ff8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -2246,7 +2251,7 @@ class NumpyTests(unittest.TestCase):
         shaped = np.array([[1.0, 4.0], [2.0, 9.0]], dtype=np.float64)
         for suffix, axis in (("", None), (" axis 0", 0), (" axis 1", 1)):
             with self.subTest(suffix=suffix, axis=axis):
-                evaluate = jj.prepare(f"numpy_ptp{suffix} A")
+                evaluate = jj.prepare(f"numpy.ptp{suffix} A")
                 with np.errstate(all="ignore"):
                     expected = np.ptp(np.ascontiguousarray(shaped), axis=axis)
                 actual = evaluate(A=shaped)
@@ -2254,23 +2259,23 @@ class NumpyTests(unittest.TestCase):
                 np.testing.assert_array_equal(actual, expected)
         with self.subTest(case="scalars"), np.errstate(all="ignore"):
             np.testing.assert_array_equal(
-                jj.prepare("numpy_ptp A")(A=np.array([payload_nan, 1.0])),
+                jj.prepare("numpy.ptp A")(A=np.array([payload_nan, 1.0])),
                 np.ptp([payload_nan, 1.0]),
             )
             np.testing.assert_array_equal(
-                jj.prepare("numpy_ptp A")(A=np.array([snan])),
+                jj.prepare("numpy.ptp A")(A=np.array([snan])),
                 np.ptp([snan]),
             )
         with self.assertRaises(TypeError):
-            jj.prepare("numpy_ptp A")(A=np.array([1, 2]))
+            jj.prepare("numpy.ptp A")(A=np.array([1, 2]))
         with self.assertRaises(ValueError):
-            jj.prepare("numpy_ptp A")(A=np.empty((0,), dtype=np.float64))
+            jj.prepare("numpy.ptp A")(A=np.empty((0,), dtype=np.float64))
 
     @requires_scipy
     def test_prepared_special_functions(self):
         from scipy import special
         for name in ("log_expit", "erf", "erfc", "ndtr"):
-            self.check_prepared_unary("scipy_special_" + name, getattr(special, name), 8)
+            self.check_prepared_unary("scipy.special." + name, getattr(special, name), 8)
 
     def test_prepared_i1e(self):
         # Exact-input mathematics rounded at 100/160 decimal digits; pinned SciPy 1.18.0.
@@ -2347,7 +2352,7 @@ class NumpyTests(unittest.TestCase):
                       scipy.view(np.float64).reshape(8, 8))
         readonly = matrix.copy()
         readonly.flags.writeable = False
-        for source in ("scipy_special_i1e A", "scipy_special_i1e numpy_positive A"):
+        for source in ("scipy.special.i1e A", "scipy.special.i1e numpy.positive A"):
             evaluate = jj.prepare(source)
             for values, wants in (
                 (matrix, references), (readonly, references),
@@ -2395,7 +2400,7 @@ class NumpyTests(unittest.TestCase):
                            np.array([True], dtype=np.bool_)):
                 with self.assertRaises(TypeError):
                     evaluate(A=values)
-        for source in ("A scipy_special_i1e B", "scipy_special_i1e axis 0 A"):
+        for source in ("A scipy.special.i1e B", "scipy.special.i1e axis 0 A"):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
@@ -2474,7 +2479,7 @@ class NumpyTests(unittest.TestCase):
                       scipy.view(np.float64).reshape(8, 8))
         readonly = matrix.copy()
         readonly.flags.writeable = False
-        for source in ("scipy_special_i0e A", "scipy_special_i0e numpy_positive A"):
+        for source in ("scipy.special.i0e A", "scipy.special.i0e numpy.positive A"):
             evaluate = jj.prepare(source)
             for values, wants in (
                 (matrix, references), (readonly, references),
@@ -2518,14 +2523,14 @@ class NumpyTests(unittest.TestCase):
                            np.array([True], dtype=np.bool_)):
                 with self.assertRaises(TypeError):
                     evaluate(A=values)
-        for source in ("A scipy_special_i0e B", "scipy_special_i0e axis 0 A"):
+        for source in ("A scipy.special.i0e B", "scipy.special.i0e axis 0 A"):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
     @requires_scipy
     def test_prepared_i0e_reference(self):
         from scipy import special
-        self.check_prepared_unary("scipy_special_i0e", special.i0e, 8)
+        self.check_prepared_unary("scipy.special.i0e", special.i0e, 8)
 
     def test_prepared_i0(self):
         # Frozen unscaled-I0 oracle: independent math, NumPy 2.5.5, SciPy 1.18.0.
@@ -2586,7 +2591,7 @@ class NumpyTests(unittest.TestCase):
             column.copy().view(np.float64).reshape(3, 17) for column in np.array(cases, dtype=np.uint64).T
         )
         matrix.flags.writeable = False
-        for source in ("numpy_i0 A", "scipy_special_i0 A", "numpy_i0 numpy_positive A", "scipy_special_i0 numpy_positive A"):
+        for source in ("numpy.i0 A", "scipy.special.i0 A", "numpy.i0 numpy.positive A", "scipy.special.i0 numpy.positive A"):
             evaluate = jj.prepare(source)
             for index in (np.s_[:], np.s_[0], np.s_[::-1, ::-2], np.s_[:0], np.s_[:, :0], np.s_[0, :0]):
                 values = matrix[index]
@@ -2601,7 +2606,7 @@ class NumpyTests(unittest.TestCase):
                     finite = np.isfinite(numpy_ref[index])
                     self.check_float_values(actual[finite], math_ref[index][finite], 8)
                     np.testing.assert_array_equal(actual[values == 0.], 1.)
-        for source in ("A numpy_i0 B", "numpy_i0 axis 0 A", "A scipy_special_i0 B", "scipy_special_i0 axis 0 A"):
+        for source in ("A numpy.i0 B", "numpy.i0 axis 0 A", "A scipy.special.i0 B", "scipy.special.i0 axis 0 A"):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
@@ -2643,7 +2648,7 @@ class NumpyTests(unittest.TestCase):
             column.copy().view(np.float64).reshape(5, 6) for column in np.array(cases, dtype=np.uint64).T
         )
         matrix.flags.writeable = False
-        for source in ("scipy_special_i1 A", "scipy_special_i1 numpy_positive A"):
+        for source in ("scipy.special.i1 A", "scipy.special.i1 numpy.positive A"):
             evaluate = jj.prepare(source)
             for index in (np.s_[:], np.s_[0], np.s_[::-1, ::-2], np.s_[:0], np.s_[:, :0], np.s_[0, :0]):
                 values = matrix[index]
@@ -2660,14 +2665,14 @@ class NumpyTests(unittest.TestCase):
                     self.assertTrue(np.all(difference <= 2.e-15 * np.abs(expected[finite]) + np.finfo(np.float64).smallest_subnormal))
                     zeros = expected == 0.
                     np.testing.assert_array_equal(np.signbit(actual[zeros]), np.signbit(expected[zeros]))
-        for source in ("A scipy_special_i1 B", "scipy_special_i1 axis 0 A"):
+        for source in ("A scipy.special.i1 B", "scipy.special.i1 axis 0 A"):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
     @requires_scipy
     def test_prepared_i1_reference(self):
         from scipy import special
-        self.check_prepared_unary("scipy_special_i1", special.i1, 8)
+        self.check_prepared_unary("scipy.special.i1", special.i1, 8)
 
     def test_prepared_logit(self):
         # Exact-input mathematics rounded at 1280/1600 bits; pinned SciPy 1.18.0.
@@ -2744,7 +2749,7 @@ class NumpyTests(unittest.TestCase):
                       scipy.view(np.float64).reshape(8, 8))
         readonly = matrix.copy()
         readonly.flags.writeable = False
-        for source in ("scipy_special_logit A", "scipy_special_logit numpy_positive A"):
+        for source in ("scipy.special.logit A", "scipy.special.logit numpy.positive A"):
             evaluate = jj.prepare(source)
             for values, wants in (
                 (matrix, references), (readonly, references),
@@ -2781,14 +2786,14 @@ class NumpyTests(unittest.TestCase):
                            np.array([True], dtype=np.bool_)):
                 with self.assertRaises(TypeError):
                     evaluate(A=values)
-        for source in ("A scipy_special_logit B", "scipy_special_logit axis 0 A"):
+        for source in ("A scipy.special.logit B", "scipy.special.logit axis 0 A"):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
     @requires_scipy
     def test_prepared_logit_reference(self):
         from scipy import special
-        self.check_prepared_unary("scipy_special_logit", special.logit, 4)
+        self.check_prepared_unary("scipy.special.logit", special.logit, 4)
         # Center and both algorithm boundaries, with immediate Float64 neighbors.
         centers = np.array([0.3, 0.5, 0.65, 1.0])
         values = np.concatenate((np.nextafter(centers, -np.inf), centers,
@@ -2796,7 +2801,7 @@ class NumpyTests(unittest.TestCase):
                                  np.array([np.nextafter(0., 1.), np.finfo(np.float64).tiny])))
         with np.errstate(all="ignore"):
             expected = special.logit(values)
-        self.check_float_values(jj.prepare("scipy_special_logit A")(A=values), expected, 4)
+        self.check_float_values(jj.prepare("scipy.special.logit A")(A=values), expected, 4)
 
     def test_prepared_softplus(self):
         # Rounded mathematics from exact binary64 inputs at 100/200-dp mpmath.
@@ -2838,7 +2843,7 @@ class NumpyTests(unittest.TestCase):
         inputs, outputs = np.array(cases, dtype=np.uint64).T.copy()
         matrix = inputs.view(np.float64).reshape(4, 8)
         expected = outputs.view(np.float64).reshape(4, 8)
-        for source in ("scipy_special_softplus A", "scipy_special_softplus numpy_positive A"):
+        for source in ("scipy.special.softplus A", "scipy.special.softplus numpy.positive A"):
             evaluate = jj.prepare(source)
             for values, want in (
                 (matrix, expected), (matrix.T, expected.T),
@@ -2863,14 +2868,14 @@ class NumpyTests(unittest.TestCase):
             for values in (np.array([1], dtype=np.int64), np.array([1], dtype=np.float32)):
                 with self.assertRaises(TypeError):
                     evaluate(A=values)
-        for source in ("A scipy_special_softplus B", "scipy_special_softplus axis 0 A"):
+        for source in ("A scipy.special.softplus B", "scipy.special.softplus axis 0 A"):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
     @requires_scipy
     def test_prepared_softplus_reference(self):
         from scipy import special
-        self.check_prepared_unary("scipy_special_softplus", special.softplus, 2)
+        self.check_prepared_unary("scipy.special.softplus", special.softplus, 2)
 
     def test_prepared_exprel(self):
         # Frozen SciPy 1.18.0 special lanes; this test needs no SciPy import.
@@ -2895,7 +2900,7 @@ class NumpyTests(unittest.TestCase):
         inputs, outputs = np.array(cases, dtype=np.uint64).T.copy()
         matrix = inputs.view(np.float64).reshape(4, 4)
         expected = outputs.view(np.float64).reshape(4, 4)
-        for source in ("scipy_special_exprel A", "scipy_special_exprel numpy_positive A"):
+        for source in ("scipy.special.exprel A", "scipy.special.exprel numpy.positive A"):
             evaluate = jj.prepare(source)
             for values, want in (
                 (matrix, expected), (matrix.T, expected.T),
@@ -2914,14 +2919,14 @@ class NumpyTests(unittest.TestCase):
             for values in (np.array([1], dtype=np.int64), np.array([1], dtype=np.float32)):
                 with self.assertRaises(TypeError):
                     evaluate(A=values)
-        for source in ("A scipy_special_exprel B", "scipy_special_exprel axis 0 A"):
+        for source in ("A scipy.special.exprel B", "scipy.special.exprel axis 0 A"):
             with self.assertRaises(ValueError):
                 jj.prepare(source)
 
     @requires_scipy
     def test_prepared_exprel_reference(self):
         from scipy import special
-        self.check_prepared_unary("scipy_special_exprel", special.exprel, 2)
+        self.check_prepared_unary("scipy.special.exprel", special.exprel, 2)
         # The two finite neighbors at/below log(DBL_MAX) must not overflow.
         values = np.array([
             0x40862e42fefa39ee, 0x40862e42fefa39ef, 0x40862e42fefa39f0,
@@ -2930,7 +2935,7 @@ class NumpyTests(unittest.TestCase):
         ], dtype=np.uint64).view(np.float64)
         with np.errstate(all="ignore"):
             expected = special.exprel(values)
-        self.check_float_values(jj.prepare("scipy_special_exprel A")(A=values), expected, 2)
+        self.check_float_values(jj.prepare("scipy.special.exprel A")(A=values), expected, 2)
 
     @requires_scipy
     def test_prepared_entropy_dyads(self):
@@ -2946,7 +2951,7 @@ class NumpyTests(unittest.TestCase):
             # glibc log1p(2) and the SciPy wheel differ by one ULP.
             max_ulp = 1 if name == "xlog1py" else 0
             reference = getattr(special, name)
-            evaluate = jj.prepare(f"A scipy_special_{name} B")
+            evaluate = jj.prepare(f"A scipy.special.{name} B")
             with self.subTest(name=name, case="scalar pair"), np.errstate(all="ignore"):
                 expected = reference(scalar_x, scalar_y)
                 observed = evaluate(A=scalar_x, B=scalar_y)
@@ -2977,18 +2982,18 @@ class NumpyTests(unittest.TestCase):
                 self.assertEqual(observed.item().hex(), expected.item().hex())
         with self.subTest(name="rel_entr", case="rel_entr inf"), np.errstate(all="ignore"):
             expected = special.rel_entr(0.0, -1.0)
-            observed = jj.prepare("A scipy_special_rel_entr B")(A=np.array(0.0), B=np.array(-1.0))
+            observed = jj.prepare("A scipy.special.rel_entr B")(A=np.array(0.0), B=np.array(-1.0))
             self.assertEqual(observed, expected)
         with self.subTest(name="xlogy", case="xlogy snan"), np.errstate(all="ignore"):
             expected = special.xlogy(0.0, snan)
-            observed = jj.prepare("A scipy_special_xlogy B")(A=np.array(0.0), B=np.array(snan))
+            observed = jj.prepare("A scipy.special.xlogy B")(A=np.array(0.0), B=np.array(snan))
             self.assertTrue(math.isnan(observed) and math.isnan(expected))
-        for source in ("scipy_special_rel_entr A", "scipy_special_xlogy A"):
+        for source in ("scipy.special.rel_entr A", "scipy.special.xlogy A"):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 jj.prepare(source)
 
     def test_prepared_numpy_maximum(self):
-        evaluate = jj.prepare("A numpy_maximum B")
+        evaluate = jj.prepare("A numpy.maximum B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3029,12 +3034,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.maximum(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_maximum A")
+            jj.prepare("numpy.maximum A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_maximum B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.maximum B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_minimum(self):
-        evaluate = jj.prepare("A numpy_minimum B")
+        evaluate = jj.prepare("A numpy.minimum B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3075,12 +3080,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.minimum(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_minimum A")
+            jj.prepare("numpy.minimum A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_minimum B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.minimum B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_copysign(self):
-        evaluate = jj.prepare("A numpy_copysign B")
+        evaluate = jj.prepare("A numpy.copysign B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3122,12 +3127,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.copysign(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_copysign A")
+            jj.prepare("numpy.copysign A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_copysign B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.copysign B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_arctan2(self):
-        evaluate = jj.prepare("A numpy_arctan2 B")
+        evaluate = jj.prepare("A numpy.arctan2 B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3174,12 +3179,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.arctan2(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_arctan2 A")
+            jj.prepare("numpy.arctan2 A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_arctan2 B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.arctan2 B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_hypot(self):
-        evaluate = jj.prepare("A numpy_hypot B")
+        evaluate = jj.prepare("A numpy.hypot B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3230,12 +3235,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.hypot(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_hypot A")
+            jj.prepare("numpy.hypot A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_hypot B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.hypot B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_logaddexp(self):
-        evaluate = jj.prepare("A numpy_logaddexp B")
+        evaluate = jj.prepare("A numpy.logaddexp B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         one = np.array(1.0, dtype=np.float64)
@@ -3299,12 +3304,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.logaddexp(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_logaddexp A")
+            jj.prepare("numpy.logaddexp A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_logaddexp B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.logaddexp B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_nextafter(self):
-        evaluate = jj.prepare("A numpy_nextafter B")
+        evaluate = jj.prepare("A numpy.nextafter B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         payload_nan = np.frombuffer((0x7FF8000000000021).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3360,12 +3365,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.nextafter(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_nextafter A")
+            jj.prepare("numpy.nextafter A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_nextafter B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.nextafter B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_power(self):
-        evaluate = jj.prepare("A numpy_power B")
+        evaluate = jj.prepare("A numpy.power B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         one = np.array(1.0, dtype=np.float64)
@@ -3434,12 +3439,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.power(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_power A")
+            jj.prepare("numpy.power A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_power B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.power B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_fmod(self):
-        evaluate = jj.prepare("A numpy_fmod B")
+        evaluate = jj.prepare("A numpy.fmod B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3506,12 +3511,12 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.fmod(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_fmod A")
+            jj.prepare("numpy.fmod A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_fmod B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.fmod B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_numpy_heaviside(self):
-        evaluate = jj.prepare("A numpy_heaviside B")
+        evaluate = jj.prepare("A numpy.heaviside B")
         pos_zero = np.frombuffer((0x0).to_bytes(8, "little"), dtype=np.float64)[0]
         neg_zero = np.frombuffer((0x8000000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
         quiet_nan = np.frombuffer((0x7FF8000000000000).to_bytes(8, "little"), dtype=np.float64)[0]
@@ -3565,21 +3570,21 @@ class NumpyTests(unittest.TestCase):
             empty = np.empty((0,), dtype=np.float64)
             np.testing.assert_array_equal(evaluate(A=empty, B=empty), np.heaviside(empty, empty))
         with self.subTest(case="one argument"), self.assertRaises(ValueError):
-            jj.prepare("numpy_heaviside A")
+            jj.prepare("numpy.heaviside A")
         with self.subTest(case="shape mismatch"), self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-            jj.prepare("A numpy_heaviside B")(A=np.ones(2), B=np.ones(3))
+            jj.prepare("A numpy.heaviside B")(A=np.ones(2), B=np.ones(3))
 
     def test_prepared_unary_composition(self):
-        evaluate = jj.prepare("numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset")
+        evaluate = jj.prepare("numpy.sum axis 1 numpy.sqrt numpy.absolute A numpy.subtract offset")
         matrix = np.array([[-4., 3., 26.], [0., 8., -8.]])
         offset = np.array([0., -1., 1.])
         np.testing.assert_array_equal(evaluate(A=matrix, offset=offset), np.sqrt(np.abs(matrix - offset)).sum(axis=1))
-        for source in ("numpy_exp axis 1 A", "A numpy_exp B"):
+        for source in ("numpy.exp axis 1 A", "A numpy.exp B"):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 jj.prepare(source)
 
     def test_prepared_unary_rebinding(self):
-        evaluate = jj.prepare("numpy_sqrt samples")
+        evaluate = jj.prepare("numpy.sqrt samples")
         matrix = np.arange(12., dtype=np.float64).reshape(3, 4)
         view = matrix[:, ::-2]
         expected = np.sqrt(view)
@@ -3596,7 +3601,7 @@ class NumpyTests(unittest.TestCase):
         matrix = np.resize(values, (3, 259))
         for operation in (np.mean, np.prod):
             for axis in (None, -3, -2, -1, 0, 1, 2):
-                word = "numpy_" + operation.__name__
+                word = "numpy." + operation.__name__
                 phrase = word if axis is None else f"{word} axis {str(axis).replace('-', '_')}"
                 evaluate = jj.prepare(phrase + " samples")
                 for array in (np.array(-0.), values, matrix[:, ::-2], matrix.T, matrix[:0], matrix[:, :0]):
@@ -3626,8 +3631,8 @@ class NumpyTests(unittest.TestCase):
         offset = rng.normal(size=7)
         for operation in (np.sum, np.mean, np.prod):
             for axis in (0, 1):
-                word = "numpy_" + operation.__name__
-                evaluate = jj.prepare(f"{word} axis {axis} numpy_diff axis _{2 - axis} A numpy_add offset")
+                word = "numpy." + operation.__name__
+                evaluate = jj.prepare(f"{word} axis {axis} numpy.diff axis _{2 - axis} A numpy.add offset")
                 # The same prepared callable takes both the specialized matrix
                 # + trailing vector path and the ordinary matrix + matrix path.
                 for added in (offset, np.broadcast_to(offset, matrix.shape), offset[:1], offset):
@@ -3648,7 +3653,7 @@ class NumpyTests(unittest.TestCase):
 
         def call(case):
             right = as_array(case["y"])
-            verb = case["operation"].replace("numpy.", "numpy_")
+            verb = case["operation"]
             if "x" in case:
                 return jj.prepare(f"A {verb} B")(B=right, A=as_array(case["x"]))
             if "axis" in case:
@@ -3679,7 +3684,7 @@ class NumpyTests(unittest.TestCase):
                 call(case)
 
     def test_prepared_array_pipeline(self):
-        pipeline = jj.prepare("numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset")
+        pipeline = jj.prepare("numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset")
         matrix = np.array([[1., 2., 4.], [3., 5., 8.]])
         offset = np.array([10., 20., 30.])
         np.testing.assert_array_equal(pipeline(offset=offset, A=matrix), [23., 25.])
@@ -3730,7 +3735,7 @@ class NumpyTests(unittest.TestCase):
             self.assertTrue(all(ref() is not None for ref in references))
             return native_call(*args)
 
-        phrase = jj.prepare("numpy_sum axis 1 A numpy_add v")
+        phrase = jj.prepare("numpy.sum axis 1 A numpy.add v")
         matrix = np.arange(12., dtype=np.float64).reshape(3, 4)[:, ::-1]
         offsets = np.arange(4., dtype=np.float64)[::-1]
         with patch.object(jj._arrays, "_inputs", track_inputs), patch.object(
@@ -3753,10 +3758,10 @@ class NumpyTests(unittest.TestCase):
         original_matrix = matrix.tobytes()
         original_offsets = offsets.tobytes()
         for axis in (0, 1):
-            diff = f"numpy_diff axis {axis} "
+            diff = f"numpy.diff axis {axis} "
             for op in ("sum", "prod", "mean"):
-                for producer in ("A numpy_add offset", diff + "A numpy_add offset", diff + "A"):
-                    expr = f"numpy_{op} axis {axis} {producer}"
+                for producer in ("A numpy.add offset", diff + "A numpy.add offset", diff + "A"):
+                    expr = f"numpy.{op} axis {axis} {producer}"
                     with self.subTest(expression=expr):
                         fused = jj.prepare(expr)
                         with patch.object(jj._arrays, "_lower_axis_reduction", return_value=None):
@@ -3771,13 +3776,13 @@ class NumpyTests(unittest.TestCase):
 
     def test_row_region_grouping_and_composition(self):
         rng = np.random.default_rng(18)
-        additions = jj.prepare("A numpy_add offset")
-        differences = jj.prepare("numpy_diff axis 1 A")
-        sums = jj.prepare("numpy_sum axis 1 A")
-        full = jj.prepare("numpy_sum axis 1 numpy_diff A numpy_add offset")
-        add_only = jj.prepare("numpy_sum axis 1 A numpy_add offset")
-        diff_only = jj.prepare("numpy_sum axis 1 numpy_diff A")
-        nested = jj.prepare("(numpy_sum axis 1 numpy_diff A numpy_add offset) numpy_add bias")
+        additions = jj.prepare("A numpy.add offset")
+        differences = jj.prepare("numpy.diff axis 1 A")
+        sums = jj.prepare("numpy.sum axis 1 A")
+        full = jj.prepare("numpy.sum axis 1 numpy.diff A numpy.add offset")
+        add_only = jj.prepare("numpy.sum axis 1 A numpy.add offset")
+        diff_only = jj.prepare("numpy.sum axis 1 numpy.diff A")
+        nested = jj.prepare("(numpy.sum axis 1 numpy.diff A numpy.add offset) numpy.add bias")
         for width in (0, 1, 8, 9, 128, 129, 130, 258):
             with self.subTest(width=width):
                 matrix = np.ldexp(rng.normal(size=(4, width)), rng.integers(-90, 90, (4, width)))
@@ -3801,7 +3806,7 @@ class NumpyTests(unittest.TestCase):
         vector = np.array([1., 4., 2.])
         with self.assertRaisesRegex(ValueError, "axis out of range"):
             full(A=vector, offset=vector)
-        fallback = jj.prepare("numpy_sum axis _1 numpy_diff A numpy_add offset")
+        fallback = jj.prepare("numpy.sum axis _1 numpy.diff A numpy.add offset")
         np.testing.assert_array_equal(fallback(A=vector, offset=vector), 2.)
         # Singleton broadcast and full-matrix offset also take the eager path.
         matrix = np.arange(15.).reshape(3, 5)
@@ -3810,7 +3815,7 @@ class NumpyTests(unittest.TestCase):
 
     def test_prepared_scan_rank_and_axis(self):
         for verb in (np.cumsum, np.cumprod):
-            source = "numpy_" + verb.__name__
+            source = "numpy." + verb.__name__
             for array in (np.array(-0.), np.array([-0., 1.]), np.ones((3, 0))):
                 for axis in (None, 0, -1):
                     phrase = source if axis is None else f"{source} axis {str(axis).replace('-', '_')}"
@@ -3822,8 +3827,8 @@ class NumpyTests(unittest.TestCase):
                     jj.prepare(source + " axis 2 A")(A=array)
 
     def test_prepared_scan_of_broadcast_phrases(self):
-        evaluate = jj.prepare("numpy_cumsum axis _1 (A numpy_subtract offset) numpy_divide scale")
-        product = jj.prepare("numpy_cumprod A numpy_multiply scale")
+        evaluate = jj.prepare("numpy.cumsum axis _1 (A numpy.subtract offset) numpy.divide scale")
+        product = jj.prepare("numpy.cumprod A numpy.multiply scale")
         matrix = np.array([[-0., 1., -2.], [4., np.inf, -np.inf]])
         offset = np.array([-0., 2., 1.])
         scale = np.array(-2.)
@@ -3844,9 +3849,9 @@ class NumpyTests(unittest.TestCase):
         # Computed Bool/Int64 nouns use the shared multiply kernel. Data bindings stay Float64.
         a = np.array([[-1., 0., -2.], [1., -3., 0.]])
         b = np.array([3., 1., 2.])
-        for left, right in (("numpy_signbit A", "numpy_argsort B"),
-                            ("numpy_argsort B", "numpy_signbit A")):
-            evaluate = jj.prepare(f"({left}) numpy_multiply ({right})")
+        for left, right in (("numpy.signbit A", "numpy.argsort B"),
+                            ("numpy.argsort B", "numpy.signbit A")):
+            evaluate = jj.prepare(f"({left}) numpy.multiply ({right})")
             for x in (a, a[:0], a[:, ::-1]):
                 observed = evaluate(A=x, B=b)
                 expected = np.multiply(np.signbit(x), np.argsort(b, kind="stable"))
@@ -3857,9 +3862,9 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
                 evaluate(A=a, B=np.ones(2))
 
-        direct = jj.prepare("A numpy_multiply B")
+        direct = jj.prepare("A numpy.multiply B")
         np.testing.assert_array_equal(direct(A=a, B=b), np.multiply(a, b))
-        integer_product = jj.prepare("(numpy_argsort A) numpy_multiply (numpy_argsort B)")
+        integer_product = jj.prepare("(numpy.argsort A) numpy.multiply (numpy.argsort B)")
         indices = integer_product(A=a, B=b)
         self.assertEqual(indices.dtype, np.dtype(np.int64))
         np.testing.assert_array_equal(indices, np.argsort(a, kind="stable") * np.argsort(b, kind="stable"))
@@ -3868,21 +3873,21 @@ class NumpyTests(unittest.TestCase):
             for left, right in ((x, y), (y, x)):
                 with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
                     direct(A=left, B=right)
-        for source in ("(numpy_signbit A) numpy_multiply B",
-                       "B numpy_multiply (numpy_signbit A)",
-                       "(numpy_argsort A) numpy_multiply B",
-                       "B numpy_multiply (numpy_argsort A)",
-                       "(numpy_signbit A) numpy_multiply (numpy_signbit B)"):
+        for source in ("(numpy.signbit A) numpy.multiply B",
+                       "B numpy.multiply (numpy.signbit A)",
+                       "(numpy.argsort A) numpy.multiply B",
+                       "B numpy.multiply (numpy.argsort A)",
+                       "(numpy.signbit A) numpy.multiply (numpy.signbit B)"):
             with self.assertRaisesRegex(ValueError, "same dtype"):
                 jj.prepare(source)(A=a, B=b)
 
     def test_prepared_numpy_sort(self):
-        sort_default = jj.prepare("numpy_sort A")
-        sort_axis0 = jj.prepare("numpy_sort axis 0 A")
-        sort_axis_1 = jj.prepare("numpy_sort axis _1 A")
-        argsort_default = jj.prepare("numpy_argsort A")
-        argsort_axis0 = jj.prepare("numpy_argsort axis 0 A")
-        argsort_axis_1 = jj.prepare("numpy_argsort axis _1 A")
+        sort_default = jj.prepare("numpy.sort A")
+        sort_axis0 = jj.prepare("numpy.sort axis 0 A")
+        sort_axis_1 = jj.prepare("numpy.sort axis _1 A")
+        argsort_default = jj.prepare("numpy.argsort A")
+        argsort_axis0 = jj.prepare("numpy.argsort axis 0 A")
+        argsort_axis_1 = jj.prepare("numpy.argsort axis _1 A")
         cases = [
             np.array(-0.),
             np.array([-0., 0., -0., 1.5, 1.5, float("nan"), 2.]),
@@ -3921,19 +3926,19 @@ class NumpyTests(unittest.TestCase):
                         )
                         np.testing.assert_array_equal(actual_argsort, expected_argsort)
         for phrase, array in (
-            ("numpy_sort axis 2 A", np.array([1., 2.])),
-            ("numpy_sort axis _3 A", np.ones((2, 3))),
-            ("numpy_argsort axis 2 A", np.array([1., 2.])),
-            ("numpy_argsort axis _3 A", np.ones((2, 3))),
+            ("numpy.sort axis 2 A", np.array([1., 2.])),
+            ("numpy.sort axis _3 A", np.ones((2, 3))),
+            ("numpy.argsort axis 2 A", np.array([1., 2.])),
+            ("numpy.argsort axis _3 A", np.ones((2, 3))),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=array)
 
     def test_prepared_numpy_average(self):
-        average_all = jj.prepare("numpy_average A")
-        average_axis0 = jj.prepare("numpy_average axis 0 A")
-        average_axis_1 = jj.prepare("numpy_average axis _1 A")
+        average_all = jj.prepare("numpy.average A")
+        average_axis0 = jj.prepare("numpy.average axis 0 A")
+        average_axis_1 = jj.prepare("numpy.average axis _1 A")
         cases = [
             np.array(-0.),
             np.array([-0., 0., -0., 1.5, 2.]),
@@ -3975,8 +3980,8 @@ class NumpyTests(unittest.TestCase):
                         self.assertTrue(actual.flags.owndata)
                         np.testing.assert_allclose(actual, expected, rtol=0, atol=0, equal_nan=True)
         for phrase, array in (
-            ("numpy_average axis 2 A", np.array([1., 2.])),
-            ("numpy_average axis _3 A", np.ones((2, 3))),
+            ("numpy.average axis 2 A", np.array([1., 2.])),
+            ("numpy.average axis _3 A", np.ones((2, 3))),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
@@ -3989,9 +3994,9 @@ class NumpyTests(unittest.TestCase):
     def test_prepared_scipy_special_logsumexp(self):
         from scipy import special
 
-        logsumexp_all = jj.prepare("scipy_special_logsumexp A")
-        logsumexp_axis0 = jj.prepare("scipy_special_logsumexp axis 0 A")
-        logsumexp_axis_1 = jj.prepare("scipy_special_logsumexp axis _1 A")
+        logsumexp_all = jj.prepare("scipy.special.logsumexp A")
+        logsumexp_axis0 = jj.prepare("scipy.special.logsumexp axis 0 A")
+        logsumexp_axis_1 = jj.prepare("scipy.special.logsumexp axis _1 A")
         cases = [
             np.array(1.5, dtype=np.float64),
             np.array([], dtype=np.float64),
@@ -4047,23 +4052,23 @@ class NumpyTests(unittest.TestCase):
             equal_nan=True,
         )
         for phrase, array in (
-            ("scipy_special_logsumexp axis 2 A", np.array([1., 2.])),
-            ("scipy_special_logsumexp axis _3 A", np.ones((2, 3))),
+            ("scipy.special.logsumexp axis 2 A", np.array([1., 2.])),
+            ("scipy.special.logsumexp axis _3 A", np.ones((2, 3))),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=array)
-        with self.subTest(phrase="A scipy_special_logsumexp B"):
+        with self.subTest(phrase="A scipy.special.logsumexp B"):
             with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-                jj.prepare("A scipy_special_logsumexp B")
+                jj.prepare("A scipy.special.logsumexp B")
 
     @requires_scipy
     def test_prepared_scipy_special_softmax(self):
         from scipy import special
 
-        softmax_all = jj.prepare("scipy_special_softmax A")
-        softmax_axis0 = jj.prepare("scipy_special_softmax axis 0 A")
-        softmax_axis_1 = jj.prepare("scipy_special_softmax axis _1 A")
+        softmax_all = jj.prepare("scipy.special.softmax A")
+        softmax_axis0 = jj.prepare("scipy.special.softmax axis 0 A")
+        softmax_axis_1 = jj.prepare("scipy.special.softmax axis _1 A")
         cases = [
             np.array(1.5, dtype=np.float64),
             np.array([-1., 0., 2.], dtype=np.float64),
@@ -4130,23 +4135,23 @@ class NumpyTests(unittest.TestCase):
         )
         self.assertTrue(softmax_axis_1(A=empty_zero_by_three).flags.owndata)
         for phrase, array in (
-            ("scipy_special_softmax axis 2 A", np.array([1., 2.])),
-            ("scipy_special_softmax axis _3 A", np.ones((2, 3))),
+            ("scipy.special.softmax axis 2 A", np.array([1., 2.])),
+            ("scipy.special.softmax axis _3 A", np.ones((2, 3))),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=array)
-        with self.subTest(phrase="A scipy_special_softmax B"):
+        with self.subTest(phrase="A scipy.special.softmax B"):
             with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-                jj.prepare("A scipy_special_softmax B")
+                jj.prepare("A scipy.special.softmax B")
 
     @requires_scipy
     def test_prepared_scipy_special_log_softmax(self):
         from scipy import special
 
-        log_softmax_all = jj.prepare("scipy_special_log_softmax A")
-        log_softmax_axis0 = jj.prepare("scipy_special_log_softmax axis 0 A")
-        log_softmax_axis_1 = jj.prepare("scipy_special_log_softmax axis _1 A")
+        log_softmax_all = jj.prepare("scipy.special.log_softmax A")
+        log_softmax_axis0 = jj.prepare("scipy.special.log_softmax axis 0 A")
+        log_softmax_axis_1 = jj.prepare("scipy.special.log_softmax axis _1 A")
         cases = [
             np.array(1.5, dtype=np.float64),
             np.array([-1., 0., 2.], dtype=np.float64),
@@ -4224,18 +4229,18 @@ class NumpyTests(unittest.TestCase):
         )
         self.assertTrue(log_softmax_axis_1(A=empty_zero_by_three).flags.owndata)
         for phrase, array in (
-            ("scipy_special_log_softmax axis 2 A", np.array([1., 2.])),
-            ("scipy_special_log_softmax axis _3 A", np.ones((2, 3))),
+            ("scipy.special.log_softmax axis 2 A", np.array([1., 2.])),
+            ("scipy.special.log_softmax axis _3 A", np.ones((2, 3))),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=array)
-        with self.subTest(phrase="A scipy_special_log_softmax B"):
+        with self.subTest(phrase="A scipy.special.log_softmax B"):
             with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-                jj.prepare("A scipy_special_log_softmax B")
+                jj.prepare("A scipy.special.log_softmax B")
 
     def test_prepared_numpy_convolve(self):
-        convolve = jj.prepare("A numpy_convolve B")
+        convolve = jj.prepare("A numpy.convolve B")
         signal = np.array([1., 2., 3.], dtype=np.float64)
         kernel = np.array([2., -1.], dtype=np.float64)
         expected = np.convolve(signal, kernel)
@@ -4263,10 +4268,10 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one-dimensional"):
             convolve(A=signal, B=matrix)
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("numpy_convolve A")
+            jj.prepare("numpy.convolve A")
 
     def test_prepared_numpy_correlate(self):
-        correlate = jj.prepare("A numpy_correlate B")
+        correlate = jj.prepare("A numpy.correlate B")
         signal = np.array([1., 2., 3.], dtype=np.float64)
         kernel = np.array([2., -1.], dtype=np.float64)
         expected = np.correlate(signal, kernel)
@@ -4295,7 +4300,7 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one-dimensional"):
             correlate(A=signal, B=matrix)
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("numpy_correlate A")
+            jj.prepare("numpy.correlate A")
 
     def test_prepared_matmul(self):
         matmul = jj.prepare("A matmul B")
@@ -4398,7 +4403,7 @@ class NumpyTests(unittest.TestCase):
             jj.prepare("solve A")
 
     def test_prepared_numpy_take(self):
-        take = jj.prepare("A numpy_take B")
+        take = jj.prepare("A numpy.take B")
         unaligned_data = np.ndarray((6,), dtype=np.float64, buffer=bytearray(49), offset=1)
         unaligned_data[:] = np.arange(6.)
         unaligned_indices = np.ndarray((3,), dtype=np.int64, buffer=bytearray(25), offset=1)
@@ -4440,7 +4445,7 @@ class NumpyTests(unittest.TestCase):
             np.testing.assert_array_equal(data, before)
 
     def test_prepared_numpy_take_bounds_and_empty(self):
-        take = jj.prepare("A numpy_take B")
+        take = jj.prepare("A numpy.take B")
         data = np.array([10., 20., 30.])
         np.testing.assert_array_equal(
             take(A=data, B=np.array([-3, -1, 2], dtype=np.int64)),
@@ -4471,12 +4476,12 @@ class NumpyTests(unittest.TestCase):
     def test_prepared_numpy_take_bindings_and_composition(self):
         data = np.array([10., 20., 30.])
         indices = np.array([2, 0, -1], dtype=np.int64)
-        take = jj.prepare("values numpy_take positions")
+        take = jj.prepare("values numpy.take positions")
         np.testing.assert_array_equal(take(positions=indices, values=data), np.take(data, indices))
-        grouped = jj.prepare("A numpy_take (B)")
+        grouped = jj.prepare("A numpy.take (B)")
         np.testing.assert_array_equal(grouped(A=data, B=indices), np.take(data, indices))
         # Both name positions exceed one byte, including the new typed name.
-        padded = jj.prepare(" " * 260 + "values numpy_take positions")
+        padded = jj.prepare(" " * 260 + "values numpy.take positions")
         np.testing.assert_array_equal(padded(positions=indices, values=data), np.take(data, indices))
         with self.assertRaisesRegex(TypeError, "missing positions"):
             take(values=data)
@@ -4485,34 +4490,34 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             take(data, indices)
         with self.assertRaisesRegex(ValueError, "requires both Float64 and Int64"):
-            jj.prepare("A numpy_take A")
+            jj.prepare("A numpy.take A")
         with self.assertRaisesRegex(ValueError, "requires both Float64 and Int64"):
-            jj.prepare("(A numpy_take B) numpy_take A")
+            jj.prepare("(A numpy.take B) numpy.take A")
         with self.assertRaises(ValueError):
-            jj.prepare("numpy_take A")
-        for phrase in ("A numpy_take axis 0 B", "A numpy_take mode wrap B"):
+            jj.prepare("numpy.take A")
+        for phrase in ("A numpy.take axis 0 B", "A numpy.take mode wrap B"):
             with self.subTest(phrase=phrase), self.assertRaises(ValueError):
                 jj.prepare(phrase)
         keys = np.array([3., 1., 2.])
         np.testing.assert_array_equal(
-            jj.prepare("A numpy_take numpy_argsort B")(A=data, B=keys),
+            jj.prepare("A numpy.take numpy.argsort B")(A=data, B=keys),
             np.take(data, np.argsort(keys, kind="stable")),
         )
         np.testing.assert_array_equal(
-            jj.prepare("A numpy_take numpy_argsort A")(A=keys),
+            jj.prepare("A numpy.take numpy.argsort A")(A=keys),
             np.take(keys, np.argsort(keys, kind="stable")),
         )
         np.testing.assert_array_equal(
-            jj.prepare("numpy_sum A numpy_take B")(A=data, B=indices),
+            jj.prepare("numpy.sum A numpy.take B")(A=data, B=indices),
             np.sum(np.take(data, indices)),
         )
         np.testing.assert_array_equal(
-            jj.prepare("(A numpy_take B) numpy_add (A numpy_take B)")(A=data, B=indices),
+            jj.prepare("(A numpy.take B) numpy.add (A numpy.take B)")(A=data, B=indices),
             2 * np.take(data, indices),
         )
 
     def test_prepared_numpy_take_dtype_and_shape_guards(self):
-        take = jj.prepare("A numpy_take B")
+        take = jj.prepare("A numpy.take B")
         data = np.array([1., 2.])
         indices = np.array([0], dtype=np.int64)
         for dtype in (np.float64, np.float32, np.int32, np.uint64, np.bool_, object,
@@ -4532,23 +4537,23 @@ class NumpyTests(unittest.TestCase):
                 take(**bindings)
         # Int64 acceptance belongs to a direct take index, not other operands.
         for phrase, bindings in (
-            ("numpy_sum A", {"A": indices}),
-            ("numpy_argsort A", {"A": indices}),
-            ("A numpy_add B", {"A": data, "B": indices}),
-            ("A numpy_searchsorted B", {"A": data, "B": indices}),
-            ("A numpy_take numpy_argsort B", {"A": data, "B": indices}),
-            ("A numpy_take (B numpy_add C)", {"A": data, "B": indices, "C": data}),
+            ("numpy.sum A", {"A": indices}),
+            ("numpy.argsort A", {"A": indices}),
+            ("A numpy.add B", {"A": data, "B": indices}),
+            ("A numpy.searchsorted B", {"A": data, "B": indices}),
+            ("A numpy.take numpy.argsort B", {"A": data, "B": indices}),
+            ("A numpy.take (B numpy.add C)", {"A": data, "B": indices, "C": data}),
         ):
             with self.subTest(phrase=phrase), self.assertRaisesRegex(TypeError, "Float64"):
                 jj.prepare(phrase)(**bindings)
         # Computed Float64 indices retain their dtype and are rejected by take.
         with self.assertRaisesRegex(ValueError, "Int64"):
-            jj.prepare("A numpy_take numpy_positive B")(A=data, B=data)
+            jj.prepare("A numpy.take numpy.positive B")(A=data, B=data)
 
     def test_prepared_numpy_take_ownership_and_boundary_copies(self):
         from mojj import _arrays
 
-        take = jj.prepare("A numpy_take B")
+        take = jj.prepare("A numpy.take B")
         data = np.arange(6.)
         indices = np.array([5, 0, 2], dtype=np.int64)
         steps = [_arrays.Step.NAME, _arrays.Step.NAME_INT64]
@@ -4579,8 +4584,8 @@ class NumpyTests(unittest.TestCase):
         self.assertEqual(result[0], 99.)
 
     def test_prepared_numpy_take_matches_eager_bits_and_aliasing(self):
-        direct = jj.prepare("A numpy_take B")
-        eager = jj.prepare("numpy_positive (A numpy_take B)")
+        direct = jj.prepare("A numpy.take B")
+        eager = jj.prepare("numpy.positive (A numpy.take B)")
         bits = np.array([0, 0x8000000000000000, 0x7ff0000000000001,
                          0xfff8000000000023, 0x7ff0000000000000,
                          0xfff0000000000000], dtype=np.uint64)
@@ -4615,11 +4620,11 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
 
     def test_prepared_numpy_take_along_axis(self):
-        along = jj.prepare("A numpy_take_along_axis B")
-        along0 = jj.prepare("A numpy_take_along_axis axis 0 B")
-        along_last = jj.prepare("A numpy_take_along_axis axis _1 B")
-        along1 = jj.prepare("A numpy_take_along_axis axis 1 B")
-        along_first = jj.prepare("A numpy_take_along_axis axis _2 B")
+        along = jj.prepare("A numpy.take_along_axis B")
+        along0 = jj.prepare("A numpy.take_along_axis axis 0 B")
+        along_last = jj.prepare("A numpy.take_along_axis axis _1 B")
+        along1 = jj.prepare("A numpy.take_along_axis axis 1 B")
+        along_first = jj.prepare("A numpy.take_along_axis axis _2 B")
         unaligned_data = np.ndarray((6,), dtype=np.float64, buffer=bytearray(49), offset=1)
         unaligned_data[:] = np.arange(6.)
         unaligned_indices = np.ndarray((3,), dtype=np.int64, buffer=bytearray(25), offset=1)
@@ -4670,9 +4675,9 @@ class NumpyTests(unittest.TestCase):
     def test_prepared_numpy_take_along_axis_borrowed_boundary_and_owned_result(self):
         from mojj import _arrays
 
-        text = "A numpy_take_along_axis B"
+        text = "A numpy.take_along_axis B"
         direct = jj.prepare(text)
-        eager = jj.prepare("numpy_transpose numpy_transpose (" + text + ")")
+        eager = jj.prepare("numpy.transpose numpy.transpose (" + text + ")")
         words = np.array([0, 0x8000000000000000, 0x7ff0000000000059,
                           0xfff8000000000023, 0x7ff0000000000000,
                           0xfff0000000000000], dtype=np.uint64)
@@ -4710,9 +4715,9 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(result.view(np.uint64), expected.view(np.uint64))
 
     def test_prepared_numpy_take_along_axis_argsort_and_bounds(self):
-        along = jj.prepare("A numpy_take_along_axis B")
-        along_sort = jj.prepare("A numpy_take_along_axis numpy_argsort B")
-        along_axis_sort = jj.prepare("A numpy_take_along_axis axis 0 (numpy_argsort axis 0 B)")
+        along = jj.prepare("A numpy.take_along_axis B")
+        along_sort = jj.prepare("A numpy.take_along_axis numpy.argsort B")
+        along_axis_sort = jj.prepare("A numpy.take_along_axis axis 0 (numpy.argsort axis 0 B)")
         data = np.array([[3., 1., 2.], [6., 5., 4.]])
         keys = np.array([[3., 1., 2.], [2., 3., 1.]])
         np.testing.assert_array_equal(
@@ -4744,8 +4749,8 @@ class NumpyTests(unittest.TestCase):
     def test_prepared_numpy_take_along_axis_guards(self):
         data = np.array([1., 2.])
         indices = np.array([0], dtype=np.int64)
-        take = jj.prepare("A numpy_take B")
-        along = jj.prepare("A numpy_take_along_axis B")
+        take = jj.prepare("A numpy.take B")
+        along = jj.prepare("A numpy.take_along_axis B")
         with self.assertRaisesRegex(ValueError, "axis out of range"):
             along(A=np.array(5.0), B=np.array(0, dtype=np.int64))
         for dtype in (np.float64, np.float32, np.int32, object):
@@ -4756,12 +4761,12 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "rank zero, one or two"):
                 along(**bindings)
         with self.assertRaisesRegex(ValueError, "requires both Float64 and Int64"):
-            jj.prepare("A numpy_take_along_axis A")
-        for phrase in ("numpy_take_along_axis A", "A numpy_take_along_axis mode wrap B"):
+            jj.prepare("A numpy.take_along_axis A")
+        for phrase in ("numpy.take_along_axis A", "A numpy.take_along_axis mode wrap B"):
             with self.subTest(phrase=phrase), self.assertRaises(ValueError):
                 jj.prepare(phrase)
         with self.assertRaisesRegex(ValueError, "axis out of range"):
-            jj.prepare("A numpy_take_along_axis axis 2 B")(A=data, B=indices)
+            jj.prepare("A numpy.take_along_axis axis 2 B")(A=data, B=indices)
         np.testing.assert_array_equal(
             along(A=data, B=indices),
             np.take_along_axis(data, indices, axis=-1),
@@ -4769,7 +4774,7 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(take(A=data, B=indices), np.take(data, indices))
 
     def test_prepared_numpy_searchsorted(self):
-        searchsorted = jj.prepare("A numpy_searchsorted B")
+        searchsorted = jj.prepare("A numpy.searchsorted B")
         sorted_vec = np.array([1, 2, 2, 3], dtype=np.float64)
         keys = np.array([2, 3], dtype=np.float64)
         expected = np.searchsorted(sorted_vec, keys, side="left")
@@ -4795,10 +4800,10 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one-dimensional"):
             searchsorted(A=matrix, B=keys)
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("numpy_searchsorted A")
+            jj.prepare("numpy.searchsorted A")
 
     def test_prepared_numpy_gradient(self):
-        gradient = jj.prepare("numpy_gradient A")
+        gradient = jj.prepare("numpy.gradient A")
         square = np.array([0., 1., 4., 9.], dtype=np.float64)
         expected = np.gradient(square)
         actual = gradient(A=square)
@@ -4817,10 +4822,10 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one-dimensional"):
             gradient(A=matrix)
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("A numpy_gradient B")
+            jj.prepare("A numpy.gradient B")
 
     def test_prepared_numpy_flipud(self):
-        flipud = jj.prepare("numpy_flipud A")
+        flipud = jj.prepare("numpy.flipud A")
         matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
         expected = np.flipud(matrix)
         self.assertEqual(expected.flat[0], 4.)
@@ -4836,10 +4841,10 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "axis out of range"):
             flipud(A=np.array(1., dtype=np.float64))
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("A numpy_flipud B")
+            jj.prepare("A numpy.flipud B")
 
     def test_prepared_numpy_fliplr(self):
-        fliplr = jj.prepare("numpy_fliplr A")
+        fliplr = jj.prepare("numpy.fliplr A")
         matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
         expected = np.fliplr(matrix)
         self.assertEqual(expected.flat[0], 3.)
@@ -4853,10 +4858,10 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "axis out of range"):
             fliplr(A=np.array(1., dtype=np.float64))
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("A numpy_fliplr B")
+            jj.prepare("A numpy.fliplr B")
 
     def test_prepared_numpy_transpose(self):
-        transpose = jj.prepare("numpy_transpose A")
+        transpose = jj.prepare("numpy.transpose A")
         matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
         expected = np.transpose(matrix)
         self.assertEqual(expected.flat[0], 1.)
@@ -4881,7 +4886,7 @@ class NumpyTests(unittest.TestCase):
         self.assertEqual(transpose(A=empty).shape, (0, 2))
 
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("A numpy_transpose B")
+            jj.prepare("A numpy.transpose B")
 
     def test_prepared_diagonal(self):
         diagonal = jj.prepare("diagonal A")
@@ -4918,9 +4923,9 @@ class NumpyTests(unittest.TestCase):
         from scipy import integrate
 
         simpson = integrate.simpson
-        integrate_default = jj.prepare("scipy_integrate_simpson A")
-        integrate_axis0 = jj.prepare("scipy_integrate_simpson axis 0 A")
-        integrate_axis_1 = jj.prepare("scipy_integrate_simpson axis _1 A")
+        integrate_default = jj.prepare("scipy.integrate.simpson A")
+        integrate_axis0 = jj.prepare("scipy.integrate.simpson axis 0 A")
+        integrate_axis_1 = jj.prepare("scipy.integrate.simpson axis _1 A")
 
         vector = np.array([1., 2., 3., 4.], dtype=np.float64)
         actual = integrate_default(A=vector)
@@ -4954,23 +4959,23 @@ class NumpyTests(unittest.TestCase):
             integrate_default(A=np.array([], dtype=np.float64))
 
         for phrase in (
-            "scipy_integrate_simpson axis 2 A",
-            "scipy_integrate_simpson axis _3 A",
+            "scipy.integrate.simpson axis 2 A",
+            "scipy.integrate.simpson axis _3 A",
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=matrix)
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("A scipy_integrate_simpson B")
+            jj.prepare("A scipy.integrate.simpson B")
 
     @requires_scipy
     def test_prepared_scipy_integrate_cumulative_trapezoid(self):
         from scipy import integrate
 
         cumulative_trapezoid = integrate.cumulative_trapezoid
-        integrate_default = jj.prepare("scipy_integrate_cumulative_trapezoid A")
-        integrate_axis0 = jj.prepare("scipy_integrate_cumulative_trapezoid axis 0 A")
-        integrate_axis_1 = jj.prepare("scipy_integrate_cumulative_trapezoid axis _1 A")
+        integrate_default = jj.prepare("scipy.integrate.cumulative_trapezoid A")
+        integrate_axis0 = jj.prepare("scipy.integrate.cumulative_trapezoid axis 0 A")
+        integrate_axis_1 = jj.prepare("scipy.integrate.cumulative_trapezoid axis _1 A")
 
         vector = np.array([1., 5., -2., 4.], dtype=np.float64)
         actual = integrate_default(A=vector)
@@ -5011,18 +5016,18 @@ class NumpyTests(unittest.TestCase):
             integrate_default(A=np.array([], dtype=np.float64))
 
         for phrase in (
-            "scipy_integrate_cumulative_trapezoid axis 2 A",
-            "scipy_integrate_cumulative_trapezoid axis _3 A",
+            "scipy.integrate.cumulative_trapezoid axis 2 A",
+            "scipy.integrate.cumulative_trapezoid axis _3 A",
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=panel)
         with self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
-            jj.prepare("A scipy_integrate_cumulative_trapezoid B")
+            jj.prepare("A scipy.integrate.cumulative_trapezoid B")
 
     def test_prepared_numpy_trapezoid(self):
         matrix = np.array([[1., 3., 8.], [-2., 4., -5.]])
-        for name in ("numpy_trapezoid", "scipy_integrate_trapezoid"):
+        for name in ("numpy.trapezoid", "scipy.integrate.trapezoid"):
             for modifier, axis in (("", -1), (" axis 0", 0), (" axis 1", 1),
                                    (" axis _1", -1), (" axis _2", -2)):
                 evaluate = jj.prepare(f"{name}{modifier} A")
@@ -5057,13 +5062,13 @@ class NumpyTests(unittest.TestCase):
         from scipy.integrate import trapezoid
 
         values = np.array([[3., 5., -1.], [7., 2., 4.]])
-        actual = jj.prepare("scipy_integrate_trapezoid axis 0 A")(A=values)
+        actual = jj.prepare("scipy.integrate.trapezoid axis 0 A")(A=values)
         np.testing.assert_array_equal(actual, trapezoid(values, axis=0))
 
     def test_prepared_numpy_average_weighted(self):
-        average_all = jj.prepare("A numpy_average B")
-        average_axis0 = jj.prepare("A numpy_average axis 0 B")
-        average_axis_1 = jj.prepare("A numpy_average axis _1 B")
+        average_all = jj.prepare("A numpy.average B")
+        average_axis0 = jj.prepare("A numpy.average axis 0 B")
+        average_axis_1 = jj.prepare("A numpy.average axis _1 B")
         matrix = np.arange(12., dtype=np.float64).reshape(3, 4)
         full = np.arange(12., dtype=np.float64).reshape(3, 4) + 1.
         row_weights = np.array([1., 2., 3., 4.], dtype=np.float64)
@@ -5094,17 +5099,17 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "weights sum to zero"):
             average_all(A=np.array([1., 2.]), B=np.array([1., -1.]))
         for phrase, array in (
-            ("A numpy_average axis 2 B", matrix),
-            ("A numpy_average axis _3 B", matrix),
+            ("A numpy.average axis 2 B", matrix),
+            ("A numpy.average axis _3 B", matrix),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
                     jj.prepare(phrase)(A=array, B=full)
 
     def test_prepared_numpy_flip(self):
-        flip_all = jj.prepare("numpy_flip A")
-        flip_axis0 = jj.prepare("numpy_flip axis 0 A")
-        flip_axis_1 = jj.prepare("numpy_flip axis _1 A")
+        flip_all = jj.prepare("numpy.flip A")
+        flip_axis0 = jj.prepare("numpy.flip axis 0 A")
+        flip_axis_1 = jj.prepare("numpy.flip axis _1 A")
         cases = [
             np.array(-0.),
             np.array([-0., float("nan"), 1.5, 2.]),
@@ -5135,8 +5140,8 @@ class NumpyTests(unittest.TestCase):
                         self.assertTrue(actual.flags.owndata)
                         np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
         for phrase, array in (
-            ("numpy_flip axis 2 A", np.array([1., 2.])),
-            ("numpy_flip axis _3 A", np.ones((2, 3))),
+            ("numpy.flip axis 2 A", np.array([1., 2.])),
+            ("numpy.flip axis _3 A", np.ones((2, 3))),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(ValueError, "axis out of range"):
@@ -5144,10 +5149,10 @@ class NumpyTests(unittest.TestCase):
 
     def test_prepared_array_names_and_expression_order(self):
         values = np.array([[3., 5., 9.], [1., 2., 4.]])
-        fn = jj.prepare("(numpy_sum axis 0 samples) numpy_add (numpy_diff weights)")
+        fn = jj.prepare("(numpy.sum axis 0 samples) numpy.add (numpy.diff weights)")
         weights = np.array([5., 2., 3., 1.])
         np.testing.assert_array_equal(fn(samples=values, weights=weights), [1., 8., 11.])
-        twice = jj.prepare("samples numpy_add samples")
+        twice = jj.prepare("samples numpy.add samples")
         np.testing.assert_array_equal(twice(samples=values), values * 2)
 
     def test_prepared_views(self):

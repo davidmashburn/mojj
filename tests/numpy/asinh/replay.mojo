@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_asinh"].describe(), "numpy_asinh")
+    assert_equal(Expr["numpy.asinh"].describe(), "numpy.asinh")
     var xs = Noun(List[Float64]([-1., -0., 0., 1.]))
     check_float(numpy_asinh(xs), Noun(List[Float64]([-0.881373587019543, -0., 0., 0.881373587019543])))
-    check_float(Expr["numpy_asinh"].monad(xs), Noun(List[Float64]([-0.881373587019543, -0., 0., 0.881373587019543])))
+    check_float(Expr["numpy.asinh"].monad(xs), Noun(List[Float64]([-0.881373587019543, -0., 0., 0.881373587019543])))
 
     check_float(numpy_asinh(Noun(-0.)), Noun(-0.))
     check_float(numpy_asinh(Noun(0.)), Noun(0.))
@@ -43,14 +43,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_asinh(empty), empty)
-    check_float(Expr["numpy_asinh"].monad(empty), empty)
+    check_float(Expr["numpy.asinh"].monad(empty), empty)
 
     var owned = numpy_asinh(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -1.)
 
     with assert_raises(contains="numpy_asinh requires one argument"):
-        _ = Expr["numpy_asinh"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_asinh axis 0"].ast.error != ""
+        _ = Expr["numpy.asinh"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.asinh axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_asinh"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.asinh"].monad(Noun(List[Int]([1, 2])))

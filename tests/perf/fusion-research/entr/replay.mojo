@@ -87,16 +87,16 @@ def selected[phrase: StringLiteral]() -> Bool:
 
 
 def main() raises:
-    assert_true(selected["numpy_sum of scipy_special_entr"]())
-    assert_true(selected["numpy_mean of scipy_special_entr"]())
-    assert_true(selected["numpy_sum @: scipy_special_entr"]())
-    assert_true(not selected["numpy_sum atop scipy_special_entr"]())
-    assert_true(not selected["numpy_sum axis 0 of scipy_special_entr"]())
+    assert_true(selected["numpy.sum of scipy.special.entr"]())
+    assert_true(selected["numpy.mean of scipy.special.entr"]())
+    assert_true(selected["numpy.sum @: scipy.special.entr"]())
+    assert_true(not selected["numpy.sum atop scipy.special.entr"]())
+    assert_true(not selected["numpy.sum axis 0 of scipy.special.entr"]())
     assert_equal(
-        Expr["(numpy_sum of scipy_special_entr) 0.5 1.0"].value().as_float(),
+        Expr["(numpy.sum of scipy.special.entr) 0.5 1.0"].value().as_float(),
         scipy_special_entr(Noun(0.5)).float_value + scipy_special_entr(Noun(1.)).float_value,
     )
     for seed in [117, 261, 501]:
-        replay["numpy_sum of scipy_special_entr"](seed)
-        replay["numpy_mean of scipy_special_entr"](seed)
+        replay["numpy.sum of scipy.special.entr"](seed)
+        replay["numpy.mean of scipy.special.entr"](seed)
     print("entr map-reduce replay passed")

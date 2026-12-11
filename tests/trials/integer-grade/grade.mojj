@@ -1,2 +1,2 @@
-up is numpy_argsort
+up is numpy.argsort
 down is up of (_1 bind minus)

@@ -36,7 +36,7 @@ def main() raises:
     comptime payload_nan = UInt64(0x7ff8000000000021)
     comptime three = UInt64(0x4008000000000000)
 
-    assert_equal(Expr["numpy_power"].describe(), "numpy_power")
+    assert_equal(Expr["numpy.power"].describe(), "numpy.power")
 
     for pair in List[Tuple[UInt64, UInt64, UInt64]]([
         (pos_zero, pos_zero, one),
@@ -56,7 +56,7 @@ def main() raises:
         (payload_nan, pos_zero, one),
         (pos_inf, pos_zero, one),
     ]):
-        var actual = Expr["numpy_power"].dyad(
+        var actual = Expr["numpy.power"].dyad(
             noun(List[UInt64]([pair[0]]), List[Int]()),
             noun(List[UInt64]([pair[1]]), List[Int]()),
         )
@@ -68,7 +68,7 @@ def main() raises:
 
     var left = noun(List[UInt64]([one, two]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([neg_one, pos_zero]), List[Int]([2]))
-    var broadcasted = Expr["numpy_power"].dyad(left, right)
+    var broadcasted = Expr["numpy.power"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), one)
     check_bits(Noun(broadcasted.float_values[1]), one)
@@ -77,22 +77,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_power"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.power"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_power"].dyad(left, right)
+    var owned = Expr["numpy.power"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), one)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), neg_one)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_power"].dyad(
+        _ = Expr["numpy.power"].dyad(
             noun(List[UInt64]([one, two, half]), List[Int]([3])),
             noun(List[UInt64]([one, two]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_power requires two arguments"):
-        _ = Expr["numpy_power"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.power"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_power"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_power axis 0"].ast.error != ""
+        _ = Expr["numpy.power"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.power axis 0"].ast.error != ""

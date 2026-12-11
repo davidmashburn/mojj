@@ -38,7 +38,7 @@ def main() raises:
     comptime neg_inf_inf = UInt64(0xc002d97c7f3321d2)
     comptime two = UInt64(0x4000000000000000)
 
-    assert_equal(Expr["numpy_arctan2"].describe(), "numpy_arctan2")
+    assert_equal(Expr["numpy.arctan2"].describe(), "numpy.arctan2")
 
     for pair in List[Tuple[UInt64, UInt64, UInt64]]([
         (pos_zero, one, pos_zero),
@@ -55,21 +55,21 @@ def main() raises:
         (neg_inf, neg_inf, neg_inf_inf),
     ]):
         check_bits(
-            Expr["numpy_arctan2"].dyad(
+            Expr["numpy.arctan2"].dyad(
                 noun(List[UInt64]([pair[0]]), List[Int]()),
                 noun(List[UInt64]([pair[1]]), List[Int]()),
             ),
             pair[2],
         )
 
-    var nan_y = Expr["numpy_arctan2"].dyad(noun(List[UInt64]([quiet_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]()))
+    var nan_y = Expr["numpy.arctan2"].dyad(noun(List[UInt64]([quiet_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]()))
     assert_true(isnan(nan_y.float_value))
-    var nan_x = Expr["numpy_arctan2"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([quiet_nan]), List[Int]()))
+    var nan_x = Expr["numpy.arctan2"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([quiet_nan]), List[Int]()))
     assert_true(isnan(nan_x.float_value))
 
     var left = noun(List[UInt64]([one, neg_one]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([one, pos_zero]), List[Int]([2]))
-    var broadcasted = Expr["numpy_arctan2"].dyad(left, right)
+    var broadcasted = Expr["numpy.arctan2"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), quarter_pi)
     check_bits(Noun(broadcasted.float_values[1]), half_pi)
@@ -78,22 +78,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_arctan2"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.arctan2"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_arctan2"].dyad(left, right)
+    var owned = Expr["numpy.arctan2"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), one)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), one)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_arctan2"].dyad(
+        _ = Expr["numpy.arctan2"].dyad(
             noun(List[UInt64]([one, two, UInt64(0x4008000000000000)]), List[Int]([3])),
             noun(List[UInt64]([one, two]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_arctan2 requires two arguments"):
-        _ = Expr["numpy_arctan2"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.arctan2"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_arctan2"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_arctan2 axis 0"].ast.error != ""
+        _ = Expr["numpy.arctan2"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.arctan2 axis 0"].ast.error != ""

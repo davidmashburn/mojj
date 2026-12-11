@@ -26,7 +26,7 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_nan_to_num"].describe(), "numpy_nan_to_num")
+    assert_equal(Expr["numpy.nan_to_num"].describe(), "numpy.nan_to_num")
 
     check_float(numpy_nan_to_num(Noun(-0.)), Noun(-0.))
     check_float(numpy_nan_to_num(Noun(0.)), Noun(0.))
@@ -45,18 +45,18 @@ def main() raises:
     var shaped = numpy_nan_to_num(matrix)
     assert_equal(shaped.dims(), [2, 2])
     check_float(shaped, expected)
-    check_float(Expr["numpy_nan_to_num"].monad(matrix), expected)
+    check_float(Expr["numpy.nan_to_num"].monad(matrix), expected)
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_nan_to_num(empty), empty)
-    check_float(Expr["numpy_nan_to_num"].monad(empty), empty)
+    check_float(Expr["numpy.nan_to_num"].monad(empty), empty)
 
     var owned = numpy_nan_to_num(matrix)
     owned.float_values[1] = 99.
     assert_equal(matrix.float_values[1], -1.5)
 
     with assert_raises(contains="numpy_nan_to_num requires one argument"):
-        _ = Expr["numpy_nan_to_num"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_nan_to_num axis 0"].ast.error != ""
+        _ = Expr["numpy.nan_to_num"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.nan_to_num axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_nan_to_num"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.nan_to_num"].monad(Noun(List[Int]([1, 2])))

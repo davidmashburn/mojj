@@ -14,7 +14,7 @@ source is 2 3 reshape iota 6
 1 0 moveAxis source
 _2 _1 moveAxis source
 _1 _2 moveAxis source
-numpy_transpose source
+numpy.transpose source
 
 source is 2 3 reshape iota 6
 0 0 moveAxis source
@@ -59,12 +59,12 @@ _3 _1 moveAxis source
 source is 2 0 reshape 7
 0 1 moveAxis source
 _2 _1 moveAxis source
-numpy_transpose source
+numpy.transpose source
 
 source is 0 2 reshape 0.5
 1 0 moveAxis source
 _1 _2 moveAxis source
-numpy_transpose source
+numpy.transpose source
 
 source is 2 0 3 4 reshape (1 equal 1)
 3 1 moveAxis source

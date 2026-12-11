@@ -65,9 +65,9 @@ optimization claim is made.
 
 **Public parser:** the existing scalar `derivative` modifier transforms its
 supported syntax tree into an ordinary derived verb tree. That is a separate
-path from these typed rule pairs. The public value phrase `numpy_log1p of square`
-still evaluates, but `(numpy_log1p of square) derivative` still fails at byte 1
-with an unsupported `numpy_log1p` diagnostic. This trial neither registers the
+path from these typed rule pairs. The public value phrase `numpy.log1p of square`
+still evaluates, but `(numpy.log1p of square) derivative` still fails at byte 1
+with an unsupported `numpy.log1p` diagnostic. This trial neither registers the
 local rule with that parser nor provides a callable author-rule hook to it.
 
 ## Run the focused checks
@@ -117,7 +117,7 @@ compose(log1p, square)
 product(compose(log1p_slope, square), scale[2])
 PASS composition: nested rule, Map, Compose, compile-time descriptions
 PASS domain guards: 14 leaf and 14 caller rejections
-PASS parser boundary: Mojj syntax at byte 1: derivative does not support 'numpy_log1p' in this scalar role
+PASS parser boundary: Mojj syntax at byte 1: derivative does not support 'numpy.log1p' in this scalar role
 PASS wrapped-scalar-derivative
 ```
 

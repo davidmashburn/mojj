@@ -18,13 +18,13 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_reciprocal"].describe(), "numpy_reciprocal")
+    assert_equal(Expr["numpy.reciprocal"].describe(), "numpy.reciprocal")
     var pos_inf = bitcast[DType.float64](UInt64(0x7ff0000000000000))
     var neg_inf = bitcast[DType.float64](UInt64(0xfff0000000000000))
     var xs = Noun(List[Float64]([-2., -0., 0., 0.5, 2.]))
     var expected = Noun(List[Float64]([-0.5, neg_inf, pos_inf, 2., 0.5]))
     check_float(numpy_reciprocal(xs), expected)
-    check_float(Expr["numpy_reciprocal"].monad(xs), expected)
+    check_float(Expr["numpy.reciprocal"].monad(xs), expected)
 
     check_float(
         numpy_reciprocal(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))),
@@ -48,14 +48,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_reciprocal(empty), empty)
-    check_float(Expr["numpy_reciprocal"].monad(empty), empty)
+    check_float(Expr["numpy.reciprocal"].monad(empty), empty)
 
     var owned = numpy_reciprocal(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -2.)
 
     with assert_raises(contains="numpy_reciprocal requires one argument"):
-        _ = Expr["numpy_reciprocal"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_reciprocal axis 0"].ast.error != ""
+        _ = Expr["numpy.reciprocal"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.reciprocal axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_reciprocal"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.reciprocal"].monad(Noun(List[Int]([1, 2])))

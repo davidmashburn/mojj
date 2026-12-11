@@ -30,7 +30,7 @@ def check_point(x: UInt64, math_bits: UInt64, numpy_bits: UInt64, scipy_bits: UI
         check_value(kernel, reference, 4)
     for got in [
         scipy_special_log1p(Noun(value)).as_float(),
-        Expr["scipy_special_log1p"].monad(Noun(value)).as_float(),
+        Expr["scipy.special.log1p"].monad(Noun(value)).as_float(),
         numpy_log1p(Noun(value)).as_float(),
     ]:
         check_value(got, bitcast[DType.uint64](kernel), 0)
@@ -54,13 +54,13 @@ def check_shapes() raises:
         Log1p.apply(1.0), Log1p.apply(2.0), Log1p.apply(10.0),
     ]))
     same(scipy_special_log1p(lanes), want)
-    same(Expr["scipy_special_log1p"].monad(lanes), want)
-    same(Expr["scipy_special_log1p of numpy_positive"].monad(lanes), want)
+    same(Expr["scipy.special.log1p"].monad(lanes), want)
+    same(Expr["scipy.special.log1p of numpy.positive"].monad(lanes), want)
     assert_equal(scipy_special_log1p(lanes).dims(), lanes.dims())
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     same(scipy_special_log1p(empty), empty)
-    same(Expr["scipy_special_log1p"].monad(empty), empty)
+    same(Expr["scipy.special.log1p"].monad(empty), empty)
 
     var shaped = Noun(List[Float64]([0.5, 1.0, -0.5, 2.0])).with_shape([2, 2])
     var out = scipy_special_log1p(shaped)
@@ -73,12 +73,12 @@ def check_shapes() raises:
         with assert_raises(contains="Float64"):
             _ = scipy_special_log1p(value)
     with assert_raises(contains="scipy_special_log1p requires one argument"):
-        _ = Expr["scipy_special_log1p"].dyad(shaped, shaped)
-    comptime assert Expr["scipy_special_log1p axis 0"].ast.error != ""
-    assert_equal(Expr["scipy_special_log1p"].describe(), "scipy_special_log1p")
+        _ = Expr["scipy.special.log1p"].dyad(shaped, shaped)
+    comptime assert Expr["scipy.special.log1p axis 0"].ast.error != ""
+    assert_equal(Expr["scipy.special.log1p"].describe(), "scipy.special.log1p")
     assert_equal(
-        Expr["scipy_special_log1p of numpy_positive"].describe(),
-        "compose_all(scipy_special_log1p, numpy_positive)",
+        Expr["scipy.special.log1p of numpy.positive"].describe(),
+        "compose_all(scipy.special.log1p, numpy.positive)",
     )
 
 

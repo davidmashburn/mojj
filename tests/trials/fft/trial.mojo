@@ -50,7 +50,7 @@ def policies() raises:
     assert_equal(source.float_values, saved.float_values)
     assert_equal(source.dims(), saved.dims())
     # A real Mojj phrase can consume the two Float64 columns. Sum_k X[k] = n*x[0].
-    var column_sums = Expr["numpy_sum axis 0"].monad(forward)
+    var column_sums = Expr["numpy.sum axis 0"].monad(forward)
     assert_equal(column_sums.dims(), List[Int]([2]))
     assert_true(abs(column_sums.float_values[0] - 3.) < 1e-12)
     assert_true(abs(column_sums.float_values[1] - 12.) < 1e-12)

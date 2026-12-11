@@ -199,15 +199,15 @@ def test_special_values_and_ownership() raises:
 def test_broadcast_expression() raises:
     var matrix = _array([-2., 4., 9., 8.], [2, 2])
     var row = Noun(List[Float64]([1., 2.]))
-    comptime phrase = "(numpy_divide bind 2.0) of ((3.0 bind numpy_multiply) of numpy_subtract)"
+    comptime phrase = "(numpy.divide bind 2.0) of ((3.0 bind numpy.multiply) of numpy.subtract)"
     var expected = numpy_divide(numpy_multiply(Noun(3.), numpy_subtract(matrix, row)), Noun(2.))
     _assert_array(Expr[phrase].dyad(matrix, row), [2, 2], expected.as_floats())
     _assert_array(expected, [2, 2], [-4.5, 3., 12., 9.])
-    assert_equal(Expr["numpy_subtract"].describe(), "numpy_subtract")
-    assert_equal(Expr["numpy_multiply"].describe(), "numpy_multiply")
-    assert_equal(Expr["numpy_divide"].describe(), "numpy_divide")
+    assert_equal(Expr["numpy.subtract"].describe(), "numpy.subtract")
+    assert_equal(Expr["numpy.multiply"].describe(), "numpy.multiply")
+    assert_equal(Expr["numpy.divide"].describe(), "numpy.divide")
     with assert_raises(contains="requires two arguments"):
-        _ = Expr["numpy_divide"].monad(matrix)
+        _ = Expr["numpy.divide"].monad(matrix)
 
 
 def _assert_invalid(y: Noun) raises:

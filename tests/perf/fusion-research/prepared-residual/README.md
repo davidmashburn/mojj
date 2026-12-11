@@ -15,7 +15,7 @@ The caller is the existing
 
 ```python
 evaluate = jj.prepare(
-    "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset"
+    "numpy.sum axis 1 numpy.sqrt numpy.absolute A numpy.subtract offset"
 )
 evaluate(A=matrix, offset=offset)
 ```

@@ -201,7 +201,7 @@ def cli_script():
             lines.append(f"(phrases.rowMean source) match {mojj_literal(means)}")
             checks += 1
     lines += ["source is 2 3 reshape 1.0 2.0 3.0 10.0 14.0 18.0",
-              "source numpy_subtract numpy.sum axis _1 source",
+              "source numpy.subtract numpy.sum axis _1 source",
               "source minus phrases.rowTotals source",
               "numpy.sum axis 2 source",
               "numpy.sum axis _1 keepdims True source"]

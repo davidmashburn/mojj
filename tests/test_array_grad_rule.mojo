@@ -6,9 +6,9 @@ import mojj as jj
 
 
 comptime LOGITS = "(x matmul weights) (plus rank 1) bias"
-comptime ROWS = "scipy_special_logsumexp axis 1 (" + LOGITS + ")"
+comptime ROWS = "scipy.special.logsumexp axis 1 (" + LOGITS + ")"
 # The square changes the cotangent reaching the rule; bias occurs on two paths.
-comptime SOURCE = "(square (" + ROWS + ")) plus (numpy_sum square bias)"
+comptime SOURCE = "(square (" + ROWS + ")) plus (numpy.sum square bias)"
 
 
 def row_backward(x: jj.Noun, seed: jj.Noun) raises -> jj.Noun:
@@ -190,7 +190,7 @@ def check_composition() raises:
 
     # Scalar gradient seeds with one, equivalent to a vector pullback with ones.
     var scalar = jj.ArrayGrad[
-        "numpy_sum (" + SOURCE + ")", logsumexp_axis1_backward=row_backward,
+        "numpy.sum (" + SOURCE + ")", logsumexp_axis1_backward=row_backward,
     ].gradient(env)
     gradients_close(scalar, Graph.pullback(env, filled([4], 1)))
     var zero = Graph.pullback(env, filled([4], 0))
@@ -230,7 +230,7 @@ def check_rejections() raises:
     # Even a throwing rule cannot replace the original forward evaluation.
     close(Throws.value(env), Graph.value(env))
     var unused = jj.ArrayGrad[
-        "numpy_sum square bias", logsumexp_axis1_backward=throwing_backward,
+        "numpy.sum square bias", logsumexp_axis1_backward=throwing_backward,
     ].gradient(env)
     close(unused.lookup("bias"), jj.Expr["double"].monad(env.lookup("bias")))
     with assert_raises(contains="supplied array backward rule must return Float64 with the input shape"):

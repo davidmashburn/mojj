@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_log10"].describe(), "numpy_log10")
+    assert_equal(Expr["numpy.log10"].describe(), "numpy.log10")
     var xs = Noun(List[Float64]([0.01, 0.1, 1., 10., 100.]))
     check_float(numpy_log10(xs), Noun(List[Float64]([-2., -1., 0., 1., 2.])))
-    check_float(Expr["numpy_log10"].monad(xs), Noun(List[Float64]([-2., -1., 0., 1., 2.])))
+    check_float(Expr["numpy.log10"].monad(xs), Noun(List[Float64]([-2., -1., 0., 1., 2.])))
 
     var neg_inf = Noun(bitcast[DType.float64](UInt64(0xfff0000000000000)))
     check_float(numpy_log10(Noun(-0.)), neg_inf)
@@ -45,14 +45,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_log10(empty), empty)
-    check_float(Expr["numpy_log10"].monad(empty), empty)
+    check_float(Expr["numpy.log10"].monad(empty), empty)
 
     var owned = numpy_log10(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 0.01)
 
     with assert_raises(contains="numpy_log10 requires one argument"):
-        _ = Expr["numpy_log10"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_log10 axis 0"].ast.error != ""
+        _ = Expr["numpy.log10"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.log10 axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_log10"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.log10"].monad(Noun(List[Int]([1, 2])))

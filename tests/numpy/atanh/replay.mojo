@@ -19,10 +19,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_atanh"].describe(), "numpy_atanh")
+    assert_equal(Expr["numpy.atanh"].describe(), "numpy.atanh")
     var xs = Noun(List[Float64]([-1., -0.5, -0., 0., 0.5, 1.]))
     check(
-        "numpy_atanh",
+        "numpy.atanh",
         numpy_atanh(xs),
         Noun(List[Float64]([
             bitcast[DType.float64](UInt64(0xfff0000000000000)),
@@ -34,7 +34,7 @@ def main() raises:
         ])),
         1,
     )
-    check_float(Expr["numpy_atanh"].monad(xs), numpy_atanh(xs))
+    check_float(Expr["numpy.atanh"].monad(xs), numpy_atanh(xs))
 
     check_float(numpy_atanh(Noun(-0.)), Noun(-0.))
     check_float(numpy_atanh(Noun(0.)), Noun(0.))
@@ -59,14 +59,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_atanh(empty), empty)
-    check_float(Expr["numpy_atanh"].monad(empty), empty)
+    check_float(Expr["numpy.atanh"].monad(empty), empty)
 
     var owned = numpy_atanh(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -0.5)
 
     with assert_raises(contains="numpy_atanh requires one argument"):
-        _ = Expr["numpy_atanh"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_atanh axis 0"].ast.error != ""
+        _ = Expr["numpy.atanh"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.atanh axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_atanh"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.atanh"].monad(Noun(List[Int]([1, 2])))

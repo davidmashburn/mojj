@@ -36,11 +36,11 @@ def main() raises:
     comptime pos_subnormal = UInt64(0x1)
     comptime neg_subnormal = UInt64(0x8000000000000001)
 
-    assert_equal(Expr["numpy_nextafter"].describe(), "numpy_nextafter")
+    assert_equal(Expr["numpy.nextafter"].describe(), "numpy.nextafter")
 
     for bit in List[UInt64]([pos_zero, neg_zero, pos_inf, neg_inf, payload_nan]):
         check_bits(
-            Expr["numpy_nextafter"].dyad(
+            Expr["numpy.nextafter"].dyad(
                 noun(List[UInt64]([bit]), List[Int]()),
                 noun(List[UInt64]([bit]), List[Int]()),
             ),
@@ -59,7 +59,7 @@ def main() raises:
         (largest_finite, pos_inf, pos_inf),
     ]):
         check_bits(
-            Expr["numpy_nextafter"].dyad(
+            Expr["numpy.nextafter"].dyad(
                 noun(List[UInt64]([pair[0]]), List[Int]()),
                 noun(List[UInt64]([pair[1]]), List[Int]()),
             ),
@@ -67,17 +67,17 @@ def main() raises:
         )
 
     check_bits(
-        Expr["numpy_nextafter"].dyad(noun(List[UInt64]([payload_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
+        Expr["numpy.nextafter"].dyad(noun(List[UInt64]([payload_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
         payload_nan,
     )
     check_bits(
-        Expr["numpy_nextafter"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([payload_nan]), List[Int]())),
+        Expr["numpy.nextafter"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([payload_nan]), List[Int]())),
         payload_nan,
     )
 
     var left = noun(List[UInt64]([one, neg_one]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([two, pos_zero]), List[Int]([2]))
-    var broadcasted = Expr["numpy_nextafter"].dyad(left, right)
+    var broadcasted = Expr["numpy.nextafter"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), one_toward_two)
     check_bits(Noun(broadcasted.float_values[1]), one_toward_zero)
@@ -86,22 +86,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_nextafter"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.nextafter"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_nextafter"].dyad(left, right)
+    var owned = Expr["numpy.nextafter"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), one)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), two)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_nextafter"].dyad(
+        _ = Expr["numpy.nextafter"].dyad(
             noun(List[UInt64]([one, two, UInt64(0x4008000000000000)]), List[Int]([3])),
             noun(List[UInt64]([one, two]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_nextafter requires two arguments"):
-        _ = Expr["numpy_nextafter"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.nextafter"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_nextafter"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_nextafter axis 0"].ast.error != ""
+        _ = Expr["numpy.nextafter"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.nextafter axis 0"].ast.error != ""

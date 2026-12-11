@@ -68,5 +68,5 @@ def trial[phrase: StringLiteral](seed: Int) raises:
 def main() raises:
     var seed = Int(argv()[1])
     print("phrase,seed,n,block,fused,reps,ns,cpu_ticks,sink")
-    trial["numpy_sum of numpy_absolute"](seed)
-    trial["numpy_mean of numpy_absolute"](seed)
+    trial["numpy.sum of numpy.absolute"](seed)
+    trial["numpy.mean of numpy.absolute"](seed)

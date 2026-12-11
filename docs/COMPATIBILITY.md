@@ -66,7 +66,7 @@ replays the original verbs when the sum is NaN. [Examples and timings](../tests/
 
 Whole-result compositions of scalar-bound addition, subtraction, multiplication,
 division and first differences can share one output loop on Float64 vectors. For example,
-`numpy_diff of (2.5 bind numpy_add)` reads and offsets adjacent input
+`numpy.diff of (2.5 bind numpy.add)` reads and offsets adjacent input
 elements as it computes their difference. The compiler also recognizes the
 `behead minus curtail` train and scalar literals bound on either side of
 `plus`. Each fused region admits at most two differences to bound repeated
@@ -76,11 +76,11 @@ other inputs. [Held-out composition and timings](../tests/perf/fusion-research/a
 Straight chains of two or more supported scientific maps and scalar-bound
 arithmetic operations share an output loop on owned Float64 arrays of any
 rank. The output retains its shape. For example,
-`numpy_cos of (numpy_absolute of numpy_sin)` reads each input atom once.
+`numpy.cos of (numpy.absolute of numpy.sin)` reads each input atom once.
 [Public expression timings and allocation counts](../tests/perf/fusion-research/ranked-pointwise/README.md)
 
-Composing one of the scientific unary words with `numpy_diff` can reuse its
-value in adjacent outputs. For example, `numpy_diff of numpy_sin` evaluates
+Composing one of the scientific unary words with `numpy.diff` can reuse its
+value in adjacent outputs. For example, `numpy.diff of numpy.sin` evaluates
 each required sine once. The planner uses a small rolling buffer for the
 measured expensive unary producers and up to two differences. [Schedule comparisons and limits](../tests/perf/fusion-research/scientific/README.md)
 

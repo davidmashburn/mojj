@@ -1,9 +1,9 @@
 # Float64 i0e
 
 `jj.I0e.apply(x)`, `jj.scipy_special_i0e(y)`, and the compiled phrase
-`scipy_special_i0e y` compute the exponentially scaled modified Bessel
+`scipy.special.i0e y` compute the exponentially scaled modified Bessel
 function of order zero, `exp(-abs(x)) * I0(x)`, for real Float64 inputs.
-Installed Python uses `jj.prepare("scipy_special_i0e A")(A=A)` with NumPy
+Installed Python uses `jj.prepare("scipy.special.i0e A")(A=A)` with NumPy
 and no SciPy runtime dependency.
 
 The implementation translates the direct two-interval Cephes expansion

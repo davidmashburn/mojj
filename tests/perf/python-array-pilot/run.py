@@ -13,7 +13,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-SOURCE = "numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset"
+SOURCE = "numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset"
 CASES = ((2, 3, 1000), (128, 64, 100), (1024, 256, 8))
 
 

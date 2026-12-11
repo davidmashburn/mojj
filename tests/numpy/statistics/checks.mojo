@@ -32,9 +32,9 @@ def outputs(
 
 def contract() raises:
     var matrix = Noun(List[Float64]([1., 3., 2., 8.])).with_shape([2, 2])
-    check("phrase std", Expr["numpy_std axis _1"].monad(matrix), numpy_std(matrix, 1), [0., 0.])
-    check("phrase var", Expr["numpy_var axis 1"].monad(matrix), numpy_var(matrix, 1), [0., 0.])
-    check("phrase population variance", Expr["numpy_var"].monad(matrix), numpy_var(matrix), [0.])
+    check("phrase std", Expr["numpy.std axis _1"].monad(matrix), numpy_std(matrix, 1), [0., 0.])
+    check("phrase var", Expr["numpy.var axis 1"].monad(matrix), numpy_var(matrix, 1), [0., 0.])
+    check("phrase population variance", Expr["numpy.var"].monad(matrix), numpy_var(matrix), [0.])
     var y = Noun(List[Float64]([0., 4.]))
     assert_true(numpy_var(y).as_float() == 4.)
     assert_true(numpy_std(y).as_float() == 2.)

@@ -1,4 +1,4 @@
-"""Verify rank-3 full axis reversal index construction against numpy_transpose."""
+"""Verify rank-3 full axis reversal index construction against numpy.transpose."""
 from std.collections import List
 from std.testing import assert_equal
 

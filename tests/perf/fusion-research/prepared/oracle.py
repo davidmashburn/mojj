@@ -7,15 +7,15 @@ import numpy as np
 
 
 CASES = (
-    ("numpy_sum axis 1 numpy_diff axis _1 matrix numpy_add offsets",
+    ("numpy.sum axis 1 numpy.diff axis _1 matrix numpy.add offsets",
      lambda matrix, offsets: np.sum(np.diff(matrix + offsets, axis=-1), axis=1)),
-    ("numpy_sum axis _1 numpy_diff axis 1 offsets numpy_add matrix",
+    ("numpy.sum axis _1 numpy.diff axis 1 offsets numpy.add matrix",
      lambda matrix, offsets: np.sum(np.diff(offsets + matrix, axis=1), axis=-1)),
-    ("numpy_sum axis 0 numpy_diff axis 1 matrix numpy_add offsets",
+    ("numpy.sum axis 0 numpy.diff axis 1 matrix numpy.add offsets",
      lambda matrix, offsets: np.sum(np.diff(matrix + offsets, axis=1), axis=0)),
-    ("numpy_sum axis 1 matrix numpy_add offsets",
+    ("numpy.sum axis 1 matrix numpy.add offsets",
      lambda matrix, offsets: np.sum(matrix + offsets, axis=1)),
-    ("numpy_sum axis _1 numpy_diff axis _1 matrix",
+    ("numpy.sum axis _1 numpy.diff axis _1 matrix",
      lambda matrix, offsets: np.sum(np.diff(matrix, axis=-1), axis=-1)),
 )
 SHAPES = ((0, 0), (0, 13), (4, 0), (3, 1), (3, 8), (3, 9), (7, 127),

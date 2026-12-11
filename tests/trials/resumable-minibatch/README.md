@@ -12,9 +12,9 @@ mean squared error. Three epochs each draw one PCG64 permutation and use batches
 of **4, 4, 1**. Every batch calls these prepared phrases, with Float64 ndarrays:
 
 ```text
-residual: (X matmul weights) numpy_subtract target
-gradient: ((numpy_transpose X) matmul residual) numpy_divide count
-update:   weights numpy_subtract (rate numpy_multiply gradient)
+residual: (X matmul weights) numpy.subtract target
+gradient: ((numpy.transpose X) matmul residual) numpy.divide count
+update:   weights numpy.subtract (rate numpy.multiply gradient)
 ```
 
 `X` includes an intercept column; `count` is the actual batch length, including

@@ -88,16 +88,16 @@ def selected[phrase: StringLiteral]() -> Bool:
 
 
 def main() raises:
-    assert_true(selected["numpy_sum of numpy_absolute"]())
-    assert_true(selected["numpy_mean of numpy_absolute"]())
-    assert_true(selected["numpy_sum @: numpy_absolute"]())
-    assert_true(not selected["numpy_sum atop numpy_absolute"]())
-    assert_true(not selected["numpy_prod of numpy_absolute"]())
-    assert_true(not selected["numpy_sum axis 0 of numpy_absolute"]())
-    assert_true(not selected["numpy_sum of numpy_sin"]())
-    assert_true(not selected["numpy_absolute"]())
-    assert_equal(Expr["(numpy_sum of numpy_absolute) _3.0 0.0 2.0"].value().as_float(), 5.)
-    assert_equal(Expr["(numpy_mean of numpy_absolute) _3.0 1.0"].value().as_float(), 2.)
+    assert_true(selected["numpy.sum of numpy.absolute"]())
+    assert_true(selected["numpy.mean of numpy.absolute"]())
+    assert_true(selected["numpy.sum @: numpy.absolute"]())
+    assert_true(not selected["numpy.sum atop numpy.absolute"]())
+    assert_true(not selected["numpy.prod of numpy.absolute"]())
+    assert_true(not selected["numpy.sum axis 0 of numpy.absolute"]())
+    assert_true(not selected["numpy.sum of numpy.sin"]())
+    assert_true(not selected["numpy.absolute"]())
+    assert_equal(Expr["(numpy.sum of numpy.absolute) _3.0 0.0 2.0"].value().as_float(), 5.)
+    assert_equal(Expr["(numpy.mean of numpy.absolute) _3.0 1.0"].value().as_float(), 2.)
     for seed in [117, 261, 501]:
-        replay["numpy_sum of numpy_absolute"](seed)
-        replay["numpy_mean of numpy_absolute"](seed)
+        replay["numpy.sum of numpy.absolute"](seed)
+        replay["numpy.mean of numpy.absolute"](seed)

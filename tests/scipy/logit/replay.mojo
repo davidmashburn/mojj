@@ -25,7 +25,7 @@ def check_value(got: Float64, expected: UInt64, max_steps: UInt64) raises:
 def check_point(x: UInt64, mathematical: UInt64, scipy: UInt64) raises:
     var value = bitcast[DType.float64](x)
     for got in [Logit.apply(value), scipy_special_logit(Noun(value)).as_float(),
-                Expr["scipy_special_logit"].monad(Noun(value)).as_float()]:
+                Expr["scipy.special.logit"].monad(Noun(value)).as_float()]:
         check_value(got, mathematical, 3)
         check_value(got, scipy, 4)
 
@@ -47,28 +47,28 @@ def check_shapes() raises:
         var values = Noun(lanes).with_shape(dims)
         var want = Noun(outputs).with_shape(dims)
         same(scipy_special_logit(values), want)
-        same(Expr["scipy_special_logit"].monad(values), want)
-        same(Expr["scipy_special_logit of numpy_positive"].monad(values), want)
+        same(Expr["scipy.special.logit"].monad(values), want)
+        same(Expr["scipy.special.logit of numpy.positive"].monad(values), want)
         var owned = scipy_special_logit(values)
         owned.float_values[0] = 42.0
         assert_equal(values.float_values[0], 0.0)
     for dims in [List[Int]([0]), List[Int]([0, 3]), List[Int]([2, 0]), List[Int]([2, 0, 3])]:
         var empty = Noun(List[Float64]()).with_shape(dims)
         same(scipy_special_logit(empty), empty)
-        same(Expr["scipy_special_logit"].monad(empty), empty)
-        same(Expr["scipy_special_logit of numpy_positive"].monad(empty), empty)
+        same(Expr["scipy.special.logit"].monad(empty), empty)
+        same(Expr["scipy.special.logit of numpy.positive"].monad(empty), empty)
     for value in [Noun(1), Noun(List[Int]([0, 1]))]:
         with assert_raises(contains="Float64"):
             _ = scipy_special_logit(value)
         with assert_raises(contains="Float64"):
-            _ = Expr["scipy_special_logit"].monad(value)
+            _ = Expr["scipy.special.logit"].monad(value)
     with assert_raises(contains="scipy_special_logit requires one argument"):
-        _ = Expr["scipy_special_logit"].dyad(Noun(0.25), Noun(0.75))
-    comptime assert Expr["scipy_special_logit axis 0"].ast.error != ""
+        _ = Expr["scipy.special.logit"].dyad(Noun(0.25), Noun(0.75))
+    comptime assert Expr["scipy.special.logit axis 0"].ast.error != ""
     assert_equal(Logit.describe(), "logit")
-    assert_equal(Expr["scipy_special_logit"].describe(), "scipy_special_logit")
-    assert_equal(Expr["scipy_special_logit of numpy_positive"].describe(),
-                 "compose_all(scipy_special_logit, numpy_positive)")
+    assert_equal(Expr["scipy.special.logit"].describe(), "scipy.special.logit")
+    assert_equal(Expr["scipy.special.logit of numpy.positive"].describe(),
+                 "compose_all(scipy.special.logit, numpy.positive)")
     # Prepared programs serialize indices; previous entries must stay fixed.
     comptime assert UnaryRegistry.index("numpy_expm1") == 0
     comptime assert UnaryRegistry.index("scipy_special_ndtr") == 13

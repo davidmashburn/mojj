@@ -75,7 +75,7 @@ differences, then checks the final `[23.0, 25.0]`. The same operations also run
 as one literal sentence, with an exact description assertion:
 
 ```text
-numpy_sum axis 1 numpy_diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy_add 10.0 20.0 30.0
+numpy.sum axis 1 numpy.diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy.add 10.0 20.0 30.0
 ```
 
 Rejection cases require the corresponding Mojj error category, checked by a

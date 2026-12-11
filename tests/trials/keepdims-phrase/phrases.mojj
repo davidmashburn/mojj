@@ -1,8 +1,8 @@
 rowTotals is stitch of numpy.sum axis _1
 columnTotals is laminate of numpy.sum axis 0
 rowMean is stitch of (numpy.sum axis _1 divide (tail of shape))
-centerRows is right numpy_subtract rowMean
+centerRows is right numpy.subtract rowMean
 
 centerPrefix is minus (numpy.sum axis _1 divide (tail of shape))
 
-centerMean is right numpy_subtract (stitch of numpy_mean axis _1)
+centerMean is right numpy.subtract (stitch of numpy.mean axis _1)

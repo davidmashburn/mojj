@@ -218,7 +218,7 @@ def main() raises:
             mojo.append(f'        emit(name + "/{direction}/{part}", {expression})')
     mojo += ['        emit(name + "/after", words(k))',
              '        if name == "negative-control":',
-             '            var bad = Expr["reverse of numpy_argsort"].monad(k)',
+             '            var bad = Expr["reverse of numpy.argsort"].monad(k)',
              '            emit("control/order", bad)',
              '            emit("control/ids", Expr["gather"].dyad(bad, ids))',
              '            emit("control/bits", words(Expr["gather"].dyad(bad, k)))',

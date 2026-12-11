@@ -63,21 +63,21 @@ def check_contract() raises:
     with assert_raises(contains="Float64"):
         _ = jj.numpy_exp(jj.Noun(1))
     with assert_raises(contains="Float64"):
-        _ = jj.Expr["numpy_absolute"].monad(jj.Noun(False))
+        _ = jj.Expr["numpy.absolute"].monad(jj.Noun(False))
     var malformed = vector([0])
     malformed.rank = 2
     with assert_raises(contains="malformed"):
         _ = jj.numpy_sin(malformed)
     with assert_raises(contains="requires one argument"):
-        _ = jj.Expr["numpy_sqrt"].dyad(jj.Noun(1.), jj.Noun(1.))
-    var ast = parse("numpy_exp axis 0", False)
+        _ = jj.Expr["numpy.sqrt"].dyad(jj.Noun(1.), jj.Noun(1.))
+    var ast = parse("numpy.exp axis 0", False)
     assert_true(ast.error != "")
     assert_equal(UnaryRegistry.index("numpy_sinx"), -1)
     with assert_raises(contains="unknown scientific unary operation"):
         _ = UnaryRegistry.run(-1, jj.Noun(0.))
     var env = Session()
     env.assign("samples", jj.Noun(0.))
-    assert_equal(evaluate["numpy_exp samples"](env).as_float(), 1.)
+    assert_equal(evaluate["numpy.exp samples"](env).as_float(), 1.)
     env.assign("samples", jj.Noun(1.))
-    assert_equal(evaluate["numpy_exp samples"](env).as_float(), jj.numpy_exp(jj.Noun(1.)).as_float())
-    assert_equal(jj.Expr["numpy_sqrt of numpy_absolute"].apply(-4.), 2.)
+    assert_equal(evaluate["numpy.exp samples"](env).as_float(), jj.numpy_exp(jj.Noun(1.)).as_float())
+    assert_equal(jj.Expr["numpy.sqrt of numpy.absolute"].apply(-4.), 2.)

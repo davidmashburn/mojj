@@ -13,10 +13,10 @@ Descending applies descending grade at **both** stages; reversing the final
 ascending permutation would reverse identical rows too.
 
 The vector grade phrases come from
-[integer-grade](../integer-grade/README.md): ascending is `numpy_argsort`,
+[integer-grade](../integer-grade/README.md): ascending is `numpy.argsort`,
 descending is ascending grade after `_1 - key`. That transform reverses
 Int64 order and swaps its endpoints exactly, without overflowing or converting
-to floating point. Rank-two `numpy_argsort` alone sorts within each row; it
+to floating point. Rank-two `numpy.argsort` alone sorts within each row; it
 does not provide this row comparison.
 
 The billing fixture's six displays are checked, including both gathered key

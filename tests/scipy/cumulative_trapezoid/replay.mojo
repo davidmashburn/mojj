@@ -106,13 +106,13 @@ def main() raises:
     var panel = Noun(List[Float64]([1., -1., 5., -5., -2., 2., 4., -4.])).with_shape([4, 2])
     assert_equal(scipy_integrate_cumulative_trapezoid(panel).dims(), [4, 1])
     assert_equal(scipy_integrate_cumulative_trapezoid(panel).float_values, [0., 0., 0., 0.])
-    assert_equal(Expr["scipy_integrate_cumulative_trapezoid"].monad(panel).dims(), [4, 1])
-    assert_equal(Expr["scipy_integrate_cumulative_trapezoid"].monad(panel).float_values, [0., 0., 0., 0.])
+    assert_equal(Expr["scipy.integrate.cumulative_trapezoid"].monad(panel).dims(), [4, 1])
+    assert_equal(Expr["scipy.integrate.cumulative_trapezoid"].monad(panel).float_values, [0., 0., 0., 0.])
     assert_equal(
-        Expr["scipy_integrate_cumulative_trapezoid axis _1"].monad(panel).dims(), [4, 1]
+        Expr["scipy.integrate.cumulative_trapezoid axis _1"].monad(panel).dims(), [4, 1]
     )
     assert_equal(
-        Expr["scipy_integrate_cumulative_trapezoid axis _1"].monad(panel).float_values,
+        Expr["scipy.integrate.cumulative_trapezoid axis _1"].monad(panel).float_values,
         [0., 0., 0., 0.],
     )
     assert_equal(scipy_integrate_cumulative_trapezoid(panel, axis=0).dims(), [3, 2])
@@ -121,34 +121,34 @@ def main() raises:
         [3., -3., 4.5, -4.5, 5.5, -5.5],
     )
     _same(
-        Expr["scipy_integrate_cumulative_trapezoid axis 0"].monad(panel),
+        Expr["scipy.integrate.cumulative_trapezoid axis 0"].monad(panel),
         scipy_integrate_cumulative_trapezoid(panel, axis=0),
     )
     _same(
-        Expr["scipy_integrate_cumulative_trapezoid axis _2"].monad(panel),
+        Expr["scipy.integrate.cumulative_trapezoid axis _2"].monad(panel),
         scipy_integrate_cumulative_trapezoid(panel, axis=-2),
     )
     assert_equal(scipy_integrate_cumulative_trapezoid(one, axis=0).dims(), [0, 1])
-    _same(Expr["scipy_integrate_cumulative_trapezoid"].monad(y), scipy_integrate_cumulative_trapezoid(y))
-    assert_equal(Expr["scipy_integrate_cumulative_trapezoid"].describe(), "scipy_integrate_cumulative_trapezoid")
+    _same(Expr["scipy.integrate.cumulative_trapezoid"].monad(y), scipy_integrate_cumulative_trapezoid(y))
+    assert_equal(Expr["scipy.integrate.cumulative_trapezoid"].describe(), "scipy.integrate.cumulative_trapezoid")
     assert_equal(
-        Expr["scipy_integrate_cumulative_trapezoid axis 0"].describe(),
-        "scipy_integrate_cumulative_trapezoid axis 0",
+        Expr["scipy.integrate.cumulative_trapezoid axis 0"].describe(),
+        "scipy.integrate.cumulative_trapezoid axis 0",
     )
     assert_equal(
-        Expr["scipy_integrate_cumulative_trapezoid axis _1"].describe(),
-        "scipy_integrate_cumulative_trapezoid axis _1",
+        Expr["scipy.integrate.cumulative_trapezoid axis _1"].describe(),
+        "scipy.integrate.cumulative_trapezoid axis _1",
     )
-    var from_phrase = Expr["scipy_integrate_cumulative_trapezoid"].monad(y)
+    var from_phrase = Expr["scipy.integrate.cumulative_trapezoid"].monad(y)
     from_phrase.float_values[0] = 99.
     assert_equal(y.float_values, samples)
     with assert_raises(contains="axis out of range"):
-        _ = Expr["scipy_integrate_cumulative_trapezoid"].monad(Noun(1.0))
+        _ = Expr["scipy.integrate.cumulative_trapezoid"].monad(Noun(1.0))
     with assert_raises(contains="at least one"):
-        _ = Expr["scipy_integrate_cumulative_trapezoid"].monad(Noun(List[Float64]()))
+        _ = Expr["scipy.integrate.cumulative_trapezoid"].monad(Noun(List[Float64]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["scipy_integrate_cumulative_trapezoid"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["scipy.integrate.cumulative_trapezoid"].monad(Noun(List[Int]([1, 2])))
     with assert_raises(contains="requires one argument"):
-        _ = Expr["scipy_integrate_cumulative_trapezoid"].dyad(panel, panel)
+        _ = Expr["scipy.integrate.cumulative_trapezoid"].dyad(panel, panel)
 
     print("cumulative trapezoid replay passed")

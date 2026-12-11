@@ -23,8 +23,8 @@ source and identity bits without promising payload, sign or signaling preservati
 The trial compares these existing entry points:
 
 - Compiled `jj.Expr["sqrt of square"].apply` and `.monad`.
-- Compiled `jj.Expr["numpy_sqrt of numpy_square"].monad` on Float64 inputs.
-- Runtime `prepare_phrase("numpy_sqrt numpy_square x")`, followed by the native
+- Compiled `jj.Expr["numpy.sqrt of numpy.square"].monad` on Float64 inputs.
+- Runtime `prepare_phrase("numpy.sqrt numpy.square x")`, followed by the native
   `run_array` evaluator, on rank-zero, rank-one and rank-two Float64 inputs.
   A fixture-only adapter checks the emitted instruction layout and binds its
   sole name `x` to input index zero, following `python/src/mojj/_arrays.py:bind`.

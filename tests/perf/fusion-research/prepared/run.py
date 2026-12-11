@@ -9,7 +9,7 @@ from time import perf_counter_ns
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-SOURCE = "numpy_sum axis 1 numpy_diff axis 1 A numpy_add offset"
+SOURCE = "numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset"
 CASES = [(2, 3, 1500), (128, 64, 240), (53, 137, 260), (257, 513, 24), (1024, 256, 12)]
 
 

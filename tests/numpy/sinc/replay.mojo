@@ -20,12 +20,12 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_sinc"].describe(), "numpy_sinc")
+    assert_equal(Expr["numpy.sinc"].describe(), "numpy.sinc")
     var xs = Noun(List[Float64]([-1., -0., 0., 1.]))
     var at_one = numpy_sinc(Noun(1.))
     var expected = Noun(List[Float64]([at_one.float_value, _One, _One, at_one.float_value]))
     check_float(numpy_sinc(xs), expected)
-    check_float(Expr["numpy_sinc"].monad(xs), expected)
+    check_float(Expr["numpy.sinc"].monad(xs), expected)
 
     check_float(numpy_sinc(Noun(-0.)), Noun(_One))
     check_float(numpy_sinc(Noun(0.)), Noun(_One))
@@ -46,14 +46,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_sinc(empty), empty)
-    check_float(Expr["numpy_sinc"].monad(empty), empty)
+    check_float(Expr["numpy.sinc"].monad(empty), empty)
 
     var owned = numpy_sinc(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -1.)
 
     with assert_raises(contains="numpy_sinc requires one argument"):
-        _ = Expr["numpy_sinc"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_sinc axis 0"].ast.error != ""
+        _ = Expr["numpy.sinc"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.sinc axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_sinc"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.sinc"].monad(Noun(List[Int]([1, 2])))

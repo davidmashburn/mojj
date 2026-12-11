@@ -55,7 +55,7 @@ def sample[phrase: StringLiteral](n: Int, seed: Int, fallback: Bool) raises:
 def main() raises:
   var seed = Int(argv()[1]) if len(argv()) > 1 else 117
   print("kind,phrase,n,fallback,fused_ns,eager_ns,sink")
-  sample["numpy_sum of scipy_special_entr"](65536, seed, False)
-  sample["numpy_sum of scipy_special_entr"](8192, seed + 3, True)
-  sample["numpy_mean of scipy_special_entr"](65536, seed + 1, False)
-  sample["numpy_mean of scipy_special_entr"](8192, seed + 5, True)
+  sample["numpy.sum of scipy.special.entr"](65536, seed, False)
+  sample["numpy.sum of scipy.special.entr"](8192, seed + 3, True)
+  sample["numpy.mean of scipy.special.entr"](65536, seed + 1, False)
+  sample["numpy.mean of scipy.special.entr"](8192, seed + 5, True)

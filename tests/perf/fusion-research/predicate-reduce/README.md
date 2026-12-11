@@ -1,6 +1,6 @@
 # Whole-array reductions of NumPy predicates
 
-An ordinary monadic `Expr["numpy_any of numpy_isnan"]` can reduce directly over its input. The evaluator recognizes `numpy_any`, `numpy_all` and `numpy_count_nonzero` over `numpy_isfinite`, `numpy_isinf`, `numpy_isnan` and `numpy_signbit`. It returns the same typed scalar as the eager composition. Float64 classifications and signed integer tests feed the existing truth-reduction loop directly. Integer finiteness, integer NaN/infinity tests and all Bool classifications have constant results for a given length.
+An ordinary monadic `Expr["numpy.any of numpy.isnan"]` can reduce directly over its input. The evaluator recognizes `numpy.any`, `numpy.all` and `numpy.count_nonzero` over `numpy.isfinite`, `numpy.isinf`, `numpy.isnan` and `numpy.signbit`. It returns the same typed scalar as the eager composition. Float64 classifications and signed integer tests feed the existing truth-reduction loop directly. Integer finiteness, integer NaN/infinity tests and all Bool classifications have constant results for a given length.
 
 The evaluator checks the producer's input shape, dtype and storage before reading values or taking a shortcut. A valid input also fits its Bool intermediate. Empty input gives false for any, true for all and zero for count. Source data stays in its existing storage, including scalar nouns.
 

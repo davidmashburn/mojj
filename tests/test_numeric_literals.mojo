@@ -15,7 +15,7 @@ def _real[source: StringLiteral](expected: UInt64) raises:
 
 def test_numeric_literals() raises:
     _real["1.75"](0x3ffc000000000000)
-    assert_equal(Expr["(numpy_add bind 1.75)"].apply(0.), 1.75)
+    assert_equal(Expr["(numpy.add bind 1.75)"].apply(0.), 1.75)
     _real[".125"](0x3fc0000000000000)
     _real["0."](0)
     _real["_0."](0x8000000000000000)

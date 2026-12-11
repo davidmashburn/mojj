@@ -1,8 +1,8 @@
 # Float64 softplus
 
 `jj.Softplus.apply(x)`, `jj.scipy_special_softplus(y)`, and the phrase
-`scipy_special_softplus y` compute `log(1 + exp(x))` for real Float64 inputs.
-Installed Python preparation uses `jj.prepare("scipy_special_softplus A")(A=A)`.
+`scipy.special.softplus y` compute `log(1 + exp(x))` for real Float64 inputs.
+Installed Python preparation uses `jj.prepare("scipy.special.softplus A")(A=A)`.
 The kernel reuses `-LogExpit.apply(-x)`: `log1p(exp(-abs(x)))` supplies the
 correction, with the linear term on the positive side. Large positive inputs
 remain finite and representable subnormal negative tails survive.

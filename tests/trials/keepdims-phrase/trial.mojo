@@ -14,9 +14,9 @@ comptime ROW_KEPT = "stitch of numpy.sum axis _1"
 comptime COLUMN_SUM = "numpy.sum axis 0"
 comptime COLUMN_KEPT = "laminate of numpy.sum axis 0"
 comptime ROW_MEAN = "stitch of (numpy.sum axis _1 divide (tail of shape))"
-comptime CENTER = "right numpy_subtract (" + ROW_MEAN + ")"
+comptime CENTER = "right numpy.subtract (" + ROW_MEAN + ")"
 comptime PREFIX = "minus (numpy.sum axis _1 divide (tail of shape))"
-comptime CENTER_MEAN = "right numpy_subtract (stitch of numpy_mean axis _1)"
+comptime CENTER_MEAN = "right numpy.subtract (stitch of numpy.mean axis _1)"
 comptime INTERIOR_KEPT = "(0 1 0 plus (1 0 1 times shape)) reshape (ravel of numpy.sum axis 1)"
 
 
@@ -66,7 +66,7 @@ def matrix(name: String, y: jj.Noun) raises:
     same(name, jj.Expr[PREFIX].monad(y), centered)
     same(name, jj.Expr[CENTER_MEAN].monad(y), centered)
     same(name, jj.numpy_mean(y, -1, keepdims=True), means)
-    same(name, jj.Expr["right numpy_subtract (numpy.sum axis 0)"].monad(y),
+    same(name, jj.Expr["right numpy.subtract (numpy.sum axis 0)"].monad(y),
          jj.numpy_subtract(y, typed_column))
     same(name, y, before)
     emit(name, "row-sum", typed_row)
@@ -77,7 +77,7 @@ def matrix(name: String, y: jj.Noun) raises:
     emit(name, "column-consumer", jj.numpy_subtract(y, typed_column))
     # Keep the tempting alternatives observable, including silent wrong shapes.
     try:
-        emit(name, "numpy-unkept-row", jj.Expr["right numpy_subtract (numpy.sum axis _1 divide (tail of shape))"].monad(y))
+        emit(name, "numpy-unkept-row", jj.Expr["right numpy.subtract (numpy.sum axis _1 divide (tail of shape))"].monad(y))
     except e:
         print("ERROR|" + name + "|numpy-unkept-row|" + String(e))
     try:
@@ -94,7 +94,7 @@ def matrix(name: String, y: jj.Noun) raises:
 def interior(name: String, y: jj.Noun) raises:
     var kept = jj.numpy_sum(y, 1, keepdims=True)
     same(name, jj.Expr[INTERIOR_KEPT].monad(y), kept)
-    same(name, jj.Expr["right numpy_subtract (" + INTERIOR_KEPT + ")"].monad(y),
+    same(name, jj.Expr["right numpy.subtract (" + INTERIOR_KEPT + ")"].monad(y),
          jj.numpy_subtract(y, kept))
     emit(name, "interior-sum", kept)
     emit(name, "interior-consumer", jj.numpy_subtract(y, kept))

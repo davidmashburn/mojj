@@ -15,7 +15,7 @@ swapAxes source
 swapViaAxisOrder source
 0 1 moveAxis source
 1 0 moveAxis source
-numpy_transpose source
+numpy.transpose source
 
 source is 3 2 reshape _0.0 0.25 1.5 _2.0 4.5 8.0
 moveFirstToEnd source
@@ -23,7 +23,7 @@ swapAxes source
 swapViaAxisOrder source
 0 1 moveAxis source
 1 0 moveAxis source
-numpy_transpose source
+numpy.transpose source
 
 source is 1 3 reshape (1 0 1 equal 1)
 moveFirstToEnd source
@@ -31,7 +31,7 @@ swapAxes source
 swapViaAxisOrder source
 0 1 moveAxis source
 1 0 moveAxis source
-numpy_transpose source
+numpy.transpose source
 
 source is 2 0 reshape 7
 moveFirstToEnd source
@@ -39,7 +39,7 @@ swapAxes source
 swapViaAxisOrder source
 0 1 moveAxis source
 1 0 moveAxis source
-numpy_transpose source
+numpy.transpose source
 
 source is 0 2 reshape 0.0
 moveFirstToEnd source
@@ -47,4 +47,4 @@ swapAxes source
 swapViaAxisOrder source
 0 1 moveAxis source
 1 0 moveAxis source
-numpy_transpose source
+numpy.transpose source

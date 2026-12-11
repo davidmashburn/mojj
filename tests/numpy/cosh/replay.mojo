@@ -20,14 +20,14 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_cosh"].describe(), "numpy_cosh")
+    assert_equal(Expr["numpy.cosh"].describe(), "numpy.cosh")
     var xs = Noun(List[Float64]([-1., -0., 0., 1.]))
     check_float(
         numpy_cosh(xs),
         Noun(List[Float64]([1.5430806348152437, _One, _One, 1.5430806348152437])),
     )
     check_float(
-        Expr["numpy_cosh"].monad(xs),
+        Expr["numpy.cosh"].monad(xs),
         Noun(List[Float64]([1.5430806348152437, _One, _One, 1.5430806348152437])),
     )
 
@@ -60,14 +60,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_cosh(empty), empty)
-    check_float(Expr["numpy_cosh"].monad(empty), empty)
+    check_float(Expr["numpy.cosh"].monad(empty), empty)
 
     var owned = numpy_cosh(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -1.)
 
     with assert_raises(contains="numpy_cosh requires one argument"):
-        _ = Expr["numpy_cosh"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_cosh axis 0"].ast.error != ""
+        _ = Expr["numpy.cosh"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.cosh axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_cosh"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.cosh"].monad(Noun(List[Int]([1, 2])))

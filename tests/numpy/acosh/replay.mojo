@@ -19,17 +19,17 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_acosh"].describe(), "numpy_acosh")
+    assert_equal(Expr["numpy.acosh"].describe(), "numpy.acosh")
     var xs = Noun(List[Float64]([1., 2.]))
     var two = numpy_acosh(Noun(2.))
     # NumPy's acosh(2) and system libm may differ by one ULP.
     check(
-        "numpy_acosh",
+        "numpy.acosh",
         numpy_acosh(xs),
         Noun(List[Float64]([0., bitcast[DType.float64](UInt64(0x3ff5124271980435))])),
         1,
     )
-    check_float(Expr["numpy_acosh"].monad(xs), numpy_acosh(xs))
+    check_float(Expr["numpy.acosh"].monad(xs), numpy_acosh(xs))
 
     check_float(numpy_acosh(Noun(1.)), Noun(0.))
     assert_equal(bitcast[DType.uint64](numpy_acosh(Noun(1.)).float_value), UInt64(0))
@@ -58,14 +58,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_acosh(empty), empty)
-    check_float(Expr["numpy_acosh"].monad(empty), empty)
+    check_float(Expr["numpy.acosh"].monad(empty), empty)
 
     var owned = numpy_acosh(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 1.)
 
     with assert_raises(contains="numpy_acosh requires one argument"):
-        _ = Expr["numpy_acosh"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_acosh axis 0"].ast.error != ""
+        _ = Expr["numpy.acosh"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.acosh axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_acosh"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.acosh"].monad(Noun(List[Int]([1, 2])))

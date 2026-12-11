@@ -3,7 +3,7 @@
 The holdout uses three operations, with left and right scalar binding and an explicit negative axis. The compiler derives the three stages from this phrase, in execution order.
 
 ```text
-(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add))
+(numpy.add bind 0.125) of ((numpy.diff axis _1) of (2.5 bind numpy.add))
 ```
 
 The same test program was compiled against the source at b4eac7b and against the local vector-region change. Each executable runs the public phrase and the individual native arithmetic operations on identical inputs. It compares dtype, shape and Float64 bits on seven vector lengths, exceptional values and a matrix. A separate check on the candidate confirmed that the vector guard selected all three stages and the matrix missed the guard.

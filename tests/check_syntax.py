@@ -165,13 +165,13 @@ def _negative_cases() -> list[tuple[str, str, str, str]]:
         raise AssertionError("node-limit fixture must stay within 512 bytes")
 
     cases = [
-        ("unsupported-gradient", "numpy_sin x", "gradient", "no array gradient rule for monad at byte 0"),
-        ("unsupported-gradient-axis", "numpy_sum axis 0 x", "gradient", "no array gradient rule for monad"),
+        ("unsupported-gradient", "numpy.sin x", "gradient", "no array gradient rule for monad at byte 0"),
+        ("unsupported-gradient-axis", "numpy.sum axis 0 x", "gradient", "no array gradient rule for monad"),
         ("empty", "", "describe", "Mojj syntax at byte 0:"),
         ("unknown-word", "mystery", "apply", "Mojj syntax at byte 0:"),
-        ("dotted-numpy-name", "numpy.add", "describe", "unknown qualified word 'numpy.add'"),
-        ("missing-axis", "numpy_sum axis", "describe", "axis requires an integer literal"),
-        ("real-axis", "numpy_diff axis 1.0", "describe", "axis requires an integer literal"),
+        ("dotted-numpy-name", "numpy.missing", "describe", "unknown qualified word 'numpy.missing'"),
+        ("missing-axis", "numpy.sum axis", "describe", "axis requires an integer literal"),
+        ("real-axis", "numpy.diff axis 1.0", "describe", "axis requires an integer literal"),
         ("trailing-junk", "square ?", "map", "Mojj syntax at byte 7:"),
         ("dangling-of", "square of", "reduce", "Mojj syntax at byte"),
         ("dangling-at-colon", "square @:", "describe", "Mojj syntax at byte"),

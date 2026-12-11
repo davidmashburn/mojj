@@ -18,13 +18,13 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_negative"].describe(), "numpy_negative")
+    assert_equal(Expr["numpy.negative"].describe(), "numpy.negative")
     var pos_zero = bitcast[DType.float64](UInt64(0x0000000000000000))
     var neg_zero = bitcast[DType.float64](UInt64(0x8000000000000000))
     var xs = Noun(List[Float64]([-2., -0., 0., 1.5]))
     var expected = Noun(List[Float64]([2., pos_zero, neg_zero, -1.5]))
     check_float(numpy_negative(xs), expected)
-    check_float(Expr["numpy_negative"].monad(xs), expected)
+    check_float(Expr["numpy.negative"].monad(xs), expected)
 
     check_float(
         numpy_negative(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))),
@@ -48,14 +48,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_negative(empty), empty)
-    check_float(Expr["numpy_negative"].monad(empty), empty)
+    check_float(Expr["numpy.negative"].monad(empty), empty)
 
     var owned = numpy_negative(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -2.)
 
     with assert_raises(contains="numpy_negative requires one argument"):
-        _ = Expr["numpy_negative"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_negative axis 0"].ast.error != ""
+        _ = Expr["numpy.negative"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.negative axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_negative"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.negative"].monad(Noun(List[Int]([1, 2])))

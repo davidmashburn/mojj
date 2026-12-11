@@ -2,6 +2,7 @@
 
 from std.collections import List
 from ._axis_reductions import REDUCTIONS, reduction_index
+from ._scientific_names import scientific_name
 from ._syntax import Kind, Syntax
 from .nouns import Noun
 from .numpy_predicates import _bool_not, _int_not, _negative, _Predicate, _test, _validate_predicate_input
@@ -14,7 +15,7 @@ def _composed_truth_kind[ast: Syntax, index: Int]() -> Optional[Int]:
         comptime consumer = ast.nodes[node.a]
         comptime if (consumer.kind == Kind.SCIENTIFIC_REDUCTION
                      and ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE):
-            comptime entry = REDUCTIONS[reduction_index(ast.name_at(consumer.position))]
+            comptime entry = REDUCTIONS[reduction_index(scientific_name(ast.name_at(consumer.position)))]
             return entry.truth_kind
     return None
 

@@ -20,30 +20,38 @@ Monadic and elementwise scalar equivalences checked in primitive-basis trials: [
 
 ## Native array words
 
+Authored phrases use the exact qualified vocabulary in
+[qualified-words.csv](qualified-words.csv). Native Mojo symbols retain their
+underscores; for example, `numpy.sum A` calls the phrase operation while
+`jj.numpy_sum(a)` calls the typed API. The CSV and its
+[original audit](qualified-words.md) preserve the pre-conversion census.
+The current conversion is checked by
+[check_qualified_words.py](../../tests/check_qualified_words.py).
+
 | Upstream name | Mojj phrase and typed entry point | Verified slice | Remaining options include |
 | --- | --- | --- | --- |
-| numpy.absolute, numpy.sqrt, numpy.exp, numpy.expm1, numpy.log, numpy.log1p, numpy.sin, numpy.cos, numpy.tanh | Corresponding `numpy_` verbs and typed functions | Elementwise Float64 at every rank, including empty axes | Complex domains, dtype, masks and supplied output |
-| scipy.special.erf, erfc, log_expit, ndtr | `scipy_special_ndtr y` and corresponding typed functions | Elementwise Float64, including pinned tail cutoffs | Other dtypes and supplied output. [Accuracy](../../tests/scipy/special/README.md) |
-| scipy.special.expit | `scipy_special_expit y`, `jj.scipy_special_expit(y)` | Elementwise Float64 logistic sigmoid, including exceptional values | Other dtypes and supplied output |
-| scipy.special.exprel | `scipy_special_exprel y`, `jj.scipy_special_exprel(y)`, `jj.Exprel.apply(x)` | Shape-preserving Float64 relative exponential with SciPy's tiny-unity and overflow conventions | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/exprel/README.md) |
-| scipy.special.softplus | `scipy_special_softplus y`, `jj.scipy_special_softplus(y)`, `jj.Softplus.apply(x)` | Shape-preserving Float64 log(1 + exp(x)), including subnormal negative tails | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/softplus/README.md) |
-| scipy.special.logit | `scipy_special_logit y`, `jj.scipy_special_logit(y)`, `jj.Logit.apply(x)` | Shape-preserving Float64 log odds with exact endpoint/domain checks and a stable central formula | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/logit/README.md) |
-| scipy.special.i0e | `scipy_special_i0e y`, `jj.scipy_special_i0e(y)`, `jj.I0e.apply(x)` | Shape-preserving Float64 scaled Bessel I0 via the direct Cephes expansion, including extreme finite inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i0e/README.md) |
-| numpy.i0 | `numpy_i0 y`, `jj.numpy_i0(y)`, `jj.I0.apply(x)` | Shape-preserving Float64 modified Bessel I0 via `exp(abs(x))*I0e(x)`, including NumPy overflow at 710 and NaN at infinities | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i0/README.md) |
-| scipy.special.i0 | `scipy_special_i0 y`, `jj.scipy_special_i0(y)`, `jj.I0.apply(x)` | Same direct unscaled kernel and upstream overflow classification as `numpy_i0` | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i0/README.md) |
-| scipy.special.i1 | `scipy_special_i1 y`, `jj.scipy_special_i1(y)`, `jj.I1.apply(x)` | Shape-preserving Float64 modified Bessel I1 via `exp(abs(x))*I1e(x)`, including SciPy overflow and NaN at infinities | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i1/README.md) |
-| scipy.special.i1e | `scipy_special_i1e y`, `jj.scipy_special_i1e(y)`, `jj.I1e.apply(x)` | Shape-preserving Float64 scaled Bessel I1 via the direct Cephes expansion, including extreme finite inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i1e/README.md) |
-| scipy.special.cbrt | `scipy_special_cbrt y`, `jj.scipy_special_cbrt(y)` | Shape-preserving Float64 cube root via the same `_Libm["cbrt"]` kernel as `numpy_cbrt`, within four ULP of the mathematical, NumPy 2.5.5 and SciPy 1.18.0 references on frozen finite nonzero inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/cbrt/README.md) |
-| scipy.special.log1p | `scipy_special_log1p y`, `jj.scipy_special_log1p(y)` | Shape-preserving Float64 log of one plus x via the same `Log1p` kernel as `numpy_log1p`, within four ULP of the mathematical, NumPy 2.5.5 and SciPy 1.18.0 references on frozen inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/log1p/README.md) |
-| numpy.add | `x numpy_add y`, `jj.numpy_add(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
-| numpy.subtract | `x numpy_subtract y`, `jj.numpy_subtract(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
-| numpy.multiply | `x numpy_multiply y`, `jj.numpy_multiply(x, y)` | Like-typed Float64 or wrapping Int64; Bool × Int64 in either order returns Int64; trailing-axis broadcasting, scalar and empty arrays | Other mixed pairs, Bool × Bool, explicit casting, `where` masks and supplied output |
-| numpy.divide | `x numpy_divide y`, `jj.numpy_divide(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
-| numpy.diff | `numpy_diff y`, `jj.numpy_diff(y, axis=k)` | Float64 or wrapping Int64 first differences, default last axis or one signed axis | Higher orders, prepend/append, Boolean and unsigned inputs |
-| numpy.min, numpy.max | `numpy_max axis 1 y` and corresponding typed functions | Float64, global or signed axis, typed `keepdims`, deterministic IEEE zero ties and NaN selection | Masks, supplied output, `initial` |
-| numpy.var, numpy.std | `numpy_std axis 1 y` and corresponding typed functions | Two-pass Float64 reductions, signed axis, typed integer `ddof` and `keepdims` | Axis tuples, masks and supplied output |
-| numpy.sum, numpy.mean, numpy.prod | `numpy_mean axis 1 y`, corresponding typed functions | Whole-array and signed-axis reductions, empty lanes, typed `keepdims` | Axis tuples, dtype, masks and supplied output |
-| numpy.cumsum, numpy.cumprod | `numpy_cumsum y`, `numpy_cumprod axis k y`, corresponding typed functions | Float64 or wrapping Int64, flattened or signed-axis inclusive scans, scalar promotion | Dtype selection, Bool, supplied output |
+| numpy.absolute, numpy.sqrt, numpy.exp, numpy.expm1, numpy.log, numpy.log1p, numpy.sin, numpy.cos, numpy.tanh | Corresponding `numpy.` phrase verbs and `jj.numpy_*` typed functions | Elementwise Float64 at every rank, including empty axes | Complex domains, dtype, masks and supplied output |
+| scipy.special.erf, erfc, log_expit, ndtr | `scipy.special.ndtr y` and corresponding typed functions | Elementwise Float64, including pinned tail cutoffs | Other dtypes and supplied output. [Accuracy](../../tests/scipy/special/README.md) |
+| scipy.special.expit | `scipy.special.expit y`, `jj.scipy_special_expit(y)` | Elementwise Float64 logistic sigmoid, including exceptional values | Other dtypes and supplied output |
+| scipy.special.exprel | `scipy.special.exprel y`, `jj.scipy_special_exprel(y)`, `jj.Exprel.apply(x)` | Shape-preserving Float64 relative exponential with SciPy's tiny-unity and overflow conventions | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/exprel/README.md) |
+| scipy.special.softplus | `scipy.special.softplus y`, `jj.scipy_special_softplus(y)`, `jj.Softplus.apply(x)` | Shape-preserving Float64 log(1 + exp(x)), including subnormal negative tails | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/softplus/README.md) |
+| scipy.special.logit | `scipy.special.logit y`, `jj.scipy_special_logit(y)`, `jj.Logit.apply(x)` | Shape-preserving Float64 log odds with exact endpoint/domain checks and a stable central formula | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/logit/README.md) |
+| scipy.special.i0e | `scipy.special.i0e y`, `jj.scipy_special_i0e(y)`, `jj.I0e.apply(x)` | Shape-preserving Float64 scaled Bessel I0 via the direct Cephes expansion, including extreme finite inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i0e/README.md) |
+| numpy.i0 | `numpy.i0 y`, `jj.numpy_i0(y)`, `jj.I0.apply(x)` | Shape-preserving Float64 modified Bessel I0 via `exp(abs(x))*I0e(x)`, including NumPy overflow at 710 and NaN at infinities | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i0/README.md) |
+| scipy.special.i0 | `scipy.special.i0 y`, `jj.scipy_special_i0(y)`, `jj.I0.apply(x)` | Same direct unscaled kernel and upstream overflow classification as `numpy.i0` | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i0/README.md) |
+| scipy.special.i1 | `scipy.special.i1 y`, `jj.scipy_special_i1(y)`, `jj.I1.apply(x)` | Shape-preserving Float64 modified Bessel I1 via `exp(abs(x))*I1e(x)`, including SciPy overflow and NaN at infinities | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i1/README.md) |
+| scipy.special.i1e | `scipy.special.i1e y`, `jj.scipy_special_i1e(y)`, `jj.I1e.apply(x)` | Shape-preserving Float64 scaled Bessel I1 via the direct Cephes expansion, including extreme finite inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/i1e/README.md) |
+| scipy.special.cbrt | `scipy.special.cbrt y`, `jj.scipy_special_cbrt(y)` | Shape-preserving Float64 cube root via the same `_Libm["cbrt"]` kernel as `jj.numpy_cbrt`, within four ULP of the mathematical, NumPy 2.5.5 and SciPy 1.18.0 references on frozen finite nonzero inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/cbrt/README.md) |
+| scipy.special.log1p | `scipy.special.log1p y`, `jj.scipy_special_log1p(y)` | Shape-preserving Float64 log of one plus x via the same `Log1p` kernel as `jj.numpy_log1p`, within four ULP of the mathematical, NumPy 2.5.5 and SciPy 1.18.0 references on frozen inputs | Other dtypes and supplied output. [Contract and replay](../../tests/scipy/log1p/README.md) |
+| numpy.add | `x numpy.add y`, `jj.numpy_add(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.subtract | `x numpy.subtract y`, `jj.numpy_subtract(x, y)` | Like-typed Float64 or wrapping Int64, trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.multiply | `x numpy.multiply y`, `jj.numpy_multiply(x, y)` | Like-typed Float64 or wrapping Int64; Bool × Int64 in either order returns Int64; trailing-axis broadcasting, scalar and empty arrays | Other mixed pairs, Bool × Bool, explicit casting, `where` masks and supplied output |
+| numpy.divide | `x numpy.divide y`, `jj.numpy_divide(x, y)` | Trailing-axis broadcasting, scalar and empty arrays | Promotion, casting, masks and supplied output |
+| numpy.diff | `numpy.diff y`, `jj.numpy_diff(y, axis=k)` | Float64 or wrapping Int64 first differences, default last axis or one signed axis | Higher orders, prepend/append, Boolean and unsigned inputs |
+| numpy.min, numpy.max | `numpy.max axis 1 y` and corresponding typed functions | Float64, global or signed axis, typed `keepdims`, deterministic IEEE zero ties and NaN selection | Masks, supplied output, `initial` |
+| numpy.var, numpy.std | `numpy.std axis 1 y` and corresponding typed functions | Two-pass Float64 reductions, signed axis, typed integer `ddof` and `keepdims` | Axis tuples, masks and supplied output |
+| numpy.sum, numpy.mean, numpy.prod | `numpy.mean axis 1 y`, corresponding typed functions | Whole-array and signed-axis reductions, empty lanes, typed `keepdims` | Axis tuples, dtype, masks and supplied output |
+| numpy.cumsum, numpy.cumprod | `numpy.cumsum y`, `numpy.cumprod axis k y`, corresponding typed functions | Float64 or wrapping Int64, flattened or signed-axis inclusive scans, scalar promotion | Dtype selection, Bool, supplied output |
 
 The [worked phrase](../SYNTAX.md#numpy-array-words) composes add, diff, and sum.
 The [offline replay](../../tests/numpy/replay.mojo) checks results against
@@ -58,10 +66,10 @@ in row-major order. A signed `axis` gives indices within that axis and
 inputs return Int64 indices. A NaN wins over every numeric value. Signed
 zeros tie. An empty reduction axis raises.
 
-Ordinary Mojj sentences accept `numpy_argmin`, `numpy_argmax`, `numpy_any`,
-`numpy_all` and `numpy_count_nonzero`. Each reduces the whole noun by default.
-For one axis, write e.g. `numpy_argmax axis _1 A`. Python’s named-array
-preparation currently rejects these reductions.
+Ordinary Mojj sentences accept `numpy.argmin`, `numpy.argmax`, `numpy.any`,
+`numpy.all` and `numpy.count_nonzero`. Each reduces the whole noun by default.
+For one axis, write e.g. `numpy.argmax axis _1 A`. Python’s named-array
+preparation accepts these reductions with the same qualified phrase names.
 
 ## Axis permutations
 
@@ -75,8 +83,8 @@ noun, including for an identity permutation.
 ## Axis reversal
 
 `jj.numpy_flip(a)` reverses every axis. Pass one signed axis, a list, or a
-tuple to reverse those axes. The phrase `numpy_flip` reverses every axis, and
-`numpy_flip axis k` reverses one signed axis. `jj.numpy_flipud(a)` reverses axis 0, and
+tuple to reverse those axes. The phrase `numpy.flip` reverses every axis, and
+`numpy.flip axis k` reverses one signed axis. `jj.numpy_flipud(a)` reverses axis 0, and
 `jj.numpy_fliplr(a)` reverses axis 1. The result is an owned Bool, Int64, or
 Float64 noun. The input storage is left unchanged. Duplicate axes raise.
 [NumPy comparisons](../../tests/numpy/flip/holdout.py)
@@ -92,9 +100,9 @@ Both return false for every Bool or Int64 value.
 `numpy_logical_not` is true only for either floating zero, integer zero or false
 Bool; all NaNs (including signaling NaNs) and infinities map to false.
 The seven names also work in ordinary Mojj. A whole-noun
-`numpy_any`, `numpy_all` or `numpy_count_nonzero` composed directly
+`numpy.any`, `numpy.all` or `numpy.count_nonzero` composed directly
 with one predicate can consume its Boolean results without allocating a mask.
-For example, `numpy_any of numpy_isnan` stops at the first NaN.
+For example, `numpy.any of numpy.isnan` stops at the first NaN.
 [Public expression comparisons and allocation measurements](../../tests/perf/fusion-research/predicate-reduce/README.md)
 
 `jj.numpy_where(condition, x, y)` broadcasts all three arguments on trailing
@@ -112,15 +120,15 @@ Int64 zero respectively.
 Int64 indices. With a signed axis, the index shape replaces that axis.
 Choose `NumpyTakeMode.RAISE` (the default), `WRAP`, or `CLIP` to handle
 out-of-range indices. Clip maps negative indices to zero. Arrays support up to
-64 dimensions. The rank-two transpose index map applied with `numpy_take`
+64 dimensions. The rank-two transpose index map applied with `numpy.take`
 versus `gather ravel` is the same atom move with different structural reads:
 [take-vs-gather.mojj](../../tests/trials/primitive-basis/take-vs-gather.mojj).
 
 `jj.numpy_take_along_axis(a, indices, axis=-1)` gathers with a separate Int64
 index vector for each lane. Other axes may broadcast. For example, passing
 `jj.numpy_argsort(a)` as the indices returns each row in stable sorted order.
-The phrase `data numpy_take_along_axis indices` uses the last axis, and
-`data numpy_take_along_axis axis k indices` selects axis `k`. The typed
+The phrase `data numpy.take_along_axis indices` uses the last axis, and
+`data numpy.take_along_axis axis k indices` selects axis `k`. The typed
 `axis=None` call flattens the data and requires a vector of indices. See the
 [phrase replay](../../tests/numpy/take/replay.mojo) and
 [pinned NumPy comparison](../../tests/numpy/take/along.py). Signed axes work
@@ -266,8 +274,8 @@ or Float64 as needed. Joining same-type inputs preserves every stored bit.
 
 `jj.scipy_special_entr(x)` computes −x log(x) for positive Float64 inputs,
 zero at either signed zero, and negative infinity on negative inputs.
-The phrase `numpy_sum of scipy_special_entr` and the same phrase with
-`numpy_mean` read mapped values into the pairwise reducer. A sum whose NaN
+The phrase `numpy.sum of scipy.special.entr` and the same phrase with
+`numpy.mean` read mapped values into the pairwise reducer. A sum whose NaN
 payloads disagree falls back to the eager map.
 `jj.scipy_special_rel_entr(x, y)` computes x log(x/y) on positive inputs,
 using `log1p` for close ratios. It gives zero for x = 0 and y ≥ 0,
@@ -280,7 +288,7 @@ arrays with trailing-axis broadcasting. [High-precision checks](../../tests/scip
 
 ## Trapezoidal integration along an array axis
 
-`jj.numpy_trapezoid(y, axis=-1, dx=1.0)` and `jj.scipy_integrate_trapezoid(y, axis=-1, dx=1.0)` integrate an owned Float64 array with scalar Float64 spacing. Alternatively, pass keyword-only `x: Noun`: one owned Float64 coordinate vector shared by all lanes, with length exactly equal to the selected axis extent. Coordinates are used in supplied order without sorting. The signed `axis` may be positional; `x` and `dx` are exclusive keyword-only overloads. Both typed calls remove the chosen axis, which defaults to the last axis. Lanes with zero or one sample integrate to positive zero, including nonfinite spacing or coordinates. Each panel evaluates `spacing * (right + left) / 2` before summation, where spacing is `dx` or `x[i+1] - x[i]`. In a Mojj phrase or Python `prepare`, use `numpy_trapezoid A` or `scipy_integrate_trapezoid axis k A`, replacing `k` with a signed integer; these forms retain unit spacing. Prepared inputs are Float64 vectors and matrices. The list overloads of `jj.trapezoid` also accept a scalar spacing or explicit sample coordinates. [Axis examples and numerical checks](../../tests/numpy/trapezoid/README.md)
+`jj.numpy_trapezoid(y, axis=-1, dx=1.0)` and `jj.scipy_integrate_trapezoid(y, axis=-1, dx=1.0)` integrate an owned Float64 array with scalar Float64 spacing. Alternatively, pass keyword-only `x: Noun`: one owned Float64 coordinate vector shared by all lanes, with length exactly equal to the selected axis extent. Coordinates are used in supplied order without sorting. The signed `axis` may be positional; `x` and `dx` are exclusive keyword-only overloads. Both typed calls remove the chosen axis, which defaults to the last axis. Lanes with zero or one sample integrate to positive zero, including nonfinite spacing or coordinates. Each panel evaluates `spacing * (right + left) / 2` before summation, where spacing is `dx` or `x[i+1] - x[i]`. In a Mojj phrase or Python `prepare`, use `numpy.trapezoid A` or `scipy.integrate.trapezoid axis k A`, replacing `k` with a signed integer; these forms retain unit spacing. Prepared inputs are Float64 vectors and matrices. The list overloads of `jj.trapezoid` also accept a scalar spacing or explicit sample coordinates. [Axis examples and numerical checks](../../tests/numpy/trapezoid/README.md)
 
 ## Cumulative trapezoidal integration
 

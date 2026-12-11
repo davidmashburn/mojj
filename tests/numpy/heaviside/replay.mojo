@@ -32,7 +32,7 @@ def main() raises:
     comptime neg_subnormal = UInt64(0x8000000000000001)
     comptime half = UInt64(0x3fe0000000000000)
 
-    assert_equal(Expr["numpy_heaviside"].describe(), "numpy_heaviside")
+    assert_equal(Expr["numpy.heaviside"].describe(), "numpy.heaviside")
 
     for pair in List[Tuple[UInt64, UInt64, UInt64]]([
         (payload_nan, one, quiet_nan),
@@ -51,7 +51,7 @@ def main() raises:
         (neg_zero, neg_nan, neg_nan),
     ]):
         check_bits(
-            Expr["numpy_heaviside"].dyad(
+            Expr["numpy.heaviside"].dyad(
                 noun(List[UInt64]([pair[0]]), List[Int]()),
                 noun(List[UInt64]([pair[1]]), List[Int]()),
             ),
@@ -60,7 +60,7 @@ def main() raises:
 
     var left = noun(List[UInt64]([one, pos_zero]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([half, quiet_nan]), List[Int]([2]))
-    var broadcasted = Expr["numpy_heaviside"].dyad(left, right)
+    var broadcasted = Expr["numpy.heaviside"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), one)
     check_bits(Noun(broadcasted.float_values[1]), one)
@@ -69,22 +69,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_heaviside"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.heaviside"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_heaviside"].dyad(left, right)
+    var owned = Expr["numpy.heaviside"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), one)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), half)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_heaviside"].dyad(
+        _ = Expr["numpy.heaviside"].dyad(
             noun(List[UInt64]([one, one, half]), List[Int]([3])),
             noun(List[UInt64]([one, half]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_heaviside requires two arguments"):
-        _ = Expr["numpy_heaviside"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.heaviside"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_heaviside"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_heaviside axis 0"].ast.error != ""
+        _ = Expr["numpy.heaviside"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.heaviside axis 0"].ast.error != ""

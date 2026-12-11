@@ -107,21 +107,21 @@ def main() raises:
 
     var x = Noun(1.)
     var y = Noun(2.)
-    same(jj.Expr["scipy_special_rel_entr"].dyad(x, y), scipy_special_rel_entr(x, y))
-    same(jj.Expr["scipy_special_xlogy"].dyad(x, y), scipy_special_xlogy(x, y))
-    same(jj.Expr["scipy_special_xlog1py"].dyad(x, y), scipy_special_xlog1py(x, y))
-    same(jj.Expr["scipy_special_rel_entr"].dyad(left, right), scipy_special_rel_entr(left, right))
-    same(jj.Expr["scipy_special_xlogy"].dyad(left, right), scipy_special_xlogy(left, right))
-    same(jj.Expr["scipy_special_xlog1py"].dyad(left, right), scipy_special_xlog1py(left, right))
-    same(jj.Expr["scipy_special_xlogy"].dyad(empty, left), scipy_special_xlogy(empty, left))
-    assert_equal(jj.Expr["scipy_special_rel_entr"].describe(), "scipy_special_rel_entr")
-    assert_equal(jj.Expr["scipy_special_xlogy"].describe(), "scipy_special_xlogy")
-    assert_equal(jj.Expr["scipy_special_xlog1py"].describe(), "scipy_special_xlog1py")
+    same(jj.Expr["scipy.special.rel_entr"].dyad(x, y), scipy_special_rel_entr(x, y))
+    same(jj.Expr["scipy.special.xlogy"].dyad(x, y), scipy_special_xlogy(x, y))
+    same(jj.Expr["scipy.special.xlog1py"].dyad(x, y), scipy_special_xlog1py(x, y))
+    same(jj.Expr["scipy.special.rel_entr"].dyad(left, right), scipy_special_rel_entr(left, right))
+    same(jj.Expr["scipy.special.xlogy"].dyad(left, right), scipy_special_xlogy(left, right))
+    same(jj.Expr["scipy.special.xlog1py"].dyad(left, right), scipy_special_xlog1py(left, right))
+    same(jj.Expr["scipy.special.xlogy"].dyad(empty, left), scipy_special_xlogy(empty, left))
+    assert_equal(jj.Expr["scipy.special.rel_entr"].describe(), "scipy.special.rel_entr")
+    assert_equal(jj.Expr["scipy.special.xlogy"].describe(), "scipy.special.xlogy")
+    assert_equal(jj.Expr["scipy.special.xlog1py"].describe(), "scipy.special.xlog1py")
     with assert_raises(contains="requires two arguments"):
-        _ = jj.Expr["scipy_special_rel_entr"].monad(x)
+        _ = jj.Expr["scipy.special.rel_entr"].monad(x)
     with assert_raises(contains="requires two arguments"):
-        _ = jj.Expr["scipy_special_xlogy"].monad(x)
+        _ = jj.Expr["scipy.special.xlogy"].monad(x)
     with assert_raises(contains="broadcast shape mismatch"):
-        _ = jj.Expr["scipy_special_xlogy"].dyad(left, Noun(List[Float64]([1., 2.])))
-    comptime assert jj.Expr["scipy_special_xlogy axis 0"].ast.error != ""
+        _ = jj.Expr["scipy.special.xlogy"].dyad(left, Noun(List[Float64]([1., 2.])))
+    comptime assert jj.Expr["scipy.special.xlogy axis 0"].ast.error != ""
     print("entr, rel_entr, xlogy, and xlog1py replay passed")

@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_positive"].describe(), "numpy_positive")
+    assert_equal(Expr["numpy.positive"].describe(), "numpy.positive")
     var xs = Noun(List[Float64]([-2., -0., 0., 1.5]))
     check_float(numpy_positive(xs), xs)
-    check_float(Expr["numpy_positive"].monad(xs), xs)
+    check_float(Expr["numpy.positive"].monad(xs), xs)
 
     check_float(
         numpy_positive(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))),
@@ -43,14 +43,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_positive(empty), empty)
-    check_float(Expr["numpy_positive"].monad(empty), empty)
+    check_float(Expr["numpy.positive"].monad(empty), empty)
 
     var owned = numpy_positive(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], -2.)
 
     with assert_raises(contains="numpy_positive requires one argument"):
-        _ = Expr["numpy_positive"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_positive axis 0"].ast.error != ""
+        _ = Expr["numpy.positive"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.positive axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_positive"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.positive"].monad(Noun(List[Int]([1, 2])))

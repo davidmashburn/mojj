@@ -9,425 +9,425 @@ from _checks import check, check_oracle_controls, noun
 def main() raises:
     check_oracle_controls()
     # add_scalar_zeros
-    var add_scalar_zeros = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
+    var add_scalar_zeros = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
     check("add_scalar_zeros", add_scalar_zeros,
           noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # add_scalar_matrix
-    var add_scalar_matrix = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x3fd0000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var add_scalar_matrix = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x3fd0000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("add_scalar_matrix", add_scalar_matrix,
           noun(List[UInt64]([UInt64(0x3ff4000000000000), UInt64(0x4002000000000000), UInt64(0x4011000000000000), UInt64(0x4020800000000000), UInt64(0x4030400000000000), UInt64(0x4040200000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # add_row_broadcast
-    var add_row_broadcast = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3fb999999999999a), UInt64(0xbfc999999999999a), UInt64(0x3fd3333333333333)]), List[Int]([3])))
+    var add_row_broadcast = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3fb999999999999a), UInt64(0xbfc999999999999a), UInt64(0x3fd3333333333333)]), List[Int]([3])))
     check("add_row_broadcast", add_row_broadcast,
           noun(List[UInt64]([UInt64(0x3ff199999999999a), UInt64(0x3ffccccccccccccd), UInt64(0x4011333333333333), UInt64(0x4020333333333333), UInt64(0x402f99999999999a), UInt64(0x4040266666666666)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # add_column_row_broadcast
-    var add_column_row_broadcast = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x4024000000000000), UInt64(0x4034000000000000)]), List[Int]([2, 1])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 3])))
+    var add_column_row_broadcast = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x4024000000000000), UInt64(0x4034000000000000)]), List[Int]([2, 1])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 3])))
     check("add_column_row_broadcast", add_column_row_broadcast,
           noun(List[UInt64]([UInt64(0x4026000000000000), UInt64(0x4028000000000000), UInt64(0x402a000000000000), UInt64(0x4035000000000000), UInt64(0x4036000000000000), UInt64(0x4037000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # add_rank3_broadcast
-    var add_rank3_broadcast = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000), UInt64(0x4010000000000000), UInt64(0x4014000000000000), UInt64(0x4018000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000), UInt64(0x4010000000000000)]), List[Int]([1, 4, 1])))
+    var add_rank3_broadcast = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000), UInt64(0x4010000000000000), UInt64(0x4014000000000000), UInt64(0x4018000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000), UInt64(0x4010000000000000)]), List[Int]([1, 4, 1])))
     check("add_rank3_broadcast", add_rank3_broadcast,
           noun(List[UInt64]([UInt64(0x4000000000000000), UInt64(0x4008000000000000), UInt64(0x4010000000000000), UInt64(0x4008000000000000), UInt64(0x4010000000000000), UInt64(0x4014000000000000), UInt64(0x4010000000000000), UInt64(0x4014000000000000), UInt64(0x4018000000000000), UInt64(0x4014000000000000), UInt64(0x4018000000000000), UInt64(0x401c000000000000), UInt64(0x4014000000000000), UInt64(0x4018000000000000), UInt64(0x401c000000000000), UInt64(0x4018000000000000), UInt64(0x401c000000000000), UInt64(0x4020000000000000), UInt64(0x401c000000000000), UInt64(0x4020000000000000), UInt64(0x4022000000000000), UInt64(0x4020000000000000), UInt64(0x4022000000000000), UInt64(0x4024000000000000)]), List[Int]([2, 4, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # add_empty_broadcast
-    var add_empty_broadcast = Expr["numpy_add"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 1, 3])))
+    var add_empty_broadcast = Expr["numpy.add"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 1, 3])))
     check("add_empty_broadcast", add_empty_broadcast,
           noun(List[UInt64](), List[Int]([2, 0, 3])),
           List[Float64]())
 
     # add_materialized_transpose
-    var add_materialized_transpose = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x3ff0000000000000), UInt64(0x4014000000000000), UInt64(0x4022000000000000), UInt64(0x4000000000000000), UInt64(0x4018000000000000), UInt64(0x4024000000000000), UInt64(0x4008000000000000), UInt64(0x401c000000000000), UInt64(0x4026000000000000)]), List[Int]([4, 3])), noun(List[UInt64]([UInt64(0x3fe0000000000000), UInt64(0x3ff8000000000000), UInt64(0x4004000000000000)]), List[Int]([3])))
+    var add_materialized_transpose = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x3ff0000000000000), UInt64(0x4014000000000000), UInt64(0x4022000000000000), UInt64(0x4000000000000000), UInt64(0x4018000000000000), UInt64(0x4024000000000000), UInt64(0x4008000000000000), UInt64(0x401c000000000000), UInt64(0x4026000000000000)]), List[Int]([4, 3])), noun(List[UInt64]([UInt64(0x3fe0000000000000), UInt64(0x3ff8000000000000), UInt64(0x4004000000000000)]), List[Int]([3])))
     check("add_materialized_transpose", add_materialized_transpose,
           noun(List[UInt64]([UInt64(0x3fe0000000000000), UInt64(0x4016000000000000), UInt64(0x4025000000000000), UInt64(0x3ff8000000000000), UInt64(0x401a000000000000), UInt64(0x4027000000000000), UInt64(0x4004000000000000), UInt64(0x401e000000000000), UInt64(0x4029000000000000), UInt64(0x400c000000000000), UInt64(0x4021000000000000), UInt64(0x402b000000000000)]), List[Int]([4, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # add_materialized_reverse
-    var add_materialized_reverse = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x4040000000000000), UInt64(0x4030000000000000), UInt64(0x4020000000000000), UInt64(0x4010000000000000), UInt64(0x4000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3fe0000000000000), UInt64(0x3ff8000000000000), UInt64(0x4004000000000000)]), List[Int]([3])))
+    var add_materialized_reverse = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x4040000000000000), UInt64(0x4030000000000000), UInt64(0x4020000000000000), UInt64(0x4010000000000000), UInt64(0x4000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3fe0000000000000), UInt64(0x3ff8000000000000), UInt64(0x4004000000000000)]), List[Int]([3])))
     check("add_materialized_reverse", add_materialized_reverse,
           noun(List[UInt64]([UInt64(0x4040400000000000), UInt64(0x4031800000000000), UInt64(0x4025000000000000), UInt64(0x4012000000000000), UInt64(0x400c000000000000), UInt64(0x400c000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # add_special_values
-    var add_special_values = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x7ff8000000000000), UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7fefffffffffffff), UInt64(0x0000000000000001)]), List[Int]([7])), noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x3ff0000000000000), UInt64(0xfff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7fefffffffffffff), UInt64(0x0000000000000001)]), List[Int]([7])))
+    var add_special_values = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x7ff8000000000000), UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7fefffffffffffff), UInt64(0x0000000000000001)]), List[Int]([7])), noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x3ff0000000000000), UInt64(0xfff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7fefffffffffffff), UInt64(0x0000000000000001)]), List[Int]([7])))
     check("add_special_values", add_special_values,
           noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x7ff8000000000000), UInt64(0x7ff8000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000002)]), List[Int]([7])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # diff_vector_default
-    var diff_vector_default = Expr["numpy_diff"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4008000000000000), UInt64(0xc000000000000000), UInt64(0x4010000000000000)]), List[Int]([4])))
+    var diff_vector_default = Expr["numpy.diff"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4008000000000000), UInt64(0xc000000000000000), UInt64(0x4010000000000000)]), List[Int]([4])))
     check("diff_vector_default", diff_vector_default,
           noun(List[UInt64]([UInt64(0x4000000000000000), UInt64(0xc014000000000000), UInt64(0x4018000000000000)]), List[Int]([3])),
           List[Float64]([0.0, 0.0, 0.0]))
 
     # diff_matrix_axis0
-    var diff_matrix_axis0 = Expr["numpy_diff axis 0"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var diff_matrix_axis0 = Expr["numpy.diff axis 0"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("diff_matrix_axis0", diff_matrix_axis0,
           noun(List[UInt64]([UInt64(0x401c000000000000), UInt64(0x402c000000000000), UInt64(0x403c000000000000)]), List[Int]([1, 3])),
           List[Float64]([0.0, 0.0, 0.0]))
 
     # diff_matrix_axis_negative2
-    var diff_matrix_axis_negative2 = Expr["numpy_diff axis _2"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var diff_matrix_axis_negative2 = Expr["numpy.diff axis _2"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("diff_matrix_axis_negative2", diff_matrix_axis_negative2,
           noun(List[UInt64]([UInt64(0x401c000000000000), UInt64(0x402c000000000000), UInt64(0x403c000000000000)]), List[Int]([1, 3])),
           List[Float64]([0.0, 0.0, 0.0]))
 
     # diff_matrix_default_last
-    var diff_matrix_default_last = Expr["numpy_diff"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var diff_matrix_default_last = Expr["numpy.diff"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("diff_matrix_default_last", diff_matrix_default_last,
           noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000)]), List[Int]([2, 2])),
           List[Float64]([0.0, 0.0, 0.0, 0.0]))
 
     # diff_rank3_axis1
-    var diff_rank3_axis1 = Expr["numpy_diff axis 1"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fdb6db6db6db6db), UInt64(0x3fe2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff2492492492492), UInt64(0x3ff4924924924925), UInt64(0x3ff6db6db6db6db7), UInt64(0x3ff9249249249249), UInt64(0x3ffb6db6db6db6db), UInt64(0x3ffdb6db6db6db6e), UInt64(0x4000000000000000), UInt64(0x4001249249249249), UInt64(0x4002492492492492), UInt64(0x40036db6db6db6db), UInt64(0x4004924924924925), UInt64(0x4005b6db6db6db6e), UInt64(0x4006db6db6db6db7), UInt64(0x4008000000000000), UInt64(0x4009249249249249), UInt64(0x400a492492492492)]), List[Int]([2, 3, 4])))
+    var diff_rank3_axis1 = Expr["numpy.diff axis 1"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fdb6db6db6db6db), UInt64(0x3fe2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff2492492492492), UInt64(0x3ff4924924924925), UInt64(0x3ff6db6db6db6db7), UInt64(0x3ff9249249249249), UInt64(0x3ffb6db6db6db6db), UInt64(0x3ffdb6db6db6db6e), UInt64(0x4000000000000000), UInt64(0x4001249249249249), UInt64(0x4002492492492492), UInt64(0x40036db6db6db6db), UInt64(0x4004924924924925), UInt64(0x4005b6db6db6db6e), UInt64(0x4006db6db6db6db7), UInt64(0x4008000000000000), UInt64(0x4009249249249249), UInt64(0x400a492492492492)]), List[Int]([2, 3, 4])))
     check("diff_rank3_axis1", diff_rank3_axis1,
           noun(List[UInt64]([UInt64(0x3fe2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3fe2492492492493), UInt64(0x3fe2492492492493), UInt64(0x3fe2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3fe2492492492490), UInt64(0x3fe2492492492494), UInt64(0x3fe2492492492494), UInt64(0x3fe2492492492494), UInt64(0x3fe2492492492494), UInt64(0x3fe2492492492490), UInt64(0x3fe2492492492490)]), List[Int]([2, 2, 4])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # diff_empty_reduced_axis
-    var diff_empty_reduced_axis = Expr["numpy_diff axis 0"].monad(noun(List[UInt64](), List[Int]([0, 3])))
+    var diff_empty_reduced_axis = Expr["numpy.diff axis 0"].monad(noun(List[UInt64](), List[Int]([0, 3])))
     check("diff_empty_reduced_axis", diff_empty_reduced_axis,
           noun(List[UInt64](), List[Int]([0, 3])),
           List[Float64]())
 
     # diff_empty_other_axis
-    var diff_empty_other_axis = Expr["numpy_diff axis 2"].monad(noun(List[UInt64](), List[Int]([2, 0, 3])))
+    var diff_empty_other_axis = Expr["numpy.diff axis 2"].monad(noun(List[UInt64](), List[Int]([2, 0, 3])))
     check("diff_empty_other_axis", diff_empty_other_axis,
           noun(List[UInt64](), List[Int]([2, 0, 2])),
           List[Float64]())
 
     # diff_singleton_axis
-    var diff_singleton_axis = Expr["numpy_diff axis 1"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2, 1])))
+    var diff_singleton_axis = Expr["numpy.diff axis 1"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2, 1])))
     check("diff_singleton_axis", diff_singleton_axis,
           noun(List[UInt64](), List[Int]([2, 0])),
           List[Float64]())
 
     # diff_materialized_transpose
-    var diff_materialized_transpose = Expr["numpy_diff axis 0"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x3ff0000000000000), UInt64(0x4014000000000000), UInt64(0x4022000000000000), UInt64(0x4000000000000000), UInt64(0x4018000000000000), UInt64(0x4024000000000000), UInt64(0x4008000000000000), UInt64(0x401c000000000000), UInt64(0x4026000000000000)]), List[Int]([4, 3])))
+    var diff_materialized_transpose = Expr["numpy.diff axis 0"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x3ff0000000000000), UInt64(0x4014000000000000), UInt64(0x4022000000000000), UInt64(0x4000000000000000), UInt64(0x4018000000000000), UInt64(0x4024000000000000), UInt64(0x4008000000000000), UInt64(0x401c000000000000), UInt64(0x4026000000000000)]), List[Int]([4, 3])))
     check("diff_materialized_transpose", diff_materialized_transpose,
           noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x3ff0000000000000)]), List[Int]([3, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # diff_materialized_reverse
-    var diff_materialized_reverse = Expr["numpy_diff axis _1"].monad(noun(List[UInt64]([UInt64(0x4040000000000000), UInt64(0x4030000000000000), UInt64(0x4020000000000000), UInt64(0x4010000000000000), UInt64(0x4000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([2, 3])))
+    var diff_materialized_reverse = Expr["numpy.diff axis _1"].monad(noun(List[UInt64]([UInt64(0x4040000000000000), UInt64(0x4030000000000000), UInt64(0x4020000000000000), UInt64(0x4010000000000000), UInt64(0x4000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([2, 3])))
     check("diff_materialized_reverse", diff_materialized_reverse,
           noun(List[UInt64]([UInt64(0xc030000000000000), UInt64(0xc020000000000000), UInt64(0xc000000000000000), UInt64(0xbff0000000000000)]), List[Int]([2, 2])),
           List[Float64]([0.0, 0.0, 0.0, 0.0]))
 
     # diff_special_values
-    var diff_special_values = Expr["numpy_diff"].monad(noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x7ff8000000000000), UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000), UInt64(0x0000000000000001), UInt64(0x0000000000000000), UInt64(0x7fefffffffffffff), UInt64(0xffefffffffffffff)]), List[Int]([11])))
+    var diff_special_values = Expr["numpy.diff"].monad(noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x7ff8000000000000), UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000), UInt64(0x0000000000000001), UInt64(0x0000000000000000), UInt64(0x7fefffffffffffff), UInt64(0xffefffffffffffff)]), List[Int]([11])))
     check("diff_special_values", diff_special_values,
           noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x7ff8000000000000), UInt64(0x7ff8000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x8000000000000001), UInt64(0x7fefffffffffffff), UInt64(0xfff0000000000000)]), List[Int]([10])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # sum_scalar_all
-    var sum_scalar_all = Expr["numpy_sum"].monad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
+    var sum_scalar_all = Expr["numpy.sum"].monad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
     check("sum_scalar_all", sum_scalar_all,
           noun(List[UInt64]([UInt64(0x0000000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # sum_scalar_axis0
-    var sum_scalar_axis0 = Expr["numpy_sum axis 0"].monad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
+    var sum_scalar_axis0 = Expr["numpy.sum axis 0"].monad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
     check("sum_scalar_axis0", sum_scalar_axis0,
           noun(List[UInt64]([UInt64(0x0000000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # sum_scalar_axis_negative1
-    var sum_scalar_axis_negative1 = Expr["numpy_sum axis _1"].monad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
+    var sum_scalar_axis_negative1 = Expr["numpy.sum axis _1"].monad(noun(List[UInt64]([UInt64(0x8000000000000000)]), List[Int]()))
     check("sum_scalar_axis_negative1", sum_scalar_axis_negative1,
           noun(List[UInt64]([UInt64(0x0000000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # sum_vector_cancellation
-    var sum_vector_cancellation = Expr["numpy_sum"].monad(noun(List[UInt64]([UInt64(0x4341c37937e08000), UInt64(0x3ff0000000000000), UInt64(0xc341c37937e08000), UInt64(0x4008000000000000), UInt64(0x3fb999999999999a), UInt64(0xbfb999999999999a), UInt64(0x4010000000000000)]), List[Int]([7])))
+    var sum_vector_cancellation = Expr["numpy.sum"].monad(noun(List[UInt64]([UInt64(0x4341c37937e08000), UInt64(0x3ff0000000000000), UInt64(0xc341c37937e08000), UInt64(0x4008000000000000), UInt64(0x3fb999999999999a), UInt64(0xbfb999999999999a), UInt64(0x4010000000000000)]), List[Int]([7])))
     check("sum_vector_cancellation", sum_vector_cancellation,
           noun(List[UInt64]([UInt64(0x401c000000000000)]), List[Int]()),
           List[Float64]([124.34497875801777]))
 
     # sum_vector_decimal
-    var sum_vector_decimal = Expr["numpy_sum"].monad(noun(List[UInt64]([UInt64(0xc002492492492492), UInt64(0xc001249249249249), UInt64(0xc000000000000000), UInt64(0xbffdb6db6db6db6e), UInt64(0xbffb6db6db6db6db), UInt64(0xbff9249249249249), UInt64(0xbff6db6db6db6db7), UInt64(0xbff4924924924925), UInt64(0xbff2492492492492), UInt64(0xbff0000000000000), UInt64(0xbfeb6db6db6db6db), UInt64(0xbfe6db6db6db6db7), UInt64(0xbfe2492492492492), UInt64(0xbfdb6db6db6db6db), UInt64(0xbfd2492492492492), UInt64(0xbfc2492492492492), UInt64(0x0000000000000000), UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fdb6db6db6db6db), UInt64(0x3fe2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff2492492492492), UInt64(0x3ff4924924924925), UInt64(0x3ff6db6db6db6db7), UInt64(0x3ff9249249249249), UInt64(0x3ffb6db6db6db6db), UInt64(0x3ffdb6db6db6db6e), UInt64(0x4000000000000000), UInt64(0x4001249249249249), UInt64(0x4002492492492492)]), List[Int]([33])))
+    var sum_vector_decimal = Expr["numpy.sum"].monad(noun(List[UInt64]([UInt64(0xc002492492492492), UInt64(0xc001249249249249), UInt64(0xc000000000000000), UInt64(0xbffdb6db6db6db6e), UInt64(0xbffb6db6db6db6db), UInt64(0xbff9249249249249), UInt64(0xbff6db6db6db6db7), UInt64(0xbff4924924924925), UInt64(0xbff2492492492492), UInt64(0xbff0000000000000), UInt64(0xbfeb6db6db6db6db), UInt64(0xbfe6db6db6db6db7), UInt64(0xbfe2492492492492), UInt64(0xbfdb6db6db6db6db), UInt64(0xbfd2492492492492), UInt64(0xbfc2492492492492), UInt64(0x0000000000000000), UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fdb6db6db6db6db), UInt64(0x3fe2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff2492492492492), UInt64(0x3ff4924924924925), UInt64(0x3ff6db6db6db6db7), UInt64(0x3ff9249249249249), UInt64(0x3ffb6db6db6db6db), UInt64(0x3ffdb6db6db6db6e), UInt64(0x4000000000000000), UInt64(0x4001249249249249), UInt64(0x4002492492492492)]), List[Int]([33])))
     check("sum_vector_decimal", sum_vector_decimal,
           noun(List[UInt64]([UInt64(0xbcd8000000000000)]), List[Int]()),
           List[Float64]([1.1388984993183402e-12]))
 
     # sum_matrix_axis0
-    var sum_matrix_axis0 = Expr["numpy_sum axis 0"].monad(noun(List[UInt64]([UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3ff2492492492492), UInt64(0x4002492492492492), UInt64(0x4012492492492492)]), List[Int]([2, 3])))
+    var sum_matrix_axis0 = Expr["numpy.sum axis 0"].monad(noun(List[UInt64]([UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3ff2492492492492), UInt64(0x4002492492492492), UInt64(0x4012492492492492)]), List[Int]([2, 3])))
     check("sum_matrix_axis0", sum_matrix_axis0,
           noun(List[UInt64]([UInt64(0x3ff4924924924924), UInt64(0x4004924924924924), UInt64(0x4014924924924924)]), List[Int]([3])),
           List[Float64]([2.28388736494318e-15, 4.56777472988636e-15, 9.13554945977272e-15]))
 
     # sum_matrix_axis_negative1
-    var sum_matrix_axis_negative1 = Expr["numpy_sum axis _1"].monad(noun(List[UInt64]([UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3ff2492492492492), UInt64(0x4002492492492492), UInt64(0x4012492492492492)]), List[Int]([2, 3])))
+    var sum_matrix_axis_negative1 = Expr["numpy.sum axis _1"].monad(noun(List[UInt64]([UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3ff2492492492492), UInt64(0x4002492492492492), UInt64(0x4012492492492492)]), List[Int]([2, 3])))
     check("sum_matrix_axis_negative1", sum_matrix_axis_negative1,
           noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4020000000000000)]), List[Int]([2])),
           List[Float64]([2.6645352591003777e-15, 2.131628207280302e-14]))
 
     # sum_rank3_axis1
-    var sum_rank3_axis1 = Expr["numpy_sum axis 1"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fdb6db6db6db6db), UInt64(0x3fe2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff2492492492492), UInt64(0x3ff4924924924925), UInt64(0x3ff6db6db6db6db7), UInt64(0x3ff9249249249249), UInt64(0x3ffb6db6db6db6db), UInt64(0x3ffdb6db6db6db6e), UInt64(0x4000000000000000), UInt64(0x4001249249249249), UInt64(0x4002492492492492), UInt64(0x40036db6db6db6db), UInt64(0x4004924924924925), UInt64(0x4005b6db6db6db6e), UInt64(0x4006db6db6db6db7), UInt64(0x4008000000000000), UInt64(0x4009249249249249), UInt64(0x400a492492492492)]), List[Int]([2, 3, 4])))
+    var sum_rank3_axis1 = Expr["numpy.sum axis 1"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x3fc2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fdb6db6db6db6db), UInt64(0x3fe2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff2492492492492), UInt64(0x3ff4924924924925), UInt64(0x3ff6db6db6db6db7), UInt64(0x3ff9249249249249), UInt64(0x3ffb6db6db6db6db), UInt64(0x3ffdb6db6db6db6e), UInt64(0x4000000000000000), UInt64(0x4001249249249249), UInt64(0x4002492492492492), UInt64(0x40036db6db6db6db), UInt64(0x4004924924924925), UInt64(0x4005b6db6db6db6e), UInt64(0x4006db6db6db6db7), UInt64(0x4008000000000000), UInt64(0x4009249249249249), UInt64(0x400a492492492492)]), List[Int]([2, 3, 4])))
     check("sum_rank3_axis1", sum_rank3_axis1,
           noun(List[UInt64]([UInt64(0x3ffb6db6db6db6db), UInt64(0x400124924924924a), UInt64(0x4004924924924924), UInt64(0x4008000000000000), UInt64(0x401b6db6db6db6dc), UInt64(0x401d249249249249), UInt64(0x401edb6db6db6db6), UInt64(0x4020492492492492)]), List[Int]([2, 4])),
           List[Float64]([4.567774729886362e-15, 5.709718412357952e-15, 6.8516620948295416e-15, 7.993605777301133e-15, 1.8271098919545447e-14, 1.9413042602017036e-14, 2.0554986284488628e-14, 2.1696929966960217e-14]))
 
     # sum_materialized_transpose
-    var sum_materialized_transpose = Expr["numpy_sum axis 0"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x3fe2492492492492), UInt64(0x3ff2492492492492), UInt64(0x3fc2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3ff4924924924925), UInt64(0x3fd2492492492492), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff6db6db6db6db7), UInt64(0x3fdb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff9249249249249)]), List[Int]([4, 3])))
+    var sum_materialized_transpose = Expr["numpy.sum axis 0"].monad(noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x3fe2492492492492), UInt64(0x3ff2492492492492), UInt64(0x3fc2492492492492), UInt64(0x3fe6db6db6db6db7), UInt64(0x3ff4924924924925), UInt64(0x3fd2492492492492), UInt64(0x3feb6db6db6db6db), UInt64(0x3ff6db6db6db6db7), UInt64(0x3fdb6db6db6db6db), UInt64(0x3ff0000000000000), UInt64(0x3ff9249249249249)]), List[Int]([4, 3])))
     check("sum_materialized_transpose", sum_materialized_transpose,
           noun(List[UInt64]([UInt64(0x3feb6db6db6db6db), UInt64(0x4009249249249249), UInt64(0x4015b6db6db6db6e)]), List[Int]([3])),
           List[Float64]([3.045183153257575e-15, 1.116567156194444e-14, 1.9286159970631307e-14]))
 
     # sum_materialized_reverse
-    var sum_materialized_reverse = Expr["numpy_sum axis _1"].monad(noun(List[UInt64]([UInt64(0x4012492492492492), UInt64(0x4002492492492492), UInt64(0x3ff2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fc2492492492492)]), List[Int]([2, 3])))
+    var sum_materialized_reverse = Expr["numpy.sum axis _1"].monad(noun(List[UInt64]([UInt64(0x4012492492492492), UInt64(0x4002492492492492), UInt64(0x3ff2492492492492), UInt64(0x3fe2492492492492), UInt64(0x3fd2492492492492), UInt64(0x3fc2492492492492)]), List[Int]([2, 3])))
     check("sum_materialized_reverse", sum_materialized_reverse,
           noun(List[UInt64]([UInt64(0x4020000000000000), UInt64(0x3ff0000000000000)]), List[Int]([2])),
           List[Float64]([2.131628207280302e-14, 2.6645352591003777e-15]))
 
     # sum_empty_all
-    var sum_empty_all = Expr["numpy_sum"].monad(noun(List[UInt64](), List[Int]([2, 0, 3])))
+    var sum_empty_all = Expr["numpy.sum"].monad(noun(List[UInt64](), List[Int]([2, 0, 3])))
     check("sum_empty_all", sum_empty_all,
           noun(List[UInt64]([UInt64(0x0000000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # sum_empty_axis
-    var sum_empty_axis = Expr["numpy_sum axis 1"].monad(noun(List[UInt64](), List[Int]([2, 0, 3])))
+    var sum_empty_axis = Expr["numpy.sum axis 1"].monad(noun(List[UInt64](), List[Int]([2, 0, 3])))
     check("sum_empty_axis", sum_empty_axis,
           noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x0000000000000000), UInt64(0x0000000000000000), UInt64(0x0000000000000000), UInt64(0x0000000000000000), UInt64(0x0000000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # sum_zero_signs
-    var sum_zero_signs = Expr["numpy_sum"].monad(noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000)]), List[Int]([4])))
+    var sum_zero_signs = Expr["numpy.sum"].monad(noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000)]), List[Int]([4])))
     check("sum_zero_signs", sum_zero_signs,
           noun(List[UInt64]([UInt64(0x0000000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # sum_special_columns
-    var sum_special_columns = Expr["numpy_sum axis 0"].monad(noun(List[UInt64]([UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff8000000000000), UInt64(0x0000000000000001), UInt64(0x3ff0000000000000), UInt64(0xc000000000000000), UInt64(0x4008000000000000), UInt64(0x0000000000000001)]), List[Int]([2, 4])))
+    var sum_special_columns = Expr["numpy.sum axis 0"].monad(noun(List[UInt64]([UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff8000000000000), UInt64(0x0000000000000001), UInt64(0x3ff0000000000000), UInt64(0xc000000000000000), UInt64(0x4008000000000000), UInt64(0x0000000000000001)]), List[Int]([2, 4])))
     check("sum_special_columns", sum_special_columns,
           noun(List[UInt64]([UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff8000000000000), UInt64(0x0000000000000002)]), List[Int]([4])),
           List[Float64]([0.0, 0.0, 0.0, 2e-323]))
 
     # sum_opposite_infinities
-    var sum_opposite_infinities = Expr["numpy_sum"].monad(noun(List[UInt64]([UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000)]), List[Int]([2])))
+    var sum_opposite_infinities = Expr["numpy.sum"].monad(noun(List[UInt64]([UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000)]), List[Int]([2])))
     check("sum_opposite_infinities", sum_opposite_infinities,
           noun(List[UInt64]([UInt64(0x7ff8000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # subtract_scalars
-    var subtract_scalars = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0xc01c000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x4008000000000000)]), List[Int]()))
+    var subtract_scalars = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0xc01c000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x4008000000000000)]), List[Int]()))
     check("subtract_scalars", subtract_scalars,
           noun(List[UInt64]([UInt64(0xc024000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # subtract_scalar_left
-    var subtract_scalar_left = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var subtract_scalar_left = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("subtract_scalar_left", subtract_scalar_left,
           noun(List[UInt64]([UInt64(0xc008000000000000), UInt64(0xc010000000000000), UInt64(0xc018000000000000), UInt64(0xc024000000000000), UInt64(0xc032000000000000), UInt64(0xc041000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # subtract_scalar_right
-    var subtract_scalar_right = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()))
+    var subtract_scalar_right = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()))
     check("subtract_scalar_right", subtract_scalar_right,
           noun(List[UInt64]([UInt64(0x4008000000000000), UInt64(0x4010000000000000), UInt64(0x4018000000000000), UInt64(0x4024000000000000), UInt64(0x4032000000000000), UInt64(0x4041000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # subtract_row_left
-    var subtract_row_left = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var subtract_row_left = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("subtract_row_left", subtract_row_left,
           noun(List[UInt64]([UInt64(0xbff8000000000000), UInt64(0x0000000000000000), UInt64(0xc01c000000000000), UInt64(0xc021000000000000), UInt64(0xc02c000000000000), UInt64(0xc041800000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # subtract_row_right
-    var subtract_row_right = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
+    var subtract_row_right = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
     check("subtract_row_right", subtract_row_right,
           noun(List[UInt64]([UInt64(0x3ff8000000000000), UInt64(0x0000000000000000), UInt64(0x401c000000000000), UInt64(0x4021000000000000), UInt64(0x402c000000000000), UInt64(0x4041800000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # subtract_rank3
-    var subtract_rank3 = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 2, 1])))
+    var subtract_rank3 = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 2, 1])))
     check("subtract_rank3", subtract_rank3,
           noun(List[UInt64]([UInt64(0x4008000000000000), UInt64(0x4010000000000000), UInt64(0x4018000000000000), UInt64(0xc000000000000000), UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x4024000000000000), UInt64(0x4032000000000000), UInt64(0x4041000000000000), UInt64(0x4014000000000000), UInt64(0x402a000000000000), UInt64(0x403d000000000000)]), List[Int]([2, 2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # subtract_empty
-    var subtract_empty = Expr["numpy_subtract"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
+    var subtract_empty = Expr["numpy.subtract"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
     check("subtract_empty", subtract_empty,
           noun(List[UInt64](), List[Int]([2, 0, 3])),
           List[Float64]())
 
     # subtract_special
-    var subtract_special = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000001), UInt64(0x7fefffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])), noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x4000000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000000), UInt64(0x4000000000000000), UInt64(0xc000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([9])))
+    var subtract_special = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000001), UInt64(0x7fefffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])), noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x4000000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000000), UInt64(0x4000000000000000), UInt64(0xc000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([9])))
     check("subtract_special", subtract_special,
           noun(List[UInt64]([UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x0000000000000000), UInt64(0xc000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0xc000000000000000), UInt64(0x7fefffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # multiply_scalars
-    var multiply_scalars = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0xc01c000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x4008000000000000)]), List[Int]()))
+    var multiply_scalars = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0xc01c000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x4008000000000000)]), List[Int]()))
     check("multiply_scalars", multiply_scalars,
           noun(List[UInt64]([UInt64(0xc035000000000000)]), List[Int]()),
           List[Float64]([0.0]))
 
     # multiply_scalar_left
-    var multiply_scalar_left = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var multiply_scalar_left = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("multiply_scalar_left", multiply_scalar_left,
           noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0xc010000000000000), UInt64(0xc020000000000000), UInt64(0xc030000000000000), UInt64(0xc040000000000000), UInt64(0xc050000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # multiply_scalar_right
-    var multiply_scalar_right = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()))
+    var multiply_scalar_right = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()))
     check("multiply_scalar_right", multiply_scalar_right,
           noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0xc010000000000000), UInt64(0xc020000000000000), UInt64(0xc030000000000000), UInt64(0xc040000000000000), UInt64(0xc050000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # multiply_row_left
-    var multiply_row_left = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var multiply_row_left = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("multiply_row_left", multiply_row_left,
           noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4010000000000000), UInt64(0xc028000000000000), UInt64(0xc010000000000000), UInt64(0x4040000000000000), UInt64(0xc058000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # multiply_row_right
-    var multiply_row_right = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
+    var multiply_row_right = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
     check("multiply_row_right", multiply_row_right,
           noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4010000000000000), UInt64(0xc028000000000000), UInt64(0xc010000000000000), UInt64(0x4040000000000000), UInt64(0xc058000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # multiply_rank3
-    var multiply_rank3 = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 2, 1])))
+    var multiply_rank3 = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 2, 1])))
     check("multiply_rank3", multiply_rank3,
           noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0xc010000000000000), UInt64(0xc020000000000000), UInt64(0x4008000000000000), UInt64(0x4018000000000000), UInt64(0x4028000000000000), UInt64(0xc030000000000000), UInt64(0xc040000000000000), UInt64(0xc050000000000000), UInt64(0x4038000000000000), UInt64(0x4048000000000000), UInt64(0x4058000000000000)]), List[Int]([2, 2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # multiply_empty
-    var multiply_empty = Expr["numpy_multiply"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
+    var multiply_empty = Expr["numpy.multiply"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
     check("multiply_empty", multiply_empty,
           noun(List[UInt64](), List[Int]([2, 0, 3])),
           List[Float64]())
 
     # multiply_special
-    var multiply_special = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000001), UInt64(0x7fefffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])), noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x4000000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000000), UInt64(0x4000000000000000), UInt64(0xc000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([9])))
+    var multiply_special = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000001), UInt64(0x7fefffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])), noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x4000000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000000), UInt64(0x4000000000000000), UInt64(0xc000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([9])))
     check("multiply_special", multiply_special,
           noun(List[UInt64]([UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff8000000000000), UInt64(0x0000000000000002), UInt64(0xfff0000000000000), UInt64(0x7ff8000000000000)]), List[Int]([9])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # divide_scalars
-    var divide_scalars = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0xc01c000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x4008000000000000)]), List[Int]()))
+    var divide_scalars = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0xc01c000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x4008000000000000)]), List[Int]()))
     check("divide_scalars", divide_scalars,
           noun(List[UInt64]([UInt64(0xc002aaaaaaaaaaab)]), List[Int]()),
           List[Float64]([0.0]))
 
     # divide_scalar_left
-    var divide_scalar_left = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var divide_scalar_left = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("divide_scalar_left", divide_scalar_left,
           noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0xbff0000000000000), UInt64(0xbfe0000000000000), UInt64(0xbfd0000000000000), UInt64(0xbfc0000000000000), UInt64(0xbfb0000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # divide_scalar_right
-    var divide_scalar_right = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()))
+    var divide_scalar_right = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xc000000000000000)]), List[Int]()))
     check("divide_scalar_right", divide_scalar_right,
           noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0xbff0000000000000), UInt64(0xc000000000000000), UInt64(0xc010000000000000), UInt64(0xc020000000000000), UInt64(0xc030000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # divide_row_left
-    var divide_row_left = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+    var divide_row_left = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
     check("divide_row_left", divide_row_left,
           noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x3ff0000000000000), UInt64(0xbfe8000000000000), UInt64(0xbfb0000000000000), UInt64(0x3fc0000000000000), UInt64(0xbfb8000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # divide_row_right
-    var divide_row_right = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
+    var divide_row_right = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
     check("divide_row_right", divide_row_right,
           noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0x3ff0000000000000), UInt64(0xbff5555555555555), UInt64(0xc030000000000000), UInt64(0x4020000000000000), UInt64(0xc025555555555555)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # divide_rank3
-    var divide_rank3 = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 2, 1])))
+    var divide_rank3 = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 1, 3])), noun(List[UInt64]([UInt64(0xc000000000000000), UInt64(0x4008000000000000)]), List[Int]([1, 2, 1])))
     check("divide_rank3", divide_rank3,
           noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0xbff0000000000000), UInt64(0xc000000000000000), UInt64(0x3fd5555555555555), UInt64(0x3fe5555555555555), UInt64(0x3ff5555555555555), UInt64(0xc010000000000000), UInt64(0xc020000000000000), UInt64(0xc030000000000000), UInt64(0x4005555555555555), UInt64(0x4015555555555555), UInt64(0x4025555555555555)]), List[Int]([2, 2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # divide_empty
-    var divide_empty = Expr["numpy_divide"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
+    var divide_empty = Expr["numpy.divide"].dyad(noun(List[UInt64](), List[Int]([2, 0, 3])), noun(List[UInt64]([UInt64(0xbfe0000000000000), UInt64(0x4000000000000000), UInt64(0xc008000000000000)]), List[Int]([3])))
     check("divide_empty", divide_empty,
           noun(List[UInt64](), List[Int]([2, 0, 3])),
           List[Float64]())
 
     # divide_special
-    var divide_special = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000001), UInt64(0x7fefffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])), noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x4000000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000000), UInt64(0x4000000000000000), UInt64(0xc000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([9])))
+    var divide_special = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0xbff0000000000000), UInt64(0x3ff0000000000000), UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000001), UInt64(0x7fefffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])), noun(List[UInt64]([UInt64(0x0000000000000000), UInt64(0x8000000000000000), UInt64(0x8000000000000000), UInt64(0x4000000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000000), UInt64(0x4000000000000000), UInt64(0xc000000000000000), UInt64(0x3ff0000000000000)]), List[Int]([9])))
     check("divide_special", divide_special,
           noun(List[UInt64]([UInt64(0xfff0000000000000), UInt64(0xfff0000000000000), UInt64(0x7ff8000000000000), UInt64(0x8000000000000000), UInt64(0x7ff8000000000000), UInt64(0x7ff0000000000000), UInt64(0x0000000000000000), UInt64(0xffdfffffffffffff), UInt64(0x7ff8000000000000)]), List[Int]([9])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # pipeline_add
-    var pipeline_add = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x4024000000000000), UInt64(0x4034000000000000), UInt64(0x403e000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4008000000000000), UInt64(0x4014000000000000), UInt64(0x4020000000000000)]), List[Int]([2, 3])))
+    var pipeline_add = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x4024000000000000), UInt64(0x4034000000000000), UInt64(0x403e000000000000)]), List[Int]([3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4008000000000000), UInt64(0x4014000000000000), UInt64(0x4020000000000000)]), List[Int]([2, 3])))
     check("pipeline_add", pipeline_add,
           noun(List[UInt64]([UInt64(0x4026000000000000), UInt64(0x4036000000000000), UInt64(0x4041000000000000), UInt64(0x402a000000000000), UInt64(0x4039000000000000), UInt64(0x4043000000000000)]), List[Int]([2, 3])),
           List[Float64]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
 
     # pipeline_diff_axis1
-    var pipeline_diff_axis1 = Expr["numpy_diff axis 1"].monad(pipeline_add)
+    var pipeline_diff_axis1 = Expr["numpy.diff axis 1"].monad(pipeline_add)
     check("pipeline_diff_axis1", pipeline_diff_axis1,
           noun(List[UInt64]([UInt64(0x4026000000000000), UInt64(0x4028000000000000), UInt64(0x4028000000000000), UInt64(0x402a000000000000)]), List[Int]([2, 2])),
           List[Float64]([0.0, 0.0, 0.0, 0.0]))
 
     # pipeline_sum_axis1
-    var pipeline_sum_axis1 = Expr["numpy_sum axis 1"].monad(pipeline_diff_axis1)
+    var pipeline_sum_axis1 = Expr["numpy.sum axis 1"].monad(pipeline_diff_axis1)
     check("pipeline_sum_axis1", pipeline_sum_axis1,
           noun(List[UInt64]([UInt64(0x4037000000000000), UInt64(0x4039000000000000)]), List[Int]([2])),
           List[Float64]([4.085620730620578e-14, 4.440892098500628e-14]))
 
     # add_incompatible_trailing_axis: NumPy raises ValueError.
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
+        _ = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
 
     # add_incompatible_leading_axis: NumPy raises ValueError.
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000)]), List[Int]([3, 1])))
+        _ = Expr["numpy.add"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4008000000000000)]), List[Int]([3, 1])))
 
     # diff_axis_too_high: NumPy raises AxisError.
     with assert_raises(contains="numpy axis out of range"):
-        _ = Expr["numpy_diff axis 2"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+        _ = Expr["numpy.diff axis 2"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
 
     # diff_axis_too_negative: NumPy raises AxisError.
     with assert_raises(contains="numpy axis out of range"):
-        _ = Expr["numpy_diff axis _3"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+        _ = Expr["numpy.diff axis _3"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
 
     # diff_scalar: NumPy raises ValueError.
     with assert_raises(contains="numpy_diff requires an array"):
-        _ = Expr["numpy_diff"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000)]), List[Int]()))
+        _ = Expr["numpy.diff"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000)]), List[Int]()))
 
     # sum_axis_too_high: NumPy raises AxisError.
     with assert_raises(contains="numpy axis out of range"):
-        _ = Expr["numpy_sum axis 2"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+        _ = Expr["numpy.sum axis 2"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
 
     # sum_axis_too_negative: NumPy raises AxisError.
     with assert_raises(contains="numpy axis out of range"):
-        _ = Expr["numpy_sum axis _3"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
+        _ = Expr["numpy.sum axis _3"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])))
 
     # sum_scalar_bad_axis: NumPy raises AxisError.
     with assert_raises(contains="numpy axis out of range"):
-        _ = Expr["numpy_sum axis 1"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000)]), List[Int]()))
+        _ = Expr["numpy.sum axis 1"].monad(noun(List[UInt64]([UInt64(0x3ff0000000000000)]), List[Int]()))
 
     # subtract_incompatible: NumPy raises ValueError.
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
+        _ = Expr["numpy.subtract"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
 
     # multiply_incompatible: NumPy raises ValueError.
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
+        _ = Expr["numpy.multiply"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
 
     # divide_incompatible: NumPy raises ValueError.
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
+        _ = Expr["numpy.divide"].dyad(noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000), UInt64(0x4010000000000000), UInt64(0x4020000000000000), UInt64(0x4030000000000000), UInt64(0x4040000000000000)]), List[Int]([2, 3])), noun(List[UInt64]([UInt64(0x3ff0000000000000), UInt64(0x4000000000000000)]), List[Int]([2])))
 
     # The original qualified, composed literal phrase survives description.
-    assert_equal(Expr["numpy_sum axis 1 numpy_diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy_add 10.0 20.0 30.0"].describe(),
-                 "monad(numpy_sum axis 1, monad(numpy_diff axis 1, dyad(numpy_add, dyad(shape-reshape, 2 3, 1.0 2.0 4.0 3.0 5.0 8.0), 10.0 20.0 30.0)))")
-    check("pipeline_literal", Expr["numpy_sum axis 1 numpy_diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy_add 10.0 20.0 30.0"].value(),
+    assert_equal(Expr["numpy.sum axis 1 numpy.diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy.add 10.0 20.0 30.0"].describe(),
+                 "monad(numpy.sum axis 1, monad(numpy.diff axis 1, dyad(numpy.add, dyad(shape-reshape, 2 3, 1.0 2.0 4.0 3.0 5.0 8.0), 10.0 20.0 30.0)))")
+    check("pipeline_literal", Expr["numpy.sum axis 1 numpy.diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy.add 10.0 20.0 30.0"].value(),
           noun(List[UInt64]([UInt64(0x4037000000000000), UInt64(0x4039000000000000)]), List[Int]([2])),
           List[Float64]([4.085620730620578e-14, 4.440892098500628e-14]))
 

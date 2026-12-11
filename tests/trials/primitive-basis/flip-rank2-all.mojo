@@ -1,4 +1,4 @@
-"""Verify rank-2 flip-all index construction against numpy_flip and gather."""
+"""Verify rank-2 flip-all index construction against numpy.flip and gather."""
 from std.collections import List
 from std.testing import assert_equal
 

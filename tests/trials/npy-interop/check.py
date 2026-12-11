@@ -15,7 +15,7 @@ import mojj as jj
 import numpy as np
 
 
-PHRASE = "numpy_mean axis 0 samples"
+PHRASE = "numpy.mean axis 0 samples"
 # Rows are samples; columns are three synthetic measurement channels.
 # Binary fractions keep every partial sum exact for this small fixture.
 SAMPLES = (

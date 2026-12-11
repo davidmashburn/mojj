@@ -31,7 +31,7 @@ def main() raises:
     comptime two = UInt64(0x4000000000000000)
     comptime neg_two = UInt64(0xc000000000000000)
 
-    assert_equal(Expr["numpy_copysign"].describe(), "numpy_copysign")
+    assert_equal(Expr["numpy.copysign"].describe(), "numpy.copysign")
 
     for pair in List[Tuple[UInt64, UInt64, UInt64]]([
         (one, neg_zero, neg_one),
@@ -42,7 +42,7 @@ def main() raises:
         (one, neg_inf, neg_one),
     ]):
         check_bits(
-            Expr["numpy_copysign"].dyad(
+            Expr["numpy.copysign"].dyad(
                 noun(List[UInt64]([pair[0]]), List[Int]()),
                 noun(List[UInt64]([pair[1]]), List[Int]()),
             ),
@@ -50,17 +50,17 @@ def main() raises:
         )
 
     check_bits(
-        Expr["numpy_copysign"].dyad(noun(List[UInt64]([quiet_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
+        Expr["numpy.copysign"].dyad(noun(List[UInt64]([quiet_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
         quiet_nan,
     )
     check_bits(
-        Expr["numpy_copysign"].dyad(noun(List[UInt64]([payload_nan]), List[Int]()), noun(List[UInt64]([neg_one]), List[Int]())),
+        Expr["numpy.copysign"].dyad(noun(List[UInt64]([payload_nan]), List[Int]()), noun(List[UInt64]([neg_one]), List[Int]())),
         payload_nan | UInt64(1) << 63,
     )
 
     var left = noun(List[UInt64]([one, neg_two]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([neg_zero, one]), List[Int]([2]))
-    var broadcasted = Expr["numpy_copysign"].dyad(left, right)
+    var broadcasted = Expr["numpy.copysign"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), neg_one)
     check_bits(Noun(broadcasted.float_values[1]), one)
@@ -69,22 +69,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_copysign"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.copysign"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_copysign"].dyad(left, right)
+    var owned = Expr["numpy.copysign"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), one)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), neg_zero)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_copysign"].dyad(
+        _ = Expr["numpy.copysign"].dyad(
             noun(List[UInt64]([one, two, UInt64(0x4008000000000000)]), List[Int]([3])),
             noun(List[UInt64]([one, two]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_copysign requires two arguments"):
-        _ = Expr["numpy_copysign"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.copysign"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_copysign"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_copysign axis 0"].ast.error != ""
+        _ = Expr["numpy.copysign"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.copysign axis 0"].ast.error != ""

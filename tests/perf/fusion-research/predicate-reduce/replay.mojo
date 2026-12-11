@@ -70,11 +70,11 @@ def main() raises:
         _ = numpy_count_nonzero(Squared.monad(Noun(List[Int]([1, Int.MAX]))))
     assert_true(numpy_any(Squared.monad(Noun(List[Int]([0, 3])))).bool_value)
     with assert_raises(contains="Int overflow in square"):
-        _ = Expr["numpy_any of square"].monad(Noun(List[Int]([1, Int.MAX])))
+        _ = Expr["numpy.any of square"].monad(Noun(List[Int]([1, Int.MAX])))
     with assert_raises(contains="Int overflow in square"):
-        _ = Expr["numpy_all of square"].monad(Noun(List[Int]([0, Int.MAX])))
+        _ = Expr["numpy.all of square"].monad(Noun(List[Int]([0, Int.MAX])))
     with assert_raises(contains="Int overflow in square"):
-        _ = Expr["numpy_count_nonzero of square"].monad(Noun(List[Int]([1, Int.MAX])))
+        _ = Expr["numpy.count_nonzero of square"].monad(Noun(List[Int]([1, Int.MAX])))
     var f = Noun(0.0)
     f.int_values.append(1)
     diagnostics(f, "malformed Float64 noun storage")

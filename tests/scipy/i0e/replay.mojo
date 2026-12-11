@@ -27,7 +27,7 @@ def check_value(got: Float64, expected: UInt64, max_steps: UInt64) raises:
 def check_point(x: UInt64, mathematical: UInt64, scipy: UInt64) raises:
     var value = bitcast[DType.float64](x)
     for got in [I0e.apply(value), scipy_special_i0e(Noun(value)).as_float(),
-                Expr["scipy_special_i0e"].monad(Noun(value)).as_float()]:
+                Expr["scipy.special.i0e"].monad(Noun(value)).as_float()]:
         if value == 0.0:
             assert_equal(bitcast[DType.uint64](got), UInt64(0x3ff0000000000000))
         check_value(got, mathematical, 8)
@@ -51,28 +51,28 @@ def check_shapes() raises:
         var values = Noun(lanes).with_shape(dims)
         var want = Noun(outputs).with_shape(dims)
         same(scipy_special_i0e(values), want)
-        same(Expr["scipy_special_i0e"].monad(values), want)
-        same(Expr["scipy_special_i0e of numpy_positive"].monad(values), want)
+        same(Expr["scipy.special.i0e"].monad(values), want)
+        same(Expr["scipy.special.i0e of numpy.positive"].monad(values), want)
         var owned = scipy_special_i0e(values)
         owned.float_values[0] = 42.0
         assert_equal(values.float_values[0], 0.0)
     for dims in [List[Int]([0]), List[Int]([0, 3]), List[Int]([2, 0]), List[Int]([2, 0, 3])]:
         var empty = Noun(List[Float64]()).with_shape(dims)
         same(scipy_special_i0e(empty), empty)
-        same(Expr["scipy_special_i0e"].monad(empty), empty)
-        same(Expr["scipy_special_i0e of numpy_positive"].monad(empty), empty)
+        same(Expr["scipy.special.i0e"].monad(empty), empty)
+        same(Expr["scipy.special.i0e of numpy.positive"].monad(empty), empty)
     for value in [Noun(1), Noun(List[Int]([0, 1]))]:
         with assert_raises(contains="Float64"):
             _ = scipy_special_i0e(value)
         with assert_raises(contains="Float64"):
-            _ = Expr["scipy_special_i0e"].monad(value)
+            _ = Expr["scipy.special.i0e"].monad(value)
     with assert_raises(contains="scipy_special_i0e requires one argument"):
-        _ = Expr["scipy_special_i0e"].dyad(Noun(0.25), Noun(0.75))
-    comptime assert Expr["scipy_special_i0e axis 0"].ast.error != ""
+        _ = Expr["scipy.special.i0e"].dyad(Noun(0.25), Noun(0.75))
+    comptime assert Expr["scipy.special.i0e axis 0"].ast.error != ""
     assert_equal(I0e.describe(), "i0e")
-    assert_equal(Expr["scipy_special_i0e"].describe(), "scipy_special_i0e")
-    assert_equal(Expr["scipy_special_i0e of numpy_positive"].describe(),
-                 "compose_all(scipy_special_i0e, numpy_positive)")
+    assert_equal(Expr["scipy.special.i0e"].describe(), "scipy.special.i0e")
+    assert_equal(Expr["scipy.special.i0e of numpy.positive"].describe(),
+                 "compose_all(scipy.special.i0e, numpy.positive)")
 
 
 def check_registry() raises:

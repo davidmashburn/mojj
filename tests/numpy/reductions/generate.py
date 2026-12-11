@@ -45,7 +45,8 @@ for label, pattern, shape, axes in cases:
     for axis in axes:
         for fun in (np.sum, np.mean, np.prod):
             op = 'numpy_' + fun.__name__
-            phrase = op if axis is None else f'{op} axis {str(axis).replace("-", "_")}'
+            word = 'numpy.' + fun.__name__
+            phrase = word if axis is None else f'{word} axis {str(axis).replace("-", "_")}'
             args = 'y' if axis is None else f'y, {axis}'
             with warnings.catch_warnings(), np.errstate(all='ignore'):
                 warnings.simplefilter('ignore', RuntimeWarning)

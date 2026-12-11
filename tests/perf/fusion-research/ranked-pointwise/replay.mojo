@@ -7,10 +7,10 @@ from mojj import Expr, Noun, numpy_absolute, numpy_diff, numpy_sin, numpy_sum
 from mojj.strings import _Verb
 
 
-comptime affine = "(numpy_subtract bind 1.0) of (10.0 bind numpy_multiply)"
-comptime roots = "numpy_absolute of (numpy_sqrt of numpy_absolute)"
-comptime trig = "numpy_cos of (numpy_absolute of numpy_sin)"
-comptime odds = "scipy_special_expit of (numpy_add bind 0.25)"
+comptime affine = "(numpy.subtract bind 1.0) of (10.0 bind numpy.multiply)"
+comptime roots = "numpy.absolute of (numpy.sqrt of numpy.absolute)"
+comptime trig = "numpy.cos of (numpy.absolute of numpy.sin)"
+comptime odds = "scipy.special.expit of (numpy.add bind 0.25)"
 
 
 def eager[phrase: StringLiteral, stage: Int = 0](y: Noun) raises -> Noun:
@@ -57,41 +57,41 @@ def compare[phrase: StringLiteral](y: Noun) raises:
 
 
 def unary[word: StringLiteral](y: Noun) raises:
-    compare[word + " of (numpy_multiply bind 1.0)"](y)
-    compare["(numpy_add bind 0.25) of " + word](y)
+    compare[word + " of (numpy.multiply bind 1.0)"](y)
+    compare["(numpy.add bind 0.25) of " + word](y)
 
 
 def words(y: Noun) raises:
-    unary["numpy_exp"](y)
-    unary["numpy_log"](y)
-    unary["numpy_expm1"](y)
-    unary["numpy_log1p"](y)
-    unary["numpy_sqrt"](y)
-    unary["numpy_absolute"](y)
-    unary["numpy_sin"](y)
-    unary["numpy_cos"](y)
-    unary["numpy_tanh"](y)
-    unary["scipy_special_expit"](y)
-    unary["scipy_special_erf"](y)
-    unary["scipy_special_erfc"](y)
-    unary["scipy_special_log_expit"](y)
-    unary["scipy_special_ndtr"](y)
+    unary["numpy.exp"](y)
+    unary["numpy.log"](y)
+    unary["numpy.expm1"](y)
+    unary["numpy.log1p"](y)
+    unary["numpy.sqrt"](y)
+    unary["numpy.absolute"](y)
+    unary["numpy.sin"](y)
+    unary["numpy.cos"](y)
+    unary["numpy.tanh"](y)
+    unary["scipy.special.expit"](y)
+    unary["scipy.special.erf"](y)
+    unary["scipy.special.erfc"](y)
+    unary["scipy.special.log_expit"](y)
+    unary["scipy.special.ndtr"](y)
 
 
 def cases(y: Noun) raises:
-    compare["numpy_absolute of (numpy_multiply bind _1.0)"](y)
-    compare["numpy_absolute of (numpy_divide bind 1.0)"](y)
-    compare["numpy_absolute of (numpy_subtract bind 0.0)"](y)
-    compare["numpy_absolute of (numpy_add bind _0.0)"](y)
-    compare["numpy_absolute of (plus bind _0.0)"](y)
+    compare["numpy.absolute of (numpy.multiply bind _1.0)"](y)
+    compare["numpy.absolute of (numpy.divide bind 1.0)"](y)
+    compare["numpy.absolute of (numpy.subtract bind 0.0)"](y)
+    compare["numpy.absolute of (numpy.add bind _0.0)"](y)
+    compare["numpy.absolute of (plus bind _0.0)"](y)
     compare[affine](y)
     compare[roots](y)
     compare[trig](y)
     compare[odds](y)
-    compare["(numpy_divide bind 0.0) of (numpy_subtract bind 7.0)"](y)
-    compare["(0.0 bind numpy_divide) of (1.0 bind numpy_subtract)"](y)
+    compare["(numpy.divide bind 0.0) of (numpy.subtract bind 7.0)"](y)
+    compare["(0.0 bind numpy.divide) of (1.0 bind numpy.subtract)"](y)
     compare["(1 bind plus) of (plus bind _9007199254740993)"](y)
-    compare["(plus bind _0.5) of numpy_sqrt"](y)
+    compare["(plus bind _0.5) of numpy.sqrt"](y)
 
 
 def main() raises:
@@ -143,9 +143,9 @@ def main() raises:
     all_bits.set_shape([17, 241])
     words(all_bits)
     cases(all_bits)
-    compare["numpy_cos of numpy_absolute"](all_bits)
-    compare["numpy_absolute of numpy_sqrt"](all_bits)
-    compare["numpy_log1p of (numpy_absolute of numpy_expm1)"](all_bits)
+    compare["numpy.cos of numpy.absolute"](all_bits)
+    compare["numpy.absolute of numpy.sqrt"](all_bits)
+    compare["numpy.log1p of (numpy.absolute of numpy.expm1)"](all_bits)
 
     var y = Noun(List[Float64]([1., -2., 3., -4., 5., -6.])).with_shape([2, 3])
     assert_true(R.accepts(y))
@@ -171,7 +171,7 @@ def main() raises:
     # J scalar agreement can succeed on unused foreign storage. Eligibility
     # must leave this decision to its actual first word.
     y.bool_values.append(True)
-    compare["numpy_sqrt of (1 bind plus)"](y)
+    compare["numpy.sqrt of (1 bind plus)"](y)
     var ints = Noun(List[Int]([1, 2, 3, 4])).with_shape([2, 2])
     compare[affine](ints)
     compare[trig](ints)
@@ -180,10 +180,10 @@ def main() raises:
     scalar.float_values.append(7.)
     compare[roots](scalar)
     var m = Noun(List[Float64]([1., 2., 4., 8., 16., 32.])).with_shape([2, 3])
-    comptime difference = "numpy_diff axis 0 of numpy_sin"
+    comptime difference = "numpy.diff axis 0 of numpy.sin"
     comptime Diff = _Verb[difference, Expr[difference].ast.root].Region
     assert_true(not Diff.accepts(m))
     same(Expr[difference].monad(m), numpy_diff(numpy_sin(m), 0))
-    same(Expr["numpy_diff of numpy_absolute"].monad(m), numpy_diff(numpy_absolute(m)))
-    same(Expr["numpy_sum of numpy_sin"].monad(m), numpy_sum(numpy_sin(m)))
+    same(Expr["numpy.diff of numpy.absolute"].monad(m), numpy_diff(numpy_absolute(m)))
+    same(Expr["numpy.sum of numpy.sin"].monad(m), numpy_sum(numpy_sin(m)))
     print("ranked pointwise public/eager replay passed")

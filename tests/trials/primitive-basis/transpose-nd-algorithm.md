@@ -69,7 +69,7 @@ source atom `94`.
 ## Native witness
 
 [transpose-rank4.mojo](transpose-rank4.mojo) compares shape, dtype and
-values with `numpy_transpose` on Int64 inputs for all 24 permutations of
+values with `numpy.transpose` on Int64 inputs for all 24 permutations of
 each of the 16 shapes with extents in `{0, 1}`. Only the all-ones shape
 contains an atom, so the trial also checks all permutations of
 `(2, 3, 4, 5)` with distinct atoms and pins the worked example. Run it

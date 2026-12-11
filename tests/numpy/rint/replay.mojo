@@ -18,10 +18,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_rint"].describe(), "numpy_rint")
+    assert_equal(Expr["numpy.rint"].describe(), "numpy.rint")
     var xs = Noun(List[Float64]([-1.5, -1., -0., 0., 1.5, 2.5, -2.5]))
     check_float(numpy_rint(xs), Noun(List[Float64]([-2., -1., -0., 0., 2., 2., -2.])))
-    check_float(Expr["numpy_rint"].monad(xs), Noun(List[Float64]([-2., -1., -0., 0., 2., 2., -2.])))
+    check_float(Expr["numpy.rint"].monad(xs), Noun(List[Float64]([-2., -1., -0., 0., 2., 2., -2.])))
 
     check_float(numpy_rint(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000))))
     check_float(numpy_rint(Noun(bitcast[DType.float64](UInt64(0xfff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0xfff0000000000000))))
@@ -37,14 +37,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_rint(empty), empty)
-    check_float(Expr["numpy_rint"].monad(empty), empty)
+    check_float(Expr["numpy.rint"].monad(empty), empty)
 
     var owned = numpy_rint(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 2.5)
 
     with assert_raises(contains="numpy_rint requires one argument"):
-        _ = Expr["numpy_rint"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_rint axis 0"].ast.error != ""
+        _ = Expr["numpy.rint"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.rint axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_rint"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.rint"].monad(Noun(List[Int]([1, 2])))

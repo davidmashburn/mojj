@@ -14,10 +14,10 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_cbrt"].describe(), "numpy_cbrt")
+    assert_equal(Expr["numpy.cbrt"].describe(), "numpy.cbrt")
     var xs = Noun(List[Float64]([-8., -1., -0., 0., 1., 8., 27.]))
     check_float(numpy_cbrt(xs), Noun(List[Float64]([-2., -1., -0., 0., 1., 2., 3.])))
-    check_float(Expr["numpy_cbrt"].monad(xs), Noun(List[Float64]([-2., -1., -0., 0., 1., 2., 3.])))
+    check_float(Expr["numpy.cbrt"].monad(xs), Noun(List[Float64]([-2., -1., -0., 0., 1., 2., 3.])))
 
     check_float(numpy_cbrt(Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0x7ff0000000000000))))
     check_float(numpy_cbrt(Noun(bitcast[DType.float64](UInt64(0xfff0000000000000)))), Noun(bitcast[DType.float64](UInt64(0xfff0000000000000))))
@@ -33,14 +33,14 @@ def main() raises:
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_cbrt(empty), empty)
-    check_float(Expr["numpy_cbrt"].monad(empty), empty)
+    check_float(Expr["numpy.cbrt"].monad(empty), empty)
 
     var owned = numpy_cbrt(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 8.)
 
     with assert_raises(contains="numpy_cbrt requires one argument"):
-        _ = Expr["numpy_cbrt"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_cbrt axis 0"].ast.error != ""
+        _ = Expr["numpy.cbrt"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.cbrt axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_cbrt"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.cbrt"].monad(Noun(List[Int]([1, 2])))

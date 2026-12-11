@@ -47,8 +47,9 @@ def main():
     with np.errstate(all="ignore"):
         for word, op in ops.items():
             ulps = 0 if word in {"numpy_absolute", "numpy_sqrt"} else 4
+            phrase = "scipy.special.expit" if word == "scipy_special_expit" else "numpy." + op.__name__
             lines.extend([
-                f'    check_word["{word}", jj.{word}](',
+                f'    check_word["{phrase}", jj.{word}](',
                 f"        inputs, vector({bits(op(inputs))}), {ulps},",
                 "    )",
             ])

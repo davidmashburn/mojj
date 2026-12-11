@@ -43,9 +43,9 @@ def numpy_exact(
     axis_dims: List[Int], axis_values: List[Float64],
 ) raises:
     exact(jj.numpy_mean(y), dims, values)
-    exact(jj.Expr["numpy_mean"].monad(y), dims, values)
+    exact(jj.Expr["numpy.mean"].monad(y), dims, values)
     exact(jj.numpy_mean(y, 0), axis_dims, axis_values)
-    exact(jj.Expr["numpy_mean axis 0"].monad(y), axis_dims, axis_values)
+    exact(jj.Expr["numpy.mean axis 0"].monad(y), axis_dims, axis_values)
 
 
 def check_vector_and_matrix() raises:
@@ -67,25 +67,25 @@ def check_empty() raises:
     nans(jj.Expr["+/ % #"].monad(empty), [], 1)
     nans(Mean.monad(empty), [], 1)
     nans(jj.numpy_mean(empty), [], 1)
-    nans(jj.Expr["numpy_mean"].monad(empty), [], 1)
+    nans(jj.Expr["numpy.mean"].monad(empty), [], 1)
     nans(jj.numpy_mean(empty, 0), [], 1)
-    nans(jj.Expr["numpy_mean axis 0"].monad(empty), [], 1)
+    nans(jj.Expr["numpy.mean axis 0"].monad(empty), [], 1)
 
     var no_rows = empty.with_shape([0, 3])
     nans(jj.Expr["mean"].monad(no_rows), [3], 3)
     nans(jj.Expr["+/ % #"].monad(no_rows), [3], 3)
     nans(Mean.monad(no_rows), [3], 3)
     nans(jj.numpy_mean(no_rows), [], 1)
-    nans(jj.Expr["numpy_mean"].monad(no_rows), [], 1)
+    nans(jj.Expr["numpy.mean"].monad(no_rows), [], 1)
     nans(jj.numpy_mean(no_rows, 0), [3], 3)
-    nans(jj.Expr["numpy_mean axis 0"].monad(no_rows), [3], 3)
+    nans(jj.Expr["numpy.mean axis 0"].monad(no_rows), [3], 3)
 
     var no_columns = empty.with_shape([2, 0])
     fork_exact(no_columns, [0], [])
     nans(jj.numpy_mean(no_columns), [], 1)
-    nans(jj.Expr["numpy_mean"].monad(no_columns), [], 1)
+    nans(jj.Expr["numpy.mean"].monad(no_columns), [], 1)
     exact(jj.numpy_mean(no_columns, 0), [0], [])
-    exact(jj.Expr["numpy_mean axis 0"].monad(no_columns), [0], [])
+    exact(jj.Expr["numpy.mean axis 0"].monad(no_columns), [0], [])
     print("Empty Float64: [0] all -> [] NaN; [0,3] fork/axis=0 -> [3] NaNs, default -> [] NaN; [2,0] fork/axis=0 -> [0] empty, default -> [] NaN.")
 
 
@@ -114,11 +114,11 @@ def reject_numpy_nonfloat(y: jj.Noun) raises:
     with assert_raises(contains="require Float64"):
         _ = jj.numpy_mean(y)
     with assert_raises(contains="require Float64"):
-        _ = jj.Expr["numpy_mean"].monad(y)
+        _ = jj.Expr["numpy.mean"].monad(y)
     with assert_raises(contains="require Float64"):
         _ = jj.numpy_mean(y, 0)
     with assert_raises(contains="require Float64"):
-        _ = jj.Expr["numpy_mean axis 0"].monad(y)
+        _ = jj.Expr["numpy.mean axis 0"].monad(y)
 
 
 def check_domain() raises:
@@ -133,11 +133,11 @@ def check_domain() raises:
     var scalar = jj.Noun(Float64(-0.0))
     fork_exact(scalar, [], [-0.0])
     exact(jj.numpy_mean(scalar), [], [0.0])
-    exact(jj.Expr["numpy_mean"].monad(scalar), [], [0.0])
+    exact(jj.Expr["numpy.mean"].monad(scalar), [], [0.0])
     with assert_raises(contains="axis out of range"):
         _ = jj.numpy_mean(scalar, 0)
     with assert_raises(contains="axis out of range"):
-        _ = jj.Expr["numpy_mean axis 0"].monad(scalar)
+        _ = jj.Expr["numpy.mean axis 0"].monad(scalar)
     print("Int [1,2,3,4]/Bool [true,false,true]: fork -> Float64 2.5/2/3; both numpy candidates reject (require Float64).")
     print("Float64 scalar -0.0: fork -> -0.0, numpy default -> +0.0, numpy axis=0 rejects (axis out of range).")
 

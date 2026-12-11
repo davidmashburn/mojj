@@ -22,7 +22,7 @@ from .arrays import (
 )
 from .circle import Circle
 from .numpy_unary import UnaryRegistry
-from ._scientific_names import NUMPY_SUM, SCIPY_SPECIAL_ENTR
+from ._scientific_names import scientific_name
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
 from .dense import Diagonal, Matmul, Solve
@@ -132,10 +132,10 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
     comptime has_axis = Self.current.a != 0 and Self.current.kind.accepts_axis()
     comptime axis = Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0
-    comptime predicate = predicate_index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
-    comptime entropy_dyad = dyad_index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_DYAD else 0
-    comptime unary_index = UnaryRegistry.index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
-    comptime reduction = reduction_index(Self.ast.name_at(Self.current.position)) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
+    comptime predicate = predicate_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
+    comptime entropy_dyad = dyad_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_DYAD else 0
+    comptime unary_index = UnaryRegistry.index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
+    comptime reduction = reduction_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
     # Match Kind's indices. Parser-only kinds occupy slots but never execute as
     # verbs. Each selected type keeps its own ranks, kernels, and description.
     comptime Implementation = _VerbAt[
@@ -337,13 +337,29 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     @staticmethod
     def describe() -> String:
         comptime name = Self.ast.name_at(Self.current.position)
-        comptime if Self.current.kind == Kind.NUMPY_SUM and name == NUMPY_SUM:
+        comptime scientific = (
+            Self.current.kind.accepts_axis()
+            or Self.current.kind == Kind.SCIENTIFIC_UNARY
+            or Self.current.kind == Kind.SCIENTIFIC_PREDICATE
+            or Self.current.kind == Kind.SCIENTIFIC_DYAD
+            or Self.current.kind == Kind.NUMPY_ADD
+            or Self.current.kind == Kind.NUMPY_SUBTRACT
+            or Self.current.kind == Kind.NUMPY_MULTIPLY
+            or Self.current.kind == Kind.NUMPY_DIVIDE
+            or Self.current.kind == Kind.NUMPY_CONVOLVE
+            or Self.current.kind == Kind.NUMPY_CORRELATE
+            or Self.current.kind == Kind.NUMPY_GRADIENT
+            or Self.current.kind == Kind.NUMPY_SEARCHSORTED
+            or Self.current.kind == Kind.NUMPY_FLIPUD
+            or Self.current.kind == Kind.NUMPY_FLIPLR
+            or Self.current.kind == Kind.NUMPY_TRANSPOSE
+            or Self.current.kind == Kind.NUMPY_TAKE
+        )
+        comptime if scientific and scientific_name(name) != name:
             var description = name
             comptime if Self.has_axis:
                 description += " axis " + String(Self.axis).replace("-", "_")
             return description^
-        elif Self.current.kind == Kind.SCIENTIFIC_UNARY and name == SCIPY_SPECIAL_ENTR:
-            return name
         else:
             return Self.Implementation.describe()
 

@@ -59,11 +59,11 @@ def make_cases(module, baseline, seed):
                 source = "A"
                 arguments = {"A": matrix}
                 if add:
-                    source += " numpy_add v"
+                    source += " numpy.add v"
                     arguments["v"] = np.linspace(-.001, .001, columns)
                 if diff:
-                    source = f"numpy_diff axis {axis} {source}"
-                source = f"numpy_{reducer} axis {axis} {source}"
+                    source = f"numpy.diff axis {axis} {source}"
+                source = f"numpy.{reducer} axis {axis} {source}"
                 borrow = module.prepare(source)
                 owned = baseline.prepare(source) if baseline else owned_control(module, source)
                 # Check which entry point each prepared callable actually selects.

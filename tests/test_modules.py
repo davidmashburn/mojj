@@ -63,12 +63,15 @@ class ModuleTest(unittest.TestCase):
         return subprocess.run([CLI, "run", path, *options], cwd=ROOT,
                               text=True, capture_output=True, timeout=timeout)
 
-    def test_scientific_pilot_in_main_imported_modules_and_stdin(self):
+    def test_scientific_words_in_main_imported_modules_and_stdin(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "stats.mojj").write_text("""numpy is 7
 scipy is 8
 axis is 9
+numpy_sum is 10
+scipy_special_entr is increment
+modifier numpy_square f is f of f
 columnSums is numpy.sum axis 0
 entropyTerms is numpy.sum of scipy.special.entr
 """)
@@ -86,8 +89,12 @@ P is 0.125 0.25 0.625
 entropyTerms is numpy.sum of scipy.special.entr
 entropyTerms P
 stats.entropyTerms P
-(numpy_sum of scipy_special_entr) P
+(numpy.sum of scipy.special.entr) P
 :explain stats.entropyTerms
+stats.numpy_sum
+stats.scipy_special_entr 2
+increment stats.numpy_square 3
+numpy.sum A
 """
             for stdin in (False, True):
                 with self.subTest(stdin=stdin):
@@ -103,6 +110,7 @@ stats.entropyTerms P
                     self.assertEqual([(role, source[start:end]) for role, start, end in explanation["tokens"]], [
                         ("verb", "numpy.sum"), ("conjunction", "of"), ("verb", "scipy.special.entr"),
                     ])
+                    self.assertEqual(lines[9:], ["10", "3", "5", "21.0"])
 
     def test_scientific_paths_fail_exactly_and_recover(self):
         program = """numpy.sum is square
@@ -289,7 +297,7 @@ order
 
     def test_internal_name_collisions_axis_and_j_spellings(self):
         with tempfile.TemporaryDirectory() as directory:
-            (Path(directory) / "stats.mojj").write_text("value is 2\naxis is 9\ntotal is numpy_sum axis 0 1.0 2.0 3.0\n")
+            (Path(directory) / "stats.mojj").write_text("value is 2\naxis is 9\ntotal is numpy.sum axis 0 1.0 2.0 3.0\n")
             result = self.run_program(directory, """M1Xvalue is 40
 axis is 9
 import stats
@@ -298,7 +306,7 @@ stats.total
 M1Xvalue
 M2Xvalue is 50
 M2Xvalue
-numpy_sum axis 0 1.0 2.0 3.0
+numpy.sum axis 0 1.0 2.0 3.0
 import i
 import o
 i. 3

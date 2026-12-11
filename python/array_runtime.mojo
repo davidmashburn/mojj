@@ -9,6 +9,7 @@ from mojj.numpy_extrema import numpy_nanmax, numpy_nanmin, numpy_ptp
 from mojj.numpy_reductions import numpy_nanmean, numpy_nanprod, numpy_nansum
 from mojj.numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
 from mojj._scientific_dyad_words import SCIENTIFIC_DYADS, dyad_index
+from mojj._scientific_names import scientific_name
 from mojj._syntax import Kind, Node, Syntax
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
@@ -129,10 +130,10 @@ def _emit_truth_compose(tree: Syntax, index: Int, mut steps: List[UInt8]) raises
     var producer = tree.nodes[node.b]
     if consumer.kind != Kind.SCIENTIFIC_REDUCTION or producer.kind != Kind.SCIENTIFIC_PREDICATE:
         raise Error("unsupported scientific operation at byte " + String(node.position))
-    var reduction = reduction_index(tree.name_at(consumer.position))
+    var reduction = reduction_index(scientific_name(tree.name_at(consumer.position)))
     if reduction != 0 and reduction != 1 and reduction != 4:
         raise Error("unsupported scientific operation at byte " + String(consumer.position))
-    var predicate = predicate_index(tree.name_at(producer.position))
+    var predicate = predicate_index(scientific_name(tree.name_at(producer.position)))
     if predicate < 0 or predicate >= _PREDICATE_COUNT:
         raise Error("unsupported scientific operation at byte " + String(producer.position))
     steps.append(ArrayStep.SCIENTIFIC_PREDICATE.code)
@@ -200,7 +201,7 @@ def emit_array(
             else:
                 steps.append(UInt8(1))
         elif op.kind == Kind.SCIENTIFIC_DYAD:
-            var index = dyad_index(tree.name_at(op.position))
+            var index = dyad_index(scientific_name(tree.name_at(op.position)))
             if index < 0:
                 raise Error("unsupported scientific operation at byte " + String(op.position))
             steps.append(ArrayStep.SCIENTIFIC_DYAD.code)
@@ -241,16 +242,16 @@ def emit_array_monad(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
         return
     if op.kind == Kind.SCIENTIFIC_UNARY:
         steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
-        steps.append(UInt8(UnaryRegistry.index(tree.name_at(op.position))))
+        steps.append(UInt8(UnaryRegistry.index(scientific_name(tree.name_at(op.position)))))
         return
     elif op.kind == Kind.SCIENTIFIC_PREDICATE:
         steps.append(ArrayStep.SCIENTIFIC_PREDICATE.code)
-        steps.append(UInt8(predicate_index(tree.name_at(op.position))))
+        steps.append(UInt8(predicate_index(scientific_name(tree.name_at(op.position)))))
         return
     elif op.kind == Kind.SCIENTIFIC_REDUCTION:
         steps.append(ArrayStep.REDUCTION.code)
         steps.append(UInt8(Kind.SCIENTIFIC_REDUCTION.code))
-        steps.append(UInt8(reduction_index(tree.name_at(op.position))))
+        steps.append(UInt8(reduction_index(scientific_name(tree.name_at(op.position)))))
         if not op.a:
             steps.append(_NO_AXIS)
             return

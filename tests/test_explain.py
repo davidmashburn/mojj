@@ -55,90 +55,90 @@ class ExplainTest(unittest.TestCase):
                 self.assertEqual(compiler.call_count, 2)
 
     def test_signed_infinity_predicates(self):
-        for word in ("numpy_isposinf", "numpy_isneginf"):
+        for word in ("numpy.isposinf", "numpy.isneginf"):
             result = self.ranges(f"{word} A")
             self.assertEqual(result["tokens"], [["verb", 0, len(word)], ["noun", len(word) + 1, len(word) + 2]])
 
     def test_i0_composition(self):
-        phrase = "numpy_i0 of numpy_positive A"
+        phrase = "numpy.i0 of numpy.positive A"
         result = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
-            ("verb", "numpy_i0"), ("conjunction", "of"),
-            ("verb", "numpy_positive"), ("noun", "A"),
+            ("verb", "numpy.i0"), ("conjunction", "of"),
+            ("verb", "numpy.positive"), ("noun", "A"),
         ])
 
     def test_i0e_composition(self):
-        phrase = "scipy_special_i0e of numpy_positive A"
+        phrase = "scipy.special.i0e of numpy.positive A"
         result = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
-            ("verb", "scipy_special_i0e"), ("conjunction", "of"),
-            ("verb", "numpy_positive"), ("noun", "A"),
+            ("verb", "scipy.special.i0e"), ("conjunction", "of"),
+            ("verb", "numpy.positive"), ("noun", "A"),
         ])
 
     def test_i1_composition(self):
-        phrase = "scipy_special_i1 of numpy_positive A"
+        phrase = "scipy.special.i1 of numpy.positive A"
         result = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
-            ("verb", "scipy_special_i1"), ("conjunction", "of"),
-            ("verb", "numpy_positive"), ("noun", "A"),
+            ("verb", "scipy.special.i1"), ("conjunction", "of"),
+            ("verb", "numpy.positive"), ("noun", "A"),
         ])
 
     def test_i1e_composition(self):
-        phrase = "scipy_special_i1e of numpy_positive A"
+        phrase = "scipy.special.i1e of numpy.positive A"
         result = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
-            ("verb", "scipy_special_i1e"), ("conjunction", "of"),
-            ("verb", "numpy_positive"), ("noun", "A"),
+            ("verb", "scipy.special.i1e"), ("conjunction", "of"),
+            ("verb", "numpy.positive"), ("noun", "A"),
         ])
 
     def test_cbrt_composition(self):
-        phrase = "scipy_special_cbrt of numpy_positive A"
+        phrase = "scipy.special.cbrt of numpy.positive A"
         result = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
-            ("verb", "scipy_special_cbrt"), ("conjunction", "of"),
-            ("verb", "numpy_positive"), ("noun", "A"),
+            ("verb", "scipy.special.cbrt"), ("conjunction", "of"),
+            ("verb", "numpy.positive"), ("noun", "A"),
         ])
 
     def test_log1p_composition(self):
-        phrase = "scipy_special_log1p of numpy_positive A"
+        phrase = "scipy.special.log1p of numpy.positive A"
         result = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
-            ("verb", "scipy_special_log1p"), ("conjunction", "of"),
-            ("verb", "numpy_positive"), ("noun", "A"),
+            ("verb", "scipy.special.log1p"), ("conjunction", "of"),
+            ("verb", "numpy.positive"), ("noun", "A"),
         ])
 
     def test_logical_not_predicate(self):
-        word = "numpy_logical_not"
+        word = "numpy.logical_not"
         result = self.ranges(f"{word} A")
         self.assertEqual(result["tokens"], [["verb", 0, len(word)], ["noun", len(word) + 1, len(word) + 2]])
 
     def test_logical_not_composition(self):
-        phrase = "numpy_any axis 0 of numpy_logical_not A"
+        phrase = "numpy.any axis 0 of numpy.logical_not A"
         result = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in result["tokens"]], [
-            ("verb", "numpy_any"), ("conjunction", "axis"), ("noun", "0"),
-            ("conjunction", "of"), ("verb", "numpy_logical_not"), ("noun", "A"),
+            ("verb", "numpy.any"), ("conjunction", "axis"), ("noun", "0"),
+            ("conjunction", "of"), ("verb", "numpy.logical_not"), ("noun", "A"),
         ])
 
     def test_nested_numpy_calls(self):
-        phrase = "  numpy_sum axis 1\r\n numpy_diff\taxis _1 A numpy_add offset  "
+        phrase = "  numpy.sum axis 1\r\n numpy.diff\taxis _1 A numpy.add offset  "
         ranges = self.ranges(phrase)
         groups = [(role, phrase[start:end]) for role, start, end in ranges["groups"]]
         self.assertEqual(groups, [
-            ("derived-verb", "numpy_sum axis 1"),
-            ("derived-verb", "numpy_diff\taxis _1"),
-            ("dyad", "A numpy_add offset"),
-            ("monad", "numpy_diff\taxis _1 A numpy_add offset"),
+            ("derived-verb", "numpy.sum axis 1"),
+            ("derived-verb", "numpy.diff\taxis _1"),
+            ("dyad", "A numpy.add offset"),
+            ("monad", "numpy.diff\taxis _1 A numpy.add offset"),
             ("monad", phrase.strip()),
         ])
         tokens = [(role, phrase[start:end]) for role, start, end in ranges["tokens"]]
         self.assertEqual(tokens, [
-            ("verb", "numpy_sum"), ("conjunction", "axis"), ("noun", "1"), ("verb", "numpy_diff"),
-            ("conjunction", "axis"), ("noun", "_1"), ("noun", "A"), ("verb", "numpy_add"), ("noun", "offset"),
+            ("verb", "numpy.sum"), ("conjunction", "axis"), ("noun", "1"), ("verb", "numpy.diff"),
+            ("conjunction", "axis"), ("noun", "_1"), ("noun", "A"), ("verb", "numpy.add"), ("noun", "offset"),
         ])
 
     def test_trapezoid_axis_monads(self):
-        for word in ("numpy_trapezoid", "scipy_integrate_trapezoid"):
+        for word in ("numpy.trapezoid", "scipy.integrate.trapezoid"):
             phrase = f"{word} axis 0 A"
             ranges = self.ranges(phrase)
             self.assertEqual([(role, phrase[a:b]) for role, a, b in ranges["groups"]],
@@ -147,18 +147,18 @@ class ExplainTest(unittest.TestCase):
                              [("verb", word), ("conjunction", "axis"), ("noun", "0"), ("noun", "A")])
 
     def test_gather_along_axis_dyad(self):
-        phrase = "A numpy_take_along_axis axis _1 I"
+        phrase = "A numpy.take_along_axis axis _1 I"
         ranges = self.ranges(phrase)
         self.assertEqual([(role, phrase[start:end]) for role, start, end in ranges["groups"]], [
-            ("derived-verb", "numpy_take_along_axis axis _1"), ("dyad", phrase),
+            ("derived-verb", "numpy.take_along_axis axis _1"), ("dyad", phrase),
         ])
         self.assertEqual([(role, phrase[start:end]) for role, start, end in ranges["tokens"]], [
-            ("noun", "A"), ("verb", "numpy_take_along_axis"), ("conjunction", "axis"),
+            ("noun", "A"), ("verb", "numpy.take_along_axis"), ("conjunction", "axis"),
             ("noun", "_1"), ("noun", "I"),
         ])
 
     def test_axis_conjunction_and_session_noun(self):
-        phrase = "numpy_sum axis 0"
+        phrase = "numpy.sum axis 0"
         ranges = self.ranges(phrase)
         self.assertEqual(ranges["groups"], [["derived-verb", 0, len(phrase)]])
         self.assertEqual(self.ranges("axis")["tokens"], [["noun", 0, 4]])

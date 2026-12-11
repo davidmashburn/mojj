@@ -1,9 +1,9 @@
 # Float64 logit
 
 `jj.Logit.apply(x)`, `jj.scipy_special_logit(y)`, and the phrase
-`scipy_special_logit y` compute natural log odds, `log(x / (1 - x))`,
+`scipy.special.logit y` compute natural log odds, `log(x / (1 - x))`,
 for real Float64 inputs. Installed Python uses
-`jj.prepare("scipy_special_logit A")(A=A)` without SciPy at runtime.
+`jj.prepare("scipy.special.logit A")(A=A)` without SciPy at runtime.
 
 Both signed input zeros produce negative infinity, one produces positive
 infinity, and exactly one half produces positive zero. Values outside [0, 1],

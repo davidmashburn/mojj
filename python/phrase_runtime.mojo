@@ -1,5 +1,6 @@
 """Prepare phrases on rank-one Float64 data with the Mojj parser."""
 
+from mojj._scientific_names import scientific_name
 from mojj._syntax import Kind, Node, Part, Syntax, parse
 from mojj._optimizer import _is_mean, _is_sum, _mapped_sum
 from mojj.core import Compose, Identity, Negate, ScalarOp, Square
@@ -126,7 +127,7 @@ def emit(
         return scalar
     if scalar_program and node.kind == Kind.SCIENTIFIC_UNARY:
         steps.append(Step.SCIENTIFIC_UNARY.code)
-        steps.append(UInt8(UnaryRegistry.index(tree.name_at(node.position))))
+        steps.append(UInt8(UnaryRegistry.index(scientific_name(tree.name_at(node.position)))))
         return scalar
     if node.kind == Kind.COMPOSE or (scalar_program and (node.kind == Kind.ATOP or node.kind == Kind.BOND_VERBS)):
         var inner_scalar = emit(tree, node.b, scalar, steps, scalar_program)

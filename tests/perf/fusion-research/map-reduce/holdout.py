@@ -10,7 +10,7 @@ from pathlib import Path
 
 SEEDS = (701, 788, 834, 923, 974, 1007, 1076, 1117, 1188)
 LENGTHS = (5, 1024, 8190, 65536, 524288)
-PHRASES = ("numpy_sum of numpy_absolute", "numpy_mean of numpy_absolute")
+PHRASES = ("numpy.sum of numpy.absolute", "numpy.mean of numpy.absolute")
 COLUMNS = ("mode", "phrase", "seed", "n", "block", "fused", "reps", "ns", "cpu_ticks", "sink")
 
 

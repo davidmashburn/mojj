@@ -86,15 +86,15 @@ def main() raises:
         _ = numpy_gradient(y, x)
 
     var phrase_y = vector([0., 1., 4., 9.])
-    _same(Expr["numpy_gradient"].monad(phrase_y), numpy_gradient(phrase_y))
-    var isolated = Expr["numpy_gradient"].monad(phrase_y)
+    _same(Expr["numpy.gradient"].monad(phrase_y), numpy_gradient(phrase_y))
+    var isolated = Expr["numpy.gradient"].monad(phrase_y)
     isolated.float_values[0] = 99.
     assert_equal(phrase_y.float_values[0], 0.)
-    assert_equal(Expr["numpy_gradient"].describe(), "numpy_gradient")
+    assert_equal(Expr["numpy.gradient"].describe(), "numpy.gradient")
     with assert_raises(contains="at least"):
-        _ = Expr["numpy_gradient"].monad(vector([0.]))
+        _ = Expr["numpy.gradient"].monad(vector([0.]))
     with assert_raises(contains="one-dimensional"):
-        _ = Expr["numpy_gradient"].monad(Noun(2.))
+        _ = Expr["numpy.gradient"].monad(Noun(2.))
     with assert_raises(contains="requires one argument"):
-        _ = Expr["numpy_gradient"].dyad(phrase_y, phrase_y)
-    comptime assert Expr["numpy_gradient axis 0"].ast.error != ""
+        _ = Expr["numpy.gradient"].dyad(phrase_y, phrase_y)
+    comptime assert Expr["numpy.gradient axis 0"].ast.error != ""

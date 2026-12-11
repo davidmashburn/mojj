@@ -1,4 +1,4 @@
-"""Owned axis flips and the numpy_flip monadic phrase leave input storage unchanged."""
+"""Owned axis flips and the numpy.flip monadic phrase leave input storage unchanged."""
 
 from std.testing import assert_equal, assert_raises, assert_true
 from mojj import Expr, Noun, numpy_flip, numpy_fliplr, numpy_flipud
@@ -39,52 +39,52 @@ def main() raises:
     var scalar = numpy_flip(Noun(7))
     assert_true(scalar.is_scalar() and scalar.int_value == 7)
 
-    assert_equal(Expr["numpy_flip"].describe(), "numpy_flip")
-    assert_equal(Expr["numpy_flip axis 0"].describe(), "numpy_flip axis 0")
-    assert_equal(Expr["numpy_flip axis _1"].describe(), "numpy_flip axis _1")
-    _same(Expr["numpy_flip"].monad(a), numpy_flip(a))
-    _same(Expr["numpy_flip axis 0"].monad(a), numpy_flip(a, 0))
-    _same(Expr["numpy_flip axis _1"].monad(a), numpy_flip(a, -1))
-    _same(Expr["numpy_flip axis 1"].monad(cube), numpy_flip(cube, 1))
-    var from_phrase = Expr["numpy_flip"].monad(a)
+    assert_equal(Expr["numpy.flip"].describe(), "numpy.flip")
+    assert_equal(Expr["numpy.flip axis 0"].describe(), "numpy.flip axis 0")
+    assert_equal(Expr["numpy.flip axis _1"].describe(), "numpy.flip axis _1")
+    _same(Expr["numpy.flip"].monad(a), numpy_flip(a))
+    _same(Expr["numpy.flip axis 0"].monad(a), numpy_flip(a, 0))
+    _same(Expr["numpy.flip axis _1"].monad(a), numpy_flip(a, -1))
+    _same(Expr["numpy.flip axis 1"].monad(cube), numpy_flip(cube, 1))
+    var from_phrase = Expr["numpy.flip"].monad(a)
     from_phrase.int_values[0] = 55
     assert_equal(a.int_values[0], 1)
 
     var empty = Noun(List[Int]()).with_shape([0, 3])
-    _same(Expr["numpy_flip"].monad(empty), numpy_flip(empty))
-    _same(Expr["numpy_flip axis 0"].monad(empty), numpy_flip(empty, 0))
-    assert_true(Expr["numpy_flip"].monad(Noun(9)).is_scalar())
-    assert_true(Expr["numpy_flip axis 0"].monad(Noun(List[Int]([8])).with_shape([1])).is_vector())
+    _same(Expr["numpy.flip"].monad(empty), numpy_flip(empty))
+    _same(Expr["numpy.flip axis 0"].monad(empty), numpy_flip(empty, 0))
+    assert_true(Expr["numpy.flip"].monad(Noun(9)).is_scalar())
+    assert_true(Expr["numpy.flip axis 0"].monad(Noun(List[Int]([8])).with_shape([1])).is_vector())
 
-    _same(Expr["numpy_flipud"].monad(a), numpy_flipud(a))
-    assert_equal(Expr["numpy_flipud"].monad(a).int_values, [4, 5, 6, 1, 2, 3])
+    _same(Expr["numpy.flipud"].monad(a), numpy_flipud(a))
+    assert_equal(Expr["numpy.flipud"].monad(a).int_values, [4, 5, 6, 1, 2, 3])
     assert_equal(numpy_fliplr(a).int_values[0], 3)
     var vec = Noun(List[Int]([1, 2, 3]))
-    assert_equal(Expr["numpy_flipud"].monad(vec).int_values, [3, 2, 1])
-    var from_flipud = Expr["numpy_flipud"].monad(a)
+    assert_equal(Expr["numpy.flipud"].monad(vec).int_values, [3, 2, 1])
+    var from_flipud = Expr["numpy.flipud"].monad(a)
     from_flipud.int_values[0] = 77
     assert_equal(a.int_values[0], 1)
-    assert_equal(Expr["numpy_flipud"].describe(), "numpy_flipud")
+    assert_equal(Expr["numpy.flipud"].describe(), "numpy.flipud")
     with assert_raises(contains="requires one argument"):
-        _ = Expr["numpy_flipud"].dyad(a, a)
+        _ = Expr["numpy.flipud"].dyad(a, a)
     with assert_raises(contains="axis out of range"):
-        _ = Expr["numpy_flipud"].monad(Noun(7))
-    comptime assert Expr["numpy_flipud axis 0"].ast.error != ""
+        _ = Expr["numpy.flipud"].monad(Noun(7))
+    comptime assert Expr["numpy.flipud axis 0"].ast.error != ""
 
-    _same(Expr["numpy_fliplr"].monad(a), numpy_fliplr(a))
-    assert_equal(Expr["numpy_fliplr"].monad(a).int_values, [3, 2, 1, 6, 5, 4])
-    assert_equal(Expr["numpy_fliplr"].monad(a).int_values[0], 3)
+    _same(Expr["numpy.fliplr"].monad(a), numpy_fliplr(a))
+    assert_equal(Expr["numpy.fliplr"].monad(a).int_values, [3, 2, 1, 6, 5, 4])
+    assert_equal(Expr["numpy.fliplr"].monad(a).int_values[0], 3)
     assert_equal(numpy_flipud(a).int_values[0], 4)
     with assert_raises(contains="axis out of range"):
-        _ = Expr["numpy_fliplr"].monad(vec)
+        _ = Expr["numpy.fliplr"].monad(vec)
     with assert_raises(contains="axis out of range"):
-        _ = Expr["numpy_fliplr"].monad(Noun(7))
-    var from_fliplr = Expr["numpy_fliplr"].monad(a)
+        _ = Expr["numpy.fliplr"].monad(Noun(7))
+    var from_fliplr = Expr["numpy.fliplr"].monad(a)
     from_fliplr.int_values[0] = 88
     assert_equal(a.int_values[0], 1)
-    assert_equal(Expr["numpy_fliplr"].describe(), "numpy_fliplr")
+    assert_equal(Expr["numpy.fliplr"].describe(), "numpy.fliplr")
     with assert_raises(contains="requires one argument"):
-        _ = Expr["numpy_fliplr"].dyad(a, a)
-    comptime assert Expr["numpy_fliplr axis 0"].ast.error != ""
+        _ = Expr["numpy.fliplr"].dyad(a, a)
+    comptime assert Expr["numpy.fliplr axis 0"].ast.error != ""
 
     print("owned numpy flip replay passed")

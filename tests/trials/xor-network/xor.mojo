@@ -10,11 +10,11 @@ from mojj import ArrayGrad, Bindings, Expr, Noun
 
 
 comptime affine = "(x matmul weights) (plus rank 1) bias"
-comptime hidden = "numpy_tanh (" + affine + ")"
+comptime hidden = "numpy.tanh (" + affine + ")"
 comptime prediction = "((" + hidden + ") matmul readout) (plus rank 1) offset"
 comptime Predict = ArrayGrad[prediction]
 comptime Loss = ArrayGrad[
-    "halve numpy_sum square ((" + prediction + ") minus target)"
+    "halve numpy.sum square ((" + prediction + ") minus target)"
 ]
 
 

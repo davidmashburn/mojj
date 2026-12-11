@@ -66,7 +66,7 @@ def main() raises:
     var charged = numpy_multiply(billable, amounts)
     assert_equal(charged.as_ints(), List[Int]([30, 0, -3, 0]))
     assert_equal(numpy_multiply(amounts, billable).as_ints(), charged.as_ints())
-    assert_equal(Expr["numpy_multiply"].dyad(billable, amounts).as_ints(), charged.as_ints())
+    assert_equal(Expr["numpy.multiply"].dyad(billable, amounts).as_ints(), charged.as_ints())
     var billed_total = Insert[Plus].monad(charged).as_int()
     assert_equal(billed_total, 27)
     var billed_saved = parse_csv("total\n" + decimal_price(billed_total) + "\n")

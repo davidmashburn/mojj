@@ -75,25 +75,25 @@ def main() raises:
     with assert_raises(contains="malformed Int64 noun shape"):
         _ = Expr["transpose"].dyad(Noun(0), invalid)
 
-    _same(Expr["numpy_transpose"].monad(a), numpy_transpose(a))
-    assert_equal(Expr["numpy_transpose"].monad(a).dims(), [3, 2])
-    assert_equal(Expr["numpy_transpose"].monad(a).int_values, [1, 4, 2, 5, 3, 6])
-    assert_equal(Expr["numpy_transpose"].monad(a).int_values[0], 1)
+    _same(Expr["numpy.transpose"].monad(a), numpy_transpose(a))
+    assert_equal(Expr["numpy.transpose"].monad(a).dims(), [3, 2])
+    assert_equal(Expr["numpy.transpose"].monad(a).int_values, [1, 4, 2, 5, 3, 6])
+    assert_equal(Expr["numpy.transpose"].monad(a).int_values[0], 1)
     assert_equal(numpy_fliplr(a).int_values[0], 3)
     assert_equal(numpy_flipud(a).int_values[0], 4)
-    var from_transpose = Expr["numpy_transpose"].monad(a)
+    var from_transpose = Expr["numpy.transpose"].monad(a)
     from_transpose.int_values[0] = 44
     assert_equal(a.int_values[0], 1)
-    assert_equal(Expr["numpy_transpose"].describe(), "numpy_transpose")
+    assert_equal(Expr["numpy.transpose"].describe(), "numpy.transpose")
     with assert_raises(contains="requires one argument"):
-        _ = Expr["numpy_transpose"].dyad(a, a)
-    comptime assert Expr["numpy_transpose axis 0"].ast.error != ""
+        _ = Expr["numpy.transpose"].dyad(a, a)
+    comptime assert Expr["numpy.transpose axis 0"].ast.error != ""
     var phrase_vector = Noun(List[Int]([9, 17]))
-    assert_true(Expr["numpy_transpose"].monad(phrase_vector).is_vector())
-    assert_equal(Expr["numpy_transpose"].monad(phrase_vector).int_values, [9, 17])
+    assert_true(Expr["numpy.transpose"].monad(phrase_vector).is_vector())
+    assert_equal(Expr["numpy.transpose"].monad(phrase_vector).int_values, [9, 17])
     var phrase_scalar = Noun(True)
-    assert_true(Expr["numpy_transpose"].monad(phrase_scalar).is_scalar())
-    assert_true(Expr["numpy_transpose"].monad(phrase_scalar).bool_value)
-    assert_equal(Expr["numpy_transpose"].monad(empty).dims(), [3, 0, 2])
+    assert_true(Expr["numpy.transpose"].monad(phrase_scalar).is_scalar())
+    assert_true(Expr["numpy.transpose"].monad(phrase_scalar).bool_value)
+    assert_equal(Expr["numpy.transpose"].monad(empty).dims(), [3, 0, 2])
 
     print("owned axis permutation replay passed")

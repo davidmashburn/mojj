@@ -1,6 +1,6 @@
 # Float64 minimum and maximum
 
-`numpy_min` and `numpy_max` reduce all atoms or one signed axis of an owned
+`numpy.min` and `numpy.max` reduce all atoms or one signed axis of an owned
 Float64 noun. `keepdims=True` retains each reduced axis at length one.
 Scalars accept axis 0 or −1 and stay scalar. A selected axis of length zero
 raises because these reductions have no identity, including when the output

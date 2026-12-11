@@ -35,7 +35,7 @@ def main() raises:
     comptime neg_one = UInt64(0xbff0000000000000)
     comptime neg_two = UInt64(0xc000000000000000)
 
-    assert_equal(Expr["numpy_maximum"].describe(), "numpy_maximum")
+    assert_equal(Expr["numpy.maximum"].describe(), "numpy.maximum")
 
     for pair in List[Tuple[UInt64, UInt64, UInt64]]([
         (pos_zero, neg_zero, pos_zero),
@@ -44,7 +44,7 @@ def main() raises:
         (pos_zero, pos_zero, pos_zero),
     ]):
         check_bits(
-            Expr["numpy_maximum"].dyad(
+            Expr["numpy.maximum"].dyad(
                 noun(List[UInt64]([pair[0]]), List[Int]()),
                 noun(List[UInt64]([pair[1]]), List[Int]()),
             ),
@@ -52,36 +52,36 @@ def main() raises:
         )
 
     check_bits(
-        Expr["numpy_maximum"].dyad(noun(List[UInt64]([two]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
+        Expr["numpy.maximum"].dyad(noun(List[UInt64]([two]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
         two,
     )
     check_bits(
-        Expr["numpy_maximum"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([two]), List[Int]())),
+        Expr["numpy.maximum"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([two]), List[Int]())),
         two,
     )
     check_bits(
-        Expr["numpy_maximum"].dyad(noun(List[UInt64]([neg_one]), List[Int]()), noun(List[UInt64]([neg_two]), List[Int]())),
+        Expr["numpy.maximum"].dyad(noun(List[UInt64]([neg_one]), List[Int]()), noun(List[UInt64]([neg_two]), List[Int]())),
         neg_one,
     )
     check_bits(
-        Expr["numpy_maximum"].dyad(noun(List[UInt64]([pos_inf]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
+        Expr["numpy.maximum"].dyad(noun(List[UInt64]([pos_inf]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
         pos_inf,
     )
     check_bits(
-        Expr["numpy_maximum"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([neg_inf]), List[Int]())),
+        Expr["numpy.maximum"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([neg_inf]), List[Int]())),
         one,
     )
 
     check_nan(
-        Expr["numpy_maximum"].dyad(noun(List[UInt64]([quiet_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
+        Expr["numpy.maximum"].dyad(noun(List[UInt64]([quiet_nan]), List[Int]()), noun(List[UInt64]([one]), List[Int]())),
     )
     check_nan(
-        Expr["numpy_maximum"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([quiet_nan]), List[Int]())),
+        Expr["numpy.maximum"].dyad(noun(List[UInt64]([one]), List[Int]()), noun(List[UInt64]([quiet_nan]), List[Int]())),
     )
 
     var left = noun(List[UInt64]([one, UInt64(0x4008000000000000)]), List[Int]([2, 1]))
     var right = noun(List[UInt64]([two, UInt64(0x0)]), List[Int]([2]))
-    var broadcasted = Expr["numpy_maximum"].dyad(left, right)
+    var broadcasted = Expr["numpy.maximum"].dyad(left, right)
     assert_equal(broadcasted.dims(), [2, 2])
     check_bits(Noun(broadcasted.float_values[0]), two)
     check_bits(Noun(broadcasted.float_values[1]), one)
@@ -90,22 +90,22 @@ def main() raises:
 
     var empty_left = noun(List[UInt64](), List[Int]([0]))
     var empty_right = noun(List[UInt64](), List[Int]([0]))
-    var empty = Expr["numpy_maximum"].dyad(empty_left, empty_right)
+    var empty = Expr["numpy.maximum"].dyad(empty_left, empty_right)
     assert_equal(empty.dims(), [0])
     assert_equal(len(empty.float_values), 0)
 
-    var owned = Expr["numpy_maximum"].dyad(left, right)
+    var owned = Expr["numpy.maximum"].dyad(left, right)
     owned.float_values[0] = bitcast[DType.float64](UInt64(0xdeadbeef))
     assert_equal(bitcast[DType.uint64](left.float_values[0]), one)
     assert_equal(bitcast[DType.uint64](right.float_values[0]), two)
 
     with assert_raises(contains="numpy broadcast shape mismatch"):
-        _ = Expr["numpy_maximum"].dyad(
+        _ = Expr["numpy.maximum"].dyad(
             noun(List[UInt64]([one, two, UInt64(0x4008000000000000)]), List[Int]([3])),
             noun(List[UInt64]([one, two]), List[Int]([2])),
         )
     with assert_raises(contains="numpy_maximum requires two arguments"):
-        _ = Expr["numpy_maximum"].monad(noun(List[UInt64]([one]), List[Int]()))
+        _ = Expr["numpy.maximum"].monad(noun(List[UInt64]([one]), List[Int]()))
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_maximum"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
-    comptime assert Expr["numpy_maximum axis 0"].ast.error != ""
+        _ = Expr["numpy.maximum"].dyad(Noun(List[Int]([1, 2])), noun(List[UInt64]([one]), List[Int]()))
+    comptime assert Expr["numpy.maximum axis 0"].ast.error != ""

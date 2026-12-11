@@ -12,7 +12,7 @@ sourceFlat is colPart plus outRow
 derived is outShape reshape sourceFlat gather ravel source
 derived
 |: source
-numpy_transpose source
+numpy.transpose source
 
 source is 2 0 reshape 0
 outShape is swappedShape source

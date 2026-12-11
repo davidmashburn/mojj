@@ -72,7 +72,7 @@ def through_logits[reverse: def(jj.Noun, jj.Noun) raises thin -> jj.Noun](
 
 def row_objective(env: jj.Bindings, seed: jj.Noun) raises -> Float64:
     var rows = RowLSE.value(Logits.value(env))
-    return jj.Expr["numpy_sum"].monad(jj.Expr["times"].dyad(rows, seed)).as_float()
+    return jj.Expr["numpy.sum"].monad(jj.Expr["times"].dyad(rows, seed)).as_float()
 
 
 def log_probabilities(env: jj.Bindings) raises -> jj.Noun:

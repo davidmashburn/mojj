@@ -171,10 +171,10 @@ def unit_spacing_regression() raises:
         var y = jj.Noun(values.copy()).with_shape([2, 2])
         _same(jj.numpy_trapezoid(y), jj.numpy_trapezoid(y, dx=1.))
         _same(jj.scipy_integrate_trapezoid(y), jj.scipy_integrate_trapezoid(y, dx=1.))
-        _same(Expr["numpy_trapezoid"].monad(y), jj.numpy_trapezoid(y, dx=1.))
-        _same(Expr["scipy_integrate_trapezoid"].monad(y), jj.scipy_integrate_trapezoid(y, dx=1.))
-        _same(Expr["numpy_trapezoid axis 0"].monad(y), jj.numpy_trapezoid(y, 0, dx=1.))
-        _same(Expr["scipy_integrate_trapezoid axis _2"].monad(y), jj.scipy_integrate_trapezoid(y, -2, dx=1.))
+        _same(Expr["numpy.trapezoid"].monad(y), jj.numpy_trapezoid(y, dx=1.))
+        _same(Expr["scipy.integrate.trapezoid"].monad(y), jj.scipy_integrate_trapezoid(y, dx=1.))
+        _same(Expr["numpy.trapezoid axis 0"].monad(y), jj.numpy_trapezoid(y, 0, dx=1.))
+        _same(Expr["scipy.integrate.trapezoid axis _2"].monad(y), jj.scipy_integrate_trapezoid(y, -2, dx=1.))
     for count in [7, 8, 9, 127, 128, 129]:
         var values = List[Float64](length=count + 1, fill=1.)
         values[0] = 2e16
@@ -182,8 +182,8 @@ def unit_spacing_regression() raises:
         var y = jj.Noun.from_owned_float64(values^)
         _same(jj.numpy_trapezoid(y), jj.numpy_trapezoid(y, dx=1.))
         _same(jj.scipy_integrate_trapezoid(y), jj.scipy_integrate_trapezoid(y, dx=1.))
-        _same(Expr["numpy_trapezoid"].monad(y), jj.numpy_trapezoid(y, dx=1.))
-        _same(Expr["scipy_integrate_trapezoid"].monad(y), jj.scipy_integrate_trapezoid(y, dx=1.))
+        _same(Expr["numpy.trapezoid"].monad(y), jj.numpy_trapezoid(y, dx=1.))
+        _same(Expr["scipy.integrate.trapezoid"].monad(y), jj.scipy_integrate_trapezoid(y, dx=1.))
 
 
 def _coordinates[scipy: Bool](y: jj.Noun, x: jj.Noun, axis: Int = -1) raises -> jj.Noun:
@@ -294,19 +294,19 @@ def main() raises:
     assert_equal(jj.scipy_integrate_trapezoid(matrix).float_values, [2., 1.])
     assert_equal(jj.numpy_trapezoid(matrix, axis=-2).float_values, [-0.5, 3.5])
     assert_equal(jj.scipy_integrate_trapezoid(matrix, axis=-2).float_values, [-0.5, 3.5])
-    _same(Expr["numpy_trapezoid"].monad(matrix), jj.numpy_trapezoid(matrix))
-    _same(Expr["scipy_integrate_trapezoid"].monad(matrix), jj.scipy_integrate_trapezoid(matrix))
-    _same(Expr["numpy_trapezoid axis 0"].monad(matrix), jj.numpy_trapezoid(matrix, axis=0))
-    _same(Expr["scipy_integrate_trapezoid axis _2"].monad(matrix), jj.scipy_integrate_trapezoid(matrix, axis=-2))
-    assert_equal(Expr["numpy_trapezoid"].describe(), "numpy_trapezoid")
-    assert_equal(Expr["scipy_integrate_trapezoid axis _1"].describe(), "scipy_integrate_trapezoid axis _1")
-    var from_phrase = Expr["numpy_trapezoid"].monad(matrix)
+    _same(Expr["numpy.trapezoid"].monad(matrix), jj.numpy_trapezoid(matrix))
+    _same(Expr["scipy.integrate.trapezoid"].monad(matrix), jj.scipy_integrate_trapezoid(matrix))
+    _same(Expr["numpy.trapezoid axis 0"].monad(matrix), jj.numpy_trapezoid(matrix, axis=0))
+    _same(Expr["scipy.integrate.trapezoid axis _2"].monad(matrix), jj.scipy_integrate_trapezoid(matrix, axis=-2))
+    assert_equal(Expr["numpy.trapezoid"].describe(), "numpy.trapezoid")
+    assert_equal(Expr["scipy.integrate.trapezoid axis _1"].describe(), "scipy.integrate.trapezoid axis _1")
+    var from_phrase = Expr["numpy.trapezoid"].monad(matrix)
     from_phrase.float_values[0] = 99.
     assert_equal(matrix.float_values, jj.Noun(List[Float64]([1., 3., -2., 4.])).with_shape([2, 2]).float_values)
     with assert_raises(contains="requires one argument"):
-        _ = Expr["numpy_trapezoid"].dyad(matrix, matrix)
+        _ = Expr["numpy.trapezoid"].dyad(matrix, matrix)
     with assert_raises(contains="requires one argument"):
-        _ = Expr["scipy_integrate_trapezoid"].dyad(matrix, matrix)
+        _ = Expr["scipy.integrate.trapezoid"].dyad(matrix, matrix)
     reference_cases()
     reference_dx_cases()
     reference_coordinate_cases()

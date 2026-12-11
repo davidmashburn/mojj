@@ -2,7 +2,7 @@
 
 Companion note for the reductions subsection of [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) and the SPUC framework in [shape-lower-bound.md](shape-lower-bound.md). It asks whether monadic `+/` (public `sum`) can be obtained from dyadic `+` and wiring alone, or whether some **insertion / fold** capability is required, and surveys how Mojj implements `+/` today.
 
-**Inventory cross-links**: [`sum`](inventory.md#reductions-and-table-verbs), [`insert`](inventory.md#modifiers-and-composition), [`mean`](inventory.md#reductions-and-table-verbs) / `dot`, [`numpy_sum`](inventory.md#numpy-style-axis-reductions-and-scans), and [Shape vs SPUC](inventory.md#basis-wide-not-a-single-word) (tally uses shape; sum uses fold).
+**Inventory cross-links**: [`sum`](inventory.md#reductions-and-table-verbs), [`insert`](inventory.md#modifiers-and-composition), [`mean`](inventory.md#reductions-and-table-verbs) / `dot`, [`numpy.sum`](inventory.md#numpy-style-axis-reductions-and-scans), and [Shape vs SPUC](inventory.md#basis-wide-not-a-single-word) (tally uses shape; sum uses fold).
 
 ## What monadic `+/` does (witnesses)
 
@@ -44,7 +44,7 @@ Each operand verb supplies **`insert_identity`** (for `Plus`, `0` / `0.0` in [ve
 
 [`_optimizer.mojo`](../../../src/mojj/_optimizer.mojo) recognizes `+/`, `(+/ % #)`, `+/ . *`, mapped compositions like `square @ +/`, and lowers some Float64 vector cases to `_reduce_map` / `_suffix_sum` while preserving right-fold semantics and NaN payload rules ([strings.mojo](../../../src/mojj/strings.mojo) documents replay to the generic path when optimization would change observables).
 
-Separate from J insert, **NumPy-style** `numpy_sum` uses [`_reduce`](../../../src/mojj/numpy_reductions.mojo) over lanes (optional `axis`, `keepdims`). That is another explicit fold implementation, not a Mojj phrase derived from `+/`. Long vectors may use [`_pairwise_sum`](../../../src/mojj/_pairwise_sum.mojo) inside axis sums; insert still uses the strict right fold for semantic parity with J.
+Separate from J insert, **NumPy-style** `numpy.sum` uses [`_reduce`](../../../src/mojj/numpy_reductions.mojo) over lanes (optional `axis`, `keepdims`). That is another explicit fold implementation, not a Mojj phrase derived from `+/`. Long vectors may use [`_pairwise_sum`](../../../src/mojj/_pairwise_sum.mojo) inside axis sums; insert still uses the strict right fold for semantic parity with J.
 
 [`reductions.mojo`](../../../src/mojj/reductions.mojo) exposes `SumFold` / `SharedReduce` for fused multi-statistics kernels (e.g. mean via sum and count), again as streaming folds over a view.
 
@@ -55,7 +55,7 @@ Separate from J insert, **NumPy-style** `numpy_sum` uses [`_reduce`](../../../sr
 | Parser | `+/` → `insert(plus)`; `mean` → fork `+/`, `%`, `#` |
 | `Insert[Plus]` | Semantic definition: leading-axis fold + rank-1 right fold + empty identity |
 | Optimizer | Float64 shortcuts; must match generic fold order |
-| `numpy_sum` | Parallel API; axis metadata via `_axis` / `dims` |
+| `numpy.sum` | Parallel API; axis metadata via `_axis` / `dims` |
 | `SumFold` | Implementation reuse, not an alternate public meaning of `sum` |
 
 ## SPUC and extensions: why `+` alone is not enough
@@ -117,7 +117,7 @@ Mojj spells the fold as the `/` insert modifier (`Insert[Op]`). The [counting ru
 | Derive monadic `+/` from elementwise maps, dyadic `+`, scalar literals and whole-argument wiring | **No** — shape-preserving input-dependent branches or scalar constants. |
 | Derive arbitrary-length monadic `+/` with atom projections and fixed binary gate depth | **No** — binary fan-in bound; fixed-length sums are a different question. |
 | Treat `insert` (`/`) as primitive, with `+` as the inserted dyad | **Yes** — this is the current design; inventory marks `sum` as **derived** from that pair. |
-| Replace insert with a single native `numpy_sum` and delete `+/` | **Possible API**, but you still ship an explicit fold; you only move it out of the J-derived surface. |
+| Replace insert with a single native `numpy.sum` and delete `+/` | **Possible API**, but you still ship an explicit fold; you only move it out of the J-derived surface. |
 | Express fold via unrestricted `gather` + `reshape` + elementwise maps | **Not settled here** — gather/reshape are outside SPUC and can expose atoms/change rank. The bound above applies only to the stated fixed-projection/binary-gate grammar. |
 
 **Sufficiency (current stack).** Dyadic `+` plus insert (`/`) plus per-verb `insert_identity` implements monadic `+/`; the dyadic `/` meaning additionally uses table pairing. `mean` as `(+/ % #)` also needs division, tally and the fork, while `dot` as `+/ . *` needs multiplication and inner-product composition ([PROJECT-GOAL.md](../../../docs/PROJECT-GOAL.md)). Rank-local sums add the **`rank`** modifier (`+/\"1`) — a separate axis-selection mechanism, not a substitute for insert.
@@ -129,7 +129,7 @@ Mojj spells the fold as the `/` insert modifier (`Insert[Op]`). The [counting ru
 - `sum` — **derived** as `+/`; reference-matched in [cases.json](../../reference/cases.json).
 - `insert` — **trial-linked** via [transpose.mojj](transpose.mojj) (`iota times insert outShape`).
 - `tally` / `shape` — **trial-linked** via [tally.mojj](tally.mojj) and [shape-lower-bound.md](shape-lower-bound.md); orthogonal lower bound (metadata vs fold).
-- `numpy_sum` — **native-only** fold with optional `axis`; not yet tied to a primitive-basis minimality proof separate from `+/`.
+- `numpy.sum` — **native-only** fold with optional `axis`; not yet tied to a primitive-basis minimality proof separate from `+/`.
 
 No checked-in `*.mojj` re-derives monadic `+/` from a smaller leaf set (unlike `tally` from `shape`). This is not a proof that the specific `insert` leaf is indispensable in every combined basis: another capability could perform the required traversal/aggregation.
 
@@ -153,13 +153,13 @@ The existing [test_verbs.mojo](../../test_verbs.mojo) already covers a Float64 c
 
 Verification on base revision `590af38640c831412b337ab6ca3bdf81eae43187`, Mojo `1.1.0 (8189361e)`: both commands above passed; the native trial also passed with default FP settings, and the unchanged `shape.mojo` passed with `--fp-mode contract=off`. The native sum trial also passed on `afd9e03` with contraction disabled. Broad test/demo/package builds were intentionally skipped for this trial-only change.
 
-## Can `mean`’s fork be replaced with `numpy_mean`?
+## Can `mean`’s fork be replaced with `numpy.mean`?
 
-**No general substitution preserves current Mojj behavior (high confidence for this revision).** Default `numpy_mean` averages all atoms, whereas `mean` is the leading-axis fork `(+/ % #)`. Selecting `axis=0` fixes the matrix axis choice but does not fix rounding order, zero signs or the accepted input domain. This is a substitution result, not a proof that the `insert` leaf is indispensable in every basis.
+**No general substitution preserves current Mojj behavior (high confidence for this revision).** Default `numpy.mean` averages all atoms, whereas `mean` is the leading-axis fork `(+/ % #)`. Selecting `axis=0` fixes the matrix axis choice but does not fix rounding order, zero signs or the accepted input domain. This is a substitution result, not a proof that the `insert` leaf is indispensable in every basis.
 
-[mean-substitution.mojo](mean-substitution.mojo) calls actual public `Expr["mean"]`, `Expr["+/ % #"]` and typed `Fork[Insert[Plus], Divide, Tally]`, checking each against literal expectations. It separately calls both public `numpy_mean` functions (default and `axis=0`) and their `Expr` spellings. It reuses [sum.mojo](sum.mojo)'s rank/full-shape/dtype/atom assertions, adds exact Float64 bit comparisons for finite results, and checks NaN classification and rejection messages. All successful outputs below are Float64; `[]` denotes scalar output shape, `[0]` an empty vector.
+[mean-substitution.mojo](mean-substitution.mojo) calls actual public `Expr["mean"]`, `Expr["+/ % #"]` and typed `Fork[Insert[Plus], Divide, Tally]`, checking each against literal expectations. It separately calls both public `numpy_mean` functions (default and `axis=0`) and their `Expr["numpy.mean"]` spellings. It reuses [sum.mojo](sum.mojo)'s rank/full-shape/dtype/atom assertions, adds exact Float64 bit comparisons for finite results, and checks NaN classification and rejection messages. All successful outputs below are Float64; `[]` denotes scalar output shape, `[0]` an empty vector.
 
-| Input (Float64 unless stated) | Current `mean` / fork | `numpy_mean` default | `numpy_mean` axis `0` |
+| Input (Float64 unless stated) | Current `mean` / fork | `numpy.mean` default | `numpy.mean` axis `0` |
 | --- | --- | --- | --- |
 | `[1,2,3,4]`, shape `[4]` | `[]: 2.5` | `[]: 2.5` | `[]: 2.5` |
 | `0…5`, shape `[2,3]` | `[3]: 1.5 2.5 3.5` | `[]: 2.5` | `[3]: 1.5 2.5 3.5` |

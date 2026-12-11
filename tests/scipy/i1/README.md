@@ -1,9 +1,9 @@
 # Float64 i1
 
 `jj.I1.apply(x)`, `jj.scipy_special_i1(y)`, and the compiled phrase
-`scipy_special_i1 y` compute the modified Bessel function of order one,
+`scipy.special.i1 y` compute the modified Bessel function of order one,
 `I1(x)`, for real Float64 inputs. Installed Python uses
-`jj.prepare("scipy_special_i1 A")(A=A)` with NumPy arrays. SciPy is an optional test dependency.
+`jj.prepare("scipy.special.i1 A")(A=A)` with NumPy arrays. SciPy is an optional test dependency.
 
 The scalar kernel is `exp(abs(x)) * I1e(x)`, where `I1e` is the
 exponentially scaled Cephes expansion documented in
@@ -16,7 +16,7 @@ Both signed zeros return exactly positive zero. NaNs return quiet NaN.
 Payload, sign, errno and exception flags are unspecified. The function is
 odd on finite nonzero inputs.
 
-The shared unary registry appends index 53 (`scipy_special_i1`); indices 0
+The shared unary registry appends index 53 (`scipy.special.i1`); indices 0
 through 52 remain frozen by earlier replays. This is a monadic verb with no
 axis modifier.
 

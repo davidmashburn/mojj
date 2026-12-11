@@ -15,8 +15,8 @@ This closes the **whole-language primitive basis** inventory row: the question s
 | Rank-2 transpose | [transpose.mojj](transpose.mojj) | 13 + `insert` |
 | Monadic tally | [tally.mojj](tally.mojj) | `shape`, `head`, `append`, `bind`, `1` |
 | Rank-2 fliplr / flipud / flip | [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj) | 14–15 |
-| Index motion | [reindex.mojo](reindex.mojo) | one of `gather` or `numpy_take` |
-| Iota (partial) | [iota-open.md](iota-open.md) | trades `iota` for `numpy_cumsum`, `rank`, … |
+| Index motion | [reindex.mojo](reindex.mojo) | one of `gather` or `numpy.take` |
+| Iota (partial) | [iota-open.md](iota-open.md) | trades `iota` for `numpy.cumsum`, `rank`, … |
 
 **Distinct billed meanings in the transpose + tally pair:** 16 (shared `shape`; neither trial derives the dyad of its headline word).
 

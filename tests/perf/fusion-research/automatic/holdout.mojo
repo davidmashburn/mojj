@@ -7,7 +7,7 @@ from std.time import perf_counter_ns
 from mojj import Expr, Noun, numpy_add, numpy_diff
 
 
-comptime source = "(numpy_add bind 0.125) of ((numpy_diff axis _1) of (2.5 bind numpy_add))"
+comptime source = "(numpy.add bind 0.125) of ((numpy.diff axis _1) of (2.5 bind numpy.add))"
 
 
 def evaluate[planned: Bool](x: Noun) raises -> Noun:

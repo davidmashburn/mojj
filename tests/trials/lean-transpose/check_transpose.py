@@ -51,10 +51,10 @@ SOURCES = (
     "source is 2 0 reshape 0",
     "source is 0 2 reshape 0",
 )
-DISPLAYS = ("derived", "|: source", "numpy_transpose source")
+DISPLAYS = ("derived", "|: source", "numpy.transpose source")
 PROBES = ("outRow", "outCol", "sourceFlat", "shape derived", "ravel derived",
           "shape |: source", "ravel |: source",
-          "shape numpy_transpose source", "ravel numpy_transpose source")
+          "shape numpy.transpose source", "ravel numpy.transpose source")
 
 
 def run(command: list[str], *, cwd: Path = ROOT) -> str:

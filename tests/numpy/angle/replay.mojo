@@ -24,7 +24,7 @@ def check_float(actual: Noun, expected: Noun) raises:
 
 
 def main() raises:
-    assert_equal(Expr["numpy_angle"].describe(), "numpy_angle")
+    assert_equal(Expr["numpy.angle"].describe(), "numpy.angle")
 
     check_float(numpy_angle(Noun(0.)), Noun(_PosZero))
     check_float(numpy_angle(Noun(1.)), Noun(_PosZero))
@@ -51,18 +51,18 @@ def main() raises:
     var shaped = numpy_angle(matrix)
     assert_equal(shaped.dims(), [2, 2])
     check_float(shaped, expected)
-    check_float(Expr["numpy_angle"].monad(matrix), expected)
+    check_float(Expr["numpy.angle"].monad(matrix), expected)
 
     var empty = Noun(List[Float64]()).with_shape([2, 0, 3])
     check_float(numpy_angle(empty), empty)
-    check_float(Expr["numpy_angle"].monad(empty), empty)
+    check_float(Expr["numpy.angle"].monad(empty), empty)
 
     var owned = numpy_angle(matrix)
     owned.float_values[0] = 99.
     assert_equal(matrix.float_values[0], 0.)
 
     with assert_raises(contains="numpy_angle requires one argument"):
-        _ = Expr["numpy_angle"].dyad(matrix, matrix)
-    comptime assert Expr["numpy_angle axis 0"].ast.error != ""
+        _ = Expr["numpy.angle"].dyad(matrix, matrix)
+    comptime assert Expr["numpy.angle axis 0"].ast.error != ""
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy_angle"].monad(Noun(List[Int]([1, 2])))
+        _ = Expr["numpy.angle"].monad(Noun(List[Int]([1, 2])))

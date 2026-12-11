@@ -12,7 +12,7 @@ comptime EAGER = 1
 comptime PULL = 2
 comptime ROLLING = 3
 comptime MATERIALIZED = 4
-comptime DOUBLE = "numpy_diff of (numpy_diff of (numpy_add bind 0.125))"
+comptime DOUBLE = "numpy.diff of (numpy.diff of (numpy.add bind 0.125))"
 
 
 def produce[costly: Bool, counted: Bool](x: Float64, mut calls: Int) -> Float64:

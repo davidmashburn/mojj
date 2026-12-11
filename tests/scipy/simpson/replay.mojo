@@ -62,35 +62,35 @@ def main() raises:
     with assert_raises(contains="at least one sample"):
         _ = scipy_integrate_simpson(Noun(List[Float64]()))
 
-    assert_equal(Expr["scipy_integrate_simpson"].describe(), "scipy_integrate_simpson")
+    assert_equal(Expr["scipy.integrate.simpson"].describe(), "scipy.integrate.simpson")
     assert_equal(
-        Expr["scipy_integrate_simpson axis 0"].describe(), "scipy_integrate_simpson axis 0"
+        Expr["scipy.integrate.simpson axis 0"].describe(), "scipy.integrate.simpson axis 0"
     )
     assert_equal(
-        Expr["scipy_integrate_simpson axis _1"].describe(),
-        "scipy_integrate_simpson axis _1",
+        Expr["scipy.integrate.simpson axis _1"].describe(),
+        "scipy.integrate.simpson axis _1",
     )
-    _same(Expr["scipy_integrate_simpson"].monad(samples), scipy_integrate_simpson(samples))
-    _same(Expr["scipy_integrate_simpson"].monad(matrix), scipy_integrate_simpson(matrix))
+    _same(Expr["scipy.integrate.simpson"].monad(samples), scipy_integrate_simpson(samples))
+    _same(Expr["scipy.integrate.simpson"].monad(matrix), scipy_integrate_simpson(matrix))
     _same(
-        Expr["scipy_integrate_simpson axis _1"].monad(matrix),
+        Expr["scipy.integrate.simpson axis _1"].monad(matrix),
         scipy_integrate_simpson(matrix, axis=-1),
     )
     _same(
-        Expr["scipy_integrate_simpson axis 0"].monad(matrix),
+        Expr["scipy.integrate.simpson axis 0"].monad(matrix),
         scipy_integrate_simpson(matrix, axis=0),
     )
     _same(
-        Expr["scipy_integrate_simpson axis _2"].monad(matrix),
+        Expr["scipy.integrate.simpson axis _2"].monad(matrix),
         scipy_integrate_simpson(matrix, axis=-2),
     )
-    var from_phrase = Expr["scipy_integrate_simpson axis 0"].monad(matrix)
+    var from_phrase = Expr["scipy.integrate.simpson axis 0"].monad(matrix)
     from_phrase.float_values[0] = 42.
     assert_equal(matrix.float_values, [1., 2., 3., 4.])
-    assert_equal(Expr["scipy_integrate_simpson axis 2"].monad(empty).dims(), [2, 0])
+    assert_equal(Expr["scipy.integrate.simpson axis 2"].monad(empty).dims(), [2, 0])
     with assert_raises(contains="at least one sample"):
-        _ = Expr["scipy_integrate_simpson axis 1"].monad(empty)
+        _ = Expr["scipy.integrate.simpson axis 1"].monad(empty)
     with assert_raises(contains="requires one argument"):
-        _ = Expr["scipy_integrate_simpson"].dyad(matrix, matrix)
+        _ = Expr["scipy.integrate.simpson"].dyad(matrix, matrix)
 
     print("PASS sampled uniform Simpson")

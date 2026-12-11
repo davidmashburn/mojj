@@ -56,7 +56,7 @@ Inspection found no existing FFT to reuse in `src/` or `tests/`. The trial reuse
 - `Noun.from_owned_float64` to transfer a `List[Float64]` into a noun;
 - `mojj._noun_storage._validate_float64` for dtype, rank/dimension consistency,
   atom count, nonnegative dimensions, and foreign-buffer validation;
-- the existing `Expr["numpy_sum axis 0"]` to sum the spectrum's two columns and
+- the existing `Expr["numpy.sum axis 0"]` to sum the spectrum's two columns and
   check `sum_k X[k] = n*x[0]` in the Mojo policy test;
 - the repository's differential-harness pattern of exact Float64 bit transport.
 
