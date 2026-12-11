@@ -1,0 +1,6 @@
+import grade
+
+keys is 2 _1 2 3 _1
+rows is 10 20 30 40 50
+(grade.up keys) gather rows
+(grade.down keys) gather rows
