@@ -1,0 +1,8 @@
+import grade
+
+keys is 2.0 _0.0 _ 2.0 0.0 __ 1.0000000000000002 1.0
+ids is 108 102 107 101 106 103 105 104
+grade.up keys
+grade.down keys
+(grade.up keys) gather ids
+(grade.down keys) gather ids

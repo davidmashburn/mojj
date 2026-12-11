@@ -1,0 +1,2 @@
+up is numpy_argsort
+down is reverse of ((up of reverse) gather (reverse of iota of tally))
