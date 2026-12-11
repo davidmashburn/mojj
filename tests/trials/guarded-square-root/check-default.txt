@@ -1,0 +1,50 @@
+$ pixi run mojo run -I src -I python tests/trials/guarded-square-root/trial.mojo
+exit: 0
+
+Included from tests/trials/guarded-square-root/trial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:392:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+Included from tests/trials/guarded-square-root/trial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:402:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/guarded-square-root/trial.mojo:3:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:405:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+authored compiled phrase: compose_all(%:, *:)
+compiled scientific phrase: compose_all(numpy_sqrt, numpy_square)
+runtime verb diagnostic: Mojj prepare at byte 0: 'sqrt' is unsupported as a monad in a prepared phrase
+case | input bits (UInt64 decimal) | source bits | identity bits | guarded
+negative | 13835058055282163712 | 4611686018427387904 | 13835058055282163712 | False
+negative-fraction | 13815242216921733530 | 4591870180066957722 | 13815242216921733530 | False
+positive-zero | 0 | 0 | 0 | True
+negative-zero | 9223372036854775808 | 0 | 9223372036854775808 | False
+minimum-subnormal | 1 | 0 | 1 | False
+negative-subnormal | 9223372036854775809 | 0 | 9223372036854775809 | False
+minimum-normal | 4503599627370496 | 0 | 4503599627370496 | False
+square-underflows-to-zero | 2184245819274690560 | 0 | 2184245819274690560 | False
+square-minimum-subnormal-exact | 2188749418902061056 | 2188749418902061056 | 2188749418902061056 | False
+square-subnormal-rounded | 2191001218715746304 | 2190614870947216333 | 2191001218715746304 | False
+below-domain-exact | 2301339409586323456 | 2301339409586323456 | 2301339409586323456 | False
+domain-low | 2305843009213693952 | 2305843009213693952 | 2305843009213693952 | True
+ordinary-decimal | 4591870180066957722 | 4591870180066957722 | 4591870180066957722 | False
+ordinary-fraction | 4609434218613702656 | 4609434218613702656 | 4609434218613702656 | False
+ordinary-power | 4611686018427387904 | 4611686018427387904 | 4611686018427387904 | True
+ordinary-integer | 4613937818241073152 | 4613937818241073152 | 4613937818241073152 | False
+domain-high | 6908521828386340864 | 6908521828386340864 | 6908521828386340864 | True
+square-overflows | 6913025428013711360 | 9218868437227405312 | 6913025428013711360 | False
+maximum-finite | 9218868437227405311 | 9218868437227405312 | 9218868437227405311 | False
+positive-infinity | 9218868437227405312 | 9218868437227405312 | 9218868437227405312 | False
+negative-infinity | 18442240474082181120 | 9218868437227405312 | 18442240474082181120 | False
+positive-quiet-nan | 9221120237041090626 | 9221120237041090626 | 9221120237041090626 | False
+negative-quiet-nan | 18444492273895866434 | 18444492273895866434 | 18444492273895866434 | False
+signaling-nan | 9218868437227405378 | 9221120237041090626 | 9218868437227405378 | False
+PASS 24 edge/ordinary scalars; mixed shapes [24] and [4,6]
+PASS all 1024 domain atoms; shapes [1024], [32,32], empty [0,2]
+PASS invalid sign/nonnegative/finite/abs/dtype/overflow rewrites
+PASS guarded-square-root
