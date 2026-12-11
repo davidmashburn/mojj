@@ -1,0 +1,580 @@
+{
+  "source": "numpy_sum axis 1 numpy_sqrt numpy_absolute A numpy_subtract offset",
+  "names": [
+    "A",
+    "offset"
+  ],
+  "program": [
+    17,
+    0,
+    17,
+    1,
+    25,
+    32,
+    5,
+    32,
+    4,
+    21,
+    3
+  ],
+  "cases": [
+    {
+      "case": "existing-test-caller",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-0",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-1",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-3",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-7",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-8",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-9",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-15",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-16",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-31",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-32",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-127",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-128",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-129",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-137",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-255",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-256",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-513",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "finite-pairwise-8193",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "empty-0-0",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "empty-0-3",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "empty-3-0",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "empty-1-0",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "signed-zeros",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "subnormal-overflow-inf",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-1",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-1",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-1",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-3",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-3",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-3",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-7",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-7",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-7",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-8",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-8",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-8",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-9",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-9",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-9",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-16",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-16",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-16",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-127",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-127",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-127",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-128",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-128",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-128",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-129",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-129",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-129",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-137",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-137",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-137",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-256",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-256",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-256",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "matrix-qnan-snan-513",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "offset-qnan-snan-513",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "conflicting-qnan-snan-513",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "inf-minus-inf",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "OK"
+    },
+    {
+      "case": "scalar-offset",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "length-one-offset",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "row-offset",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "column-offset",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "matrix-offset",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "rank-one-a-broadcast-to-matrix",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "scalar-a-broadcast-to-matrix",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "empty-row-broadcast",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "empty-column-broadcast",
+      "status": "pass",
+      "route": "REPLAY",
+      "raw_route": "REPLAY"
+    },
+    {
+      "case": "strided-both",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "fortran-input",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "unaligned-input",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "readonly-inputs",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "aliased-operands",
+      "status": "pass",
+      "route": "OK",
+      "raw_route": "OK"
+    },
+    {
+      "case": "rank-one-axis",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "scalar-axis",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "rank-three",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "bad-shape",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "empty-still-bad-shape",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "zero-width-bad-shape",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "float32",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "int64",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "non-native-endian",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "not-ndarray",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "bad-offset-even-empty-output",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "missing-binding",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "extra-binding",
+      "status": "pass",
+      "route": "same error and message"
+    },
+    {
+      "case": "null-buffer",
+      "status": "pass",
+      "route": "descriptor error"
+    },
+    {
+      "case": "unaligned-buffer",
+      "status": "pass",
+      "route": "descriptor error"
+    },
+    {
+      "case": "negative-extent",
+      "status": "pass",
+      "route": "descriptor error"
+    },
+    {
+      "case": "count-mismatch",
+      "status": "pass",
+      "route": "descriptor error"
+    },
+    {
+      "case": "descriptor-rank",
+      "status": "pass",
+      "route": "descriptor error"
+    },
+    {
+      "case": "public-ownership-and-error-release",
+      "status": "pass",
+      "route": "checked"
+    },
+    {
+      "case": "trial-ownership-and-error-release",
+      "status": "pass",
+      "route": "checked"
+    }
+  ],
+  "raw_payload_mismatches": [],
+  "numpy_payload_differences": []
+}

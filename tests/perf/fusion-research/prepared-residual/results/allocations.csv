@@ -1,0 +1,17 @@
+case,rows,width,method,calls,bytes
+tiny,2,3,public,26,1056
+tiny,2,3,trial,5,184
+medium,53,137,public,26,234696
+medium,53,137,trial,5,592
+large,257,513,public,26,4225896
+large,257,513,trial,5,2224
+short-rows,1024,32,public,26,1057848
+short-rows,1024,32,trial,5,8360
+long-rows,4,8193,public,26,1115104
+long-rows,4,8193,trial,5,200
+strided,53,137,public,26,234696
+strided,53,137,trial,5,592
+broadcast-replay,53,137,public,28,234736
+broadcast-replay,53,137,trial,32,234784
+nan-replay,53,137,public,26,234696
+nan-replay,53,137,trial,30,235152

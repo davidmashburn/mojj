@@ -1,0 +1,8 @@
+Installed package: <trial-workdir>/site/mojj/__init__.py; NumPy: 2.5.5
+test_prepared_unary_composition (__main__.NumpyTests.test_prepared_unary_composition) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.013s
+
+OK
+PASS: 96 correctness cases; 0 raw bit mismatches; 7 paired blocks per case/layer, seeds [4771, 9323]
