@@ -1,0 +1,20 @@
+source is 2 3 2 2 reshape iota 24
+sources is 0 plus ravel (0 1)
+destinations is 0 plus ravel (2 3)
+
+axisRange is iota shape shape source
+normalSources is sources gather axisRange
+normalDestinations is destinations gather axisRange
+sourceCounts is plus insert normalSources (equal table) axisRange
+destinationCounts is plus insert normalDestinations (equal table) axisRange
+controlsOK is (times insert (sourceCounts append destinationCounts) less_equal 1) times (times insert (shape sources) equal shape destinations)
+checkedAxes is axisRange plus (1 minus controlsOK) gather 0
+unmovedAxes is (0 equal sourceCounts) copy axisRange
+freePlaces is (0 equal destinationCounts) copy axisRange
+placedAxes is normalSources append unmovedAxes
+places is normalDestinations append freePlaces
+axisOrder is plus insert placedAxes times places (equal table) checkedAxes
+derived is axisOrder transpose source
+
+derived
+2 3 0 1 transpose source
