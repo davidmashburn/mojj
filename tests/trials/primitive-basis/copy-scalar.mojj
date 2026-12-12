@@ -1,0 +1,71 @@
+normalCounts is (tally of right) reshape left
+ends is plus insert prefix
+sites is iota of (plus insert)
+itemIndices is plus insert of (ends (less_equal table) sites)
+copyItems is (itemIndices of normalCounts) gather right
+
+source is 7
+3 copyItems source
+3 tally source
+3 copy source
+
+source is 7
+shape 0 copyItems source
+shape 0 tally source
+shape 0 copy source
+
+source is 1.5
+2 copyItems source
+2 tally source
+2 copy source
+
+source is 10 20 30
+2 copyItems source
+2 tally source
+2 copy source
+
+source is 3 2 reshape 10 11 20 21 30 31
+2 copyItems source
+2 tally source
+2 copy source
+
+source is 3 0 reshape 2
+shape 2 copyItems source
+shape 2 tally source
+shape 2 copy source
+
+source is 0 3 reshape 2
+shape 4 copyItems source
+shape 4 tally source
+shape 4 copy source
+
+source is 2 0 3 reshape 1.5
+shape 3 copyItems source
+shape 3 tally source
+shape 3 copy source
+
+source is 3 2 reshape 1.5
+shape 0 copyItems source
+shape 0 tally source
+shape 0 copy source
+
+source is 3 2 reshape 10 11 20 21 30 31
+2 0 1 copyItems source
+2 0 1 tally source
+2 0 1 copy source
+
+source is 10 20 30
+2 0 1 copyItems source
+2 0 1 tally source
+2 0 1 copy source
+
+source is 3 0 reshape 1.5
+shape 2 0 1 copyItems source
+shape 2 0 1 tally source
+shape 2 0 1 copy source
+
+source is 7
+counts is 1 reshape 3
+counts copyItems source
+counts tally source
+counts copy source
