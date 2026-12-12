@@ -1,0 +1,51 @@
+{
+  "started_utc": "2026-12-12T03:45:47.447374+00:00",
+  "revision": "0e07e67a0eb4c438c80e8723571748f771f997be",
+  "source_fingerprint_sha256": "818e97d2a1e3c50018d579ae998dae65c4eb702207fa875b35cedb44bf72e625",
+  "system": "Darwin",
+  "machine": "arm64",
+  "macos": "27.2.1",
+  "cpu": "Apple M4",
+  "mojo": "Mojo 1.1.0 (8189361e)",
+  "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "sdk": "27.2",
+  "runtime_sha256": "4168d702daba3fe2146b16de2f32ecdcdb7fd42cd57ea033319d646f7a1f1a00",
+  "fp_mode": "contract=off",
+  "optimization_level": "3 (compiler default)",
+  "processes_per_configuration": 5,
+  "scopes_per_process": 3,
+  "cases": [
+    [
+      32,
+      3
+    ],
+    [
+      8192,
+      15
+    ]
+  ],
+  "inherited_allocator_environment": [
+    "MallocNanoZone"
+  ],
+  "child_environment_policy": "clear inherited DYLD_*, Malloc*, MALLOC_*; inject only the trial counter",
+  "counter_boundary": "successful KGEN_CompilerRT_AlignedAlloc returns on the scope's thread",
+  "undefined_allocation_symbols": {
+    "plain": [
+      "_KGEN_CompilerRT_AlignedAlloc",
+      "_KGEN_CompilerRT_AlignedFree",
+      "_allocation_scope_begin",
+      "_allocation_scope_end"
+    ],
+    "counter": [
+      "_KGEN_CompilerRT_AlignedAlloc",
+      "_KGEN_CompilerRT_AlignedFree",
+      "_allocation_scope_begin",
+      "_allocation_scope_end"
+    ]
+  },
+  "scratch_removed": true,
+  "evaluation_rows": 240,
+  "control_rows": 27,
+  "status": "passed",
+  "completed_utc": "2026-12-12T03:46:16.720857+00:00"
+}

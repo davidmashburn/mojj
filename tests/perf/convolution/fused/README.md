@@ -50,7 +50,9 @@ include the process image, runtime, inputs, outputs and allocator state.
 The measurements cannot isolate an allocation count or assign the whole
 difference to the window matrix. Each reported first-output checksum
 matched the independent sum of exact binary fractions for the fixture.
-This memory run covered finite signals and kernels on one host.
+This memory run covered finite signals and kernels on one host. A separate
+[allocation experiment](allocation-counts/README.md) counts successful calls
+to the Mojo runtime's aligned allocator during evaluation of two finite fixtures.
 
 To reproduce a single observation on macOS, run from the checkout root
 in the pinned Pixi environment. Use `eager`, `phrase` or `direct` as

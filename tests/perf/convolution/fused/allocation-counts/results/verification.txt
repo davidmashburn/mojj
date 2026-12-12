@@ -1,0 +1,13 @@
+PASS: every retained output element checked against the integer oracle in Mojo;
+Python independently checked every checksum, output length, and scope count.
+PASS: empty scopes 0; known lists 1 vs 4 events for equal 512 requested bytes.
+PASS: disabled gate and separately linked non-interposing build record zero.
+PASS: first-ever and warmed evaluations tested in fresh processes (see warmups).
+PASS: source fingerprint unchanged; scratch executables and libraries removed.
+Retained: 240 evaluation scopes; 27 control scopes.
+Warmed counted scopes, events per complete evaluation (median, min..max):
+  32 x 3 phrase: 1, 1..1 (15 scopes)
+  32 x 3 eager: 254, 254..254 (15 scopes)
+  8192 x 15 phrase: 1, 1..1 (15 scopes)
+  8192 x 15 eager: 73682, 73682..73682 (15 scopes)
+Skipped: full gates, throughput, RSS, other hosts/platforms, fallback inputs.

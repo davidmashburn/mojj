@@ -1,0 +1,27 @@
+$ cc -std=c11 -Wall -Wextra -Werror -O2 -dynamiclib -DINTERPOSE_ALLOCATIONS=0 <checkout>/tests/perf/convolution/fused/allocation-counts/counter.c -L <pixi-env>/lib -lKGENCompilerRTShared -Wl,-rpath,<pixi-env>/lib -o <scratch>/plain.dylib
+
+$ mojo build --fp-mode contract=off -I <checkout>/src -I <checkout>/tests/perf/convolution/fused -Xlinker <scratch>/plain.dylib <checkout>/tests/perf/convolution/fused/allocation-counts/measure.mojo -o <scratch>/plain
+Included from <checkout>/tests/perf/convolution/fused/allocation-counts/measure.mojo:8:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/perf/convolution/fused/allocation-counts/measure.mojo:8:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+
+$ cc -std=c11 -Wall -Wextra -Werror -O2 -dynamiclib -DINTERPOSE_ALLOCATIONS=1 <checkout>/tests/perf/convolution/fused/allocation-counts/counter.c -L <pixi-env>/lib -lKGENCompilerRTShared -Wl,-rpath,<pixi-env>/lib -o <scratch>/counter.dylib
+
+$ mojo build --fp-mode contract=off -I <checkout>/src -I <checkout>/tests/perf/convolution/fused -Xlinker <scratch>/counter.dylib <checkout>/tests/perf/convolution/fused/allocation-counts/measure.mojo -o <scratch>/counter
+Included from <checkout>/tests/perf/convolution/fused/allocation-counts/measure.mojo:8:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/perf/convolution/fused/allocation-counts/measure.mojo:8:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
