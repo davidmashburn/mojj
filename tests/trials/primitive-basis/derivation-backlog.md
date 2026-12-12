@@ -38,7 +38,7 @@ pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/fli
 
 ## Selection rationale
 
-Ten rows cover the **NumPy permutation + flip** surface from inventory (`numpy.transpose`, `numpy_swapaxes`, `numpy_moveaxis`, `numpy.flip`, `numpy.flipud`, `numpy.fliplr`) plus **`rot90`** as the usual composition benchmark. The rank-2 swap witness covers both move directions and both same-axis identities without calling the typed `numpy_moveaxis` export. Row 7 covers one move with runtime rank. Simultaneous moves remain open. Row 8 generates gather indices from a signed permutation using the same staged phrases at every tested rank, including ranks 0 and 16. Row 9 accepts a signed flip axis. Each trial records its tested ranks and resource limits.
+Ten rows cover the **NumPy permutation + flip** surface from inventory (`numpy.transpose`, `numpy_swapaxes`, `numpy_moveaxis`, `numpy.flip`, `numpy.flipud`, `numpy.fliplr`) plus **`rot90`** as the usual composition benchmark. The rank-2 swap witness covers both move directions and both same-axis identities without calling the typed `numpy_moveaxis` export. Row 7 covers a single signed move and simultaneous moves with paired source and destination lists. The simultaneous trial records two shapes that the phrase accepts and the typed operation rejects. Row 8 generates gather indices from a signed permutation using the same staged phrases at every tested rank, including ranks 0 and 16. Row 9 accepts a signed flip axis. Each trial records its tested ranks and resource limits.
 
 ## Open inventory topics
 
