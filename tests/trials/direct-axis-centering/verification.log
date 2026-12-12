@@ -1,0 +1,66 @@
+$ mojo --version
+Mojo 1.1.0 (8189361e)
+
+EXIT=0
+$ mojo run -I src tests/trials/direct-axis-centering/.scratch-ltbd8l7o/baseline.mojo
+Included from tests/trials/direct-axis-centering/.scratch-ltbd8l7o/baseline.mojo:2:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/direct-axis-centering/.scratch-ltbd8l7o/baseline.mojo:2:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+
+EXIT=0
+$ patch --batch --fuzz=0 -p1 -d tests/trials/direct-axis-centering/.scratch-ltbd8l7o/prototype -i tests/trials/direct-axis-centering/mean-dyad.patch
+patching file 'src/mojj/_numpy_verbs.mojo'
+
+EXIT=0
+$ mojo run --fp-mode contract=off -I tests/trials/direct-axis-centering/.scratch-ltbd8l7o/prototype/src -I tests/trials/direct-axis-centering -I tests/trials/dynamic-axis-centering tests/trials/direct-axis-centering/.scratch-ltbd8l7o/replay.mojo
+Native stdout omitted here; decoded and checked below before PASS.
+sha256=21b2a95f9ad9304e51c33b53aafcaf57e7eaab6c4ddab37e75a5d6d5770829d9
+REJECT|scalar|0
+REJECT|scalar|-1
+REJECT|vector|1
+REJECT|vector|-2
+REJECT|matrix|2
+REJECT|matrix|-3
+REJECT|matrix|9223372036854775807
+REJECT|matrix|-9223372036854775808
+REJECT|rank-three|3
+REJECT|rank-three|-4
+
+EXIT=0
+PASS: 47 axis cases, 10 invalid axes; boundaries and cancellation; ['--fp-mode', 'contract=off'].
+$ mojo run -I tests/trials/direct-axis-centering/.scratch-ltbd8l7o/prototype/src -I tests/trials/direct-axis-centering -I tests/trials/dynamic-axis-centering tests/trials/direct-axis-centering/.scratch-ltbd8l7o/replay.mojo
+Native stdout omitted here; decoded and checked below before PASS.
+sha256=21b2a95f9ad9304e51c33b53aafcaf57e7eaab6c4ddab37e75a5d6d5770829d9
+REJECT|scalar|0
+REJECT|scalar|-1
+REJECT|vector|1
+REJECT|vector|-2
+REJECT|matrix|2
+REJECT|matrix|-3
+REJECT|matrix|9223372036854775807
+REJECT|matrix|-9223372036854775808
+REJECT|rank-three|3
+REJECT|rank-three|-4
+
+EXIT=0
+PASS: 47 axis cases, 10 invalid axes; boundaries and cancellation; default.
+$ python3.14 tests/trials/direct-axis-centering/.scratch-ltbd8l7o/prototype/bin/mojj --source-root tests/trials/direct-axis-centering run tests/trials/direct-axis-centering/.scratch-ltbd8l7o/caller.mojj
+1
+1
+1
+numpy axis out of range
+numpy axis out of range
+numpy_mean axis argument must be an Int or Bool scalar
+numpy_mean axis _1 requires one argument
+Mojj syntax at byte 16: axis requires an integer literal
+Mojj syntax at byte 0: incomplete or unsupported J phrase
+
+EXIT=1
+PASS: 3 real CLI calls with caller shadowing/rebinding; 6 expected diagnostics.

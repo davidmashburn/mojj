@@ -1,0 +1,25 @@
+--- a/src/mojj/_numpy_verbs.mojo
++++ b/src/mojj/_numpy_verbs.mojo
+@@ -1,6 +1,7 @@
+ """Mojj words for NumPy operations with their own broadcasting and reduction rules."""
+ 
+ from ._syntax import Kind
++from ._noun_storage import _validate_owned
+ from ._verb_base import Verb, WHOLE_NOUN_RANK
+ from .nouns import Noun
+ from .numpy_extrema import numpy_max, numpy_min
+@@ -158,6 +159,14 @@
+                 return numpy_average(x, Self.axis, weights=y)
+             else:
+                 return numpy_average(x, weights=y)
++        elif Self.kind == Kind.NUMPY_MEAN and not Self.has_axis:
++            # Trial only: the left noun supplies one signed axis. Keepdims
++            # remains authored composition; the reduction sees the original y.
++            if not x.is_scalar() or (not x.is_int() and not x.is_bool()):
++                raise Error("numpy_mean axis argument must be an Int or Bool scalar")
++            _validate_owned(x)
++            var selected = x.int_value if x.is_int() else Int(x.bool_value)
++            return numpy_mean(y, selected)
+         else:
+             raise Error(Self.describe() + " requires one argument")
+ 
