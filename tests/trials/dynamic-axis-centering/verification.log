@@ -1,0 +1,35 @@
+$ mojo --version
+Mojo 1.1.0 (8189361e)
+
+EXIT=0
+$ mojo run --fp-mode contract=off -I src -I tests/trials/dynamic-axis-centering tests/trials/dynamic-axis-centering/.scratch-pizz984_/replay.mojo
+Native stdout omitted here; decoded and checked below before PASS.
+sha256=d11eb3a01b0d598427b17c6108d14c8e360149021857cc84344f273b2833c7f4
+SHAPE|no-ravel|[2, 1, 4, 4]
+REJECT|scalar|0
+REJECT|scalar|-1
+REJECT|vector|1
+REJECT|vector|-2
+REJECT|matrix|2
+REJECT|matrix|-3
+REJECT|rank-three|3
+REJECT|rank-three|-4
+
+EXIT=0
+$ python3.14 bin/mojj --source-root tests/trials/dynamic-axis-centering run tests/trials/dynamic-axis-centering/.scratch-pizz984_/caller.mojj
+1
+1
+1
+1
+1
+1
+1
+1
+Mojj syntax at byte 16: axis requires an integer literal
+numpy_mean requires one argument
+Mojj syntax at byte 0: incomplete or unsupported J phrase
+transpose axes must be distinct and in range
+transpose axes must be distinct and in range
+
+EXIT=1
+PASS: 43 native axis cases, 8 invalid axes, 8 CLI cases, 5 CLI diagnostics.

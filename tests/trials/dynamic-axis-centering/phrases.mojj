@@ -1,0 +1,5 @@
+axes is iota of tally of shape of right
+selected is left plus ((left less 0:) times (tally of shape of right))
+keptShape is 1: plus ((selected unequal axes) times ((shape of right) minus 1:))
+keptMean is keptShape reshape (ravel of numpy.mean axis _1 of transpose)
+center is right numpy.subtract keptMean
