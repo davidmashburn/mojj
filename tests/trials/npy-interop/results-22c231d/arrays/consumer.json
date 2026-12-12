@@ -1,0 +1,13 @@
+{
+  "outcome": "PASS",
+  "captured_at_utc": "2026-12-12T03:25:07.095095+00:00",
+  "python": "3.13.11 (main, Jan 14 2026, 23:14:53) [Clang 21.1.4 ]",
+  "numpy_version": "2.5.5",
+  "mojj_available": false,
+  "isolated_venv": true,
+  "comparison": "literal fixtures: exact shape, native Float64 dtype, all bits and file hashes",
+  "sha256": {
+    "samples.npy": "9d4be4e1c53619abc69e2a86c78737c1627754f43d43aac6af994eb55e94fb25",
+    "channel-mean.npy": "2eaf14aa742c8469be529feb394931246751ff5a8540ff43b14b7738accdff33"
+  }
+}

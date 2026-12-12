@@ -42,9 +42,12 @@ def check_array(actual, expected):
 
 
 def run(output_dir):
+    assert sys.flags.isolated, "Run with python -I"
+    assert sys.prefix != sys.base_prefix, "Use a dedicated virtual environment"
     distribution = importlib.metadata.distribution("mojj")
     package = Path(jj.__file__).resolve().parent
     assert package == Path(distribution.locate_file("mojj")).resolve()
+    assert package.is_relative_to(Path(sys.prefix).resolve()), "Use this venv's wheel"
     checkout = Path(__file__).resolve().parents[3]
     assert package != checkout / "python" / "src" / "mojj", "Use an installed wheel"
 

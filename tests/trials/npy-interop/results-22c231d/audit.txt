@@ -1,0 +1,8 @@
+PASS: independent git archive SHA-256 and all 99 committed source SHA-256s
+PASS: 10 wheel members / 9 installed payload hashes reconciled; Python modules and notices match committed source
+PASS: delivered script hashes/syntax, independent array digests and byte-identical historical arrays; historical evidence unchanged
+PASS: negative check rejects changed source bytes
+PASS: negative check rejects changed installed payload independently of RECORD
+PASS: negative check rejects empty, missing-payload, duplicate and unhashed-payload installed RECORD controls
+PASS: sanitized JSON/logs, documentation links, scratch cleanup and git diff --check
+Limits: wheel/venvs were checked during the run and removed; this audit rechecks retained hash maps, not the removed binaries. Full core/API suites and portability were not tested.

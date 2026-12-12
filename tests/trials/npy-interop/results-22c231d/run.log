@@ -1,0 +1,126 @@
+$ git rev-parse --verify '22c231d3c2a1fde5a262fed953dd633132e798cb^{commit}'
+22c231d3c2a1fde5a262fed953dd633132e798cb
+[exit 0]
+$ git rev-parse '22c231d3c2a1fde5a262fed953dd633132e798cb^{tree}'
+0f3414f1b2843ada2f0f00a3c9bd92b9e78b4993
+[exit 0]
+$ git archive --format=tar --output $WORK/source.tar 22c231d3c2a1fde5a262fed953dd633132e798cb src python pixi.toml pixi.lock THIRD_PARTY_NOTICES.txt
+[exit 0]
+$ mojo --version
+Mojo 1.1.0 (8189361e)
+[exit 0]
+$ uv --version
+uv 0.12.19 (Homebrew 2026-09-24 aarch64-apple-darwin)
+[exit 0]
+$ uv python find 3.13
+$HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/bin/python3.13
+[exit 0]
+$ uv build --wheel --python $HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/bin/python3.13 --out-dir $WORK/dist $WORK/source/python
+Building wheel...
+running egg_info
+creating src/mojj.egg-info
+writing src/mojj.egg-info/PKG-INFO
+writing dependency_links to src/mojj.egg-info/dependency_links.txt
+writing top-level names to src/mojj.egg-info/top_level.txt
+writing manifest file 'src/mojj.egg-info/SOURCES.txt'
+reading manifest file 'src/mojj.egg-info/SOURCES.txt'
+writing manifest file 'src/mojj.egg-info/SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build/lib.macosx-11.0-arm64-cpython-313/mojj
+copying src/mojj/__init__.py -> build/lib.macosx-11.0-arm64-cpython-313/mojj
+copying src/mojj/_native.py -> build/lib.macosx-11.0-arm64-cpython-313/mojj
+copying src/mojj/_arrays.py -> build/lib.macosx-11.0-arm64-cpython-313/mojj
+running egg_info
+writing src/mojj.egg-info/PKG-INFO
+writing dependency_links to src/mojj.egg-info/dependency_links.txt
+writing top-level names to src/mojj.egg-info/top_level.txt
+reading manifest file 'src/mojj.egg-info/SOURCES.txt'
+writing manifest file 'src/mojj.egg-info/SOURCES.txt'
+Included from $WORK/source/python/native.mojo:2:
+Included from $WORK/source/src/mojj/__init__.mojo:8:
+$WORK/source/src/mojj/strings.mojo:413:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from $WORK/source/python/native.mojo:2:
+Included from $WORK/source/src/mojj/__init__.mojo:8:
+$WORK/source/src/mojj/strings.mojo:416:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+running build_ext
+building 'mojj._prepared' extension
+cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -DPy_LIMITED_API=0x030B0000 -I$WORK/cache/builds-v0/.tmpMV0YrQ/include -I$HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/include/python3.13 -c prepared.c -o build/temp.macosx-11.0-arm64-cpython-313/prepared.o
+cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -LModules/_hacl -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/prepared.o -Lbuild/lib.macosx-11.0-arm64-cpython-313/mojj -L$HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/lib -lmojj_python -o build/lib.macosx-11.0-arm64-cpython-313/mojj/_prepared.abi3.so -Wl,-rpath,@loader_path
+ld: warning: search path 'Modules/_hacl' not found
+ld: warning: building for macOS-11.0, but linking with dylib '@rpath/libmojj_python.dylib' which was built for newer version 27.2
+installing to build/bdist.macosx-11.0-arm64/wheel
+running install
+running install_lib
+creating build/bdist.macosx-11.0-arm64/wheel
+creating build/bdist.macosx-11.0-arm64/wheel/mojj
+copying build/lib.macosx-11.0-arm64-cpython-313/mojj/libmojj_python.dylib -> build/bdist.macosx-11.0-arm64/wheel/./mojj
+copying build/lib.macosx-11.0-arm64-cpython-313/mojj/__init__.py -> build/bdist.macosx-11.0-arm64/wheel/./mojj
+copying build/lib.macosx-11.0-arm64-cpython-313/mojj/_native.py -> build/bdist.macosx-11.0-arm64/wheel/./mojj
+copying build/lib.macosx-11.0-arm64-cpython-313/mojj/THIRD_PARTY_NOTICES.txt -> build/bdist.macosx-11.0-arm64/wheel/./mojj
+copying build/lib.macosx-11.0-arm64-cpython-313/mojj/_prepared.abi3.so -> build/bdist.macosx-11.0-arm64/wheel/./mojj
+copying build/lib.macosx-11.0-arm64-cpython-313/mojj/_arrays.py -> build/bdist.macosx-11.0-arm64/wheel/./mojj
+running install_egg_info
+Copying src/mojj.egg-info to build/bdist.macosx-11.0-arm64/wheel/./mojj-0.1.0-py3.13.egg-info
+running install_scripts
+[WARNING] This wheel needs a higher macOS version than the version your Python interpreter is compiled against.  To silence this warning, set MACOSX_DEPLOYMENT_TARGET to at least 27_0 or recreate these files with lower MACOSX_DEPLOYMENT_TARGET:
+build/bdist.macosx-11.0-arm64/wheel/mojj/libmojj_python.dylib[WARNING] This wheel needs a higher macOS version than the version your Python interpreter is compiled against.  To silence this warning, set MACOSX_DEPLOYMENT_TARGET to at least 27_0 or recreate these files with lower MACOSX_DEPLOYMENT_TARGET:
+creating build/bdist.macosx-11.0-arm64/wheel/mojj-0.1.0.dist-info/WHEEL
+creating '$WORK/dist/.tmp-83jf_1zk/mojj-0.1.0-cp311-abi3-macosx_27_0_arm64.whl' and adding 'build/bdist.macosx-11.0-arm64/wheel' to it
+adding 'mojj/THIRD_PARTY_NOTICES.txt'
+adding 'mojj/__init__.py'
+adding 'mojj/_arrays.py'
+adding 'mojj/_native.py'
+adding 'mojj/_prepared.abi3.so'
+adding 'mojj/libmojj_python.dylib'
+adding 'mojj-0.1.0.dist-info/METADATA'
+adding 'mojj-0.1.0.dist-info/WHEEL'
+adding 'mojj-0.1.0.dist-info/top_level.txt'
+adding 'mojj-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-11.0-arm64/wheel
+build/bdist.macosx-11.0-arm64/wheel/mojj/libmojj_python.dylib
+Successfully built dist/mojj-0.1.0-cp311-abi3-macosx_27_0_arm64.whl
+[exit 0]
+$ uv venv --python $HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/bin/python3.13 $WORK/producer
+Using CPython 3.13.11 interpreter at: $HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/bin/python3.13
+Creating virtual environment at: producer
+Activate with: source producer/bin/activate
+[exit 0]
+$ uv pip install --only-binary :all: --python $WORK/producer/bin/python numpy==2.5.5 $WORK/dist/mojj-0.1.0-cp311-abi3-macosx_27_0_arm64.whl
+Using Python 3.13.11 environment at: producer
+Resolved 2 packages in 322ms
+Downloading numpy (5.3MiB)
+ Downloaded numpy
+Prepared 2 packages in 302ms
+Installed 2 packages in 13ms
+ + mojj==0.1.0 (from file://$WORK/dist/mojj-0.1.0-cp311-abi3-macosx_27_0_arm64.whl)
+ + numpy==2.5.5
+[exit 0]
+$ uv venv --python $HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/bin/python3.13 $WORK/consumer
+Using CPython 3.13.11 interpreter at: $HOME/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/bin/python3.13
+Creating virtual environment at: consumer
+Activate with: source consumer/bin/activate
+[exit 0]
+$ uv pip install --only-binary :all: --python $WORK/consumer/bin/python numpy==2.5.5
+Using Python 3.13.11 environment at: consumer
+Resolved 1 package in 1ms
+Installed 1 package in 11ms
+ + numpy==2.5.5
+[exit 0]
+$ $WORK/producer/bin/python -I -c 'import sysconfig; print(sysconfig.get_path('"'"'purelib'"'"'))'
+$WORK/producer/lib/python3.13/site-packages
+[exit 0]
+$ $WORK/producer/bin/python -I -B $CHECKOUT/tests/trials/npy-interop/check.py --output-dir $OUTPUT/arrays
+PASS: read-only (8, 3) Float64 .npy -> prepared per-channel mean
+PASS: ordinary NumPy reopened channel-mean.npy: [2.0, -1.0, 1000.0]
+PASS: reopened source shape, dtype, bits and full-file SHA-256 unchanged
+Evidence: $OUTPUT/arrays/result.json
+[exit 0]
+$ $WORK/consumer/bin/python -I -B $CHECKOUT/tests/trials/npy-interop/consume.py --input-dir $OUTPUT/arrays
+PASS: separate NumPy-only consumer checked both files and signed zero
+[exit 0]

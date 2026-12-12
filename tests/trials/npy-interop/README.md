@@ -14,25 +14,62 @@ negative zero), and the full `.npy` file SHA-256 must remain unchanged. The resu
 owns its storage and does not share memory with the source. Every NumPy save and
 load explicitly uses `allow_pickle=False`.
 
-## Run against an installed wheel
+## Reproduce from exact source
 
-Use an interpreter with NumPy and the local Mojj wheel already installed, with
-its matching Mojo runtime still available. Run in Python's isolated mode to
-exclude checkout imports and `PYTHONPATH`; the script additionally rejects the
-checkout's `python/src/mojj` package. The output directory must not exist.
+From the repository root, with Git, Pixi, `uv`, a C compiler/CPython headers and
+an already available CPython 3.13 (or `--python /path/to/python`):
 
 ```sh
-"$NUMPY_PYTHON" -I tests/trials/npy-interop/check.py \
+pixi run --frozen python3 tests/trials/npy-interop/reproduce.py \
   --output-dir tests/trials/npy-interop/results-new
 ```
 
-The script writes `samples.npy`, `channel-mean.npy`, and `result.json`, including
-versions, wheel metadata and hashes of installed package files. A
-failure raises an exception and writes no success report. See [verification.md](verification.md)
-for the actual installed run and provenance limits; [results/result.json](results/result.json)
-records the measured output. No build, subprocess, new file API or library change
-is part of the trial. NumPy owns serialization, dtype descriptors and mapping
-lifetime; Mojj receives only the numeric ndarray and returns an ndarray.
+The output directory must not exist. The runner exports only the committed build
+inputs (`src/`, `python/`, `pixi.toml`, `pixi.lock`, and notices) from exact revision
+`22c231d3c2a1fde5a262fed953dd633132e798cb`; working-copy changes cannot enter the
+build. It checks each exported file against its Git blob and records SHA-256s
+before and after building. It reuses `python/setup.py` and the `uv build` flow
+from `python/test_installed.py`, with an empty uv cache and no prebuilt Mojj
+artifacts. The package helper verifies the pinned Mojo version and compiles the
+native library. Build dependencies and `numpy==2.5.5` may require index downloads;
+the runner disables automatic Python downloads.
+
+Two new virtual environments use the same CPython: one installs that wheel and
+NumPy, the other installs only NumPy. The producer runs `check.py` with `-I -B`
+from a disposable directory under the trial and checks that Mojj was imported
+from the producer venv. The consumer runs
+`consume.py` separately with `-I -B`, verifies Mojj cannot be imported, and checks
+both files against its own literal fixtures, including all bits and independent
+file hashes. Neither evaluation process launches a build or subprocess.
+
+`arrays/` contains the two `.npy` files and their producer/consumer JSON reports.
+`provenance.json` records the source revision/tree, source hashes, compiler
+identity, wheel-archive and member hashes, and installed payload hashes. It checks
+the wheel's `RECORD`, compares every installed wheel payload byte (except the
+installer-rewritten `RECORD`), and independently checks installed `RECORD` hashes
+before and after evaluation. `run.log` retains commands and output with local
+paths replaced by `$CHECKOUT`, `$WORK`, `$OUTPUT`, and `$HOME`. A failure leaves
+diagnostics but no overall success report. Disposable exports, wheel, environments
+and uv cache are removed automatically, including on a failed run. The existing
+Pixi toolchain and its caches remain in place.
+
+See [verification-22c231d.md](verification-22c231d.md) for the fresh run and
+[provenance.json](results-22c231d/provenance.json) for its hashes. The original
+[verification.md](verification.md) and [results/](results/) remain historical
+evidence of the earlier `numpy_mean` spelling on a reused installation with
+unknown native-source provenance. They do not verify the current dotted phrase.
+
+To rerun just the producer in an existing dedicated wheel/NumPy venv:
+
+```sh
+"$NUMPY_PYTHON" -I -B tests/trials/npy-interop/check.py \
+  --output-dir tests/trials/npy-interop/arrays-new
+```
+
+This alone does not establish the wheel's source provenance or run the separate
+consumer. NumPy owns serialization, dtype descriptors and mapping lifetime;
+Mojj receives only the numeric ndarray and returns an ndarray. No new file API
+or library change is part of the trial.
 
 ## Measured behavior and deferred boundaries
 
