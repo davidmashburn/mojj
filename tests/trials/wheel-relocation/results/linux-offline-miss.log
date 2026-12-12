@@ -1,0 +1,7 @@
+Building wheel...
+error: Failed to build `$CHECKOUT/python`
+  cause: Failed to resolve requirements from `build-system.requires`
+  cause: No solution found when resolving: `setuptools>=77`, `wheel`
+  cause: Because setuptools was not found in the cache and you require setuptools>=77, we can conclude that your requirements are unsatisfiable.
+
+hint: Packages were unavailable because the network was disabled. When the network is disabled, registry packages may only be read from the cache.

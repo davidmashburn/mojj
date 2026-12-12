@@ -1,0 +1,5 @@
+Using CPython 3.14.7 interpreter at: /opt/homebrew/opt/python@3.14/bin/python3.14
+Resolved 1 package in 3ms
+Prepared 1 package in 13ms
+Installed 1 package in 3ms
+ + mojj==0.1.0 (from file://$WORK/dist/mojj-0.1.0-cp311-abi3-macosx_27_0_arm64.whl)

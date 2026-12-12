@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-12T19:18:13.539901+00:00",
+  "removed_task_owned_host_paths": [
+    ".pixi",
+    "python/build",
+    "python/src/mojj.egg-info",
+    "tests/trials/wheel-relocation/.work"
+  ],
+  "pixi_environment_cleaned_with_pixi": true,
+  "active_task_executables_before_cleanup": [],
+  "retained_wheels_verified_before_scratch_removal": true,
+  "shared_caches_removed": false,
+  "guest_receipts": [
+    "cleanup-guest.json",
+    "cleanup-runtime.json"
+  ]
+}

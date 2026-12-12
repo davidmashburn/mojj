@@ -1,0 +1,3 @@
+PASS macos: 10 retained wheel members; recorded installed hashes reconcile; 8 control calls pass; isolation catches missing runtime
+PASS linux: 10 retained wheel members; recorded installed hashes reconcile; 8 control calls pass; isolation catches missing runtime
+Build-input hashes match across these runs; platform behavior is assessed separately.

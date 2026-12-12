@@ -1,0 +1,5 @@
+Using CPython 3.12.3 interpreter at: /usr/bin/python3
+Resolved 1 package in 202ms
+Prepared 1 package in 325ms
+Installed 1 package in 63ms
+ + mojj==0.1.0 (from file://$WORK/dist/mojj-0.1.0-cp311-abi3-linux_x86_64.whl)

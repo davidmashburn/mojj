@@ -1,0 +1,68 @@
+{
+  "outcome": "fail",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "executable": "/usr/bin/python3",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cwd": "$WORK",
+  "environment_keys": [
+    "HOME",
+    "LANG",
+    "LC_CTYPE",
+    "PATH",
+    "TMPDIR"
+  ],
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "$WORK/home",
+    "TMPDIR": "$WORK/tmp",
+    "LANG": "C"
+  },
+  "python_flags": {
+    "isolated": 1,
+    "no_site": 1,
+    "dont_write_bytecode": 1
+  },
+  "initial_sys_path": [
+    "/usr/lib/python312.zip",
+    "/usr/lib/python3.12",
+    "/usr/lib/python3.12/lib-dynload"
+  ],
+  "installed": "$WORK/relocated-install",
+  "forbidden_prefixes": [
+    "$CHECKOUT/.pixi",
+    "$CHECKOUT/src",
+    "$CHECKOUT/python",
+    "$HOME"
+  ],
+  "unreadable_checks": [],
+  "absent_checks": [
+    {
+      "path": "$CHECKOUT/.pixi/envs/default/lib/libKGENCompilerRTShared.so",
+      "not_found": true
+    },
+    {
+      "path": "$CHECKOUT/python/setup.py",
+      "not_found": true
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"$WORK/relocated-install/mojj/_native.py\", line 63, in _load\n    library = ctypes.PyDLL(str(path))  # Retain the GIL throughout evaluation.\n              ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libKGENCompilerRTShared.so: cannot open shared object file: No such file or directory\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"$CHECKOUT/tests/trials/wheel-relocation/probe.py\", line 92, in main\n    import mojj as jj\n  File \"$WORK/relocated-install/mojj/__init__.py\", line 13, in <module>\n    from . import _arrays, _native, _prepared\n  File \"$WORK/relocated-install/mojj/_arrays.py\", line 6, in <module>\n    from . import _native\n  File \"$WORK/relocated-install/mojj/_native.py\", line 102, in <module>\n    library = _load()\n              ^^^^^^^\n  File \"$WORK/relocated-install/mojj/_native.py\", line 95, in _load\n    raise ImportError(\nImportError: Cannot load Mojj's compiled Python library at $WORK/relocated-install/mojj/libmojj_python.so: libKGENCompilerRTShared.so: cannot open shared object file: No such file or directory. Build and install python/ in the pinned Pixi environment; the local installation also needs that environment's Mojo runtime.\n",
+  "loaded_images": [
+    "/usr/bin/python3.12",
+    "/usr/lib/locale/C.utf8/LC_CTYPE",
+    "/usr/lib/locale/locale-archive",
+    "/usr/lib/python3.12/lib-dynload/_bz2.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/python3.12/lib-dynload/_lzma.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache",
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+    "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+    "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "/usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1",
+    "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+    "/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5",
+    "/usr/lib/x86_64-linux-gnu/libm.so.6",
+    "/usr/lib/x86_64-linux-gnu/libz.so.1.3"
+  ]
+}

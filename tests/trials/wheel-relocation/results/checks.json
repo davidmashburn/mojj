@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-12T19:17:15.154541+00:00",
+  "python_ast_parse": [
+    "tests/trials/wheel-relocation/audit.py",
+    "tests/trials/wheel-relocation/linux.py",
+    "tests/trials/wheel-relocation/macos.py",
+    "tests/trials/wheel-relocation/probe.py"
+  ],
+  "shell_syntax": "/bin/sh -n linux-isolate.sh",
+  "editable_files_whitespace_check": "git diff --no-index --check /dev/null <each new script/document>",
+  "build_inputs_match_recorded_source": 100,
+  "head_unchanged": "dfaf78e39e630286d4fe8e34b72ef220a701598c",
+  "tracked_or_staged_changes": [],
+  "new_files_confined_to": "tests/trials/wheel-relocation/",
+  "skipped": [
+    "pixi run test",
+    "pixi run demo",
+    "pixi run package-smoke",
+    "broad installed-API suite"
+  ],
+  "skip_reason": "Only new trial/evidence files; no core or builder changes"
+}

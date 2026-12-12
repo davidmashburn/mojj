@@ -1,0 +1,136 @@
+/usr/bin/readelf -d $WORK/relocated-install/mojj/_prepared.abi3.so
+
+Dynamic section at offset 0x2dd8 contains 26 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libmojj_python.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x000000000000000f (RPATH)              Library rpath: [$CHECKOUT/.pixi/envs/default/lib:$ORIGIN]
+ 0x000000000000000c (INIT)               0x1000
+ 0x000000000000000d (FINI)               0x1af8
+ 0x0000000000000019 (INIT_ARRAY)         0x3dc8
+ 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0x3dd0
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x2d0
+ 0x0000000000000005 (STRTAB)             0x5b0
+ 0x0000000000000006 (SYMTAB)             0x2f8
+ 0x000000000000000a (STRSZ)              652 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000003 (PLTGOT)             0x3fe8
+ 0x0000000000000002 (PLTRELSZ)           504 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0xaa0
+ 0x0000000000000007 (RELA)               0x8a8
+ 0x0000000000000008 (RELASZ)             504 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006ffffffe (VERNEED)            0x878
+ 0x000000006fffffff (VERNEEDNUM)         1
+ 0x000000006ffffff0 (VERSYM)             0x83c
+ 0x000000006ffffff9 (RELACOUNT)          15
+ 0x0000000000000000 (NULL)               0x0
+
+/usr/bin/readelf --version-info $WORK/relocated-install/mojj/_prepared.abi3.so
+
+Version symbols section '.gnu.version' contains 29 entries:
+ Addr: 0x000000000000083c  Offset: 0x0000083c  Link: 3 (.dynsym)
+  000:   0 (*local*)       0 (*local*)       0 (*local*)       0 (*local*)    
+  004:   0 (*local*)       0 (*local*)       2 (GLIBC_2.4)     0 (*local*)    
+  008:   0 (*local*)       0 (*local*)       0 (*local*)       0 (*local*)    
+  00c:   0 (*local*)       0 (*local*)       0 (*local*)       0 (*local*)    
+  010:   0 (*local*)       0 (*local*)       0 (*local*)       0 (*local*)    
+  014:   0 (*local*)       0 (*local*)       0 (*local*)       0 (*local*)    
+  018:   0 (*local*)       0 (*local*)       0 (*local*)       3 (GLIBC_2.2.5)
+  01c:   1 (*global*)   
+
+Version needs section '.gnu.version_r' contains 1 entry:
+ Addr: 0x0000000000000878  Offset: 0x00000878  Link: 4 (.dynstr)
+  000000: Version: 1  File: libc.so.6  Cnt: 2
+  0x0010:   Name: GLIBC_2.2.5  Flags: none  Version: 3
+  0x0020:   Name: GLIBC_2.4  Flags: none  Version: 2
+
+/usr/bin/ldd $WORK/relocated-install/mojj/_prepared.abi3.so
+	linux-vdso.so.1 (0x00007ffe645fe000)
+	libmojj_python.so => $WORK/relocated-install/mojj/libmojj_python.so (0x00007467e3a4b000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007467e3800000)
+	libKGENCompilerRTShared.so => $CHECKOUT/.pixi/envs/default/lib/libKGENCompilerRTShared.so (0x00007467e36bd000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007467e35d4000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007467e3b3d000)
+	libstdc++.so.6 => $CHECKOUT/.pixi/envs/default/lib/libstdc++.so.6 (0x00007467e3200000)
+	libMSupportGlobals.so => $CHECKOUT/.pixi/envs/default/lib/libMSupportGlobals.so (0x00007467e3a2f000)
+	libAsyncRTRuntimeGlobals.so => $CHECKOUT/.pixi/envs/default/lib/libAsyncRTRuntimeGlobals.so (0x00007467e2600000)
+	libgcc_s.so.1 => $CHECKOUT/.pixi/envs/default/lib/libgcc_s.so.1 (0x00007467e35a6000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007467e3a28000)
+
+/usr/bin/readelf -d $WORK/relocated-install/mojj/libmojj_python.so
+
+Dynamic section at offset 0xe8dd8 contains 27 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libKGENCompilerRTShared.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [$CHECKOUT/.pixi/envs/default/lib]
+ 0x000000000000000c (INIT)               0x2000
+ 0x000000000000000d (FINI)               0xd3dc8
+ 0x0000000000000019 (INIT_ARRAY)         0xe9dc8
+ 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0xe9dd0
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x260
+ 0x0000000000000005 (STRTAB)             0x7f0
+ 0x0000000000000006 (SYMTAB)             0x2b0
+ 0x000000000000000a (STRSZ)              787 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000003 (PLTGOT)             0xe9fe8
+ 0x0000000000000002 (PLTRELSZ)           984 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0xca0
+ 0x0000000000000007 (RELA)               0xbf8
+ 0x0000000000000008 (RELASZ)             168 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006ffffffe (VERNEED)            0xb78
+ 0x000000006fffffff (VERNEEDNUM)         2
+ 0x000000006ffffff0 (VERSYM)             0xb04
+ 0x000000006ffffff9 (RELACOUNT)          3
+ 0x0000000000000000 (NULL)               0x0
+
+/usr/bin/readelf --version-info $WORK/relocated-install/mojj/libmojj_python.so
+
+Version symbols section '.gnu.version' contains 56 entries:
+ Addr: 0x0000000000000b04  Offset: 0x00000b04  Link: 3 (.dynsym)
+  000:   0 (*local*)       2 (GLIBC_2.2.5)   3 (GLIBC_2.29)    2 (GLIBC_2.2.5)
+  004:   1 (*global*)      3 (GLIBC_2.29)    2 (GLIBC_2.2.5)   1 (*global*)   
+  008:   4 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)   3 (GLIBC_2.29)    4 (GLIBC_2.2.5)
+  00c:   4 (GLIBC_2.2.5)   4 (GLIBC_2.2.5)   4 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)
+  010:   2 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)   3 (GLIBC_2.29)    2 (GLIBC_2.2.5)
+  014:   2 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)   1 (*global*)      5 (GLIBC_2.14) 
+  018:   2 (GLIBC_2.2.5)   1 (*global*)      2 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)
+  01c:   4 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)   6 (GLIBC_2.38) 
+  020:   7 (GLIBC_2.35)    4 (GLIBC_2.2.5)   1 (*global*)      4 (GLIBC_2.2.5)
+  024:   2 (GLIBC_2.2.5)   1 (*global*)      2 (GLIBC_2.2.5)   2 (GLIBC_2.2.5)
+  028:   2 (GLIBC_2.2.5)   1 (*global*)      2 (GLIBC_2.2.5)   4 (GLIBC_2.2.5)
+  02c:   3 (GLIBC_2.29)    2 (GLIBC_2.2.5)   1 (*global*)      1 (*global*)   
+  030:   1 (*global*)      1 (*global*)      1 (*global*)      1 (*global*)   
+  034:   1 (*global*)      1 (*global*)      1 (*global*)      1 (*global*)   
+
+Version needs section '.gnu.version_r' contains 2 entries:
+ Addr: 0x0000000000000b78  Offset: 0x00000b78  Link: 4 (.dynstr)
+  000000: Version: 1  File: libc.so.6  Cnt: 2
+  0x0010:   Name: GLIBC_2.14  Flags: none  Version: 5
+  0x0020:   Name: GLIBC_2.2.5  Flags: none  Version: 4
+  0x0030: Version: 1  File: libm.so.6  Cnt: 4
+  0x0040:   Name: GLIBC_2.35  Flags: none  Version: 7
+  0x0050:   Name: GLIBC_2.38  Flags: none  Version: 6
+  0x0060:   Name: GLIBC_2.29  Flags: none  Version: 3
+  0x0070:   Name: GLIBC_2.2.5  Flags: none  Version: 2
+
+/usr/bin/ldd $WORK/relocated-install/mojj/libmojj_python.so
+	linux-vdso.so.1 (0x00007fff6217d000)
+	libKGENCompilerRTShared.so => $CHECKOUT/.pixi/envs/default/lib/libKGENCompilerRTShared.so (0x00007b4148324000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007b4148230000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007b4148000000)
+	libstdc++.so.6 => $CHECKOUT/.pixi/envs/default/lib/libstdc++.so.6 (0x00007b4147c00000)
+	libMSupportGlobals.so => $CHECKOUT/.pixi/envs/default/lib/libMSupportGlobals.so (0x00007b414821f000)
+	libAsyncRTRuntimeGlobals.so => $CHECKOUT/.pixi/envs/default/lib/libAsyncRTRuntimeGlobals.so (0x00007b4147000000)
+	libgcc_s.so.1 => $CHECKOUT/.pixi/envs/default/lib/libgcc_s.so.1 (0x00007b4147fd2000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007b4148554000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007b414821a000)

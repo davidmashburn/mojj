@@ -1,0 +1,83 @@
+{
+  "outcome": "pass",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "executable": "/usr/bin/python3",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cwd": "$WORK",
+  "environment_keys": [
+    "HOME",
+    "LANG",
+    "LC_CTYPE",
+    "PATH",
+    "TMPDIR"
+  ],
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "$WORK/home",
+    "TMPDIR": "$WORK/tmp",
+    "LANG": "C"
+  },
+  "python_flags": {
+    "isolated": 1,
+    "no_site": 1,
+    "dont_write_bytecode": 1
+  },
+  "initial_sys_path": [
+    "/usr/lib/python312.zip",
+    "/usr/lib/python3.12",
+    "/usr/lib/python3.12/lib-dynload"
+  ],
+  "installed": "$WORK/relocated-install",
+  "forbidden_prefixes": [],
+  "unreadable_checks": [],
+  "absent_checks": [],
+  "modules": {
+    "mojj": "$WORK/relocated-install/mojj/__init__.py",
+    "prepared": "$WORK/relocated-install/mojj/_prepared.abi3.so",
+    "native": "$WORK/relocated-install/mojj/libmojj_python.so"
+  },
+  "calls": {
+    "square_scalar": 6.25,
+    "square_vector": [
+      1.0,
+      4.0,
+      9.0
+    ],
+    "mean": 2.5,
+    "prepared_energy": 25.0,
+    "prepared_buffer": 169.0,
+    "prepared_empty": 0.0,
+    "prepared_vector": [
+      -9.0,
+      -16.0
+    ],
+    "prepared_derivative": 6.0
+  },
+  "loaded_images": [
+    "$CHECKOUT/.pixi/envs/default/lib/libAsyncRTRuntimeGlobals.so",
+    "$CHECKOUT/.pixi/envs/default/lib/libKGENCompilerRTShared.so",
+    "$CHECKOUT/.pixi/envs/default/lib/libMSupportGlobals.so",
+    "$CHECKOUT/.pixi/envs/default/lib/libgcc_s.so.1",
+    "$CHECKOUT/.pixi/envs/default/lib/libstdc++.so.6.0.36",
+    "$WORK/relocated-install/mojj/_prepared.abi3.so",
+    "$WORK/relocated-install/mojj/libmojj_python.so",
+    "/usr/bin/python3.12",
+    "/usr/lib/locale/C.utf8/LC_CTYPE",
+    "/usr/lib/locale/locale-archive",
+    "/usr/lib/python3.12/lib-dynload/_bz2.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/python3.12/lib-dynload/_lzma.cpython-312-x86_64-linux-gnu.so",
+    "/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache",
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+    "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+    "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "/usr/lib/x86_64-linux-gnu/libdl.so.2",
+    "/usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1",
+    "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.4",
+    "/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5",
+    "/usr/lib/x86_64-linux-gnu/libm.so.6",
+    "/usr/lib/x86_64-linux-gnu/libz.so.1.3"
+  ]
+}

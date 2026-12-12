@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-12T19:17:33.177555+00:00",
+  "guest": "moxi-linux-x86",
+  "original_status": "Stopped",
+  "final_status": "Stopped",
+  "arch": "x86_64",
+  "vm_type": "qemu",
+  "cpus": 4,
+  "host_mounts": [],
+  "unrelated_runtimes_modified": false
+}

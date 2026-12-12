@@ -1,0 +1,127 @@
+{
+  "recorded_at": "2026-12-12T19:18:13.665831+00:00",
+  "status": "standalone packaging gap reproduced; no builder fix",
+  "confidence": "high for the two recorded local failures; no platform equivalence claim",
+  "source_revision": "dfaf78e39e630286d4fe8e34b72ef220a701598c",
+  "build_input_files": 100,
+  "build_input_hashes": "source-manifest.json",
+  "scope": "new tests/trials/wheel-relocation/ only",
+  "builder_changed": false,
+  "runs": {
+    "macos": {
+      "manifest": "macos/manifest.json",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "python": "3.14.7",
+      "wheel": "macos/mojj-0.1.0-cp311-abi3-macosx_27_0_arm64.whl",
+      "wheel_sha256": "d9f97c456daef5fb8738be2a102bb5e4f563fb146e6fb3c86c7455e7f04de3ef",
+      "retained_archive_ignored_by_git": true,
+      "wheel_members": 10,
+      "installed_files_hashed": 15,
+      "control": {
+        "outcome": "pass",
+        "exit": 0,
+        "actual_calls": 8
+      },
+      "isolated": {
+        "outcome": "fail",
+        "exit": 1,
+        "actual_calls": 0,
+        "failure": "import: libKGENCompilerRTShared unavailable",
+        "isolation_canaries": 2
+      },
+      "dependency_evidence": [
+        "macos/wheel-dependencies.txt",
+        "macos/runtime-dependencies.txt"
+      ]
+    },
+    "linux": {
+      "manifest": "linux/manifest.json",
+      "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+      "python": "3.12.3",
+      "wheel": "linux/mojj-0.1.0-cp311-abi3-linux_x86_64.whl",
+      "wheel_sha256": "1b3a198f8fb85cebb8ef72bdd63e4d5ad03815b5119d19877ff2d1ed7e4fcfe1",
+      "retained_archive_ignored_by_git": true,
+      "wheel_members": 10,
+      "installed_files_hashed": 15,
+      "control": {
+        "outcome": "pass",
+        "exit": 0,
+        "actual_calls": 8
+      },
+      "isolated": {
+        "outcome": "fail",
+        "exit": 1,
+        "actual_calls": 0,
+        "failure": "import: libKGENCompilerRTShared unavailable",
+        "isolation_canaries": 2
+      },
+      "dependency_evidence": [
+        "linux/wheel-dependencies.txt",
+        "linux/runtime-dependencies.txt",
+        "linux/cxx-dependencies.json"
+      ]
+    }
+  },
+  "blockers": [
+    "Runtime closure and package-relative paths: three Modular libraries on macOS; those plus Pixi GNU C++/GCC runtimes observed on Linux.",
+    "Modular redistribution permission and notice requirements not established from local proprietary package metadata; GNU runtime distribution obligations need review if bundled.",
+    "Deployment policy unresolved: macOS native minimum 27.2 versus wheel tag 27.0; Linux native GLIBC_2.38 and Modular GLIBCXX_3.4.30 requirements."
+  ],
+  "checks": {
+    "retained_wheel_and_recorded_installed_evidence": "audit.txt",
+    "syntax_source_and_scope": "checks.json",
+    "guest_export_cleanup": "cleanup-guest.json",
+    "guest_state_restored": "cleanup-runtime.json",
+    "host_cleanup": "cleanup-host.json"
+  },
+  "limitations": [
+    "Targeted local isolation, not clean physical machines; x86 Linux was emulated.",
+    "Isolated imports failed before API calls; no standalone portability pass.",
+    "Other OS/Python/architectures, lower deployment baselines and performance not tested.",
+    "Core test/demo/package-smoke and broad installed-API suite skipped; no core or builder change.",
+    "macOS complete isolated build-dependency versions not recorded; wheel records setuptools generator."
+  ],
+  "trial_files_sha256": {
+    ".gitignore": "27404376b43836f057f2d58f4943641bfcf6b1186e8ed771648cedee8168c580",
+    "README.md": "2f5e92e294207a9692279d5be437530a6c55914a260e2b06f8dd485f250a3d56",
+    "audit.py": "6cbd142e5243cabecbaf158912c4995ba1b5e4ef1b3284823acd28c40788ab53",
+    "linux-isolate.sh": "a0968973dc6d5410e586e224fc99e82443f0328b12afaf94ed0ea5ec7fbd9ee4",
+    "linux.py": "725eecc4d2c47352c0a0f4937dce2f3fb300ed2fb7d09e9350c8f996db9e24d0",
+    "macos.py": "46df22f8618e5b8d888820466bc9b3e2b8be2013723bbe62a65f288078fac462",
+    "probe.py": "0ab6854e1949fba49f65b1954fd25dc8414f28f42b07fea7a1a5a77dd0f3a219",
+    "verification.md": "dbe5a14e1e65193f8879efb5607ed42506f5ed15e16dda3ffc08c3a2fcc15b9f"
+  },
+  "evidence_sha256": {
+    "audit.txt": "51933457b18aaf478c0c156ca74572ff94c1d3d523cc291b6e8c7a7eafa77422",
+    "checks.json": "96be4824b2d70892403d2aeb029c61ad921c08d192b26f1ebaa1d11a0cf5e95c",
+    "cleanup-guest.json": "2504fac7678eb6d6fb722b18f95bc207d5c11096e105b4de1b46153721a05263",
+    "cleanup-host.json": "b33b1327f79788f190358170789d28ec5cefc7ce878b6a5ea16d443ab468161c",
+    "cleanup-runtime.json": "ffc88a87bc062f307622e9cf04180c2cd2c12c52d05ee7582e29ffea08a8c603",
+    "linux/build.log": "04aca040c2298585f07253e574843c21d5fd00efd2cca317b7ac65be9c760ed0",
+    "linux/control.json": "21016f015ee06e628b1c66299758d8f0e505a14d22b3d53c7b094404e690c19f",
+    "linux/control.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux/cxx-dependencies.json": "8c991bb1f5fb0a2ced29ec83c4811d17f9b071e784f005c3bb8f614f8189658b",
+    "linux/install.log": "634280fe211fba329978163d12d78c5d21cf05d566eaf3e2ebf9124793a151a4",
+    "linux/isolated.json": "252c96dde801207afee9bb1a30e06610bb2540d1edd2f2c391460dd26c2f6608",
+    "linux/isolated.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux/manifest.json": "4a33f5c8c2070d827f0f2186c0025ee6790e4d242c5be2ff5757f39388fed7c8",
+    "linux/mojj-0.1.0-cp311-abi3-linux_x86_64.whl": "1b3a198f8fb85cebb8ef72bdd63e4d5ad03815b5119d19877ff2d1ed7e4fcfe1",
+    "linux/mojo-version.txt": "14e7312b5750ffb048f37d53ef2b122cd2b52e2d948ddf767efdf3d01b0c7c6d",
+    "linux/runtime-dependencies.txt": "c1c2a4dcd7f9f48a0a104b0717af73ef1598655c2b746751ab94fdc78a8ff54e",
+    "linux/uv-version.txt": "276b73e0218ad619e28edc3d8a6ad9065b68bdb564586ac755142c0b825e7b9c",
+    "linux/wheel-dependencies.txt": "092bfacf353cec937b9af2860848ab00b37b01f82648a1521b96307c52a05464",
+    "linux-offline-miss.log": "8037c4a97522f3cbe6883abcac6b8afa2af39bf6c2382f30b725f7073b8da85d",
+    "macos/build.log": "409f52cf27968e2c09c5cb38fc9c9fb5627c7b04c2b3e5866b3e509991cb504d",
+    "macos/control.json": "8eb8f790f13b5e48451c55956cf6bd1f0bdb77defc7f50cdf368ebc93f32f872",
+    "macos/control.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "macos/install.log": "5cf50afa19975b352af0e8152d2a6ba7af0e17c0c3c204a164b98e2d0205c532",
+    "macos/isolated.json": "17e92349715448345545c306e9c01f718c83de50b0b9f6d1dcfaf132c66df43d",
+    "macos/isolated.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "macos/manifest.json": "bec623016eee5aa82ed93800813e45db754d0f40753167ff612ffefbf1c8ac33",
+    "macos/mojj-0.1.0-cp311-abi3-macosx_27_0_arm64.whl": "d9f97c456daef5fb8738be2a102bb5e4f563fb146e6fb3c86c7455e7f04de3ef",
+    "macos/runtime-dependencies.txt": "f9b591a0f9853ea059af33f3a76a31633fbee63d404d489ad93a21b67e0395bc",
+    "macos/sandbox.sb": "ceee305f843abc6c08e2818efe3312c37a97a1bd310ed395833dc25c116a0148",
+    "macos/wheel-dependencies.txt": "4d8227e18ca65926ee20a819baceef743b8faede922488fc255ed0a9890ef678",
+    "source-manifest.json": "40093ace8f702b2539574e3cb6d2ed8ae668b79cfcbcaa14062e50f63d9ef356"
+  }
+}
