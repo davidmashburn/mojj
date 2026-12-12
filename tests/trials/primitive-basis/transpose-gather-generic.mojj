@@ -2,10 +2,14 @@ source is 2 3 4 reshape 0.5 plus iota 24
 axes is 2 0 1
 
 sourceShape is shape source
-sourceStrides is behead times insert suffix (sourceShape append 1)
-outShape is axes gather sourceShape
+axisRange is iota times insert shape sourceShape
+normalAxes is axes gather axisRange
+axisCounts is plus insert normalAxes (equal table) axisRange
+checkedUnit is (1 minus times insert 1 equal axisCounts) gather 1
+sourceStrides is behead times insert suffix (sourceShape append checkedUnit)
+outShape is normalAxes gather sourceShape
 outStrides is behead times insert suffix (outShape append 1)
-sourceSteps is axes gather sourceStrides
+sourceSteps is normalAxes gather sourceStrides
 sites is iota times insert outShape
 starts is 0 equal outStrides (residue table) sites
 counts is (plus insert prefix rank 1) starts
@@ -20,10 +24,14 @@ source is 7
 axes is iota 0
 
 sourceShape is shape source
-sourceStrides is behead times insert suffix (sourceShape append 1)
-outShape is axes gather sourceShape
+axisRange is iota times insert shape sourceShape
+normalAxes is axes gather axisRange
+axisCounts is plus insert normalAxes (equal table) axisRange
+checkedUnit is (1 minus times insert 1 equal axisCounts) gather 1
+sourceStrides is behead times insert suffix (sourceShape append checkedUnit)
+outShape is normalAxes gather sourceShape
 outStrides is behead times insert suffix (outShape append 1)
-sourceSteps is axes gather sourceStrides
+sourceSteps is normalAxes gather sourceStrides
 sites is iota times insert outShape
 starts is 0 equal outStrides (residue table) sites
 counts is (plus insert prefix rank 1) starts
@@ -38,10 +46,14 @@ source is 2 0 3 1 2 reshape 0 1
 axes is _1 2 _5 3 1
 
 sourceShape is shape source
-sourceStrides is behead times insert suffix (sourceShape append 1)
-outShape is axes gather sourceShape
+axisRange is iota times insert shape sourceShape
+normalAxes is axes gather axisRange
+axisCounts is plus insert normalAxes (equal table) axisRange
+checkedUnit is (1 minus times insert 1 equal axisCounts) gather 1
+sourceStrides is behead times insert suffix (sourceShape append checkedUnit)
+outShape is normalAxes gather sourceShape
 outStrides is behead times insert suffix (outShape append 1)
-sourceSteps is axes gather sourceStrides
+sourceSteps is normalAxes gather sourceStrides
 sites is iota times insert outShape
 starts is 0 equal outStrides (residue table) sites
 counts is (plus insert prefix rank 1) starts

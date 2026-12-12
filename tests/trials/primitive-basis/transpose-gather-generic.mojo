@@ -14,17 +14,22 @@ def _candidate(source: Noun, axes: Noun) raises -> Noun:
     env.assign("source", source.copy())
     env.assign("axes", axes.copy())
     env.assign("sourceShape", evaluate["shape source"](env))
-    env.assign("sourceStrides", evaluate["behead times insert suffix (sourceShape append 1)"](env))
-    env.assign("outShape", evaluate["axes gather sourceShape"](env))
+    env.assign("axisRange", evaluate["iota times insert shape sourceShape"](env))
+    env.assign("normalAxes", evaluate["axes gather axisRange"](env))
+    env.assign("axisCounts", evaluate["plus insert normalAxes (equal table) axisRange"](env))
+    env.assign("checkedUnit", evaluate["(1 minus times insert 1 equal axisCounts) gather 1"](env))
+    env.assign("sourceStrides", evaluate["behead times insert suffix (sourceShape append checkedUnit)"](env))
+    env.assign("outShape", evaluate["normalAxes gather sourceShape"](env))
     env.assign("outStrides", evaluate["behead times insert suffix (outShape append 1)"](env))
-    env.assign("sourceSteps", evaluate["axes gather sourceStrides"](env))
+    env.assign("sourceSteps", evaluate["normalAxes gather sourceStrides"](env))
     env.assign("sites", evaluate["iota times insert outShape"](env))
     env.assign("starts", evaluate["0 equal outStrides (residue table) sites"](env))
     env.assign("counts", evaluate["(plus insert prefix rank 1) starts"](env))
     env.assign("coordinates", evaluate["outShape residue (counts minus 1)"](env))
     env.assign("sourceIndices", evaluate["plus insert sourceSteps times coordinates"](env))
     env.assign("derived", evaluate["outShape reshape sourceIndices gather ravel source"](env))
-    assert_equal(len(env.names), 13)  # 2 inputs + 10 intermediates + result.
+    assert_equal(len(env.names), 17)  # 2 inputs + 14 intermediates + result.
+    assert_true(env.lookup("normalAxes").is_int())
     assert_true(env.lookup("sourceStrides").is_int())
     assert_true(env.lookup("outStrides").is_int())
     assert_true(env.lookup("coordinates").is_int())
@@ -55,6 +60,9 @@ struct Stats:
     var empty_comparisons: Int
     var negative_comparisons: Int
     var atoms: Int
+    var controls: Int
+    var accepted_controls: Int
+    var rejected_controls: Int
 
     def __init__(out self):
         self.shapes = 0
@@ -63,6 +71,9 @@ struct Stats:
         self.empty_comparisons = 0
         self.negative_comparisons = 0
         self.atoms = 0
+        self.controls = 0
+        self.accepted_controls = 0
+        self.rejected_controls = 0
 
 
 def _check(source: Noun, axes: List[Int], mut stats: Stats) raises:
@@ -160,25 +171,58 @@ def _grid(mut dims: List[Int], rank: Int, bound: Int, mut stats: Stats) raises:
         _ = dims.pop()
 
 
-def _control(source: Noun, axes: List[Int], candidate_succeeds: Bool, oracle_succeeds: Bool) raises:
+def _control(source: Noun, axes: List[Int], mut stats: Stats) raises:
+    var actual = Noun(0)
     var candidate_ok = False
+    var candidate_error = String()
     try:
-        _ = _candidate(source, Noun(axes.copy()))
+        actual = _candidate(source, Noun(axes.copy()))
         candidate_ok = True
-    except:
-        pass
+    except e:
+        candidate_error = String(e)
+    var expected = Noun(0)
     var oracle_ok = False
     try:
-        _ = numpy_transpose(source, axes)
+        expected = numpy_transpose(source, axes)
         oracle_ok = True
     except:
         pass
-    assert_equal(candidate_ok, candidate_succeeds)
-    assert_equal(oracle_ok, oracle_succeeds)
+    if candidate_ok != oracle_ok:
+        print("Control mismatch: shape", source.dims(), "; axes", axes, "; candidate error:", candidate_error)
+    assert_equal(candidate_ok, oracle_ok)
+    stats.controls += 1
+    if oracle_ok:
+        _assert_same(actual, expected)
+        stats.accepted_controls += 1
+    else:
+        stats.rejected_controls += 1
+
+
+def _controls(source: Noun, mut axes: List[Int], mut stats: Stats) raises:
+    # All lengths 0..r+1, values -r-1..r: includes both range boundaries,
+    # incomplete/overlong lists, duplicates, and every signed permutation.
+    _control(source, axes, stats)
+    if len(axes) == source.rank + 1:
+        return
+    for axis in range(-source.rank - 1, source.rank + 1):
+        axes.append(axis)
+        _controls(source, axes, stats)
+        _ = axes.pop()
 
 
 def main() raises:
     var stats = Stats()
+    for rank in range(4):
+        var dims = List[Int]()
+        for axis in range(rank):
+            dims.append(axis + 2)
+        for dtype in List[NounDType]([NounDType.INT, NounDType.FLOAT64, NounDType.BOOL]):
+            var axes = List[Int]()
+            _controls(_source(dims, dtype), axes, stats)
+            if rank > 0:
+                var empty_dims = dims.copy()
+                empty_dims[0] = 0
+                _controls(_source(empty_dims, dtype), axes, stats)
     for rank in range(5):
         var dims = List[Int]()
         # Ranks 0..3: every extent 0..3. Rank 4: every extent 0..2.
@@ -211,24 +255,17 @@ def main() raises:
         _check(source, rotation, stats)
         dims[8] = 0
         _check(_source(dims, dtype), rotation, stats)
-    var control_source = _source([2, 3], NounDType.INT)
-    _control(control_source, [0, 2], False, False)
-    _control(control_source, [-3, 1], False, False)
-    _control(control_source, [0], True, False)
-    _control(control_source, [0, 0], False, False)
-    _control(control_source, [1, 1], True, False)
-    _control(control_source, [1, -1], True, False)
-    _control(control_source, [0, 1, 1], False, False)
-    # The empty axis list produces the scalar at source offset 0 for rank > 0.
-    _control(control_source, List[Int](), True, False)
     assert_equal(stats.shapes, 182)
     assert_equal(stats.inputs, 546)
     assert_equal(stats.comparisons, 80892)
     assert_equal(stats.empty_comparisons, 60453)
     assert_equal(stats.negative_comparisons, 53922)
     assert_equal(stats.atoms, 102279)
+    assert_equal(stats.controls, 29775)
+    assert_equal(stats.accepted_controls, 351)
+    assert_equal(stats.rejected_controls, 29424)
     print("Verified shapes:", stats.shapes, "; typed inputs in exhaustive-permutation sweep:", stats.inputs)
     print("Comparisons:", stats.comparisons, "; empty:", stats.empty_comparisons, "; with negative axes:", stats.negative_comparisons)
     print("Complete atoms checked:", stats.atoms, "; Float64 equality and input preservation are bitwise")
-    print("Invalid controls: 4 both reject; 4 candidate accepts / oracle rejects (outside domain)")
+    print("Control sweep:", stats.controls, "; both accept:", stats.accepted_controls, "; both reject:", stats.rejected_controls)
     print("Same candidate for ranks 0..6 and 16; strides, coordinates, and gather indices are Int64")
