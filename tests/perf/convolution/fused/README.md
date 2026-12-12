@@ -66,3 +66,5 @@ the first executable argument. Keep the final repetition count at one.
     /usr/bin/time -l "$scratch/trial" eager 32768 63 1
 )
 ```
+
+On the same two shapes, the [exceptional-input trial](exceptional/README.md) measured one extra allocation over eager evaluation when an output contained NaN. That allocation requested one output vector, 240 or 65,424 bytes. Infinities and overflow that produced no NaN kept the single-allocation path. The experiment measured allocation events and bytes only.

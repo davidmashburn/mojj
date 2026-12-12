@@ -1,0 +1,10 @@
+PASS: every scoped output compared bitwise with an actual eager evaluation after end().
+PASS: every output also checked against independent Python expectations: full bits where defined,
+      quiet-NaN class for competing input payloads / invalid operations. Counts match expected classes.
+PASS: finite baseline additionally checked by exact integer numerator oracle.
+PASS: empty / one-list / four-list controls: 0 / 1 / 4 events; lists request equal 512 bytes.
+PASS: disabled gate / no-interposer builds give zero; cold-first and warmed counts agree.
+PASS: existing test_optimizer.mojo and test_numpy_kernels.mojo, contract=off.
+PASS: source fingerprint unchanged; temporary libraries / executables removed.
+Retained: 1872 evaluation scopes; 27 controls; 26 summary rows.
+Skipped: full project gates, timing, RSS, other hosts/platforms, floating exception flags/traps.

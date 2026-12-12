@@ -1,0 +1,91 @@
+$ cc -std=c11 -Wall -Wextra -Werror -O2 -dynamiclib -DINTERPOSE_ALLOCATIONS=0 <checkout>/tests/perf/convolution/fused/allocation-counts/counter.c -L <checkout>/.pixi/envs/default/lib -lKGENCompilerRTShared -Wl,-rpath,<checkout>/.pixi/envs/default/lib -o <scratch>/plain.dylib
+
+$ mojo build --fp-mode contract=off -I <checkout>/src -I <checkout>/tests/perf/convolution/fused -I <checkout>/tests/perf/convolution/fused/allocation-counts -Xlinker <scratch>/plain.dylib <checkout>/tests/perf/convolution/fused/exceptional/probe.mojo -o <scratch>/plain
+Included from <checkout>/tests/perf/convolution/fused/exceptional/probe.mojo:9:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/perf/convolution/fused/exceptional/probe.mojo:9:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+
+$ cc -std=c11 -Wall -Wextra -Werror -O2 -dynamiclib -DINTERPOSE_ALLOCATIONS=1 <checkout>/tests/perf/convolution/fused/allocation-counts/counter.c -L <checkout>/.pixi/envs/default/lib -lKGENCompilerRTShared -Wl,-rpath,<checkout>/.pixi/envs/default/lib -o <scratch>/counter.dylib
+
+$ mojo build --fp-mode contract=off -I <checkout>/src -I <checkout>/tests/perf/convolution/fused -I <checkout>/tests/perf/convolution/fused/allocation-counts -Xlinker <scratch>/counter.dylib <checkout>/tests/perf/convolution/fused/exceptional/probe.mojo -o <scratch>/counter
+Included from <checkout>/tests/perf/convolution/fused/exceptional/probe.mojo:9:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/perf/convolution/fused/exceptional/probe.mojo:9:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+
+$ mojo run --fp-mode contract=off -I <checkout>/src <checkout>/tests/test_optimizer.mojo
+Included from <checkout>/tests/test_optimizer.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:403:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+Included from <checkout>/tests/test_optimizer.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:413:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/test_optimizer.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:416:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/test_optimizer.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/test_optimizer.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/test_optimizer.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:435:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+Included from <checkout>/tests/test_optimizer.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:438:25: warning: unreachable code after compile-time assertion failure
+            return Noun(0)
+                        ^
+
+$ mojo run --fp-mode contract=off -I <checkout>/src <checkout>/tests/test_numpy_kernels.mojo
+Included from <checkout>/tests/test_numpy_kernels.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:403:20: warning: unreachable code after compile-time assertion failure
+            return ""
+                   ^
+Included from <checkout>/tests/test_numpy_kernels.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:413:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/test_numpy_kernels.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:416:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/test_numpy_kernels.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from <checkout>/tests/test_numpy_kernels.mojo:6:
+Included from <checkout>/src/mojj/__init__.mojo:8:
+<checkout>/src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
