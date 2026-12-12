@@ -58,6 +58,12 @@ def test_structure_and_boundaries() raises:
     for source in ["floor derivative", "(square divide sin) derivative", "sum derivative", "numpy.exp derivative", "(3&o.) derivative"]:
         var unsupported = parse(source)
         assert_true(unsupported.error.find("derivative does not support") >= 0)
+    # Native author-supplied slope pairs do not register a parser rule.
+    var wrapped = parse("(numpy.log1p of square) derivative")
+    assert_equal(
+        wrapped.error,
+        "Mojj syntax at byte 1: derivative does not support 'numpy.log1p' in this scalar role",
+    )
     var noun = parse("3 derivative")
     assert_true(noun.error.find("requires a verb operand") >= 0)
     var bounded = parse("(square of square of square of square) derivative derivative derivative")

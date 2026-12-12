@@ -99,3 +99,76 @@ retained-default tests. The supplied-rule fixture embeds the manual
 rectangular affine graph in a larger sentence. It checks all 17 input atoms
 against independent scalar gradients and finite differences, and verifies
 that a plausible but incorrect rule disagrees with both.
+
+## Supply scalar slopes through typed composition
+
+Native Mojo callers can associate an opaque `ScalarOp` with an author-supplied
+first slope using `Rule[Op, SlopeOp]`. `Chain[Outer, Inner]` composes two such
+associations. Both implement `ScalarRule`, whose `Value` and `Slope` members
+are ordinary `ScalarOp` types usable by `Compose` and `Map`.
+
+This example wraps the existing `Log1p` operation, which calls libm's `log1p`.
+Its author supplies the real-valued identity **log1p'(u) = 1 / (1 + u)**.
+Composing it with square gives the smooth residual penalty
+**f(x) = log(1 + x²)** and **f'(x) = 2x / (1 + x²)**.
+
+```mojo
+import mojj as jj
+
+struct Log1pSlope(jj.ScalarOp):
+    @staticmethod
+    def apply(x: Float64) -> Float64:
+        return 1.0 / (1.0 + x)
+
+    @staticmethod
+    def describe() -> String:
+        return "log1p_slope"
+
+comptime Log1pRule = jj.Rule[jj.Log1p, Log1pSlope]
+comptime SquareRule = jj.Rule[jj.Square, jj.Scale[2]]
+comptime Penalty = jj.Chain[Log1pRule, SquareRule]
+comptime SquaredPenalty = jj.Chain[SquareRule, Penalty]
+
+def main():
+    print(Penalty.Value.apply(2.0))          # log(5)
+    print(Penalty.Slope.apply(2.0))          # 0.8
+    print(SquaredPenalty.Slope.apply(2.0))  # 1.6 * log(5)
+    print(Penalty.Value.describe())         # compose(log1p, square)
+```
+
+For rules representing **f** and **g**, `Chain` constructs
+`Value = Compose[Outer.Value, Inner.Value]` and the slope
+**f'(g(x)) × g'(x)**. Its slope description retains that structure:
+`product(compose(log1p_slope, square), scale[2])`. Nesting works with a
+composed rule in either position. It computes the first slope of the composed
+function; it does not differentiate an existing slope to obtain a higher one.
+The supplied value operation and its description stay unchanged, even if the
+associated slope is wrong. Each leaf needs an explicit association; an ordinary
+`ScalarOp` alone cannot be a `Chain` operand.
+
+The author owns the mathematics and the domain. `Rule` makes an assertion;
+the compiler checks the operation types, not the identity, smoothness, or domain
+compatibility. `ScalarOp.apply` neither raises for domain violations nor checks
+for nonfinite results. Callers must validate inputs as needed and ensure inner
+values land in the outer value/slope domain, with suitable intermediates on both
+paths. Direct calls, `Map`, and further composition all carry this obligation.
+
+For the example, real `log1p` is differentiable at finite **u &gt; −1**.
+The [focused caller](../tests/trials/wrapped-scalar-derivative/README.md)
+chooses **−0.5 ≤ u ≤ 16** for the leaf and **−4 ≤ x ≤ 4** for the penalty,
+so **x² ∈ [0, 16]** and both paths have finite intermediates. Its entry guard
+rejects NaN, infinities, and interval overruns before calling either operation.
+These bounds belong to that caller, not the reusable rule types.
+
+These are real first-derivative formulas evaluated in Float64, with ordinary
+rounding. Selecting and composing types happens at compile time; numeric
+evaluation happens on runtime inputs. There is no body inspection, name lookup,
+global registry, domain inference, array gradient, or speed guarantee. The
+association is native and explicit; it does not add syntax or supply rules to
+the parser's `derivative` modifier or to `ArrayGrad`.
+
+Run `pixi run test-scalar-rules` for the public import, analytic checks,
+independent centered differences, nesting, wrong-rule controls, caller-owned
+guards, and compile-time type rejections. The same checks accept
+`--mojj-root build` through `tests/check_scalar_rules.py` to exercise a
+precompiled package consumer; `package-strings-smoke` includes that path.

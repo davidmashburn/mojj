@@ -62,3 +62,4 @@ from .scientific import (
     trapezoid, unpackbits,
 )
 from .autodiff import ArrayGrad, Bindings
+from .scalar_rules import Chain, Rule, ScalarRule

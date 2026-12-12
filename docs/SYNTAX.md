@@ -158,6 +158,10 @@ or an array gradient. The Python `prepare` entry point accepts scalar verb
 phrases containing `derivative` with the same rules and a separate bounded
 instruction budget.
 
+Native Mojo callers can associate an opaque scalar wrapper with a supplied
+slope using [`Rule` and `Chain`](AUTODIFF.md#supply-scalar-slopes-through-typed-composition).
+That explicit typed API does not register rules with this modifier.
+
 In `surface (priority flood childLabel) seeds`, both arguments are nonempty
 matrices of the same shape. Each can contain integers or Booleans (0 and 1).
 Heights in `surface` range from 0 to 255.

@@ -26,9 +26,10 @@ test-primitive-basis-indexing = "mojo run --fp-mode contract=off -I src tests/tr
 test-primitive-basis-mojj = "python3 tests/trials/primitive-basis/run_mojj.py"
 test-primitive-basis-mojj-derived = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py"
 test-scalar-derivative = "mojo run --fp-mode contract=off -I src tests/test_scalar_derivative.mojo"
+test-scalar-rules = "python3 tests/check_scalar_rules.py"
 test-array-grad = "mojo run --fp-mode contract=off -I src tests/test_array_grad.mojo && python3 tests/check_array_grad_rule.py"
 test-xor-network = "mojo run --fp-mode contract=off -I src tests/trials/xor-network/xor.mojo"
-test = { depends-on = ["test-scalar-derivative", "test-array-grad", "test-xor-network", "test-tables", "test-numpy", "test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-cli", "test-modules", "test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-syntax", "test-reference-harness", "test-primitive-basis-indexing", "test-primitive-basis-mojj"] }
+test = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-numpy", "test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-cli", "test-modules", "test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-syntax", "test-reference-harness", "test-primitive-basis-indexing", "test-primitive-basis-mojj"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
 test-circle = "mojo run --fp-mode contract=off -I src tests/test_circle.mojo"
 test-predicates = "mojo run --fp-mode contract=off -I src tests/test_predicates.mojo"
@@ -62,7 +63,7 @@ package-smoke = { depends-on = ["package-scientific-smoke", "package-signal-smok
 package-numpy-smoke = { cmd = "python3 tests/numpy/run_replays.py --mojj-root build", depends-on = ["package"] }
 package-dense-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_dense.mojo && mojo run -I build tests/test_diagonal_dense.mojo && sh tests/openblas/run-fixtures.sh build/openblas-package build", depends-on = ["package"] }
 package-core-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_array_grad.mojo && python3 tests/check_array_grad_rule.py --mojj-root build && mojo run --fp-mode contract=off -I build examples/rms.mojo && mojo run --fp-mode contract=off -I build tests/test_moments.mojo && mojo run --fp-mode contract=off -I build tests/test_shared_reduce.mojo", depends-on = ["package"] }
-package-strings-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_scalar_derivative.mojo && mojo run --fp-mode contract=off -I build tests/test_strings.mojo && mojo run --fp-mode contract=off -I build tests/test_p2_expr.mojo && mojo run --fp-mode contract=off -I build tests/test_p3_expr.mojo", depends-on = ["package"] }
+package-strings-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_scalar_derivative.mojo && python3 tests/check_scalar_rules.py --mojj-root build && mojo run --fp-mode contract=off -I build tests/test_strings.mojo && mojo run --fp-mode contract=off -I build tests/test_p2_expr.mojo && mojo run --fp-mode contract=off -I build tests/test_p3_expr.mojo", depends-on = ["package"] }
 
 [feature.docs.dependencies]
 python = ">=3.11,<4"
