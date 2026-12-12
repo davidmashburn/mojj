@@ -41,3 +41,15 @@ The 53 commits from the December 10 main baseline through the dotted-name conver
 ## Verification at landing
 
 The integrated demo and the 121-name inventory check passed. The conversion worker passed 57 installed Python API tests and the focused CLI, module, prompt, editor and Explain checks. Two attempts to compile the large scientific-fusion replay ended with signal 9. The complete post-conversion core and package gates, live VS Code UI and cross-platform replay were still unverified when the branches were prepared. Earlier receipts apply to their recorded revisions.
+
+## Post-landing checks on `8b6983f`
+
+The demo and `pixi run package-smoke` both exited 0 on macOS arm64. The full `pixi run test` exited 139 in `test-optimizer`. Its crash dump records an invalid memory access in the Mojo process. The hosted Linux workflow was cancelled, leaving verification on Linux open for this revision. [Linux run](https://github.com/davidmashburn/mojj/actions/runs/48854570314)
+
+### Optimizer follow-up on `22c231d`
+
+The default-mode optimizer test reproduced the Mojo process crash on macOS arm64 with Mojo 1.1.0 (`8189361e`). A build running only `check_vector_region()` from `tests/test_optimizer.mojo` failed before execution. Apple’s linker rejected a symbol for `_VectorRegion.pull` whose name contained 52,091,609 bytes, including the serialized syntax tree. The original crash dump has no symbolized stack tying its invalid access to the linker failure.
+
+The fix identifies a vector region by phrase text, node index and session mode. It uses the same lowered tree internally. The isolated vector check passed, and `pixi run test-optimizer` passed its default and `contract=off` runs on the same Mac.
+
+All three project checks passed on the fixed revision, including `pixi run test` with scientific fusion, `pixi run demo` and `pixi run package-smoke`. Linux verification remains open.
