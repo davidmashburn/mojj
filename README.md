@@ -5,7 +5,7 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
-The [December 11 implementation reconciliation](plans/december-11-implementation.md) tracks the current main revision, the 26 work packages, and verification still outstanding.
+The [December 12 feature-branch reconciliation](plans/december-12-implementation.md) tracks the work through `b476752` and the decisions still open. The [December 11 reconciliation](plans/december-11-implementation.md) records the earlier main baseline and all 26 work packages.
 
 The [next burninate plan](plans/next-scientific-burninate.md) sets the provider reserves, first experiments and criteria for keeping a change.
 
