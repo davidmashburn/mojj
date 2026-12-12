@@ -34,7 +34,7 @@ pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/fli
 | `reverse` (J monad) | **Proven** 1-D mirror — [reverse-1d.mojj](reverse-1d.mojj). **Rank-2** leading-axis mirror (not `numpy.flip`) — [reverse-2d.mojj](reverse-2d.mojj); matches `reverse` and `\|.` on 2×3 and empty shapes. |
 | `numpy.take` | **Proven** flat gather — [reindex.mojo](reindex.mojo). |
 | `numpy.take_along_axis` | **Stub:** lane-wise gather along one axis; index shape must follow NumPy broadcasting along the gather axis. |
-| `diagonal` (J monad) | **Stub:** rank-2 main diagonal is stride-`width+1` on the raveled vector; rank>2 needs leading-axis walk, not axis-reverse. |
+| `diagonal` | [Rank-two main diagonal](diagonal-gather.md) uses nine billed meanings. For each site on the shorter axis it gathers `i + i * width` from the ravel. The typed trial checks 117 matrices, including extreme empty shapes. The phrase accepts some other ranks that Mojj’s native diagonal rejects. Higher-rank diagonals remain open. |
 
 ## Selection rationale
 
