@@ -1,0 +1,12 @@
+test_aliases_share_identity_and_valences (__main__.LedgerControls.test_aliases_share_identity_and_valences) ... ok
+test_fail_closed_for_unhandled_syntax_and_host_nouns (__main__.LedgerControls.test_fail_closed_for_unhandled_syntax_and_host_nouns) ... ok
+test_inventory_reconciliation (__main__.LedgerControls.test_inventory_reconciliation) ... ok
+test_literals_bill_dtype_shape_and_float_bits (__main__.LedgerControls.test_literals_bill_dtype_shape_and_float_bits) ... ok
+test_modifier_expansion_and_valence (__main__.LedgerControls.test_modifier_expansion_and_valence) ... ok
+test_parser_population_and_snapshot (__main__.LedgerControls.test_parser_population_and_snapshot) ... ok
+test_recipe_unions_and_candidate_gaps (__main__.LedgerControls.test_recipe_unions_and_candidate_gaps) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.007s
+
+OK

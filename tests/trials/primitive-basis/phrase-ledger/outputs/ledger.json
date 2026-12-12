@@ -1,0 +1,4941 @@
+{
+  "base": "dfaf78e39e630286d4fe8e34b72ef220a701598c",
+  "counts": {
+    "scientific_spellings": 121,
+    "ordinary_word_candidates": 95,
+    "accepted_verb_modifier_spellings": 261,
+    "primitive_verb_identities": 162,
+    "primitive_verb_spellings": 230,
+    "primitive_verb_targets": 190,
+    "modifier_schemas": 13,
+    "modifier_spellings": 26,
+    "modifier_targets": 23,
+    "sugar_spellings": 5,
+    "sugar_targets": 7,
+    "target_rows": 220,
+    "baseline_leaves": 205,
+    "proposal_leaves": 197,
+    "unresolved_proposal_targets": 10
+  },
+  "targets": [
+    {
+      "id": "AND/D",
+      "kind": "AND",
+      "valence": "D",
+      "spellings": [
+        "*.",
+        "and"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "CEILING_MAX/M",
+      "kind": "CEILING_MAX",
+      "valence": "M",
+      "spellings": [
+        ">.",
+        "ceil",
+        "ceiling",
+        "max",
+        "maximum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "CEILING_MAX/D",
+      "kind": "CEILING_MAX",
+      "valence": "D",
+      "spellings": [
+        ">.",
+        "ceil",
+        "ceiling",
+        "max",
+        "maximum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "CIRCLE/M",
+      "kind": "CIRCLE",
+      "valence": "M",
+      "spellings": [
+        "circle",
+        "o."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "CIRCLE/D",
+      "kind": "CIRCLE",
+      "valence": "D",
+      "spellings": [
+        "circle",
+        "o."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "COMPLEMENT/M",
+      "kind": "COMPLEMENT",
+      "valence": "M",
+      "spellings": [
+        "-.",
+        "complement",
+        "not"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "CURTAIL/M",
+      "kind": "CURTAIL",
+      "valence": "M",
+      "spellings": [
+        "curtail",
+        "}:"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "DIAGONAL/M",
+      "kind": "DIAGONAL",
+      "valence": "M",
+      "spellings": [
+        "diagonal"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "DIVIDE/M",
+      "kind": "DIVIDE",
+      "valence": "M",
+      "spellings": [
+        "%",
+        "divide"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "DIVIDE/D",
+      "kind": "DIVIDE",
+      "valence": "D",
+      "spellings": [
+        "%",
+        "divide"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "DOUBLE/M",
+      "kind": "DOUBLE",
+      "valence": "M",
+      "spellings": [
+        "+:",
+        "double",
+        "nor"
+      ],
+      "baseline": "retained",
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "double-reflex"
+      ]
+    },
+    {
+      "id": "DOUBLE/D",
+      "kind": "DOUBLE",
+      "valence": "D",
+      "spellings": [
+        "+:",
+        "double",
+        "nor"
+      ],
+      "baseline": "retained",
+      "proposal": "uncovered",
+      "recipes": []
+    },
+    {
+      "id": "DROP/M",
+      "kind": "DROP",
+      "valence": "M",
+      "spellings": [
+        "behead",
+        "drop",
+        "}."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "DROP/D",
+      "kind": "DROP",
+      "valence": "D",
+      "spellings": [
+        "behead",
+        "drop",
+        "}."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "EQUAL/D",
+      "kind": "EQUAL",
+      "valence": "D",
+      "spellings": [
+        "=",
+        "eq",
+        "equal"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "FLOOR_MIN/M",
+      "kind": "FLOOR_MIN",
+      "valence": "M",
+      "spellings": [
+        "<.",
+        "floor",
+        "min",
+        "minimum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "FLOOR_MIN/D",
+      "kind": "FLOOR_MIN",
+      "valence": "D",
+      "spellings": [
+        "<.",
+        "floor",
+        "min",
+        "minimum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "GATHER/D",
+      "kind": "GATHER",
+      "valence": "D",
+      "spellings": [
+        "gather",
+        "{"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "GREATER/D",
+      "kind": "GREATER",
+      "valence": "D",
+      "spellings": [
+        ">",
+        "greater",
+        "gt"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "GREATER_EQUAL/M",
+      "kind": "GREATER_EQUAL",
+      "valence": "M",
+      "spellings": [
+        ">:",
+        "ge",
+        "greater_equal",
+        "increment"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "GREATER_EQUAL/D",
+      "kind": "GREATER_EQUAL",
+      "valence": "D",
+      "spellings": [
+        ">:",
+        "ge",
+        "greater_equal",
+        "increment"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "HEAD/M",
+      "kind": "HEAD",
+      "valence": "M",
+      "spellings": [
+        "head",
+        "take",
+        "{."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "HEAD/D",
+      "kind": "HEAD",
+      "valence": "D",
+      "spellings": [
+        "head",
+        "take",
+        "{."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "IOTA/M",
+      "kind": "IOTA",
+      "valence": "M",
+      "spellings": [
+        "i.",
+        "iota"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "LAMINATE/M",
+      "kind": "LAMINATE",
+      "valence": "M",
+      "spellings": [
+        ",:",
+        "laminate"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "LAMINATE/D",
+      "kind": "LAMINATE",
+      "valence": "D",
+      "spellings": [
+        ",:",
+        "laminate"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "LEFT/M",
+      "kind": "LEFT",
+      "valence": "M",
+      "spellings": [
+        "[",
+        "left"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "LEFT/D",
+      "kind": "LEFT",
+      "valence": "D",
+      "spellings": [
+        "[",
+        "left"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "LESS/D",
+      "kind": "LESS",
+      "valence": "D",
+      "spellings": [
+        "<",
+        "less",
+        "lt"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "LESS_EQUAL/M",
+      "kind": "LESS_EQUAL",
+      "valence": "M",
+      "spellings": [
+        "<:",
+        "decrement",
+        "le",
+        "less_equal"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "LESS_EQUAL/D",
+      "kind": "LESS_EQUAL",
+      "valence": "D",
+      "spellings": [
+        "<:",
+        "decrement",
+        "le",
+        "less_equal"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "LOGARITHM/M",
+      "kind": "LOGARITHM",
+      "valence": "M",
+      "spellings": [
+        "^.",
+        "log",
+        "logarithm"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "LOGARITHM/D",
+      "kind": "LOGARITHM",
+      "valence": "D",
+      "spellings": [
+        "^.",
+        "log",
+        "logarithm"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "MAGNITUDE_RESIDUE/M",
+      "kind": "MAGNITUDE_RESIDUE",
+      "valence": "M",
+      "spellings": [
+        "abs",
+        "residue",
+        "|"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "MAGNITUDE_RESIDUE/D",
+      "kind": "MAGNITUDE_RESIDUE",
+      "valence": "D",
+      "spellings": [
+        "abs",
+        "residue",
+        "|"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "MATCH_HALVE/M",
+      "kind": "MATCH_HALVE",
+      "valence": "M",
+      "spellings": [
+        "-:",
+        "halve",
+        "match"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "MATCH_HALVE/D",
+      "kind": "MATCH_HALVE",
+      "valence": "D",
+      "spellings": [
+        "-:",
+        "halve",
+        "match"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "MATMUL/D",
+      "kind": "MATMUL",
+      "valence": "D",
+      "spellings": [
+        "matmul"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "MINUS/M",
+      "kind": "MINUS",
+      "valence": "M",
+      "spellings": [
+        "-",
+        "minus",
+        "negate"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "MINUS/D",
+      "kind": "MINUS",
+      "valence": "D",
+      "spellings": [
+        "-",
+        "minus",
+        "negate"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_ADD/D",
+      "kind": "NUMPY_ADD",
+      "valence": "D",
+      "spellings": [
+        "numpy.add"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_ARGSORT/M",
+      "kind": "NUMPY_ARGSORT",
+      "valence": "M",
+      "spellings": [
+        "numpy.argsort"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_AVERAGE/M",
+      "kind": "NUMPY_AVERAGE",
+      "valence": "M",
+      "spellings": [
+        "numpy.average"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_AVERAGE/D",
+      "kind": "NUMPY_AVERAGE",
+      "valence": "D",
+      "spellings": [
+        "numpy.average"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_CONVOLVE/D",
+      "kind": "NUMPY_CONVOLVE",
+      "valence": "D",
+      "spellings": [
+        "numpy.convolve"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_CORRELATE/D",
+      "kind": "NUMPY_CORRELATE",
+      "valence": "D",
+      "spellings": [
+        "numpy.correlate"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_CUMPROD/M",
+      "kind": "NUMPY_CUMPROD",
+      "valence": "M",
+      "spellings": [
+        "numpy.cumprod"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_CUMSUM/M",
+      "kind": "NUMPY_CUMSUM",
+      "valence": "M",
+      "spellings": [
+        "numpy.cumsum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_DIFF/M",
+      "kind": "NUMPY_DIFF",
+      "valence": "M",
+      "spellings": [
+        "numpy.diff"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_DIVIDE/D",
+      "kind": "NUMPY_DIVIDE",
+      "valence": "D",
+      "spellings": [
+        "numpy.divide"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_FLIP/M",
+      "kind": "NUMPY_FLIP",
+      "valence": "M",
+      "spellings": [
+        "numpy.flip"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_FLIPLR/M",
+      "kind": "NUMPY_FLIPLR",
+      "valence": "M",
+      "spellings": [
+        "numpy.fliplr"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_FLIPUD/M",
+      "kind": "NUMPY_FLIPUD",
+      "valence": "M",
+      "spellings": [
+        "numpy.flipud"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_GRADIENT/M",
+      "kind": "NUMPY_GRADIENT",
+      "valence": "M",
+      "spellings": [
+        "numpy.gradient"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_MAX/M",
+      "kind": "NUMPY_MAX",
+      "valence": "M",
+      "spellings": [
+        "numpy.max"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_MEAN/M",
+      "kind": "NUMPY_MEAN",
+      "valence": "M",
+      "spellings": [
+        "numpy.mean"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_MIN/M",
+      "kind": "NUMPY_MIN",
+      "valence": "M",
+      "spellings": [
+        "numpy.min"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_MULTIPLY/D",
+      "kind": "NUMPY_MULTIPLY",
+      "valence": "D",
+      "spellings": [
+        "numpy.multiply"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_PROD/M",
+      "kind": "NUMPY_PROD",
+      "valence": "M",
+      "spellings": [
+        "numpy.prod"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_SEARCHSORTED/D",
+      "kind": "NUMPY_SEARCHSORTED",
+      "valence": "D",
+      "spellings": [
+        "numpy.searchsorted"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_SORT/M",
+      "kind": "NUMPY_SORT",
+      "valence": "M",
+      "spellings": [
+        "numpy.sort"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_STD/M",
+      "kind": "NUMPY_STD",
+      "valence": "M",
+      "spellings": [
+        "numpy.std"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_SUBTRACT/D",
+      "kind": "NUMPY_SUBTRACT",
+      "valence": "D",
+      "spellings": [
+        "numpy.subtract"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_SUM/M",
+      "kind": "NUMPY_SUM",
+      "valence": "M",
+      "spellings": [
+        "numpy.sum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_TAKE/D",
+      "kind": "NUMPY_TAKE",
+      "valence": "D",
+      "spellings": [
+        "numpy.take"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_TAKE_ALONG_AXIS/D",
+      "kind": "NUMPY_TAKE_ALONG_AXIS",
+      "valence": "D",
+      "spellings": [
+        "numpy.take_along_axis"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_TRANSPOSE/M",
+      "kind": "NUMPY_TRANSPOSE",
+      "valence": "M",
+      "spellings": [
+        "numpy.transpose"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_TRAPEZOID/M",
+      "kind": "NUMPY_TRAPEZOID",
+      "valence": "M",
+      "spellings": [
+        "numpy.trapezoid"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "NUMPY_VAR/M",
+      "kind": "NUMPY_VAR",
+      "valence": "M",
+      "spellings": [
+        "numpy.var"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "OR/D",
+      "kind": "OR",
+      "valence": "D",
+      "spellings": [
+        "+.",
+        "or"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "PLUS/M",
+      "kind": "PLUS",
+      "valence": "M",
+      "spellings": [
+        "+",
+        "plus"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "PLUS/D",
+      "kind": "PLUS",
+      "valence": "D",
+      "spellings": [
+        "+",
+        "plus"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "POWER/M",
+      "kind": "POWER",
+      "valence": "M",
+      "spellings": [
+        "^",
+        "pow",
+        "power"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "POWER/D",
+      "kind": "POWER",
+      "valence": "D",
+      "spellings": [
+        "^",
+        "pow",
+        "power"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "RAVEL_APPEND/M",
+      "kind": "RAVEL_APPEND",
+      "valence": "M",
+      "spellings": [
+        ",",
+        "append",
+        "ravel"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "RAVEL_APPEND/D",
+      "kind": "RAVEL_APPEND",
+      "valence": "D",
+      "spellings": [
+        ",",
+        "append",
+        "ravel"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "REVERSE_ROTATE/M",
+      "kind": "REVERSE_ROTATE",
+      "valence": "M",
+      "spellings": [
+        "reverse",
+        "rotate",
+        "|."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "REVERSE_ROTATE/D",
+      "kind": "REVERSE_ROTATE",
+      "valence": "D",
+      "spellings": [
+        "reverse",
+        "rotate",
+        "|."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "RIGHT/M",
+      "kind": "RIGHT",
+      "valence": "M",
+      "spellings": [
+        "]",
+        "identity",
+        "right"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "RIGHT/D",
+      "kind": "RIGHT",
+      "valence": "D",
+      "spellings": [
+        "]",
+        "identity",
+        "right"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID/M",
+      "kind": "SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID",
+      "valence": "M",
+      "spellings": [
+        "scipy.integrate.cumulative_trapezoid"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SCIPY_INTEGRATE_SIMPSON/M",
+      "kind": "SCIPY_INTEGRATE_SIMPSON",
+      "valence": "M",
+      "spellings": [
+        "scipy.integrate.simpson"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SCIPY_INTEGRATE_TRAPEZOID/M",
+      "kind": "SCIPY_INTEGRATE_TRAPEZOID",
+      "valence": "M",
+      "spellings": [
+        "scipy.integrate.trapezoid"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SCIPY_SPECIAL_LOGSUMEXP/M",
+      "kind": "SCIPY_SPECIAL_LOGSUMEXP",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.logsumexp"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SCIPY_SPECIAL_LOG_SOFTMAX/M",
+      "kind": "SCIPY_SPECIAL_LOG_SOFTMAX",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.log_softmax"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SCIPY_SPECIAL_SOFTMAX/M",
+      "kind": "SCIPY_SPECIAL_SOFTMAX",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.softmax"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SHAPE_RESHAPE/M",
+      "kind": "SHAPE_RESHAPE",
+      "valence": "M",
+      "spellings": [
+        "$",
+        "reshape",
+        "shape"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SHAPE_RESHAPE/D",
+      "kind": "SHAPE_RESHAPE",
+      "valence": "D",
+      "spellings": [
+        "$",
+        "reshape",
+        "shape"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SOLVE/D",
+      "kind": "SOLVE",
+      "valence": "D",
+      "spellings": [
+        "solve"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SQRT/M",
+      "kind": "SQRT",
+      "valence": "M",
+      "spellings": [
+        "%:",
+        "root",
+        "sqrt"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SQRT/D",
+      "kind": "SQRT",
+      "valence": "D",
+      "spellings": [
+        "%:",
+        "root",
+        "sqrt"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "SQUARE/M",
+      "kind": "SQUARE",
+      "valence": "M",
+      "spellings": [
+        "*:",
+        "nand",
+        "square"
+      ],
+      "baseline": "retained",
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "square-reflex"
+      ]
+    },
+    {
+      "id": "SQUARE/D",
+      "kind": "SQUARE",
+      "valence": "D",
+      "spellings": [
+        "*:",
+        "nand",
+        "square"
+      ],
+      "baseline": "retained",
+      "proposal": "uncovered",
+      "recipes": []
+    },
+    {
+      "id": "STITCH/M",
+      "kind": "STITCH",
+      "valence": "M",
+      "spellings": [
+        ",.",
+        "stitch"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "STITCH/D",
+      "kind": "STITCH",
+      "valence": "D",
+      "spellings": [
+        ",.",
+        "stitch"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "TAIL/M",
+      "kind": "TAIL",
+      "valence": "M",
+      "spellings": [
+        "tail",
+        "{:"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "TALLY/M",
+      "kind": "TALLY",
+      "valence": "M",
+      "spellings": [
+        "#",
+        "copy",
+        "filter",
+        "tally"
+      ],
+      "baseline": "retained",
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "leading-count"
+      ]
+    },
+    {
+      "id": "TALLY/D",
+      "kind": "TALLY",
+      "valence": "D",
+      "spellings": [
+        "#",
+        "copy",
+        "filter",
+        "tally"
+      ],
+      "baseline": "retained",
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "count-vector-copy"
+      ]
+    },
+    {
+      "id": "TIMES/M",
+      "kind": "TIMES",
+      "valence": "M",
+      "spellings": [
+        "*",
+        "times"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "TIMES/D",
+      "kind": "TIMES",
+      "valence": "D",
+      "spellings": [
+        "*",
+        "times"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "TRANSPOSE/M",
+      "kind": "TRANSPOSE",
+      "valence": "M",
+      "spellings": [
+        "transpose",
+        "|:"
+      ],
+      "baseline": "retained",
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "transpose-gather",
+        "transpose-take"
+      ]
+    },
+    {
+      "id": "TRANSPOSE/D",
+      "kind": "TRANSPOSE",
+      "valence": "D",
+      "spellings": [
+        "transpose",
+        "|:"
+      ],
+      "baseline": "retained",
+      "proposal": "uncovered",
+      "recipes": []
+    },
+    {
+      "id": "UNEQUAL/D",
+      "kind": "UNEQUAL",
+      "valence": "D",
+      "spellings": [
+        "ne",
+        "unequal",
+        "~:"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_absolute/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.absolute"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_acosh/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.acosh"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_all/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.all"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_angle/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.angle"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_any/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.any"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_arccos/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.arccos"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_arcsin/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.arcsin"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_arctan/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.arctan"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_arctan2/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.arctan2"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_argmax/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.argmax"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_argmin/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.argmin"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_asinh/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.asinh"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_atanh/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.atanh"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_cbrt/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.cbrt"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_ceil/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.ceil"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_conjugate/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.conjugate"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_copysign/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.copysign"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_cos/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.cos"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_cosh/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.cosh"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_count_nonzero/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.count_nonzero"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_deg2rad/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.deg2rad"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_exp/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.exp"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_exp2/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.exp2"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_expm1/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.expm1"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_floor/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.floor"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_fmod/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.fmod"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_heaviside/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.heaviside"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_hypot/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.hypot"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_i0/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.i0"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_imag/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.imag"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_isfinite/M",
+      "kind": "SCIENTIFIC_PREDICATE",
+      "valence": "M",
+      "spellings": [
+        "numpy.isfinite"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_isinf/M",
+      "kind": "SCIENTIFIC_PREDICATE",
+      "valence": "M",
+      "spellings": [
+        "numpy.isinf"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_isnan/M",
+      "kind": "SCIENTIFIC_PREDICATE",
+      "valence": "M",
+      "spellings": [
+        "numpy.isnan"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_isneginf/M",
+      "kind": "SCIENTIFIC_PREDICATE",
+      "valence": "M",
+      "spellings": [
+        "numpy.isneginf"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_isposinf/M",
+      "kind": "SCIENTIFIC_PREDICATE",
+      "valence": "M",
+      "spellings": [
+        "numpy.isposinf"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_log/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.log"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_log10/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.log10"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_log1p/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.log1p"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_log2/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.log2"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_logaddexp/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.logaddexp"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_logical_not/M",
+      "kind": "SCIENTIFIC_PREDICATE",
+      "valence": "M",
+      "spellings": [
+        "numpy.logical_not"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_maximum/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.maximum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_minimum/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.minimum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_nan_to_num/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.nan_to_num"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_nanmax/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.nanmax"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_nanmean/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.nanmean"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_nanmin/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.nanmin"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_nanprod/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.nanprod"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_nansum/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.nansum"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_negative/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.negative"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_nextafter/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.nextafter"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_positive/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.positive"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_power/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "numpy.power"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_ptp/M",
+      "kind": "SCIENTIFIC_REDUCTION",
+      "valence": "M",
+      "spellings": [
+        "numpy.ptp"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_rad2deg/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.rad2deg"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_real/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.real"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_reciprocal/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.reciprocal"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_rint/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.rint"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_sign/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.sign"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_signbit/M",
+      "kind": "SCIENTIFIC_PREDICATE",
+      "valence": "M",
+      "spellings": [
+        "numpy.signbit"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_sin/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.sin"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_sinc/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.sinc"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_sinh/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.sinh"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_spacing/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.spacing"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_sqrt/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.sqrt"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_square/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.square"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_tan/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.tan"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_tanh/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.tanh"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "numpy_trunc/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "numpy.trunc"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_cbrt/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.cbrt"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_entr/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.entr"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_erf/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.erf"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_erfc/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.erfc"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_expit/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.expit"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_exprel/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.exprel"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_i0/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.i0"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_i0e/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.i0e"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_i1/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.i1"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_i1e/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.i1e"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_log1p/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.log1p"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_log_expit/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.log_expit"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_logit/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.logit"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_ndtr/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.ndtr"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_rel_entr/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "scipy.special.rel_entr"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_softplus/M",
+      "kind": "SCIENTIFIC_UNARY",
+      "valence": "M",
+      "spellings": [
+        "scipy.special.softplus"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_xlog1py/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "scipy.special.xlog1py"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "scipy_special_xlogy/D",
+      "kind": "SCIENTIFIC_DYAD",
+      "valence": "D",
+      "spellings": [
+        "scipy.special.xlogy"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/ATOP/M",
+      "kind": "ATOP",
+      "valence": "M",
+      "spellings": [
+        "@",
+        "atop"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/ATOP/D",
+      "kind": "ATOP",
+      "valence": "D",
+      "spellings": [
+        "@",
+        "atop"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/AXIS/M",
+      "kind": "AXIS",
+      "valence": "M",
+      "spellings": [
+        "axis"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/AXIS/D",
+      "kind": "AXIS",
+      "valence": "D",
+      "spellings": [
+        "axis"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/BIND/M",
+      "kind": "BIND",
+      "valence": "M",
+      "spellings": [
+        "&",
+        "bind"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "modifier/BIND/D",
+      "kind": "BIND",
+      "valence": "D",
+      "spellings": [
+        "&",
+        "bind"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "modifier/COMPOSE/M",
+      "kind": "COMPOSE",
+      "valence": "M",
+      "spellings": [
+        "@:",
+        "of"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "modifier/COMPOSE/D",
+      "kind": "COMPOSE",
+      "valence": "D",
+      "spellings": [
+        "@:",
+        "of"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "modifier/DERIVATIVE/M",
+      "kind": "DERIVATIVE",
+      "valence": "M",
+      "spellings": [
+        "derivative"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/DOT/D",
+      "kind": "DOT",
+      "valence": "D",
+      "spellings": [
+        "."
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/FLOOD/D",
+      "kind": "FLOOD",
+      "valence": "D",
+      "spellings": [
+        "flood"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/INSERT/M",
+      "kind": "INSERT",
+      "valence": "M",
+      "spellings": [
+        "/",
+        "insert",
+        "table"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/INSERT/D",
+      "kind": "INSERT",
+      "valence": "D",
+      "spellings": [
+        "/",
+        "insert",
+        "table"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/PREFIX/M",
+      "kind": "PREFIX",
+      "valence": "M",
+      "spellings": [
+        "\\",
+        "infix",
+        "prefix",
+        "scan"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/PREFIX/D",
+      "kind": "PREFIX",
+      "valence": "D",
+      "spellings": [
+        "\\",
+        "infix",
+        "prefix",
+        "scan"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/RANK/M",
+      "kind": "RANK",
+      "valence": "M",
+      "spellings": [
+        "\"",
+        "rank"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/RANK/D",
+      "kind": "RANK",
+      "valence": "D",
+      "spellings": [
+        "\"",
+        "rank"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/REFLEX/M",
+      "kind": "REFLEX",
+      "valence": "M",
+      "spellings": [
+        "reflex",
+        "~"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "modifier/REFLEX/D",
+      "kind": "REFLEX",
+      "valence": "D",
+      "spellings": [
+        "reflex",
+        "~"
+      ],
+      "baseline": "free-wiring",
+      "proposal": "free-wiring",
+      "recipes": []
+    },
+    {
+      "id": "modifier/REPEAT/M",
+      "kind": "REPEAT",
+      "valence": "M",
+      "spellings": [
+        "^:",
+        "repeat"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/REPEAT/D",
+      "kind": "REPEAT",
+      "valence": "D",
+      "spellings": [
+        "^:",
+        "repeat"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/SUFFIX/M",
+      "kind": "SUFFIX",
+      "valence": "M",
+      "spellings": [
+        "\\.",
+        "outfix",
+        "suffix"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "modifier/SUFFIX/D",
+      "kind": "SUFFIX",
+      "valence": "D",
+      "spellings": [
+        "\\.",
+        "outfix",
+        "suffix"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": []
+    },
+    {
+      "id": "cos/M",
+      "kind": "sugar",
+      "valence": "M",
+      "spellings": [
+        "cos"
+      ],
+      "baseline": "syntax-expanded",
+      "proposal": "syntax-expanded",
+      "leaves": [
+        "CIRCLE/D",
+        "literal/Int64/scalar/2"
+      ],
+      "recipes": [],
+      "unresolved_dependencies": []
+    },
+    {
+      "id": "dot/D",
+      "kind": "sugar",
+      "valence": "D",
+      "spellings": [
+        "dot"
+      ],
+      "baseline": "syntax-expanded",
+      "proposal": "syntax-expanded",
+      "leaves": [
+        "PLUS/D",
+        "TIMES/D",
+        "modifier/DOT/D",
+        "modifier/INSERT/M"
+      ],
+      "recipes": [],
+      "unresolved_dependencies": []
+    },
+    {
+      "id": "mean/M",
+      "kind": "sugar",
+      "valence": "M",
+      "spellings": [
+        "mean"
+      ],
+      "baseline": "syntax-expanded",
+      "proposal": "uncovered",
+      "leaves": [
+        "DIVIDE/D",
+        "PLUS/D",
+        "TALLY/M",
+        "modifier/INSERT/M"
+      ],
+      "recipes": [],
+      "unresolved_dependencies": [
+        "TALLY/M"
+      ]
+    },
+    {
+      "id": "mean/D",
+      "kind": "sugar",
+      "valence": "D",
+      "spellings": [
+        "mean"
+      ],
+      "baseline": "syntax-expanded",
+      "proposal": "uncovered",
+      "leaves": [
+        "DIVIDE/D",
+        "PLUS/D",
+        "TALLY/D",
+        "modifier/INSERT/D"
+      ],
+      "recipes": [],
+      "unresolved_dependencies": [
+        "TALLY/D"
+      ]
+    },
+    {
+      "id": "sin/M",
+      "kind": "sugar",
+      "valence": "M",
+      "spellings": [
+        "sin"
+      ],
+      "baseline": "syntax-expanded",
+      "proposal": "syntax-expanded",
+      "leaves": [
+        "CIRCLE/D",
+        "literal/Bool/scalar/1"
+      ],
+      "recipes": [],
+      "unresolved_dependencies": []
+    },
+    {
+      "id": "sum/M",
+      "kind": "sugar",
+      "valence": "M",
+      "spellings": [
+        "sum"
+      ],
+      "baseline": "syntax-expanded",
+      "proposal": "syntax-expanded",
+      "leaves": [
+        "PLUS/D",
+        "modifier/INSERT/M"
+      ],
+      "recipes": [],
+      "unresolved_dependencies": []
+    },
+    {
+      "id": "sum/D",
+      "kind": "sugar",
+      "valence": "D",
+      "spellings": [
+        "sum"
+      ],
+      "baseline": "syntax-expanded",
+      "proposal": "syntax-expanded",
+      "leaves": [
+        "PLUS/D",
+        "modifier/INSERT/D"
+      ],
+      "recipes": [],
+      "unresolved_dependencies": []
+    }
+  ],
+  "scope": {
+    "literal_family": "All parser-admitted literal nouns and constant verbs remain allowed; only concrete literals introduced by named sugar or recipes enter finite leaf lists.",
+    "modifier_targets": "Valence-specific schemas parameterized by their admitted verb/noun operands, not an enumeration of every derived verb.",
+    "excluded": "Host APIs, CLI statement/control language, parser error text and resource exhaustion equivalence.",
+    "candidate_is_sufficient": false,
+    "minimality_proven": false
+  },
+  "syntax_only": [
+    "(",
+    ")",
+    "[:",
+    "cap",
+    "end",
+    "group"
+  ],
+  "sugar": {
+    "cos": {
+      "M": [
+        "CIRCLE/D",
+        "literal/Int64/scalar/2"
+      ]
+    },
+    "dot": {
+      "D": [
+        "PLUS/D",
+        "TIMES/D",
+        "modifier/DOT/D",
+        "modifier/INSERT/M"
+      ]
+    },
+    "mean": {
+      "M": [
+        "DIVIDE/D",
+        "PLUS/D",
+        "TALLY/M",
+        "modifier/INSERT/M"
+      ],
+      "D": [
+        "DIVIDE/D",
+        "PLUS/D",
+        "TALLY/D",
+        "modifier/INSERT/D"
+      ]
+    },
+    "sin": {
+      "M": [
+        "CIRCLE/D",
+        "literal/Bool/scalar/1"
+      ]
+    },
+    "sum": {
+      "M": [
+        "PLUS/D",
+        "modifier/INSERT/M"
+      ],
+      "D": [
+        "PLUS/D",
+        "modifier/INSERT/D"
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "id": "square-reflex",
+      "target": "SQUARE/M",
+      "phrase": "times reflex",
+      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
+      "evidence": "controls.mojo: arithmetic",
+      "limitations": "Operand rank and insertion identity are separate contracts. No full-domain elimination certificate.",
+      "leaves": [
+        "TIMES/D"
+      ],
+      "count": 1,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "double-reflex",
+      "target": "DOUBLE/M",
+      "phrase": "plus reflex",
+      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
+      "evidence": "controls.mojo: arithmetic",
+      "limitations": "No full-domain or modifier-context elimination certificate.",
+      "leaves": [
+        "PLUS/D"
+      ],
+      "count": 1,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "leading-count",
+      "target": "TALLY/M",
+      "phrase": "head of (append bind 1) of shape",
+      "domain": "Finite scalar, vector, matrix and empty-shape fixtures in controls.mojo, all three numeric dtypes.",
+      "evidence": "controls.mojo: tally",
+      "limitations": "Does not replace dyadic copy; no resource-limit or arbitrary-rank proof.",
+      "leaves": [
+        "HEAD/M",
+        "RAVEL_APPEND/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "count": 4,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "count-vector-copy",
+      "target": "TALLY/D",
+      "phrase": "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right",
+      "domain": "Existing copy-gather.mojo assertions: 121 count vectors (length 0-4, entries 0-2), matrix widths 0-2, Bool/Int64/Float64; 1,089 cases.",
+      "evidence": "../copy-gather.mojo; ../copy-gather.mojj",
+      "limitations": "Known invalid-count counterexamples: mismatched length and negative counts can succeed while native copy raises. Not a full-domain replacement.",
+      "leaves": [
+        "GATHER/D",
+        "IOTA/M",
+        "LESS_EQUAL/D",
+        "PLUS/D",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M",
+        "modifier/PREFIX/M"
+      ],
+      "count": 7,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-gather",
+      "target": "TRANSPOSE/M",
+      "arguments": [
+        "source"
+      ],
+      "steps": [
+        [
+          "outShape",
+          "(reverse of shape) source"
+        ],
+        [
+          "outWidth",
+          "tail outShape"
+        ],
+        [
+          "sites",
+          "iota times insert outShape"
+        ],
+        [
+          "outRow",
+          "floor sites divide outWidth"
+        ],
+        [
+          "outCol",
+          "outWidth residue sites"
+        ],
+        [
+          "srcWidth",
+          "tail shape source"
+        ],
+        [
+          "colPart",
+          "outCol times srcWidth"
+        ],
+        [
+          "sourceFlat",
+          "colPart plus outRow"
+        ],
+        [
+          "result",
+          "outShape reshape sourceFlat gather ravel source"
+        ]
+      ],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs).",
+      "evidence": "../transpose.mojj; controls.mojo: transpose",
+      "limitations": "Rank two only; no arbitrary-axis dyad, public-domain equivalence, overflow or resource proof.",
+      "leaves": [
+        "DIVIDE/D",
+        "FLOOR_MIN/M",
+        "GATHER/D",
+        "IOTA/M",
+        "MAGNITUDE_RESIDUE/D",
+        "PLUS/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TAIL/M",
+        "TIMES/D",
+        "modifier/INSERT/M"
+      ],
+      "count": 13,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-take",
+      "target": "TRANSPOSE/M",
+      "arguments": [
+        "source"
+      ],
+      "steps": [
+        [
+          "outShape",
+          "(reverse of shape) source"
+        ],
+        [
+          "outWidth",
+          "tail outShape"
+        ],
+        [
+          "sites",
+          "iota times insert outShape"
+        ],
+        [
+          "outRow",
+          "floor sites divide outWidth"
+        ],
+        [
+          "outCol",
+          "outWidth residue sites"
+        ],
+        [
+          "srcWidth",
+          "tail shape source"
+        ],
+        [
+          "colPart",
+          "outCol times srcWidth"
+        ],
+        [
+          "sourceFlat",
+          "colPart plus outRow"
+        ],
+        [
+          "indices",
+          "outShape reshape sourceFlat"
+        ],
+        [
+          "result",
+          "source numpy.take indices"
+        ]
+      ],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs, including 21 empty cases).",
+      "evidence": "../take-vs-gather.mojj; controls.mojo: transpose",
+      "limitations": "Rank two and the finite fixtures only. Does not eliminate gather or ravel from the rest of the language; no full-domain substitution.",
+      "leaves": [
+        "DIVIDE/D",
+        "FLOOR_MIN/M",
+        "IOTA/M",
+        "MAGNITUDE_RESIDUE/D",
+        "NUMPY_TAKE/D",
+        "PLUS/D",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TAIL/M",
+        "TIMES/D",
+        "modifier/INSERT/M"
+      ],
+      "count": 12,
+      "status": "bounded-substitution"
+    }
+  ],
+  "controls": [
+    {
+      "id": "dot",
+      "phrase": "dot",
+      "valence": "D",
+      "leaves": [
+        "PLUS/D",
+        "TIMES/D",
+        "modifier/DOT/D",
+        "modifier/INSERT/M"
+      ]
+    },
+    {
+      "id": "dot-spelled",
+      "phrase": "+/ . *",
+      "valence": "D",
+      "leaves": [
+        "PLUS/D",
+        "TIMES/D",
+        "modifier/DOT/D",
+        "modifier/INSERT/M"
+      ]
+    },
+    {
+      "id": "mean-monad",
+      "phrase": "mean",
+      "valence": "M",
+      "leaves": [
+        "DIVIDE/D",
+        "PLUS/D",
+        "TALLY/M",
+        "modifier/INSERT/M"
+      ]
+    },
+    {
+      "id": "mean-dyad",
+      "phrase": "mean",
+      "valence": "D",
+      "leaves": [
+        "DIVIDE/D",
+        "PLUS/D",
+        "TALLY/D",
+        "modifier/INSERT/D"
+      ]
+    },
+    {
+      "id": "sin",
+      "phrase": "sin",
+      "valence": "M",
+      "leaves": [
+        "CIRCLE/D",
+        "literal/Bool/scalar/1"
+      ]
+    },
+    {
+      "id": "cos",
+      "phrase": "cos",
+      "valence": "M",
+      "leaves": [
+        "CIRCLE/D",
+        "literal/Int64/scalar/2"
+      ]
+    },
+    {
+      "id": "rank",
+      "phrase": "reverse rank 2",
+      "valence": "M",
+      "leaves": [
+        "REVERSE_ROTATE/M",
+        "literal/Int64/scalar/2",
+        "modifier/RANK/M"
+      ]
+    },
+    {
+      "id": "table",
+      "phrase": "less_equal table",
+      "valence": "D",
+      "leaves": [
+        "LESS_EQUAL/D",
+        "modifier/INSERT/D"
+      ]
+    },
+    {
+      "id": "sum",
+      "phrase": "sum",
+      "valence": "M",
+      "leaves": [
+        "PLUS/D",
+        "modifier/INSERT/M"
+      ]
+    },
+    {
+      "id": "axis",
+      "phrase": "numpy.sum axis _1",
+      "valence": "M",
+      "leaves": [
+        "NUMPY_SUM/M",
+        "literal/Int64/scalar/-1",
+        "modifier/AXIS/M"
+      ]
+    },
+    {
+      "id": "repeat",
+      "phrase": "minus repeat 2",
+      "valence": "M",
+      "leaves": [
+        "MINUS/M",
+        "literal/Int64/scalar/2",
+        "modifier/REPEAT/M"
+      ]
+    },
+    {
+      "id": "literal-bool",
+      "phrase": "1:",
+      "valence": "M",
+      "leaves": [
+        "literal/Bool/scalar/1"
+      ]
+    },
+    {
+      "id": "literal-float",
+      "phrase": "1.0:",
+      "valence": "M",
+      "leaves": [
+        "literal/Float64/scalar/0x3ff0000000000000"
+      ]
+    },
+    {
+      "id": "literal-vector",
+      "phrase": "(1 1.0) bind plus",
+      "valence": "M",
+      "leaves": [
+        "PLUS/D",
+        "literal/Float64/vector[2]/0x3ff0000000000000,0x3ff0000000000000"
+      ]
+    },
+    {
+      "id": "literal-negative-zero",
+      "phrase": "_0.0:",
+      "valence": "M",
+      "leaves": [
+        "literal/Float64/scalar/0x8000000000000000"
+      ]
+    },
+    {
+      "id": "literal-positive-zero",
+      "phrase": "0.0:",
+      "valence": "M",
+      "leaves": [
+        "literal/Float64/scalar/0x0000000000000000"
+      ]
+    },
+    {
+      "id": "authored",
+      "phrase": "modifier twice f is f of f\nminus twice",
+      "valence": "D",
+      "leaves": [
+        "MINUS/D",
+        "MINUS/M"
+      ]
+    }
+  ],
+  "unions": {
+    "gather+tally": [
+      "DIVIDE/D",
+      "FLOOR_MIN/M",
+      "GATHER/D",
+      "HEAD/M",
+      "IOTA/M",
+      "MAGNITUDE_RESIDUE/D",
+      "PLUS/D",
+      "RAVEL_APPEND/D",
+      "RAVEL_APPEND/M",
+      "REVERSE_ROTATE/M",
+      "SHAPE_RESHAPE/D",
+      "SHAPE_RESHAPE/M",
+      "TAIL/M",
+      "TIMES/D",
+      "literal/Bool/scalar/1",
+      "modifier/INSERT/M"
+    ],
+    "take+tally": [
+      "DIVIDE/D",
+      "FLOOR_MIN/M",
+      "HEAD/M",
+      "IOTA/M",
+      "MAGNITUDE_RESIDUE/D",
+      "NUMPY_TAKE/D",
+      "PLUS/D",
+      "RAVEL_APPEND/D",
+      "REVERSE_ROTATE/M",
+      "SHAPE_RESHAPE/D",
+      "SHAPE_RESHAPE/M",
+      "TAIL/M",
+      "TIMES/D",
+      "literal/Bool/scalar/1",
+      "modifier/INSERT/M"
+    ]
+  },
+  "baseline_leaves": [
+    "AND/D",
+    "CEILING_MAX/D",
+    "CEILING_MAX/M",
+    "CIRCLE/D",
+    "CIRCLE/M",
+    "COMPLEMENT/M",
+    "CURTAIL/M",
+    "DIAGONAL/M",
+    "DIVIDE/D",
+    "DIVIDE/M",
+    "DOUBLE/D",
+    "DOUBLE/M",
+    "DROP/D",
+    "DROP/M",
+    "EQUAL/D",
+    "FLOOR_MIN/D",
+    "FLOOR_MIN/M",
+    "GATHER/D",
+    "GREATER/D",
+    "GREATER_EQUAL/D",
+    "GREATER_EQUAL/M",
+    "HEAD/D",
+    "HEAD/M",
+    "IOTA/M",
+    "LAMINATE/D",
+    "LAMINATE/M",
+    "LESS/D",
+    "LESS_EQUAL/D",
+    "LESS_EQUAL/M",
+    "LOGARITHM/D",
+    "LOGARITHM/M",
+    "MAGNITUDE_RESIDUE/D",
+    "MAGNITUDE_RESIDUE/M",
+    "MATCH_HALVE/D",
+    "MATCH_HALVE/M",
+    "MATMUL/D",
+    "MINUS/D",
+    "MINUS/M",
+    "NUMPY_ADD/D",
+    "NUMPY_ARGSORT/M",
+    "NUMPY_AVERAGE/D",
+    "NUMPY_AVERAGE/M",
+    "NUMPY_CONVOLVE/D",
+    "NUMPY_CORRELATE/D",
+    "NUMPY_CUMPROD/M",
+    "NUMPY_CUMSUM/M",
+    "NUMPY_DIFF/M",
+    "NUMPY_DIVIDE/D",
+    "NUMPY_FLIP/M",
+    "NUMPY_FLIPLR/M",
+    "NUMPY_FLIPUD/M",
+    "NUMPY_GRADIENT/M",
+    "NUMPY_MAX/M",
+    "NUMPY_MEAN/M",
+    "NUMPY_MIN/M",
+    "NUMPY_MULTIPLY/D",
+    "NUMPY_PROD/M",
+    "NUMPY_SEARCHSORTED/D",
+    "NUMPY_SORT/M",
+    "NUMPY_STD/M",
+    "NUMPY_SUBTRACT/D",
+    "NUMPY_SUM/M",
+    "NUMPY_TAKE/D",
+    "NUMPY_TAKE_ALONG_AXIS/D",
+    "NUMPY_TRANSPOSE/M",
+    "NUMPY_TRAPEZOID/M",
+    "NUMPY_VAR/M",
+    "OR/D",
+    "PLUS/D",
+    "PLUS/M",
+    "POWER/D",
+    "POWER/M",
+    "RAVEL_APPEND/D",
+    "RAVEL_APPEND/M",
+    "REVERSE_ROTATE/D",
+    "REVERSE_ROTATE/M",
+    "SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID/M",
+    "SCIPY_INTEGRATE_SIMPSON/M",
+    "SCIPY_INTEGRATE_TRAPEZOID/M",
+    "SCIPY_SPECIAL_LOGSUMEXP/M",
+    "SCIPY_SPECIAL_LOG_SOFTMAX/M",
+    "SCIPY_SPECIAL_SOFTMAX/M",
+    "SHAPE_RESHAPE/D",
+    "SHAPE_RESHAPE/M",
+    "SOLVE/D",
+    "SQRT/D",
+    "SQRT/M",
+    "SQUARE/D",
+    "SQUARE/M",
+    "STITCH/D",
+    "STITCH/M",
+    "TAIL/M",
+    "TALLY/D",
+    "TALLY/M",
+    "TIMES/D",
+    "TIMES/M",
+    "TRANSPOSE/D",
+    "TRANSPOSE/M",
+    "UNEQUAL/D",
+    "literal/Bool/scalar/1",
+    "literal/Int64/scalar/2",
+    "modifier/ATOP/D",
+    "modifier/ATOP/M",
+    "modifier/AXIS/D",
+    "modifier/AXIS/M",
+    "modifier/DERIVATIVE/M",
+    "modifier/DOT/D",
+    "modifier/FLOOD/D",
+    "modifier/INSERT/D",
+    "modifier/INSERT/M",
+    "modifier/PREFIX/D",
+    "modifier/PREFIX/M",
+    "modifier/RANK/D",
+    "modifier/RANK/M",
+    "modifier/REPEAT/D",
+    "modifier/REPEAT/M",
+    "modifier/SUFFIX/D",
+    "modifier/SUFFIX/M",
+    "numpy_absolute/M",
+    "numpy_acosh/M",
+    "numpy_all/M",
+    "numpy_angle/M",
+    "numpy_any/M",
+    "numpy_arccos/M",
+    "numpy_arcsin/M",
+    "numpy_arctan/M",
+    "numpy_arctan2/D",
+    "numpy_argmax/M",
+    "numpy_argmin/M",
+    "numpy_asinh/M",
+    "numpy_atanh/M",
+    "numpy_cbrt/M",
+    "numpy_ceil/M",
+    "numpy_conjugate/M",
+    "numpy_copysign/D",
+    "numpy_cos/M",
+    "numpy_cosh/M",
+    "numpy_count_nonzero/M",
+    "numpy_deg2rad/M",
+    "numpy_exp/M",
+    "numpy_exp2/M",
+    "numpy_expm1/M",
+    "numpy_floor/M",
+    "numpy_fmod/D",
+    "numpy_heaviside/D",
+    "numpy_hypot/D",
+    "numpy_i0/M",
+    "numpy_imag/M",
+    "numpy_isfinite/M",
+    "numpy_isinf/M",
+    "numpy_isnan/M",
+    "numpy_isneginf/M",
+    "numpy_isposinf/M",
+    "numpy_log/M",
+    "numpy_log10/M",
+    "numpy_log1p/M",
+    "numpy_log2/M",
+    "numpy_logaddexp/D",
+    "numpy_logical_not/M",
+    "numpy_maximum/D",
+    "numpy_minimum/D",
+    "numpy_nan_to_num/M",
+    "numpy_nanmax/M",
+    "numpy_nanmean/M",
+    "numpy_nanmin/M",
+    "numpy_nanprod/M",
+    "numpy_nansum/M",
+    "numpy_negative/M",
+    "numpy_nextafter/D",
+    "numpy_positive/M",
+    "numpy_power/D",
+    "numpy_ptp/M",
+    "numpy_rad2deg/M",
+    "numpy_real/M",
+    "numpy_reciprocal/M",
+    "numpy_rint/M",
+    "numpy_sign/M",
+    "numpy_signbit/M",
+    "numpy_sin/M",
+    "numpy_sinc/M",
+    "numpy_sinh/M",
+    "numpy_spacing/M",
+    "numpy_sqrt/M",
+    "numpy_square/M",
+    "numpy_tan/M",
+    "numpy_tanh/M",
+    "numpy_trunc/M",
+    "scipy_special_cbrt/M",
+    "scipy_special_entr/M",
+    "scipy_special_erf/M",
+    "scipy_special_erfc/M",
+    "scipy_special_expit/M",
+    "scipy_special_exprel/M",
+    "scipy_special_i0/M",
+    "scipy_special_i0e/M",
+    "scipy_special_i1/M",
+    "scipy_special_i1e/M",
+    "scipy_special_log1p/M",
+    "scipy_special_log_expit/M",
+    "scipy_special_logit/M",
+    "scipy_special_ndtr/M",
+    "scipy_special_rel_entr/D",
+    "scipy_special_softplus/M",
+    "scipy_special_xlog1py/D",
+    "scipy_special_xlogy/D"
+  ],
+  "proposal_leaves": [
+    "AND/D",
+    "CEILING_MAX/D",
+    "CEILING_MAX/M",
+    "CIRCLE/D",
+    "CIRCLE/M",
+    "COMPLEMENT/M",
+    "CURTAIL/M",
+    "DIAGONAL/M",
+    "DIVIDE/D",
+    "DIVIDE/M",
+    "DROP/D",
+    "DROP/M",
+    "EQUAL/D",
+    "FLOOR_MIN/D",
+    "FLOOR_MIN/M",
+    "GATHER/D",
+    "GREATER/D",
+    "GREATER_EQUAL/D",
+    "GREATER_EQUAL/M",
+    "HEAD/D",
+    "HEAD/M",
+    "IOTA/M",
+    "LAMINATE/D",
+    "LAMINATE/M",
+    "LESS/D",
+    "LESS_EQUAL/D",
+    "LESS_EQUAL/M",
+    "LOGARITHM/D",
+    "LOGARITHM/M",
+    "MAGNITUDE_RESIDUE/D",
+    "MAGNITUDE_RESIDUE/M",
+    "MATCH_HALVE/D",
+    "MATCH_HALVE/M",
+    "MATMUL/D",
+    "MINUS/D",
+    "MINUS/M",
+    "NUMPY_ADD/D",
+    "NUMPY_ARGSORT/M",
+    "NUMPY_AVERAGE/D",
+    "NUMPY_AVERAGE/M",
+    "NUMPY_CONVOLVE/D",
+    "NUMPY_CORRELATE/D",
+    "NUMPY_CUMPROD/M",
+    "NUMPY_CUMSUM/M",
+    "NUMPY_DIFF/M",
+    "NUMPY_DIVIDE/D",
+    "NUMPY_FLIP/M",
+    "NUMPY_FLIPLR/M",
+    "NUMPY_FLIPUD/M",
+    "NUMPY_GRADIENT/M",
+    "NUMPY_MAX/M",
+    "NUMPY_MEAN/M",
+    "NUMPY_MIN/M",
+    "NUMPY_MULTIPLY/D",
+    "NUMPY_PROD/M",
+    "NUMPY_SEARCHSORTED/D",
+    "NUMPY_SORT/M",
+    "NUMPY_STD/M",
+    "NUMPY_SUBTRACT/D",
+    "NUMPY_SUM/M",
+    "NUMPY_TAKE/D",
+    "NUMPY_TAKE_ALONG_AXIS/D",
+    "NUMPY_TRANSPOSE/M",
+    "NUMPY_TRAPEZOID/M",
+    "NUMPY_VAR/M",
+    "OR/D",
+    "PLUS/D",
+    "PLUS/M",
+    "POWER/D",
+    "POWER/M",
+    "RAVEL_APPEND/D",
+    "RAVEL_APPEND/M",
+    "REVERSE_ROTATE/D",
+    "REVERSE_ROTATE/M",
+    "SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID/M",
+    "SCIPY_INTEGRATE_SIMPSON/M",
+    "SCIPY_INTEGRATE_TRAPEZOID/M",
+    "SCIPY_SPECIAL_LOGSUMEXP/M",
+    "SCIPY_SPECIAL_LOG_SOFTMAX/M",
+    "SCIPY_SPECIAL_SOFTMAX/M",
+    "SHAPE_RESHAPE/D",
+    "SHAPE_RESHAPE/M",
+    "SOLVE/D",
+    "SQRT/D",
+    "SQRT/M",
+    "STITCH/D",
+    "STITCH/M",
+    "TAIL/M",
+    "TIMES/D",
+    "TIMES/M",
+    "UNEQUAL/D",
+    "literal/Bool/scalar/1",
+    "literal/Int64/scalar/2",
+    "modifier/ATOP/D",
+    "modifier/ATOP/M",
+    "modifier/AXIS/D",
+    "modifier/AXIS/M",
+    "modifier/DERIVATIVE/M",
+    "modifier/DOT/D",
+    "modifier/FLOOD/D",
+    "modifier/INSERT/D",
+    "modifier/INSERT/M",
+    "modifier/PREFIX/D",
+    "modifier/PREFIX/M",
+    "modifier/RANK/D",
+    "modifier/RANK/M",
+    "modifier/REPEAT/D",
+    "modifier/REPEAT/M",
+    "modifier/SUFFIX/D",
+    "modifier/SUFFIX/M",
+    "numpy_absolute/M",
+    "numpy_acosh/M",
+    "numpy_all/M",
+    "numpy_angle/M",
+    "numpy_any/M",
+    "numpy_arccos/M",
+    "numpy_arcsin/M",
+    "numpy_arctan/M",
+    "numpy_arctan2/D",
+    "numpy_argmax/M",
+    "numpy_argmin/M",
+    "numpy_asinh/M",
+    "numpy_atanh/M",
+    "numpy_cbrt/M",
+    "numpy_ceil/M",
+    "numpy_conjugate/M",
+    "numpy_copysign/D",
+    "numpy_cos/M",
+    "numpy_cosh/M",
+    "numpy_count_nonzero/M",
+    "numpy_deg2rad/M",
+    "numpy_exp/M",
+    "numpy_exp2/M",
+    "numpy_expm1/M",
+    "numpy_floor/M",
+    "numpy_fmod/D",
+    "numpy_heaviside/D",
+    "numpy_hypot/D",
+    "numpy_i0/M",
+    "numpy_imag/M",
+    "numpy_isfinite/M",
+    "numpy_isinf/M",
+    "numpy_isnan/M",
+    "numpy_isneginf/M",
+    "numpy_isposinf/M",
+    "numpy_log/M",
+    "numpy_log10/M",
+    "numpy_log1p/M",
+    "numpy_log2/M",
+    "numpy_logaddexp/D",
+    "numpy_logical_not/M",
+    "numpy_maximum/D",
+    "numpy_minimum/D",
+    "numpy_nan_to_num/M",
+    "numpy_nanmax/M",
+    "numpy_nanmean/M",
+    "numpy_nanmin/M",
+    "numpy_nanprod/M",
+    "numpy_nansum/M",
+    "numpy_negative/M",
+    "numpy_nextafter/D",
+    "numpy_positive/M",
+    "numpy_power/D",
+    "numpy_ptp/M",
+    "numpy_rad2deg/M",
+    "numpy_real/M",
+    "numpy_reciprocal/M",
+    "numpy_rint/M",
+    "numpy_sign/M",
+    "numpy_signbit/M",
+    "numpy_sin/M",
+    "numpy_sinc/M",
+    "numpy_sinh/M",
+    "numpy_spacing/M",
+    "numpy_sqrt/M",
+    "numpy_square/M",
+    "numpy_tan/M",
+    "numpy_tanh/M",
+    "numpy_trunc/M",
+    "scipy_special_cbrt/M",
+    "scipy_special_entr/M",
+    "scipy_special_erf/M",
+    "scipy_special_erfc/M",
+    "scipy_special_expit/M",
+    "scipy_special_exprel/M",
+    "scipy_special_i0/M",
+    "scipy_special_i0e/M",
+    "scipy_special_i1/M",
+    "scipy_special_i1e/M",
+    "scipy_special_log1p/M",
+    "scipy_special_log_expit/M",
+    "scipy_special_logit/M",
+    "scipy_special_ndtr/M",
+    "scipy_special_rel_entr/D",
+    "scipy_special_softplus/M",
+    "scipy_special_xlog1py/D",
+    "scipy_special_xlogy/D"
+  ],
+  "unresolved_proposal_targets": [
+    "DOUBLE/D",
+    "DOUBLE/M",
+    "SQUARE/D",
+    "SQUARE/M",
+    "TALLY/D",
+    "TALLY/M",
+    "TRANSPOSE/D",
+    "TRANSPOSE/M",
+    "mean/D",
+    "mean/M"
+  ],
+  "inventory": {
+    "rows": [
+      {
+        "word": "identity",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "RIGHT",
+        "disposition": "matched"
+      },
+      {
+        "word": "left",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "LEFT",
+        "disposition": "matched"
+      },
+      {
+        "word": "right",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "RIGHT",
+        "disposition": "matched"
+      },
+      {
+        "word": "cap",
+        "declared": "MD",
+        "actual": "syntax",
+        "identity": "syntax/CAP",
+        "disposition": "syntax-only"
+      },
+      {
+        "word": "plus",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "PLUS",
+        "disposition": "matched"
+      },
+      {
+        "word": "minus",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "MINUS",
+        "disposition": "matched"
+      },
+      {
+        "word": "times",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "TIMES",
+        "disposition": "matched"
+      },
+      {
+        "word": "divide",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "DIVIDE",
+        "disposition": "matched"
+      },
+      {
+        "word": "square",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "SQUARE",
+        "disposition": "matched"
+      },
+      {
+        "word": "double",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "DOUBLE",
+        "disposition": "matched"
+      },
+      {
+        "word": "sqrt",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "SQRT",
+        "disposition": "matched"
+      },
+      {
+        "word": "equal",
+        "declared": "D",
+        "actual": "D",
+        "identity": "EQUAL",
+        "disposition": "matched"
+      },
+      {
+        "word": "unequal",
+        "declared": "D",
+        "actual": "D",
+        "identity": "UNEQUAL",
+        "disposition": "matched"
+      },
+      {
+        "word": "less",
+        "declared": "D",
+        "actual": "D",
+        "identity": "LESS",
+        "disposition": "matched"
+      },
+      {
+        "word": "greater",
+        "declared": "D",
+        "actual": "D",
+        "identity": "GREATER",
+        "disposition": "matched"
+      },
+      {
+        "word": "less_equal",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "LESS_EQUAL",
+        "disposition": "matched"
+      },
+      {
+        "word": "greater_equal",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "GREATER_EQUAL",
+        "disposition": "matched"
+      },
+      {
+        "word": "match",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "MATCH_HALVE",
+        "disposition": "matched"
+      },
+      {
+        "word": "halve",
+        "declared": "M",
+        "actual": "MD",
+        "identity": "MATCH_HALVE",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "complement",
+        "declared": "M",
+        "actual": "M",
+        "identity": "COMPLEMENT",
+        "disposition": "matched"
+      },
+      {
+        "word": "and",
+        "declared": "D",
+        "actual": "D",
+        "identity": "AND",
+        "disposition": "matched"
+      },
+      {
+        "word": "or",
+        "declared": "D",
+        "actual": "D",
+        "identity": "OR",
+        "disposition": "matched"
+      },
+      {
+        "word": "nand",
+        "declared": "D",
+        "actual": "MD",
+        "identity": "SQUARE",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "nor",
+        "declared": "D",
+        "actual": "MD",
+        "identity": "DOUBLE",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "floor",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "FLOOR_MIN",
+        "disposition": "matched"
+      },
+      {
+        "word": "ceiling",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "CEILING_MAX",
+        "disposition": "matched"
+      },
+      {
+        "word": "abs",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "MAGNITUDE_RESIDUE",
+        "disposition": "matched"
+      },
+      {
+        "word": "residue",
+        "declared": "D",
+        "actual": "MD",
+        "identity": "MAGNITUDE_RESIDUE",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "power",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "POWER",
+        "disposition": "matched"
+      },
+      {
+        "word": "log",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "LOGARITHM",
+        "disposition": "matched"
+      },
+      {
+        "word": "circle",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "CIRCLE",
+        "disposition": "matched"
+      },
+      {
+        "word": "sin",
+        "declared": "M",
+        "actual": "M",
+        "identity": "sin",
+        "disposition": "matched"
+      },
+      {
+        "word": "cos",
+        "declared": "M",
+        "actual": "M",
+        "identity": "cos",
+        "disposition": "matched"
+      },
+      {
+        "word": "sum",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "sum",
+        "disposition": "matched"
+      },
+      {
+        "word": "mean",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "mean",
+        "disposition": "matched"
+      },
+      {
+        "word": "dot",
+        "declared": "D",
+        "actual": "D",
+        "identity": "dot",
+        "disposition": "matched"
+      },
+      {
+        "word": "tally",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "TALLY",
+        "disposition": "matched"
+      },
+      {
+        "word": "of",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/COMPOSE",
+        "disposition": "matched"
+      },
+      {
+        "word": "atop",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/ATOP",
+        "disposition": "matched"
+      },
+      {
+        "word": "insert",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/INSERT",
+        "disposition": "matched"
+      },
+      {
+        "word": "bind",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/BIND",
+        "disposition": "matched"
+      },
+      {
+        "word": "reflex",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/REFLEX",
+        "disposition": "matched"
+      },
+      {
+        "word": "repeat",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/REPEAT",
+        "disposition": "matched"
+      },
+      {
+        "word": "rank",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/RANK",
+        "disposition": "matched"
+      },
+      {
+        "word": "axis",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/AXIS",
+        "disposition": "matched"
+      },
+      {
+        "word": "flood",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/FLOOD",
+        "disposition": "matched"
+      },
+      {
+        "word": "prefix",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/PREFIX",
+        "disposition": "matched"
+      },
+      {
+        "word": "suffix",
+        "declared": "\u2014",
+        "actual": "\u2014",
+        "identity": "modifier/SUFFIX",
+        "disposition": "matched"
+      },
+      {
+        "word": "shape",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "SHAPE_RESHAPE",
+        "disposition": "matched"
+      },
+      {
+        "word": "reshape",
+        "declared": "D",
+        "actual": "MD",
+        "identity": "SHAPE_RESHAPE",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "iota",
+        "declared": "M",
+        "actual": "M",
+        "identity": "IOTA",
+        "disposition": "matched"
+      },
+      {
+        "word": "ravel",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "RAVEL_APPEND",
+        "disposition": "matched"
+      },
+      {
+        "word": "append",
+        "declared": "D",
+        "actual": "MD",
+        "identity": "RAVEL_APPEND",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "stitch",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "STITCH",
+        "disposition": "matched"
+      },
+      {
+        "word": "laminate",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "LAMINATE",
+        "disposition": "matched"
+      },
+      {
+        "word": "gather",
+        "declared": "D",
+        "actual": "D",
+        "identity": "GATHER",
+        "disposition": "matched"
+      },
+      {
+        "word": "head",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "HEAD",
+        "disposition": "matched"
+      },
+      {
+        "word": "tail",
+        "declared": "M",
+        "actual": "M",
+        "identity": "TAIL",
+        "disposition": "matched"
+      },
+      {
+        "word": "drop",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "DROP",
+        "disposition": "matched"
+      },
+      {
+        "word": "curtail",
+        "declared": "D",
+        "actual": "M",
+        "identity": "CURTAIL",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "reverse",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "REVERSE_ROTATE",
+        "disposition": "matched"
+      },
+      {
+        "word": "transpose",
+        "declared": "MD",
+        "actual": "MD",
+        "identity": "TRANSPOSE",
+        "disposition": "matched"
+      },
+      {
+        "word": "diagonal",
+        "declared": "M",
+        "actual": "M",
+        "identity": "DIAGONAL",
+        "disposition": "matched"
+      },
+      {
+        "word": "matmul",
+        "declared": "D",
+        "actual": "D",
+        "identity": "MATMUL",
+        "disposition": "matched"
+      },
+      {
+        "word": "solve",
+        "declared": "D",
+        "actual": "D",
+        "identity": "SOLVE",
+        "disposition": "matched"
+      },
+      {
+        "word": "matmul_native",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "load_openblas_matmul",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "numpy.add",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_ADD",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.subtract",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_SUBTRACT",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.multiply",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_MULTIPLY",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.divide",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_DIVIDE",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.maximum",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_maximum",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.minimum",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_minimum",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.copysign",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_copysign",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.arctan2",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_arctan2",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.hypot",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_hypot",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.logaddexp",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_logaddexp",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.nextafter",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_nextafter",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.fmod",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_fmod",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.heaviside",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_heaviside",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.power",
+        "declared": "D",
+        "actual": "D",
+        "identity": "numpy_power",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.rel_entr",
+        "declared": "D",
+        "actual": "D",
+        "identity": "scipy_special_rel_entr",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.xlogy",
+        "declared": "D",
+        "actual": "D",
+        "identity": "scipy_special_xlogy",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.xlog1py",
+        "declared": "D",
+        "actual": "D",
+        "identity": "scipy_special_xlog1py",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.absolute",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_absolute",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.sqrt",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_sqrt",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.square",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_square",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.exp",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_exp",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.expm1",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_expm1",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.log",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_log",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.log1p",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_log1p",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.log2",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_log2",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.log10",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_log10",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.exp2",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_exp2",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.sin",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_sin",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.cos",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_cos",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.tan",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_tan",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.sinh",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_sinh",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.cosh",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_cosh",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.tanh",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_tanh",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.arcsin",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_arcsin",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.arccos",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_arccos",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.arctan",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_arctan",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.asinh",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_asinh",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.acosh",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_acosh",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.atanh",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_atanh",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.sign",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_sign",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.floor",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_floor",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.ceil",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_ceil",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.trunc",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_trunc",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.rint",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_rint",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.cbrt",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_cbrt",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.reciprocal",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_reciprocal",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.negative",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_negative",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.positive",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_positive",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.deg2rad",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_deg2rad",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.rad2deg",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_rad2deg",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.sinc",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_sinc",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.spacing",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_spacing",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.nan_to_num",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_nan_to_num",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.angle",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_angle",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.conjugate",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_conjugate",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.real",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_real",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.imag",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_imag",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.i0",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_i0",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.expit",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_expit",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.log_expit",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_log_expit",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.logit",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_logit",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.erf",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_erf",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.erfc",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_erfc",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.ndtr",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_ndtr",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.exprel",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_exprel",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.softplus",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_softplus",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.entr",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_entr",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.i0",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_i0",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.i0e",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_i0e",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.i1",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_i1",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.i1e",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_i1e",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.cbrt",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_cbrt",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.log1p",
+        "declared": "M",
+        "actual": "M",
+        "identity": "scipy_special_log1p",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.sum",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_SUM",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.mean",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_MEAN",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.prod",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_PROD",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.diff",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_DIFF",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.cumsum",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_CUMSUM",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.cumprod",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_CUMPROD",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.min",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_MIN",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.max",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_MAX",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.var",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_VAR",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.std",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_STD",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.nanmin",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_nanmin",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.nanmax",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_nanmax",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.nansum",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_nansum",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.nanmean",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_nanmean",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.nanprod",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_nanprod",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.ptp",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_ptp",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.argmin",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_argmin",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.argmax",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_argmax",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.any",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_any",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.all",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_all",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.count_nonzero",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_count_nonzero",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.average",
+        "declared": "M",
+        "actual": "MD",
+        "identity": "NUMPY_AVERAGE",
+        "disposition": "signature-differs"
+      },
+      {
+        "word": "numpy.isfinite",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_isfinite",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.isinf",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_isinf",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.isnan",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_isnan",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.signbit",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_signbit",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.isposinf",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_isposinf",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.isneginf",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_isneginf",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.logical_not",
+        "declared": "M",
+        "actual": "M",
+        "identity": "numpy_logical_not",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.transpose",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_TRANSPOSE",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy_swapaxes",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "numpy_moveaxis",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "numpy.flip",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_FLIP",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.flipud",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_FLIPUD",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.fliplr",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_FLIPLR",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.sort",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_SORT",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.argsort",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_ARGSORT",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.take",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_TAKE",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.take_along_axis",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_TAKE_ALONG_AXIS",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.searchsorted",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_SEARCHSORTED",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.convolve",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_CONVOLVE",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.correlate",
+        "declared": "D",
+        "actual": "D",
+        "identity": "NUMPY_CORRELATE",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy.gradient",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_GRADIENT",
+        "disposition": "matched"
+      },
+      {
+        "word": "numpy_interp",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "numpy_where",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "numpy_concatenate",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "numpy_stack",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "numpy.trapezoid",
+        "declared": "M",
+        "actual": "M",
+        "identity": "NUMPY_TRAPEZOID",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.integrate.trapezoid",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SCIPY_INTEGRATE_TRAPEZOID",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.integrate.cumulative_trapezoid",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.integrate.simpson",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SCIPY_INTEGRATE_SIMPSON",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.logsumexp",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SCIPY_SPECIAL_LOGSUMEXP",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.softmax",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SCIPY_SPECIAL_SOFTMAX",
+        "disposition": "matched"
+      },
+      {
+        "word": "scipy.special.log_softmax",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SCIPY_SPECIAL_LOG_SOFTMAX",
+        "disposition": "matched"
+      },
+      {
+        "word": "trapezoid",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "cumulative_trapezoid",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "diff",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "scipy_sparse_csr_matvec",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "scipy_spatial_distance_cityblock",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "scipy_spatial_distance_euclidean",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "scipy_spatial_distance_sqeuclidean",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "scipy_spatial_distance_chebyshev",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "scipy_spatial_distance_canberra",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "scipy_spatial_distance_braycurtis",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "packbits",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "unpackbits",
+        "declared": "API",
+        "disposition": "host-only"
+      },
+      {
+        "word": "binary_repr",
+        "declared": "API",
+        "disposition": "host-only"
+      }
+    ],
+    "parser_targets_absent_from_inventory": [
+      "CURTAIL/M",
+      "NUMPY_AVERAGE/D",
+      "modifier/DERIVATIVE/M",
+      "modifier/DOT/D"
+    ],
+    "disposition_counts": {
+      "host-only": 21,
+      "matched": 177,
+      "signature-differs": 8,
+      "syntax-only": 1
+    }
+  }
+}

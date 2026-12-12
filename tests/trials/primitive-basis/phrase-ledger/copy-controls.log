@@ -1,0 +1,11 @@
+Included from tests/trials/primitive-basis/copy-gather.mojo:5:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/primitive-basis/copy-gather.mojo:5:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+1089 count-vector copies match native tally and direct row repetition

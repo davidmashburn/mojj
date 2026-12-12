@@ -1,0 +1,2416 @@
+P	lex:"	0	1	
+T	lex:"	4	53	0	0
+P	word:"	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:"	4	53	0	0
+P	lex:".	0	1	
+T	lex:".	4	53	0	0
+T	lex:".	4	56	0	1
+P	word:".	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:".	4	53	0	0
+T	word:".	4	56	0	1
+P	lex:":	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:":	4	53	0	0
+T	lex:":	1	0	0	1
+P	word:":	0	1	Mojj syntax at byte 1: unsupported token
+T	word:":	4	53	0	0
+T	word:":	1	0	0	1
+P	lex:#	0	1	
+T	lex:#	1	9	1	0
+N	lex:#	1	9	0	0	0	
+P	word:#	1	1	
+T	word:#	1	9	1	0
+N	word:#	1	9	0	0	0	
+P	lex:#.	0	1	
+T	lex:#.	1	9	1	0
+T	lex:#.	4	56	0	1
+N	lex:#.	1	9	0	0	0	
+P	word:#.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:#.	1	9	1	0
+T	word:#.	4	56	0	1
+N	word:#.	1	9	0	0	0	
+P	lex:#:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:#:	1	9	1	0
+T	lex:#:	1	0	0	1
+N	lex:#:	1	9	0	0	0	
+P	word:#:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:#:	1	9	1	0
+T	word:#:	1	0	0	1
+N	word:#:	1	9	0	0	0	
+P	lex:$	0	1	
+T	lex:$	1	41	1	0
+N	lex:$	1	41	0	0	0	
+P	word:$	1	1	
+T	word:$	1	41	1	0
+N	word:$	1	41	0	0	0	
+P	lex:$.	0	1	
+T	lex:$.	1	41	1	0
+T	lex:$.	4	56	0	1
+N	lex:$.	1	41	0	0	0	
+P	word:$.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:$.	1	41	1	0
+T	word:$.	4	56	0	1
+N	word:$.	1	41	0	0	0	
+P	lex:$:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:$:	1	41	1	0
+T	lex:$:	1	0	0	1
+N	lex:$:	1	41	0	0	0	
+P	word:$:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:$:	1	41	1	0
+T	word:$:	1	0	0	1
+N	word:$:	1	41	0	0	0	
+P	lex:%	0	1	
+T	lex:%	1	5	1	0
+N	lex:%	1	5	0	0	0	
+P	word:%	1	1	
+T	word:%	1	5	1	0
+N	word:%	1	5	0	0	0	
+P	lex:%.	0	1	
+T	lex:%.	1	5	1	0
+T	lex:%.	4	56	0	1
+N	lex:%.	1	5	0	0	0	
+P	word:%.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:%.	1	5	1	0
+T	word:%.	4	56	0	1
+N	word:%.	1	5	0	0	0	
+P	lex:%:	0	1	
+T	lex:%:	1	8	1	0
+N	lex:%:	1	8	0	0	0	
+P	word:%:	1	1	
+T	word:%:	1	8	1	0
+N	word:%:	1	8	0	0	0	
+P	lex:&	0	1	
+T	lex:&	4	15	0	0
+P	word:&	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:&	4	15	0	0
+P	lex:&.	0	1	
+T	lex:&.	4	15	0	0
+T	lex:&.	4	56	0	1
+P	word:&.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:&.	4	15	0	0
+T	word:&.	4	56	0	1
+P	lex:&:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:&:	4	15	0	0
+T	lex:&:	1	0	0	1
+P	word:&:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:&:	4	15	0	0
+T	word:&:	1	0	0	1
+P	lex:(	0	1	Mojj syntax at byte 1: unclosed group
+T	lex:(	5	0	0	0
+P	lex:(.	0	1	Mojj syntax at byte 2: unclosed group
+T	lex:(.	5	0	0	0
+T	lex:(.	4	56	0	1
+P	word:(.	0	1	Mojj syntax at byte 2: unclosed group
+T	word:(.	5	0	0	0
+T	word:(.	4	56	0	1
+P	lex:(:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:(:	5	0	0	0
+T	lex:(:	1	0	0	1
+P	word:(:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:(:	5	0	0	0
+T	word:(:	1	0	0	1
+P	lex:)	0	1	Mojj syntax at byte 0: unexpected closing group
+T	lex:)	6	0	0	0
+P	lex:).	0	1	Mojj syntax at byte 0: unexpected closing group
+T	lex:).	6	0	0	0
+P	word:).	0	1	Mojj syntax at byte 0: unexpected closing group
+T	word:).	6	0	0	0
+P	lex:):	0	1	Mojj syntax at byte 0: unexpected closing group
+T	lex:):	6	0	0	0
+P	word:):	0	1	Mojj syntax at byte 0: unexpected closing group
+T	word:):	6	0	0	0
+P	lex:*	0	1	
+T	lex:*	1	4	1	0
+N	lex:*	1	4	0	0	0	
+P	word:*	1	1	
+T	word:*	1	4	1	0
+N	word:*	1	4	0	0	0	
+P	lex:*.	0	1	
+T	lex:*.	1	32	1	0
+N	lex:*.	1	32	0	0	0	
+P	word:*.	1	1	
+T	word:*.	1	32	1	0
+N	word:*.	1	32	0	0	0	
+P	lex:*:	0	1	
+T	lex:*:	1	6	1	0
+N	lex:*:	1	6	0	0	0	
+P	word:*:	1	1	
+T	word:*:	1	6	1	0
+N	word:*:	1	6	0	0	0	
+P	lex:+	0	1	
+T	lex:+	1	2	1	0
+N	lex:+	1	2	0	0	0	
+P	word:+	1	1	
+T	word:+	1	2	1	0
+N	word:+	1	2	0	0	0	
+P	lex:+.	0	1	
+T	lex:+.	1	31	1	0
+N	lex:+.	1	31	0	0	0	
+P	word:+.	1	1	
+T	word:+.	1	31	1	0
+N	word:+.	1	31	0	0	0	
+P	lex:+:	0	1	
+T	lex:+:	1	7	1	0
+N	lex:+:	1	7	0	0	0	
+P	word:+:	1	1	
+T	word:+:	1	7	1	0
+N	word:+:	1	7	0	0	0	
+P	lex:,	0	1	
+T	lex:,	1	43	1	0
+N	lex:,	1	43	0	0	0	
+P	word:,	1	1	
+T	word:,	1	43	1	0
+N	word:,	1	43	0	0	0	
+P	lex:,.	0	1	
+T	lex:,.	1	44	1	0
+N	lex:,.	1	44	0	0	0	
+P	word:,.	1	1	
+T	word:,.	1	44	1	0
+N	word:,.	1	44	0	0	0	
+P	lex:,:	0	1	
+T	lex:,:	1	45	1	0
+N	lex:,:	1	45	0	0	0	
+P	word:,:	1	1	
+T	word:,:	1	45	1	0
+N	word:,:	1	45	0	0	0	
+P	lex:-	0	1	
+T	lex:-	1	3	1	0
+N	lex:-	1	3	0	0	0	
+P	word:-	1	1	
+T	word:-	1	3	1	0
+N	word:-	1	3	0	0	0	
+P	lex:-.	0	1	
+T	lex:-.	1	30	1	0
+N	lex:-.	1	30	0	0	0	
+P	word:-.	1	1	
+T	word:-.	1	30	1	0
+N	word:-.	1	30	0	0	0	
+P	lex:-:	0	1	
+T	lex:-:	1	29	1	0
+N	lex:-:	1	29	0	0	0	
+P	word:-:	1	1	
+T	word:-:	1	29	1	0
+N	word:-:	1	29	0	0	0	
+P	lex:.	0	1	
+T	lex:.	4	56	0	0
+P	word:.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:.	4	56	0	0
+P	lex:..	0	1	
+T	lex:..	4	56	0	0
+T	lex:..	4	56	0	1
+P	word:..	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:..	4	56	0	0
+T	word:..	4	56	0	1
+P	lex:.:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:.:	4	56	0	0
+T	lex:.:	1	0	0	1
+P	word:.:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:.:	4	56	0	0
+T	word:.:	1	0	0	1
+P	lex:/	0	1	
+T	lex:/	3	12	0	0
+P	word:/	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:/	3	12	0	0
+P	lex:/.	0	1	
+T	lex:/.	3	12	0	0
+T	lex:/.	4	56	0	1
+P	word:/.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:/.	3	12	0	0
+T	word:/.	4	56	0	1
+P	lex:/:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:/:	3	12	0	0
+T	lex:/:	1	0	0	1
+P	word:/:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:/:	3	12	0	0
+T	word:/:	1	0	0	1
+P	lex:<	0	1	
+T	lex:<	1	25	1	0
+N	lex:<	1	25	0	0	0	
+P	word:<	1	1	
+T	word:<	1	25	1	0
+N	word:<	1	25	0	0	0	
+P	lex:<.	0	1	
+T	lex:<.	1	33	1	0
+N	lex:<.	1	33	0	0	0	
+P	word:<.	1	1	
+T	word:<.	1	33	1	0
+N	word:<.	1	33	0	0	0	
+P	lex:<:	0	1	
+T	lex:<:	1	27	1	0
+N	lex:<:	1	27	0	0	0	
+P	word:<:	1	1	
+T	word:<:	1	27	1	0
+N	word:<:	1	27	0	0	0	
+P	lex:=	0	1	
+T	lex:=	1	23	1	0
+N	lex:=	1	23	0	0	0	
+P	word:=	1	1	
+T	word:=	1	23	1	0
+N	word:=	1	23	0	0	0	
+P	lex:=.	0	1	
+T	lex:=.	1	23	1	0
+T	lex:=.	4	56	0	1
+N	lex:=.	1	23	0	0	0	
+P	word:=.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:=.	1	23	1	0
+T	word:=.	4	56	0	1
+N	word:=.	1	23	0	0	0	
+P	lex:=:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:=:	1	23	1	0
+T	lex:=:	1	0	0	1
+N	lex:=:	1	23	0	0	0	
+P	word:=:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:=:	1	23	1	0
+T	word:=:	1	0	0	1
+N	word:=:	1	23	0	0	0	
+P	lex:>	0	1	
+T	lex:>	1	26	1	0
+N	lex:>	1	26	0	0	0	
+P	word:>	1	1	
+T	word:>	1	26	1	0
+N	word:>	1	26	0	0	0	
+P	lex:>.	0	1	
+T	lex:>.	1	34	1	0
+N	lex:>.	1	34	0	0	0	
+P	word:>.	1	1	
+T	word:>.	1	34	1	0
+N	word:>.	1	34	0	0	0	
+P	lex:>:	0	1	
+T	lex:>:	1	28	1	0
+N	lex:>:	1	28	0	0	0	
+P	word:>:	1	1	
+T	word:>:	1	28	1	0
+N	word:>:	1	28	0	0	0	
+P	lex:@	0	1	
+T	lex:@	4	14	0	0
+P	word:@	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:@	4	14	0	0
+P	lex:@.	0	1	
+T	lex:@.	4	14	0	0
+T	lex:@.	4	56	0	1
+P	word:@.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:@.	4	14	0	0
+T	word:@.	4	56	0	1
+P	lex:@:	0	1	
+T	lex:@:	4	13	0	0
+P	word:@:	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:@:	4	13	0	0
+P	lex:[	0	1	
+T	lex:[	1	1	1	0
+N	lex:[	1	1	0	0	0	
+P	word:[	1	1	
+T	word:[	1	1	1	0
+N	word:[	1	1	0	0	0	
+P	lex:[.	0	1	
+T	lex:[.	1	1	1	0
+T	lex:[.	4	56	0	1
+N	lex:[.	1	1	0	0	0	
+P	word:[.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:[.	1	1	1	0
+T	word:[.	4	56	0	1
+N	word:[.	1	1	0	0	0	
+P	lex:[:	0	1	
+T	lex:[:	1	10	1	0
+N	lex:[:	1	10	0	0	0	
+P	lex:\	0	1	
+T	lex:\	3	54	0	0
+P	word:\	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:\	3	54	0	0
+P	lex:\.	0	1	
+T	lex:\.	3	55	0	0
+P	word:\.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:\.	3	55	0	0
+P	lex:\:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:\:	3	54	0	0
+T	lex:\:	1	0	0	1
+P	word:\:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:\:	3	54	0	0
+T	word:\:	1	0	0	1
+P	lex:]	0	1	
+T	lex:]	1	0	1	0
+N	lex:]	1	0	0	0	0	
+P	word:]	1	1	
+T	word:]	1	0	1	0
+N	word:]	1	0	0	0	0	
+P	lex:].	0	1	
+T	lex:].	1	0	1	0
+T	lex:].	4	56	0	1
+N	lex:].	1	0	0	0	0	
+P	word:].	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:].	1	0	1	0
+T	word:].	4	56	0	1
+N	word:].	1	0	0	0	0	
+P	lex:]:	0	1	Mojj syntax at byte 1: unsupported token
+T	lex:]:	1	0	1	0
+T	lex:]:	1	0	0	1
+N	lex:]:	1	0	0	0	0	
+P	word:]:	0	1	Mojj syntax at byte 1: unsupported token
+T	word:]:	1	0	1	0
+T	word:]:	1	0	0	1
+N	word:]:	1	0	0	0	0	
+P	lex:^	0	1	
+T	lex:^	1	36	1	0
+N	lex:^	1	36	0	0	0	
+P	word:^	1	1	
+T	word:^	1	36	1	0
+N	word:^	1	36	0	0	0	
+P	lex:^.	0	1	
+T	lex:^.	1	37	1	0
+N	lex:^.	1	37	0	0	0	
+P	word:^.	1	1	
+T	word:^.	1	37	1	0
+N	word:^.	1	37	0	0	0	
+P	lex:^:	0	1	
+T	lex:^:	4	57	0	0
+P	word:^:	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:^:	4	57	0	0
+P	lex:abs	0	1	
+T	lex:abs	1	35	1	0
+N	lex:abs	1	35	0	0	0	abs
+P	word:abs	1	1	
+T	word:abs	1	35	1	0
+N	word:abs	1	35	0	0	0	abs
+P	lex:and	0	1	
+T	lex:and	1	32	1	0
+N	lex:and	1	32	0	0	0	and
+P	word:and	1	1	
+T	word:and	1	32	1	0
+N	word:and	1	32	0	0	0	and
+P	lex:append	0	1	
+T	lex:append	1	43	1	0
+N	lex:append	1	43	0	0	0	append
+P	word:append	1	1	
+T	word:append	1	43	1	0
+N	word:append	1	43	0	0	0	append
+P	lex:atop	0	1	
+T	lex:atop	4	14	0	0
+P	word:atop	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:atop	4	14	0	0
+P	lex:axis	0	1	Mojj syntax at byte 0: unknown word 'axis'
+T	lex:axis	1	0	0	0
+P	lex:behead	0	1	
+T	lex:behead	1	49	1	0
+N	lex:behead	1	49	0	0	0	behead
+P	word:behead	1	1	
+T	word:behead	1	49	1	0
+N	word:behead	1	49	0	0	0	behead
+P	lex:bind	0	1	
+T	lex:bind	4	15	0	0
+P	word:bind	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:bind	4	15	0	0
+P	lex:cap	0	1	
+T	lex:cap	1	10	1	0
+N	lex:cap	1	10	0	0	0	cap
+P	lex:ceil	0	1	
+T	lex:ceil	1	34	1	0
+N	lex:ceil	1	34	0	0	0	ceil
+P	word:ceil	1	1	
+T	word:ceil	1	34	1	0
+N	word:ceil	1	34	0	0	0	ceil
+P	lex:ceiling	0	1	
+T	lex:ceiling	1	34	1	0
+N	lex:ceiling	1	34	0	0	0	ceiling
+P	word:ceiling	1	1	
+T	word:ceiling	1	34	1	0
+N	word:ceiling	1	34	0	0	0	ceiling
+P	lex:circle	0	1	
+T	lex:circle	1	38	1	0
+N	lex:circle	1	38	0	0	0	circle
+P	word:circle	1	1	
+T	word:circle	1	38	1	0
+N	word:circle	1	38	0	0	0	circle
+P	lex:complement	0	1	
+T	lex:complement	1	30	1	0
+N	lex:complement	1	30	0	0	0	complement
+P	word:complement	1	1	
+T	word:complement	1	30	1	0
+N	word:complement	1	30	0	0	0	complement
+P	lex:copy	0	1	
+T	lex:copy	1	9	1	0
+N	lex:copy	1	9	0	0	0	copy
+P	word:copy	1	1	
+T	word:copy	1	9	1	0
+N	word:copy	1	9	0	0	0	copy
+P	lex:cos	0	1	
+T	lex:cos	1	0	3	0
+N	lex:cos	1	11	0	1	0	cos
+N	lex:cos	2	38	0	0	0	cos
+N	lex:cos	3	18	1	2	0	cos
+L	lex:cos	0	1	2	4611686018427387904
+P	word:cos	3	1	
+T	word:cos	1	0	3	0
+N	word:cos	1	11	0	1	0	cos
+N	word:cos	2	38	0	0	0	cos
+N	word:cos	3	18	1	2	0	cos
+L	word:cos	0	1	2	4611686018427387904
+P	lex:curtail	0	1	
+T	lex:curtail	1	50	1	0
+N	lex:curtail	1	50	0	0	0	curtail
+P	word:curtail	1	1	
+T	word:curtail	1	50	1	0
+N	word:curtail	1	50	0	0	0	curtail
+P	lex:decrement	0	1	
+T	lex:decrement	1	27	1	0
+N	lex:decrement	1	27	0	0	0	decrement
+P	word:decrement	1	1	
+T	word:decrement	1	27	1	0
+N	word:decrement	1	27	0	0	0	decrement
+P	lex:derivative	0	1	
+T	lex:derivative	3	103	0	0
+P	word:derivative	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:derivative	3	103	0	0
+P	lex:diagonal	0	1	
+T	lex:diagonal	1	59	1	0
+N	lex:diagonal	1	59	0	0	0	diagonal
+P	word:diagonal	1	1	
+T	word:diagonal	1	59	1	0
+N	word:diagonal	1	59	0	0	0	diagonal
+P	lex:divide	0	1	
+T	lex:divide	1	5	1	0
+N	lex:divide	1	5	0	0	0	divide
+P	word:divide	1	1	
+T	word:divide	1	5	1	0
+N	word:divide	1	5	0	0	0	divide
+P	lex:dot	0	1	
+T	lex:dot	1	0	4	0
+N	lex:dot	1	2	0	0	0	dot
+N	lex:dot	2	12	1	0	0	dot
+N	lex:dot	3	4	0	0	0	dot
+N	lex:dot	4	56	2	3	0	dot
+P	word:dot	4	1	
+T	word:dot	1	0	4	0
+N	word:dot	1	2	0	0	0	dot
+N	word:dot	2	12	1	0	0	dot
+N	word:dot	3	4	0	0	0	dot
+N	word:dot	4	56	2	3	0	dot
+P	lex:double	0	1	
+T	lex:double	1	7	1	0
+N	lex:double	1	7	0	0	0	double
+P	word:double	1	1	
+T	word:double	1	7	1	0
+N	word:double	1	7	0	0	0	double
+P	lex:drop	0	1	
+T	lex:drop	1	49	1	0
+N	lex:drop	1	49	0	0	0	drop
+P	word:drop	1	1	
+T	word:drop	1	49	1	0
+N	word:drop	1	49	0	0	0	drop
+P	lex:end	0	1	Mojj syntax at byte 0: unexpected closing group
+T	lex:end	6	0	0	0
+P	lex:eq	0	1	
+T	lex:eq	1	23	1	0
+N	lex:eq	1	23	0	0	0	eq
+P	word:eq	1	1	
+T	word:eq	1	23	1	0
+N	word:eq	1	23	0	0	0	eq
+P	lex:equal	0	1	
+T	lex:equal	1	23	1	0
+N	lex:equal	1	23	0	0	0	equal
+P	word:equal	1	1	
+T	word:equal	1	23	1	0
+N	word:equal	1	23	0	0	0	equal
+P	lex:filter	0	1	
+T	lex:filter	1	9	1	0
+N	lex:filter	1	9	0	0	0	filter
+P	word:filter	1	1	
+T	word:filter	1	9	1	0
+N	word:filter	1	9	0	0	0	filter
+P	lex:flood	0	1	
+T	lex:flood	4	100	0	0
+P	word:flood	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:flood	4	100	0	0
+P	lex:floor	0	1	
+T	lex:floor	1	33	1	0
+N	lex:floor	1	33	0	0	0	floor
+P	word:floor	1	1	
+T	word:floor	1	33	1	0
+N	word:floor	1	33	0	0	0	floor
+P	lex:gather	0	1	
+T	lex:gather	1	46	1	0
+N	lex:gather	1	46	0	0	0	gather
+P	word:gather	1	1	
+T	word:gather	1	46	1	0
+N	word:gather	1	46	0	0	0	gather
+P	lex:ge	0	1	
+T	lex:ge	1	28	1	0
+N	lex:ge	1	28	0	0	0	ge
+P	word:ge	1	1	
+T	word:ge	1	28	1	0
+N	word:ge	1	28	0	0	0	ge
+P	lex:greater	0	1	
+T	lex:greater	1	26	1	0
+N	lex:greater	1	26	0	0	0	greater
+P	word:greater	1	1	
+T	word:greater	1	26	1	0
+N	word:greater	1	26	0	0	0	greater
+P	lex:greater_equal	0	1	
+T	lex:greater_equal	1	28	1	0
+N	lex:greater_equal	1	28	0	0	0	greater_equal
+P	word:greater_equal	1	1	
+T	word:greater_equal	1	28	1	0
+N	word:greater_equal	1	28	0	0	0	greater_equal
+P	lex:group	0	1	Mojj syntax at byte 5: unclosed group
+T	lex:group	5	0	0	0
+P	lex:gt	0	1	
+T	lex:gt	1	26	1	0
+N	lex:gt	1	26	0	0	0	gt
+P	word:gt	1	1	
+T	word:gt	1	26	1	0
+N	word:gt	1	26	0	0	0	gt
+P	lex:halve	0	1	
+T	lex:halve	1	29	1	0
+N	lex:halve	1	29	0	0	0	halve
+P	word:halve	1	1	
+T	word:halve	1	29	1	0
+N	word:halve	1	29	0	0	0	halve
+P	lex:head	0	1	
+T	lex:head	1	47	1	0
+N	lex:head	1	47	0	0	0	head
+P	word:head	1	1	
+T	word:head	1	47	1	0
+N	word:head	1	47	0	0	0	head
+P	lex:i.	0	1	
+T	lex:i.	1	42	1	0
+N	lex:i.	1	42	0	0	0	i
+P	word:i.	1	1	
+T	word:i.	1	42	1	0
+N	word:i.	1	42	0	0	0	i
+P	lex:identity	0	1	
+T	lex:identity	1	0	1	0
+N	lex:identity	1	0	0	0	0	identity
+P	word:identity	1	1	
+T	word:identity	1	0	1	0
+N	word:identity	1	0	0	0	0	identity
+P	lex:increment	0	1	
+T	lex:increment	1	28	1	0
+N	lex:increment	1	28	0	0	0	increment
+P	word:increment	1	1	
+T	word:increment	1	28	1	0
+N	word:increment	1	28	0	0	0	increment
+P	lex:infix	0	1	
+T	lex:infix	3	54	0	0
+P	word:infix	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:infix	3	54	0	0
+P	lex:insert	0	1	
+T	lex:insert	3	12	0	0
+P	word:insert	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:insert	3	12	0	0
+P	lex:iota	0	1	
+T	lex:iota	1	42	1	0
+N	lex:iota	1	42	0	0	0	iota
+P	word:iota	1	1	
+T	word:iota	1	42	1	0
+N	word:iota	1	42	0	0	0	iota
+P	lex:laminate	0	1	
+T	lex:laminate	1	45	1	0
+N	lex:laminate	1	45	0	0	0	laminate
+P	word:laminate	1	1	
+T	word:laminate	1	45	1	0
+N	word:laminate	1	45	0	0	0	laminate
+P	lex:le	0	1	
+T	lex:le	1	27	1	0
+N	lex:le	1	27	0	0	0	le
+P	word:le	1	1	
+T	word:le	1	27	1	0
+N	word:le	1	27	0	0	0	le
+P	lex:left	0	1	
+T	lex:left	1	1	1	0
+N	lex:left	1	1	0	0	0	left
+P	word:left	1	1	
+T	word:left	1	1	1	0
+N	word:left	1	1	0	0	0	left
+P	lex:less	0	1	
+T	lex:less	1	25	1	0
+N	lex:less	1	25	0	0	0	less
+P	word:less	1	1	
+T	word:less	1	25	1	0
+N	word:less	1	25	0	0	0	less
+P	lex:less_equal	0	1	
+T	lex:less_equal	1	27	1	0
+N	lex:less_equal	1	27	0	0	0	less_equal
+P	word:less_equal	1	1	
+T	word:less_equal	1	27	1	0
+N	word:less_equal	1	27	0	0	0	less_equal
+P	lex:log	0	1	
+T	lex:log	1	37	1	0
+N	lex:log	1	37	0	0	0	log
+P	word:log	1	1	
+T	word:log	1	37	1	0
+N	word:log	1	37	0	0	0	log
+P	lex:logarithm	0	1	
+T	lex:logarithm	1	37	1	0
+N	lex:logarithm	1	37	0	0	0	logarithm
+P	word:logarithm	1	1	
+T	word:logarithm	1	37	1	0
+N	word:logarithm	1	37	0	0	0	logarithm
+P	lex:lt	0	1	
+T	lex:lt	1	25	1	0
+N	lex:lt	1	25	0	0	0	lt
+P	word:lt	1	1	
+T	word:lt	1	25	1	0
+N	word:lt	1	25	0	0	0	lt
+P	lex:match	0	1	
+T	lex:match	1	29	1	0
+N	lex:match	1	29	0	0	0	match
+P	word:match	1	1	
+T	word:match	1	29	1	0
+N	word:match	1	29	0	0	0	match
+P	lex:matmul	0	1	
+T	lex:matmul	1	60	1	0
+N	lex:matmul	1	60	0	0	0	matmul
+P	word:matmul	1	1	
+T	word:matmul	1	60	1	0
+N	word:matmul	1	60	0	0	0	matmul
+P	lex:max	0	1	
+T	lex:max	1	34	1	0
+N	lex:max	1	34	0	0	0	max
+P	word:max	1	1	
+T	word:max	1	34	1	0
+N	word:max	1	34	0	0	0	max
+P	lex:maximum	0	1	
+T	lex:maximum	1	34	1	0
+N	lex:maximum	1	34	0	0	0	maximum
+P	word:maximum	1	1	
+T	word:maximum	1	34	1	0
+N	word:maximum	1	34	0	0	0	maximum
+P	lex:mean	0	1	
+T	lex:mean	1	0	5	0
+N	lex:mean	1	2	0	0	0	mean
+N	lex:mean	2	12	1	0	0	mean
+N	lex:mean	3	5	0	0	0	mean
+N	lex:mean	4	9	0	0	0	mean
+N	lex:mean	5	17	2	3	4	mean
+P	word:mean	5	1	
+T	word:mean	1	0	5	0
+N	word:mean	1	2	0	0	0	mean
+N	word:mean	2	12	1	0	0	mean
+N	word:mean	3	5	0	0	0	mean
+N	word:mean	4	9	0	0	0	mean
+N	word:mean	5	17	2	3	4	mean
+P	lex:min	0	1	
+T	lex:min	1	33	1	0
+N	lex:min	1	33	0	0	0	min
+P	word:min	1	1	
+T	word:min	1	33	1	0
+N	word:min	1	33	0	0	0	min
+P	lex:minimum	0	1	
+T	lex:minimum	1	33	1	0
+N	lex:minimum	1	33	0	0	0	minimum
+P	word:minimum	1	1	
+T	word:minimum	1	33	1	0
+N	word:minimum	1	33	0	0	0	minimum
+P	lex:minus	0	1	
+T	lex:minus	1	3	1	0
+N	lex:minus	1	3	0	0	0	minus
+P	word:minus	1	1	
+T	word:minus	1	3	1	0
+N	word:minus	1	3	0	0	0	minus
+P	lex:nand	0	1	
+T	lex:nand	1	6	1	0
+N	lex:nand	1	6	0	0	0	nand
+P	word:nand	1	1	
+T	word:nand	1	6	1	0
+N	word:nand	1	6	0	0	0	nand
+P	lex:ne	0	1	
+T	lex:ne	1	24	1	0
+N	lex:ne	1	24	0	0	0	ne
+P	word:ne	1	1	
+T	word:ne	1	24	1	0
+N	word:ne	1	24	0	0	0	ne
+P	lex:negate	0	1	
+T	lex:negate	1	3	1	0
+N	lex:negate	1	3	0	0	0	negate
+P	word:negate	1	1	
+T	word:negate	1	3	1	0
+N	word:negate	1	3	0	0	0	negate
+P	lex:nor	0	1	
+T	lex:nor	1	7	1	0
+N	lex:nor	1	7	0	0	0	nor
+P	word:nor	1	1	
+T	word:nor	1	7	1	0
+N	word:nor	1	7	0	0	0	nor
+P	lex:not	0	1	
+T	lex:not	1	30	1	0
+N	lex:not	1	30	0	0	0	not
+P	word:not	1	1	
+T	word:not	1	30	1	0
+N	word:not	1	30	0	0	0	not
+P	lex:numpy.absolute	0	1	
+T	lex:numpy.absolute	1	70	1	0
+N	lex:numpy.absolute	1	70	0	0	0	numpy.absolute
+P	word:numpy.absolute	1	1	
+T	word:numpy.absolute	1	70	1	0
+N	word:numpy.absolute	1	70	0	0	0	numpy.absolute
+P	lex:numpy.acosh	0	1	
+T	lex:numpy.acosh	1	70	1	0
+N	lex:numpy.acosh	1	70	0	0	0	numpy.acosh
+P	word:numpy.acosh	1	1	
+T	word:numpy.acosh	1	70	1	0
+N	word:numpy.acosh	1	70	0	0	0	numpy.acosh
+P	lex:numpy.add	0	1	
+T	lex:numpy.add	1	62	1	0
+N	lex:numpy.add	1	62	0	0	0	numpy.add
+P	word:numpy.add	1	1	
+T	word:numpy.add	1	62	1	0
+N	word:numpy.add	1	62	0	0	0	numpy.add
+P	lex:numpy.all	0	1	
+T	lex:numpy.all	1	77	1	0
+N	lex:numpy.all	1	77	0	0	0	numpy.all
+P	word:numpy.all	1	1	
+T	word:numpy.all	1	77	1	0
+N	word:numpy.all	1	77	0	0	0	numpy.all
+P	lex:numpy.angle	0	1	
+T	lex:numpy.angle	1	70	1	0
+N	lex:numpy.angle	1	70	0	0	0	numpy.angle
+P	word:numpy.angle	1	1	
+T	word:numpy.angle	1	70	1	0
+N	word:numpy.angle	1	70	0	0	0	numpy.angle
+P	lex:numpy.any	0	1	
+T	lex:numpy.any	1	77	1	0
+N	lex:numpy.any	1	77	0	0	0	numpy.any
+P	word:numpy.any	1	1	
+T	word:numpy.any	1	77	1	0
+N	word:numpy.any	1	77	0	0	0	numpy.any
+P	lex:numpy.arccos	0	1	
+T	lex:numpy.arccos	1	70	1	0
+N	lex:numpy.arccos	1	70	0	0	0	numpy.arccos
+P	word:numpy.arccos	1	1	
+T	word:numpy.arccos	1	70	1	0
+N	word:numpy.arccos	1	70	0	0	0	numpy.arccos
+P	lex:numpy.arcsin	0	1	
+T	lex:numpy.arcsin	1	70	1	0
+N	lex:numpy.arcsin	1	70	0	0	0	numpy.arcsin
+P	word:numpy.arcsin	1	1	
+T	word:numpy.arcsin	1	70	1	0
+N	word:numpy.arcsin	1	70	0	0	0	numpy.arcsin
+P	lex:numpy.arctan	0	1	
+T	lex:numpy.arctan	1	70	1	0
+N	lex:numpy.arctan	1	70	0	0	0	numpy.arctan
+P	word:numpy.arctan	1	1	
+T	word:numpy.arctan	1	70	1	0
+N	word:numpy.arctan	1	70	0	0	0	numpy.arctan
+P	lex:numpy.arctan2	0	1	
+T	lex:numpy.arctan2	1	80	1	0
+N	lex:numpy.arctan2	1	80	0	0	0	numpy.arctan2
+P	word:numpy.arctan2	1	1	
+T	word:numpy.arctan2	1	80	1	0
+N	word:numpy.arctan2	1	80	0	0	0	numpy.arctan2
+P	lex:numpy.argmax	0	1	
+T	lex:numpy.argmax	1	77	1	0
+N	lex:numpy.argmax	1	77	0	0	0	numpy.argmax
+P	word:numpy.argmax	1	1	
+T	word:numpy.argmax	1	77	1	0
+N	word:numpy.argmax	1	77	0	0	0	numpy.argmax
+P	lex:numpy.argmin	0	1	
+T	lex:numpy.argmin	1	77	1	0
+N	lex:numpy.argmin	1	77	0	0	0	numpy.argmin
+P	word:numpy.argmin	1	1	
+T	word:numpy.argmin	1	77	1	0
+N	word:numpy.argmin	1	77	0	0	0	numpy.argmin
+P	lex:numpy.argsort	0	1	
+T	lex:numpy.argsort	1	82	1	0
+N	lex:numpy.argsort	1	82	0	0	0	numpy.argsort
+P	word:numpy.argsort	1	1	
+T	word:numpy.argsort	1	82	1	0
+N	word:numpy.argsort	1	82	0	0	0	numpy.argsort
+P	lex:numpy.asinh	0	1	
+T	lex:numpy.asinh	1	70	1	0
+N	lex:numpy.asinh	1	70	0	0	0	numpy.asinh
+P	word:numpy.asinh	1	1	
+T	word:numpy.asinh	1	70	1	0
+N	word:numpy.asinh	1	70	0	0	0	numpy.asinh
+P	lex:numpy.atanh	0	1	
+T	lex:numpy.atanh	1	70	1	0
+N	lex:numpy.atanh	1	70	0	0	0	numpy.atanh
+P	word:numpy.atanh	1	1	
+T	word:numpy.atanh	1	70	1	0
+N	word:numpy.atanh	1	70	0	0	0	numpy.atanh
+P	lex:numpy.average	0	1	
+T	lex:numpy.average	1	83	1	0
+N	lex:numpy.average	1	83	0	0	0	numpy.average
+P	word:numpy.average	1	1	
+T	word:numpy.average	1	83	1	0
+N	word:numpy.average	1	83	0	0	0	numpy.average
+P	lex:numpy.cbrt	0	1	
+T	lex:numpy.cbrt	1	70	1	0
+N	lex:numpy.cbrt	1	70	0	0	0	numpy.cbrt
+P	word:numpy.cbrt	1	1	
+T	word:numpy.cbrt	1	70	1	0
+N	word:numpy.cbrt	1	70	0	0	0	numpy.cbrt
+P	lex:numpy.ceil	0	1	
+T	lex:numpy.ceil	1	70	1	0
+N	lex:numpy.ceil	1	70	0	0	0	numpy.ceil
+P	word:numpy.ceil	1	1	
+T	word:numpy.ceil	1	70	1	0
+N	word:numpy.ceil	1	70	0	0	0	numpy.ceil
+P	lex:numpy.conjugate	0	1	
+T	lex:numpy.conjugate	1	70	1	0
+N	lex:numpy.conjugate	1	70	0	0	0	numpy.conjugate
+P	word:numpy.conjugate	1	1	
+T	word:numpy.conjugate	1	70	1	0
+N	word:numpy.conjugate	1	70	0	0	0	numpy.conjugate
+P	lex:numpy.convolve	0	1	
+T	lex:numpy.convolve	1	87	1	0
+N	lex:numpy.convolve	1	87	0	0	0	numpy.convolve
+P	word:numpy.convolve	1	1	
+T	word:numpy.convolve	1	87	1	0
+N	word:numpy.convolve	1	87	0	0	0	numpy.convolve
+P	lex:numpy.copysign	0	1	
+T	lex:numpy.copysign	1	80	1	0
+N	lex:numpy.copysign	1	80	0	0	0	numpy.copysign
+P	word:numpy.copysign	1	1	
+T	word:numpy.copysign	1	80	1	0
+N	word:numpy.copysign	1	80	0	0	0	numpy.copysign
+P	lex:numpy.correlate	0	1	
+T	lex:numpy.correlate	1	88	1	0
+N	lex:numpy.correlate	1	88	0	0	0	numpy.correlate
+P	word:numpy.correlate	1	1	
+T	word:numpy.correlate	1	88	1	0
+N	word:numpy.correlate	1	88	0	0	0	numpy.correlate
+P	lex:numpy.cos	0	1	
+T	lex:numpy.cos	1	70	1	0
+N	lex:numpy.cos	1	70	0	0	0	numpy.cos
+P	word:numpy.cos	1	1	
+T	word:numpy.cos	1	70	1	0
+N	word:numpy.cos	1	70	0	0	0	numpy.cos
+P	lex:numpy.cosh	0	1	
+T	lex:numpy.cosh	1	70	1	0
+N	lex:numpy.cosh	1	70	0	0	0	numpy.cosh
+P	word:numpy.cosh	1	1	
+T	word:numpy.cosh	1	70	1	0
+N	word:numpy.cosh	1	70	0	0	0	numpy.cosh
+P	lex:numpy.count_nonzero	0	1	
+T	lex:numpy.count_nonzero	1	77	1	0
+N	lex:numpy.count_nonzero	1	77	0	0	0	numpy.count_nonzero
+P	word:numpy.count_nonzero	1	1	
+T	word:numpy.count_nonzero	1	77	1	0
+N	word:numpy.count_nonzero	1	77	0	0	0	numpy.count_nonzero
+P	lex:numpy.cumprod	0	1	
+T	lex:numpy.cumprod	1	69	1	0
+N	lex:numpy.cumprod	1	69	0	0	0	numpy.cumprod
+P	word:numpy.cumprod	1	1	
+T	word:numpy.cumprod	1	69	1	0
+N	word:numpy.cumprod	1	69	0	0	0	numpy.cumprod
+P	lex:numpy.cumsum	0	1	
+T	lex:numpy.cumsum	1	68	1	0
+N	lex:numpy.cumsum	1	68	0	0	0	numpy.cumsum
+P	word:numpy.cumsum	1	1	
+T	word:numpy.cumsum	1	68	1	0
+N	word:numpy.cumsum	1	68	0	0	0	numpy.cumsum
+P	lex:numpy.deg2rad	0	1	
+T	lex:numpy.deg2rad	1	70	1	0
+N	lex:numpy.deg2rad	1	70	0	0	0	numpy.deg2rad
+P	word:numpy.deg2rad	1	1	
+T	word:numpy.deg2rad	1	70	1	0
+N	word:numpy.deg2rad	1	70	0	0	0	numpy.deg2rad
+P	lex:numpy.diff	0	1	
+T	lex:numpy.diff	1	63	1	0
+N	lex:numpy.diff	1	63	0	0	0	numpy.diff
+P	word:numpy.diff	1	1	
+T	word:numpy.diff	1	63	1	0
+N	word:numpy.diff	1	63	0	0	0	numpy.diff
+P	lex:numpy.divide	0	1	
+T	lex:numpy.divide	1	67	1	0
+N	lex:numpy.divide	1	67	0	0	0	numpy.divide
+P	word:numpy.divide	1	1	
+T	word:numpy.divide	1	67	1	0
+N	word:numpy.divide	1	67	0	0	0	numpy.divide
+P	lex:numpy.exp	0	1	
+T	lex:numpy.exp	1	70	1	0
+N	lex:numpy.exp	1	70	0	0	0	numpy.exp
+P	word:numpy.exp	1	1	
+T	word:numpy.exp	1	70	1	0
+N	word:numpy.exp	1	70	0	0	0	numpy.exp
+P	lex:numpy.exp2	0	1	
+T	lex:numpy.exp2	1	70	1	0
+N	lex:numpy.exp2	1	70	0	0	0	numpy.exp2
+P	word:numpy.exp2	1	1	
+T	word:numpy.exp2	1	70	1	0
+N	word:numpy.exp2	1	70	0	0	0	numpy.exp2
+P	lex:numpy.expm1	0	1	
+T	lex:numpy.expm1	1	70	1	0
+N	lex:numpy.expm1	1	70	0	0	0	numpy.expm1
+P	word:numpy.expm1	1	1	
+T	word:numpy.expm1	1	70	1	0
+N	word:numpy.expm1	1	70	0	0	0	numpy.expm1
+P	lex:numpy.flip	0	1	
+T	lex:numpy.flip	1	79	1	0
+N	lex:numpy.flip	1	79	0	0	0	numpy.flip
+P	word:numpy.flip	1	1	
+T	word:numpy.flip	1	79	1	0
+N	word:numpy.flip	1	79	0	0	0	numpy.flip
+P	lex:numpy.fliplr	0	1	
+T	lex:numpy.fliplr	1	92	1	0
+N	lex:numpy.fliplr	1	92	0	0	0	numpy.fliplr
+P	word:numpy.fliplr	1	1	
+T	word:numpy.fliplr	1	92	1	0
+N	word:numpy.fliplr	1	92	0	0	0	numpy.fliplr
+P	lex:numpy.flipud	0	1	
+T	lex:numpy.flipud	1	91	1	0
+N	lex:numpy.flipud	1	91	0	0	0	numpy.flipud
+P	word:numpy.flipud	1	1	
+T	word:numpy.flipud	1	91	1	0
+N	word:numpy.flipud	1	91	0	0	0	numpy.flipud
+P	lex:numpy.floor	0	1	
+T	lex:numpy.floor	1	70	1	0
+N	lex:numpy.floor	1	70	0	0	0	numpy.floor
+P	word:numpy.floor	1	1	
+T	word:numpy.floor	1	70	1	0
+N	word:numpy.floor	1	70	0	0	0	numpy.floor
+P	lex:numpy.fmod	0	1	
+T	lex:numpy.fmod	1	80	1	0
+N	lex:numpy.fmod	1	80	0	0	0	numpy.fmod
+P	word:numpy.fmod	1	1	
+T	word:numpy.fmod	1	80	1	0
+N	word:numpy.fmod	1	80	0	0	0	numpy.fmod
+P	lex:numpy.gradient	0	1	
+T	lex:numpy.gradient	1	89	1	0
+N	lex:numpy.gradient	1	89	0	0	0	numpy.gradient
+P	word:numpy.gradient	1	1	
+T	word:numpy.gradient	1	89	1	0
+N	word:numpy.gradient	1	89	0	0	0	numpy.gradient
+P	lex:numpy.heaviside	0	1	
+T	lex:numpy.heaviside	1	80	1	0
+N	lex:numpy.heaviside	1	80	0	0	0	numpy.heaviside
+P	word:numpy.heaviside	1	1	
+T	word:numpy.heaviside	1	80	1	0
+N	word:numpy.heaviside	1	80	0	0	0	numpy.heaviside
+P	lex:numpy.hypot	0	1	
+T	lex:numpy.hypot	1	80	1	0
+N	lex:numpy.hypot	1	80	0	0	0	numpy.hypot
+P	word:numpy.hypot	1	1	
+T	word:numpy.hypot	1	80	1	0
+N	word:numpy.hypot	1	80	0	0	0	numpy.hypot
+P	lex:numpy.i0	0	1	
+T	lex:numpy.i0	1	70	1	0
+N	lex:numpy.i0	1	70	0	0	0	numpy.i0
+P	word:numpy.i0	1	1	
+T	word:numpy.i0	1	70	1	0
+N	word:numpy.i0	1	70	0	0	0	numpy.i0
+P	lex:numpy.imag	0	1	
+T	lex:numpy.imag	1	70	1	0
+N	lex:numpy.imag	1	70	0	0	0	numpy.imag
+P	word:numpy.imag	1	1	
+T	word:numpy.imag	1	70	1	0
+N	word:numpy.imag	1	70	0	0	0	numpy.imag
+P	lex:numpy.isfinite	0	1	
+T	lex:numpy.isfinite	1	78	1	0
+N	lex:numpy.isfinite	1	78	0	0	0	numpy.isfinite
+P	word:numpy.isfinite	1	1	
+T	word:numpy.isfinite	1	78	1	0
+N	word:numpy.isfinite	1	78	0	0	0	numpy.isfinite
+P	lex:numpy.isinf	0	1	
+T	lex:numpy.isinf	1	78	1	0
+N	lex:numpy.isinf	1	78	0	0	0	numpy.isinf
+P	word:numpy.isinf	1	1	
+T	word:numpy.isinf	1	78	1	0
+N	word:numpy.isinf	1	78	0	0	0	numpy.isinf
+P	lex:numpy.isnan	0	1	
+T	lex:numpy.isnan	1	78	1	0
+N	lex:numpy.isnan	1	78	0	0	0	numpy.isnan
+P	word:numpy.isnan	1	1	
+T	word:numpy.isnan	1	78	1	0
+N	word:numpy.isnan	1	78	0	0	0	numpy.isnan
+P	lex:numpy.isneginf	0	1	
+T	lex:numpy.isneginf	1	78	1	0
+N	lex:numpy.isneginf	1	78	0	0	0	numpy.isneginf
+P	word:numpy.isneginf	1	1	
+T	word:numpy.isneginf	1	78	1	0
+N	word:numpy.isneginf	1	78	0	0	0	numpy.isneginf
+P	lex:numpy.isposinf	0	1	
+T	lex:numpy.isposinf	1	78	1	0
+N	lex:numpy.isposinf	1	78	0	0	0	numpy.isposinf
+P	word:numpy.isposinf	1	1	
+T	word:numpy.isposinf	1	78	1	0
+N	word:numpy.isposinf	1	78	0	0	0	numpy.isposinf
+P	lex:numpy.log	0	1	
+T	lex:numpy.log	1	70	1	0
+N	lex:numpy.log	1	70	0	0	0	numpy.log
+P	word:numpy.log	1	1	
+T	word:numpy.log	1	70	1	0
+N	word:numpy.log	1	70	0	0	0	numpy.log
+P	lex:numpy.log10	0	1	
+T	lex:numpy.log10	1	70	1	0
+N	lex:numpy.log10	1	70	0	0	0	numpy.log10
+P	word:numpy.log10	1	1	
+T	word:numpy.log10	1	70	1	0
+N	word:numpy.log10	1	70	0	0	0	numpy.log10
+P	lex:numpy.log1p	0	1	
+T	lex:numpy.log1p	1	70	1	0
+N	lex:numpy.log1p	1	70	0	0	0	numpy.log1p
+P	word:numpy.log1p	1	1	
+T	word:numpy.log1p	1	70	1	0
+N	word:numpy.log1p	1	70	0	0	0	numpy.log1p
+P	lex:numpy.log2	0	1	
+T	lex:numpy.log2	1	70	1	0
+N	lex:numpy.log2	1	70	0	0	0	numpy.log2
+P	word:numpy.log2	1	1	
+T	word:numpy.log2	1	70	1	0
+N	word:numpy.log2	1	70	0	0	0	numpy.log2
+P	lex:numpy.logaddexp	0	1	
+T	lex:numpy.logaddexp	1	80	1	0
+N	lex:numpy.logaddexp	1	80	0	0	0	numpy.logaddexp
+P	word:numpy.logaddexp	1	1	
+T	word:numpy.logaddexp	1	80	1	0
+N	word:numpy.logaddexp	1	80	0	0	0	numpy.logaddexp
+P	lex:numpy.logical_not	0	1	
+T	lex:numpy.logical_not	1	78	1	0
+N	lex:numpy.logical_not	1	78	0	0	0	numpy.logical_not
+P	word:numpy.logical_not	1	1	
+T	word:numpy.logical_not	1	78	1	0
+N	word:numpy.logical_not	1	78	0	0	0	numpy.logical_not
+P	lex:numpy.max	0	1	
+T	lex:numpy.max	1	76	1	0
+N	lex:numpy.max	1	76	0	0	0	numpy.max
+P	word:numpy.max	1	1	
+T	word:numpy.max	1	76	1	0
+N	word:numpy.max	1	76	0	0	0	numpy.max
+P	lex:numpy.maximum	0	1	
+T	lex:numpy.maximum	1	80	1	0
+N	lex:numpy.maximum	1	80	0	0	0	numpy.maximum
+P	word:numpy.maximum	1	1	
+T	word:numpy.maximum	1	80	1	0
+N	word:numpy.maximum	1	80	0	0	0	numpy.maximum
+P	lex:numpy.mean	0	1	
+T	lex:numpy.mean	1	71	1	0
+N	lex:numpy.mean	1	71	0	0	0	numpy.mean
+P	word:numpy.mean	1	1	
+T	word:numpy.mean	1	71	1	0
+N	word:numpy.mean	1	71	0	0	0	numpy.mean
+P	lex:numpy.min	0	1	
+T	lex:numpy.min	1	75	1	0
+N	lex:numpy.min	1	75	0	0	0	numpy.min
+P	word:numpy.min	1	1	
+T	word:numpy.min	1	75	1	0
+N	word:numpy.min	1	75	0	0	0	numpy.min
+P	lex:numpy.minimum	0	1	
+T	lex:numpy.minimum	1	80	1	0
+N	lex:numpy.minimum	1	80	0	0	0	numpy.minimum
+P	word:numpy.minimum	1	1	
+T	word:numpy.minimum	1	80	1	0
+N	word:numpy.minimum	1	80	0	0	0	numpy.minimum
+P	lex:numpy.multiply	0	1	
+T	lex:numpy.multiply	1	66	1	0
+N	lex:numpy.multiply	1	66	0	0	0	numpy.multiply
+P	word:numpy.multiply	1	1	
+T	word:numpy.multiply	1	66	1	0
+N	word:numpy.multiply	1	66	0	0	0	numpy.multiply
+P	lex:numpy.nan_to_num	0	1	
+T	lex:numpy.nan_to_num	1	70	1	0
+N	lex:numpy.nan_to_num	1	70	0	0	0	numpy.nan_to_num
+P	word:numpy.nan_to_num	1	1	
+T	word:numpy.nan_to_num	1	70	1	0
+N	word:numpy.nan_to_num	1	70	0	0	0	numpy.nan_to_num
+P	lex:numpy.nanmax	0	1	
+T	lex:numpy.nanmax	1	77	1	0
+N	lex:numpy.nanmax	1	77	0	0	0	numpy.nanmax
+P	word:numpy.nanmax	1	1	
+T	word:numpy.nanmax	1	77	1	0
+N	word:numpy.nanmax	1	77	0	0	0	numpy.nanmax
+P	lex:numpy.nanmean	0	1	
+T	lex:numpy.nanmean	1	77	1	0
+N	lex:numpy.nanmean	1	77	0	0	0	numpy.nanmean
+P	word:numpy.nanmean	1	1	
+T	word:numpy.nanmean	1	77	1	0
+N	word:numpy.nanmean	1	77	0	0	0	numpy.nanmean
+P	lex:numpy.nanmin	0	1	
+T	lex:numpy.nanmin	1	77	1	0
+N	lex:numpy.nanmin	1	77	0	0	0	numpy.nanmin
+P	word:numpy.nanmin	1	1	
+T	word:numpy.nanmin	1	77	1	0
+N	word:numpy.nanmin	1	77	0	0	0	numpy.nanmin
+P	lex:numpy.nanprod	0	1	
+T	lex:numpy.nanprod	1	77	1	0
+N	lex:numpy.nanprod	1	77	0	0	0	numpy.nanprod
+P	word:numpy.nanprod	1	1	
+T	word:numpy.nanprod	1	77	1	0
+N	word:numpy.nanprod	1	77	0	0	0	numpy.nanprod
+P	lex:numpy.nansum	0	1	
+T	lex:numpy.nansum	1	77	1	0
+N	lex:numpy.nansum	1	77	0	0	0	numpy.nansum
+P	word:numpy.nansum	1	1	
+T	word:numpy.nansum	1	77	1	0
+N	word:numpy.nansum	1	77	0	0	0	numpy.nansum
+P	lex:numpy.negative	0	1	
+T	lex:numpy.negative	1	70	1	0
+N	lex:numpy.negative	1	70	0	0	0	numpy.negative
+P	word:numpy.negative	1	1	
+T	word:numpy.negative	1	70	1	0
+N	word:numpy.negative	1	70	0	0	0	numpy.negative
+P	lex:numpy.nextafter	0	1	
+T	lex:numpy.nextafter	1	80	1	0
+N	lex:numpy.nextafter	1	80	0	0	0	numpy.nextafter
+P	word:numpy.nextafter	1	1	
+T	word:numpy.nextafter	1	80	1	0
+N	word:numpy.nextafter	1	80	0	0	0	numpy.nextafter
+P	lex:numpy.positive	0	1	
+T	lex:numpy.positive	1	70	1	0
+N	lex:numpy.positive	1	70	0	0	0	numpy.positive
+P	word:numpy.positive	1	1	
+T	word:numpy.positive	1	70	1	0
+N	word:numpy.positive	1	70	0	0	0	numpy.positive
+P	lex:numpy.power	0	1	
+T	lex:numpy.power	1	80	1	0
+N	lex:numpy.power	1	80	0	0	0	numpy.power
+P	word:numpy.power	1	1	
+T	word:numpy.power	1	80	1	0
+N	word:numpy.power	1	80	0	0	0	numpy.power
+P	lex:numpy.prod	0	1	
+T	lex:numpy.prod	1	72	1	0
+N	lex:numpy.prod	1	72	0	0	0	numpy.prod
+P	word:numpy.prod	1	1	
+T	word:numpy.prod	1	72	1	0
+N	word:numpy.prod	1	72	0	0	0	numpy.prod
+P	lex:numpy.ptp	0	1	
+T	lex:numpy.ptp	1	77	1	0
+N	lex:numpy.ptp	1	77	0	0	0	numpy.ptp
+P	word:numpy.ptp	1	1	
+T	word:numpy.ptp	1	77	1	0
+N	word:numpy.ptp	1	77	0	0	0	numpy.ptp
+P	lex:numpy.rad2deg	0	1	
+T	lex:numpy.rad2deg	1	70	1	0
+N	lex:numpy.rad2deg	1	70	0	0	0	numpy.rad2deg
+P	word:numpy.rad2deg	1	1	
+T	word:numpy.rad2deg	1	70	1	0
+N	word:numpy.rad2deg	1	70	0	0	0	numpy.rad2deg
+P	lex:numpy.real	0	1	
+T	lex:numpy.real	1	70	1	0
+N	lex:numpy.real	1	70	0	0	0	numpy.real
+P	word:numpy.real	1	1	
+T	word:numpy.real	1	70	1	0
+N	word:numpy.real	1	70	0	0	0	numpy.real
+P	lex:numpy.reciprocal	0	1	
+T	lex:numpy.reciprocal	1	70	1	0
+N	lex:numpy.reciprocal	1	70	0	0	0	numpy.reciprocal
+P	word:numpy.reciprocal	1	1	
+T	word:numpy.reciprocal	1	70	1	0
+N	word:numpy.reciprocal	1	70	0	0	0	numpy.reciprocal
+P	lex:numpy.rint	0	1	
+T	lex:numpy.rint	1	70	1	0
+N	lex:numpy.rint	1	70	0	0	0	numpy.rint
+P	word:numpy.rint	1	1	
+T	word:numpy.rint	1	70	1	0
+N	word:numpy.rint	1	70	0	0	0	numpy.rint
+P	lex:numpy.searchsorted	0	1	
+T	lex:numpy.searchsorted	1	90	1	0
+N	lex:numpy.searchsorted	1	90	0	0	0	numpy.searchsorted
+P	word:numpy.searchsorted	1	1	
+T	word:numpy.searchsorted	1	90	1	0
+N	word:numpy.searchsorted	1	90	0	0	0	numpy.searchsorted
+P	lex:numpy.sign	0	1	
+T	lex:numpy.sign	1	70	1	0
+N	lex:numpy.sign	1	70	0	0	0	numpy.sign
+P	word:numpy.sign	1	1	
+T	word:numpy.sign	1	70	1	0
+N	word:numpy.sign	1	70	0	0	0	numpy.sign
+P	lex:numpy.signbit	0	1	
+T	lex:numpy.signbit	1	78	1	0
+N	lex:numpy.signbit	1	78	0	0	0	numpy.signbit
+P	word:numpy.signbit	1	1	
+T	word:numpy.signbit	1	78	1	0
+N	word:numpy.signbit	1	78	0	0	0	numpy.signbit
+P	lex:numpy.sin	0	1	
+T	lex:numpy.sin	1	70	1	0
+N	lex:numpy.sin	1	70	0	0	0	numpy.sin
+P	word:numpy.sin	1	1	
+T	word:numpy.sin	1	70	1	0
+N	word:numpy.sin	1	70	0	0	0	numpy.sin
+P	lex:numpy.sinc	0	1	
+T	lex:numpy.sinc	1	70	1	0
+N	lex:numpy.sinc	1	70	0	0	0	numpy.sinc
+P	word:numpy.sinc	1	1	
+T	word:numpy.sinc	1	70	1	0
+N	word:numpy.sinc	1	70	0	0	0	numpy.sinc
+P	lex:numpy.sinh	0	1	
+T	lex:numpy.sinh	1	70	1	0
+N	lex:numpy.sinh	1	70	0	0	0	numpy.sinh
+P	word:numpy.sinh	1	1	
+T	word:numpy.sinh	1	70	1	0
+N	word:numpy.sinh	1	70	0	0	0	numpy.sinh
+P	lex:numpy.sort	0	1	
+T	lex:numpy.sort	1	81	1	0
+N	lex:numpy.sort	1	81	0	0	0	numpy.sort
+P	word:numpy.sort	1	1	
+T	word:numpy.sort	1	81	1	0
+N	word:numpy.sort	1	81	0	0	0	numpy.sort
+P	lex:numpy.spacing	0	1	
+T	lex:numpy.spacing	1	70	1	0
+N	lex:numpy.spacing	1	70	0	0	0	numpy.spacing
+P	word:numpy.spacing	1	1	
+T	word:numpy.spacing	1	70	1	0
+N	word:numpy.spacing	1	70	0	0	0	numpy.spacing
+P	lex:numpy.sqrt	0	1	
+T	lex:numpy.sqrt	1	70	1	0
+N	lex:numpy.sqrt	1	70	0	0	0	numpy.sqrt
+P	word:numpy.sqrt	1	1	
+T	word:numpy.sqrt	1	70	1	0
+N	word:numpy.sqrt	1	70	0	0	0	numpy.sqrt
+P	lex:numpy.square	0	1	
+T	lex:numpy.square	1	70	1	0
+N	lex:numpy.square	1	70	0	0	0	numpy.square
+P	word:numpy.square	1	1	
+T	word:numpy.square	1	70	1	0
+N	word:numpy.square	1	70	0	0	0	numpy.square
+P	lex:numpy.std	0	1	
+T	lex:numpy.std	1	74	1	0
+N	lex:numpy.std	1	74	0	0	0	numpy.std
+P	word:numpy.std	1	1	
+T	word:numpy.std	1	74	1	0
+N	word:numpy.std	1	74	0	0	0	numpy.std
+P	lex:numpy.subtract	0	1	
+T	lex:numpy.subtract	1	65	1	0
+N	lex:numpy.subtract	1	65	0	0	0	numpy.subtract
+P	word:numpy.subtract	1	1	
+T	word:numpy.subtract	1	65	1	0
+N	word:numpy.subtract	1	65	0	0	0	numpy.subtract
+P	lex:numpy.sum	0	1	
+T	lex:numpy.sum	1	64	1	0
+N	lex:numpy.sum	1	64	0	0	0	numpy.sum
+P	word:numpy.sum	1	1	
+T	word:numpy.sum	1	64	1	0
+N	word:numpy.sum	1	64	0	0	0	numpy.sum
+P	lex:numpy.take	0	1	
+T	lex:numpy.take	1	94	1	0
+N	lex:numpy.take	1	94	0	0	0	numpy.take
+P	word:numpy.take	1	1	
+T	word:numpy.take	1	94	1	0
+N	word:numpy.take	1	94	0	0	0	numpy.take
+P	lex:numpy.take_along_axis	0	1	
+T	lex:numpy.take_along_axis	1	97	1	0
+N	lex:numpy.take_along_axis	1	97	0	0	0	numpy.take_along_axis
+P	word:numpy.take_along_axis	1	1	
+T	word:numpy.take_along_axis	1	97	1	0
+N	word:numpy.take_along_axis	1	97	0	0	0	numpy.take_along_axis
+P	lex:numpy.tan	0	1	
+T	lex:numpy.tan	1	70	1	0
+N	lex:numpy.tan	1	70	0	0	0	numpy.tan
+P	word:numpy.tan	1	1	
+T	word:numpy.tan	1	70	1	0
+N	word:numpy.tan	1	70	0	0	0	numpy.tan
+P	lex:numpy.tanh	0	1	
+T	lex:numpy.tanh	1	70	1	0
+N	lex:numpy.tanh	1	70	0	0	0	numpy.tanh
+P	word:numpy.tanh	1	1	
+T	word:numpy.tanh	1	70	1	0
+N	word:numpy.tanh	1	70	0	0	0	numpy.tanh
+P	lex:numpy.transpose	0	1	
+T	lex:numpy.transpose	1	93	1	0
+N	lex:numpy.transpose	1	93	0	0	0	numpy.transpose
+P	word:numpy.transpose	1	1	
+T	word:numpy.transpose	1	93	1	0
+N	word:numpy.transpose	1	93	0	0	0	numpy.transpose
+P	lex:numpy.trapezoid	0	1	
+T	lex:numpy.trapezoid	1	98	1	0
+N	lex:numpy.trapezoid	1	98	0	0	0	numpy.trapezoid
+P	word:numpy.trapezoid	1	1	
+T	word:numpy.trapezoid	1	98	1	0
+N	word:numpy.trapezoid	1	98	0	0	0	numpy.trapezoid
+P	lex:numpy.trunc	0	1	
+T	lex:numpy.trunc	1	70	1	0
+N	lex:numpy.trunc	1	70	0	0	0	numpy.trunc
+P	word:numpy.trunc	1	1	
+T	word:numpy.trunc	1	70	1	0
+N	word:numpy.trunc	1	70	0	0	0	numpy.trunc
+P	lex:numpy.var	0	1	
+T	lex:numpy.var	1	73	1	0
+N	lex:numpy.var	1	73	0	0	0	numpy.var
+P	word:numpy.var	1	1	
+T	word:numpy.var	1	73	1	0
+N	word:numpy.var	1	73	0	0	0	numpy.var
+P	lex:o.	0	1	
+T	lex:o.	1	38	1	0
+N	lex:o.	1	38	0	0	0	o
+P	word:o.	1	1	
+T	word:o.	1	38	1	0
+N	word:o.	1	38	0	0	0	o
+P	lex:of	0	1	
+T	lex:of	4	13	0	0
+P	word:of	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:of	4	13	0	0
+P	lex:or	0	1	
+T	lex:or	1	31	1	0
+N	lex:or	1	31	0	0	0	or
+P	word:or	1	1	
+T	word:or	1	31	1	0
+N	word:or	1	31	0	0	0	or
+P	lex:outfix	0	1	
+T	lex:outfix	3	55	0	0
+P	word:outfix	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:outfix	3	55	0	0
+P	lex:plus	0	1	
+T	lex:plus	1	2	1	0
+N	lex:plus	1	2	0	0	0	plus
+P	word:plus	1	1	
+T	word:plus	1	2	1	0
+N	word:plus	1	2	0	0	0	plus
+P	lex:pow	0	1	
+T	lex:pow	1	36	1	0
+N	lex:pow	1	36	0	0	0	pow
+P	word:pow	1	1	
+T	word:pow	1	36	1	0
+N	word:pow	1	36	0	0	0	pow
+P	lex:power	0	1	
+T	lex:power	1	36	1	0
+N	lex:power	1	36	0	0	0	power
+P	word:power	1	1	
+T	word:power	1	36	1	0
+N	word:power	1	36	0	0	0	power
+P	lex:prefix	0	1	
+T	lex:prefix	3	54	0	0
+P	word:prefix	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:prefix	3	54	0	0
+P	lex:rank	0	1	
+T	lex:rank	4	53	0	0
+P	word:rank	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:rank	4	53	0	0
+P	lex:ravel	0	1	
+T	lex:ravel	1	43	1	0
+N	lex:ravel	1	43	0	0	0	ravel
+P	word:ravel	1	1	
+T	word:ravel	1	43	1	0
+N	word:ravel	1	43	0	0	0	ravel
+P	lex:reflex	0	1	
+T	lex:reflex	3	40	0	0
+P	word:reflex	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:reflex	3	40	0	0
+P	lex:repeat	0	1	
+T	lex:repeat	4	57	0	0
+P	word:repeat	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:repeat	4	57	0	0
+P	lex:reshape	0	1	
+T	lex:reshape	1	41	1	0
+N	lex:reshape	1	41	0	0	0	reshape
+P	word:reshape	1	1	
+T	word:reshape	1	41	1	0
+N	word:reshape	1	41	0	0	0	reshape
+P	lex:residue	0	1	
+T	lex:residue	1	35	1	0
+N	lex:residue	1	35	0	0	0	residue
+P	word:residue	1	1	
+T	word:residue	1	35	1	0
+N	word:residue	1	35	0	0	0	residue
+P	lex:reverse	0	1	
+T	lex:reverse	1	51	1	0
+N	lex:reverse	1	51	0	0	0	reverse
+P	word:reverse	1	1	
+T	word:reverse	1	51	1	0
+N	word:reverse	1	51	0	0	0	reverse
+P	lex:right	0	1	
+T	lex:right	1	0	1	0
+N	lex:right	1	0	0	0	0	right
+P	word:right	1	1	
+T	word:right	1	0	1	0
+N	word:right	1	0	0	0	0	right
+P	lex:root	0	1	
+T	lex:root	1	8	1	0
+N	lex:root	1	8	0	0	0	root
+P	word:root	1	1	
+T	word:root	1	8	1	0
+N	word:root	1	8	0	0	0	root
+P	lex:rotate	0	1	
+T	lex:rotate	1	51	1	0
+N	lex:rotate	1	51	0	0	0	rotate
+P	word:rotate	1	1	
+T	word:rotate	1	51	1	0
+N	word:rotate	1	51	0	0	0	rotate
+P	lex:scan	0	1	
+T	lex:scan	3	54	0	0
+P	word:scan	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:scan	3	54	0	0
+P	lex:scipy.integrate.cumulative_trapezoid	0	1	
+T	lex:scipy.integrate.cumulative_trapezoid	1	96	1	0
+N	lex:scipy.integrate.cumulative_trapezoid	1	96	0	0	0	scipy.integrate.cumulative_trapezoid
+P	word:scipy.integrate.cumulative_trapezoid	1	1	
+T	word:scipy.integrate.cumulative_trapezoid	1	96	1	0
+N	word:scipy.integrate.cumulative_trapezoid	1	96	0	0	0	scipy.integrate.cumulative_trapezoid
+P	lex:scipy.integrate.simpson	0	1	
+T	lex:scipy.integrate.simpson	1	95	1	0
+N	lex:scipy.integrate.simpson	1	95	0	0	0	scipy.integrate.simpson
+P	word:scipy.integrate.simpson	1	1	
+T	word:scipy.integrate.simpson	1	95	1	0
+N	word:scipy.integrate.simpson	1	95	0	0	0	scipy.integrate.simpson
+P	lex:scipy.integrate.trapezoid	0	1	
+T	lex:scipy.integrate.trapezoid	1	99	1	0
+N	lex:scipy.integrate.trapezoid	1	99	0	0	0	scipy.integrate.trapezoid
+P	word:scipy.integrate.trapezoid	1	1	
+T	word:scipy.integrate.trapezoid	1	99	1	0
+N	word:scipy.integrate.trapezoid	1	99	0	0	0	scipy.integrate.trapezoid
+P	lex:scipy.special.cbrt	0	1	
+T	lex:scipy.special.cbrt	1	70	1	0
+N	lex:scipy.special.cbrt	1	70	0	0	0	scipy.special.cbrt
+P	word:scipy.special.cbrt	1	1	
+T	word:scipy.special.cbrt	1	70	1	0
+N	word:scipy.special.cbrt	1	70	0	0	0	scipy.special.cbrt
+P	lex:scipy.special.entr	0	1	
+T	lex:scipy.special.entr	1	70	1	0
+N	lex:scipy.special.entr	1	70	0	0	0	scipy.special.entr
+P	word:scipy.special.entr	1	1	
+T	word:scipy.special.entr	1	70	1	0
+N	word:scipy.special.entr	1	70	0	0	0	scipy.special.entr
+P	lex:scipy.special.erf	0	1	
+T	lex:scipy.special.erf	1	70	1	0
+N	lex:scipy.special.erf	1	70	0	0	0	scipy.special.erf
+P	word:scipy.special.erf	1	1	
+T	word:scipy.special.erf	1	70	1	0
+N	word:scipy.special.erf	1	70	0	0	0	scipy.special.erf
+P	lex:scipy.special.erfc	0	1	
+T	lex:scipy.special.erfc	1	70	1	0
+N	lex:scipy.special.erfc	1	70	0	0	0	scipy.special.erfc
+P	word:scipy.special.erfc	1	1	
+T	word:scipy.special.erfc	1	70	1	0
+N	word:scipy.special.erfc	1	70	0	0	0	scipy.special.erfc
+P	lex:scipy.special.expit	0	1	
+T	lex:scipy.special.expit	1	70	1	0
+N	lex:scipy.special.expit	1	70	0	0	0	scipy.special.expit
+P	word:scipy.special.expit	1	1	
+T	word:scipy.special.expit	1	70	1	0
+N	word:scipy.special.expit	1	70	0	0	0	scipy.special.expit
+P	lex:scipy.special.exprel	0	1	
+T	lex:scipy.special.exprel	1	70	1	0
+N	lex:scipy.special.exprel	1	70	0	0	0	scipy.special.exprel
+P	word:scipy.special.exprel	1	1	
+T	word:scipy.special.exprel	1	70	1	0
+N	word:scipy.special.exprel	1	70	0	0	0	scipy.special.exprel
+P	lex:scipy.special.i0	0	1	
+T	lex:scipy.special.i0	1	70	1	0
+N	lex:scipy.special.i0	1	70	0	0	0	scipy.special.i0
+P	word:scipy.special.i0	1	1	
+T	word:scipy.special.i0	1	70	1	0
+N	word:scipy.special.i0	1	70	0	0	0	scipy.special.i0
+P	lex:scipy.special.i0e	0	1	
+T	lex:scipy.special.i0e	1	70	1	0
+N	lex:scipy.special.i0e	1	70	0	0	0	scipy.special.i0e
+P	word:scipy.special.i0e	1	1	
+T	word:scipy.special.i0e	1	70	1	0
+N	word:scipy.special.i0e	1	70	0	0	0	scipy.special.i0e
+P	lex:scipy.special.i1	0	1	
+T	lex:scipy.special.i1	1	70	1	0
+N	lex:scipy.special.i1	1	70	0	0	0	scipy.special.i1
+P	word:scipy.special.i1	1	1	
+T	word:scipy.special.i1	1	70	1	0
+N	word:scipy.special.i1	1	70	0	0	0	scipy.special.i1
+P	lex:scipy.special.i1e	0	1	
+T	lex:scipy.special.i1e	1	70	1	0
+N	lex:scipy.special.i1e	1	70	0	0	0	scipy.special.i1e
+P	word:scipy.special.i1e	1	1	
+T	word:scipy.special.i1e	1	70	1	0
+N	word:scipy.special.i1e	1	70	0	0	0	scipy.special.i1e
+P	lex:scipy.special.log1p	0	1	
+T	lex:scipy.special.log1p	1	70	1	0
+N	lex:scipy.special.log1p	1	70	0	0	0	scipy.special.log1p
+P	word:scipy.special.log1p	1	1	
+T	word:scipy.special.log1p	1	70	1	0
+N	word:scipy.special.log1p	1	70	0	0	0	scipy.special.log1p
+P	lex:scipy.special.log_expit	0	1	
+T	lex:scipy.special.log_expit	1	70	1	0
+N	lex:scipy.special.log_expit	1	70	0	0	0	scipy.special.log_expit
+P	word:scipy.special.log_expit	1	1	
+T	word:scipy.special.log_expit	1	70	1	0
+N	word:scipy.special.log_expit	1	70	0	0	0	scipy.special.log_expit
+P	lex:scipy.special.log_softmax	0	1	
+T	lex:scipy.special.log_softmax	1	86	1	0
+N	lex:scipy.special.log_softmax	1	86	0	0	0	scipy.special.log_softmax
+P	word:scipy.special.log_softmax	1	1	
+T	word:scipy.special.log_softmax	1	86	1	0
+N	word:scipy.special.log_softmax	1	86	0	0	0	scipy.special.log_softmax
+P	lex:scipy.special.logit	0	1	
+T	lex:scipy.special.logit	1	70	1	0
+N	lex:scipy.special.logit	1	70	0	0	0	scipy.special.logit
+P	word:scipy.special.logit	1	1	
+T	word:scipy.special.logit	1	70	1	0
+N	word:scipy.special.logit	1	70	0	0	0	scipy.special.logit
+P	lex:scipy.special.logsumexp	0	1	
+T	lex:scipy.special.logsumexp	1	84	1	0
+N	lex:scipy.special.logsumexp	1	84	0	0	0	scipy.special.logsumexp
+P	word:scipy.special.logsumexp	1	1	
+T	word:scipy.special.logsumexp	1	84	1	0
+N	word:scipy.special.logsumexp	1	84	0	0	0	scipy.special.logsumexp
+P	lex:scipy.special.ndtr	0	1	
+T	lex:scipy.special.ndtr	1	70	1	0
+N	lex:scipy.special.ndtr	1	70	0	0	0	scipy.special.ndtr
+P	word:scipy.special.ndtr	1	1	
+T	word:scipy.special.ndtr	1	70	1	0
+N	word:scipy.special.ndtr	1	70	0	0	0	scipy.special.ndtr
+P	lex:scipy.special.rel_entr	0	1	
+T	lex:scipy.special.rel_entr	1	80	1	0
+N	lex:scipy.special.rel_entr	1	80	0	0	0	scipy.special.rel_entr
+P	word:scipy.special.rel_entr	1	1	
+T	word:scipy.special.rel_entr	1	80	1	0
+N	word:scipy.special.rel_entr	1	80	0	0	0	scipy.special.rel_entr
+P	lex:scipy.special.softmax	0	1	
+T	lex:scipy.special.softmax	1	85	1	0
+N	lex:scipy.special.softmax	1	85	0	0	0	scipy.special.softmax
+P	word:scipy.special.softmax	1	1	
+T	word:scipy.special.softmax	1	85	1	0
+N	word:scipy.special.softmax	1	85	0	0	0	scipy.special.softmax
+P	lex:scipy.special.softplus	0	1	
+T	lex:scipy.special.softplus	1	70	1	0
+N	lex:scipy.special.softplus	1	70	0	0	0	scipy.special.softplus
+P	word:scipy.special.softplus	1	1	
+T	word:scipy.special.softplus	1	70	1	0
+N	word:scipy.special.softplus	1	70	0	0	0	scipy.special.softplus
+P	lex:scipy.special.xlog1py	0	1	
+T	lex:scipy.special.xlog1py	1	80	1	0
+N	lex:scipy.special.xlog1py	1	80	0	0	0	scipy.special.xlog1py
+P	word:scipy.special.xlog1py	1	1	
+T	word:scipy.special.xlog1py	1	80	1	0
+N	word:scipy.special.xlog1py	1	80	0	0	0	scipy.special.xlog1py
+P	lex:scipy.special.xlogy	0	1	
+T	lex:scipy.special.xlogy	1	80	1	0
+N	lex:scipy.special.xlogy	1	80	0	0	0	scipy.special.xlogy
+P	word:scipy.special.xlogy	1	1	
+T	word:scipy.special.xlogy	1	80	1	0
+N	word:scipy.special.xlogy	1	80	0	0	0	scipy.special.xlogy
+P	lex:shape	0	1	
+T	lex:shape	1	41	1	0
+N	lex:shape	1	41	0	0	0	shape
+P	word:shape	1	1	
+T	word:shape	1	41	1	0
+N	word:shape	1	41	0	0	0	shape
+P	lex:sin	0	1	
+T	lex:sin	1	0	3	0
+N	lex:sin	1	11	0	1	0	sin
+N	lex:sin	2	38	0	0	0	sin
+N	lex:sin	3	18	1	2	0	sin
+L	lex:sin	0	0	1	4607182418800017408
+P	word:sin	3	1	
+T	word:sin	1	0	3	0
+N	word:sin	1	11	0	1	0	sin
+N	word:sin	2	38	0	0	0	sin
+N	word:sin	3	18	1	2	0	sin
+L	word:sin	0	0	1	4607182418800017408
+P	lex:solve	0	1	
+T	lex:solve	1	61	1	0
+N	lex:solve	1	61	0	0	0	solve
+P	word:solve	1	1	
+T	word:solve	1	61	1	0
+N	word:solve	1	61	0	0	0	solve
+P	lex:sqrt	0	1	
+T	lex:sqrt	1	8	1	0
+N	lex:sqrt	1	8	0	0	0	sqrt
+P	word:sqrt	1	1	
+T	word:sqrt	1	8	1	0
+N	word:sqrt	1	8	0	0	0	sqrt
+P	lex:square	0	1	
+T	lex:square	1	6	1	0
+N	lex:square	1	6	0	0	0	square
+P	word:square	1	1	
+T	word:square	1	6	1	0
+N	word:square	1	6	0	0	0	square
+P	lex:stitch	0	1	
+T	lex:stitch	1	44	1	0
+N	lex:stitch	1	44	0	0	0	stitch
+P	word:stitch	1	1	
+T	word:stitch	1	44	1	0
+N	word:stitch	1	44	0	0	0	stitch
+P	lex:suffix	0	1	
+T	lex:suffix	3	55	0	0
+P	word:suffix	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:suffix	3	55	0	0
+P	lex:sum	0	1	
+T	lex:sum	1	0	2	0
+N	lex:sum	1	2	0	0	0	sum
+N	lex:sum	2	12	1	0	0	sum
+P	word:sum	2	1	
+T	word:sum	1	0	2	0
+N	word:sum	1	2	0	0	0	sum
+N	word:sum	2	12	1	0	0	sum
+P	lex:table	0	1	
+T	lex:table	3	12	0	0
+P	word:table	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:table	3	12	0	0
+P	lex:tail	0	1	
+T	lex:tail	1	48	1	0
+N	lex:tail	1	48	0	0	0	tail
+P	word:tail	1	1	
+T	word:tail	1	48	1	0
+N	word:tail	1	48	0	0	0	tail
+P	lex:take	0	1	
+T	lex:take	1	47	1	0
+N	lex:take	1	47	0	0	0	take
+P	word:take	1	1	
+T	word:take	1	47	1	0
+N	word:take	1	47	0	0	0	take
+P	lex:tally	0	1	
+T	lex:tally	1	9	1	0
+N	lex:tally	1	9	0	0	0	tally
+P	word:tally	1	1	
+T	word:tally	1	9	1	0
+N	word:tally	1	9	0	0	0	tally
+P	lex:times	0	1	
+T	lex:times	1	4	1	0
+N	lex:times	1	4	0	0	0	times
+P	word:times	1	1	
+T	word:times	1	4	1	0
+N	word:times	1	4	0	0	0	times
+P	lex:transpose	0	1	
+T	lex:transpose	1	52	1	0
+N	lex:transpose	1	52	0	0	0	transpose
+P	word:transpose	1	1	
+T	word:transpose	1	52	1	0
+N	word:transpose	1	52	0	0	0	transpose
+P	lex:unequal	0	1	
+T	lex:unequal	1	24	1	0
+N	lex:unequal	1	24	0	0	0	unequal
+P	word:unequal	1	1	
+T	word:unequal	1	24	1	0
+N	word:unequal	1	24	0	0	0	unequal
+P	lex:{	0	1	
+T	lex:{	1	46	1	0
+N	lex:{	1	46	0	0	0	
+P	word:{	1	1	
+T	word:{	1	46	1	0
+N	word:{	1	46	0	0	0	
+P	lex:{.	0	1	
+T	lex:{.	1	47	1	0
+N	lex:{.	1	47	0	0	0	
+P	word:{.	1	1	
+T	word:{.	1	47	1	0
+N	word:{.	1	47	0	0	0	
+P	lex:{:	0	1	
+T	lex:{:	1	48	1	0
+N	lex:{:	1	48	0	0	0	
+P	word:{:	1	1	
+T	word:{:	1	48	1	0
+N	word:{:	1	48	0	0	0	
+P	lex:|	0	1	
+T	lex:|	1	35	1	0
+N	lex:|	1	35	0	0	0	
+P	word:|	1	1	
+T	word:|	1	35	1	0
+N	word:|	1	35	0	0	0	
+P	lex:|.	0	1	
+T	lex:|.	1	51	1	0
+N	lex:|.	1	51	0	0	0	
+P	word:|.	1	1	
+T	word:|.	1	51	1	0
+N	word:|.	1	51	0	0	0	
+P	lex:|:	0	1	
+T	lex:|:	1	52	1	0
+N	lex:|:	1	52	0	0	0	
+P	word:|:	1	1	
+T	word:|:	1	52	1	0
+N	word:|:	1	52	0	0	0	
+P	lex:}	0	1	Mojj syntax at byte 0: unsupported token
+T	lex:}	1	0	0	0
+P	word:}	0	1	Mojj syntax at byte 0: unsupported token
+T	word:}	1	0	0	0
+P	lex:}.	0	1	
+T	lex:}.	1	49	1	0
+N	lex:}.	1	49	0	0	0	
+P	word:}.	1	1	
+T	word:}.	1	49	1	0
+N	word:}.	1	49	0	0	0	
+P	lex:}:	0	1	
+T	lex:}:	1	50	1	0
+N	lex:}:	1	50	0	0	0	
+P	word:}:	1	1	
+T	word:}:	1	50	1	0
+N	word:}:	1	50	0	0	0	
+P	lex:~	0	1	
+T	lex:~	3	40	0	0
+P	word:~	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:~	3	40	0	0
+P	lex:~.	0	1	
+T	lex:~.	3	40	0	0
+T	lex:~.	4	56	0	1
+P	word:~.	0	1	Mojj syntax at byte 0: incomplete or unsupported J phrase
+T	word:~.	3	40	0	0
+T	word:~.	4	56	0	1
+P	lex:~:	0	1	
+T	lex:~:	1	24	1	0
+N	lex:~:	1	24	0	0	0	
+P	word:~:	1	1	
+T	word:~:	1	24	1	0
+N	word:~:	1	24	0	0	0	
+P	modifier:COMPOSE	3	1	
+T	modifier:COMPOSE	1	3	1	0
+T	modifier:COMPOSE	4	13	0	6
+T	modifier:COMPOSE	1	6	2	9
+N	modifier:COMPOSE	1	3	0	0	0	minus
+N	modifier:COMPOSE	2	6	0	0	0	square
+N	modifier:COMPOSE	3	13	1	2	0	of
+P	modifier:ATOP	3	1	
+T	modifier:ATOP	1	3	1	0
+T	modifier:ATOP	4	14	0	6
+T	modifier:ATOP	1	6	2	11
+N	modifier:ATOP	1	3	0	0	0	minus
+N	modifier:ATOP	2	6	0	0	0	square
+N	modifier:ATOP	3	14	1	2	0	atop
+P	modifier:BIND	3	1	
+T	modifier:BIND	1	2	1	0
+T	modifier:BIND	4	15	0	5
+T	modifier:BIND	2	0	2	10
+N	modifier:BIND	1	2	0	0	0	plus
+N	modifier:BIND	2	11	0	1	0	2
+N	modifier:BIND	3	19	1	2	0	bind
+L	modifier:BIND	0	1	2	4611686018427387904
+P	modifier:INSERT	2	1	
+T	modifier:INSERT	1	2	1	0
+T	modifier:INSERT	3	12	0	5
+N	modifier:INSERT	1	2	0	0	0	plus
+N	modifier:INSERT	2	12	1	0	0	insert
+P	modifier:REFLEX	2	1	
+T	modifier:REFLEX	1	3	1	0
+T	modifier:REFLEX	3	40	0	6
+N	modifier:REFLEX	1	3	0	0	0	minus
+N	modifier:REFLEX	2	40	1	0	0	reflex
+P	modifier:DERIVATIVE	5	1	
+T	modifier:DERIVATIVE	1	6	1	0
+T	modifier:DERIVATIVE	3	103	0	7
+N	modifier:DERIVATIVE	1	6	0	0	0	square
+N	modifier:DERIVATIVE	2	11	0	1	0	square
+N	modifier:DERIVATIVE	3	4	0	0	0	square
+N	modifier:DERIVATIVE	4	18	2	3	0	square
+N	modifier:DERIVATIVE	5	103	4	0	0	derivative
+L	modifier:DERIVATIVE	0	1	2	4611686018427387904
+P	modifier:RANK	3	1	
+T	modifier:RANK	1	51	1	0
+T	modifier:RANK	4	53	0	8
+T	modifier:RANK	2	0	2	13
+N	modifier:RANK	1	51	0	0	0	reverse
+N	modifier:RANK	2	11	0	1	0	2
+N	modifier:RANK	3	53	1	2	0	rank
+L	modifier:RANK	0	1	2	4611686018427387904
+P	modifier:REPEAT	3	1	
+T	modifier:REPEAT	1	3	1	0
+T	modifier:REPEAT	4	57	0	6
+T	modifier:REPEAT	2	0	2	13
+N	modifier:REPEAT	1	3	0	0	0	minus
+N	modifier:REPEAT	2	11	0	1	0	2
+N	modifier:REPEAT	3	57	1	2	0	repeat
+L	modifier:REPEAT	0	1	2	4611686018427387904
+P	modifier:PREFIX	2	1	
+T	modifier:PREFIX	1	2	1	0
+T	modifier:PREFIX	3	54	0	5
+N	modifier:PREFIX	1	2	0	0	0	plus
+N	modifier:PREFIX	2	54	1	0	0	prefix
+P	modifier:SUFFIX	2	1	
+T	modifier:SUFFIX	1	2	1	0
+T	modifier:SUFFIX	3	55	0	5
+N	modifier:SUFFIX	1	2	0	0	0	plus
+N	modifier:SUFFIX	2	55	1	0	0	suffix
+P	modifier:FLOOD	3	1	
+T	modifier:FLOOD	1	1	1	0
+T	modifier:FLOOD	4	100	0	5
+T	modifier:FLOOD	1	0	2	11
+N	modifier:FLOOD	1	1	0	0	0	left
+N	modifier:FLOOD	2	0	0	0	0	right
+N	modifier:FLOOD	3	100	1	2	0	flood
+P	modifier:DOT	4	1	
+T	modifier:DOT	1	2	1	0
+T	modifier:DOT	3	12	0	1
+T	modifier:DOT	4	56	0	3
+T	modifier:DOT	1	4	2	5
+N	modifier:DOT	1	2	0	0	0	
+N	modifier:DOT	2	4	0	0	0	
+N	modifier:DOT	3	12	1	0	0	
+N	modifier:DOT	4	56	3	2	0	
+P	modifier:AXIS	2	1	
+T	modifier:AXIS	1	64	2	0
+N	modifier:AXIS	1	11	0	1	0	0
+N	modifier:AXIS	2	64	1	0	0	numpy.sum
+L	modifier:AXIS	0	0	0	0
+P	native:numpy_absolute	0	1	Mojj syntax at byte 0: unknown word 'numpy_absolute'
+T	native:numpy_absolute	1	0	0	0
+P	native:numpy_acosh	0	1	Mojj syntax at byte 0: unknown word 'numpy_acosh'
+T	native:numpy_acosh	1	0	0	0
+P	native:numpy_add	0	1	Mojj syntax at byte 0: unknown word 'numpy_add'
+T	native:numpy_add	1	0	0	0
+P	native:numpy_all	0	1	Mojj syntax at byte 0: unknown word 'numpy_all'
+T	native:numpy_all	1	0	0	0
+P	native:numpy_angle	0	1	Mojj syntax at byte 0: unknown word 'numpy_angle'
+T	native:numpy_angle	1	0	0	0
+P	native:numpy_any	0	1	Mojj syntax at byte 0: unknown word 'numpy_any'
+T	native:numpy_any	1	0	0	0
+P	native:numpy_arccos	0	1	Mojj syntax at byte 0: unknown word 'numpy_arccos'
+T	native:numpy_arccos	1	0	0	0
+P	native:numpy_arcsin	0	1	Mojj syntax at byte 0: unknown word 'numpy_arcsin'
+T	native:numpy_arcsin	1	0	0	0
+P	native:numpy_arctan	0	1	Mojj syntax at byte 0: unknown word 'numpy_arctan'
+T	native:numpy_arctan	1	0	0	0
+P	native:numpy_arctan2	0	1	Mojj syntax at byte 0: unknown word 'numpy_arctan2'
+T	native:numpy_arctan2	1	0	0	0
+P	native:numpy_argmax	0	1	Mojj syntax at byte 0: unknown word 'numpy_argmax'
+T	native:numpy_argmax	1	0	0	0
+P	native:numpy_argmin	0	1	Mojj syntax at byte 0: unknown word 'numpy_argmin'
+T	native:numpy_argmin	1	0	0	0
+P	native:numpy_argsort	0	1	Mojj syntax at byte 0: unknown word 'numpy_argsort'
+T	native:numpy_argsort	1	0	0	0
+P	native:numpy_asinh	0	1	Mojj syntax at byte 0: unknown word 'numpy_asinh'
+T	native:numpy_asinh	1	0	0	0
+P	native:numpy_atanh	0	1	Mojj syntax at byte 0: unknown word 'numpy_atanh'
+T	native:numpy_atanh	1	0	0	0
+P	native:numpy_average	0	1	Mojj syntax at byte 0: unknown word 'numpy_average'
+T	native:numpy_average	1	0	0	0
+P	native:numpy_cbrt	0	1	Mojj syntax at byte 0: unknown word 'numpy_cbrt'
+T	native:numpy_cbrt	1	0	0	0
+P	native:numpy_ceil	0	1	Mojj syntax at byte 0: unknown word 'numpy_ceil'
+T	native:numpy_ceil	1	0	0	0
+P	native:numpy_conjugate	0	1	Mojj syntax at byte 0: unknown word 'numpy_conjugate'
+T	native:numpy_conjugate	1	0	0	0
+P	native:numpy_convolve	0	1	Mojj syntax at byte 0: unknown word 'numpy_convolve'
+T	native:numpy_convolve	1	0	0	0
+P	native:numpy_copysign	0	1	Mojj syntax at byte 0: unknown word 'numpy_copysign'
+T	native:numpy_copysign	1	0	0	0
+P	native:numpy_correlate	0	1	Mojj syntax at byte 0: unknown word 'numpy_correlate'
+T	native:numpy_correlate	1	0	0	0
+P	native:numpy_cos	0	1	Mojj syntax at byte 0: unknown word 'numpy_cos'
+T	native:numpy_cos	1	0	0	0
+P	native:numpy_cosh	0	1	Mojj syntax at byte 0: unknown word 'numpy_cosh'
+T	native:numpy_cosh	1	0	0	0
+P	native:numpy_count_nonzero	0	1	Mojj syntax at byte 0: unknown word 'numpy_count_nonzero'
+T	native:numpy_count_nonzero	1	0	0	0
+P	native:numpy_cumprod	0	1	Mojj syntax at byte 0: unknown word 'numpy_cumprod'
+T	native:numpy_cumprod	1	0	0	0
+P	native:numpy_cumsum	0	1	Mojj syntax at byte 0: unknown word 'numpy_cumsum'
+T	native:numpy_cumsum	1	0	0	0
+P	native:numpy_deg2rad	0	1	Mojj syntax at byte 0: unknown word 'numpy_deg2rad'
+T	native:numpy_deg2rad	1	0	0	0
+P	native:numpy_diff	0	1	Mojj syntax at byte 0: unknown word 'numpy_diff'
+T	native:numpy_diff	1	0	0	0
+P	native:numpy_divide	0	1	Mojj syntax at byte 0: unknown word 'numpy_divide'
+T	native:numpy_divide	1	0	0	0
+P	native:numpy_exp	0	1	Mojj syntax at byte 0: unknown word 'numpy_exp'
+T	native:numpy_exp	1	0	0	0
+P	native:numpy_exp2	0	1	Mojj syntax at byte 0: unknown word 'numpy_exp2'
+T	native:numpy_exp2	1	0	0	0
+P	native:numpy_expm1	0	1	Mojj syntax at byte 0: unknown word 'numpy_expm1'
+T	native:numpy_expm1	1	0	0	0
+P	native:numpy_flip	0	1	Mojj syntax at byte 0: unknown word 'numpy_flip'
+T	native:numpy_flip	1	0	0	0
+P	native:numpy_fliplr	0	1	Mojj syntax at byte 0: unknown word 'numpy_fliplr'
+T	native:numpy_fliplr	1	0	0	0
+P	native:numpy_flipud	0	1	Mojj syntax at byte 0: unknown word 'numpy_flipud'
+T	native:numpy_flipud	1	0	0	0
+P	native:numpy_floor	0	1	Mojj syntax at byte 0: unknown word 'numpy_floor'
+T	native:numpy_floor	1	0	0	0
+P	native:numpy_fmod	0	1	Mojj syntax at byte 0: unknown word 'numpy_fmod'
+T	native:numpy_fmod	1	0	0	0
+P	native:numpy_gradient	0	1	Mojj syntax at byte 0: unknown word 'numpy_gradient'
+T	native:numpy_gradient	1	0	0	0
+P	native:numpy_heaviside	0	1	Mojj syntax at byte 0: unknown word 'numpy_heaviside'
+T	native:numpy_heaviside	1	0	0	0
+P	native:numpy_hypot	0	1	Mojj syntax at byte 0: unknown word 'numpy_hypot'
+T	native:numpy_hypot	1	0	0	0
+P	native:numpy_i0	0	1	Mojj syntax at byte 0: unknown word 'numpy_i0'
+T	native:numpy_i0	1	0	0	0
+P	native:numpy_imag	0	1	Mojj syntax at byte 0: unknown word 'numpy_imag'
+T	native:numpy_imag	1	0	0	0
+P	native:numpy_isfinite	0	1	Mojj syntax at byte 0: unknown word 'numpy_isfinite'
+T	native:numpy_isfinite	1	0	0	0
+P	native:numpy_isinf	0	1	Mojj syntax at byte 0: unknown word 'numpy_isinf'
+T	native:numpy_isinf	1	0	0	0
+P	native:numpy_isnan	0	1	Mojj syntax at byte 0: unknown word 'numpy_isnan'
+T	native:numpy_isnan	1	0	0	0
+P	native:numpy_isneginf	0	1	Mojj syntax at byte 0: unknown word 'numpy_isneginf'
+T	native:numpy_isneginf	1	0	0	0
+P	native:numpy_isposinf	0	1	Mojj syntax at byte 0: unknown word 'numpy_isposinf'
+T	native:numpy_isposinf	1	0	0	0
+P	native:numpy_log	0	1	Mojj syntax at byte 0: unknown word 'numpy_log'
+T	native:numpy_log	1	0	0	0
+P	native:numpy_log10	0	1	Mojj syntax at byte 0: unknown word 'numpy_log10'
+T	native:numpy_log10	1	0	0	0
+P	native:numpy_log1p	0	1	Mojj syntax at byte 0: unknown word 'numpy_log1p'
+T	native:numpy_log1p	1	0	0	0
+P	native:numpy_log2	0	1	Mojj syntax at byte 0: unknown word 'numpy_log2'
+T	native:numpy_log2	1	0	0	0
+P	native:numpy_logaddexp	0	1	Mojj syntax at byte 0: unknown word 'numpy_logaddexp'
+T	native:numpy_logaddexp	1	0	0	0
+P	native:numpy_logical_not	0	1	Mojj syntax at byte 0: unknown word 'numpy_logical_not'
+T	native:numpy_logical_not	1	0	0	0
+P	native:numpy_max	0	1	Mojj syntax at byte 0: unknown word 'numpy_max'
+T	native:numpy_max	1	0	0	0
+P	native:numpy_maximum	0	1	Mojj syntax at byte 0: unknown word 'numpy_maximum'
+T	native:numpy_maximum	1	0	0	0
+P	native:numpy_mean	0	1	Mojj syntax at byte 0: unknown word 'numpy_mean'
+T	native:numpy_mean	1	0	0	0
+P	native:numpy_min	0	1	Mojj syntax at byte 0: unknown word 'numpy_min'
+T	native:numpy_min	1	0	0	0
+P	native:numpy_minimum	0	1	Mojj syntax at byte 0: unknown word 'numpy_minimum'
+T	native:numpy_minimum	1	0	0	0
+P	native:numpy_multiply	0	1	Mojj syntax at byte 0: unknown word 'numpy_multiply'
+T	native:numpy_multiply	1	0	0	0
+P	native:numpy_nan_to_num	0	1	Mojj syntax at byte 0: unknown word 'numpy_nan_to_num'
+T	native:numpy_nan_to_num	1	0	0	0
+P	native:numpy_nanmax	0	1	Mojj syntax at byte 0: unknown word 'numpy_nanmax'
+T	native:numpy_nanmax	1	0	0	0
+P	native:numpy_nanmean	0	1	Mojj syntax at byte 0: unknown word 'numpy_nanmean'
+T	native:numpy_nanmean	1	0	0	0
+P	native:numpy_nanmin	0	1	Mojj syntax at byte 0: unknown word 'numpy_nanmin'
+T	native:numpy_nanmin	1	0	0	0
+P	native:numpy_nanprod	0	1	Mojj syntax at byte 0: unknown word 'numpy_nanprod'
+T	native:numpy_nanprod	1	0	0	0
+P	native:numpy_nansum	0	1	Mojj syntax at byte 0: unknown word 'numpy_nansum'
+T	native:numpy_nansum	1	0	0	0
+P	native:numpy_negative	0	1	Mojj syntax at byte 0: unknown word 'numpy_negative'
+T	native:numpy_negative	1	0	0	0
+P	native:numpy_nextafter	0	1	Mojj syntax at byte 0: unknown word 'numpy_nextafter'
+T	native:numpy_nextafter	1	0	0	0
+P	native:numpy_positive	0	1	Mojj syntax at byte 0: unknown word 'numpy_positive'
+T	native:numpy_positive	1	0	0	0
+P	native:numpy_power	0	1	Mojj syntax at byte 0: unknown word 'numpy_power'
+T	native:numpy_power	1	0	0	0
+P	native:numpy_prod	0	1	Mojj syntax at byte 0: unknown word 'numpy_prod'
+T	native:numpy_prod	1	0	0	0
+P	native:numpy_ptp	0	1	Mojj syntax at byte 0: unknown word 'numpy_ptp'
+T	native:numpy_ptp	1	0	0	0
+P	native:numpy_rad2deg	0	1	Mojj syntax at byte 0: unknown word 'numpy_rad2deg'
+T	native:numpy_rad2deg	1	0	0	0
+P	native:numpy_real	0	1	Mojj syntax at byte 0: unknown word 'numpy_real'
+T	native:numpy_real	1	0	0	0
+P	native:numpy_reciprocal	0	1	Mojj syntax at byte 0: unknown word 'numpy_reciprocal'
+T	native:numpy_reciprocal	1	0	0	0
+P	native:numpy_rint	0	1	Mojj syntax at byte 0: unknown word 'numpy_rint'
+T	native:numpy_rint	1	0	0	0
+P	native:numpy_searchsorted	0	1	Mojj syntax at byte 0: unknown word 'numpy_searchsorted'
+T	native:numpy_searchsorted	1	0	0	0
+P	native:numpy_sign	0	1	Mojj syntax at byte 0: unknown word 'numpy_sign'
+T	native:numpy_sign	1	0	0	0
+P	native:numpy_signbit	0	1	Mojj syntax at byte 0: unknown word 'numpy_signbit'
+T	native:numpy_signbit	1	0	0	0
+P	native:numpy_sin	0	1	Mojj syntax at byte 0: unknown word 'numpy_sin'
+T	native:numpy_sin	1	0	0	0
+P	native:numpy_sinc	0	1	Mojj syntax at byte 0: unknown word 'numpy_sinc'
+T	native:numpy_sinc	1	0	0	0
+P	native:numpy_sinh	0	1	Mojj syntax at byte 0: unknown word 'numpy_sinh'
+T	native:numpy_sinh	1	0	0	0
+P	native:numpy_sort	0	1	Mojj syntax at byte 0: unknown word 'numpy_sort'
+T	native:numpy_sort	1	0	0	0
+P	native:numpy_spacing	0	1	Mojj syntax at byte 0: unknown word 'numpy_spacing'
+T	native:numpy_spacing	1	0	0	0
+P	native:numpy_sqrt	0	1	Mojj syntax at byte 0: unknown word 'numpy_sqrt'
+T	native:numpy_sqrt	1	0	0	0
+P	native:numpy_square	0	1	Mojj syntax at byte 0: unknown word 'numpy_square'
+T	native:numpy_square	1	0	0	0
+P	native:numpy_std	0	1	Mojj syntax at byte 0: unknown word 'numpy_std'
+T	native:numpy_std	1	0	0	0
+P	native:numpy_subtract	0	1	Mojj syntax at byte 0: unknown word 'numpy_subtract'
+T	native:numpy_subtract	1	0	0	0
+P	native:numpy_sum	0	1	Mojj syntax at byte 0: unknown word 'numpy_sum'
+T	native:numpy_sum	1	0	0	0
+P	native:numpy_take	0	1	Mojj syntax at byte 0: unknown word 'numpy_take'
+T	native:numpy_take	1	0	0	0
+P	native:numpy_take_along_axis	0	1	Mojj syntax at byte 0: unknown word 'numpy_take_along_axis'
+T	native:numpy_take_along_axis	1	0	0	0
+P	native:numpy_tan	0	1	Mojj syntax at byte 0: unknown word 'numpy_tan'
+T	native:numpy_tan	1	0	0	0
+P	native:numpy_tanh	0	1	Mojj syntax at byte 0: unknown word 'numpy_tanh'
+T	native:numpy_tanh	1	0	0	0
+P	native:numpy_transpose	0	1	Mojj syntax at byte 0: unknown word 'numpy_transpose'
+T	native:numpy_transpose	1	0	0	0
+P	native:numpy_trapezoid	0	1	Mojj syntax at byte 0: unknown word 'numpy_trapezoid'
+T	native:numpy_trapezoid	1	0	0	0
+P	native:numpy_trunc	0	1	Mojj syntax at byte 0: unknown word 'numpy_trunc'
+T	native:numpy_trunc	1	0	0	0
+P	native:numpy_var	0	1	Mojj syntax at byte 0: unknown word 'numpy_var'
+T	native:numpy_var	1	0	0	0
+P	native:scipy_integrate_cumulative_trapezoid	0	1	Mojj syntax at byte 0: unknown word 'scipy_integrate_cumulative_trapezoid'
+T	native:scipy_integrate_cumulative_trapezoid	1	0	0	0
+P	native:scipy_integrate_simpson	0	1	Mojj syntax at byte 0: unknown word 'scipy_integrate_simpson'
+T	native:scipy_integrate_simpson	1	0	0	0
+P	native:scipy_integrate_trapezoid	0	1	Mojj syntax at byte 0: unknown word 'scipy_integrate_trapezoid'
+T	native:scipy_integrate_trapezoid	1	0	0	0
+P	native:scipy_special_cbrt	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_cbrt'
+T	native:scipy_special_cbrt	1	0	0	0
+P	native:scipy_special_entr	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_entr'
+T	native:scipy_special_entr	1	0	0	0
+P	native:scipy_special_erf	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_erf'
+T	native:scipy_special_erf	1	0	0	0
+P	native:scipy_special_erfc	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_erfc'
+T	native:scipy_special_erfc	1	0	0	0
+P	native:scipy_special_expit	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_expit'
+T	native:scipy_special_expit	1	0	0	0
+P	native:scipy_special_exprel	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_exprel'
+T	native:scipy_special_exprel	1	0	0	0
+P	native:scipy_special_i0	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_i0'
+T	native:scipy_special_i0	1	0	0	0
+P	native:scipy_special_i0e	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_i0e'
+T	native:scipy_special_i0e	1	0	0	0
+P	native:scipy_special_i1	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_i1'
+T	native:scipy_special_i1	1	0	0	0
+P	native:scipy_special_i1e	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_i1e'
+T	native:scipy_special_i1e	1	0	0	0
+P	native:scipy_special_log1p	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_log1p'
+T	native:scipy_special_log1p	1	0	0	0
+P	native:scipy_special_log_expit	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_log_expit'
+T	native:scipy_special_log_expit	1	0	0	0
+P	native:scipy_special_log_softmax	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_log_softmax'
+T	native:scipy_special_log_softmax	1	0	0	0
+P	native:scipy_special_logit	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_logit'
+T	native:scipy_special_logit	1	0	0	0
+P	native:scipy_special_logsumexp	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_logsumexp'
+T	native:scipy_special_logsumexp	1	0	0	0
+P	native:scipy_special_ndtr	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_ndtr'
+T	native:scipy_special_ndtr	1	0	0	0
+P	native:scipy_special_rel_entr	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_rel_entr'
+T	native:scipy_special_rel_entr	1	0	0	0
+P	native:scipy_special_softmax	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_softmax'
+T	native:scipy_special_softmax	1	0	0	0
+P	native:scipy_special_softplus	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_softplus'
+T	native:scipy_special_softplus	1	0	0	0
+P	native:scipy_special_xlog1py	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_xlog1py'
+T	native:scipy_special_xlog1py	1	0	0	0
+P	native:scipy_special_xlogy	0	1	Mojj syntax at byte 0: unknown word 'scipy_special_xlogy'
+T	native:scipy_special_xlogy	1	0	0	0
+P	recipe:square-reflex	2	1	
+T	recipe:square-reflex	1	4	1	0
+T	recipe:square-reflex	3	40	0	6
+N	recipe:square-reflex	1	4	0	0	0	times
+N	recipe:square-reflex	2	40	1	0	0	reflex
+P	recipe:double-reflex	2	1	
+T	recipe:double-reflex	1	2	1	0
+T	recipe:double-reflex	3	40	0	5
+N	recipe:double-reflex	1	2	0	0	0	plus
+N	recipe:double-reflex	2	40	1	0	0	reflex
+P	recipe:leading-count	7	1	
+T	recipe:leading-count	1	47	1	0
+T	recipe:leading-count	4	13	0	5
+T	recipe:leading-count	5	0	0	8
+T	recipe:leading-count	1	43	2	9
+T	recipe:leading-count	4	15	0	16
+T	recipe:leading-count	2	0	3	21
+T	recipe:leading-count	6	0	0	22
+T	recipe:leading-count	4	13	0	24
+T	recipe:leading-count	1	41	4	27
+N	recipe:leading-count	1	47	0	0	0	head
+N	recipe:leading-count	2	43	0	0	0	append
+N	recipe:leading-count	3	11	0	1	0	1
+N	recipe:leading-count	4	41	0	0	0	shape
+N	recipe:leading-count	5	19	2	3	0	bind
+N	recipe:leading-count	6	13	1	5	0	of
+N	recipe:leading-count	7	13	6	4	0	of
+L	recipe:leading-count	0	0	1	4607182418800017408
+P	recipe:count-vector-copy	18	1	
+T	recipe:count-vector-copy	5	0	0	0
+T	recipe:count-vector-copy	5	0	0	1
+T	recipe:count-vector-copy	1	2	1	2
+T	recipe:count-vector-copy	3	12	0	7
+T	recipe:count-vector-copy	4	13	0	14
+T	recipe:count-vector-copy	5	0	0	17
+T	recipe:count-vector-copy	5	0	0	18
+T	recipe:count-vector-copy	1	2	2	19
+T	recipe:count-vector-copy	3	12	0	24
+T	recipe:count-vector-copy	3	54	0	31
+T	recipe:count-vector-copy	6	0	0	37
+T	recipe:count-vector-copy	5	0	0	39
+T	recipe:count-vector-copy	1	27	3	40
+T	recipe:count-vector-copy	3	12	0	51
+T	recipe:count-vector-copy	6	0	0	56
+T	recipe:count-vector-copy	5	0	0	58
+T	recipe:count-vector-copy	1	42	4	59
+T	recipe:count-vector-copy	4	13	0	64
+T	recipe:count-vector-copy	5	0	0	67
+T	recipe:count-vector-copy	1	2	5	68
+T	recipe:count-vector-copy	3	12	0	73
+T	recipe:count-vector-copy	6	0	0	79
+T	recipe:count-vector-copy	6	0	0	80
+T	recipe:count-vector-copy	6	0	0	81
+T	recipe:count-vector-copy	6	0	0	82
+T	recipe:count-vector-copy	4	13	0	84
+T	recipe:count-vector-copy	1	1	6	87
+T	recipe:count-vector-copy	6	0	0	91
+T	recipe:count-vector-copy	1	46	7	93
+T	recipe:count-vector-copy	1	0	8	100
+N	recipe:count-vector-copy	1	2	0	0	0	plus
+N	recipe:count-vector-copy	2	2	0	0	0	plus
+N	recipe:count-vector-copy	3	27	0	0	0	less_equal
+N	recipe:count-vector-copy	4	42	0	0	0	iota
+N	recipe:count-vector-copy	5	2	0	0	0	plus
+N	recipe:count-vector-copy	6	1	0	0	0	left
+N	recipe:count-vector-copy	7	46	0	0	0	gather
+N	recipe:count-vector-copy	8	0	0	0	0	right
+N	recipe:count-vector-copy	9	12	5	0	0	insert
+N	recipe:count-vector-copy	10	13	4	9	0	of
+N	recipe:count-vector-copy	11	12	3	0	0	table
+N	recipe:count-vector-copy	12	12	2	0	0	insert
+N	recipe:count-vector-copy	13	54	12	0	0	prefix
+N	recipe:count-vector-copy	14	17	13	11	10	prefix
+N	recipe:count-vector-copy	15	12	1	0	0	insert
+N	recipe:count-vector-copy	16	13	15	14	0	of
+N	recipe:count-vector-copy	17	13	16	6	0	of
+N	recipe:count-vector-copy	18	17	17	7	8	of
+P	recipe:transpose-gather:outShape	5	2	
+T	recipe:transpose-gather:outShape	5	0	0	0
+T	recipe:transpose-gather:outShape	1	51	1	1
+T	recipe:transpose-gather:outShape	4	13	0	9
+T	recipe:transpose-gather:outShape	1	41	2	12
+T	recipe:transpose-gather:outShape	6	0	0	17
+T	recipe:transpose-gather:outShape	2	0	3	19
+N	recipe:transpose-gather:outShape	1	51	0	0	0	reverse
+N	recipe:transpose-gather:outShape	2	41	0	0	0	shape
+N	recipe:transpose-gather:outShape	3	58	0	0	0	source
+N	recipe:transpose-gather:outShape	4	13	1	2	0	of
+N	recipe:transpose-gather:outShape	5	21	4	3	0	of
+P	recipe:transpose-gather:outWidth	3	2	
+T	recipe:transpose-gather:outWidth	1	48	1	0
+T	recipe:transpose-gather:outWidth	2	0	2	5
+N	recipe:transpose-gather:outWidth	1	48	0	0	0	tail
+N	recipe:transpose-gather:outWidth	2	58	0	0	0	outShape
+N	recipe:transpose-gather:outWidth	3	21	1	2	0	tail
+P	recipe:transpose-gather:sites	6	2	
+T	recipe:transpose-gather:sites	1	42	1	0
+T	recipe:transpose-gather:sites	1	4	2	5
+T	recipe:transpose-gather:sites	3	12	0	11
+T	recipe:transpose-gather:sites	2	0	3	18
+N	recipe:transpose-gather:sites	1	42	0	0	0	iota
+N	recipe:transpose-gather:sites	2	4	0	0	0	times
+N	recipe:transpose-gather:sites	3	58	0	0	0	outShape
+N	recipe:transpose-gather:sites	4	12	2	0	0	insert
+N	recipe:transpose-gather:sites	5	21	4	3	0	insert
+N	recipe:transpose-gather:sites	6	21	1	5	0	iota
+P	recipe:transpose-gather:outRow	6	2	
+T	recipe:transpose-gather:outRow	1	33	1	0
+T	recipe:transpose-gather:outRow	2	0	2	6
+T	recipe:transpose-gather:outRow	1	5	3	12
+T	recipe:transpose-gather:outRow	2	0	4	19
+N	recipe:transpose-gather:outRow	1	33	0	0	0	floor
+N	recipe:transpose-gather:outRow	2	58	0	0	0	sites
+N	recipe:transpose-gather:outRow	3	5	0	0	0	divide
+N	recipe:transpose-gather:outRow	4	58	0	0	0	outWidth
+N	recipe:transpose-gather:outRow	5	22	3	2	4	divide
+N	recipe:transpose-gather:outRow	6	21	1	5	0	floor
+P	recipe:transpose-gather:outCol	4	2	
+T	recipe:transpose-gather:outCol	2	0	1	0
+T	recipe:transpose-gather:outCol	1	35	2	9
+T	recipe:transpose-gather:outCol	2	0	3	17
+N	recipe:transpose-gather:outCol	1	58	0	0	0	outWidth
+N	recipe:transpose-gather:outCol	2	35	0	0	0	residue
+N	recipe:transpose-gather:outCol	3	58	0	0	0	sites
+N	recipe:transpose-gather:outCol	4	22	2	1	3	residue
+P	recipe:transpose-gather:srcWidth	5	2	
+T	recipe:transpose-gather:srcWidth	1	48	1	0
+T	recipe:transpose-gather:srcWidth	1	41	2	5
+T	recipe:transpose-gather:srcWidth	2	0	3	11
+N	recipe:transpose-gather:srcWidth	1	48	0	0	0	tail
+N	recipe:transpose-gather:srcWidth	2	41	0	0	0	shape
+N	recipe:transpose-gather:srcWidth	3	58	0	0	0	source
+N	recipe:transpose-gather:srcWidth	4	21	2	3	0	shape
+N	recipe:transpose-gather:srcWidth	5	21	1	4	0	tail
+P	recipe:transpose-gather:colPart	4	2	
+T	recipe:transpose-gather:colPart	2	0	1	0
+T	recipe:transpose-gather:colPart	1	4	2	7
+T	recipe:transpose-gather:colPart	2	0	3	13
+N	recipe:transpose-gather:colPart	1	58	0	0	0	outCol
+N	recipe:transpose-gather:colPart	2	4	0	0	0	times
+N	recipe:transpose-gather:colPart	3	58	0	0	0	srcWidth
+N	recipe:transpose-gather:colPart	4	22	2	1	3	times
+P	recipe:transpose-gather:sourceFlat	4	2	
+T	recipe:transpose-gather:sourceFlat	2	0	1	0
+T	recipe:transpose-gather:sourceFlat	1	2	2	8
+T	recipe:transpose-gather:sourceFlat	2	0	3	13
+N	recipe:transpose-gather:sourceFlat	1	58	0	0	0	colPart
+N	recipe:transpose-gather:sourceFlat	2	2	0	0	0	plus
+N	recipe:transpose-gather:sourceFlat	3	58	0	0	0	outRow
+N	recipe:transpose-gather:sourceFlat	4	22	2	1	3	plus
+P	recipe:transpose-gather:result	9	2	
+T	recipe:transpose-gather:result	2	0	1	0
+T	recipe:transpose-gather:result	1	41	2	9
+T	recipe:transpose-gather:result	2	0	3	17
+T	recipe:transpose-gather:result	1	46	4	28
+T	recipe:transpose-gather:result	1	43	5	35
+T	recipe:transpose-gather:result	2	0	6	41
+N	recipe:transpose-gather:result	1	58	0	0	0	outShape
+N	recipe:transpose-gather:result	2	41	0	0	0	reshape
+N	recipe:transpose-gather:result	3	58	0	0	0	sourceFlat
+N	recipe:transpose-gather:result	4	46	0	0	0	gather
+N	recipe:transpose-gather:result	5	43	0	0	0	ravel
+N	recipe:transpose-gather:result	6	58	0	0	0	source
+N	recipe:transpose-gather:result	7	21	5	6	0	ravel
+N	recipe:transpose-gather:result	8	22	4	3	7	gather
+N	recipe:transpose-gather:result	9	22	2	1	8	reshape
+P	recipe:transpose-take:outShape	5	2	
+T	recipe:transpose-take:outShape	5	0	0	0
+T	recipe:transpose-take:outShape	1	51	1	1
+T	recipe:transpose-take:outShape	4	13	0	9
+T	recipe:transpose-take:outShape	1	41	2	12
+T	recipe:transpose-take:outShape	6	0	0	17
+T	recipe:transpose-take:outShape	2	0	3	19
+N	recipe:transpose-take:outShape	1	51	0	0	0	reverse
+N	recipe:transpose-take:outShape	2	41	0	0	0	shape
+N	recipe:transpose-take:outShape	3	58	0	0	0	source
+N	recipe:transpose-take:outShape	4	13	1	2	0	of
+N	recipe:transpose-take:outShape	5	21	4	3	0	of
+P	recipe:transpose-take:outWidth	3	2	
+T	recipe:transpose-take:outWidth	1	48	1	0
+T	recipe:transpose-take:outWidth	2	0	2	5
+N	recipe:transpose-take:outWidth	1	48	0	0	0	tail
+N	recipe:transpose-take:outWidth	2	58	0	0	0	outShape
+N	recipe:transpose-take:outWidth	3	21	1	2	0	tail
+P	recipe:transpose-take:sites	6	2	
+T	recipe:transpose-take:sites	1	42	1	0
+T	recipe:transpose-take:sites	1	4	2	5
+T	recipe:transpose-take:sites	3	12	0	11
+T	recipe:transpose-take:sites	2	0	3	18
+N	recipe:transpose-take:sites	1	42	0	0	0	iota
+N	recipe:transpose-take:sites	2	4	0	0	0	times
+N	recipe:transpose-take:sites	3	58	0	0	0	outShape
+N	recipe:transpose-take:sites	4	12	2	0	0	insert
+N	recipe:transpose-take:sites	5	21	4	3	0	insert
+N	recipe:transpose-take:sites	6	21	1	5	0	iota
+P	recipe:transpose-take:outRow	6	2	
+T	recipe:transpose-take:outRow	1	33	1	0
+T	recipe:transpose-take:outRow	2	0	2	6
+T	recipe:transpose-take:outRow	1	5	3	12
+T	recipe:transpose-take:outRow	2	0	4	19
+N	recipe:transpose-take:outRow	1	33	0	0	0	floor
+N	recipe:transpose-take:outRow	2	58	0	0	0	sites
+N	recipe:transpose-take:outRow	3	5	0	0	0	divide
+N	recipe:transpose-take:outRow	4	58	0	0	0	outWidth
+N	recipe:transpose-take:outRow	5	22	3	2	4	divide
+N	recipe:transpose-take:outRow	6	21	1	5	0	floor
+P	recipe:transpose-take:outCol	4	2	
+T	recipe:transpose-take:outCol	2	0	1	0
+T	recipe:transpose-take:outCol	1	35	2	9
+T	recipe:transpose-take:outCol	2	0	3	17
+N	recipe:transpose-take:outCol	1	58	0	0	0	outWidth
+N	recipe:transpose-take:outCol	2	35	0	0	0	residue
+N	recipe:transpose-take:outCol	3	58	0	0	0	sites
+N	recipe:transpose-take:outCol	4	22	2	1	3	residue
+P	recipe:transpose-take:srcWidth	5	2	
+T	recipe:transpose-take:srcWidth	1	48	1	0
+T	recipe:transpose-take:srcWidth	1	41	2	5
+T	recipe:transpose-take:srcWidth	2	0	3	11
+N	recipe:transpose-take:srcWidth	1	48	0	0	0	tail
+N	recipe:transpose-take:srcWidth	2	41	0	0	0	shape
+N	recipe:transpose-take:srcWidth	3	58	0	0	0	source
+N	recipe:transpose-take:srcWidth	4	21	2	3	0	shape
+N	recipe:transpose-take:srcWidth	5	21	1	4	0	tail
+P	recipe:transpose-take:colPart	4	2	
+T	recipe:transpose-take:colPart	2	0	1	0
+T	recipe:transpose-take:colPart	1	4	2	7
+T	recipe:transpose-take:colPart	2	0	3	13
+N	recipe:transpose-take:colPart	1	58	0	0	0	outCol
+N	recipe:transpose-take:colPart	2	4	0	0	0	times
+N	recipe:transpose-take:colPart	3	58	0	0	0	srcWidth
+N	recipe:transpose-take:colPart	4	22	2	1	3	times
+P	recipe:transpose-take:sourceFlat	4	2	
+T	recipe:transpose-take:sourceFlat	2	0	1	0
+T	recipe:transpose-take:sourceFlat	1	2	2	8
+T	recipe:transpose-take:sourceFlat	2	0	3	13
+N	recipe:transpose-take:sourceFlat	1	58	0	0	0	colPart
+N	recipe:transpose-take:sourceFlat	2	2	0	0	0	plus
+N	recipe:transpose-take:sourceFlat	3	58	0	0	0	outRow
+N	recipe:transpose-take:sourceFlat	4	22	2	1	3	plus
+P	recipe:transpose-take:indices	4	2	
+T	recipe:transpose-take:indices	2	0	1	0
+T	recipe:transpose-take:indices	1	41	2	9
+T	recipe:transpose-take:indices	2	0	3	17
+N	recipe:transpose-take:indices	1	58	0	0	0	outShape
+N	recipe:transpose-take:indices	2	41	0	0	0	reshape
+N	recipe:transpose-take:indices	3	58	0	0	0	sourceFlat
+N	recipe:transpose-take:indices	4	22	2	1	3	reshape
+P	recipe:transpose-take:result	4	2	
+T	recipe:transpose-take:result	2	0	1	0
+T	recipe:transpose-take:result	1	94	2	7
+T	recipe:transpose-take:result	2	0	3	18
+N	recipe:transpose-take:result	1	58	0	0	0	source
+N	recipe:transpose-take:result	2	94	0	0	0	numpy.take
+N	recipe:transpose-take:result	3	58	0	0	0	indices
+N	recipe:transpose-take:result	4	22	2	1	3	numpy.take
+P	control:dot	4	1	
+T	control:dot	1	0	4	0
+N	control:dot	1	2	0	0	0	dot
+N	control:dot	2	12	1	0	0	dot
+N	control:dot	3	4	0	0	0	dot
+N	control:dot	4	56	2	3	0	dot
+P	control:dot-spelled	4	1	
+T	control:dot-spelled	1	2	1	0
+T	control:dot-spelled	3	12	0	1
+T	control:dot-spelled	4	56	0	3
+T	control:dot-spelled	1	4	2	5
+N	control:dot-spelled	1	2	0	0	0	
+N	control:dot-spelled	2	4	0	0	0	
+N	control:dot-spelled	3	12	1	0	0	
+N	control:dot-spelled	4	56	3	2	0	
+P	control:mean-monad	5	1	
+T	control:mean-monad	1	0	5	0
+N	control:mean-monad	1	2	0	0	0	mean
+N	control:mean-monad	2	12	1	0	0	mean
+N	control:mean-monad	3	5	0	0	0	mean
+N	control:mean-monad	4	9	0	0	0	mean
+N	control:mean-monad	5	17	2	3	4	mean
+P	control:mean-dyad	5	1	
+T	control:mean-dyad	1	0	5	0
+N	control:mean-dyad	1	2	0	0	0	mean
+N	control:mean-dyad	2	12	1	0	0	mean
+N	control:mean-dyad	3	5	0	0	0	mean
+N	control:mean-dyad	4	9	0	0	0	mean
+N	control:mean-dyad	5	17	2	3	4	mean
+P	control:sin	3	1	
+T	control:sin	1	0	3	0
+N	control:sin	1	11	0	1	0	sin
+N	control:sin	2	38	0	0	0	sin
+N	control:sin	3	18	1	2	0	sin
+L	control:sin	0	0	1	4607182418800017408
+P	control:cos	3	1	
+T	control:cos	1	0	3	0
+N	control:cos	1	11	0	1	0	cos
+N	control:cos	2	38	0	0	0	cos
+N	control:cos	3	18	1	2	0	cos
+L	control:cos	0	1	2	4611686018427387904
+P	control:rank	3	1	
+T	control:rank	1	51	1	0
+T	control:rank	4	53	0	8
+T	control:rank	2	0	2	13
+N	control:rank	1	51	0	0	0	reverse
+N	control:rank	2	11	0	1	0	2
+N	control:rank	3	53	1	2	0	rank
+L	control:rank	0	1	2	4611686018427387904
+P	control:table	2	1	
+T	control:table	1	27	1	0
+T	control:table	3	12	0	11
+N	control:table	1	27	0	0	0	less_equal
+N	control:table	2	12	1	0	0	table
+P	control:sum	2	1	
+T	control:sum	1	0	2	0
+N	control:sum	1	2	0	0	0	sum
+N	control:sum	2	12	1	0	0	sum
+P	control:axis	2	1	
+T	control:axis	1	64	2	0
+N	control:axis	1	11	0	1	0	_1
+N	control:axis	2	64	1	0	0	numpy.sum
+L	control:axis	0	1	-1	13830554455654793216
+P	control:repeat	3	1	
+T	control:repeat	1	3	1	0
+T	control:repeat	4	57	0	6
+T	control:repeat	2	0	2	13
+N	control:repeat	1	3	0	0	0	minus
+N	control:repeat	2	11	0	1	0	2
+N	control:repeat	3	57	1	2	0	repeat
+L	control:repeat	0	1	2	4611686018427387904
+P	control:literal-bool	2	1	
+T	control:literal-bool	1	0	2	0
+N	control:literal-bool	1	11	0	1	0	1
+N	control:literal-bool	2	20	1	0	0	1
+L	control:literal-bool	0	0	1	4607182418800017408
+P	control:literal-float	2	1	
+T	control:literal-float	1	0	2	0
+N	control:literal-float	1	11	0	1	0	1
+N	control:literal-float	2	20	1	0	0	1
+L	control:literal-float	0	2	0	4607182418800017408
+P	control:literal-vector	3	1	
+T	control:literal-vector	5	0	0	0
+T	control:literal-vector	2	0	1	1
+T	control:literal-vector	6	0	0	6
+T	control:literal-vector	4	15	0	8
+T	control:literal-vector	1	2	2	13
+N	control:literal-vector	1	11	0	2	0	1
+N	control:literal-vector	2	2	0	0	0	plus
+N	control:literal-vector	3	18	1	2	0	bind
+L	control:literal-vector	0	0	1	4607182418800017408
+L	control:literal-vector	1	2	0	4607182418800017408
+P	control:literal-negative-zero	2	1	
+T	control:literal-negative-zero	1	0	2	0
+N	control:literal-negative-zero	1	11	0	1	0	_0
+N	control:literal-negative-zero	2	20	1	0	0	_0
+L	control:literal-negative-zero	0	2	0	9223372036854775808
+P	control:literal-positive-zero	2	1	
+T	control:literal-positive-zero	1	0	2	0
+N	control:literal-positive-zero	1	11	0	1	0	0
+N	control:literal-positive-zero	2	20	1	0	0	0
+L	control:literal-positive-zero	0	2	0	0
+P	control:authored	2	1	
+T	control:authored	1	3	1	27
+T	control:authored	3	102	0	33
+N	control:authored	1	3	0	0	0	minus
+N	control:authored	2	13	1	1	0	of

@@ -1,0 +1,18 @@
+{
+  "scientific_spellings": 121,
+  "ordinary_word_candidates": 95,
+  "accepted_verb_modifier_spellings": 261,
+  "primitive_verb_identities": 162,
+  "primitive_verb_spellings": 230,
+  "primitive_verb_targets": 190,
+  "modifier_schemas": 13,
+  "modifier_spellings": 26,
+  "modifier_targets": 23,
+  "sugar_spellings": 5,
+  "sugar_targets": 7,
+  "target_rows": 220,
+  "baseline_leaves": 205,
+  "proposal_leaves": 197,
+  "unresolved_proposal_targets": 10
+}
+Outputs written under tests/trials/primitive-basis/phrase-ledger/outputs

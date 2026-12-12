@@ -1,0 +1,84 @@
+{
+  "withheld": ["SQUARE/M", "SQUARE/D", "DOUBLE/M", "DOUBLE/D", "TALLY/M", "TALLY/D", "TRANSPOSE/M", "TRANSPOSE/D"],
+  "recipes": [
+    {
+      "id": "square-reflex", "target": "SQUARE/M", "phrase": "times reflex",
+      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
+      "evidence": "controls.mojo: arithmetic",
+      "limitations": "Operand rank and insertion identity are separate contracts. No full-domain elimination certificate."
+    },
+    {
+      "id": "double-reflex", "target": "DOUBLE/M", "phrase": "plus reflex",
+      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
+      "evidence": "controls.mojo: arithmetic",
+      "limitations": "No full-domain or modifier-context elimination certificate."
+    },
+    {
+      "id": "leading-count", "target": "TALLY/M", "phrase": "head of (append bind 1) of shape",
+      "domain": "Finite scalar, vector, matrix and empty-shape fixtures in controls.mojo, all three numeric dtypes.",
+      "evidence": "controls.mojo: tally",
+      "limitations": "Does not replace dyadic copy; no resource-limit or arbitrary-rank proof."
+    },
+    {
+      "id": "count-vector-copy", "target": "TALLY/D",
+      "phrase": "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right",
+      "domain": "Existing copy-gather.mojo assertions: 121 count vectors (length 0-4, entries 0-2), matrix widths 0-2, Bool/Int64/Float64; 1,089 cases.",
+      "evidence": "../copy-gather.mojo; ../copy-gather.mojj",
+      "limitations": "Known invalid-count counterexamples: mismatched length and negative counts can succeed while native copy raises. Not a full-domain replacement."
+    },
+    {
+      "id": "transpose-gather", "target": "TRANSPOSE/M", "arguments": ["source"],
+      "steps": [
+        ["outShape", "(reverse of shape) source"],
+        ["outWidth", "tail outShape"],
+        ["sites", "iota times insert outShape"],
+        ["outRow", "floor sites divide outWidth"],
+        ["outCol", "outWidth residue sites"],
+        ["srcWidth", "tail shape source"],
+        ["colPart", "outCol times srcWidth"],
+        ["sourceFlat", "colPart plus outRow"],
+        ["result", "outShape reshape sourceFlat gather ravel source"]
+      ],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs).",
+      "evidence": "../transpose.mojj; controls.mojo: transpose",
+      "limitations": "Rank two only; no arbitrary-axis dyad, public-domain equivalence, overflow or resource proof."
+    },
+    {
+      "id": "transpose-take", "target": "TRANSPOSE/M", "arguments": ["source"],
+      "steps": [
+        ["outShape", "(reverse of shape) source"],
+        ["outWidth", "tail outShape"],
+        ["sites", "iota times insert outShape"],
+        ["outRow", "floor sites divide outWidth"],
+        ["outCol", "outWidth residue sites"],
+        ["srcWidth", "tail shape source"],
+        ["colPart", "outCol times srcWidth"],
+        ["sourceFlat", "colPart plus outRow"],
+        ["indices", "outShape reshape sourceFlat"],
+        ["result", "source numpy.take indices"]
+      ],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs, including 21 empty cases).",
+      "evidence": "../take-vs-gather.mojj; controls.mojo: transpose",
+      "limitations": "Rank two and the finite fixtures only. Does not eliminate gather or ravel from the rest of the language; no full-domain substitution."
+    }
+  ],
+  "controls": [
+    {"id": "dot", "phrase": "dot", "valence": "D"},
+    {"id": "dot-spelled", "phrase": "+/ . *", "valence": "D"},
+    {"id": "mean-monad", "phrase": "mean", "valence": "M"},
+    {"id": "mean-dyad", "phrase": "mean", "valence": "D"},
+    {"id": "sin", "phrase": "sin", "valence": "M"},
+    {"id": "cos", "phrase": "cos", "valence": "M"},
+    {"id": "rank", "phrase": "reverse rank 2", "valence": "M"},
+    {"id": "table", "phrase": "less_equal table", "valence": "D"},
+    {"id": "sum", "phrase": "sum", "valence": "M"},
+    {"id": "axis", "phrase": "numpy.sum axis _1", "valence": "M"},
+    {"id": "repeat", "phrase": "minus repeat 2", "valence": "M"},
+    {"id": "literal-bool", "phrase": "1:", "valence": "M"},
+    {"id": "literal-float", "phrase": "1.0:", "valence": "M"},
+    {"id": "literal-vector", "phrase": "(1 1.0) bind plus", "valence": "M"},
+    {"id": "literal-negative-zero", "phrase": "_0.0:", "valence": "M"},
+    {"id": "literal-positive-zero", "phrase": "0.0:", "valence": "M"},
+    {"id": "authored", "phrase": "modifier twice f is f of f\nminus twice", "valence": "D"}
+  ]
+}

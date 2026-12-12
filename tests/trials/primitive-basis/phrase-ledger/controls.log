@@ -1,0 +1,26 @@
+Included from tests/trials/primitive-basis/phrase-ledger/controls.mojo:9:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:413:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/primitive-basis/phrase-ledger/controls.mojo:9:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:416:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/primitive-basis/phrase-ledger/controls.mojo:9:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:424:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+Included from tests/trials/primitive-basis/phrase-ledger/controls.mojo:9:
+Included from src/mojj/__init__.mojo:8:
+src/mojj/strings.mojo:427:26: warning: unreachable code after compile-time assertion failure
+            return y.copy()
+                         ^
+arithmetic: 24 successful comparisons, 4 overflow rejections; diagnostics differ
+tally: 63 exact dense-noun comparisons
+transpose gather and take: 48 exact comparisons each
+take domain: 27 nonempty and 21 empty inputs
+adverse controls: comparator sensitivity, copy length/negative counts, Boolean rejection
+registry examples: dot, sum, mean, reshape monad, curtail monad, average dyad, literal dtypes
