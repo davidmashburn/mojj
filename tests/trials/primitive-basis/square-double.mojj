@@ -1,0 +1,42 @@
+selfProduct is times reflex
+selfSum is plus reflex
+squareAtAtomRank is selfProduct bind plus
+doubleAtAtomRank is selfSum bind plus
+nandViaAnd is complement of and
+norViaOr is complement of or
+
+source is 2 2 2 reshape 0 1 _2 3 _4 5 _6 7
+selfProduct source
+squareAtAtomRank source
+square source
+
+source is 2 0 reshape 0.0
+selfProduct source
+squareAtAtomRank source
+square source
+
+source is 2 2 reshape _0.0 0.0 _1.5 2.25
+selfSum source
+doubleAtAtomRank source
+double source
+
+source is 0 2 reshape 1
+selfSum source
+doubleAtAtomRank source
+double source
+
+source is 2 2 reshape 1.000000000000001 _0.0 1.0 0.0
+0 1 nandViaAnd source
+0 1 square source
+
+source is 2 2 reshape 1.000000000000001 _0.0 1.0 0.0
+0 1 norViaOr source
+0 1 double source
+
+source is 2 0 reshape 0.0
+3 nandViaAnd source
+3 square source
+
+source is 0 2 reshape 1
+source norViaOr 3
+source double 3
