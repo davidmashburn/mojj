@@ -10,6 +10,11 @@ from mojj import Expr, Noun
 from replay import (
     replay_square_reflex, replay_double_reflex, replay_leading_count,
     replay_count_vector_copy, replay_transpose_gather, replay_transpose_take,
+    replay_square_atomic, replay_double_atomic, replay_nand_via_and, replay_nor_via_or,
+    replay_leading_count_no_append, replay_mean_from_leading_count,
+    replay_checked_copy, replay_mean_from_checked_copy,
+    replay_transpose_numpy_alias, replay_transpose_packed, replay_transpose_gather_monad,
+    replay_transpose_gather_dyad,
 )
 
 
@@ -43,6 +48,33 @@ def transpose(source: Noun) raises:
     var native = Expr["transpose"].monad(source)
     assert_true(same(replay_transpose_gather(source), native))
     assert_true(same(replay_transpose_take(source), native))
+
+
+def extended_recipes() raises:
+    var numbers = Noun(List[Int]([-4, 2, 7]))
+    assert_true(same(replay_square_atomic(numbers), Expr["square"].monad(numbers)))
+    assert_true(same(replay_double_atomic(numbers), Expr["double"].monad(numbers)))
+    var left_bits = Noun(List[Bool]([True, False, True]))
+    var right_bits = Noun(List[Float64]([1.000000000000001, -0.0, 0.0]))
+    assert_true(same(replay_nand_via_and(left_bits, right_bits),
+                     Expr["square"].dyad(left_bits, right_bits)))
+    assert_true(same(replay_nor_via_or(left_bits, right_bits),
+                     Expr["double"].dyad(left_bits, right_bits)))
+    assert_true(same(replay_leading_count_no_append(numbers), Expr["tally"].monad(numbers)))
+    assert_true(same(replay_mean_from_leading_count(numbers), Expr["mean"].monad(numbers)))
+    var controls = Noun(List[Int]([2, 0, 1]))
+    assert_true(same(replay_checked_copy(controls, numbers), Expr["copy"].dyad(controls, numbers)))
+    assert_true(same(replay_mean_from_checked_copy(controls, numbers),
+                     Expr["mean"].dyad(controls, numbers)))
+    var source = Expr["2 1 3 reshape iota 6"].value()
+    var native = Expr["transpose"].monad(source)
+    assert_true(same(replay_transpose_numpy_alias(source), native))
+    assert_true(same(replay_transpose_packed(source), native))
+    assert_true(same(replay_transpose_gather_monad(source), native))
+    var axes = Noun(List[Int]([-1, 0]))
+    assert_true(same(replay_transpose_gather_dyad(axes, source),
+                     Expr["transpose"].dyad(axes, source)))
+    print("expanded ledger: 12 exact comparisons across the added recipe bodies")
 
 
 def main() raises:
@@ -184,3 +216,4 @@ def main() raises:
     print("take domain:", nonempty_take_checks, "nonempty and", empty_take_matches, "empty inputs")
     print("adverse controls: comparator sensitivity, copy length/negative counts, Boolean rejection")
     print("registry examples: dot, sum, mean, reshape monad, curtail monad, average dyad, literal dtypes")
+    extended_recipes()

@@ -712,7 +712,17 @@ native:scipy_special_softplus	lex	scipy_special_softplus
 native:scipy_special_xlog1py	lex	scipy_special_xlog1py
 native:scipy_special_xlogy	lex	scipy_special_xlogy
 recipe:square-reflex	parse	times reflex
+context:square-reflex:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (square))))))))))))))))
+context:square-reflex:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (times reflex))))))))))))))))
+recipe:square-atomic	parse	(times reflex) bind plus
+context:square-atomic:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (square)))))))))))))))
+context:square-atomic:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of ((times reflex) bind plus)))))))))))))))
 recipe:double-reflex	parse	plus reflex
+context:double-reflex:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (double))))))))))))))))
+context:double-reflex:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus reflex))))))))))))))))
+recipe:double-atomic	parse	(plus reflex) bind plus
+context:double-atomic:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (double)))))))))))))))
+context:double-atomic:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of ((plus reflex) bind plus)))))))))))))))
 recipe:leading-count	parse	head of (append bind 1) of shape
 recipe:count-vector-copy	parse	((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right
 recipe:transpose-gather:outShape	parse	(reverse of shape) source
@@ -734,6 +744,99 @@ recipe:transpose-take:colPart	parse	outCol times srcWidth
 recipe:transpose-take:sourceFlat	parse	colPart plus outRow
 recipe:transpose-take:indices	parse	outShape reshape sourceFlat
 recipe:transpose-take:result	parse	source numpy.take indices
+recipe:nand-via-and	parse	complement of and
+context:nand-via-and:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (square))))))))))))))))
+context:nand-via-and:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (complement of and))))))))))))))))
+recipe:nor-via-or	parse	complement of or
+context:nor-via-or:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (double))))))))))))))))
+context:nor-via-or:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (complement of or))))))))))))))))
+recipe:leading-count-no-append	parse	(head of shape) plus ((less bind 1) of head of shape of shape)
+context:leading-count-no-append:native	parse	minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (tally))))))))))))
+context:leading-count-no-append:expanded	parse	minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of ((head of shape) plus ((less bind 1) of head of shape of shape)))))))))))))
+recipe:mean-from-leading-count	parse	sum divide ((head of shape) plus ((less bind 1) of head of shape of shape))
+context:mean-from-leading-count:native	parse	minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (mean)))))))))))
+context:mean-from-leading-count:expanded	parse	minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (sum divide ((head of shape) plus ((less bind 1) of head of shape of shape)))))))))))))
+recipe:checked-copy:counts	parse	(curtail of shape of (ravel reshape (0 0 bind reshape))) controls
+recipe:checked-copy:scalarSource	parse	((0 bind equal) of head of shape of shape) source
+recipe:checked-copy:sourceItems	parse	(head of (append bind 1) of shape) source
+recipe:checked-copy:scalarFactor	parse	increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems
+recipe:checked-copy:bothArrays	parse	complement scalarSource or ((0 bind equal) of head of shape of shape) controls
+recipe:checked-copy:lengthGuard	parse	(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0
+recipe:checked-copy:total	parse	lengthGuard plus scalarFactor times plus insert counts
+recipe:checked-copy:arrayHasAtoms	parse	(complement scalarSource) and ((0 bind less) of (min insert) of shape) source
+recipe:checked-copy:scanLength	parse	sourceItems times arrayHasAtoms and 0 less total
+recipe:checked-copy:ends	parse	numpy.cumsum scanLength reshape counts
+recipe:checked-copy:sites	parse	increment iota scalarSource plus total times arrayHasAtoms
+recipe:checked-copy:indices	parse	ends numpy.searchsorted sites
+recipe:checked-copy:result	parse	total reshape indices gather source
+adapter:checked-copy	parse	right rank _ 1 _
+recipe:mean-from-checked-copy:counts	parse	(curtail of shape of (ravel reshape (0 0 bind reshape))) controls
+recipe:mean-from-checked-copy:scalarSource	parse	((0 bind equal) of head of shape of shape) source
+recipe:mean-from-checked-copy:sourceItems	parse	(head of (append bind 1) of shape) source
+recipe:mean-from-checked-copy:scalarFactor	parse	increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems
+recipe:mean-from-checked-copy:bothArrays	parse	complement scalarSource or ((0 bind equal) of head of shape of shape) controls
+recipe:mean-from-checked-copy:lengthGuard	parse	(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0
+recipe:mean-from-checked-copy:total	parse	lengthGuard plus scalarFactor times plus insert counts
+recipe:mean-from-checked-copy:arrayHasAtoms	parse	(complement scalarSource) and ((0 bind less) of (min insert) of shape) source
+recipe:mean-from-checked-copy:scanLength	parse	sourceItems times arrayHasAtoms and 0 less total
+recipe:mean-from-checked-copy:ends	parse	numpy.cumsum scanLength reshape counts
+recipe:mean-from-checked-copy:sites	parse	increment iota scalarSource plus total times arrayHasAtoms
+recipe:mean-from-checked-copy:indices	parse	ends numpy.searchsorted sites
+recipe:mean-from-checked-copy:result	parse	total reshape indices gather source
+recipe:mean-from-checked-copy:average	parse	(controls (plus insert) source) divide result
+adapter:mean-from-checked-copy	parse	right rank _ 1 _
+recipe:transpose-numpy-alias	parse	numpy.transpose
+recipe:transpose-packed:sourceShape	parse	shape source
+recipe:transpose-packed:nonempty	parse	times insert 0 less sourceShape
+recipe:transpose-packed:keep	parse	(1 less sourceShape) times nonempty
+recipe:transpose-packed:picked	parse	(minus plus insert keep) take numpy.argsort keep
+recipe:transpose-packed:compactShape	parse	(picked gather sourceShape) append nonempty
+recipe:transpose-packed:packed	parse	compactShape reshape ravel source
+recipe:transpose-packed:derived	parse	(reverse sourceShape) reshape ravel numpy.transpose packed
+recipe:transpose-gather-monad:sourceShape	parse	shape source
+recipe:transpose-gather-monad:axisRange	parse	iota shape sourceShape
+recipe:transpose-gather-monad:axisOrder	parse	reverse axisRange
+recipe:transpose-gather-monad:checkedUnit	parse	1
+recipe:transpose-gather-monad:outShape	parse	axisOrder gather sourceShape
+recipe:transpose-gather-monad:nonempty	parse	times insert 0 less sourceShape
+recipe:transpose-gather-monad:safeSource	parse	sourceShape times nonempty
+recipe:transpose-gather-monad:safeOut	parse	outShape times nonempty
+recipe:transpose-gather-monad:sourceStrides	parse	behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+recipe:transpose-gather-monad:outStrides	parse	behead reverse numpy.cumprod reverse (safeOut append 1)
+recipe:transpose-gather-monad:sourceSteps	parse	axisOrder gather sourceStrides
+recipe:transpose-gather-monad:sites	parse	iota times insert safeOut
+recipe:transpose-gather-monad:starts	parse	0 equal outStrides (residue table) sites
+recipe:transpose-gather-monad:counts	parse	(numpy.cumsum axis 1) (starts minus 0)
+recipe:transpose-gather-monad:coordinates	parse	outShape residue (counts minus 1)
+recipe:transpose-gather-monad:sourceIndices	parse	plus insert sourceSteps times coordinates
+recipe:transpose-gather-monad:derived	parse	outShape reshape sourceIndices gather ravel source
+recipe:transpose-gather-dyad:sourceShape	parse	shape source
+recipe:transpose-gather-dyad:axisRange	parse	iota shape sourceShape
+recipe:transpose-gather-dyad:normalAxes	parse	(ravel axes) gather axisRange
+recipe:transpose-gather-dyad:hits	parse	normalAxes (equal table) axisRange
+recipe:transpose-gather-dyad:axisCounts	parse	plus insert hits
+recipe:transpose-gather-dyad:checkedUnit	parse	(1 minus times insert axisCounts less 2) gather 1
+recipe:transpose-gather-dyad:priorities	parse	(iota shape normalAxes) plus head shape sourceShape
+recipe:transpose-gather-dyad:moveKeys	parse	plus insert priorities times hits
+recipe:transpose-gather-dyad:keepKeys	parse	axisRange times 0 equal axisCounts
+recipe:transpose-gather-dyad:axisOrder	parse	numpy.argsort keepKeys plus moveKeys
+recipe:transpose-gather-dyad:outShape	parse	axisOrder gather sourceShape
+recipe:transpose-gather-dyad:nonempty	parse	times insert 0 less sourceShape
+recipe:transpose-gather-dyad:safeSource	parse	sourceShape times nonempty
+recipe:transpose-gather-dyad:safeOut	parse	outShape times nonempty
+recipe:transpose-gather-dyad:sourceStrides	parse	behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+recipe:transpose-gather-dyad:outStrides	parse	behead reverse numpy.cumprod reverse (safeOut append 1)
+recipe:transpose-gather-dyad:sourceSteps	parse	axisOrder gather sourceStrides
+recipe:transpose-gather-dyad:sites	parse	iota times insert safeOut
+recipe:transpose-gather-dyad:starts	parse	0 equal outStrides (residue table) sites
+recipe:transpose-gather-dyad:counts	parse	(numpy.cumsum axis 1) (starts minus 0)
+recipe:transpose-gather-dyad:coordinates	parse	outShape residue (counts minus 1)
+recipe:transpose-gather-dyad:sourceIndices	parse	plus insert sourceSteps times coordinates
+recipe:transpose-gather-dyad:derived	parse	outShape reshape sourceIndices gather ravel source
+adapter:transpose-gather-dyad	parse	right rank _ 1 _
+recipe:fixed-axis-flipud	parse	numpy.flip axis 0
+recipe:fixed-axis-fliplr	parse	numpy.flip axis 1
+recipe:conjugate-via-real	parse	numpy.real
 control:dot	parse	dot
 control:dot-spelled	parse	+/ . *
 control:mean-monad	parse	mean

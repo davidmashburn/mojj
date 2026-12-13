@@ -1,5 +1,5 @@
 {
-  "base": "dfaf78e39e630286d4fe8e34b72ef220a701598c",
+  "base": "b476752456eb136f9d955a9a43071402b1e30dab",
   "counts": {
     "scientific_spellings": 121,
     "ordinary_word_candidates": 95,
@@ -14,7 +14,10 @@
     "sugar_targets": 7,
     "target_rows": 220,
     "baseline_leaves": 205,
-    "proposal_leaves": 197,
+    "withheld_targets": 8,
+    "retained_without_recipe_literals": 197,
+    "proposal_leaves": 200,
+    "unresolved_value_targets": 8,
     "unresolved_proposal_targets": 10
   },
   "targets": [
@@ -28,7 +31,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "CEILING_MAX/M",
@@ -43,7 +47,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "CEILING_MAX/D",
@@ -58,7 +63,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "CIRCLE/M",
@@ -70,7 +76,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "CIRCLE/D",
@@ -82,7 +89,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "COMPLEMENT/M",
@@ -95,7 +103,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "CURTAIL/M",
@@ -107,7 +116,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "DIAGONAL/M",
@@ -118,7 +128,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "DIVIDE/M",
@@ -130,7 +141,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "DIVIDE/D",
@@ -142,7 +154,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "DOUBLE/M",
@@ -156,8 +169,10 @@
       "baseline": "retained",
       "proposal": "bounded-substitution",
       "recipes": [
-        "double-reflex"
-      ]
+        "double-reflex",
+        "double-atomic"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "DOUBLE/D",
@@ -169,8 +184,11 @@
         "nor"
       ],
       "baseline": "retained",
-      "proposal": "uncovered",
-      "recipes": []
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "nor-via-or"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "DROP/M",
@@ -183,7 +201,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "DROP/D",
@@ -196,7 +215,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "EQUAL/D",
@@ -209,7 +229,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "FLOOR_MIN/M",
@@ -223,7 +244,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "FLOOR_MIN/D",
@@ -237,7 +259,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "GATHER/D",
@@ -249,7 +272,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "GREATER/D",
@@ -262,7 +286,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "GREATER_EQUAL/M",
@@ -276,7 +301,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "GREATER_EQUAL/D",
@@ -290,7 +316,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "HEAD/M",
@@ -303,7 +330,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "HEAD/D",
@@ -316,7 +344,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "IOTA/M",
@@ -328,7 +357,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "LAMINATE/M",
@@ -340,7 +370,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "LAMINATE/D",
@@ -352,7 +383,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "LEFT/M",
@@ -364,7 +396,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "LEFT/D",
@@ -376,7 +409,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "LESS/D",
@@ -389,7 +423,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "LESS_EQUAL/M",
@@ -403,7 +438,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "LESS_EQUAL/D",
@@ -417,7 +453,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "LOGARITHM/M",
@@ -430,7 +467,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "LOGARITHM/D",
@@ -443,7 +481,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "MAGNITUDE_RESIDUE/M",
@@ -456,7 +495,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "MAGNITUDE_RESIDUE/D",
@@ -469,7 +509,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "MATCH_HALVE/M",
@@ -482,7 +523,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "MATCH_HALVE/D",
@@ -495,7 +537,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "MATMUL/D",
@@ -506,7 +549,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "MINUS/M",
@@ -519,7 +563,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "MINUS/D",
@@ -532,7 +577,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_ADD/D",
@@ -543,7 +589,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_ARGSORT/M",
@@ -554,7 +601,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_AVERAGE/M",
@@ -565,7 +613,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_AVERAGE/D",
@@ -576,7 +625,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_CONVOLVE/D",
@@ -587,7 +637,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_CORRELATE/D",
@@ -598,7 +649,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_CUMPROD/M",
@@ -609,7 +661,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_CUMSUM/M",
@@ -620,7 +673,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_DIFF/M",
@@ -631,7 +685,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_DIVIDE/D",
@@ -642,7 +697,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_FLIP/M",
@@ -653,7 +709,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_FLIPLR/M",
@@ -664,7 +721,10 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [
+        "fixed-axis-fliplr"
+      ],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_FLIPUD/M",
@@ -675,7 +735,10 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [
+        "fixed-axis-flipud"
+      ],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_GRADIENT/M",
@@ -686,7 +749,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_MAX/M",
@@ -697,7 +761,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_MEAN/M",
@@ -708,7 +773,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_MIN/M",
@@ -719,7 +785,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_MULTIPLY/D",
@@ -730,7 +797,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_PROD/M",
@@ -741,7 +809,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_SEARCHSORTED/D",
@@ -752,7 +821,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_SORT/M",
@@ -763,7 +833,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_STD/M",
@@ -774,7 +845,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_SUBTRACT/D",
@@ -785,7 +857,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_SUM/M",
@@ -796,7 +869,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_TAKE/D",
@@ -807,7 +881,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_TAKE_ALONG_AXIS/D",
@@ -818,7 +893,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_TRANSPOSE/M",
@@ -829,7 +905,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_TRAPEZOID/M",
@@ -840,7 +917,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "NUMPY_VAR/M",
@@ -851,7 +929,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "OR/D",
@@ -863,7 +942,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "PLUS/M",
@@ -875,7 +955,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "PLUS/D",
@@ -887,7 +968,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "POWER/M",
@@ -900,7 +982,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "POWER/D",
@@ -913,7 +996,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "RAVEL_APPEND/M",
@@ -926,7 +1010,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "RAVEL_APPEND/D",
@@ -939,7 +1024,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "REVERSE_ROTATE/M",
@@ -952,7 +1038,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "REVERSE_ROTATE/D",
@@ -965,7 +1052,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "RIGHT/M",
@@ -978,7 +1066,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "RIGHT/D",
@@ -991,7 +1080,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID/M",
@@ -1002,7 +1092,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SCIPY_INTEGRATE_SIMPSON/M",
@@ -1013,7 +1104,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SCIPY_INTEGRATE_TRAPEZOID/M",
@@ -1024,7 +1116,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SCIPY_SPECIAL_LOGSUMEXP/M",
@@ -1035,7 +1128,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SCIPY_SPECIAL_LOG_SOFTMAX/M",
@@ -1046,7 +1140,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SCIPY_SPECIAL_SOFTMAX/M",
@@ -1057,7 +1152,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SHAPE_RESHAPE/M",
@@ -1070,7 +1166,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SHAPE_RESHAPE/D",
@@ -1083,7 +1180,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SOLVE/D",
@@ -1094,7 +1192,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SQRT/M",
@@ -1107,7 +1206,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SQRT/D",
@@ -1120,7 +1220,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "SQUARE/M",
@@ -1134,8 +1235,10 @@
       "baseline": "retained",
       "proposal": "bounded-substitution",
       "recipes": [
-        "square-reflex"
-      ]
+        "square-reflex",
+        "square-atomic"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "SQUARE/D",
@@ -1147,8 +1250,11 @@
         "square"
       ],
       "baseline": "retained",
-      "proposal": "uncovered",
-      "recipes": []
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "nand-via-and"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "STITCH/M",
@@ -1160,7 +1266,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "STITCH/D",
@@ -1172,7 +1279,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "TAIL/M",
@@ -1184,7 +1292,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "TALLY/M",
@@ -1199,7 +1308,16 @@
       "baseline": "retained",
       "proposal": "bounded-substitution",
       "recipes": [
-        "leading-count"
+        "leading-count",
+        "leading-count-no-append"
+      ],
+      "value_proposal": "certified-monadic-value",
+      "value_leaves": [
+        "HEAD/M",
+        "LESS/D",
+        "PLUS/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
       ]
     },
     {
@@ -1215,8 +1333,10 @@
       "baseline": "retained",
       "proposal": "bounded-substitution",
       "recipes": [
-        "count-vector-copy"
-      ]
+        "count-vector-copy",
+        "checked-copy"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "TIMES/M",
@@ -1228,7 +1348,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "TIMES/D",
@@ -1240,7 +1361,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "TRANSPOSE/M",
@@ -1254,8 +1376,12 @@
       "proposal": "bounded-substitution",
       "recipes": [
         "transpose-gather",
-        "transpose-take"
-      ]
+        "transpose-take",
+        "transpose-numpy-alias",
+        "transpose-packed",
+        "transpose-gather-monad"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "TRANSPOSE/D",
@@ -1266,8 +1392,11 @@
         "|:"
       ],
       "baseline": "retained",
-      "proposal": "uncovered",
-      "recipes": []
+      "proposal": "bounded-substitution",
+      "recipes": [
+        "transpose-gather-dyad"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "UNEQUAL/D",
@@ -1280,7 +1409,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_absolute/M",
@@ -1291,7 +1421,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_acosh/M",
@@ -1302,7 +1433,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_all/M",
@@ -1313,7 +1445,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_angle/M",
@@ -1324,7 +1457,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_any/M",
@@ -1335,7 +1469,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_arccos/M",
@@ -1346,7 +1481,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_arcsin/M",
@@ -1357,7 +1493,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_arctan/M",
@@ -1368,7 +1505,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_arctan2/D",
@@ -1379,7 +1517,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_argmax/M",
@@ -1390,7 +1529,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_argmin/M",
@@ -1401,7 +1541,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_asinh/M",
@@ -1412,7 +1553,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_atanh/M",
@@ -1423,7 +1565,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_cbrt/M",
@@ -1434,7 +1577,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_ceil/M",
@@ -1445,7 +1589,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_conjugate/M",
@@ -1456,7 +1601,10 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [
+        "conjugate-via-real"
+      ],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_copysign/D",
@@ -1467,7 +1615,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_cos/M",
@@ -1478,7 +1627,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_cosh/M",
@@ -1489,7 +1639,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_count_nonzero/M",
@@ -1500,7 +1651,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_deg2rad/M",
@@ -1511,7 +1663,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_exp/M",
@@ -1522,7 +1675,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_exp2/M",
@@ -1533,7 +1687,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_expm1/M",
@@ -1544,7 +1699,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_floor/M",
@@ -1555,7 +1711,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_fmod/D",
@@ -1566,7 +1723,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_heaviside/D",
@@ -1577,7 +1735,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_hypot/D",
@@ -1588,7 +1747,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_i0/M",
@@ -1599,7 +1759,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_imag/M",
@@ -1610,7 +1771,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_isfinite/M",
@@ -1621,7 +1783,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_isinf/M",
@@ -1632,7 +1795,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_isnan/M",
@@ -1643,7 +1807,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_isneginf/M",
@@ -1654,7 +1819,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_isposinf/M",
@@ -1665,7 +1831,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_log/M",
@@ -1676,7 +1843,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_log10/M",
@@ -1687,7 +1855,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_log1p/M",
@@ -1698,7 +1867,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_log2/M",
@@ -1709,7 +1879,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_logaddexp/D",
@@ -1720,7 +1891,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_logical_not/M",
@@ -1731,7 +1903,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_maximum/D",
@@ -1742,7 +1915,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_minimum/D",
@@ -1753,7 +1927,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_nan_to_num/M",
@@ -1764,7 +1939,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_nanmax/M",
@@ -1775,7 +1951,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_nanmean/M",
@@ -1786,7 +1963,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_nanmin/M",
@@ -1797,7 +1975,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_nanprod/M",
@@ -1808,7 +1987,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_nansum/M",
@@ -1819,7 +1999,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_negative/M",
@@ -1830,7 +2011,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_nextafter/D",
@@ -1841,7 +2023,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_positive/M",
@@ -1852,7 +2035,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_power/D",
@@ -1863,7 +2047,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_ptp/M",
@@ -1874,7 +2059,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_rad2deg/M",
@@ -1885,7 +2071,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_real/M",
@@ -1896,7 +2083,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_reciprocal/M",
@@ -1907,7 +2095,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_rint/M",
@@ -1918,7 +2107,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_sign/M",
@@ -1929,7 +2119,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_signbit/M",
@@ -1940,7 +2131,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_sin/M",
@@ -1951,7 +2143,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_sinc/M",
@@ -1962,7 +2155,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_sinh/M",
@@ -1973,7 +2167,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_spacing/M",
@@ -1984,7 +2179,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_sqrt/M",
@@ -1995,7 +2191,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_square/M",
@@ -2006,7 +2203,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_tan/M",
@@ -2017,7 +2215,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_tanh/M",
@@ -2028,7 +2227,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "numpy_trunc/M",
@@ -2039,7 +2239,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_cbrt/M",
@@ -2050,7 +2251,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_entr/M",
@@ -2061,7 +2263,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_erf/M",
@@ -2072,7 +2275,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_erfc/M",
@@ -2083,7 +2287,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_expit/M",
@@ -2094,7 +2299,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_exprel/M",
@@ -2105,7 +2311,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_i0/M",
@@ -2116,7 +2323,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_i0e/M",
@@ -2127,7 +2335,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_i1/M",
@@ -2138,7 +2347,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_i1e/M",
@@ -2149,7 +2359,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_log1p/M",
@@ -2160,7 +2371,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_log_expit/M",
@@ -2171,7 +2383,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_logit/M",
@@ -2182,7 +2395,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_ndtr/M",
@@ -2193,7 +2407,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_rel_entr/D",
@@ -2204,7 +2419,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_softplus/M",
@@ -2215,7 +2431,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_xlog1py/D",
@@ -2226,7 +2443,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "scipy_special_xlogy/D",
@@ -2237,7 +2455,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/ATOP/M",
@@ -2249,7 +2468,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/ATOP/D",
@@ -2261,7 +2481,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/AXIS/M",
@@ -2272,7 +2493,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/AXIS/D",
@@ -2283,7 +2505,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/BIND/M",
@@ -2295,7 +2518,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "modifier/BIND/D",
@@ -2307,7 +2531,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "modifier/COMPOSE/M",
@@ -2319,7 +2544,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "modifier/COMPOSE/D",
@@ -2331,7 +2557,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "modifier/DERIVATIVE/M",
@@ -2342,7 +2569,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/DOT/D",
@@ -2353,7 +2581,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/FLOOD/D",
@@ -2364,7 +2593,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/INSERT/M",
@@ -2377,7 +2607,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/INSERT/D",
@@ -2390,7 +2621,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/PREFIX/M",
@@ -2404,7 +2636,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/PREFIX/D",
@@ -2418,7 +2651,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/RANK/M",
@@ -2430,7 +2664,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/RANK/D",
@@ -2442,7 +2677,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/REFLEX/M",
@@ -2454,7 +2690,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "modifier/REFLEX/D",
@@ -2466,7 +2703,8 @@
       ],
       "baseline": "free-wiring",
       "proposal": "free-wiring",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "free-wiring"
     },
     {
       "id": "modifier/REPEAT/M",
@@ -2478,7 +2716,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/REPEAT/D",
@@ -2490,7 +2729,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/SUFFIX/M",
@@ -2503,7 +2743,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "modifier/SUFFIX/D",
@@ -2516,7 +2757,8 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": []
+      "recipes": [],
+      "value_proposal": "retained"
     },
     {
       "id": "cos/M",
@@ -2532,7 +2774,13 @@
         "literal/Int64/scalar/2"
       ],
       "recipes": [],
-      "unresolved_dependencies": []
+      "unresolved_dependencies": [],
+      "value_leaves": [
+        "CIRCLE/D",
+        "literal/Int64/scalar/2"
+      ],
+      "unresolved_value_dependencies": [],
+      "value_proposal": "syntax-expanded"
     },
     {
       "id": "dot/D",
@@ -2550,7 +2798,15 @@
         "modifier/INSERT/M"
       ],
       "recipes": [],
-      "unresolved_dependencies": []
+      "unresolved_dependencies": [],
+      "value_leaves": [
+        "PLUS/D",
+        "TIMES/D",
+        "modifier/DOT/D",
+        "modifier/INSERT/M"
+      ],
+      "unresolved_value_dependencies": [],
+      "value_proposal": "syntax-expanded"
     },
     {
       "id": "mean/M",
@@ -2560,17 +2816,30 @@
         "mean"
       ],
       "baseline": "syntax-expanded",
-      "proposal": "uncovered",
+      "proposal": "bounded-substitution",
       "leaves": [
         "DIVIDE/D",
         "PLUS/D",
         "TALLY/M",
         "modifier/INSERT/M"
       ],
-      "recipes": [],
+      "recipes": [
+        "mean-from-leading-count"
+      ],
       "unresolved_dependencies": [
         "TALLY/M"
-      ]
+      ],
+      "value_leaves": [
+        "DIVIDE/D",
+        "HEAD/M",
+        "LESS/D",
+        "PLUS/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ],
+      "unresolved_value_dependencies": [],
+      "value_proposal": "certified-monadic-value"
     },
     {
       "id": "mean/D",
@@ -2580,17 +2849,29 @@
         "mean"
       ],
       "baseline": "syntax-expanded",
-      "proposal": "uncovered",
+      "proposal": "bounded-substitution",
       "leaves": [
         "DIVIDE/D",
         "PLUS/D",
         "TALLY/D",
         "modifier/INSERT/D"
       ],
-      "recipes": [],
+      "recipes": [
+        "mean-from-checked-copy"
+      ],
       "unresolved_dependencies": [
         "TALLY/D"
-      ]
+      ],
+      "value_leaves": [
+        "DIVIDE/D",
+        "PLUS/D",
+        "TALLY/D",
+        "modifier/INSERT/D"
+      ],
+      "unresolved_value_dependencies": [
+        "TALLY/D"
+      ],
+      "value_proposal": "bounded-substitution"
     },
     {
       "id": "sin/M",
@@ -2606,7 +2887,13 @@
         "literal/Bool/scalar/1"
       ],
       "recipes": [],
-      "unresolved_dependencies": []
+      "unresolved_dependencies": [],
+      "value_leaves": [
+        "CIRCLE/D",
+        "literal/Bool/scalar/1"
+      ],
+      "unresolved_value_dependencies": [],
+      "value_proposal": "syntax-expanded"
     },
     {
       "id": "sum/M",
@@ -2622,7 +2909,13 @@
         "modifier/INSERT/M"
       ],
       "recipes": [],
-      "unresolved_dependencies": []
+      "unresolved_dependencies": [],
+      "value_leaves": [
+        "PLUS/D",
+        "modifier/INSERT/M"
+      ],
+      "unresolved_value_dependencies": [],
+      "value_proposal": "syntax-expanded"
     },
     {
       "id": "sum/D",
@@ -2638,13 +2931,20 @@
         "modifier/INSERT/D"
       ],
       "recipes": [],
-      "unresolved_dependencies": []
+      "unresolved_dependencies": [],
+      "value_leaves": [
+        "PLUS/D",
+        "modifier/INSERT/D"
+      ],
+      "unresolved_value_dependencies": [],
+      "value_proposal": "syntax-expanded"
     }
   ],
   "scope": {
     "literal_family": "All parser-admitted literal nouns and constant verbs remain allowed; only concrete literals introduced by named sugar or recipes enter finite leaf lists.",
     "modifier_targets": "Valence-specific schemas parameterized by their admitted verb/noun operands, not an enumeration of every derived verb.",
     "excluded": "Host APIs, CLI statement/control language, parser error text and resource exhaustion equivalence.",
+    "monadic_value_certificates": "Numeric outcomes and monadic rank on canonical dense nouns with representable intermediates. Mean optimizer bit checks use the pinned arm64 macOS build.",
     "candidate_is_sufficient": false,
     "minimality_proven": false
   },
@@ -2707,9 +3007,25 @@
       "id": "square-reflex",
       "target": "SQUARE/M",
       "phrase": "times reflex",
-      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
-      "evidence": "controls.mojo: arithmetic",
-      "limitations": "Operand rank and insertion identity are separate contracts. No full-domain elimination certificate.",
+      "domain": "Direct monadic calls on representable well-formed dense Bool, Int64 and Float64 nouns with available storage. Exact Float64 fixture bits are from the pinned arm64 macOS toolchain.",
+      "evidence": [
+        "../square-double.md",
+        "../square-double.mojo",
+        "controls.mojo"
+      ],
+      "limitations": "Reflex reports whole-noun rank. Checked overflow raises with a different diagnostic. Typed ArrayGrad rejects the reflex replacement. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "claim": "source-argument-and-fixtures",
+      "parser_context": {
+        "outer": "plus",
+        "native": "square",
+        "depth": 16
+      },
+      "form": "callable",
+      "reach": "direct-call",
+      "body_leaves": [
+        "TIMES/D"
+      ],
+      "adapter_leaves": [],
       "leaves": [
         "TIMES/D"
       ],
@@ -2717,12 +3033,59 @@
       "status": "bounded-substitution"
     },
     {
+      "id": "square-atomic",
+      "target": "SQUARE/M",
+      "phrase": "(times reflex) bind plus",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb\u2013verb bond and atomic identity plus.",
+      "evidence": [
+        "../square-double.md",
+        "../square-double.mojo",
+        "../square-double.mojj"
+      ],
+      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {
+        "outer": "plus",
+        "native": "square",
+        "depth": 15
+      },
+      "form": "callable",
+      "body_leaves": [
+        "PLUS/M",
+        "TIMES/D"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "PLUS/M",
+        "TIMES/D"
+      ],
+      "count": 2,
+      "status": "bounded-substitution"
+    },
+    {
       "id": "double-reflex",
       "target": "DOUBLE/M",
       "phrase": "plus reflex",
-      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
-      "evidence": "controls.mojo: arithmetic",
-      "limitations": "No full-domain or modifier-context elimination certificate.",
+      "domain": "Direct monadic calls on representable well-formed dense Bool, Int64 and Float64 nouns with available storage. Exact Float64 fixture bits are from the pinned arm64 macOS toolchain.",
+      "evidence": [
+        "../square-double.md",
+        "../square-double.mojo",
+        "controls.mojo"
+      ],
+      "limitations": "Reflex reports whole-noun rank. Checked overflow raises with a different diagnostic. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "claim": "source-argument-and-fixtures",
+      "parser_context": {
+        "outer": "plus",
+        "native": "double",
+        "depth": 16
+      },
+      "form": "callable",
+      "reach": "direct-call",
+      "body_leaves": [
+        "PLUS/D"
+      ],
+      "adapter_leaves": [],
       "leaves": [
         "PLUS/D"
       ],
@@ -2730,12 +3093,55 @@
       "status": "bounded-substitution"
     },
     {
+      "id": "double-atomic",
+      "target": "DOUBLE/M",
+      "phrase": "(plus reflex) bind plus",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb\u2013verb bond and atomic identity plus.",
+      "evidence": [
+        "../square-double.md",
+        "../square-double.mojo",
+        "../square-double.mojj"
+      ],
+      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {
+        "outer": "plus",
+        "native": "double",
+        "depth": 15
+      },
+      "form": "callable",
+      "body_leaves": [
+        "PLUS/D",
+        "PLUS/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "PLUS/D",
+        "PLUS/M"
+      ],
+      "count": 2,
+      "status": "bounded-substitution"
+    },
+    {
       "id": "leading-count",
       "target": "TALLY/M",
       "phrase": "head of (append bind 1) of shape",
       "domain": "Finite scalar, vector, matrix and empty-shape fixtures in controls.mojo, all three numeric dtypes.",
-      "evidence": "controls.mojo: tally",
+      "evidence": [
+        "controls.mojo"
+      ],
       "limitations": "Does not replace dyadic copy; no resource-limit or arbitrary-rank proof.",
+      "form": "callable",
+      "claim": "fixture-only",
+      "reach": "direct-call",
+      "body_leaves": [
+        "HEAD/M",
+        "RAVEL_APPEND/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "adapter_leaves": [],
       "leaves": [
         "HEAD/M",
         "RAVEL_APPEND/D",
@@ -2750,8 +3156,24 @@
       "target": "TALLY/D",
       "phrase": "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right",
       "domain": "Existing copy-gather.mojo assertions: 121 count vectors (length 0-4, entries 0-2), matrix widths 0-2, Bool/Int64/Float64; 1,089 cases.",
-      "evidence": "../copy-gather.mojo; ../copy-gather.mojj",
+      "evidence": [
+        "../copy-gather.mojo",
+        "../copy-gather.mojj"
+      ],
       "limitations": "Known invalid-count counterexamples: mismatched length and negative counts can succeed while native copy raises. Not a full-domain replacement.",
+      "form": "callable",
+      "claim": "fixture-only",
+      "reach": "direct-call",
+      "body_leaves": [
+        "GATHER/D",
+        "IOTA/M",
+        "LESS_EQUAL/D",
+        "PLUS/D",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M",
+        "modifier/PREFIX/M"
+      ],
+      "adapter_leaves": [],
       "leaves": [
         "GATHER/D",
         "IOTA/M",
@@ -2770,6 +3192,13 @@
       "arguments": [
         "source"
       ],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs).",
+      "evidence": [
+        "../transpose.mojj",
+        "controls.mojo"
+      ],
+      "limitations": "Rank two only; no arbitrary-axis dyad, public-domain equivalence, overflow or resource proof.",
+      "reach": "staged-direct",
       "steps": [
         [
           "outShape",
@@ -2808,9 +3237,24 @@
           "outShape reshape sourceFlat gather ravel source"
         ]
       ],
-      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs).",
-      "evidence": "../transpose.mojj; controls.mojo: transpose",
-      "limitations": "Rank two only; no arbitrary-axis dyad, public-domain equivalence, overflow or resource proof.",
+      "form": "staged",
+      "claim": "fixture-only",
+      "body_leaves": [
+        "DIVIDE/D",
+        "FLOOR_MIN/M",
+        "GATHER/D",
+        "IOTA/M",
+        "MAGNITUDE_RESIDUE/D",
+        "PLUS/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TAIL/M",
+        "TIMES/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [],
       "leaves": [
         "DIVIDE/D",
         "FLOOR_MIN/M",
@@ -2835,6 +3279,13 @@
       "arguments": [
         "source"
       ],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs, including 21 empty cases).",
+      "evidence": [
+        "../take-vs-gather.mojj",
+        "controls.mojo"
+      ],
+      "limitations": "Rank two and the finite fixtures only. Does not eliminate gather or ravel from the rest of the language; no full-domain substitution.",
+      "reach": "staged-direct",
       "steps": [
         [
           "outShape",
@@ -2877,9 +3328,23 @@
           "source numpy.take indices"
         ]
       ],
-      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs, including 21 empty cases).",
-      "evidence": "../take-vs-gather.mojj; controls.mojo: transpose",
-      "limitations": "Rank two and the finite fixtures only. Does not eliminate gather or ravel from the rest of the language; no full-domain substitution.",
+      "form": "staged",
+      "claim": "fixture-only",
+      "body_leaves": [
+        "DIVIDE/D",
+        "FLOOR_MIN/M",
+        "IOTA/M",
+        "MAGNITUDE_RESIDUE/D",
+        "NUMPY_TAKE/D",
+        "PLUS/D",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TAIL/M",
+        "TIMES/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [],
       "leaves": [
         "DIVIDE/D",
         "FLOOR_MIN/M",
@@ -2896,6 +3361,961 @@
       ],
       "count": 12,
       "status": "bounded-substitution"
+    },
+    {
+      "id": "nand-via-and",
+      "target": "SQUARE/D",
+      "phrase": "complement of and",
+      "claim": "source-argument-and-fixtures",
+      "domain": "Direct dyadic calls on well-formed dense Bool, Int64 and Float64 nouns. Shares Boolean validation, prefix agreement, accepted empty results and checked failures.",
+      "evidence": [
+        "../square-double.md",
+        "../square-double.mojo",
+        "../square-double.mojj"
+      ],
+      "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {
+        "outer": "plus",
+        "native": "square",
+        "depth": 16
+      },
+      "form": "callable",
+      "reach": "direct-call",
+      "body_leaves": [
+        "AND/D",
+        "COMPLEMENT/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "AND/D",
+        "COMPLEMENT/M"
+      ],
+      "count": 2,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "nor-via-or",
+      "target": "DOUBLE/D",
+      "phrase": "complement of or",
+      "claim": "source-argument-and-fixtures",
+      "domain": "Direct dyadic calls on well-formed dense Bool, Int64 and Float64 nouns. Shares Boolean validation, prefix agreement, accepted empty results and checked failures.",
+      "evidence": [
+        "../square-double.md",
+        "../square-double.mojo",
+        "../square-double.mojj"
+      ],
+      "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {
+        "outer": "plus",
+        "native": "double",
+        "depth": 16
+      },
+      "form": "callable",
+      "reach": "direct-call",
+      "body_leaves": [
+        "COMPLEMENT/M",
+        "OR/D"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "COMPLEMENT/M",
+        "OR/D"
+      ],
+      "count": 2,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "leading-count-no-append",
+      "target": "TALLY/M",
+      "phrase": "(head of shape) plus ((less bind 1) of head of shape of shape)",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns, including scalars, typed empties, arbitrary rank and maximum leading extent. Shares whole-noun monadic rank and absence of a Float64 monad kernel.",
+      "evidence": [
+        "../tally-mean.md",
+        "../tally-mean.mojo",
+        "../tally.mojj"
+      ],
+      "limitations": "Descriptions and dyadic operand ranks differ. The candidate reads additional rank metadata. Allocation failures are outside the proof.",
+      "parser_context": {
+        "outer": "minus",
+        "native": "tally",
+        "depth": 12
+      },
+      "value_certified": true,
+      "form": "callable",
+      "body_leaves": [
+        "HEAD/M",
+        "LESS/D",
+        "PLUS/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "HEAD/M",
+        "LESS/D",
+        "PLUS/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "count": 5,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "mean-from-leading-count",
+      "target": "mean/M",
+      "phrase": "sum divide ((head of shape) plus ((less bind 1) of head of shape of shape))",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns. Preserves the original monadic right fold and division, checked failures and whole-noun rank.",
+      "evidence": [
+        "../tally-mean.md",
+        "../tally-mean.mojo",
+        "../mean-tally.mojj"
+      ],
+      "limitations": "Optimizer fixtures cover selected compositions on the pinned arm64 macOS build. Descriptions and resource behavior can differ.",
+      "parser_context": {
+        "outer": "minus",
+        "native": "mean",
+        "depth": 11
+      },
+      "value_certified": true,
+      "form": "callable",
+      "body_leaves": [
+        "DIVIDE/D",
+        "HEAD/M",
+        "LESS/D",
+        "PLUS/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "DIVIDE/D",
+        "HEAD/M",
+        "LESS/D",
+        "PLUS/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ],
+      "count": 7,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "checked-copy",
+      "target": "TALLY/D",
+      "arguments": [
+        "controls",
+        "source"
+      ],
+      "trial": {
+        "file": "copy-checked.mojj",
+        "block": 0
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Direct scalar and vector count cells with representable intermediates. Uses native count conversion, length checks and checked totals; typed rank lift replays count frames, padding and empty prototypes. The checked nonnegative total bounds every prefix sum, including the retained wrapping scan.",
+      "evidence": [
+        "../copy-checked.md",
+        "../copy-checked.mojj",
+        "../copy-checked.py",
+        "../copy-checked.mojo"
+      ],
+      "limitations": "A dense Int64 position vector can exceed Int.MAX // 8 while the native Bool result's byte count fits. The tested single-expression expansions exceeded the parser's 512-byte input limit. Rank control is billed, with the typed wrapper supplying composition around the staged body. Error diagnostics differ.",
+      "steps": [
+        [
+          "counts",
+          "(curtail of shape of (ravel reshape (0 0 bind reshape))) controls"
+        ],
+        [
+          "scalarSource",
+          "((0 bind equal) of head of shape of shape) source"
+        ],
+        [
+          "sourceItems",
+          "(head of (append bind 1) of shape) source"
+        ],
+        [
+          "scalarFactor",
+          "increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems"
+        ],
+        [
+          "bothArrays",
+          "complement scalarSource or ((0 bind equal) of head of shape of shape) controls"
+        ],
+        [
+          "lengthGuard",
+          "(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0"
+        ],
+        [
+          "total",
+          "lengthGuard plus scalarFactor times plus insert counts"
+        ],
+        [
+          "arrayHasAtoms",
+          "(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"
+        ],
+        [
+          "scanLength",
+          "sourceItems times arrayHasAtoms and 0 less total"
+        ],
+        [
+          "ends",
+          "numpy.cumsum scanLength reshape counts"
+        ],
+        [
+          "sites",
+          "increment iota scalarSource plus total times arrayHasAtoms"
+        ],
+        [
+          "indices",
+          "ends numpy.searchsorted sites"
+        ],
+        [
+          "result",
+          "total reshape indices gather source"
+        ]
+      ],
+      "form": "staged",
+      "body_leaves": [
+        "AND/D",
+        "COMPLEMENT/M",
+        "CURTAIL/M",
+        "EQUAL/D",
+        "FLOOR_MIN/D",
+        "GATHER/D",
+        "GREATER_EQUAL/M",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "LESS_EQUAL/M",
+        "NUMPY_CUMSUM/M",
+        "NUMPY_SEARCHSORTED/D",
+        "OR/D",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "UNEQUAL/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Bool/vector[2]/0,0",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/RANK/D"
+      ],
+      "leaves": [
+        "AND/D",
+        "COMPLEMENT/M",
+        "CURTAIL/M",
+        "EQUAL/D",
+        "FLOOR_MIN/D",
+        "GATHER/D",
+        "GREATER_EQUAL/M",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "LESS_EQUAL/M",
+        "NUMPY_CUMSUM/M",
+        "NUMPY_SEARCHSORTED/D",
+        "OR/D",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "UNEQUAL/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Bool/vector[2]/0,0",
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "count": 27,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "mean-from-checked-copy",
+      "target": "mean/D",
+      "arguments": [
+        "controls",
+        "source"
+      ],
+      "extends": "checked-copy",
+      "rank_adapter": "right rank _ 1 _",
+      "reach": "staged-cell",
+      "domain": "Recomposition of the addition table divided by staged copy, with six exact successes and five rejection controls.",
+      "evidence": [
+        "../copy-checked.md",
+        "../copy-checked.mojo"
+      ],
+      "limitations": "Inherits copy's dense-position and callable bounds. In the typed replay the rank adapter belongs to the denominator, not the whole mean fork. Diagnostics may differ.",
+      "steps": [
+        [
+          "counts",
+          "(curtail of shape of (ravel reshape (0 0 bind reshape))) controls"
+        ],
+        [
+          "scalarSource",
+          "((0 bind equal) of head of shape of shape) source"
+        ],
+        [
+          "sourceItems",
+          "(head of (append bind 1) of shape) source"
+        ],
+        [
+          "scalarFactor",
+          "increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems"
+        ],
+        [
+          "bothArrays",
+          "complement scalarSource or ((0 bind equal) of head of shape of shape) controls"
+        ],
+        [
+          "lengthGuard",
+          "(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0"
+        ],
+        [
+          "total",
+          "lengthGuard plus scalarFactor times plus insert counts"
+        ],
+        [
+          "arrayHasAtoms",
+          "(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"
+        ],
+        [
+          "scanLength",
+          "sourceItems times arrayHasAtoms and 0 less total"
+        ],
+        [
+          "ends",
+          "numpy.cumsum scanLength reshape counts"
+        ],
+        [
+          "sites",
+          "increment iota scalarSource plus total times arrayHasAtoms"
+        ],
+        [
+          "indices",
+          "ends numpy.searchsorted sites"
+        ],
+        [
+          "result",
+          "total reshape indices gather source"
+        ],
+        [
+          "average",
+          "(controls (plus insert) source) divide result"
+        ]
+      ],
+      "form": "staged",
+      "claim": "fixture-only",
+      "body_leaves": [
+        "AND/D",
+        "COMPLEMENT/M",
+        "CURTAIL/M",
+        "DIVIDE/D",
+        "EQUAL/D",
+        "FLOOR_MIN/D",
+        "GATHER/D",
+        "GREATER_EQUAL/M",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "LESS_EQUAL/M",
+        "NUMPY_CUMSUM/M",
+        "NUMPY_SEARCHSORTED/D",
+        "OR/D",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "UNEQUAL/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Bool/vector[2]/0,0",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/RANK/D"
+      ],
+      "leaves": [
+        "AND/D",
+        "COMPLEMENT/M",
+        "CURTAIL/M",
+        "DIVIDE/D",
+        "EQUAL/D",
+        "FLOOR_MIN/D",
+        "GATHER/D",
+        "GREATER_EQUAL/M",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "LESS_EQUAL/M",
+        "NUMPY_CUMSUM/M",
+        "NUMPY_SEARCHSORTED/D",
+        "OR/D",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "UNEQUAL/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Bool/vector[2]/0,0",
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "count": 29,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-numpy-alias",
+      "target": "TRANSPOSE/M",
+      "phrase": "numpy.transpose",
+      "domain": "Restricted native NumPy reversal witness on tested rank and shape inputs. Shares the underlying permutation routine.",
+      "evidence": [
+        "../transpose_basis_cells.mojo"
+      ],
+      "limitations": "Rejects rank 65 and the huge empty [0, Int.MAX, 2] native transpose accepts. A rank-64 wrapper preserves a leading axis that native transpose moves.",
+      "form": "callable",
+      "claim": "fixture-only",
+      "reach": "direct-call",
+      "body_leaves": [
+        "NUMPY_TRANSPOSE/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "NUMPY_TRANSPOSE/M"
+      ],
+      "count": 1,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-packed",
+      "target": "TRANSPOSE/M",
+      "arguments": [
+        "source"
+      ],
+      "trial": {
+        "file": "transpose-basis-packed.mojj",
+        "block": 0
+      },
+      "typed_replay": {
+        "file": "../transpose_basis_cells.mojo",
+        "entry": "def packed_monad(source: Noun) raises -> Noun:"
+      },
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-direct",
+      "domain": "Canonical owned dense Bool, Int64 and Float64 nouns when all intermediates fit. Removes singleton axes before reversal, bounding nonempty packed rank by 63. Packs empty input as [0].",
+      "evidence": [
+        "../transpose-basis-packed.mojj",
+        "../transpose_basis_cells.mojo"
+      ],
+      "limitations": "Staged with extra copies. Uses the retained NumPy permutation kernel. Accepts a malformed scalar with inactive storage that native transpose rejects.",
+      "steps": [
+        [
+          "sourceShape",
+          "shape source"
+        ],
+        [
+          "nonempty",
+          "times insert 0 less sourceShape"
+        ],
+        [
+          "keep",
+          "(1 less sourceShape) times nonempty"
+        ],
+        [
+          "picked",
+          "(minus plus insert keep) take numpy.argsort keep"
+        ],
+        [
+          "compactShape",
+          "(picked gather sourceShape) append nonempty"
+        ],
+        [
+          "packed",
+          "compactShape reshape ravel source"
+        ],
+        [
+          "derived",
+          "(reverse sourceShape) reshape ravel numpy.transpose packed"
+        ]
+      ],
+      "form": "staged",
+      "body_leaves": [
+        "GATHER/D",
+        "HEAD/D",
+        "LESS/D",
+        "MINUS/M",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_TRANSPOSE/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "GATHER/D",
+        "HEAD/D",
+        "LESS/D",
+        "MINUS/M",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_TRANSPOSE/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ],
+      "count": 16,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-gather-monad",
+      "target": "TRANSPOSE/M",
+      "arguments": [
+        "source"
+      ],
+      "trial": {
+        "file": "transpose-basis-cells.mojj",
+        "block": 4
+      },
+      "typed_replay": {
+        "file": "../transpose_basis_cells.mojo",
+        "entry": "def monad(source: Noun) raises -> Noun:",
+        "tail": "def permute(mut env: Session) raises -> Noun:",
+        "tail_start": "outShape"
+      },
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-direct",
+      "domain": "Staged row-major gather on canonical dense nouns with representable intermediates. Masks strides for empty input and avoids Float64 division when deriving integer coordinates.",
+      "evidence": [
+        "../transpose-basis-cells.mojj",
+        "../transpose_basis_cells.mojo"
+      ],
+      "limitations": "Materializes rank-by-atom Int64 tables. The table for shape [1, 2^60-1] exceeds the signed byte-count bound even though the Int64 source fits on paper. Accepts a malformed scalar native transpose rejects.",
+      "steps": [
+        [
+          "sourceShape",
+          "shape source"
+        ],
+        [
+          "axisRange",
+          "iota shape sourceShape"
+        ],
+        [
+          "axisOrder",
+          "reverse axisRange"
+        ],
+        [
+          "checkedUnit",
+          "1"
+        ],
+        [
+          "outShape",
+          "axisOrder gather sourceShape"
+        ],
+        [
+          "nonempty",
+          "times insert 0 less sourceShape"
+        ],
+        [
+          "safeSource",
+          "sourceShape times nonempty"
+        ],
+        [
+          "safeOut",
+          "outShape times nonempty"
+        ],
+        [
+          "sourceStrides",
+          "behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"
+        ],
+        [
+          "outStrides",
+          "behead reverse numpy.cumprod reverse (safeOut append 1)"
+        ],
+        [
+          "sourceSteps",
+          "axisOrder gather sourceStrides"
+        ],
+        [
+          "sites",
+          "iota times insert safeOut"
+        ],
+        [
+          "starts",
+          "0 equal outStrides (residue table) sites"
+        ],
+        [
+          "counts",
+          "(numpy.cumsum axis 1) (starts minus 0)"
+        ],
+        [
+          "coordinates",
+          "outShape residue (counts minus 1)"
+        ],
+        [
+          "sourceIndices",
+          "plus insert sourceSteps times coordinates"
+        ],
+        [
+          "derived",
+          "outShape reshape sourceIndices gather ravel source"
+        ]
+      ],
+      "form": "staged",
+      "body_leaves": [
+        "DROP/M",
+        "EQUAL/D",
+        "GATHER/D",
+        "IOTA/M",
+        "LESS/D",
+        "MAGNITUDE_RESIDUE/D",
+        "MINUS/D",
+        "NUMPY_CUMPROD/M",
+        "NUMPY_CUMSUM/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/AXIS/M",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "DROP/M",
+        "EQUAL/D",
+        "GATHER/D",
+        "IOTA/M",
+        "LESS/D",
+        "MAGNITUDE_RESIDUE/D",
+        "MINUS/D",
+        "NUMPY_CUMPROD/M",
+        "NUMPY_CUMSUM/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/AXIS/M",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M"
+      ],
+      "count": 21,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-gather-dyad",
+      "target": "TRANSPOSE/D",
+      "arguments": [
+        "axes",
+        "source"
+      ],
+      "trial": {
+        "file": "transpose-basis-cells.mojj",
+        "block": 0
+      },
+      "typed_replay": {
+        "file": "../transpose_basis_cells.mojo",
+        "entry": "def dyad(axes: Noun, source: Noun) raises -> Noun:",
+        "tail": "def permute(mut env: Session) raises -> Noun:",
+        "tail_start": "outShape"
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Scalar and vector axis cells using native gather conversion, signed axes and duplicate checks. Moves listed axes to the end in control order. Typed rank lift exercises framed controls, padded cells, empty prototypes and selected modifier cases.",
+      "evidence": [
+        "../transpose-basis-cells.mojj",
+        "../transpose_basis_cells.mojo"
+      ],
+      "limitations": "Stages require dense rank-by-atom and axis-by-control tables. Unequal same-sign Float64 controls require min(abs(value), abs(nearest)) > (1 - 2^-44) * max(abs(value), abs(nearest)); both signed zeros pass by equality and nonzero controls rounded to zero fail. The signed range still applies. The billed rank runs in a typed wrapper. Accepts a malformed scalar native transpose rejects. Diagnostics can differ.",
+      "steps": [
+        [
+          "sourceShape",
+          "shape source"
+        ],
+        [
+          "axisRange",
+          "iota shape sourceShape"
+        ],
+        [
+          "normalAxes",
+          "(ravel axes) gather axisRange"
+        ],
+        [
+          "hits",
+          "normalAxes (equal table) axisRange"
+        ],
+        [
+          "axisCounts",
+          "plus insert hits"
+        ],
+        [
+          "checkedUnit",
+          "(1 minus times insert axisCounts less 2) gather 1"
+        ],
+        [
+          "priorities",
+          "(iota shape normalAxes) plus head shape sourceShape"
+        ],
+        [
+          "moveKeys",
+          "plus insert priorities times hits"
+        ],
+        [
+          "keepKeys",
+          "axisRange times 0 equal axisCounts"
+        ],
+        [
+          "axisOrder",
+          "numpy.argsort keepKeys plus moveKeys"
+        ],
+        [
+          "outShape",
+          "axisOrder gather sourceShape"
+        ],
+        [
+          "nonempty",
+          "times insert 0 less sourceShape"
+        ],
+        [
+          "safeSource",
+          "sourceShape times nonempty"
+        ],
+        [
+          "safeOut",
+          "outShape times nonempty"
+        ],
+        [
+          "sourceStrides",
+          "behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"
+        ],
+        [
+          "outStrides",
+          "behead reverse numpy.cumprod reverse (safeOut append 1)"
+        ],
+        [
+          "sourceSteps",
+          "axisOrder gather sourceStrides"
+        ],
+        [
+          "sites",
+          "iota times insert safeOut"
+        ],
+        [
+          "starts",
+          "0 equal outStrides (residue table) sites"
+        ],
+        [
+          "counts",
+          "(numpy.cumsum axis 1) (starts minus 0)"
+        ],
+        [
+          "coordinates",
+          "outShape residue (counts minus 1)"
+        ],
+        [
+          "sourceIndices",
+          "plus insert sourceSteps times coordinates"
+        ],
+        [
+          "derived",
+          "outShape reshape sourceIndices gather ravel source"
+        ]
+      ],
+      "form": "staged",
+      "body_leaves": [
+        "DROP/M",
+        "EQUAL/D",
+        "GATHER/D",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "MAGNITUDE_RESIDUE/D",
+        "MINUS/D",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_CUMPROD/M",
+        "NUMPY_CUMSUM/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Int64/scalar/2",
+        "modifier/AXIS/M",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/RANK/D"
+      ],
+      "leaves": [
+        "DROP/M",
+        "EQUAL/D",
+        "GATHER/D",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "MAGNITUDE_RESIDUE/D",
+        "MINUS/D",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_CUMPROD/M",
+        "NUMPY_CUMSUM/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "literal/Int64/scalar/2",
+        "modifier/AXIS/M",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "count": 26,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "fixed-axis-flipud",
+      "target": "NUMPY_FLIPUD/M",
+      "phrase": "numpy.flip axis 0",
+      "conditional": "fixed-axis",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "The native helper and parsed fixed-axis form share validation, permutation, whole-noun rank and default specialization hooks. Includes native invalid-rank outcomes.",
+      "evidence": [
+        "../flip-fixed-axis.mojj",
+        "../flip-fixed-axis.mojo",
+        "../flip-fixed-axis.py",
+        "../../../../src/mojj/numpy_flip.mojo",
+        "../../../../src/mojj/_numpy_verbs.mojo"
+      ],
+      "limitations": "Count assumes named semantic delegation with original parser spellings and descriptions preserved. Inline expansion of a balanced expression with 22 native occurrences exceeds the 64-node parser budget.",
+      "form": "callable",
+      "body_leaves": [
+        "NUMPY_FLIP/M",
+        "literal/Bool/scalar/0",
+        "modifier/AXIS/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "NUMPY_FLIP/M",
+        "literal/Bool/scalar/0",
+        "modifier/AXIS/M"
+      ],
+      "count": 3,
+      "status": "conditional-substitution"
+    },
+    {
+      "id": "fixed-axis-fliplr",
+      "target": "NUMPY_FLIPLR/M",
+      "phrase": "numpy.flip axis 1",
+      "conditional": "fixed-axis",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "The native helper and parsed fixed-axis form share validation, permutation, whole-noun rank and default specialization hooks. Includes native invalid-rank outcomes.",
+      "evidence": [
+        "../flip-fixed-axis.mojj",
+        "../flip-fixed-axis.mojo",
+        "../flip-fixed-axis.py",
+        "../../../../src/mojj/numpy_flip.mojo",
+        "../../../../src/mojj/_numpy_verbs.mojo"
+      ],
+      "limitations": "Count assumes named semantic delegation with original parser spellings and descriptions preserved. Inline expansion changes expression structure and name-bearing diagnostics.",
+      "form": "callable",
+      "body_leaves": [
+        "NUMPY_FLIP/M",
+        "literal/Bool/scalar/1",
+        "modifier/AXIS/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "NUMPY_FLIP/M",
+        "literal/Bool/scalar/1",
+        "modifier/AXIS/M"
+      ],
+      "count": 3,
+      "status": "conditional-substitution"
+    },
+    {
+      "id": "conjugate-via-real",
+      "target": "numpy_conjugate/M",
+      "phrase": "numpy.real",
+      "conditional": "scientific-identity",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Both scientific verbs use the Float64 unary wrapper and identity kernels, with matching rank, scalar hooks, bit transport, validation, and contextual admission.",
+      "evidence": [
+        "../real-conjugate.mojj",
+        "../real-conjugate.mojo",
+        "../../../../src/mojj/numpy_unary.mojo",
+        "../../../../src/mojj/_unary_word.mojo"
+      ],
+      "limitations": "The named-delegation count preserves parser spellings, serialized registry identities, descriptions and diagnostics. The related identity numpy.positive admits symbolic derivative, while numpy.real rejects it.",
+      "form": "callable",
+      "body_leaves": [
+        "numpy_real/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "numpy_real/M"
+      ],
+      "count": 1,
+      "status": "conditional-substitution"
     }
   ],
   "controls": [
@@ -3095,8 +4515,61 @@
       "TIMES/D",
       "literal/Bool/scalar/1",
       "modifier/INSERT/M"
+    ],
+    "arithmetic-direct": [
+      "AND/D",
+      "COMPLEMENT/M",
+      "OR/D",
+      "PLUS/D",
+      "TIMES/D"
+    ],
+    "arithmetic-atomic-monads": [
+      "PLUS/D",
+      "PLUS/M",
+      "TIMES/D"
     ]
   },
+  "conditional_fixed_axis": {
+    "targets": [
+      "NUMPY_FLIPLR/M",
+      "NUMPY_FLIPUD/M"
+    ],
+    "leaves": [
+      "NUMPY_FLIP/M",
+      "literal/Bool/scalar/0",
+      "literal/Bool/scalar/1",
+      "modifier/AXIS/M"
+    ],
+    "counts": {
+      "baseline": 204,
+      "without_recipe_literals": 196,
+      "expanded": 198
+    }
+  },
+  "conditional_named_delegations": {
+    "targets": [
+      "NUMPY_FLIPLR/M",
+      "NUMPY_FLIPUD/M",
+      "numpy_conjugate/M"
+    ],
+    "leaves": [
+      "NUMPY_FLIP/M",
+      "literal/Bool/scalar/0",
+      "literal/Bool/scalar/1",
+      "modifier/AXIS/M",
+      "numpy_real/M"
+    ],
+    "counts": {
+      "baseline": 203,
+      "without_recipe_literals": 195,
+      "expanded": 197
+    }
+  },
+  "proposal_recipe_literals": [
+    "literal/Bool/scalar/0",
+    "literal/Bool/vector[2]/0,0",
+    "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000"
+  ],
   "baseline_leaves": [
     "AND/D",
     "CEILING_MAX/D",
@@ -3396,7 +4869,10 @@
     "TIMES/D",
     "TIMES/M",
     "UNEQUAL/D",
+    "literal/Bool/scalar/0",
     "literal/Bool/scalar/1",
+    "literal/Bool/vector[2]/0,0",
+    "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
     "literal/Int64/scalar/2",
     "modifier/ATOP/D",
     "modifier/ATOP/M",
@@ -3514,6 +4990,16 @@
     "TRANSPOSE/M",
     "mean/D",
     "mean/M"
+  ],
+  "unresolved_value_targets": [
+    "DOUBLE/D",
+    "DOUBLE/M",
+    "SQUARE/D",
+    "SQUARE/M",
+    "TALLY/D",
+    "TRANSPOSE/D",
+    "TRANSPOSE/M",
+    "mean/D"
   ],
   "inventory": {
     "rows": [

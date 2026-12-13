@@ -1,12 +1,21 @@
 test_aliases_share_identity_and_valences (__main__.LedgerControls.test_aliases_share_identity_and_valences) ... ok
+test_certified_monadic_values_preserve_original_sugar_dependencies (__main__.LedgerControls.test_certified_monadic_values_preserve_original_sugar_dependencies) ... ok
+test_conditional_fixed_axis_flip_union (__main__.LedgerControls.test_conditional_fixed_axis_flip_union) ... ok
+test_fail_closed_for_recipe_cycles (__main__.LedgerControls.test_fail_closed_for_recipe_cycles) ... ok
 test_fail_closed_for_unhandled_syntax_and_host_nouns (__main__.LedgerControls.test_fail_closed_for_unhandled_syntax_and_host_nouns) ... ok
 test_inventory_reconciliation (__main__.LedgerControls.test_inventory_reconciliation) ... ok
 test_literals_bill_dtype_shape_and_float_bits (__main__.LedgerControls.test_literals_bill_dtype_shape_and_float_bits) ... ok
+test_manifest_pins_recipe_evidence_and_direct_runtime_dependencies (__main__.LedgerControls.test_manifest_pins_recipe_evidence_and_direct_runtime_dependencies) ... ok
 test_modifier_expansion_and_valence (__main__.LedgerControls.test_modifier_expansion_and_valence) ... ok
 test_parser_population_and_snapshot (__main__.LedgerControls.test_parser_population_and_snapshot) ... ok
 test_recipe_unions_and_candidate_gaps (__main__.LedgerControls.test_recipe_unions_and_candidate_gaps) ... ok
+test_reproduction_detects_crlf_changes (__main__.LedgerControls.test_reproduction_detects_crlf_changes) ... ok
+test_stage_and_rank_adapter_costs (__main__.LedgerControls.test_stage_and_rank_adapter_costs) ... ok
+test_typed_transpose_drift_fails_before_billing (__main__.LedgerControls.test_typed_transpose_drift_fails_before_billing) ... ok
+test_typed_transpose_proof_cannot_be_omitted (__main__.LedgerControls.test_typed_transpose_proof_cannot_be_omitted) ... ok
+test_withholding_rejects_non_leaf_verb_targets (__main__.LedgerControls.test_withholding_rejects_non_leaf_verb_targets) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.007s
+Ran 16 tests in 0.046s
 
 OK

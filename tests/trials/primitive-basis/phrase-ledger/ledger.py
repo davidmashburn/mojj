@@ -18,7 +18,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-BASE = "dfaf78e39e630286d4fe8e34b72ef220a701598c"
+BASE = "b476752456eb136f9d955a9a43071402b1e30dab"
 SYNTAX = ROOT / "src/mojj/_syntax.mojo"
 
 
@@ -32,7 +32,26 @@ class Status(str, Enum):
     FREE = "free-wiring"
     EXPANDED = "syntax-expanded"
     BOUNDED = "bounded-substitution"
+    CONDITIONAL = "conditional-substitution"
+    CERTIFIED_VALUE = "certified-monadic-value"
     UNCOVERED = "uncovered"
+
+
+class Evidence(str, Enum):
+    FIXTURE = "fixture-only"
+    SOURCE = "source-argument-and-fixtures"
+
+
+class Delegation(str, Enum):
+    FIXED_AXIS = "fixed-axis"
+    SCIENTIFIC_IDENTITY = "scientific-identity"
+
+
+class Reach(str, Enum):
+    DIRECT = "direct-call"
+    MONADIC = "monadic-contexts"
+    CELL = "staged-cell"
+    STAGED = "staged-direct"
 
 
 # Reviewed signatures, not inferred from one successful or failing input.
@@ -84,6 +103,7 @@ SIGNATURE_SOURCES = [
     "src/mojj/_axis_reductions.mojo", "src/mojj/_predicate_words.mojo",
     "src/mojj/_scientific_dyad_words.mojo",
 ]
+REQUIRED_TYPED_REPLAYS = frozenset({"transpose-packed", "transpose-gather-monad", "transpose-gather-dyad"})
 
 
 @dataclass
@@ -135,9 +155,130 @@ def requests_for(ordinary, scientific, symbols, config):
         else:
             for name, phrase in recipe["steps"]:
                 requests["recipe:" + recipe["id"] + ":" + name] = ("parse", phrase)
+        if "rank_adapter" in recipe:
+            requests["adapter:" + recipe["id"]] = ("parse", recipe["rank_adapter"])
+        if "parser_context" in recipe:
+            context = recipe["parser_context"]
+            for name, phrase in (("native", context["native"]), ("expanded", recipe["phrase"])):
+                wrapped = f"{context['outer']} of (" * context["depth"] + phrase + ")" * context["depth"]
+                requests[f"context:{recipe['id']}:{name}"] = ("parse", wrapped)
     for control in config["controls"]:
         requests["control:" + control["id"]] = ("parse", control["phrase"])
     return requests
+
+
+def trial_steps(trial, arguments):
+    """Read the stages after the selected fixture's input assignments."""
+    sys.path.insert(0, str(ROOT / "bin"))
+    try:
+        from mojj_prompt import expand_verbs
+    finally:
+        sys.path.pop(0)
+
+    text = (HERE.parent / trial["file"]).read_text()
+    declarations, *blocks = re.split(r"(?m)(?=^source is )", text)
+    aliases = {}
+    for line in declarations.splitlines():
+        if line:
+            name, source = line.split(" is ", 1)
+            aliases[name] = expand_verbs(source, aliases)
+    assignments = re.findall(r"(?m)^(\w+) is (.+)$", blocks[trial["block"]])
+    if {name for name, _ in assignments[:len(arguments)]} != set(arguments):
+        raise ValueError(f"Fixture inputs differ from recipe inputs: {trial}")
+    return [[name, expand_verbs(source, aliases)] for name, source in assignments[len(arguments):]]
+
+
+def typed_body(source, declaration):
+    lines = source.splitlines()
+    matches = [index for index, line in enumerate(lines) if line.strip() == declaration]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one typed declaration: {declaration}")
+    start = matches[0]
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    body = []
+    for line in lines[start + 1:]:
+        if not line.strip():
+            continue
+        if len(line) - len(line.lstrip()) <= indent:
+            break
+        body.append(line[indent + 4:])
+    return body
+
+
+def stage_assignments(steps):
+    return [f'env.assign("{name}", evaluate[{json.dumps(phrase)}](env))'
+            for name, phrase in steps]
+
+
+def verify_typed_replay(recipe, source):
+    """Check that the typed transpose evaluator runs the exact billed stages."""
+    typed = recipe["typed_replay"]
+    steps = recipe["steps"]
+    inputs = ["source", *(name for name in recipe["arguments"] if name != "source")]
+    preparation = ["var env = Session()"]
+    preparation += [f'env.assign("{name}", {name}.copy())' for name in inputs]
+    result = f'return env.lookup("{steps[-1][0]}")'
+    expected = {}
+    if "tail" in typed:
+        split = [name for name, _ in steps].index(typed["tail_start"])
+        expected[typed["entry"]] = preparation + stage_assignments(steps[:split]) + ["return permute(env)"]
+        expected[typed["tail"]] = stage_assignments(steps[split:]) + [result]
+    else:
+        expected[typed["entry"]] = preparation + stage_assignments(steps) + [result]
+    for declaration, body in expected.items():
+        if typed_body(source, declaration) != body:
+            raise ValueError(f"Typed replay differs from billed stages for {recipe['id']}: {declaration}")
+
+
+def resolve_recipes(recipes):
+    """Expand staged definitions before parsing so replay and billing use the same phrases."""
+    by_id = {recipe["id"]: recipe for recipe in recipes}
+    if len(by_id) != len(recipes):
+        raise ValueError("Duplicate recipe id")
+    resolved = {}
+
+    def resolve(name, visiting):
+        if name in visiting:
+            raise ValueError("Cyclic recipe reference: " + " -> ".join((*visiting, name)))
+        if name not in by_id:
+            raise ValueError(f"Unknown recipe reference: {name}")
+        if name in resolved:
+            return resolved[name]
+        recipe = by_id[name].copy()
+        if "trial" in recipe:
+            recipe["steps"] = trial_steps(recipe["trial"], recipe["arguments"])
+        if "extends" in recipe:
+            parent = resolve(recipe["extends"], (*visiting, name))
+            if recipe["arguments"] != parent.get("arguments"):
+                raise ValueError(f"Incompatible input names for recipe {name}")
+            recipe["steps"] = [*parent["steps"], *recipe["steps"]]
+        if name in REQUIRED_TYPED_REPLAYS and "typed_replay" not in recipe:
+            raise ValueError(f"Recipe {name} requires typed_replay evidence")
+        if "typed_replay" in recipe:
+            source = HERE / recipe["typed_replay"]["file"]
+            verify_typed_replay(recipe, source.read_text(encoding="utf-8"))
+        resolved[name] = recipe
+        return recipe
+
+    return [resolve(recipe["id"], ()) for recipe in recipes]
+
+
+def staged_leaves(recipe, asts, leaves):
+    # Preserve named dependencies while walking the expression DAG. Replay
+    # evaluates every stage, so reject dead stages whose errors could be missed.
+    environment = {argument: set() for argument in recipe["arguments"]}
+    stage_ids = set()
+    for name, _ in recipe["steps"]:
+        if name in environment:
+            raise ValueError(f"Duplicate assignment {name} in {recipe['id']}")
+        stage = "stage:" + name
+        stage_ids.add(stage)
+        ast = asts[f"recipe:{recipe['id']}:{name}"]
+        environment[name] = leaves.expression(ast, environment=environment) | {stage}
+    result = environment[recipe["steps"][-1][0]]
+    if stage_ids - result:
+        raise ValueError(f"Unused stages in {recipe['id']}: {sorted(stage_ids - result)}")
+    return result - stage_ids
 
 
 def run_probe(requests):
@@ -145,13 +286,14 @@ def run_probe(requests):
                       for key, (mode, source) in requests.items())
     command = ["pixi", "run", "mojo", "run", "-I", "src",
                str(HERE.relative_to(ROOT) / "probe.mojo")]
-    result = subprocess.run(command, input=content, text=True, cwd=ROOT,
+    result = subprocess.run(command, input=content.encode("utf-8"), cwd=ROOT,
                             capture_output=True, timeout=180)
     if result.returncode:
-        raise RuntimeError("Parser probe failed:\n" + result.stderr[-6000:])
-    asts = decode_probe(result.stdout)
+        raise RuntimeError("Parser probe failed:\n" + result.stderr[-6000:].decode("utf-8", errors="replace"))
+    raw = result.stdout.decode("utf-8")
+    asts = decode_probe(raw)
     assert set(asts) == set(requests), "Probe omitted or added a request"
-    return asts, content, result.stdout
+    return asts, content, raw
 
 
 def decode_probe(raw):
@@ -388,18 +530,37 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
     verbs, modifiers, sugar, punctuation, accepted = census(
         asts, kinds, scientific, ordinary, symbols, leaves)
     recipes = []
+    withheld = set(config["withheld"])
+    conditional = {recipe["target"] for recipe in config["recipes"] if recipe.get("conditional")}
+    retained_verb_arms = {
+        f"{identity}/{arm}" for identity, kind in verbs if kind not in FREE_VERBS for arm in signature(kind)
+    }
+    if unsupported := (withheld | conditional) - retained_verb_arms:
+        raise ValueError(f"Only retained verb arms can be withheld or delegated: {sorted(unsupported)}")
     for recipe in config["recipes"]:
         prefix = "recipe:" + recipe["id"]
+        arm = Valence(recipe["target"].rsplit("/", 1)[1])
         if "phrase" in recipe:
-            dependencies = leaves.expression(asts[prefix], recipe["target"].split("/")[-1])
+            dependencies = leaves.expression(asts[prefix], arm)
         else:
-            environment = {argument: set() for argument in recipe["arguments"]}
-            for name, _ in recipe["steps"]:
-                environment[name] = leaves.expression(asts[prefix + ":" + name], environment=environment)
-            dependencies = environment[recipe["steps"][-1][0]]
-        assert not dependencies & set(config["withheld"]), "Recipe depends on a withheld target"
-        recipes.append({**recipe, "leaves": sorted(dependencies), "count": len(dependencies),
-                        "status": Status.BOUNDED.value})
+            dependencies = staged_leaves(recipe, asts, leaves)
+        adapter = set()
+        if "rank_adapter" in recipe:
+            adapter = leaves.expression(asts["adapter:" + recipe["id"]], arm)
+        if "parser_context" in recipe:
+            context = "context:" + recipe["id"]
+            if asts[context + ":native"].error or "expression nesting exceeds" not in asts[
+                    context + ":expanded"].error:
+                raise ValueError(f"Parser-context admission changed for {recipe['id']}")
+        billed = dependencies | adapter
+        if blocked := billed & (withheld | conditional):
+            raise ValueError(f"Recipe {recipe['id']} depends on withheld targets: {sorted(blocked)}")
+        recipes.append({**recipe, "form": "callable" if "phrase" in recipe else "staged",
+                        "claim": Evidence(recipe.get("claim", Evidence.FIXTURE)).value,
+                        "reach": Reach(recipe.get("reach", Reach.DIRECT)).value,
+                        "body_leaves": sorted(dependencies), "adapter_leaves": sorted(adapter),
+                        "leaves": sorted(billed), "count": len(billed),
+                        "status": (Status.CONDITIONAL if recipe.get("conditional") else Status.BOUNDED).value})
     by_target = defaultdict(list)
     for recipe in recipes:
         by_target[recipe["target"]].append(recipe["id"])
@@ -409,7 +570,7 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
             target = identity + "/" + arm
             baseline = Status.FREE if kind in FREE_VERBS else Status.RETAINED
             proposal = baseline
-            if target in config["withheld"]:
+            if target in withheld:
                 proposal = Status.BOUNDED if target in by_target else Status.UNCOVERED
             targets.append(dict(id=target, kind=kind, valence=arm, spellings=aliases,
                                 baseline=baseline.value, proposal=proposal.value,
@@ -422,34 +583,79 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
                                 proposal=status.value, recipes=[]))
     for spelling, arms in sorted(sugar.items()):
         for arm, dependencies in arms.items():
-            targets.append(dict(id=spelling + "/" + arm, kind="sugar", valence=arm,
+            target = spelling + "/" + arm
+            targets.append(dict(id=target, kind="sugar", valence=arm,
                                 spellings=[spelling], baseline=Status.EXPANDED.value,
                                 proposal=Status.EXPANDED.value, leaves=dependencies,
-                                recipes=[]))
+                                recipes=by_target[target]))
     all_ids = {t["id"] for t in targets}
     assert len(all_ids) == len(targets), "Duplicate canonical target"
-    assert set(config["withheld"]) <= all_ids, "Unknown withheld target"
+    assert set(by_target) <= all_ids, "Recipe for unknown target"
     baseline = {t["id"] for t in targets if t["baseline"] == Status.RETAINED.value}
     # Include literals introduced by named sugar, and keep them explicit.
     for arms in sugar.values():
         for dependencies in arms.values():
             assert set(dependencies) - baseline <= {d for d in dependencies if d.startswith("literal/")}
             baseline.update(d for d in dependencies if d.startswith("literal/"))
-    proposal = baseline - set(config["withheld"])
+    retained = baseline - withheld
+    proposal = retained.copy()
     for recipe in recipes:
-        proposal.update(recipe["leaves"])
+        unknown = {leaf for leaf in recipe["leaves"] if leaf not in retained
+                   and not leaf.startswith("literal/")}
+        if unknown:
+            raise ValueError(f"Recipe {recipe['id']} uses unknown leaves: {sorted(unknown)}")
+        if not recipe.get("conditional"):
+            proposal.update(recipe["leaves"])
+    delegations = [recipe for recipe in recipes if recipe.get("conditional")]
+    for recipe in delegations:
+        Delegation(recipe["conditional"])
+
+    def delegation_union(selected):
+        targets = {recipe["target"] for recipe in selected}
+        required = {leaf for recipe in selected for leaf in recipe["leaves"]}
+        counts = {
+            label: len((population - targets) | required)
+            for label, population in (("baseline", baseline),
+                                      ("without_recipe_literals", retained), ("expanded", proposal))
+        }
+        return dict(targets=sorted(targets), leaves=sorted(required), counts=counts)
+
+    fixed_axis = [recipe for recipe in delegations if recipe["conditional"] == Delegation.FIXED_AXIS]
+    value_certificates = {}
+    for recipe in recipes:
+        if recipe.get("value_certified"):
+            name = recipe["target"]
+            if (name in value_certificates or not name.endswith("/M")
+                    or recipe["form"] != "callable" or recipe["claim"] != Evidence.SOURCE.value):
+                raise ValueError(f"Invalid monadic value certificate: {recipe['id']}")
+            value_certificates[name] = set(recipe["leaves"])
     for target in targets:
+        name = target["id"]
         if target["kind"] == "sugar":
             target["unresolved_dependencies"] = sorted(set(target["leaves"]) - proposal)
             if target["unresolved_dependencies"]:
-                target["proposal"] = Status.UNCOVERED.value
+                target["proposal"] = (Status.BOUNDED if target["recipes"] else Status.UNCOVERED).value
+            expanded = set().union(*(value_certificates.get(leaf, {leaf}) for leaf in target["leaves"]))
+            if name in value_certificates and value_certificates[name] != expanded:
+                raise ValueError(f"Monadic value certificate differs from expanded sugar: {name}")
+            target["value_leaves"] = sorted(expanded)
+            target["unresolved_value_dependencies"] = sorted(expanded - proposal)
+        if name in value_certificates:
+            target["value_proposal"] = Status.CERTIFIED_VALUE.value
+            target["value_leaves"] = sorted(value_certificates[name])
+        else:
+            target["value_proposal"] = target["proposal"]
     unresolved = [t["id"] for t in targets if t["proposal"] in
                   {Status.BOUNDED.value, Status.UNCOVERED.value}]
+    unresolved_values = [name for name in unresolved if name not in value_certificates]
     controls = [{**c, "leaves": sorted(leaves.expression(asts["control:" + c["id"]], c["valence"]))}
                 for c in config["controls"]]
     r = {recipe["id"]: set(recipe["leaves"]) for recipe in recipes}
     unions = {"gather+tally": sorted(r["transpose-gather"] | r["leading-count"]),
-              "take+tally": sorted(r["transpose-take"] | r["leading-count"])}
+              "take+tally": sorted(r["transpose-take"] | r["leading-count"]),
+              "arithmetic-direct": sorted(r["square-reflex"] | r["double-reflex"]
+                                          | r["nand-via-and"] | r["nor-via-or"]),
+              "arithmetic-atomic-monads": sorted(r["square-atomic"] | r["double-atomic"])}
     counts = dict(scientific_spellings=len(scientific),
                   ordinary_word_candidates=len(ordinary),
                   accepted_verb_modifier_spellings=len(accepted) + 1,  # axis is contextual
@@ -461,19 +667,26 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
                   modifier_targets=sum(len(MODIFIER_SIGNATURES[k]) for k in modifiers),
                   sugar_spellings=len(sugar), sugar_targets=sum(map(len, sugar.values())),
                   target_rows=len(targets), baseline_leaves=len(baseline),
-                  proposal_leaves=len(proposal), unresolved_proposal_targets=len(unresolved))
+                  withheld_targets=len(withheld), retained_without_recipe_literals=len(retained),
+                  proposal_leaves=len(proposal), unresolved_value_targets=len(unresolved_values),
+                  unresolved_proposal_targets=len(unresolved))
     return dict(base=BASE, counts=counts, targets=targets,
                 scope={
                     "literal_family": "All parser-admitted literal nouns and constant verbs remain allowed; only concrete literals introduced by named sugar or recipes enter finite leaf lists.",
                     "modifier_targets": "Valence-specific schemas parameterized by their admitted verb/noun operands, not an enumeration of every derived verb.",
                     "excluded": "Host APIs, CLI statement/control language, parser error text and resource exhaustion equivalence.",
+                    "monadic_value_certificates": "Numeric outcomes and monadic rank on canonical dense nouns with representable intermediates. Mean optimizer bit checks use the pinned arm64 macOS build.",
                     "candidate_is_sufficient": False,
                     "minimality_proven": False,
                 },
                 syntax_only=sorted(punctuation), sugar=sugar,
                 recipes=recipes, controls=controls, unions=unions,
+                conditional_fixed_axis=delegation_union(fixed_axis),
+                conditional_named_delegations=delegation_union(delegations),
+                proposal_recipe_literals=sorted(proposal - retained),
                 baseline_leaves=sorted(baseline), proposal_leaves=sorted(proposal),
                 unresolved_proposal_targets=sorted(unresolved),
+                unresolved_value_targets=sorted(unresolved_values),
                 inventory=inventory_reconciliation(verbs, sugar, modifiers))
 
 
@@ -484,21 +697,38 @@ def markdown(data):
              "not a minimum or a semantic independence result.", "", "## Reconciled counts", "",
              "| Census | Count |", "| --- | ---: |"]
     lines += [f"| {key} | {value} |" for key, value in data["counts"].items()]
-    lines += ["", "## Bounded recipes", "", "| Recipe | Target | Distinct leaves |",
-              "| --- | --- | ---: |"]
+    lines += ["", "## Recorded recipes", "",
+              "| Recipe | Target | Form | Reach | Evidence | Body leaves | Adapter leaves | Total |",
+              "| --- | --- | --- | --- | --- | ---: | ---: | ---: |"]
     for recipe in data["recipes"]:
-        lines.append(f"| {recipe['id']} | {recipe['target']} | {recipe['count']} |")
-    lines += ["", "| Pair | Union size |", "| --- | ---: |"]
+        lines.append(f"| {recipe['id']} | {recipe['target']} | {recipe['form']} | {recipe['reach']} | "
+                     f"{recipe['claim']} | {len(recipe['body_leaves'])} | "
+                     f"{len(recipe['adapter_leaves'])} | {recipe['count']} |")
+    lines += ["", "Rank adapter counts bill the parsed rank schema and control literal. "
+              "Typed wrappers apply those ranks around the staged cell bodies.",
+              "", "| Recipe group | Union size |", "| --- | ---: |"]
     lines += [f"| {key} | {len(value)} |" for key, value in data["unions"].items()]
+    fixed_axis = data["conditional_fixed_axis"]["counts"]
+    combined = data["conditional_named_delegations"]["counts"]
+    lines += ["", "## Conditional named delegation", "",
+              "The native fixed-axis helpers delegate to the same retained axis kernel. "
+              "The two Float64 identity words use the same unary evaluation hooks. "
+              "These counts assume named semantic delegation with parser spellings and descriptions preserved.",
+              "", "| Population | Recorded | Fixed-axis pair | Pair and conjugate |", "| --- | ---: | ---: | ---: |"]
+    for label, count in (("baseline", "baseline_leaves"),
+                         ("without_recipe_literals", "retained_without_recipe_literals"),
+                         ("expanded", "proposal_leaves")):
+        lines.append(f"| {label} | {data['counts'][count]} | {fixed_axis[label]} | {combined[label]} |")
     lines += ["", "## Every canonical target", "",
               "`proposal` withholds both arms of square, double, tally and transpose.",
               "A bounded substitution remains an unresolved whole-domain target. Literal families",
               "and operand-parameterized modifier schemas are not finite enumerations of phrases.", "",
-              "| Target | Spellings | Baseline | Proposal | Recipe |",
-              "| --- | --- | --- | --- | --- |"]
+              "| Target | Spellings | Baseline | Proposal | Value proposal | Recipe |",
+              "| --- | --- | --- | --- | --- | --- |"]
     for target in data["targets"]:
         aliases = ", ".join("`" + a.replace("|", "&#124;") + "`" for a in target["spellings"])
-        lines.append(f"| {target['id']} | {aliases} | {target['baseline']} | {target['proposal']} | "
+        lines.append(f"| {target['id']} | {aliases} | {target['baseline']} | "
+                     f"{target['proposal']} | {target['value_proposal']} | "
                      + ", ".join(target["recipes"]) + " |")
     lines += ["", "## Inventory reconciliation", "",
               "Inventory MD rows split into arms; repeated spellings coalesce by parser identity.",
@@ -519,7 +749,7 @@ def encoded(data):
 
 
 def sha(content):
-    return hashlib.sha256(content.encode()).hexdigest()
+    return hashlib.sha256(content).hexdigest()
 
 
 def replay_source(config):
@@ -539,28 +769,17 @@ def replay_source(config):
         else:
             lines.append("    var env = Session()")
             lines += [f'    env.assign("{a}", {a}.copy())' for a in arguments]
-            for step, phrase in recipe["steps"]:
-                lines.append(f'    env.assign("{step}", evaluate[{json.dumps(phrase)}](env))')
+            lines.extend("    " + assignment for assignment in stage_assignments(recipe["steps"]))
             lines.append(f'    return env.lookup("{recipe["steps"][-1][0]}")')
     return "\n".join(lines) + "\n"
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true")
-    mode.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    config = json.loads((HERE / "recipes.json").read_text())
-    kinds, scientific, ordinary, symbols = discover()
-    requests = requests_for(ordinary, scientific, symbols, config)
-    asts, request_text, raw = run_probe(requests)
-    data = build(asts, kinds, scientific, ordinary, symbols, config)
-    outputs = {"ledger.json": encoded(data), "ledger.md": markdown(data),
-               "parser-input.tsv": request_text, "parser-output.tsv": raw,
-               "replay.mojo": replay_source(config)}
+def manifest_sources(recipes):
     sources = ["src/mojj/_syntax.mojo", "src/mojj/_scientific_names.mojo",
                "src/mojj/numpy_unary.mojo", "src/mojj/array_modifiers.mojo",
+               "src/mojj/_verb_base.mojo", "src/mojj/_atomic.mojo", "src/mojj/nouns.mojo",
+               "src/mojj/_noun_storage.mojo", "src/mojj/_numpy_layout.mojo",
+               "src/mojj/numpy_permutations.mojo", "src/mojj/numpy_scans.mojo", "src/mojj/numpy_sort.mojo",
                "src/mojj/modifiers.mojo", "tests/trials/primitive-basis/inventory.md",
                "src/mojj/_scalar_derivative.mojo", "src/mojj/_seeded_flood.mojo",
                "src/mojj/_session.mojo", "src/mojj/strings.mojo", "src/mojj/_optimizer.mojo",
@@ -570,26 +789,65 @@ def main():
     sources += [str(p.relative_to(ROOT)) for p in sorted(HERE.glob("*.mojo"))]
     sources += [str((HERE / "recipes.json").relative_to(ROOT))]
     sources += [str((HERE / "README.md").relative_to(ROOT))]
-    sources += [str(p.relative_to(ROOT)) for p in (
-        HERE.parent / "copy-gather.mojo", HERE.parent / "copy-gather.mojj",
-        HERE.parent / "transpose.mojj", HERE.parent / "tally.mojj",
-        HERE.parent / "take-vs-gather.mojj", HERE.parent / "arithmetic.mojj",
-        HERE.parent / "run_mojj.py")]
+    sources += ["bin/mojj_prompt.py"]
+    sources += [str((HERE.parent / name).relative_to(ROOT)) for name in ("arithmetic.mojj", "run_mojj.py")]
+    for recipe in recipes:
+        evidence = recipe["evidence"]
+        if "trial" in recipe:
+            evidence = [*evidence, "../" + recipe["trial"]["file"]]
+        if "typed_replay" in recipe:
+            evidence = [*evidence, recipe["typed_replay"]["file"]]
+        sources.extend(str((HERE / path).resolve(strict=True).relative_to(ROOT)) for path in evidence)
+    return sorted(set(sources))
+
+
+def source_hashes(root, sources):
+    return {path: sha((root / path).read_bytes()) for path in sources}
+
+
+def check_outputs(directory, outputs):
+    mismatches = [name for name, content in outputs.items()
+                  if not (directory / name).is_file() or (directory / name).read_bytes() != content]
+    if mismatches:
+        raise SystemExit("Stale outputs: " + ", ".join(mismatches))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    recipe_file = HERE / "recipes.json"
+    recipe_bytes = recipe_file.read_bytes()
+    config = json.loads(recipe_bytes)
+    sources = manifest_sources(config["recipes"])
+    hashes = source_hashes(ROOT, sources)
+    if hashes[str(recipe_file.relative_to(ROOT))] != sha(recipe_bytes):
+        raise SystemExit("Ledger recipes changed during generation. Rerun with stable inputs.")
+    config["recipes"] = resolve_recipes(config["recipes"])
+    kinds, scientific, ordinary, symbols = discover()
+    requests = requests_for(ordinary, scientific, symbols, config)
+    asts, request_text, raw = run_probe(requests)
+    data = build(asts, kinds, scientific, ordinary, symbols, config)
+    generated = {"ledger.json": encoded(data), "ledger.md": markdown(data),
+                 "parser-input.tsv": request_text, "parser-output.tsv": raw,
+                 "replay.mojo": replay_source(config)}
+    outputs = {name: content.encode("utf-8") for name, content in generated.items()}
     outputs["manifest.json"] = encoded(dict(
         study_base=BASE,
         command="python3 tests/trials/primitive-basis/phrase-ledger/ledger.py --write",
-        sources={p: sha((ROOT / p).read_text()) for p in sorted(set(sources))},
-        outputs={p: sha(content) for p, content in outputs.items()}, counts=data["counts"]))
+        sources=hashes,
+        outputs={p: sha(content) for p, content in outputs.items()}, counts=data["counts"])).encode("utf-8")
+    if source_hashes(ROOT, sources) != hashes:
+        raise SystemExit("Ledger sources changed during generation. Rerun with stable inputs.")
     directory = HERE / "outputs"
     if args.write:
         directory.mkdir(exist_ok=True)
         for name, content in outputs.items():
-            (directory / name).write_text(content)
+            (directory / name).write_bytes(content)
     else:
-        mismatches = [name for name, content in outputs.items()
-                      if not (directory / name).is_file() or (directory / name).read_text() != content]
-        if mismatches:
-            raise SystemExit("Stale outputs: " + ", ".join(mismatches))
+        check_outputs(directory, outputs)
     print(encoded(data["counts"]), end="")
     print("Outputs " + ("written" if args.write else "reproduced exactly") + " under " + str(directory.relative_to(ROOT)))
 

@@ -1,4 +1,4 @@
-# Phrase target/leaf ledger at dfaf78e
+# Phrase target and leaf ledger
 
 This implements the next ledger step in the
 [whole-language backlog](../derivation-backlog.md#whole-language-primitive-basis).
@@ -10,7 +10,7 @@ domains, limitations and inventory dispositions.
 ## Target and counting boundary
 
 The target population is the finite phrase vocabulary admitted by the parser
-at `dfaf78e39e630286d4fe8e34b72ef220a701598c`, with callable verb and modifier
+at `b476752456eb136f9d955a9a43071402b1e30dab`, with callable verb and modifier
 valences split. This includes scientific words and retains `MATMUL/D` as its
 actual runtime operation, including backend-dependent bits. It excludes
 typed-only APIs, host-generated controls, CLI statement/worklist language and
@@ -47,7 +47,7 @@ the differences are narrower labels for aliases whose parser exposes both
 arms. The other two are `curtail` (inventory D, implementation M) and
 `numpy.average` (inventory M, implementation MD). The inventory omits four
 actual targets: `CURTAIL/M`, `NUMPY_AVERAGE/D`, `modifier/DERIVATIVE/M`, and
-`modifier/DOT/D`. No existing inventory or backlog file is changed here.
+`modifier/DOT/D`.
 
 ## Leaf rules and expansion
 
@@ -74,67 +74,111 @@ positive and negative zero differ. Authored modifiers are expanded by the
 actual parser before counting; a focused `f of f` control checks both operand
 valences.
 
-Assignments in `recipes.json` form expression DAGs. Only the final result's
-transitive dependencies are billed; argument nouns are free inputs. Unbound
-names raise an error rather than silently becoming free precomputed indices.
-The generated `outputs/replay.mojo` evaluates those exact phrases through
-`Expr` or the session evaluator. Host code constructs fixtures and compares
-outputs; it supplies no intermediate index tensor or arithmetic to a recipe.
+Assignments form expression DAGs. Arguments are the target's inputs. Every
+billed staged body is parsed through the Mojj parser, including stages read
+from the checked-in trial files. Undefined inputs, cyclic recipe references,
+reassignments, dead stages, and dependencies on withheld valences fail the
+audit. Generated replay evaluates the same expressions through `Expr` or
+the session evaluator.
 
-## Candidate, witnesses and uncovered targets
+A callable recipe is a verb expression. A staged recipe runs multiple noun
+assignments through the session evaluator. Where a typed rank wrapper gives
+a staged cell the native frame behavior, the table bills both the rank
+schema and its control literal in addition to the cell body. A projection
+under the same rank specification verifies those leaves. The typed replay
+exercises application to the actual cell body.
 
-The illustrative candidate withholds **both** arms of square, double, tally
-and transpose. All other baseline meanings stay retained. Six bounded recipes
-are recorded:
+## Candidate and coverage
 
-| Recipe | Target | Leaves | Evidence boundary |
-| --- | --- | ---: | --- |
-| `times reflex` | SQUARE/M | 1 | 12 finite numeric fixtures and overflow outcome |
-| `plus reflex` | DOUBLE/M | 1 | Same finite fixtures and overflow outcome |
-| Leading count | TALLY/M | 4 | 63 scalar/vector/matrix inputs, three dtypes, empty axes |
-| Count-vector copy | TALLY/D | 7 | Existing 1,089-case replay; invalid-count counterexamples |
-| Rank-two gather transpose | TRANSPOSE/M | 13 | 48 shapes/dtypes; exact signed-zero and NaN bits |
-| Rank-two take transpose | TRANSPOSE/M | 12 | Same 48 inputs, including 21 empty cases |
+Withholding both arms of square, double, tally and transpose leaves **197**
+baseline leaves. The union of retained leaves and the eight-arm experiment's
+recipes, including rank adapters, has **200** enumerated leaves. The
+additions are the Bool scalar `0`, the Bool vector `[0,0]`, and the Float64
+rank vector `[∞,1,∞]`, written `_ 1 _` in Mojj. The copy stages account for
+the two Bool literals and the adapters share the rank vector.
 
-The gather transpose and tally share `SHAPE_RESHAPE/M`: their leaf union is
-**16**, not 17. Take transpose and tally have **15** leaves together. Neither
-swap removes `GATHER/D` or `RAVEL_APPEND/M` from this candidate: their public
-targets are still retained. Expanding *all* recipes against the retained set
-leaves the same 197 explicitly enumerated leaves. A smaller local union does
-not establish a smaller sufficient whole-language basis.
+| Target | Recorded evidence | Outstanding boundary |
+| --- | --- | --- |
+| Square and double M | One billed leaf each for reflex direct calls. Two each with atomic monadic rank via `bind plus`. | Overflow diagnostics, parser depth, and typed `ArrayGrad` for square. |
+| Square and double D | Two billed leaves each for direct Boolean outcomes. | Composition changes operand rank. Atomic rank lift can validate a prototype even where the native dyad has no pairs. |
+| Tally M and mean M | Five and seven leaves, certified for canonical dense monadic numeric evaluation and monadic rank. The mean certificate resolves the tally dependency in that scope. | Parser depth, expression descriptions and extra rank allocations still distinguish substitution. Exceptional optimizer-path checks use the pinned arm64 macOS build. |
+| Copy D and mean D | 25 and 27 leaves for staged bodies, plus two leaves each for their shared rank specification. | Dense Int64 positions may exceed the byte bound of a representable Bool result. Typed rank lifting wraps the staged copy cell. |
+| Transpose M | One retained NumPy alias on restricted inputs, 16 leaves for staged packing around that alias, and 21 for independent staged gather. | The unwrapped NumPy alias rejects rank 65 and some huge empty shapes. Staged forms add allocations and bypass validation of malformed typed storage. |
+| Transpose D | 24 leaves for a staged cell with signed partial-axis controls, plus two for the rank specification. | Materialized rank-by-atom and axis-by-control grids impose representation bounds. The typed wrapper supplies rank lifting. Malformed-storage rejection can differ. |
 
-The candidate has **10 unresolved full-domain targets**: five with only bounded
-substitutions (`SQUARE/M`, `DOUBLE/M`, `TALLY/M`, `TALLY/D`, `TRANSPOSE/M`),
-three without substitutions (`SQUARE/D`, `DOUBLE/D`, `TRANSPOSE/D`), and both
-`mean` arms, whose expansions still require the withheld tally arms. The
-baseline retains everything by construction; that is no necessity argument.
+The four direct arithmetic recipes share five leaves. The two rank-aware
+monads share three under the current free-wiring rule for verb–verb `bind`.
+Six parser controls reproduce the admission difference under 15 or 16 nested
+compositions. Float64 bit checks were on the pinned arm64 macOS toolchain.
+
+The older fixture-bounded rank-two gather or take transpose with append-based
+tally has a union of 16 or 15 leaves respectively. Both `GATHER/D` and `RAVEL_APPEND/M` remain
+public retained meanings in the experiment.
+
+All **10** whole-substitution gaps have bounded witnesses. Within the scoped
+value-evaluation claim, **8** remain open after certifying monadic tally and
+mean. The raw `mean` expansions record both tally dependencies. Only the
+monadic one is resolved by a certified value substitution. The parser admits
+native tally and mean inside 12 and 11 enclosing compositions respectively
+where their inline recipes exceed its AST depth limit.
+
+### Conditional named delegation
+
+`numpy.flip axis 0` and `numpy.flip axis 1` use the same native kernels as
+`numpy.flipud` and `numpy.fliplr`. Each recipe bills three leaves. The union
+is four because they share monadic `NUMPY_FLIP` and monadic `AXIS`.
+The Float64 identity `numpy.conjugate` can delegate to `numpy.real`, a
+single already-retained meaning. `numpy.positive` also returns its Float64
+input directly, but admits symbolic derivative where `numpy.real` does not.
+
+| Population | Recorded | Both fixed-axis flips | Flips and conjugate |
+| --- | ---: | ---: | ---: |
+| Baseline | 205 | 204 | 203 |
+| Retained before recipe literals | 197 | 196 | 195 |
+| Expanded witnesses and adapters | 200 | 198 | 197 |
+
+The first two populations gain Bool `0` from the fixed-axis forms. The
+expanded population already contains it. All three targets remain retained
+in the primary census. The scenario assumes preserving public spellings,
+descriptions and parser admission. Inline expansion of 22 balanced fixed-axis
+calls reaches the 64-node parser limit that the original expression fits.
 
 ## Reproduction
 
-Use the toolchain pinned by `pixi.toml`/`pixi.lock`. From the repository root:
+Use the toolchain pinned by `pixi.toml` and `pixi.lock`. From the repository root:
 
 ```sh
-python3 tests/trials/primitive-basis/phrase-ledger/ledger.py --write
-python3 tests/trials/primitive-basis/phrase-ledger/ledger.py --check
+python3 -B tests/trials/primitive-basis/phrase-ledger/ledger.py --write
+python3 -B tests/trials/primitive-basis/phrase-ledger/ledger.py --check
 python3 -B tests/trials/primitive-basis/phrase-ledger/test_ledger.py
 pixi run mojo run --fp-mode contract=off -I src -I tests/trials/primitive-basis/phrase-ledger/outputs tests/trials/primitive-basis/phrase-ledger/controls.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/copy-gather.mojo
-DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/transpose.mojj tests/trials/primitive-basis/copy-gather.mojj
-pixi run test-primitive-basis-mojj tests/trials/primitive-basis/tally.mojj tests/trials/primitive-basis/take-vs-gather.mojj tests/trials/primitive-basis/arithmetic.mojj
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/tally-mean.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/square-double.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose_basis_cells.mojo
+pixi run python3 -B tests/trials/primitive-basis/copy-checked.py --audit
+pixi run python3 -B tests/trials/primitive-basis/copy-checked.py
+python3 -B tests/trials/primitive-basis/flip-fixed-axis.py
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-fixed-axis.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/real-conjugate.mojo
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/{transpose,copy-gather,tally,mean-tally,copy-checked,square-double,flip-fixed-axis,real-conjugate}.mojj
 ```
 
-The last two commands are optional existing CLI witnesses. Only transpose and
-copy arrange every display in each source block as an equivalence check.
-`tally.mojj` and `arithmetic.mojj` display results for different inputs;
-`take-vs-gather.mojj` also displays an intermediate index tensor. Applying
-`DERIVED_CHECK` to those files therefore fails. The native controls above
-compare each recipe result to its own reference.
+`take-vs-gather.mojj` and `arithmetic.mojj` also serve as display witnesses
+with the strict comparison gate disabled.
 
 `--write` saves every probe request and raw token/AST/literal record, JSON and
 Markdown ledgers, generated recipe replay, and a source/output SHA-256 manifest.
 `--check` reruns the actual Mojo parser, reconstructs all outputs and compares
-them byte-for-byte, including the manifest. Python needs only its standard
-library. The Mojo probe reads TSV from stdin; escaped newlines admit authored
+them byte-for-byte, including the manifest. The source hashes also use raw
+bytes, so a line-ending change makes the prior manifest stale. Recipe evidence
+paths resolve relative to this directory and enter the source manifest.
+All three packed and gather transpose recipes require typed replay evidence.
+Generation checks the evaluator bodies against the ordered billed stages,
+including the shared gather body. The native driver supplies the typed
+rank adapter around the dyadic cell.
+Python needs only its standard library. The Mojo probe reads TSV from stdin
+and accepts escaped newlines for authored
 modifier examples. It uses runtime `parse(..., session=True)` so noun names in
 recipe assignments are parsed, and `tokenize(False)` to test public spellings
 without treating unknown names as session nouns. Captures include rejected
@@ -147,27 +191,22 @@ with a derived verb because standalone `axis` is not an expression. Supported
 valences come from the reviewed dispatch signatures in `ledger.py`, with their
 implementation files hashed in the manifest; successful parsing alone cannot
 prove a valence is implemented. New accepted kinds fail closed for review.
+The proposal can only withhold retained primitive verb arms.
 
 ## What this establishes, and what remains open
 
-The stored parser evidence establishes the admitted finite spellings, alias
-identities and representative AST expansions at this revision. Source-reviewed
-signatures fix the target arms; tests reconcile identities and counts, not just
-the number of rows. Leaf accounting establishes exact syntactic dependency
-sets for the listed recipes under the stated rules. Native replay establishes
-success/error outcomes and dense-noun equality only on the enumerated inputs:
-same dtype, dimensions and row-major atom bits. Overflow diagnostics differ;
-no diagnostic equivalence is claimed.
+The parser evidence establishes admitted spellings, alias identities and
+billed dependencies. Reviewed dispatch signatures supply valences. Replay
+checks exact outcomes, dtype, shape and atom bits on its fixtures. Linked
+source arguments explain where those outcomes extend to broader dense-noun
+domains.
 
-The candidate is **not certified sufficient**, inclusion-minimal or
-minimum-cardinality. There is no arbitrary-rank/control, all-dtype/all-input,
-resource-limit, backend, or modifier-context equivalence proof for any bounded
-substitution. Integer overflow agreement is a spot check. Generic dependency
-analysis deliberately rejects `derivative` and `flood`: their scalar gate /
-generated code and data-dependent policy contracts need more than this walker.
-Their actual public modifier schemas remain retained, and their syntax is
-probed. The parser's own byte/node/depth limits still apply. No search over all
-possible phrases or new kernels was performed.
+Whole-language sufficiency, inclusion-minimality and minimum cardinality
+remain open. Allocation behavior, cross-platform Float64 bits, and complete
+modifier substitution are outside the tested domains. The parser's byte,
+node and depth limits still apply. Generic dependency analysis rejects
+`derivative` and `flood` because their generated code and data-dependent
+policy calls require separate analysis. Their schemas remain retained.
 
 See [CHECKS.md](CHECKS.md) for the observed run, retained evidence, and checks
 skipped.

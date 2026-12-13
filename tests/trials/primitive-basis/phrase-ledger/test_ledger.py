@@ -1,6 +1,7 @@
 """Focused census/leaf controls; ledger.py --check separately reruns Mojo."""
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import ledger
@@ -11,6 +12,7 @@ class LedgerControls(unittest.TestCase):
     def setUpClass(cls):
         cls.directory = Path(__file__).resolve().parent
         cls.config = json.loads((cls.directory / "recipes.json").read_text())
+        cls.config["recipes"] = ledger.resolve_recipes(cls.config["recipes"])
         cls.kinds, cls.scientific, cls.ordinary, cls.symbols = ledger.discover()
         cls.asts = ledger.decode_probe((cls.directory / "outputs/parser-output.tsv").read_text())
         cls.leaves = ledger.Leaves(cls.kinds, cls.scientific)
@@ -29,7 +31,8 @@ class LedgerControls(unittest.TestCase):
                         primitive_verb_targets=190, modifier_schemas=13, modifier_targets=23,
                         primitive_verb_spellings=230, modifier_spellings=26,
                         sugar_spellings=5, sugar_targets=7, target_rows=220,
-                        baseline_leaves=205, proposal_leaves=197, unresolved_proposal_targets=10)
+                        baseline_leaves=205, withheld_targets=8, retained_without_recipe_literals=197,
+                        proposal_leaves=200, unresolved_value_targets=8, unresolved_proposal_targets=10)
         for key, count in expected.items():
             self.assertEqual(self.data["counts"][key], count, key)
         self.assertEqual(len(self.targets), len(self.data["targets"]))
@@ -69,23 +72,171 @@ class LedgerControls(unittest.TestCase):
         self.assertEqual(set(self.controls["cos"]), {"CIRCLE/D", "literal/Int64/scalar/2"})
 
     def test_recipe_unions_and_candidate_gaps(self):
-        expected = {"square-reflex": 1, "double-reflex": 1, "leading-count": 4,
-                    "count-vector-copy": 7, "transpose-gather": 13, "transpose-take": 12}
+        expected = {"square-reflex": 1, "double-reflex": 1, "square-atomic": 2, "double-atomic": 2,
+                    "nand-via-and": 2, "nor-via-or": 2, "leading-count": 4, "count-vector-copy": 7,
+                    "leading-count-no-append": 5, "mean-from-leading-count": 7,
+                    "checked-copy": 27, "mean-from-checked-copy": 29,
+                    "transpose-gather": 13, "transpose-take": 12, "transpose-numpy-alias": 1,
+                    "transpose-packed": 16, "transpose-gather-monad": 21, "transpose-gather-dyad": 26,
+                    "fixed-axis-flipud": 3, "fixed-axis-fliplr": 3, "conjugate-via-real": 1}
+        self.assertEqual(set(self.recipes), set(expected))
         for name, count in expected.items():
             self.assertEqual(self.recipes[name]["count"], count)
             self.assertFalse(set(self.recipes[name]["leaves"]) & set(self.config["withheld"]))
         self.assertEqual(len(self.data["unions"]["gather+tally"]), 16)
         self.assertEqual(len(self.data["unions"]["take+tally"]), 15)
+        self.assertEqual(len(self.data["unions"]["arithmetic-direct"]), 5)
+        self.assertEqual(len(self.data["unions"]["arithmetic-atomic-monads"]), 3)
         self.assertIn("GATHER/D", self.data["proposal_leaves"])
         self.assertIn("RAVEL_APPEND/M", self.data["proposal_leaves"])
         self.assertEqual(self.targets["TALLY/D"]["proposal"], ledger.Status.BOUNDED.value)
-        self.assertEqual(self.targets["TRANSPOSE/D"]["proposal"], ledger.Status.UNCOVERED.value)
+        self.assertEqual(self.targets["TRANSPOSE/D"]["proposal"], ledger.Status.BOUNDED.value)
         for arm in "MD":
             target = self.targets["mean/" + arm]
-            self.assertEqual(target["proposal"], ledger.Status.UNCOVERED.value)
+            self.assertEqual(target["proposal"], ledger.Status.BOUNDED.value)
+            self.assertEqual(len(target["recipes"]), 1)
             self.assertEqual(target["unresolved_dependencies"], ["TALLY/" + arm])
+        self.assertEqual(set(self.data["unresolved_proposal_targets"]),
+                         set(self.config["withheld"]) | {"mean/M", "mean/D"})
+        self.assertEqual(set(self.data["unresolved_value_targets"]),
+                         set(self.data["unresolved_proposal_targets"]) - {"TALLY/M", "mean/M"})
         self.assertFalse(self.data["scope"]["candidate_is_sufficient"])
         self.assertFalse(self.data["scope"]["minimality_proven"])
+
+    def test_conditional_fixed_axis_flip_union(self):
+        result = self.data["conditional_fixed_axis"]
+        self.assertEqual(result["counts"], {"baseline": 204, "without_recipe_literals": 196,
+                                            "expanded": 198})
+        expected = {"NUMPY_FLIP/M", "modifier/AXIS/M"}
+        for name, axis in (("flipud", 0), ("fliplr", 1)):
+            recipe = self.recipes["fixed-axis-" + name]
+            self.assertEqual(recipe["status"], ledger.Status.CONDITIONAL.value)
+            self.assertEqual(self.targets[recipe["target"]]["proposal"], ledger.Status.RETAINED.value)
+            self.assertEqual(set(recipe["leaves"]), expected | {f"literal/Bool/scalar/{axis}"})
+        self.assertEqual(set(result["leaves"]), expected | {"literal/Bool/scalar/0", "literal/Bool/scalar/1"})
+        combined = self.data["conditional_named_delegations"]
+        self.assertEqual(combined["counts"], {"baseline": 203, "without_recipe_literals": 195,
+                                              "expanded": 197})
+        self.assertEqual(set(combined["targets"]), set(result["targets"]) | {"numpy_conjugate/M"})
+        self.assertEqual(set(combined["leaves"]), set(result["leaves"]) | {"numpy_real/M"})
+        self.assertEqual(self.recipes["conjugate-via-real"]["leaves"], ["numpy_real/M"])
+        self.assertEqual(self.targets["numpy_conjugate/M"]["proposal"], ledger.Status.RETAINED.value)
+
+    def test_stage_and_rank_adapter_costs(self):
+        rank = {"modifier/RANK/D",
+                "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000"}
+        for name, body_count in {"checked-copy": 25, "mean-from-checked-copy": 27,
+                                 "transpose-gather-dyad": 24}.items():
+            recipe = self.recipes[name]
+            self.assertEqual(recipe["form"], "staged")
+            self.assertEqual(recipe["reach"], ledger.Reach.CELL.value)
+            self.assertEqual(set(recipe["adapter_leaves"]), rank)
+            self.assertEqual(len(recipe["body_leaves"]), body_count)
+            self.assertEqual(set(recipe["leaves"]), set(recipe["body_leaves"]) | rank)
+        self.assertEqual(set(self.recipes["mean-from-checked-copy"]["leaves"])
+                         - set(self.recipes["checked-copy"]["leaves"]),
+                         {"DIVIDE/D", "modifier/INSERT/D"})
+        self.assertEqual(set(self.data["proposal_recipe_literals"]),
+                         {"literal/Bool/scalar/0", "literal/Bool/vector[2]/0,0"}
+                         | {leaf for leaf in rank if leaf.startswith("literal/")})
+
+    def test_certified_monadic_values_preserve_original_sugar_dependencies(self):
+        tally = self.recipes["leading-count-no-append"]
+        self.assertEqual(tally["form"], "callable")
+        self.assertEqual(tally["reach"], ledger.Reach.MONADIC.value)
+        self.assertEqual(tally["claim"], ledger.Evidence.SOURCE.value)
+        self.assertEqual(set(tally["leaves"]),
+                         {"HEAD/M", "LESS/D", "PLUS/D", "SHAPE_RESHAPE/M", "literal/Bool/scalar/1"})
+        self.assertEqual(set(self.recipes["mean-from-leading-count"]["leaves"]) - set(tally["leaves"]),
+                         {"DIVIDE/D", "modifier/INSERT/M"})
+        self.assertEqual(self.recipes["transpose-gather"]["claim"], ledger.Evidence.FIXTURE.value)
+        for name, recipe in (("TALLY/M", tally), ("mean/M", self.recipes["mean-from-leading-count"])):
+            target = self.targets[name]
+            self.assertEqual(target["proposal"], ledger.Status.BOUNDED.value)
+            self.assertEqual(target["value_proposal"], ledger.Status.CERTIFIED_VALUE.value)
+            self.assertEqual(target["value_leaves"], recipe["leaves"])
+        self.assertIn("TALLY/M", self.targets["mean/M"]["leaves"])
+        self.assertEqual(self.targets["mean/M"]["unresolved_value_dependencies"], [])
+        self.assertEqual(self.targets["mean/D"]["unresolved_value_dependencies"], ["TALLY/D"])
+
+    def test_fail_closed_for_recipe_cycles(self):
+        with self.assertRaisesRegex(ValueError, "Cyclic recipe reference: a -> b -> a"):
+            ledger.resolve_recipes([{"id": "a", "extends": "b"}, {"id": "b", "extends": "a"}])
+        asts = {**self.asts, "recipe:square-reflex": self.asts["word:square"]}
+        with self.assertRaisesRegex(ValueError, "depends on withheld targets.*SQUARE/M"):
+            ledger.build(asts, self.kinds, self.scientific, self.ordinary, self.symbols, self.config)
+        recipe = self.recipes["transpose-packed"]
+        with self.assertRaisesRegex(ValueError, "Unbound noun"):
+            ledger.staged_leaves({**recipe, "steps": recipe["steps"][::-1]}, self.asts, self.leaves)
+        with self.assertRaisesRegex(ValueError, "Duplicate assignment"):
+            ledger.staged_leaves({**recipe, "steps": recipe["steps"] * 2}, self.asts, self.leaves)
+
+    def test_withholding_rejects_non_leaf_verb_targets(self):
+        for unsupported in ("modifier/FLOOD/D", "RIGHT/M", "mean/D"):
+            config = {**self.config, "withheld": [*self.config["withheld"], unsupported]}
+            with self.subTest(target=unsupported), self.assertRaisesRegex(
+                ValueError, "Only retained verb arms.*" + unsupported
+            ):
+                ledger.build(self.asts, self.kinds, self.scientific, self.ordinary, self.symbols, config)
+
+    def test_manifest_pins_recipe_evidence_and_direct_runtime_dependencies(self):
+        manifest = json.loads((self.directory / "outputs/manifest.json").read_bytes())
+        sources = ledger.manifest_sources(self.config["recipes"])
+        self.assertEqual(set(manifest["sources"]), set(sources))
+        self.assertTrue({
+            "src/mojj/numpy_flip.mojo", "src/mojj/numpy_permutations.mojo", "src/mojj/_numpy_layout.mojo",
+            "src/mojj/array_modifiers.mojo", "src/mojj/_verb_base.mojo", "src/mojj/nouns.mojo",
+            "src/mojj/_noun_storage.mojo", "src/mojj/numpy_unary.mojo", "src/mojj/_unary_word.mojo",
+        } <= set(sources))
+        for recipe in self.config["recipes"]:
+            for path in recipe["evidence"]:
+                source = (self.directory / path).resolve(strict=True).relative_to(ledger.ROOT)
+                self.assertIn(str(source), manifest["sources"])
+        missing = {**self.config["recipes"][0], "evidence": ["missing-evidence.mojo"]}
+        with self.assertRaises(FileNotFoundError):
+            ledger.manifest_sources([missing])
+
+    def test_typed_transpose_drift_fails_before_billing(self):
+        recipe = self.recipes["transpose-gather-dyad"]
+        native = (self.directory / recipe["typed_replay"]["file"]).read_text()
+        ledger.verify_typed_replay(recipe, native)
+        edits = (
+            ("(ravel axes) gather axisRange", "axes gather axisRange"),
+            ("iota times insert safeOut", "iota plus insert safeOut"),
+            ("return permute(env)", 'return env.lookup("source")'),
+        )
+        for original, replacement in edits:
+            changed = native.replace(original, replacement)
+            self.assertNotEqual(changed, native)
+            with self.subTest(stage=original), self.assertRaisesRegex(
+                ValueError, "Typed replay differs from billed stages for transpose-gather-dyad"
+            ):
+                ledger.verify_typed_replay(recipe, changed)
+
+    def test_typed_transpose_proof_cannot_be_omitted(self):
+        recipe_sources = json.loads((self.directory / "recipes.json").read_bytes())["recipes"]
+        for name in ("transpose-packed", "transpose-gather-monad", "transpose-gather-dyad"):
+            recipes = [recipe.copy() for recipe in recipe_sources]
+            recipe = next(recipe for recipe in recipes if recipe["id"] == name)
+            del recipe["typed_replay"]
+            with self.subTest(recipe=name), self.assertRaisesRegex(
+                ValueError, f"Recipe {name} requires typed_replay evidence"
+            ):
+                ledger.resolve_recipes(recipes)
+
+    def test_reproduction_detects_crlf_changes(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            name = "generated.txt"
+            outputs = {name: b"alpha\nbeta\n"}
+            path = root / name
+            path.write_bytes(outputs[name])
+            ledger.check_outputs(root, outputs)
+            before = ledger.source_hashes(root, [name])
+            path.write_bytes(b"alpha\r\nbeta\r\n")
+            self.assertNotEqual(before, ledger.source_hashes(root, [name]))
+            with self.assertRaisesRegex(SystemExit, "Stale outputs: generated.txt"):
+                ledger.check_outputs(root, outputs)
 
     def test_inventory_reconciliation(self):
         inventory = self.data["inventory"]

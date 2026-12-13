@@ -6,8 +6,14 @@ from mojj._session import Session, evaluate
 def replay_square_reflex(source: Noun) raises -> Noun:
     return Expr["times reflex"].monad(source)
 
+def replay_square_atomic(source: Noun) raises -> Noun:
+    return Expr["(times reflex) bind plus"].monad(source)
+
 def replay_double_reflex(source: Noun) raises -> Noun:
     return Expr["plus reflex"].monad(source)
+
+def replay_double_atomic(source: Noun) raises -> Noun:
+    return Expr["(plus reflex) bind plus"].monad(source)
 
 def replay_leading_count(source: Noun) raises -> Noun:
     return Expr["head of (append bind 1) of shape"].monad(source)
@@ -43,3 +49,129 @@ def replay_transpose_take(source: Noun) raises -> Noun:
     env.assign("indices", evaluate["outShape reshape sourceFlat"](env))
     env.assign("result", evaluate["source numpy.take indices"](env))
     return env.lookup("result")
+
+def replay_nand_via_and(counts: Noun, source: Noun) raises -> Noun:
+    return Expr["complement of and"].dyad(counts, source)
+
+def replay_nor_via_or(counts: Noun, source: Noun) raises -> Noun:
+    return Expr["complement of or"].dyad(counts, source)
+
+def replay_leading_count_no_append(source: Noun) raises -> Noun:
+    return Expr["(head of shape) plus ((less bind 1) of head of shape of shape)"].monad(source)
+
+def replay_mean_from_leading_count(source: Noun) raises -> Noun:
+    return Expr["sum divide ((head of shape) plus ((less bind 1) of head of shape of shape))"].monad(source)
+
+def replay_checked_copy(controls: Noun, source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("controls", controls.copy())
+    env.assign("source", source.copy())
+    env.assign("counts", evaluate["(curtail of shape of (ravel reshape (0 0 bind reshape))) controls"](env))
+    env.assign("scalarSource", evaluate["((0 bind equal) of head of shape of shape) source"](env))
+    env.assign("sourceItems", evaluate["(head of (append bind 1) of shape) source"](env))
+    env.assign("scalarFactor", evaluate["increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems"](env))
+    env.assign("bothArrays", evaluate["complement scalarSource or ((0 bind equal) of head of shape of shape) controls"](env))
+    env.assign("lengthGuard", evaluate["(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0"](env))
+    env.assign("total", evaluate["lengthGuard plus scalarFactor times plus insert counts"](env))
+    env.assign("arrayHasAtoms", evaluate["(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"](env))
+    env.assign("scanLength", evaluate["sourceItems times arrayHasAtoms and 0 less total"](env))
+    env.assign("ends", evaluate["numpy.cumsum scanLength reshape counts"](env))
+    env.assign("sites", evaluate["increment iota scalarSource plus total times arrayHasAtoms"](env))
+    env.assign("indices", evaluate["ends numpy.searchsorted sites"](env))
+    env.assign("result", evaluate["total reshape indices gather source"](env))
+    return env.lookup("result")
+
+def replay_mean_from_checked_copy(controls: Noun, source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("controls", controls.copy())
+    env.assign("source", source.copy())
+    env.assign("counts", evaluate["(curtail of shape of (ravel reshape (0 0 bind reshape))) controls"](env))
+    env.assign("scalarSource", evaluate["((0 bind equal) of head of shape of shape) source"](env))
+    env.assign("sourceItems", evaluate["(head of (append bind 1) of shape) source"](env))
+    env.assign("scalarFactor", evaluate["increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems"](env))
+    env.assign("bothArrays", evaluate["complement scalarSource or ((0 bind equal) of head of shape of shape) controls"](env))
+    env.assign("lengthGuard", evaluate["(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0"](env))
+    env.assign("total", evaluate["lengthGuard plus scalarFactor times plus insert counts"](env))
+    env.assign("arrayHasAtoms", evaluate["(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"](env))
+    env.assign("scanLength", evaluate["sourceItems times arrayHasAtoms and 0 less total"](env))
+    env.assign("ends", evaluate["numpy.cumsum scanLength reshape counts"](env))
+    env.assign("sites", evaluate["increment iota scalarSource plus total times arrayHasAtoms"](env))
+    env.assign("indices", evaluate["ends numpy.searchsorted sites"](env))
+    env.assign("result", evaluate["total reshape indices gather source"](env))
+    env.assign("average", evaluate["(controls (plus insert) source) divide result"](env))
+    return env.lookup("average")
+
+def replay_transpose_numpy_alias(source: Noun) raises -> Noun:
+    return Expr["numpy.transpose"].monad(source)
+
+def replay_transpose_packed(source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("source", source.copy())
+    env.assign("sourceShape", evaluate["shape source"](env))
+    env.assign("nonempty", evaluate["times insert 0 less sourceShape"](env))
+    env.assign("keep", evaluate["(1 less sourceShape) times nonempty"](env))
+    env.assign("picked", evaluate["(minus plus insert keep) take numpy.argsort keep"](env))
+    env.assign("compactShape", evaluate["(picked gather sourceShape) append nonempty"](env))
+    env.assign("packed", evaluate["compactShape reshape ravel source"](env))
+    env.assign("derived", evaluate["(reverse sourceShape) reshape ravel numpy.transpose packed"](env))
+    return env.lookup("derived")
+
+def replay_transpose_gather_monad(source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("source", source.copy())
+    env.assign("sourceShape", evaluate["shape source"](env))
+    env.assign("axisRange", evaluate["iota shape sourceShape"](env))
+    env.assign("axisOrder", evaluate["reverse axisRange"](env))
+    env.assign("checkedUnit", evaluate["1"](env))
+    env.assign("outShape", evaluate["axisOrder gather sourceShape"](env))
+    env.assign("nonempty", evaluate["times insert 0 less sourceShape"](env))
+    env.assign("safeSource", evaluate["sourceShape times nonempty"](env))
+    env.assign("safeOut", evaluate["outShape times nonempty"](env))
+    env.assign("sourceStrides", evaluate["behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"](env))
+    env.assign("outStrides", evaluate["behead reverse numpy.cumprod reverse (safeOut append 1)"](env))
+    env.assign("sourceSteps", evaluate["axisOrder gather sourceStrides"](env))
+    env.assign("sites", evaluate["iota times insert safeOut"](env))
+    env.assign("starts", evaluate["0 equal outStrides (residue table) sites"](env))
+    env.assign("counts", evaluate["(numpy.cumsum axis 1) (starts minus 0)"](env))
+    env.assign("coordinates", evaluate["outShape residue (counts minus 1)"](env))
+    env.assign("sourceIndices", evaluate["plus insert sourceSteps times coordinates"](env))
+    env.assign("derived", evaluate["outShape reshape sourceIndices gather ravel source"](env))
+    return env.lookup("derived")
+
+def replay_transpose_gather_dyad(axes: Noun, source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("axes", axes.copy())
+    env.assign("source", source.copy())
+    env.assign("sourceShape", evaluate["shape source"](env))
+    env.assign("axisRange", evaluate["iota shape sourceShape"](env))
+    env.assign("normalAxes", evaluate["(ravel axes) gather axisRange"](env))
+    env.assign("hits", evaluate["normalAxes (equal table) axisRange"](env))
+    env.assign("axisCounts", evaluate["plus insert hits"](env))
+    env.assign("checkedUnit", evaluate["(1 minus times insert axisCounts less 2) gather 1"](env))
+    env.assign("priorities", evaluate["(iota shape normalAxes) plus head shape sourceShape"](env))
+    env.assign("moveKeys", evaluate["plus insert priorities times hits"](env))
+    env.assign("keepKeys", evaluate["axisRange times 0 equal axisCounts"](env))
+    env.assign("axisOrder", evaluate["numpy.argsort keepKeys plus moveKeys"](env))
+    env.assign("outShape", evaluate["axisOrder gather sourceShape"](env))
+    env.assign("nonempty", evaluate["times insert 0 less sourceShape"](env))
+    env.assign("safeSource", evaluate["sourceShape times nonempty"](env))
+    env.assign("safeOut", evaluate["outShape times nonempty"](env))
+    env.assign("sourceStrides", evaluate["behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"](env))
+    env.assign("outStrides", evaluate["behead reverse numpy.cumprod reverse (safeOut append 1)"](env))
+    env.assign("sourceSteps", evaluate["axisOrder gather sourceStrides"](env))
+    env.assign("sites", evaluate["iota times insert safeOut"](env))
+    env.assign("starts", evaluate["0 equal outStrides (residue table) sites"](env))
+    env.assign("counts", evaluate["(numpy.cumsum axis 1) (starts minus 0)"](env))
+    env.assign("coordinates", evaluate["outShape residue (counts minus 1)"](env))
+    env.assign("sourceIndices", evaluate["plus insert sourceSteps times coordinates"](env))
+    env.assign("derived", evaluate["outShape reshape sourceIndices gather ravel source"](env))
+    return env.lookup("derived")
+
+def replay_fixed_axis_flipud(source: Noun) raises -> Noun:
+    return Expr["numpy.flip axis 0"].monad(source)
+
+def replay_fixed_axis_fliplr(source: Noun) raises -> Noun:
+    return Expr["numpy.flip axis 1"].monad(source)
+
+def replay_conjugate_via_real(source: Noun) raises -> Noun:
+    return Expr["numpy.real"].monad(source)

@@ -2057,11 +2057,817 @@ T	recipe:square-reflex	1	4	1	0
 T	recipe:square-reflex	3	40	0	6
 N	recipe:square-reflex	1	4	0	0	0	times
 N	recipe:square-reflex	2	40	1	0	0	reflex
+P	context:square-reflex:native	33	1	
+T	context:square-reflex:native	1	2	1	0
+T	context:square-reflex:native	4	13	0	5
+T	context:square-reflex:native	5	0	0	8
+T	context:square-reflex:native	1	2	2	9
+T	context:square-reflex:native	4	13	0	14
+T	context:square-reflex:native	5	0	0	17
+T	context:square-reflex:native	1	2	3	18
+T	context:square-reflex:native	4	13	0	23
+T	context:square-reflex:native	5	0	0	26
+T	context:square-reflex:native	1	2	4	27
+T	context:square-reflex:native	4	13	0	32
+T	context:square-reflex:native	5	0	0	35
+T	context:square-reflex:native	1	2	5	36
+T	context:square-reflex:native	4	13	0	41
+T	context:square-reflex:native	5	0	0	44
+T	context:square-reflex:native	1	2	6	45
+T	context:square-reflex:native	4	13	0	50
+T	context:square-reflex:native	5	0	0	53
+T	context:square-reflex:native	1	2	7	54
+T	context:square-reflex:native	4	13	0	59
+T	context:square-reflex:native	5	0	0	62
+T	context:square-reflex:native	1	2	8	63
+T	context:square-reflex:native	4	13	0	68
+T	context:square-reflex:native	5	0	0	71
+T	context:square-reflex:native	1	2	9	72
+T	context:square-reflex:native	4	13	0	77
+T	context:square-reflex:native	5	0	0	80
+T	context:square-reflex:native	1	2	10	81
+T	context:square-reflex:native	4	13	0	86
+T	context:square-reflex:native	5	0	0	89
+T	context:square-reflex:native	1	2	11	90
+T	context:square-reflex:native	4	13	0	95
+T	context:square-reflex:native	5	0	0	98
+T	context:square-reflex:native	1	2	12	99
+T	context:square-reflex:native	4	13	0	104
+T	context:square-reflex:native	5	0	0	107
+T	context:square-reflex:native	1	2	13	108
+T	context:square-reflex:native	4	13	0	113
+T	context:square-reflex:native	5	0	0	116
+T	context:square-reflex:native	1	2	14	117
+T	context:square-reflex:native	4	13	0	122
+T	context:square-reflex:native	5	0	0	125
+T	context:square-reflex:native	1	2	15	126
+T	context:square-reflex:native	4	13	0	131
+T	context:square-reflex:native	5	0	0	134
+T	context:square-reflex:native	1	2	16	135
+T	context:square-reflex:native	4	13	0	140
+T	context:square-reflex:native	5	0	0	143
+T	context:square-reflex:native	1	6	17	144
+T	context:square-reflex:native	6	0	0	150
+T	context:square-reflex:native	6	0	0	151
+T	context:square-reflex:native	6	0	0	152
+T	context:square-reflex:native	6	0	0	153
+T	context:square-reflex:native	6	0	0	154
+T	context:square-reflex:native	6	0	0	155
+T	context:square-reflex:native	6	0	0	156
+T	context:square-reflex:native	6	0	0	157
+T	context:square-reflex:native	6	0	0	158
+T	context:square-reflex:native	6	0	0	159
+T	context:square-reflex:native	6	0	0	160
+T	context:square-reflex:native	6	0	0	161
+T	context:square-reflex:native	6	0	0	162
+T	context:square-reflex:native	6	0	0	163
+T	context:square-reflex:native	6	0	0	164
+T	context:square-reflex:native	6	0	0	165
+N	context:square-reflex:native	1	2	0	0	0	plus
+N	context:square-reflex:native	2	2	0	0	0	plus
+N	context:square-reflex:native	3	2	0	0	0	plus
+N	context:square-reflex:native	4	2	0	0	0	plus
+N	context:square-reflex:native	5	2	0	0	0	plus
+N	context:square-reflex:native	6	2	0	0	0	plus
+N	context:square-reflex:native	7	2	0	0	0	plus
+N	context:square-reflex:native	8	2	0	0	0	plus
+N	context:square-reflex:native	9	2	0	0	0	plus
+N	context:square-reflex:native	10	2	0	0	0	plus
+N	context:square-reflex:native	11	2	0	0	0	plus
+N	context:square-reflex:native	12	2	0	0	0	plus
+N	context:square-reflex:native	13	2	0	0	0	plus
+N	context:square-reflex:native	14	2	0	0	0	plus
+N	context:square-reflex:native	15	2	0	0	0	plus
+N	context:square-reflex:native	16	2	0	0	0	plus
+N	context:square-reflex:native	17	6	0	0	0	square
+N	context:square-reflex:native	18	13	16	17	0	of
+N	context:square-reflex:native	19	13	15	18	0	of
+N	context:square-reflex:native	20	13	14	19	0	of
+N	context:square-reflex:native	21	13	13	20	0	of
+N	context:square-reflex:native	22	13	12	21	0	of
+N	context:square-reflex:native	23	13	11	22	0	of
+N	context:square-reflex:native	24	13	10	23	0	of
+N	context:square-reflex:native	25	13	9	24	0	of
+N	context:square-reflex:native	26	13	8	25	0	of
+N	context:square-reflex:native	27	13	7	26	0	of
+N	context:square-reflex:native	28	13	6	27	0	of
+N	context:square-reflex:native	29	13	5	28	0	of
+N	context:square-reflex:native	30	13	4	29	0	of
+N	context:square-reflex:native	31	13	3	30	0	of
+N	context:square-reflex:native	32	13	2	31	0	of
+N	context:square-reflex:native	33	13	1	32	0	of
+P	context:square-reflex:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:square-reflex:expanded	1	2	1	0
+T	context:square-reflex:expanded	4	13	0	5
+T	context:square-reflex:expanded	5	0	0	8
+T	context:square-reflex:expanded	1	2	2	9
+T	context:square-reflex:expanded	4	13	0	14
+T	context:square-reflex:expanded	5	0	0	17
+T	context:square-reflex:expanded	1	2	3	18
+T	context:square-reflex:expanded	4	13	0	23
+T	context:square-reflex:expanded	5	0	0	26
+T	context:square-reflex:expanded	1	2	4	27
+T	context:square-reflex:expanded	4	13	0	32
+T	context:square-reflex:expanded	5	0	0	35
+T	context:square-reflex:expanded	1	2	5	36
+T	context:square-reflex:expanded	4	13	0	41
+T	context:square-reflex:expanded	5	0	0	44
+T	context:square-reflex:expanded	1	2	6	45
+T	context:square-reflex:expanded	4	13	0	50
+T	context:square-reflex:expanded	5	0	0	53
+T	context:square-reflex:expanded	1	2	7	54
+T	context:square-reflex:expanded	4	13	0	59
+T	context:square-reflex:expanded	5	0	0	62
+T	context:square-reflex:expanded	1	2	8	63
+T	context:square-reflex:expanded	4	13	0	68
+T	context:square-reflex:expanded	5	0	0	71
+T	context:square-reflex:expanded	1	2	9	72
+T	context:square-reflex:expanded	4	13	0	77
+T	context:square-reflex:expanded	5	0	0	80
+T	context:square-reflex:expanded	1	2	10	81
+T	context:square-reflex:expanded	4	13	0	86
+T	context:square-reflex:expanded	5	0	0	89
+T	context:square-reflex:expanded	1	2	11	90
+T	context:square-reflex:expanded	4	13	0	95
+T	context:square-reflex:expanded	5	0	0	98
+T	context:square-reflex:expanded	1	2	12	99
+T	context:square-reflex:expanded	4	13	0	104
+T	context:square-reflex:expanded	5	0	0	107
+T	context:square-reflex:expanded	1	2	13	108
+T	context:square-reflex:expanded	4	13	0	113
+T	context:square-reflex:expanded	5	0	0	116
+T	context:square-reflex:expanded	1	2	14	117
+T	context:square-reflex:expanded	4	13	0	122
+T	context:square-reflex:expanded	5	0	0	125
+T	context:square-reflex:expanded	1	2	15	126
+T	context:square-reflex:expanded	4	13	0	131
+T	context:square-reflex:expanded	5	0	0	134
+T	context:square-reflex:expanded	1	2	16	135
+T	context:square-reflex:expanded	4	13	0	140
+T	context:square-reflex:expanded	5	0	0	143
+T	context:square-reflex:expanded	1	4	17	144
+T	context:square-reflex:expanded	3	40	0	150
+T	context:square-reflex:expanded	6	0	0	156
+T	context:square-reflex:expanded	6	0	0	157
+T	context:square-reflex:expanded	6	0	0	158
+T	context:square-reflex:expanded	6	0	0	159
+T	context:square-reflex:expanded	6	0	0	160
+T	context:square-reflex:expanded	6	0	0	161
+T	context:square-reflex:expanded	6	0	0	162
+T	context:square-reflex:expanded	6	0	0	163
+T	context:square-reflex:expanded	6	0	0	164
+T	context:square-reflex:expanded	6	0	0	165
+T	context:square-reflex:expanded	6	0	0	166
+T	context:square-reflex:expanded	6	0	0	167
+T	context:square-reflex:expanded	6	0	0	168
+T	context:square-reflex:expanded	6	0	0	169
+T	context:square-reflex:expanded	6	0	0	170
+T	context:square-reflex:expanded	6	0	0	171
+N	context:square-reflex:expanded	1	2	0	0	0	plus
+N	context:square-reflex:expanded	2	2	0	0	0	plus
+N	context:square-reflex:expanded	3	2	0	0	0	plus
+N	context:square-reflex:expanded	4	2	0	0	0	plus
+N	context:square-reflex:expanded	5	2	0	0	0	plus
+N	context:square-reflex:expanded	6	2	0	0	0	plus
+N	context:square-reflex:expanded	7	2	0	0	0	plus
+N	context:square-reflex:expanded	8	2	0	0	0	plus
+N	context:square-reflex:expanded	9	2	0	0	0	plus
+N	context:square-reflex:expanded	10	2	0	0	0	plus
+N	context:square-reflex:expanded	11	2	0	0	0	plus
+N	context:square-reflex:expanded	12	2	0	0	0	plus
+N	context:square-reflex:expanded	13	2	0	0	0	plus
+N	context:square-reflex:expanded	14	2	0	0	0	plus
+N	context:square-reflex:expanded	15	2	0	0	0	plus
+N	context:square-reflex:expanded	16	2	0	0	0	plus
+N	context:square-reflex:expanded	17	4	0	0	0	times
+N	context:square-reflex:expanded	18	40	17	0	0	reflex
+N	context:square-reflex:expanded	19	13	16	18	0	of
+N	context:square-reflex:expanded	20	13	15	19	0	of
+N	context:square-reflex:expanded	21	13	14	20	0	of
+N	context:square-reflex:expanded	22	13	13	21	0	of
+N	context:square-reflex:expanded	23	13	12	22	0	of
+N	context:square-reflex:expanded	24	13	11	23	0	of
+N	context:square-reflex:expanded	25	13	10	24	0	of
+N	context:square-reflex:expanded	26	13	9	25	0	of
+N	context:square-reflex:expanded	27	13	8	26	0	of
+N	context:square-reflex:expanded	28	13	7	27	0	of
+N	context:square-reflex:expanded	29	13	6	28	0	of
+N	context:square-reflex:expanded	30	13	5	29	0	of
+N	context:square-reflex:expanded	31	13	4	30	0	of
+N	context:square-reflex:expanded	32	13	3	31	0	of
+N	context:square-reflex:expanded	33	13	2	32	0	of
+P	recipe:square-atomic	4	1	
+T	recipe:square-atomic	5	0	0	0
+T	recipe:square-atomic	1	4	1	1
+T	recipe:square-atomic	3	40	0	7
+T	recipe:square-atomic	6	0	0	13
+T	recipe:square-atomic	4	15	0	15
+T	recipe:square-atomic	1	2	2	20
+N	recipe:square-atomic	1	4	0	0	0	times
+N	recipe:square-atomic	2	2	0	0	0	plus
+N	recipe:square-atomic	3	40	1	0	0	reflex
+N	recipe:square-atomic	4	39	3	2	0	bind
+P	context:square-atomic:native	31	1	
+T	context:square-atomic:native	1	2	1	0
+T	context:square-atomic:native	4	13	0	5
+T	context:square-atomic:native	5	0	0	8
+T	context:square-atomic:native	1	2	2	9
+T	context:square-atomic:native	4	13	0	14
+T	context:square-atomic:native	5	0	0	17
+T	context:square-atomic:native	1	2	3	18
+T	context:square-atomic:native	4	13	0	23
+T	context:square-atomic:native	5	0	0	26
+T	context:square-atomic:native	1	2	4	27
+T	context:square-atomic:native	4	13	0	32
+T	context:square-atomic:native	5	0	0	35
+T	context:square-atomic:native	1	2	5	36
+T	context:square-atomic:native	4	13	0	41
+T	context:square-atomic:native	5	0	0	44
+T	context:square-atomic:native	1	2	6	45
+T	context:square-atomic:native	4	13	0	50
+T	context:square-atomic:native	5	0	0	53
+T	context:square-atomic:native	1	2	7	54
+T	context:square-atomic:native	4	13	0	59
+T	context:square-atomic:native	5	0	0	62
+T	context:square-atomic:native	1	2	8	63
+T	context:square-atomic:native	4	13	0	68
+T	context:square-atomic:native	5	0	0	71
+T	context:square-atomic:native	1	2	9	72
+T	context:square-atomic:native	4	13	0	77
+T	context:square-atomic:native	5	0	0	80
+T	context:square-atomic:native	1	2	10	81
+T	context:square-atomic:native	4	13	0	86
+T	context:square-atomic:native	5	0	0	89
+T	context:square-atomic:native	1	2	11	90
+T	context:square-atomic:native	4	13	0	95
+T	context:square-atomic:native	5	0	0	98
+T	context:square-atomic:native	1	2	12	99
+T	context:square-atomic:native	4	13	0	104
+T	context:square-atomic:native	5	0	0	107
+T	context:square-atomic:native	1	2	13	108
+T	context:square-atomic:native	4	13	0	113
+T	context:square-atomic:native	5	0	0	116
+T	context:square-atomic:native	1	2	14	117
+T	context:square-atomic:native	4	13	0	122
+T	context:square-atomic:native	5	0	0	125
+T	context:square-atomic:native	1	2	15	126
+T	context:square-atomic:native	4	13	0	131
+T	context:square-atomic:native	5	0	0	134
+T	context:square-atomic:native	1	6	16	135
+T	context:square-atomic:native	6	0	0	141
+T	context:square-atomic:native	6	0	0	142
+T	context:square-atomic:native	6	0	0	143
+T	context:square-atomic:native	6	0	0	144
+T	context:square-atomic:native	6	0	0	145
+T	context:square-atomic:native	6	0	0	146
+T	context:square-atomic:native	6	0	0	147
+T	context:square-atomic:native	6	0	0	148
+T	context:square-atomic:native	6	0	0	149
+T	context:square-atomic:native	6	0	0	150
+T	context:square-atomic:native	6	0	0	151
+T	context:square-atomic:native	6	0	0	152
+T	context:square-atomic:native	6	0	0	153
+T	context:square-atomic:native	6	0	0	154
+T	context:square-atomic:native	6	0	0	155
+N	context:square-atomic:native	1	2	0	0	0	plus
+N	context:square-atomic:native	2	2	0	0	0	plus
+N	context:square-atomic:native	3	2	0	0	0	plus
+N	context:square-atomic:native	4	2	0	0	0	plus
+N	context:square-atomic:native	5	2	0	0	0	plus
+N	context:square-atomic:native	6	2	0	0	0	plus
+N	context:square-atomic:native	7	2	0	0	0	plus
+N	context:square-atomic:native	8	2	0	0	0	plus
+N	context:square-atomic:native	9	2	0	0	0	plus
+N	context:square-atomic:native	10	2	0	0	0	plus
+N	context:square-atomic:native	11	2	0	0	0	plus
+N	context:square-atomic:native	12	2	0	0	0	plus
+N	context:square-atomic:native	13	2	0	0	0	plus
+N	context:square-atomic:native	14	2	0	0	0	plus
+N	context:square-atomic:native	15	2	0	0	0	plus
+N	context:square-atomic:native	16	6	0	0	0	square
+N	context:square-atomic:native	17	13	15	16	0	of
+N	context:square-atomic:native	18	13	14	17	0	of
+N	context:square-atomic:native	19	13	13	18	0	of
+N	context:square-atomic:native	20	13	12	19	0	of
+N	context:square-atomic:native	21	13	11	20	0	of
+N	context:square-atomic:native	22	13	10	21	0	of
+N	context:square-atomic:native	23	13	9	22	0	of
+N	context:square-atomic:native	24	13	8	23	0	of
+N	context:square-atomic:native	25	13	7	24	0	of
+N	context:square-atomic:native	26	13	6	25	0	of
+N	context:square-atomic:native	27	13	5	26	0	of
+N	context:square-atomic:native	28	13	4	27	0	of
+N	context:square-atomic:native	29	13	3	28	0	of
+N	context:square-atomic:native	30	13	2	29	0	of
+N	context:square-atomic:native	31	13	1	30	0	of
+P	context:square-atomic:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:square-atomic:expanded	1	2	1	0
+T	context:square-atomic:expanded	4	13	0	5
+T	context:square-atomic:expanded	5	0	0	8
+T	context:square-atomic:expanded	1	2	2	9
+T	context:square-atomic:expanded	4	13	0	14
+T	context:square-atomic:expanded	5	0	0	17
+T	context:square-atomic:expanded	1	2	3	18
+T	context:square-atomic:expanded	4	13	0	23
+T	context:square-atomic:expanded	5	0	0	26
+T	context:square-atomic:expanded	1	2	4	27
+T	context:square-atomic:expanded	4	13	0	32
+T	context:square-atomic:expanded	5	0	0	35
+T	context:square-atomic:expanded	1	2	5	36
+T	context:square-atomic:expanded	4	13	0	41
+T	context:square-atomic:expanded	5	0	0	44
+T	context:square-atomic:expanded	1	2	6	45
+T	context:square-atomic:expanded	4	13	0	50
+T	context:square-atomic:expanded	5	0	0	53
+T	context:square-atomic:expanded	1	2	7	54
+T	context:square-atomic:expanded	4	13	0	59
+T	context:square-atomic:expanded	5	0	0	62
+T	context:square-atomic:expanded	1	2	8	63
+T	context:square-atomic:expanded	4	13	0	68
+T	context:square-atomic:expanded	5	0	0	71
+T	context:square-atomic:expanded	1	2	9	72
+T	context:square-atomic:expanded	4	13	0	77
+T	context:square-atomic:expanded	5	0	0	80
+T	context:square-atomic:expanded	1	2	10	81
+T	context:square-atomic:expanded	4	13	0	86
+T	context:square-atomic:expanded	5	0	0	89
+T	context:square-atomic:expanded	1	2	11	90
+T	context:square-atomic:expanded	4	13	0	95
+T	context:square-atomic:expanded	5	0	0	98
+T	context:square-atomic:expanded	1	2	12	99
+T	context:square-atomic:expanded	4	13	0	104
+T	context:square-atomic:expanded	5	0	0	107
+T	context:square-atomic:expanded	1	2	13	108
+T	context:square-atomic:expanded	4	13	0	113
+T	context:square-atomic:expanded	5	0	0	116
+T	context:square-atomic:expanded	1	2	14	117
+T	context:square-atomic:expanded	4	13	0	122
+T	context:square-atomic:expanded	5	0	0	125
+T	context:square-atomic:expanded	1	2	15	126
+T	context:square-atomic:expanded	4	13	0	131
+T	context:square-atomic:expanded	5	0	0	134
+T	context:square-atomic:expanded	5	0	0	135
+T	context:square-atomic:expanded	1	4	16	136
+T	context:square-atomic:expanded	3	40	0	142
+T	context:square-atomic:expanded	6	0	0	148
+T	context:square-atomic:expanded	4	15	0	150
+T	context:square-atomic:expanded	1	2	17	155
+T	context:square-atomic:expanded	6	0	0	159
+T	context:square-atomic:expanded	6	0	0	160
+T	context:square-atomic:expanded	6	0	0	161
+T	context:square-atomic:expanded	6	0	0	162
+T	context:square-atomic:expanded	6	0	0	163
+T	context:square-atomic:expanded	6	0	0	164
+T	context:square-atomic:expanded	6	0	0	165
+T	context:square-atomic:expanded	6	0	0	166
+T	context:square-atomic:expanded	6	0	0	167
+T	context:square-atomic:expanded	6	0	0	168
+T	context:square-atomic:expanded	6	0	0	169
+T	context:square-atomic:expanded	6	0	0	170
+T	context:square-atomic:expanded	6	0	0	171
+T	context:square-atomic:expanded	6	0	0	172
+T	context:square-atomic:expanded	6	0	0	173
+N	context:square-atomic:expanded	1	2	0	0	0	plus
+N	context:square-atomic:expanded	2	2	0	0	0	plus
+N	context:square-atomic:expanded	3	2	0	0	0	plus
+N	context:square-atomic:expanded	4	2	0	0	0	plus
+N	context:square-atomic:expanded	5	2	0	0	0	plus
+N	context:square-atomic:expanded	6	2	0	0	0	plus
+N	context:square-atomic:expanded	7	2	0	0	0	plus
+N	context:square-atomic:expanded	8	2	0	0	0	plus
+N	context:square-atomic:expanded	9	2	0	0	0	plus
+N	context:square-atomic:expanded	10	2	0	0	0	plus
+N	context:square-atomic:expanded	11	2	0	0	0	plus
+N	context:square-atomic:expanded	12	2	0	0	0	plus
+N	context:square-atomic:expanded	13	2	0	0	0	plus
+N	context:square-atomic:expanded	14	2	0	0	0	plus
+N	context:square-atomic:expanded	15	2	0	0	0	plus
+N	context:square-atomic:expanded	16	4	0	0	0	times
+N	context:square-atomic:expanded	17	2	0	0	0	plus
+N	context:square-atomic:expanded	18	40	16	0	0	reflex
+N	context:square-atomic:expanded	19	39	18	17	0	bind
+N	context:square-atomic:expanded	20	13	15	19	0	of
+N	context:square-atomic:expanded	21	13	14	20	0	of
+N	context:square-atomic:expanded	22	13	13	21	0	of
+N	context:square-atomic:expanded	23	13	12	22	0	of
+N	context:square-atomic:expanded	24	13	11	23	0	of
+N	context:square-atomic:expanded	25	13	10	24	0	of
+N	context:square-atomic:expanded	26	13	9	25	0	of
+N	context:square-atomic:expanded	27	13	8	26	0	of
+N	context:square-atomic:expanded	28	13	7	27	0	of
+N	context:square-atomic:expanded	29	13	6	28	0	of
+N	context:square-atomic:expanded	30	13	5	29	0	of
+N	context:square-atomic:expanded	31	13	4	30	0	of
+N	context:square-atomic:expanded	32	13	3	31	0	of
+N	context:square-atomic:expanded	33	13	2	32	0	of
 P	recipe:double-reflex	2	1	
 T	recipe:double-reflex	1	2	1	0
 T	recipe:double-reflex	3	40	0	5
 N	recipe:double-reflex	1	2	0	0	0	plus
 N	recipe:double-reflex	2	40	1	0	0	reflex
+P	context:double-reflex:native	33	1	
+T	context:double-reflex:native	1	2	1	0
+T	context:double-reflex:native	4	13	0	5
+T	context:double-reflex:native	5	0	0	8
+T	context:double-reflex:native	1	2	2	9
+T	context:double-reflex:native	4	13	0	14
+T	context:double-reflex:native	5	0	0	17
+T	context:double-reflex:native	1	2	3	18
+T	context:double-reflex:native	4	13	0	23
+T	context:double-reflex:native	5	0	0	26
+T	context:double-reflex:native	1	2	4	27
+T	context:double-reflex:native	4	13	0	32
+T	context:double-reflex:native	5	0	0	35
+T	context:double-reflex:native	1	2	5	36
+T	context:double-reflex:native	4	13	0	41
+T	context:double-reflex:native	5	0	0	44
+T	context:double-reflex:native	1	2	6	45
+T	context:double-reflex:native	4	13	0	50
+T	context:double-reflex:native	5	0	0	53
+T	context:double-reflex:native	1	2	7	54
+T	context:double-reflex:native	4	13	0	59
+T	context:double-reflex:native	5	0	0	62
+T	context:double-reflex:native	1	2	8	63
+T	context:double-reflex:native	4	13	0	68
+T	context:double-reflex:native	5	0	0	71
+T	context:double-reflex:native	1	2	9	72
+T	context:double-reflex:native	4	13	0	77
+T	context:double-reflex:native	5	0	0	80
+T	context:double-reflex:native	1	2	10	81
+T	context:double-reflex:native	4	13	0	86
+T	context:double-reflex:native	5	0	0	89
+T	context:double-reflex:native	1	2	11	90
+T	context:double-reflex:native	4	13	0	95
+T	context:double-reflex:native	5	0	0	98
+T	context:double-reflex:native	1	2	12	99
+T	context:double-reflex:native	4	13	0	104
+T	context:double-reflex:native	5	0	0	107
+T	context:double-reflex:native	1	2	13	108
+T	context:double-reflex:native	4	13	0	113
+T	context:double-reflex:native	5	0	0	116
+T	context:double-reflex:native	1	2	14	117
+T	context:double-reflex:native	4	13	0	122
+T	context:double-reflex:native	5	0	0	125
+T	context:double-reflex:native	1	2	15	126
+T	context:double-reflex:native	4	13	0	131
+T	context:double-reflex:native	5	0	0	134
+T	context:double-reflex:native	1	2	16	135
+T	context:double-reflex:native	4	13	0	140
+T	context:double-reflex:native	5	0	0	143
+T	context:double-reflex:native	1	7	17	144
+T	context:double-reflex:native	6	0	0	150
+T	context:double-reflex:native	6	0	0	151
+T	context:double-reflex:native	6	0	0	152
+T	context:double-reflex:native	6	0	0	153
+T	context:double-reflex:native	6	0	0	154
+T	context:double-reflex:native	6	0	0	155
+T	context:double-reflex:native	6	0	0	156
+T	context:double-reflex:native	6	0	0	157
+T	context:double-reflex:native	6	0	0	158
+T	context:double-reflex:native	6	0	0	159
+T	context:double-reflex:native	6	0	0	160
+T	context:double-reflex:native	6	0	0	161
+T	context:double-reflex:native	6	0	0	162
+T	context:double-reflex:native	6	0	0	163
+T	context:double-reflex:native	6	0	0	164
+T	context:double-reflex:native	6	0	0	165
+N	context:double-reflex:native	1	2	0	0	0	plus
+N	context:double-reflex:native	2	2	0	0	0	plus
+N	context:double-reflex:native	3	2	0	0	0	plus
+N	context:double-reflex:native	4	2	0	0	0	plus
+N	context:double-reflex:native	5	2	0	0	0	plus
+N	context:double-reflex:native	6	2	0	0	0	plus
+N	context:double-reflex:native	7	2	0	0	0	plus
+N	context:double-reflex:native	8	2	0	0	0	plus
+N	context:double-reflex:native	9	2	0	0	0	plus
+N	context:double-reflex:native	10	2	0	0	0	plus
+N	context:double-reflex:native	11	2	0	0	0	plus
+N	context:double-reflex:native	12	2	0	0	0	plus
+N	context:double-reflex:native	13	2	0	0	0	plus
+N	context:double-reflex:native	14	2	0	0	0	plus
+N	context:double-reflex:native	15	2	0	0	0	plus
+N	context:double-reflex:native	16	2	0	0	0	plus
+N	context:double-reflex:native	17	7	0	0	0	double
+N	context:double-reflex:native	18	13	16	17	0	of
+N	context:double-reflex:native	19	13	15	18	0	of
+N	context:double-reflex:native	20	13	14	19	0	of
+N	context:double-reflex:native	21	13	13	20	0	of
+N	context:double-reflex:native	22	13	12	21	0	of
+N	context:double-reflex:native	23	13	11	22	0	of
+N	context:double-reflex:native	24	13	10	23	0	of
+N	context:double-reflex:native	25	13	9	24	0	of
+N	context:double-reflex:native	26	13	8	25	0	of
+N	context:double-reflex:native	27	13	7	26	0	of
+N	context:double-reflex:native	28	13	6	27	0	of
+N	context:double-reflex:native	29	13	5	28	0	of
+N	context:double-reflex:native	30	13	4	29	0	of
+N	context:double-reflex:native	31	13	3	30	0	of
+N	context:double-reflex:native	32	13	2	31	0	of
+N	context:double-reflex:native	33	13	1	32	0	of
+P	context:double-reflex:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:double-reflex:expanded	1	2	1	0
+T	context:double-reflex:expanded	4	13	0	5
+T	context:double-reflex:expanded	5	0	0	8
+T	context:double-reflex:expanded	1	2	2	9
+T	context:double-reflex:expanded	4	13	0	14
+T	context:double-reflex:expanded	5	0	0	17
+T	context:double-reflex:expanded	1	2	3	18
+T	context:double-reflex:expanded	4	13	0	23
+T	context:double-reflex:expanded	5	0	0	26
+T	context:double-reflex:expanded	1	2	4	27
+T	context:double-reflex:expanded	4	13	0	32
+T	context:double-reflex:expanded	5	0	0	35
+T	context:double-reflex:expanded	1	2	5	36
+T	context:double-reflex:expanded	4	13	0	41
+T	context:double-reflex:expanded	5	0	0	44
+T	context:double-reflex:expanded	1	2	6	45
+T	context:double-reflex:expanded	4	13	0	50
+T	context:double-reflex:expanded	5	0	0	53
+T	context:double-reflex:expanded	1	2	7	54
+T	context:double-reflex:expanded	4	13	0	59
+T	context:double-reflex:expanded	5	0	0	62
+T	context:double-reflex:expanded	1	2	8	63
+T	context:double-reflex:expanded	4	13	0	68
+T	context:double-reflex:expanded	5	0	0	71
+T	context:double-reflex:expanded	1	2	9	72
+T	context:double-reflex:expanded	4	13	0	77
+T	context:double-reflex:expanded	5	0	0	80
+T	context:double-reflex:expanded	1	2	10	81
+T	context:double-reflex:expanded	4	13	0	86
+T	context:double-reflex:expanded	5	0	0	89
+T	context:double-reflex:expanded	1	2	11	90
+T	context:double-reflex:expanded	4	13	0	95
+T	context:double-reflex:expanded	5	0	0	98
+T	context:double-reflex:expanded	1	2	12	99
+T	context:double-reflex:expanded	4	13	0	104
+T	context:double-reflex:expanded	5	0	0	107
+T	context:double-reflex:expanded	1	2	13	108
+T	context:double-reflex:expanded	4	13	0	113
+T	context:double-reflex:expanded	5	0	0	116
+T	context:double-reflex:expanded	1	2	14	117
+T	context:double-reflex:expanded	4	13	0	122
+T	context:double-reflex:expanded	5	0	0	125
+T	context:double-reflex:expanded	1	2	15	126
+T	context:double-reflex:expanded	4	13	0	131
+T	context:double-reflex:expanded	5	0	0	134
+T	context:double-reflex:expanded	1	2	16	135
+T	context:double-reflex:expanded	4	13	0	140
+T	context:double-reflex:expanded	5	0	0	143
+T	context:double-reflex:expanded	1	2	17	144
+T	context:double-reflex:expanded	3	40	0	149
+T	context:double-reflex:expanded	6	0	0	155
+T	context:double-reflex:expanded	6	0	0	156
+T	context:double-reflex:expanded	6	0	0	157
+T	context:double-reflex:expanded	6	0	0	158
+T	context:double-reflex:expanded	6	0	0	159
+T	context:double-reflex:expanded	6	0	0	160
+T	context:double-reflex:expanded	6	0	0	161
+T	context:double-reflex:expanded	6	0	0	162
+T	context:double-reflex:expanded	6	0	0	163
+T	context:double-reflex:expanded	6	0	0	164
+T	context:double-reflex:expanded	6	0	0	165
+T	context:double-reflex:expanded	6	0	0	166
+T	context:double-reflex:expanded	6	0	0	167
+T	context:double-reflex:expanded	6	0	0	168
+T	context:double-reflex:expanded	6	0	0	169
+T	context:double-reflex:expanded	6	0	0	170
+N	context:double-reflex:expanded	1	2	0	0	0	plus
+N	context:double-reflex:expanded	2	2	0	0	0	plus
+N	context:double-reflex:expanded	3	2	0	0	0	plus
+N	context:double-reflex:expanded	4	2	0	0	0	plus
+N	context:double-reflex:expanded	5	2	0	0	0	plus
+N	context:double-reflex:expanded	6	2	0	0	0	plus
+N	context:double-reflex:expanded	7	2	0	0	0	plus
+N	context:double-reflex:expanded	8	2	0	0	0	plus
+N	context:double-reflex:expanded	9	2	0	0	0	plus
+N	context:double-reflex:expanded	10	2	0	0	0	plus
+N	context:double-reflex:expanded	11	2	0	0	0	plus
+N	context:double-reflex:expanded	12	2	0	0	0	plus
+N	context:double-reflex:expanded	13	2	0	0	0	plus
+N	context:double-reflex:expanded	14	2	0	0	0	plus
+N	context:double-reflex:expanded	15	2	0	0	0	plus
+N	context:double-reflex:expanded	16	2	0	0	0	plus
+N	context:double-reflex:expanded	17	2	0	0	0	plus
+N	context:double-reflex:expanded	18	40	17	0	0	reflex
+N	context:double-reflex:expanded	19	13	16	18	0	of
+N	context:double-reflex:expanded	20	13	15	19	0	of
+N	context:double-reflex:expanded	21	13	14	20	0	of
+N	context:double-reflex:expanded	22	13	13	21	0	of
+N	context:double-reflex:expanded	23	13	12	22	0	of
+N	context:double-reflex:expanded	24	13	11	23	0	of
+N	context:double-reflex:expanded	25	13	10	24	0	of
+N	context:double-reflex:expanded	26	13	9	25	0	of
+N	context:double-reflex:expanded	27	13	8	26	0	of
+N	context:double-reflex:expanded	28	13	7	27	0	of
+N	context:double-reflex:expanded	29	13	6	28	0	of
+N	context:double-reflex:expanded	30	13	5	29	0	of
+N	context:double-reflex:expanded	31	13	4	30	0	of
+N	context:double-reflex:expanded	32	13	3	31	0	of
+N	context:double-reflex:expanded	33	13	2	32	0	of
+P	recipe:double-atomic	4	1	
+T	recipe:double-atomic	5	0	0	0
+T	recipe:double-atomic	1	2	1	1
+T	recipe:double-atomic	3	40	0	6
+T	recipe:double-atomic	6	0	0	12
+T	recipe:double-atomic	4	15	0	14
+T	recipe:double-atomic	1	2	2	19
+N	recipe:double-atomic	1	2	0	0	0	plus
+N	recipe:double-atomic	2	2	0	0	0	plus
+N	recipe:double-atomic	3	40	1	0	0	reflex
+N	recipe:double-atomic	4	39	3	2	0	bind
+P	context:double-atomic:native	31	1	
+T	context:double-atomic:native	1	2	1	0
+T	context:double-atomic:native	4	13	0	5
+T	context:double-atomic:native	5	0	0	8
+T	context:double-atomic:native	1	2	2	9
+T	context:double-atomic:native	4	13	0	14
+T	context:double-atomic:native	5	0	0	17
+T	context:double-atomic:native	1	2	3	18
+T	context:double-atomic:native	4	13	0	23
+T	context:double-atomic:native	5	0	0	26
+T	context:double-atomic:native	1	2	4	27
+T	context:double-atomic:native	4	13	0	32
+T	context:double-atomic:native	5	0	0	35
+T	context:double-atomic:native	1	2	5	36
+T	context:double-atomic:native	4	13	0	41
+T	context:double-atomic:native	5	0	0	44
+T	context:double-atomic:native	1	2	6	45
+T	context:double-atomic:native	4	13	0	50
+T	context:double-atomic:native	5	0	0	53
+T	context:double-atomic:native	1	2	7	54
+T	context:double-atomic:native	4	13	0	59
+T	context:double-atomic:native	5	0	0	62
+T	context:double-atomic:native	1	2	8	63
+T	context:double-atomic:native	4	13	0	68
+T	context:double-atomic:native	5	0	0	71
+T	context:double-atomic:native	1	2	9	72
+T	context:double-atomic:native	4	13	0	77
+T	context:double-atomic:native	5	0	0	80
+T	context:double-atomic:native	1	2	10	81
+T	context:double-atomic:native	4	13	0	86
+T	context:double-atomic:native	5	0	0	89
+T	context:double-atomic:native	1	2	11	90
+T	context:double-atomic:native	4	13	0	95
+T	context:double-atomic:native	5	0	0	98
+T	context:double-atomic:native	1	2	12	99
+T	context:double-atomic:native	4	13	0	104
+T	context:double-atomic:native	5	0	0	107
+T	context:double-atomic:native	1	2	13	108
+T	context:double-atomic:native	4	13	0	113
+T	context:double-atomic:native	5	0	0	116
+T	context:double-atomic:native	1	2	14	117
+T	context:double-atomic:native	4	13	0	122
+T	context:double-atomic:native	5	0	0	125
+T	context:double-atomic:native	1	2	15	126
+T	context:double-atomic:native	4	13	0	131
+T	context:double-atomic:native	5	0	0	134
+T	context:double-atomic:native	1	7	16	135
+T	context:double-atomic:native	6	0	0	141
+T	context:double-atomic:native	6	0	0	142
+T	context:double-atomic:native	6	0	0	143
+T	context:double-atomic:native	6	0	0	144
+T	context:double-atomic:native	6	0	0	145
+T	context:double-atomic:native	6	0	0	146
+T	context:double-atomic:native	6	0	0	147
+T	context:double-atomic:native	6	0	0	148
+T	context:double-atomic:native	6	0	0	149
+T	context:double-atomic:native	6	0	0	150
+T	context:double-atomic:native	6	0	0	151
+T	context:double-atomic:native	6	0	0	152
+T	context:double-atomic:native	6	0	0	153
+T	context:double-atomic:native	6	0	0	154
+T	context:double-atomic:native	6	0	0	155
+N	context:double-atomic:native	1	2	0	0	0	plus
+N	context:double-atomic:native	2	2	0	0	0	plus
+N	context:double-atomic:native	3	2	0	0	0	plus
+N	context:double-atomic:native	4	2	0	0	0	plus
+N	context:double-atomic:native	5	2	0	0	0	plus
+N	context:double-atomic:native	6	2	0	0	0	plus
+N	context:double-atomic:native	7	2	0	0	0	plus
+N	context:double-atomic:native	8	2	0	0	0	plus
+N	context:double-atomic:native	9	2	0	0	0	plus
+N	context:double-atomic:native	10	2	0	0	0	plus
+N	context:double-atomic:native	11	2	0	0	0	plus
+N	context:double-atomic:native	12	2	0	0	0	plus
+N	context:double-atomic:native	13	2	0	0	0	plus
+N	context:double-atomic:native	14	2	0	0	0	plus
+N	context:double-atomic:native	15	2	0	0	0	plus
+N	context:double-atomic:native	16	7	0	0	0	double
+N	context:double-atomic:native	17	13	15	16	0	of
+N	context:double-atomic:native	18	13	14	17	0	of
+N	context:double-atomic:native	19	13	13	18	0	of
+N	context:double-atomic:native	20	13	12	19	0	of
+N	context:double-atomic:native	21	13	11	20	0	of
+N	context:double-atomic:native	22	13	10	21	0	of
+N	context:double-atomic:native	23	13	9	22	0	of
+N	context:double-atomic:native	24	13	8	23	0	of
+N	context:double-atomic:native	25	13	7	24	0	of
+N	context:double-atomic:native	26	13	6	25	0	of
+N	context:double-atomic:native	27	13	5	26	0	of
+N	context:double-atomic:native	28	13	4	27	0	of
+N	context:double-atomic:native	29	13	3	28	0	of
+N	context:double-atomic:native	30	13	2	29	0	of
+N	context:double-atomic:native	31	13	1	30	0	of
+P	context:double-atomic:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:double-atomic:expanded	1	2	1	0
+T	context:double-atomic:expanded	4	13	0	5
+T	context:double-atomic:expanded	5	0	0	8
+T	context:double-atomic:expanded	1	2	2	9
+T	context:double-atomic:expanded	4	13	0	14
+T	context:double-atomic:expanded	5	0	0	17
+T	context:double-atomic:expanded	1	2	3	18
+T	context:double-atomic:expanded	4	13	0	23
+T	context:double-atomic:expanded	5	0	0	26
+T	context:double-atomic:expanded	1	2	4	27
+T	context:double-atomic:expanded	4	13	0	32
+T	context:double-atomic:expanded	5	0	0	35
+T	context:double-atomic:expanded	1	2	5	36
+T	context:double-atomic:expanded	4	13	0	41
+T	context:double-atomic:expanded	5	0	0	44
+T	context:double-atomic:expanded	1	2	6	45
+T	context:double-atomic:expanded	4	13	0	50
+T	context:double-atomic:expanded	5	0	0	53
+T	context:double-atomic:expanded	1	2	7	54
+T	context:double-atomic:expanded	4	13	0	59
+T	context:double-atomic:expanded	5	0	0	62
+T	context:double-atomic:expanded	1	2	8	63
+T	context:double-atomic:expanded	4	13	0	68
+T	context:double-atomic:expanded	5	0	0	71
+T	context:double-atomic:expanded	1	2	9	72
+T	context:double-atomic:expanded	4	13	0	77
+T	context:double-atomic:expanded	5	0	0	80
+T	context:double-atomic:expanded	1	2	10	81
+T	context:double-atomic:expanded	4	13	0	86
+T	context:double-atomic:expanded	5	0	0	89
+T	context:double-atomic:expanded	1	2	11	90
+T	context:double-atomic:expanded	4	13	0	95
+T	context:double-atomic:expanded	5	0	0	98
+T	context:double-atomic:expanded	1	2	12	99
+T	context:double-atomic:expanded	4	13	0	104
+T	context:double-atomic:expanded	5	0	0	107
+T	context:double-atomic:expanded	1	2	13	108
+T	context:double-atomic:expanded	4	13	0	113
+T	context:double-atomic:expanded	5	0	0	116
+T	context:double-atomic:expanded	1	2	14	117
+T	context:double-atomic:expanded	4	13	0	122
+T	context:double-atomic:expanded	5	0	0	125
+T	context:double-atomic:expanded	1	2	15	126
+T	context:double-atomic:expanded	4	13	0	131
+T	context:double-atomic:expanded	5	0	0	134
+T	context:double-atomic:expanded	5	0	0	135
+T	context:double-atomic:expanded	1	2	16	136
+T	context:double-atomic:expanded	3	40	0	141
+T	context:double-atomic:expanded	6	0	0	147
+T	context:double-atomic:expanded	4	15	0	149
+T	context:double-atomic:expanded	1	2	17	154
+T	context:double-atomic:expanded	6	0	0	158
+T	context:double-atomic:expanded	6	0	0	159
+T	context:double-atomic:expanded	6	0	0	160
+T	context:double-atomic:expanded	6	0	0	161
+T	context:double-atomic:expanded	6	0	0	162
+T	context:double-atomic:expanded	6	0	0	163
+T	context:double-atomic:expanded	6	0	0	164
+T	context:double-atomic:expanded	6	0	0	165
+T	context:double-atomic:expanded	6	0	0	166
+T	context:double-atomic:expanded	6	0	0	167
+T	context:double-atomic:expanded	6	0	0	168
+T	context:double-atomic:expanded	6	0	0	169
+T	context:double-atomic:expanded	6	0	0	170
+T	context:double-atomic:expanded	6	0	0	171
+T	context:double-atomic:expanded	6	0	0	172
+N	context:double-atomic:expanded	1	2	0	0	0	plus
+N	context:double-atomic:expanded	2	2	0	0	0	plus
+N	context:double-atomic:expanded	3	2	0	0	0	plus
+N	context:double-atomic:expanded	4	2	0	0	0	plus
+N	context:double-atomic:expanded	5	2	0	0	0	plus
+N	context:double-atomic:expanded	6	2	0	0	0	plus
+N	context:double-atomic:expanded	7	2	0	0	0	plus
+N	context:double-atomic:expanded	8	2	0	0	0	plus
+N	context:double-atomic:expanded	9	2	0	0	0	plus
+N	context:double-atomic:expanded	10	2	0	0	0	plus
+N	context:double-atomic:expanded	11	2	0	0	0	plus
+N	context:double-atomic:expanded	12	2	0	0	0	plus
+N	context:double-atomic:expanded	13	2	0	0	0	plus
+N	context:double-atomic:expanded	14	2	0	0	0	plus
+N	context:double-atomic:expanded	15	2	0	0	0	plus
+N	context:double-atomic:expanded	16	2	0	0	0	plus
+N	context:double-atomic:expanded	17	2	0	0	0	plus
+N	context:double-atomic:expanded	18	40	16	0	0	reflex
+N	context:double-atomic:expanded	19	39	18	17	0	bind
+N	context:double-atomic:expanded	20	13	15	19	0	of
+N	context:double-atomic:expanded	21	13	14	20	0	of
+N	context:double-atomic:expanded	22	13	13	21	0	of
+N	context:double-atomic:expanded	23	13	12	22	0	of
+N	context:double-atomic:expanded	24	13	11	23	0	of
+N	context:double-atomic:expanded	25	13	10	24	0	of
+N	context:double-atomic:expanded	26	13	9	25	0	of
+N	context:double-atomic:expanded	27	13	8	26	0	of
+N	context:double-atomic:expanded	28	13	7	27	0	of
+N	context:double-atomic:expanded	29	13	6	28	0	of
+N	context:double-atomic:expanded	30	13	5	29	0	of
+N	context:double-atomic:expanded	31	13	4	30	0	of
+N	context:double-atomic:expanded	32	13	3	31	0	of
+N	context:double-atomic:expanded	33	13	2	32	0	of
 P	recipe:leading-count	7	1	
 T	recipe:leading-count	1	47	1	0
 T	recipe:leading-count	4	13	0	5
@@ -2307,6 +3113,2204 @@ N	recipe:transpose-take:result	1	58	0	0	0	source
 N	recipe:transpose-take:result	2	94	0	0	0	numpy.take
 N	recipe:transpose-take:result	3	58	0	0	0	indices
 N	recipe:transpose-take:result	4	22	2	1	3	numpy.take
+P	recipe:nand-via-and	3	1	
+T	recipe:nand-via-and	1	30	1	0
+T	recipe:nand-via-and	4	13	0	11
+T	recipe:nand-via-and	1	32	2	14
+N	recipe:nand-via-and	1	30	0	0	0	complement
+N	recipe:nand-via-and	2	32	0	0	0	and
+N	recipe:nand-via-and	3	13	1	2	0	of
+P	context:nand-via-and:native	33	1	
+T	context:nand-via-and:native	1	2	1	0
+T	context:nand-via-and:native	4	13	0	5
+T	context:nand-via-and:native	5	0	0	8
+T	context:nand-via-and:native	1	2	2	9
+T	context:nand-via-and:native	4	13	0	14
+T	context:nand-via-and:native	5	0	0	17
+T	context:nand-via-and:native	1	2	3	18
+T	context:nand-via-and:native	4	13	0	23
+T	context:nand-via-and:native	5	0	0	26
+T	context:nand-via-and:native	1	2	4	27
+T	context:nand-via-and:native	4	13	0	32
+T	context:nand-via-and:native	5	0	0	35
+T	context:nand-via-and:native	1	2	5	36
+T	context:nand-via-and:native	4	13	0	41
+T	context:nand-via-and:native	5	0	0	44
+T	context:nand-via-and:native	1	2	6	45
+T	context:nand-via-and:native	4	13	0	50
+T	context:nand-via-and:native	5	0	0	53
+T	context:nand-via-and:native	1	2	7	54
+T	context:nand-via-and:native	4	13	0	59
+T	context:nand-via-and:native	5	0	0	62
+T	context:nand-via-and:native	1	2	8	63
+T	context:nand-via-and:native	4	13	0	68
+T	context:nand-via-and:native	5	0	0	71
+T	context:nand-via-and:native	1	2	9	72
+T	context:nand-via-and:native	4	13	0	77
+T	context:nand-via-and:native	5	0	0	80
+T	context:nand-via-and:native	1	2	10	81
+T	context:nand-via-and:native	4	13	0	86
+T	context:nand-via-and:native	5	0	0	89
+T	context:nand-via-and:native	1	2	11	90
+T	context:nand-via-and:native	4	13	0	95
+T	context:nand-via-and:native	5	0	0	98
+T	context:nand-via-and:native	1	2	12	99
+T	context:nand-via-and:native	4	13	0	104
+T	context:nand-via-and:native	5	0	0	107
+T	context:nand-via-and:native	1	2	13	108
+T	context:nand-via-and:native	4	13	0	113
+T	context:nand-via-and:native	5	0	0	116
+T	context:nand-via-and:native	1	2	14	117
+T	context:nand-via-and:native	4	13	0	122
+T	context:nand-via-and:native	5	0	0	125
+T	context:nand-via-and:native	1	2	15	126
+T	context:nand-via-and:native	4	13	0	131
+T	context:nand-via-and:native	5	0	0	134
+T	context:nand-via-and:native	1	2	16	135
+T	context:nand-via-and:native	4	13	0	140
+T	context:nand-via-and:native	5	0	0	143
+T	context:nand-via-and:native	1	6	17	144
+T	context:nand-via-and:native	6	0	0	150
+T	context:nand-via-and:native	6	0	0	151
+T	context:nand-via-and:native	6	0	0	152
+T	context:nand-via-and:native	6	0	0	153
+T	context:nand-via-and:native	6	0	0	154
+T	context:nand-via-and:native	6	0	0	155
+T	context:nand-via-and:native	6	0	0	156
+T	context:nand-via-and:native	6	0	0	157
+T	context:nand-via-and:native	6	0	0	158
+T	context:nand-via-and:native	6	0	0	159
+T	context:nand-via-and:native	6	0	0	160
+T	context:nand-via-and:native	6	0	0	161
+T	context:nand-via-and:native	6	0	0	162
+T	context:nand-via-and:native	6	0	0	163
+T	context:nand-via-and:native	6	0	0	164
+T	context:nand-via-and:native	6	0	0	165
+N	context:nand-via-and:native	1	2	0	0	0	plus
+N	context:nand-via-and:native	2	2	0	0	0	plus
+N	context:nand-via-and:native	3	2	0	0	0	plus
+N	context:nand-via-and:native	4	2	0	0	0	plus
+N	context:nand-via-and:native	5	2	0	0	0	plus
+N	context:nand-via-and:native	6	2	0	0	0	plus
+N	context:nand-via-and:native	7	2	0	0	0	plus
+N	context:nand-via-and:native	8	2	0	0	0	plus
+N	context:nand-via-and:native	9	2	0	0	0	plus
+N	context:nand-via-and:native	10	2	0	0	0	plus
+N	context:nand-via-and:native	11	2	0	0	0	plus
+N	context:nand-via-and:native	12	2	0	0	0	plus
+N	context:nand-via-and:native	13	2	0	0	0	plus
+N	context:nand-via-and:native	14	2	0	0	0	plus
+N	context:nand-via-and:native	15	2	0	0	0	plus
+N	context:nand-via-and:native	16	2	0	0	0	plus
+N	context:nand-via-and:native	17	6	0	0	0	square
+N	context:nand-via-and:native	18	13	16	17	0	of
+N	context:nand-via-and:native	19	13	15	18	0	of
+N	context:nand-via-and:native	20	13	14	19	0	of
+N	context:nand-via-and:native	21	13	13	20	0	of
+N	context:nand-via-and:native	22	13	12	21	0	of
+N	context:nand-via-and:native	23	13	11	22	0	of
+N	context:nand-via-and:native	24	13	10	23	0	of
+N	context:nand-via-and:native	25	13	9	24	0	of
+N	context:nand-via-and:native	26	13	8	25	0	of
+N	context:nand-via-and:native	27	13	7	26	0	of
+N	context:nand-via-and:native	28	13	6	27	0	of
+N	context:nand-via-and:native	29	13	5	28	0	of
+N	context:nand-via-and:native	30	13	4	29	0	of
+N	context:nand-via-and:native	31	13	3	30	0	of
+N	context:nand-via-and:native	32	13	2	31	0	of
+N	context:nand-via-and:native	33	13	1	32	0	of
+P	context:nand-via-and:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:nand-via-and:expanded	1	2	1	0
+T	context:nand-via-and:expanded	4	13	0	5
+T	context:nand-via-and:expanded	5	0	0	8
+T	context:nand-via-and:expanded	1	2	2	9
+T	context:nand-via-and:expanded	4	13	0	14
+T	context:nand-via-and:expanded	5	0	0	17
+T	context:nand-via-and:expanded	1	2	3	18
+T	context:nand-via-and:expanded	4	13	0	23
+T	context:nand-via-and:expanded	5	0	0	26
+T	context:nand-via-and:expanded	1	2	4	27
+T	context:nand-via-and:expanded	4	13	0	32
+T	context:nand-via-and:expanded	5	0	0	35
+T	context:nand-via-and:expanded	1	2	5	36
+T	context:nand-via-and:expanded	4	13	0	41
+T	context:nand-via-and:expanded	5	0	0	44
+T	context:nand-via-and:expanded	1	2	6	45
+T	context:nand-via-and:expanded	4	13	0	50
+T	context:nand-via-and:expanded	5	0	0	53
+T	context:nand-via-and:expanded	1	2	7	54
+T	context:nand-via-and:expanded	4	13	0	59
+T	context:nand-via-and:expanded	5	0	0	62
+T	context:nand-via-and:expanded	1	2	8	63
+T	context:nand-via-and:expanded	4	13	0	68
+T	context:nand-via-and:expanded	5	0	0	71
+T	context:nand-via-and:expanded	1	2	9	72
+T	context:nand-via-and:expanded	4	13	0	77
+T	context:nand-via-and:expanded	5	0	0	80
+T	context:nand-via-and:expanded	1	2	10	81
+T	context:nand-via-and:expanded	4	13	0	86
+T	context:nand-via-and:expanded	5	0	0	89
+T	context:nand-via-and:expanded	1	2	11	90
+T	context:nand-via-and:expanded	4	13	0	95
+T	context:nand-via-and:expanded	5	0	0	98
+T	context:nand-via-and:expanded	1	2	12	99
+T	context:nand-via-and:expanded	4	13	0	104
+T	context:nand-via-and:expanded	5	0	0	107
+T	context:nand-via-and:expanded	1	2	13	108
+T	context:nand-via-and:expanded	4	13	0	113
+T	context:nand-via-and:expanded	5	0	0	116
+T	context:nand-via-and:expanded	1	2	14	117
+T	context:nand-via-and:expanded	4	13	0	122
+T	context:nand-via-and:expanded	5	0	0	125
+T	context:nand-via-and:expanded	1	2	15	126
+T	context:nand-via-and:expanded	4	13	0	131
+T	context:nand-via-and:expanded	5	0	0	134
+T	context:nand-via-and:expanded	1	2	16	135
+T	context:nand-via-and:expanded	4	13	0	140
+T	context:nand-via-and:expanded	5	0	0	143
+T	context:nand-via-and:expanded	1	30	17	144
+T	context:nand-via-and:expanded	4	13	0	155
+T	context:nand-via-and:expanded	1	32	18	158
+T	context:nand-via-and:expanded	6	0	0	161
+T	context:nand-via-and:expanded	6	0	0	162
+T	context:nand-via-and:expanded	6	0	0	163
+T	context:nand-via-and:expanded	6	0	0	164
+T	context:nand-via-and:expanded	6	0	0	165
+T	context:nand-via-and:expanded	6	0	0	166
+T	context:nand-via-and:expanded	6	0	0	167
+T	context:nand-via-and:expanded	6	0	0	168
+T	context:nand-via-and:expanded	6	0	0	169
+T	context:nand-via-and:expanded	6	0	0	170
+T	context:nand-via-and:expanded	6	0	0	171
+T	context:nand-via-and:expanded	6	0	0	172
+T	context:nand-via-and:expanded	6	0	0	173
+T	context:nand-via-and:expanded	6	0	0	174
+T	context:nand-via-and:expanded	6	0	0	175
+T	context:nand-via-and:expanded	6	0	0	176
+N	context:nand-via-and:expanded	1	2	0	0	0	plus
+N	context:nand-via-and:expanded	2	2	0	0	0	plus
+N	context:nand-via-and:expanded	3	2	0	0	0	plus
+N	context:nand-via-and:expanded	4	2	0	0	0	plus
+N	context:nand-via-and:expanded	5	2	0	0	0	plus
+N	context:nand-via-and:expanded	6	2	0	0	0	plus
+N	context:nand-via-and:expanded	7	2	0	0	0	plus
+N	context:nand-via-and:expanded	8	2	0	0	0	plus
+N	context:nand-via-and:expanded	9	2	0	0	0	plus
+N	context:nand-via-and:expanded	10	2	0	0	0	plus
+N	context:nand-via-and:expanded	11	2	0	0	0	plus
+N	context:nand-via-and:expanded	12	2	0	0	0	plus
+N	context:nand-via-and:expanded	13	2	0	0	0	plus
+N	context:nand-via-and:expanded	14	2	0	0	0	plus
+N	context:nand-via-and:expanded	15	2	0	0	0	plus
+N	context:nand-via-and:expanded	16	2	0	0	0	plus
+N	context:nand-via-and:expanded	17	30	0	0	0	complement
+N	context:nand-via-and:expanded	18	32	0	0	0	and
+N	context:nand-via-and:expanded	19	13	17	18	0	of
+N	context:nand-via-and:expanded	20	13	16	19	0	of
+N	context:nand-via-and:expanded	21	13	15	20	0	of
+N	context:nand-via-and:expanded	22	13	14	21	0	of
+N	context:nand-via-and:expanded	23	13	13	22	0	of
+N	context:nand-via-and:expanded	24	13	12	23	0	of
+N	context:nand-via-and:expanded	25	13	11	24	0	of
+N	context:nand-via-and:expanded	26	13	10	25	0	of
+N	context:nand-via-and:expanded	27	13	9	26	0	of
+N	context:nand-via-and:expanded	28	13	8	27	0	of
+N	context:nand-via-and:expanded	29	13	7	28	0	of
+N	context:nand-via-and:expanded	30	13	6	29	0	of
+N	context:nand-via-and:expanded	31	13	5	30	0	of
+N	context:nand-via-and:expanded	32	13	4	31	0	of
+N	context:nand-via-and:expanded	33	13	3	32	0	of
+N	context:nand-via-and:expanded	34	13	2	33	0	of
+P	recipe:nor-via-or	3	1	
+T	recipe:nor-via-or	1	30	1	0
+T	recipe:nor-via-or	4	13	0	11
+T	recipe:nor-via-or	1	31	2	14
+N	recipe:nor-via-or	1	30	0	0	0	complement
+N	recipe:nor-via-or	2	31	0	0	0	or
+N	recipe:nor-via-or	3	13	1	2	0	of
+P	context:nor-via-or:native	33	1	
+T	context:nor-via-or:native	1	2	1	0
+T	context:nor-via-or:native	4	13	0	5
+T	context:nor-via-or:native	5	0	0	8
+T	context:nor-via-or:native	1	2	2	9
+T	context:nor-via-or:native	4	13	0	14
+T	context:nor-via-or:native	5	0	0	17
+T	context:nor-via-or:native	1	2	3	18
+T	context:nor-via-or:native	4	13	0	23
+T	context:nor-via-or:native	5	0	0	26
+T	context:nor-via-or:native	1	2	4	27
+T	context:nor-via-or:native	4	13	0	32
+T	context:nor-via-or:native	5	0	0	35
+T	context:nor-via-or:native	1	2	5	36
+T	context:nor-via-or:native	4	13	0	41
+T	context:nor-via-or:native	5	0	0	44
+T	context:nor-via-or:native	1	2	6	45
+T	context:nor-via-or:native	4	13	0	50
+T	context:nor-via-or:native	5	0	0	53
+T	context:nor-via-or:native	1	2	7	54
+T	context:nor-via-or:native	4	13	0	59
+T	context:nor-via-or:native	5	0	0	62
+T	context:nor-via-or:native	1	2	8	63
+T	context:nor-via-or:native	4	13	0	68
+T	context:nor-via-or:native	5	0	0	71
+T	context:nor-via-or:native	1	2	9	72
+T	context:nor-via-or:native	4	13	0	77
+T	context:nor-via-or:native	5	0	0	80
+T	context:nor-via-or:native	1	2	10	81
+T	context:nor-via-or:native	4	13	0	86
+T	context:nor-via-or:native	5	0	0	89
+T	context:nor-via-or:native	1	2	11	90
+T	context:nor-via-or:native	4	13	0	95
+T	context:nor-via-or:native	5	0	0	98
+T	context:nor-via-or:native	1	2	12	99
+T	context:nor-via-or:native	4	13	0	104
+T	context:nor-via-or:native	5	0	0	107
+T	context:nor-via-or:native	1	2	13	108
+T	context:nor-via-or:native	4	13	0	113
+T	context:nor-via-or:native	5	0	0	116
+T	context:nor-via-or:native	1	2	14	117
+T	context:nor-via-or:native	4	13	0	122
+T	context:nor-via-or:native	5	0	0	125
+T	context:nor-via-or:native	1	2	15	126
+T	context:nor-via-or:native	4	13	0	131
+T	context:nor-via-or:native	5	0	0	134
+T	context:nor-via-or:native	1	2	16	135
+T	context:nor-via-or:native	4	13	0	140
+T	context:nor-via-or:native	5	0	0	143
+T	context:nor-via-or:native	1	7	17	144
+T	context:nor-via-or:native	6	0	0	150
+T	context:nor-via-or:native	6	0	0	151
+T	context:nor-via-or:native	6	0	0	152
+T	context:nor-via-or:native	6	0	0	153
+T	context:nor-via-or:native	6	0	0	154
+T	context:nor-via-or:native	6	0	0	155
+T	context:nor-via-or:native	6	0	0	156
+T	context:nor-via-or:native	6	0	0	157
+T	context:nor-via-or:native	6	0	0	158
+T	context:nor-via-or:native	6	0	0	159
+T	context:nor-via-or:native	6	0	0	160
+T	context:nor-via-or:native	6	0	0	161
+T	context:nor-via-or:native	6	0	0	162
+T	context:nor-via-or:native	6	0	0	163
+T	context:nor-via-or:native	6	0	0	164
+T	context:nor-via-or:native	6	0	0	165
+N	context:nor-via-or:native	1	2	0	0	0	plus
+N	context:nor-via-or:native	2	2	0	0	0	plus
+N	context:nor-via-or:native	3	2	0	0	0	plus
+N	context:nor-via-or:native	4	2	0	0	0	plus
+N	context:nor-via-or:native	5	2	0	0	0	plus
+N	context:nor-via-or:native	6	2	0	0	0	plus
+N	context:nor-via-or:native	7	2	0	0	0	plus
+N	context:nor-via-or:native	8	2	0	0	0	plus
+N	context:nor-via-or:native	9	2	0	0	0	plus
+N	context:nor-via-or:native	10	2	0	0	0	plus
+N	context:nor-via-or:native	11	2	0	0	0	plus
+N	context:nor-via-or:native	12	2	0	0	0	plus
+N	context:nor-via-or:native	13	2	0	0	0	plus
+N	context:nor-via-or:native	14	2	0	0	0	plus
+N	context:nor-via-or:native	15	2	0	0	0	plus
+N	context:nor-via-or:native	16	2	0	0	0	plus
+N	context:nor-via-or:native	17	7	0	0	0	double
+N	context:nor-via-or:native	18	13	16	17	0	of
+N	context:nor-via-or:native	19	13	15	18	0	of
+N	context:nor-via-or:native	20	13	14	19	0	of
+N	context:nor-via-or:native	21	13	13	20	0	of
+N	context:nor-via-or:native	22	13	12	21	0	of
+N	context:nor-via-or:native	23	13	11	22	0	of
+N	context:nor-via-or:native	24	13	10	23	0	of
+N	context:nor-via-or:native	25	13	9	24	0	of
+N	context:nor-via-or:native	26	13	8	25	0	of
+N	context:nor-via-or:native	27	13	7	26	0	of
+N	context:nor-via-or:native	28	13	6	27	0	of
+N	context:nor-via-or:native	29	13	5	28	0	of
+N	context:nor-via-or:native	30	13	4	29	0	of
+N	context:nor-via-or:native	31	13	3	30	0	of
+N	context:nor-via-or:native	32	13	2	31	0	of
+N	context:nor-via-or:native	33	13	1	32	0	of
+P	context:nor-via-or:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:nor-via-or:expanded	1	2	1	0
+T	context:nor-via-or:expanded	4	13	0	5
+T	context:nor-via-or:expanded	5	0	0	8
+T	context:nor-via-or:expanded	1	2	2	9
+T	context:nor-via-or:expanded	4	13	0	14
+T	context:nor-via-or:expanded	5	0	0	17
+T	context:nor-via-or:expanded	1	2	3	18
+T	context:nor-via-or:expanded	4	13	0	23
+T	context:nor-via-or:expanded	5	0	0	26
+T	context:nor-via-or:expanded	1	2	4	27
+T	context:nor-via-or:expanded	4	13	0	32
+T	context:nor-via-or:expanded	5	0	0	35
+T	context:nor-via-or:expanded	1	2	5	36
+T	context:nor-via-or:expanded	4	13	0	41
+T	context:nor-via-or:expanded	5	0	0	44
+T	context:nor-via-or:expanded	1	2	6	45
+T	context:nor-via-or:expanded	4	13	0	50
+T	context:nor-via-or:expanded	5	0	0	53
+T	context:nor-via-or:expanded	1	2	7	54
+T	context:nor-via-or:expanded	4	13	0	59
+T	context:nor-via-or:expanded	5	0	0	62
+T	context:nor-via-or:expanded	1	2	8	63
+T	context:nor-via-or:expanded	4	13	0	68
+T	context:nor-via-or:expanded	5	0	0	71
+T	context:nor-via-or:expanded	1	2	9	72
+T	context:nor-via-or:expanded	4	13	0	77
+T	context:nor-via-or:expanded	5	0	0	80
+T	context:nor-via-or:expanded	1	2	10	81
+T	context:nor-via-or:expanded	4	13	0	86
+T	context:nor-via-or:expanded	5	0	0	89
+T	context:nor-via-or:expanded	1	2	11	90
+T	context:nor-via-or:expanded	4	13	0	95
+T	context:nor-via-or:expanded	5	0	0	98
+T	context:nor-via-or:expanded	1	2	12	99
+T	context:nor-via-or:expanded	4	13	0	104
+T	context:nor-via-or:expanded	5	0	0	107
+T	context:nor-via-or:expanded	1	2	13	108
+T	context:nor-via-or:expanded	4	13	0	113
+T	context:nor-via-or:expanded	5	0	0	116
+T	context:nor-via-or:expanded	1	2	14	117
+T	context:nor-via-or:expanded	4	13	0	122
+T	context:nor-via-or:expanded	5	0	0	125
+T	context:nor-via-or:expanded	1	2	15	126
+T	context:nor-via-or:expanded	4	13	0	131
+T	context:nor-via-or:expanded	5	0	0	134
+T	context:nor-via-or:expanded	1	2	16	135
+T	context:nor-via-or:expanded	4	13	0	140
+T	context:nor-via-or:expanded	5	0	0	143
+T	context:nor-via-or:expanded	1	30	17	144
+T	context:nor-via-or:expanded	4	13	0	155
+T	context:nor-via-or:expanded	1	31	18	158
+T	context:nor-via-or:expanded	6	0	0	160
+T	context:nor-via-or:expanded	6	0	0	161
+T	context:nor-via-or:expanded	6	0	0	162
+T	context:nor-via-or:expanded	6	0	0	163
+T	context:nor-via-or:expanded	6	0	0	164
+T	context:nor-via-or:expanded	6	0	0	165
+T	context:nor-via-or:expanded	6	0	0	166
+T	context:nor-via-or:expanded	6	0	0	167
+T	context:nor-via-or:expanded	6	0	0	168
+T	context:nor-via-or:expanded	6	0	0	169
+T	context:nor-via-or:expanded	6	0	0	170
+T	context:nor-via-or:expanded	6	0	0	171
+T	context:nor-via-or:expanded	6	0	0	172
+T	context:nor-via-or:expanded	6	0	0	173
+T	context:nor-via-or:expanded	6	0	0	174
+T	context:nor-via-or:expanded	6	0	0	175
+N	context:nor-via-or:expanded	1	2	0	0	0	plus
+N	context:nor-via-or:expanded	2	2	0	0	0	plus
+N	context:nor-via-or:expanded	3	2	0	0	0	plus
+N	context:nor-via-or:expanded	4	2	0	0	0	plus
+N	context:nor-via-or:expanded	5	2	0	0	0	plus
+N	context:nor-via-or:expanded	6	2	0	0	0	plus
+N	context:nor-via-or:expanded	7	2	0	0	0	plus
+N	context:nor-via-or:expanded	8	2	0	0	0	plus
+N	context:nor-via-or:expanded	9	2	0	0	0	plus
+N	context:nor-via-or:expanded	10	2	0	0	0	plus
+N	context:nor-via-or:expanded	11	2	0	0	0	plus
+N	context:nor-via-or:expanded	12	2	0	0	0	plus
+N	context:nor-via-or:expanded	13	2	0	0	0	plus
+N	context:nor-via-or:expanded	14	2	0	0	0	plus
+N	context:nor-via-or:expanded	15	2	0	0	0	plus
+N	context:nor-via-or:expanded	16	2	0	0	0	plus
+N	context:nor-via-or:expanded	17	30	0	0	0	complement
+N	context:nor-via-or:expanded	18	31	0	0	0	or
+N	context:nor-via-or:expanded	19	13	17	18	0	of
+N	context:nor-via-or:expanded	20	13	16	19	0	of
+N	context:nor-via-or:expanded	21	13	15	20	0	of
+N	context:nor-via-or:expanded	22	13	14	21	0	of
+N	context:nor-via-or:expanded	23	13	13	22	0	of
+N	context:nor-via-or:expanded	24	13	12	23	0	of
+N	context:nor-via-or:expanded	25	13	11	24	0	of
+N	context:nor-via-or:expanded	26	13	10	25	0	of
+N	context:nor-via-or:expanded	27	13	9	26	0	of
+N	context:nor-via-or:expanded	28	13	8	27	0	of
+N	context:nor-via-or:expanded	29	13	7	28	0	of
+N	context:nor-via-or:expanded	30	13	6	29	0	of
+N	context:nor-via-or:expanded	31	13	5	30	0	of
+N	context:nor-via-or:expanded	32	13	4	31	0	of
+N	context:nor-via-or:expanded	33	13	3	32	0	of
+N	context:nor-via-or:expanded	34	13	2	33	0	of
+P	recipe:leading-count-no-append	14	1	
+T	recipe:leading-count-no-append	5	0	0	0
+T	recipe:leading-count-no-append	1	47	1	1
+T	recipe:leading-count-no-append	4	13	0	6
+T	recipe:leading-count-no-append	1	41	2	9
+T	recipe:leading-count-no-append	6	0	0	14
+T	recipe:leading-count-no-append	1	2	3	16
+T	recipe:leading-count-no-append	5	0	0	21
+T	recipe:leading-count-no-append	5	0	0	22
+T	recipe:leading-count-no-append	1	25	4	23
+T	recipe:leading-count-no-append	4	15	0	28
+T	recipe:leading-count-no-append	2	0	5	33
+T	recipe:leading-count-no-append	6	0	0	34
+T	recipe:leading-count-no-append	4	13	0	36
+T	recipe:leading-count-no-append	1	47	6	39
+T	recipe:leading-count-no-append	4	13	0	44
+T	recipe:leading-count-no-append	1	41	7	47
+T	recipe:leading-count-no-append	4	13	0	53
+T	recipe:leading-count-no-append	1	41	8	56
+T	recipe:leading-count-no-append	6	0	0	61
+N	recipe:leading-count-no-append	1	47	0	0	0	head
+N	recipe:leading-count-no-append	2	41	0	0	0	shape
+N	recipe:leading-count-no-append	3	2	0	0	0	plus
+N	recipe:leading-count-no-append	4	25	0	0	0	less
+N	recipe:leading-count-no-append	5	11	0	1	0	1
+N	recipe:leading-count-no-append	6	47	0	0	0	head
+N	recipe:leading-count-no-append	7	41	0	0	0	shape
+N	recipe:leading-count-no-append	8	41	0	0	0	shape
+N	recipe:leading-count-no-append	9	19	4	5	0	bind
+N	recipe:leading-count-no-append	10	13	9	6	0	of
+N	recipe:leading-count-no-append	11	13	10	7	0	of
+N	recipe:leading-count-no-append	12	13	11	8	0	of
+N	recipe:leading-count-no-append	13	13	1	2	0	of
+N	recipe:leading-count-no-append	14	17	13	3	12	of
+L	recipe:leading-count-no-append	0	0	1	4607182418800017408
+P	context:leading-count-no-append:native	25	1	
+T	context:leading-count-no-append:native	1	3	1	0
+T	context:leading-count-no-append:native	4	13	0	6
+T	context:leading-count-no-append:native	5	0	0	9
+T	context:leading-count-no-append:native	1	3	2	10
+T	context:leading-count-no-append:native	4	13	0	16
+T	context:leading-count-no-append:native	5	0	0	19
+T	context:leading-count-no-append:native	1	3	3	20
+T	context:leading-count-no-append:native	4	13	0	26
+T	context:leading-count-no-append:native	5	0	0	29
+T	context:leading-count-no-append:native	1	3	4	30
+T	context:leading-count-no-append:native	4	13	0	36
+T	context:leading-count-no-append:native	5	0	0	39
+T	context:leading-count-no-append:native	1	3	5	40
+T	context:leading-count-no-append:native	4	13	0	46
+T	context:leading-count-no-append:native	5	0	0	49
+T	context:leading-count-no-append:native	1	3	6	50
+T	context:leading-count-no-append:native	4	13	0	56
+T	context:leading-count-no-append:native	5	0	0	59
+T	context:leading-count-no-append:native	1	3	7	60
+T	context:leading-count-no-append:native	4	13	0	66
+T	context:leading-count-no-append:native	5	0	0	69
+T	context:leading-count-no-append:native	1	3	8	70
+T	context:leading-count-no-append:native	4	13	0	76
+T	context:leading-count-no-append:native	5	0	0	79
+T	context:leading-count-no-append:native	1	3	9	80
+T	context:leading-count-no-append:native	4	13	0	86
+T	context:leading-count-no-append:native	5	0	0	89
+T	context:leading-count-no-append:native	1	3	10	90
+T	context:leading-count-no-append:native	4	13	0	96
+T	context:leading-count-no-append:native	5	0	0	99
+T	context:leading-count-no-append:native	1	3	11	100
+T	context:leading-count-no-append:native	4	13	0	106
+T	context:leading-count-no-append:native	5	0	0	109
+T	context:leading-count-no-append:native	1	3	12	110
+T	context:leading-count-no-append:native	4	13	0	116
+T	context:leading-count-no-append:native	5	0	0	119
+T	context:leading-count-no-append:native	1	9	13	120
+T	context:leading-count-no-append:native	6	0	0	125
+T	context:leading-count-no-append:native	6	0	0	126
+T	context:leading-count-no-append:native	6	0	0	127
+T	context:leading-count-no-append:native	6	0	0	128
+T	context:leading-count-no-append:native	6	0	0	129
+T	context:leading-count-no-append:native	6	0	0	130
+T	context:leading-count-no-append:native	6	0	0	131
+T	context:leading-count-no-append:native	6	0	0	132
+T	context:leading-count-no-append:native	6	0	0	133
+T	context:leading-count-no-append:native	6	0	0	134
+T	context:leading-count-no-append:native	6	0	0	135
+T	context:leading-count-no-append:native	6	0	0	136
+N	context:leading-count-no-append:native	1	3	0	0	0	minus
+N	context:leading-count-no-append:native	2	3	0	0	0	minus
+N	context:leading-count-no-append:native	3	3	0	0	0	minus
+N	context:leading-count-no-append:native	4	3	0	0	0	minus
+N	context:leading-count-no-append:native	5	3	0	0	0	minus
+N	context:leading-count-no-append:native	6	3	0	0	0	minus
+N	context:leading-count-no-append:native	7	3	0	0	0	minus
+N	context:leading-count-no-append:native	8	3	0	0	0	minus
+N	context:leading-count-no-append:native	9	3	0	0	0	minus
+N	context:leading-count-no-append:native	10	3	0	0	0	minus
+N	context:leading-count-no-append:native	11	3	0	0	0	minus
+N	context:leading-count-no-append:native	12	3	0	0	0	minus
+N	context:leading-count-no-append:native	13	9	0	0	0	tally
+N	context:leading-count-no-append:native	14	13	12	13	0	of
+N	context:leading-count-no-append:native	15	13	11	14	0	of
+N	context:leading-count-no-append:native	16	13	10	15	0	of
+N	context:leading-count-no-append:native	17	13	9	16	0	of
+N	context:leading-count-no-append:native	18	13	8	17	0	of
+N	context:leading-count-no-append:native	19	13	7	18	0	of
+N	context:leading-count-no-append:native	20	13	6	19	0	of
+N	context:leading-count-no-append:native	21	13	5	20	0	of
+N	context:leading-count-no-append:native	22	13	4	21	0	of
+N	context:leading-count-no-append:native	23	13	3	22	0	of
+N	context:leading-count-no-append:native	24	13	2	23	0	of
+N	context:leading-count-no-append:native	25	13	1	24	0	of
+P	context:leading-count-no-append:expanded	0	1	Mojj syntax at byte 6: expression nesting exceeds 16 levels
+T	context:leading-count-no-append:expanded	1	3	1	0
+T	context:leading-count-no-append:expanded	4	13	0	6
+T	context:leading-count-no-append:expanded	5	0	0	9
+T	context:leading-count-no-append:expanded	1	3	2	10
+T	context:leading-count-no-append:expanded	4	13	0	16
+T	context:leading-count-no-append:expanded	5	0	0	19
+T	context:leading-count-no-append:expanded	1	3	3	20
+T	context:leading-count-no-append:expanded	4	13	0	26
+T	context:leading-count-no-append:expanded	5	0	0	29
+T	context:leading-count-no-append:expanded	1	3	4	30
+T	context:leading-count-no-append:expanded	4	13	0	36
+T	context:leading-count-no-append:expanded	5	0	0	39
+T	context:leading-count-no-append:expanded	1	3	5	40
+T	context:leading-count-no-append:expanded	4	13	0	46
+T	context:leading-count-no-append:expanded	5	0	0	49
+T	context:leading-count-no-append:expanded	1	3	6	50
+T	context:leading-count-no-append:expanded	4	13	0	56
+T	context:leading-count-no-append:expanded	5	0	0	59
+T	context:leading-count-no-append:expanded	1	3	7	60
+T	context:leading-count-no-append:expanded	4	13	0	66
+T	context:leading-count-no-append:expanded	5	0	0	69
+T	context:leading-count-no-append:expanded	1	3	8	70
+T	context:leading-count-no-append:expanded	4	13	0	76
+T	context:leading-count-no-append:expanded	5	0	0	79
+T	context:leading-count-no-append:expanded	1	3	9	80
+T	context:leading-count-no-append:expanded	4	13	0	86
+T	context:leading-count-no-append:expanded	5	0	0	89
+T	context:leading-count-no-append:expanded	1	3	10	90
+T	context:leading-count-no-append:expanded	4	13	0	96
+T	context:leading-count-no-append:expanded	5	0	0	99
+T	context:leading-count-no-append:expanded	1	3	11	100
+T	context:leading-count-no-append:expanded	4	13	0	106
+T	context:leading-count-no-append:expanded	5	0	0	109
+T	context:leading-count-no-append:expanded	1	3	12	110
+T	context:leading-count-no-append:expanded	4	13	0	116
+T	context:leading-count-no-append:expanded	5	0	0	119
+T	context:leading-count-no-append:expanded	5	0	0	120
+T	context:leading-count-no-append:expanded	1	47	13	121
+T	context:leading-count-no-append:expanded	4	13	0	126
+T	context:leading-count-no-append:expanded	1	41	14	129
+T	context:leading-count-no-append:expanded	6	0	0	134
+T	context:leading-count-no-append:expanded	1	2	15	136
+T	context:leading-count-no-append:expanded	5	0	0	141
+T	context:leading-count-no-append:expanded	5	0	0	142
+T	context:leading-count-no-append:expanded	1	25	16	143
+T	context:leading-count-no-append:expanded	4	15	0	148
+T	context:leading-count-no-append:expanded	2	0	17	153
+T	context:leading-count-no-append:expanded	6	0	0	154
+T	context:leading-count-no-append:expanded	4	13	0	156
+T	context:leading-count-no-append:expanded	1	47	18	159
+T	context:leading-count-no-append:expanded	4	13	0	164
+T	context:leading-count-no-append:expanded	1	41	19	167
+T	context:leading-count-no-append:expanded	4	13	0	173
+T	context:leading-count-no-append:expanded	1	41	20	176
+T	context:leading-count-no-append:expanded	6	0	0	181
+T	context:leading-count-no-append:expanded	6	0	0	182
+T	context:leading-count-no-append:expanded	6	0	0	183
+T	context:leading-count-no-append:expanded	6	0	0	184
+T	context:leading-count-no-append:expanded	6	0	0	185
+T	context:leading-count-no-append:expanded	6	0	0	186
+T	context:leading-count-no-append:expanded	6	0	0	187
+T	context:leading-count-no-append:expanded	6	0	0	188
+T	context:leading-count-no-append:expanded	6	0	0	189
+T	context:leading-count-no-append:expanded	6	0	0	190
+T	context:leading-count-no-append:expanded	6	0	0	191
+T	context:leading-count-no-append:expanded	6	0	0	192
+T	context:leading-count-no-append:expanded	6	0	0	193
+N	context:leading-count-no-append:expanded	1	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	2	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	3	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	4	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	5	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	6	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	7	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	8	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	9	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	10	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	11	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	12	3	0	0	0	minus
+N	context:leading-count-no-append:expanded	13	47	0	0	0	head
+N	context:leading-count-no-append:expanded	14	41	0	0	0	shape
+N	context:leading-count-no-append:expanded	15	2	0	0	0	plus
+N	context:leading-count-no-append:expanded	16	25	0	0	0	less
+N	context:leading-count-no-append:expanded	17	11	0	1	0	1
+N	context:leading-count-no-append:expanded	18	47	0	0	0	head
+N	context:leading-count-no-append:expanded	19	41	0	0	0	shape
+N	context:leading-count-no-append:expanded	20	41	0	0	0	shape
+N	context:leading-count-no-append:expanded	21	19	16	17	0	bind
+N	context:leading-count-no-append:expanded	22	13	21	18	0	of
+N	context:leading-count-no-append:expanded	23	13	22	19	0	of
+N	context:leading-count-no-append:expanded	24	13	23	20	0	of
+N	context:leading-count-no-append:expanded	25	13	13	14	0	of
+N	context:leading-count-no-append:expanded	26	17	25	15	24	of
+N	context:leading-count-no-append:expanded	27	13	12	26	0	of
+N	context:leading-count-no-append:expanded	28	13	11	27	0	of
+N	context:leading-count-no-append:expanded	29	13	10	28	0	of
+N	context:leading-count-no-append:expanded	30	13	9	29	0	of
+N	context:leading-count-no-append:expanded	31	13	8	30	0	of
+N	context:leading-count-no-append:expanded	32	13	7	31	0	of
+N	context:leading-count-no-append:expanded	33	13	6	32	0	of
+N	context:leading-count-no-append:expanded	34	13	5	33	0	of
+N	context:leading-count-no-append:expanded	35	13	4	34	0	of
+N	context:leading-count-no-append:expanded	36	13	3	35	0	of
+N	context:leading-count-no-append:expanded	37	13	2	36	0	of
+L	context:leading-count-no-append:expanded	0	0	1	4607182418800017408
+P	recipe:mean-from-leading-count	18	1	
+T	recipe:mean-from-leading-count	1	0	2	0
+T	recipe:mean-from-leading-count	1	5	3	4
+T	recipe:mean-from-leading-count	5	0	0	11
+T	recipe:mean-from-leading-count	5	0	0	12
+T	recipe:mean-from-leading-count	1	47	4	13
+T	recipe:mean-from-leading-count	4	13	0	18
+T	recipe:mean-from-leading-count	1	41	5	21
+T	recipe:mean-from-leading-count	6	0	0	26
+T	recipe:mean-from-leading-count	1	2	6	28
+T	recipe:mean-from-leading-count	5	0	0	33
+T	recipe:mean-from-leading-count	5	0	0	34
+T	recipe:mean-from-leading-count	1	25	7	35
+T	recipe:mean-from-leading-count	4	15	0	40
+T	recipe:mean-from-leading-count	2	0	8	45
+T	recipe:mean-from-leading-count	6	0	0	46
+T	recipe:mean-from-leading-count	4	13	0	48
+T	recipe:mean-from-leading-count	1	47	9	51
+T	recipe:mean-from-leading-count	4	13	0	56
+T	recipe:mean-from-leading-count	1	41	10	59
+T	recipe:mean-from-leading-count	4	13	0	65
+T	recipe:mean-from-leading-count	1	41	11	68
+T	recipe:mean-from-leading-count	6	0	0	73
+T	recipe:mean-from-leading-count	6	0	0	74
+N	recipe:mean-from-leading-count	1	2	0	0	0	sum
+N	recipe:mean-from-leading-count	2	12	1	0	0	sum
+N	recipe:mean-from-leading-count	3	5	0	0	0	divide
+N	recipe:mean-from-leading-count	4	47	0	0	0	head
+N	recipe:mean-from-leading-count	5	41	0	0	0	shape
+N	recipe:mean-from-leading-count	6	2	0	0	0	plus
+N	recipe:mean-from-leading-count	7	25	0	0	0	less
+N	recipe:mean-from-leading-count	8	11	0	1	0	1
+N	recipe:mean-from-leading-count	9	47	0	0	0	head
+N	recipe:mean-from-leading-count	10	41	0	0	0	shape
+N	recipe:mean-from-leading-count	11	41	0	0	0	shape
+N	recipe:mean-from-leading-count	12	19	7	8	0	bind
+N	recipe:mean-from-leading-count	13	13	12	9	0	of
+N	recipe:mean-from-leading-count	14	13	13	10	0	of
+N	recipe:mean-from-leading-count	15	13	14	11	0	of
+N	recipe:mean-from-leading-count	16	13	4	5	0	of
+N	recipe:mean-from-leading-count	17	17	16	6	15	of
+N	recipe:mean-from-leading-count	18	17	2	3	17	sum
+L	recipe:mean-from-leading-count	0	0	1	4607182418800017408
+P	context:mean-from-leading-count:native	27	1	
+T	context:mean-from-leading-count:native	1	3	1	0
+T	context:mean-from-leading-count:native	4	13	0	6
+T	context:mean-from-leading-count:native	5	0	0	9
+T	context:mean-from-leading-count:native	1	3	2	10
+T	context:mean-from-leading-count:native	4	13	0	16
+T	context:mean-from-leading-count:native	5	0	0	19
+T	context:mean-from-leading-count:native	1	3	3	20
+T	context:mean-from-leading-count:native	4	13	0	26
+T	context:mean-from-leading-count:native	5	0	0	29
+T	context:mean-from-leading-count:native	1	3	4	30
+T	context:mean-from-leading-count:native	4	13	0	36
+T	context:mean-from-leading-count:native	5	0	0	39
+T	context:mean-from-leading-count:native	1	3	5	40
+T	context:mean-from-leading-count:native	4	13	0	46
+T	context:mean-from-leading-count:native	5	0	0	49
+T	context:mean-from-leading-count:native	1	3	6	50
+T	context:mean-from-leading-count:native	4	13	0	56
+T	context:mean-from-leading-count:native	5	0	0	59
+T	context:mean-from-leading-count:native	1	3	7	60
+T	context:mean-from-leading-count:native	4	13	0	66
+T	context:mean-from-leading-count:native	5	0	0	69
+T	context:mean-from-leading-count:native	1	3	8	70
+T	context:mean-from-leading-count:native	4	13	0	76
+T	context:mean-from-leading-count:native	5	0	0	79
+T	context:mean-from-leading-count:native	1	3	9	80
+T	context:mean-from-leading-count:native	4	13	0	86
+T	context:mean-from-leading-count:native	5	0	0	89
+T	context:mean-from-leading-count:native	1	3	10	90
+T	context:mean-from-leading-count:native	4	13	0	96
+T	context:mean-from-leading-count:native	5	0	0	99
+T	context:mean-from-leading-count:native	1	3	11	100
+T	context:mean-from-leading-count:native	4	13	0	106
+T	context:mean-from-leading-count:native	5	0	0	109
+T	context:mean-from-leading-count:native	1	0	16	110
+T	context:mean-from-leading-count:native	6	0	0	114
+T	context:mean-from-leading-count:native	6	0	0	115
+T	context:mean-from-leading-count:native	6	0	0	116
+T	context:mean-from-leading-count:native	6	0	0	117
+T	context:mean-from-leading-count:native	6	0	0	118
+T	context:mean-from-leading-count:native	6	0	0	119
+T	context:mean-from-leading-count:native	6	0	0	120
+T	context:mean-from-leading-count:native	6	0	0	121
+T	context:mean-from-leading-count:native	6	0	0	122
+T	context:mean-from-leading-count:native	6	0	0	123
+T	context:mean-from-leading-count:native	6	0	0	124
+N	context:mean-from-leading-count:native	1	3	0	0	0	minus
+N	context:mean-from-leading-count:native	2	3	0	0	0	minus
+N	context:mean-from-leading-count:native	3	3	0	0	0	minus
+N	context:mean-from-leading-count:native	4	3	0	0	0	minus
+N	context:mean-from-leading-count:native	5	3	0	0	0	minus
+N	context:mean-from-leading-count:native	6	3	0	0	0	minus
+N	context:mean-from-leading-count:native	7	3	0	0	0	minus
+N	context:mean-from-leading-count:native	8	3	0	0	0	minus
+N	context:mean-from-leading-count:native	9	3	0	0	0	minus
+N	context:mean-from-leading-count:native	10	3	0	0	0	minus
+N	context:mean-from-leading-count:native	11	3	0	0	0	minus
+N	context:mean-from-leading-count:native	12	2	0	0	0	mean
+N	context:mean-from-leading-count:native	13	12	12	0	0	mean
+N	context:mean-from-leading-count:native	14	5	0	0	0	mean
+N	context:mean-from-leading-count:native	15	9	0	0	0	mean
+N	context:mean-from-leading-count:native	16	17	13	14	15	mean
+N	context:mean-from-leading-count:native	17	13	11	16	0	of
+N	context:mean-from-leading-count:native	18	13	10	17	0	of
+N	context:mean-from-leading-count:native	19	13	9	18	0	of
+N	context:mean-from-leading-count:native	20	13	8	19	0	of
+N	context:mean-from-leading-count:native	21	13	7	20	0	of
+N	context:mean-from-leading-count:native	22	13	6	21	0	of
+N	context:mean-from-leading-count:native	23	13	5	22	0	of
+N	context:mean-from-leading-count:native	24	13	4	23	0	of
+N	context:mean-from-leading-count:native	25	13	3	24	0	of
+N	context:mean-from-leading-count:native	26	13	2	25	0	of
+N	context:mean-from-leading-count:native	27	13	1	26	0	of
+P	context:mean-from-leading-count:expanded	0	1	Mojj syntax at byte 6: expression nesting exceeds 16 levels
+T	context:mean-from-leading-count:expanded	1	3	1	0
+T	context:mean-from-leading-count:expanded	4	13	0	6
+T	context:mean-from-leading-count:expanded	5	0	0	9
+T	context:mean-from-leading-count:expanded	1	3	2	10
+T	context:mean-from-leading-count:expanded	4	13	0	16
+T	context:mean-from-leading-count:expanded	5	0	0	19
+T	context:mean-from-leading-count:expanded	1	3	3	20
+T	context:mean-from-leading-count:expanded	4	13	0	26
+T	context:mean-from-leading-count:expanded	5	0	0	29
+T	context:mean-from-leading-count:expanded	1	3	4	30
+T	context:mean-from-leading-count:expanded	4	13	0	36
+T	context:mean-from-leading-count:expanded	5	0	0	39
+T	context:mean-from-leading-count:expanded	1	3	5	40
+T	context:mean-from-leading-count:expanded	4	13	0	46
+T	context:mean-from-leading-count:expanded	5	0	0	49
+T	context:mean-from-leading-count:expanded	1	3	6	50
+T	context:mean-from-leading-count:expanded	4	13	0	56
+T	context:mean-from-leading-count:expanded	5	0	0	59
+T	context:mean-from-leading-count:expanded	1	3	7	60
+T	context:mean-from-leading-count:expanded	4	13	0	66
+T	context:mean-from-leading-count:expanded	5	0	0	69
+T	context:mean-from-leading-count:expanded	1	3	8	70
+T	context:mean-from-leading-count:expanded	4	13	0	76
+T	context:mean-from-leading-count:expanded	5	0	0	79
+T	context:mean-from-leading-count:expanded	1	3	9	80
+T	context:mean-from-leading-count:expanded	4	13	0	86
+T	context:mean-from-leading-count:expanded	5	0	0	89
+T	context:mean-from-leading-count:expanded	1	3	10	90
+T	context:mean-from-leading-count:expanded	4	13	0	96
+T	context:mean-from-leading-count:expanded	5	0	0	99
+T	context:mean-from-leading-count:expanded	1	3	11	100
+T	context:mean-from-leading-count:expanded	4	13	0	106
+T	context:mean-from-leading-count:expanded	5	0	0	109
+T	context:mean-from-leading-count:expanded	1	0	13	110
+T	context:mean-from-leading-count:expanded	1	5	14	114
+T	context:mean-from-leading-count:expanded	5	0	0	121
+T	context:mean-from-leading-count:expanded	5	0	0	122
+T	context:mean-from-leading-count:expanded	1	47	15	123
+T	context:mean-from-leading-count:expanded	4	13	0	128
+T	context:mean-from-leading-count:expanded	1	41	16	131
+T	context:mean-from-leading-count:expanded	6	0	0	136
+T	context:mean-from-leading-count:expanded	1	2	17	138
+T	context:mean-from-leading-count:expanded	5	0	0	143
+T	context:mean-from-leading-count:expanded	5	0	0	144
+T	context:mean-from-leading-count:expanded	1	25	18	145
+T	context:mean-from-leading-count:expanded	4	15	0	150
+T	context:mean-from-leading-count:expanded	2	0	19	155
+T	context:mean-from-leading-count:expanded	6	0	0	156
+T	context:mean-from-leading-count:expanded	4	13	0	158
+T	context:mean-from-leading-count:expanded	1	47	20	161
+T	context:mean-from-leading-count:expanded	4	13	0	166
+T	context:mean-from-leading-count:expanded	1	41	21	169
+T	context:mean-from-leading-count:expanded	4	13	0	175
+T	context:mean-from-leading-count:expanded	1	41	22	178
+T	context:mean-from-leading-count:expanded	6	0	0	183
+T	context:mean-from-leading-count:expanded	6	0	0	184
+T	context:mean-from-leading-count:expanded	6	0	0	185
+T	context:mean-from-leading-count:expanded	6	0	0	186
+T	context:mean-from-leading-count:expanded	6	0	0	187
+T	context:mean-from-leading-count:expanded	6	0	0	188
+T	context:mean-from-leading-count:expanded	6	0	0	189
+T	context:mean-from-leading-count:expanded	6	0	0	190
+T	context:mean-from-leading-count:expanded	6	0	0	191
+T	context:mean-from-leading-count:expanded	6	0	0	192
+T	context:mean-from-leading-count:expanded	6	0	0	193
+T	context:mean-from-leading-count:expanded	6	0	0	194
+T	context:mean-from-leading-count:expanded	6	0	0	195
+N	context:mean-from-leading-count:expanded	1	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	2	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	3	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	4	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	5	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	6	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	7	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	8	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	9	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	10	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	11	3	0	0	0	minus
+N	context:mean-from-leading-count:expanded	12	2	0	0	0	sum
+N	context:mean-from-leading-count:expanded	13	12	12	0	0	sum
+N	context:mean-from-leading-count:expanded	14	5	0	0	0	divide
+N	context:mean-from-leading-count:expanded	15	47	0	0	0	head
+N	context:mean-from-leading-count:expanded	16	41	0	0	0	shape
+N	context:mean-from-leading-count:expanded	17	2	0	0	0	plus
+N	context:mean-from-leading-count:expanded	18	25	0	0	0	less
+N	context:mean-from-leading-count:expanded	19	11	0	1	0	1
+N	context:mean-from-leading-count:expanded	20	47	0	0	0	head
+N	context:mean-from-leading-count:expanded	21	41	0	0	0	shape
+N	context:mean-from-leading-count:expanded	22	41	0	0	0	shape
+N	context:mean-from-leading-count:expanded	23	19	18	19	0	bind
+N	context:mean-from-leading-count:expanded	24	13	23	20	0	of
+N	context:mean-from-leading-count:expanded	25	13	24	21	0	of
+N	context:mean-from-leading-count:expanded	26	13	25	22	0	of
+N	context:mean-from-leading-count:expanded	27	13	15	16	0	of
+N	context:mean-from-leading-count:expanded	28	17	27	17	26	of
+N	context:mean-from-leading-count:expanded	29	17	13	14	28	sum
+N	context:mean-from-leading-count:expanded	30	13	11	29	0	of
+N	context:mean-from-leading-count:expanded	31	13	10	30	0	of
+N	context:mean-from-leading-count:expanded	32	13	9	31	0	of
+N	context:mean-from-leading-count:expanded	33	13	8	32	0	of
+N	context:mean-from-leading-count:expanded	34	13	7	33	0	of
+N	context:mean-from-leading-count:expanded	35	13	6	34	0	of
+N	context:mean-from-leading-count:expanded	36	13	5	35	0	of
+N	context:mean-from-leading-count:expanded	37	13	4	36	0	of
+N	context:mean-from-leading-count:expanded	38	13	3	37	0	of
+N	context:mean-from-leading-count:expanded	39	13	2	38	0	of
+L	context:mean-from-leading-count:expanded	0	0	1	4607182418800017408
+P	recipe:checked-copy:counts	12	2	
+T	recipe:checked-copy:counts	5	0	0	0
+T	recipe:checked-copy:counts	1	50	1	1
+T	recipe:checked-copy:counts	4	13	0	9
+T	recipe:checked-copy:counts	1	41	2	12
+T	recipe:checked-copy:counts	4	13	0	18
+T	recipe:checked-copy:counts	5	0	0	21
+T	recipe:checked-copy:counts	1	43	3	22
+T	recipe:checked-copy:counts	1	41	4	28
+T	recipe:checked-copy:counts	5	0	0	36
+T	recipe:checked-copy:counts	2	0	5	37
+T	recipe:checked-copy:counts	4	15	0	41
+T	recipe:checked-copy:counts	1	41	6	46
+T	recipe:checked-copy:counts	6	0	0	53
+T	recipe:checked-copy:counts	6	0	0	54
+T	recipe:checked-copy:counts	6	0	0	55
+T	recipe:checked-copy:counts	2	0	7	57
+N	recipe:checked-copy:counts	1	50	0	0	0	curtail
+N	recipe:checked-copy:counts	2	41	0	0	0	shape
+N	recipe:checked-copy:counts	3	43	0	0	0	ravel
+N	recipe:checked-copy:counts	4	41	0	0	0	reshape
+N	recipe:checked-copy:counts	5	11	0	2	0	0
+N	recipe:checked-copy:counts	6	41	0	0	0	reshape
+N	recipe:checked-copy:counts	7	58	0	0	0	controls
+N	recipe:checked-copy:counts	8	18	5	6	0	bind
+N	recipe:checked-copy:counts	9	17	3	4	8	ravel
+N	recipe:checked-copy:counts	10	13	1	2	0	of
+N	recipe:checked-copy:counts	11	13	10	9	0	of
+N	recipe:checked-copy:counts	12	21	11	7	0	of
+L	recipe:checked-copy:counts	0	0	0	0
+L	recipe:checked-copy:counts	1	0	0	0
+P	recipe:checked-copy:scalarSource	11	2	
+T	recipe:checked-copy:scalarSource	5	0	0	0
+T	recipe:checked-copy:scalarSource	5	0	0	1
+T	recipe:checked-copy:scalarSource	2	0	1	2
+T	recipe:checked-copy:scalarSource	4	15	0	4
+T	recipe:checked-copy:scalarSource	1	23	2	9
+T	recipe:checked-copy:scalarSource	6	0	0	14
+T	recipe:checked-copy:scalarSource	4	13	0	16
+T	recipe:checked-copy:scalarSource	1	47	3	19
+T	recipe:checked-copy:scalarSource	4	13	0	24
+T	recipe:checked-copy:scalarSource	1	41	4	27
+T	recipe:checked-copy:scalarSource	4	13	0	33
+T	recipe:checked-copy:scalarSource	1	41	5	36
+T	recipe:checked-copy:scalarSource	6	0	0	41
+T	recipe:checked-copy:scalarSource	2	0	6	43
+N	recipe:checked-copy:scalarSource	1	11	0	1	0	0
+N	recipe:checked-copy:scalarSource	2	23	0	0	0	equal
+N	recipe:checked-copy:scalarSource	3	47	0	0	0	head
+N	recipe:checked-copy:scalarSource	4	41	0	0	0	shape
+N	recipe:checked-copy:scalarSource	5	41	0	0	0	shape
+N	recipe:checked-copy:scalarSource	6	58	0	0	0	source
+N	recipe:checked-copy:scalarSource	7	18	1	2	0	bind
+N	recipe:checked-copy:scalarSource	8	13	7	3	0	of
+N	recipe:checked-copy:scalarSource	9	13	8	4	0	of
+N	recipe:checked-copy:scalarSource	10	13	9	5	0	of
+N	recipe:checked-copy:scalarSource	11	21	10	6	0	of
+L	recipe:checked-copy:scalarSource	0	0	0	0
+P	recipe:checked-copy:sourceItems	9	2	
+T	recipe:checked-copy:sourceItems	5	0	0	0
+T	recipe:checked-copy:sourceItems	1	47	1	1
+T	recipe:checked-copy:sourceItems	4	13	0	6
+T	recipe:checked-copy:sourceItems	5	0	0	9
+T	recipe:checked-copy:sourceItems	1	43	2	10
+T	recipe:checked-copy:sourceItems	4	15	0	17
+T	recipe:checked-copy:sourceItems	2	0	3	22
+T	recipe:checked-copy:sourceItems	6	0	0	23
+T	recipe:checked-copy:sourceItems	4	13	0	25
+T	recipe:checked-copy:sourceItems	1	41	4	28
+T	recipe:checked-copy:sourceItems	6	0	0	33
+T	recipe:checked-copy:sourceItems	2	0	5	35
+N	recipe:checked-copy:sourceItems	1	47	0	0	0	head
+N	recipe:checked-copy:sourceItems	2	43	0	0	0	append
+N	recipe:checked-copy:sourceItems	3	11	0	1	0	1
+N	recipe:checked-copy:sourceItems	4	41	0	0	0	shape
+N	recipe:checked-copy:sourceItems	5	58	0	0	0	source
+N	recipe:checked-copy:sourceItems	6	19	2	3	0	bind
+N	recipe:checked-copy:sourceItems	7	13	1	6	0	of
+N	recipe:checked-copy:sourceItems	8	13	7	4	0	of
+N	recipe:checked-copy:sourceItems	9	21	8	5	0	of
+L	recipe:checked-copy:sourceItems	0	0	1	4607182418800017408
+P	recipe:checked-copy:scalarFactor	18	2	
+T	recipe:checked-copy:scalarFactor	1	28	1	0
+T	recipe:checked-copy:scalarFactor	5	0	0	10
+T	recipe:checked-copy:scalarFactor	5	0	0	11
+T	recipe:checked-copy:scalarFactor	5	0	0	12
+T	recipe:checked-copy:scalarFactor	2	0	2	13
+T	recipe:checked-copy:scalarFactor	4	15	0	15
+T	recipe:checked-copy:scalarFactor	1	23	3	20
+T	recipe:checked-copy:scalarFactor	6	0	0	25
+T	recipe:checked-copy:scalarFactor	4	13	0	27
+T	recipe:checked-copy:scalarFactor	1	47	4	30
+T	recipe:checked-copy:scalarFactor	4	13	0	35
+T	recipe:checked-copy:scalarFactor	1	41	5	38
+T	recipe:checked-copy:scalarFactor	4	13	0	44
+T	recipe:checked-copy:scalarFactor	1	41	6	47
+T	recipe:checked-copy:scalarFactor	6	0	0	52
+T	recipe:checked-copy:scalarFactor	2	0	7	54
+T	recipe:checked-copy:scalarFactor	6	0	0	62
+T	recipe:checked-copy:scalarFactor	1	4	8	64
+T	recipe:checked-copy:scalarFactor	1	27	9	70
+T	recipe:checked-copy:scalarFactor	2	0	10	80
+N	recipe:checked-copy:scalarFactor	1	28	0	0	0	increment
+N	recipe:checked-copy:scalarFactor	2	11	0	1	0	0
+N	recipe:checked-copy:scalarFactor	3	23	0	0	0	equal
+N	recipe:checked-copy:scalarFactor	4	47	0	0	0	head
+N	recipe:checked-copy:scalarFactor	5	41	0	0	0	shape
+N	recipe:checked-copy:scalarFactor	6	41	0	0	0	shape
+N	recipe:checked-copy:scalarFactor	7	58	0	0	0	controls
+N	recipe:checked-copy:scalarFactor	8	4	0	0	0	times
+N	recipe:checked-copy:scalarFactor	9	27	0	0	0	decrement
+N	recipe:checked-copy:scalarFactor	10	58	0	0	0	sourceItems
+N	recipe:checked-copy:scalarFactor	11	18	2	3	0	bind
+N	recipe:checked-copy:scalarFactor	12	13	11	4	0	of
+N	recipe:checked-copy:scalarFactor	13	13	12	5	0	of
+N	recipe:checked-copy:scalarFactor	14	13	13	6	0	of
+N	recipe:checked-copy:scalarFactor	15	21	14	7	0	of
+N	recipe:checked-copy:scalarFactor	16	21	9	10	0	decrement
+N	recipe:checked-copy:scalarFactor	17	22	8	15	16	times
+N	recipe:checked-copy:scalarFactor	18	21	1	17	0	increment
+L	recipe:checked-copy:scalarFactor	0	0	0	0
+P	recipe:checked-copy:bothArrays	16	2	
+T	recipe:checked-copy:bothArrays	1	30	1	0
+T	recipe:checked-copy:bothArrays	2	0	2	11
+T	recipe:checked-copy:bothArrays	1	31	3	24
+T	recipe:checked-copy:bothArrays	5	0	0	27
+T	recipe:checked-copy:bothArrays	5	0	0	28
+T	recipe:checked-copy:bothArrays	2	0	4	29
+T	recipe:checked-copy:bothArrays	4	15	0	31
+T	recipe:checked-copy:bothArrays	1	23	5	36
+T	recipe:checked-copy:bothArrays	6	0	0	41
+T	recipe:checked-copy:bothArrays	4	13	0	43
+T	recipe:checked-copy:bothArrays	1	47	6	46
+T	recipe:checked-copy:bothArrays	4	13	0	51
+T	recipe:checked-copy:bothArrays	1	41	7	54
+T	recipe:checked-copy:bothArrays	4	13	0	60
+T	recipe:checked-copy:bothArrays	1	41	8	63
+T	recipe:checked-copy:bothArrays	6	0	0	68
+T	recipe:checked-copy:bothArrays	2	0	9	70
+N	recipe:checked-copy:bothArrays	1	30	0	0	0	complement
+N	recipe:checked-copy:bothArrays	2	58	0	0	0	scalarSource
+N	recipe:checked-copy:bothArrays	3	31	0	0	0	or
+N	recipe:checked-copy:bothArrays	4	11	0	1	0	0
+N	recipe:checked-copy:bothArrays	5	23	0	0	0	equal
+N	recipe:checked-copy:bothArrays	6	47	0	0	0	head
+N	recipe:checked-copy:bothArrays	7	41	0	0	0	shape
+N	recipe:checked-copy:bothArrays	8	41	0	0	0	shape
+N	recipe:checked-copy:bothArrays	9	58	0	0	0	controls
+N	recipe:checked-copy:bothArrays	10	18	4	5	0	bind
+N	recipe:checked-copy:bothArrays	11	13	10	6	0	of
+N	recipe:checked-copy:bothArrays	12	13	11	7	0	of
+N	recipe:checked-copy:bothArrays	13	13	12	8	0	of
+N	recipe:checked-copy:bothArrays	14	21	13	9	0	of
+N	recipe:checked-copy:bothArrays	15	22	3	2	14	or
+N	recipe:checked-copy:bothArrays	16	21	1	15	0	complement
+L	recipe:checked-copy:bothArrays	0	0	0	0
+P	recipe:checked-copy:lengthGuard	18	2	
+T	recipe:checked-copy:lengthGuard	5	0	0	0
+T	recipe:checked-copy:lengthGuard	2	0	1	1
+T	recipe:checked-copy:lengthGuard	1	32	2	12
+T	recipe:checked-copy:lengthGuard	5	0	0	16
+T	recipe:checked-copy:lengthGuard	2	0	3	17
+T	recipe:checked-copy:lengthGuard	1	24	4	29
+T	recipe:checked-copy:lengthGuard	5	0	0	37
+T	recipe:checked-copy:lengthGuard	1	47	5	38
+T	recipe:checked-copy:lengthGuard	4	13	0	43
+T	recipe:checked-copy:lengthGuard	5	0	0	46
+T	recipe:checked-copy:lengthGuard	1	43	6	47
+T	recipe:checked-copy:lengthGuard	4	15	0	54
+T	recipe:checked-copy:lengthGuard	2	0	7	59
+T	recipe:checked-copy:lengthGuard	6	0	0	60
+T	recipe:checked-copy:lengthGuard	4	13	0	62
+T	recipe:checked-copy:lengthGuard	1	41	8	65
+T	recipe:checked-copy:lengthGuard	6	0	0	70
+T	recipe:checked-copy:lengthGuard	2	0	9	72
+T	recipe:checked-copy:lengthGuard	6	0	0	80
+T	recipe:checked-copy:lengthGuard	6	0	0	81
+T	recipe:checked-copy:lengthGuard	1	46	10	83
+T	recipe:checked-copy:lengthGuard	2	0	11	90
+N	recipe:checked-copy:lengthGuard	1	58	0	0	0	bothArrays
+N	recipe:checked-copy:lengthGuard	2	32	0	0	0	and
+N	recipe:checked-copy:lengthGuard	3	58	0	0	0	sourceItems
+N	recipe:checked-copy:lengthGuard	4	24	0	0	0	unequal
+N	recipe:checked-copy:lengthGuard	5	47	0	0	0	head
+N	recipe:checked-copy:lengthGuard	6	43	0	0	0	append
+N	recipe:checked-copy:lengthGuard	7	11	0	1	0	1
+N	recipe:checked-copy:lengthGuard	8	41	0	0	0	shape
+N	recipe:checked-copy:lengthGuard	9	58	0	0	0	controls
+N	recipe:checked-copy:lengthGuard	10	46	0	0	0	gather
+N	recipe:checked-copy:lengthGuard	11	11	1	1	0	0
+N	recipe:checked-copy:lengthGuard	12	19	6	7	0	bind
+N	recipe:checked-copy:lengthGuard	13	13	5	12	0	of
+N	recipe:checked-copy:lengthGuard	14	13	13	8	0	of
+N	recipe:checked-copy:lengthGuard	15	21	14	9	0	of
+N	recipe:checked-copy:lengthGuard	16	22	4	3	15	unequal
+N	recipe:checked-copy:lengthGuard	17	22	2	1	16	and
+N	recipe:checked-copy:lengthGuard	18	22	10	17	11	gather
+L	recipe:checked-copy:lengthGuard	0	0	1	4607182418800017408
+L	recipe:checked-copy:lengthGuard	1	0	0	0
+P	recipe:checked-copy:total	10	2	
+T	recipe:checked-copy:total	2	0	1	0
+T	recipe:checked-copy:total	1	2	2	12
+T	recipe:checked-copy:total	2	0	3	17
+T	recipe:checked-copy:total	1	4	4	30
+T	recipe:checked-copy:total	1	2	5	36
+T	recipe:checked-copy:total	3	12	0	41
+T	recipe:checked-copy:total	2	0	6	48
+N	recipe:checked-copy:total	1	58	0	0	0	lengthGuard
+N	recipe:checked-copy:total	2	2	0	0	0	plus
+N	recipe:checked-copy:total	3	58	0	0	0	scalarFactor
+N	recipe:checked-copy:total	4	4	0	0	0	times
+N	recipe:checked-copy:total	5	2	0	0	0	plus
+N	recipe:checked-copy:total	6	58	0	0	0	counts
+N	recipe:checked-copy:total	7	12	5	0	0	insert
+N	recipe:checked-copy:total	8	21	7	6	0	insert
+N	recipe:checked-copy:total	9	22	4	3	8	times
+N	recipe:checked-copy:total	10	22	2	1	9	plus
+P	recipe:checked-copy:arrayHasAtoms	15	2	
+T	recipe:checked-copy:arrayHasAtoms	5	0	0	0
+T	recipe:checked-copy:arrayHasAtoms	1	30	1	1
+T	recipe:checked-copy:arrayHasAtoms	2	0	2	12
+T	recipe:checked-copy:arrayHasAtoms	6	0	0	24
+T	recipe:checked-copy:arrayHasAtoms	1	32	3	26
+T	recipe:checked-copy:arrayHasAtoms	5	0	0	30
+T	recipe:checked-copy:arrayHasAtoms	5	0	0	31
+T	recipe:checked-copy:arrayHasAtoms	2	0	4	32
+T	recipe:checked-copy:arrayHasAtoms	4	15	0	34
+T	recipe:checked-copy:arrayHasAtoms	1	25	5	39
+T	recipe:checked-copy:arrayHasAtoms	6	0	0	43
+T	recipe:checked-copy:arrayHasAtoms	4	13	0	45
+T	recipe:checked-copy:arrayHasAtoms	5	0	0	48
+T	recipe:checked-copy:arrayHasAtoms	1	33	6	49
+T	recipe:checked-copy:arrayHasAtoms	3	12	0	53
+T	recipe:checked-copy:arrayHasAtoms	6	0	0	59
+T	recipe:checked-copy:arrayHasAtoms	4	13	0	61
+T	recipe:checked-copy:arrayHasAtoms	1	41	7	64
+T	recipe:checked-copy:arrayHasAtoms	6	0	0	69
+T	recipe:checked-copy:arrayHasAtoms	2	0	8	71
+N	recipe:checked-copy:arrayHasAtoms	1	30	0	0	0	complement
+N	recipe:checked-copy:arrayHasAtoms	2	58	0	0	0	scalarSource
+N	recipe:checked-copy:arrayHasAtoms	3	32	0	0	0	and
+N	recipe:checked-copy:arrayHasAtoms	4	11	0	1	0	0
+N	recipe:checked-copy:arrayHasAtoms	5	25	0	0	0	less
+N	recipe:checked-copy:arrayHasAtoms	6	33	0	0	0	min
+N	recipe:checked-copy:arrayHasAtoms	7	41	0	0	0	shape
+N	recipe:checked-copy:arrayHasAtoms	8	58	0	0	0	source
+N	recipe:checked-copy:arrayHasAtoms	9	12	6	0	0	insert
+N	recipe:checked-copy:arrayHasAtoms	10	18	4	5	0	bind
+N	recipe:checked-copy:arrayHasAtoms	11	13	10	9	0	of
+N	recipe:checked-copy:arrayHasAtoms	12	13	11	7	0	of
+N	recipe:checked-copy:arrayHasAtoms	13	21	1	2	0	complement
+N	recipe:checked-copy:arrayHasAtoms	14	21	12	8	0	of
+N	recipe:checked-copy:arrayHasAtoms	15	22	3	13	14	and
+L	recipe:checked-copy:arrayHasAtoms	0	0	0	0
+P	recipe:checked-copy:scanLength	10	2	
+T	recipe:checked-copy:scanLength	2	0	1	0
+T	recipe:checked-copy:scanLength	1	4	2	12
+T	recipe:checked-copy:scanLength	2	0	3	18
+T	recipe:checked-copy:scanLength	1	32	4	32
+T	recipe:checked-copy:scanLength	2	0	5	36
+T	recipe:checked-copy:scanLength	1	25	6	38
+T	recipe:checked-copy:scanLength	2	0	7	43
+N	recipe:checked-copy:scanLength	1	58	0	0	0	sourceItems
+N	recipe:checked-copy:scanLength	2	4	0	0	0	times
+N	recipe:checked-copy:scanLength	3	58	0	0	0	arrayHasAtoms
+N	recipe:checked-copy:scanLength	4	32	0	0	0	and
+N	recipe:checked-copy:scanLength	5	11	0	1	0	0
+N	recipe:checked-copy:scanLength	6	25	0	0	0	less
+N	recipe:checked-copy:scanLength	7	58	0	0	0	total
+N	recipe:checked-copy:scanLength	8	22	6	5	7	less
+N	recipe:checked-copy:scanLength	9	22	4	3	8	and
+N	recipe:checked-copy:scanLength	10	22	2	1	9	times
+L	recipe:checked-copy:scanLength	0	0	0	0
+P	recipe:checked-copy:ends	6	2	
+T	recipe:checked-copy:ends	1	68	1	0
+T	recipe:checked-copy:ends	2	0	2	13
+T	recipe:checked-copy:ends	1	41	3	24
+T	recipe:checked-copy:ends	2	0	4	32
+N	recipe:checked-copy:ends	1	68	0	0	0	numpy.cumsum
+N	recipe:checked-copy:ends	2	58	0	0	0	scanLength
+N	recipe:checked-copy:ends	3	41	0	0	0	reshape
+N	recipe:checked-copy:ends	4	58	0	0	0	counts
+N	recipe:checked-copy:ends	5	22	3	2	4	reshape
+N	recipe:checked-copy:ends	6	21	1	5	0	numpy.cumsum
+P	recipe:checked-copy:sites	11	2	
+T	recipe:checked-copy:sites	1	28	1	0
+T	recipe:checked-copy:sites	1	42	2	10
+T	recipe:checked-copy:sites	2	0	3	15
+T	recipe:checked-copy:sites	1	2	4	28
+T	recipe:checked-copy:sites	2	0	5	33
+T	recipe:checked-copy:sites	1	4	6	39
+T	recipe:checked-copy:sites	2	0	7	45
+N	recipe:checked-copy:sites	1	28	0	0	0	increment
+N	recipe:checked-copy:sites	2	42	0	0	0	iota
+N	recipe:checked-copy:sites	3	58	0	0	0	scalarSource
+N	recipe:checked-copy:sites	4	2	0	0	0	plus
+N	recipe:checked-copy:sites	5	58	0	0	0	total
+N	recipe:checked-copy:sites	6	4	0	0	0	times
+N	recipe:checked-copy:sites	7	58	0	0	0	arrayHasAtoms
+N	recipe:checked-copy:sites	8	22	6	5	7	times
+N	recipe:checked-copy:sites	9	22	4	3	8	plus
+N	recipe:checked-copy:sites	10	21	2	9	0	iota
+N	recipe:checked-copy:sites	11	21	1	10	0	increment
+P	recipe:checked-copy:indices	4	2	
+T	recipe:checked-copy:indices	2	0	1	0
+T	recipe:checked-copy:indices	1	90	2	5
+T	recipe:checked-copy:indices	2	0	3	24
+N	recipe:checked-copy:indices	1	58	0	0	0	ends
+N	recipe:checked-copy:indices	2	90	0	0	0	numpy.searchsorted
+N	recipe:checked-copy:indices	3	58	0	0	0	sites
+N	recipe:checked-copy:indices	4	22	2	1	3	numpy.searchsorted
+P	recipe:checked-copy:result	7	2	
+T	recipe:checked-copy:result	2	0	1	0
+T	recipe:checked-copy:result	1	41	2	6
+T	recipe:checked-copy:result	2	0	3	14
+T	recipe:checked-copy:result	1	46	4	22
+T	recipe:checked-copy:result	2	0	5	29
+N	recipe:checked-copy:result	1	58	0	0	0	total
+N	recipe:checked-copy:result	2	41	0	0	0	reshape
+N	recipe:checked-copy:result	3	58	0	0	0	indices
+N	recipe:checked-copy:result	4	46	0	0	0	gather
+N	recipe:checked-copy:result	5	58	0	0	0	source
+N	recipe:checked-copy:result	6	22	4	3	5	gather
+N	recipe:checked-copy:result	7	22	2	1	6	reshape
+P	adapter:checked-copy	3	1	
+T	adapter:checked-copy	1	0	1	0
+T	adapter:checked-copy	4	53	0	6
+T	adapter:checked-copy	2	0	2	11
+N	adapter:checked-copy	1	0	0	0	0	right
+N	adapter:checked-copy	2	11	0	3	0	_
+N	adapter:checked-copy	3	53	1	2	0	rank
+L	adapter:checked-copy	0	2	0	9218868437227405312
+L	adapter:checked-copy	1	0	1	4607182418800017408
+L	adapter:checked-copy	2	2	0	9218868437227405312
+P	recipe:mean-from-checked-copy:counts	12	2	
+T	recipe:mean-from-checked-copy:counts	5	0	0	0
+T	recipe:mean-from-checked-copy:counts	1	50	1	1
+T	recipe:mean-from-checked-copy:counts	4	13	0	9
+T	recipe:mean-from-checked-copy:counts	1	41	2	12
+T	recipe:mean-from-checked-copy:counts	4	13	0	18
+T	recipe:mean-from-checked-copy:counts	5	0	0	21
+T	recipe:mean-from-checked-copy:counts	1	43	3	22
+T	recipe:mean-from-checked-copy:counts	1	41	4	28
+T	recipe:mean-from-checked-copy:counts	5	0	0	36
+T	recipe:mean-from-checked-copy:counts	2	0	5	37
+T	recipe:mean-from-checked-copy:counts	4	15	0	41
+T	recipe:mean-from-checked-copy:counts	1	41	6	46
+T	recipe:mean-from-checked-copy:counts	6	0	0	53
+T	recipe:mean-from-checked-copy:counts	6	0	0	54
+T	recipe:mean-from-checked-copy:counts	6	0	0	55
+T	recipe:mean-from-checked-copy:counts	2	0	7	57
+N	recipe:mean-from-checked-copy:counts	1	50	0	0	0	curtail
+N	recipe:mean-from-checked-copy:counts	2	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:counts	3	43	0	0	0	ravel
+N	recipe:mean-from-checked-copy:counts	4	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy:counts	5	11	0	2	0	0
+N	recipe:mean-from-checked-copy:counts	6	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy:counts	7	58	0	0	0	controls
+N	recipe:mean-from-checked-copy:counts	8	18	5	6	0	bind
+N	recipe:mean-from-checked-copy:counts	9	17	3	4	8	ravel
+N	recipe:mean-from-checked-copy:counts	10	13	1	2	0	of
+N	recipe:mean-from-checked-copy:counts	11	13	10	9	0	of
+N	recipe:mean-from-checked-copy:counts	12	21	11	7	0	of
+L	recipe:mean-from-checked-copy:counts	0	0	0	0
+L	recipe:mean-from-checked-copy:counts	1	0	0	0
+P	recipe:mean-from-checked-copy:scalarSource	11	2	
+T	recipe:mean-from-checked-copy:scalarSource	5	0	0	0
+T	recipe:mean-from-checked-copy:scalarSource	5	0	0	1
+T	recipe:mean-from-checked-copy:scalarSource	2	0	1	2
+T	recipe:mean-from-checked-copy:scalarSource	4	15	0	4
+T	recipe:mean-from-checked-copy:scalarSource	1	23	2	9
+T	recipe:mean-from-checked-copy:scalarSource	6	0	0	14
+T	recipe:mean-from-checked-copy:scalarSource	4	13	0	16
+T	recipe:mean-from-checked-copy:scalarSource	1	47	3	19
+T	recipe:mean-from-checked-copy:scalarSource	4	13	0	24
+T	recipe:mean-from-checked-copy:scalarSource	1	41	4	27
+T	recipe:mean-from-checked-copy:scalarSource	4	13	0	33
+T	recipe:mean-from-checked-copy:scalarSource	1	41	5	36
+T	recipe:mean-from-checked-copy:scalarSource	6	0	0	41
+T	recipe:mean-from-checked-copy:scalarSource	2	0	6	43
+N	recipe:mean-from-checked-copy:scalarSource	1	11	0	1	0	0
+N	recipe:mean-from-checked-copy:scalarSource	2	23	0	0	0	equal
+N	recipe:mean-from-checked-copy:scalarSource	3	47	0	0	0	head
+N	recipe:mean-from-checked-copy:scalarSource	4	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:scalarSource	5	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:scalarSource	6	58	0	0	0	source
+N	recipe:mean-from-checked-copy:scalarSource	7	18	1	2	0	bind
+N	recipe:mean-from-checked-copy:scalarSource	8	13	7	3	0	of
+N	recipe:mean-from-checked-copy:scalarSource	9	13	8	4	0	of
+N	recipe:mean-from-checked-copy:scalarSource	10	13	9	5	0	of
+N	recipe:mean-from-checked-copy:scalarSource	11	21	10	6	0	of
+L	recipe:mean-from-checked-copy:scalarSource	0	0	0	0
+P	recipe:mean-from-checked-copy:sourceItems	9	2	
+T	recipe:mean-from-checked-copy:sourceItems	5	0	0	0
+T	recipe:mean-from-checked-copy:sourceItems	1	47	1	1
+T	recipe:mean-from-checked-copy:sourceItems	4	13	0	6
+T	recipe:mean-from-checked-copy:sourceItems	5	0	0	9
+T	recipe:mean-from-checked-copy:sourceItems	1	43	2	10
+T	recipe:mean-from-checked-copy:sourceItems	4	15	0	17
+T	recipe:mean-from-checked-copy:sourceItems	2	0	3	22
+T	recipe:mean-from-checked-copy:sourceItems	6	0	0	23
+T	recipe:mean-from-checked-copy:sourceItems	4	13	0	25
+T	recipe:mean-from-checked-copy:sourceItems	1	41	4	28
+T	recipe:mean-from-checked-copy:sourceItems	6	0	0	33
+T	recipe:mean-from-checked-copy:sourceItems	2	0	5	35
+N	recipe:mean-from-checked-copy:sourceItems	1	47	0	0	0	head
+N	recipe:mean-from-checked-copy:sourceItems	2	43	0	0	0	append
+N	recipe:mean-from-checked-copy:sourceItems	3	11	0	1	0	1
+N	recipe:mean-from-checked-copy:sourceItems	4	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:sourceItems	5	58	0	0	0	source
+N	recipe:mean-from-checked-copy:sourceItems	6	19	2	3	0	bind
+N	recipe:mean-from-checked-copy:sourceItems	7	13	1	6	0	of
+N	recipe:mean-from-checked-copy:sourceItems	8	13	7	4	0	of
+N	recipe:mean-from-checked-copy:sourceItems	9	21	8	5	0	of
+L	recipe:mean-from-checked-copy:sourceItems	0	0	1	4607182418800017408
+P	recipe:mean-from-checked-copy:scalarFactor	18	2	
+T	recipe:mean-from-checked-copy:scalarFactor	1	28	1	0
+T	recipe:mean-from-checked-copy:scalarFactor	5	0	0	10
+T	recipe:mean-from-checked-copy:scalarFactor	5	0	0	11
+T	recipe:mean-from-checked-copy:scalarFactor	5	0	0	12
+T	recipe:mean-from-checked-copy:scalarFactor	2	0	2	13
+T	recipe:mean-from-checked-copy:scalarFactor	4	15	0	15
+T	recipe:mean-from-checked-copy:scalarFactor	1	23	3	20
+T	recipe:mean-from-checked-copy:scalarFactor	6	0	0	25
+T	recipe:mean-from-checked-copy:scalarFactor	4	13	0	27
+T	recipe:mean-from-checked-copy:scalarFactor	1	47	4	30
+T	recipe:mean-from-checked-copy:scalarFactor	4	13	0	35
+T	recipe:mean-from-checked-copy:scalarFactor	1	41	5	38
+T	recipe:mean-from-checked-copy:scalarFactor	4	13	0	44
+T	recipe:mean-from-checked-copy:scalarFactor	1	41	6	47
+T	recipe:mean-from-checked-copy:scalarFactor	6	0	0	52
+T	recipe:mean-from-checked-copy:scalarFactor	2	0	7	54
+T	recipe:mean-from-checked-copy:scalarFactor	6	0	0	62
+T	recipe:mean-from-checked-copy:scalarFactor	1	4	8	64
+T	recipe:mean-from-checked-copy:scalarFactor	1	27	9	70
+T	recipe:mean-from-checked-copy:scalarFactor	2	0	10	80
+N	recipe:mean-from-checked-copy:scalarFactor	1	28	0	0	0	increment
+N	recipe:mean-from-checked-copy:scalarFactor	2	11	0	1	0	0
+N	recipe:mean-from-checked-copy:scalarFactor	3	23	0	0	0	equal
+N	recipe:mean-from-checked-copy:scalarFactor	4	47	0	0	0	head
+N	recipe:mean-from-checked-copy:scalarFactor	5	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:scalarFactor	6	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:scalarFactor	7	58	0	0	0	controls
+N	recipe:mean-from-checked-copy:scalarFactor	8	4	0	0	0	times
+N	recipe:mean-from-checked-copy:scalarFactor	9	27	0	0	0	decrement
+N	recipe:mean-from-checked-copy:scalarFactor	10	58	0	0	0	sourceItems
+N	recipe:mean-from-checked-copy:scalarFactor	11	18	2	3	0	bind
+N	recipe:mean-from-checked-copy:scalarFactor	12	13	11	4	0	of
+N	recipe:mean-from-checked-copy:scalarFactor	13	13	12	5	0	of
+N	recipe:mean-from-checked-copy:scalarFactor	14	13	13	6	0	of
+N	recipe:mean-from-checked-copy:scalarFactor	15	21	14	7	0	of
+N	recipe:mean-from-checked-copy:scalarFactor	16	21	9	10	0	decrement
+N	recipe:mean-from-checked-copy:scalarFactor	17	22	8	15	16	times
+N	recipe:mean-from-checked-copy:scalarFactor	18	21	1	17	0	increment
+L	recipe:mean-from-checked-copy:scalarFactor	0	0	0	0
+P	recipe:mean-from-checked-copy:bothArrays	16	2	
+T	recipe:mean-from-checked-copy:bothArrays	1	30	1	0
+T	recipe:mean-from-checked-copy:bothArrays	2	0	2	11
+T	recipe:mean-from-checked-copy:bothArrays	1	31	3	24
+T	recipe:mean-from-checked-copy:bothArrays	5	0	0	27
+T	recipe:mean-from-checked-copy:bothArrays	5	0	0	28
+T	recipe:mean-from-checked-copy:bothArrays	2	0	4	29
+T	recipe:mean-from-checked-copy:bothArrays	4	15	0	31
+T	recipe:mean-from-checked-copy:bothArrays	1	23	5	36
+T	recipe:mean-from-checked-copy:bothArrays	6	0	0	41
+T	recipe:mean-from-checked-copy:bothArrays	4	13	0	43
+T	recipe:mean-from-checked-copy:bothArrays	1	47	6	46
+T	recipe:mean-from-checked-copy:bothArrays	4	13	0	51
+T	recipe:mean-from-checked-copy:bothArrays	1	41	7	54
+T	recipe:mean-from-checked-copy:bothArrays	4	13	0	60
+T	recipe:mean-from-checked-copy:bothArrays	1	41	8	63
+T	recipe:mean-from-checked-copy:bothArrays	6	0	0	68
+T	recipe:mean-from-checked-copy:bothArrays	2	0	9	70
+N	recipe:mean-from-checked-copy:bothArrays	1	30	0	0	0	complement
+N	recipe:mean-from-checked-copy:bothArrays	2	58	0	0	0	scalarSource
+N	recipe:mean-from-checked-copy:bothArrays	3	31	0	0	0	or
+N	recipe:mean-from-checked-copy:bothArrays	4	11	0	1	0	0
+N	recipe:mean-from-checked-copy:bothArrays	5	23	0	0	0	equal
+N	recipe:mean-from-checked-copy:bothArrays	6	47	0	0	0	head
+N	recipe:mean-from-checked-copy:bothArrays	7	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:bothArrays	8	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:bothArrays	9	58	0	0	0	controls
+N	recipe:mean-from-checked-copy:bothArrays	10	18	4	5	0	bind
+N	recipe:mean-from-checked-copy:bothArrays	11	13	10	6	0	of
+N	recipe:mean-from-checked-copy:bothArrays	12	13	11	7	0	of
+N	recipe:mean-from-checked-copy:bothArrays	13	13	12	8	0	of
+N	recipe:mean-from-checked-copy:bothArrays	14	21	13	9	0	of
+N	recipe:mean-from-checked-copy:bothArrays	15	22	3	2	14	or
+N	recipe:mean-from-checked-copy:bothArrays	16	21	1	15	0	complement
+L	recipe:mean-from-checked-copy:bothArrays	0	0	0	0
+P	recipe:mean-from-checked-copy:lengthGuard	18	2	
+T	recipe:mean-from-checked-copy:lengthGuard	5	0	0	0
+T	recipe:mean-from-checked-copy:lengthGuard	2	0	1	1
+T	recipe:mean-from-checked-copy:lengthGuard	1	32	2	12
+T	recipe:mean-from-checked-copy:lengthGuard	5	0	0	16
+T	recipe:mean-from-checked-copy:lengthGuard	2	0	3	17
+T	recipe:mean-from-checked-copy:lengthGuard	1	24	4	29
+T	recipe:mean-from-checked-copy:lengthGuard	5	0	0	37
+T	recipe:mean-from-checked-copy:lengthGuard	1	47	5	38
+T	recipe:mean-from-checked-copy:lengthGuard	4	13	0	43
+T	recipe:mean-from-checked-copy:lengthGuard	5	0	0	46
+T	recipe:mean-from-checked-copy:lengthGuard	1	43	6	47
+T	recipe:mean-from-checked-copy:lengthGuard	4	15	0	54
+T	recipe:mean-from-checked-copy:lengthGuard	2	0	7	59
+T	recipe:mean-from-checked-copy:lengthGuard	6	0	0	60
+T	recipe:mean-from-checked-copy:lengthGuard	4	13	0	62
+T	recipe:mean-from-checked-copy:lengthGuard	1	41	8	65
+T	recipe:mean-from-checked-copy:lengthGuard	6	0	0	70
+T	recipe:mean-from-checked-copy:lengthGuard	2	0	9	72
+T	recipe:mean-from-checked-copy:lengthGuard	6	0	0	80
+T	recipe:mean-from-checked-copy:lengthGuard	6	0	0	81
+T	recipe:mean-from-checked-copy:lengthGuard	1	46	10	83
+T	recipe:mean-from-checked-copy:lengthGuard	2	0	11	90
+N	recipe:mean-from-checked-copy:lengthGuard	1	58	0	0	0	bothArrays
+N	recipe:mean-from-checked-copy:lengthGuard	2	32	0	0	0	and
+N	recipe:mean-from-checked-copy:lengthGuard	3	58	0	0	0	sourceItems
+N	recipe:mean-from-checked-copy:lengthGuard	4	24	0	0	0	unequal
+N	recipe:mean-from-checked-copy:lengthGuard	5	47	0	0	0	head
+N	recipe:mean-from-checked-copy:lengthGuard	6	43	0	0	0	append
+N	recipe:mean-from-checked-copy:lengthGuard	7	11	0	1	0	1
+N	recipe:mean-from-checked-copy:lengthGuard	8	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:lengthGuard	9	58	0	0	0	controls
+N	recipe:mean-from-checked-copy:lengthGuard	10	46	0	0	0	gather
+N	recipe:mean-from-checked-copy:lengthGuard	11	11	1	1	0	0
+N	recipe:mean-from-checked-copy:lengthGuard	12	19	6	7	0	bind
+N	recipe:mean-from-checked-copy:lengthGuard	13	13	5	12	0	of
+N	recipe:mean-from-checked-copy:lengthGuard	14	13	13	8	0	of
+N	recipe:mean-from-checked-copy:lengthGuard	15	21	14	9	0	of
+N	recipe:mean-from-checked-copy:lengthGuard	16	22	4	3	15	unequal
+N	recipe:mean-from-checked-copy:lengthGuard	17	22	2	1	16	and
+N	recipe:mean-from-checked-copy:lengthGuard	18	22	10	17	11	gather
+L	recipe:mean-from-checked-copy:lengthGuard	0	0	1	4607182418800017408
+L	recipe:mean-from-checked-copy:lengthGuard	1	0	0	0
+P	recipe:mean-from-checked-copy:total	10	2	
+T	recipe:mean-from-checked-copy:total	2	0	1	0
+T	recipe:mean-from-checked-copy:total	1	2	2	12
+T	recipe:mean-from-checked-copy:total	2	0	3	17
+T	recipe:mean-from-checked-copy:total	1	4	4	30
+T	recipe:mean-from-checked-copy:total	1	2	5	36
+T	recipe:mean-from-checked-copy:total	3	12	0	41
+T	recipe:mean-from-checked-copy:total	2	0	6	48
+N	recipe:mean-from-checked-copy:total	1	58	0	0	0	lengthGuard
+N	recipe:mean-from-checked-copy:total	2	2	0	0	0	plus
+N	recipe:mean-from-checked-copy:total	3	58	0	0	0	scalarFactor
+N	recipe:mean-from-checked-copy:total	4	4	0	0	0	times
+N	recipe:mean-from-checked-copy:total	5	2	0	0	0	plus
+N	recipe:mean-from-checked-copy:total	6	58	0	0	0	counts
+N	recipe:mean-from-checked-copy:total	7	12	5	0	0	insert
+N	recipe:mean-from-checked-copy:total	8	21	7	6	0	insert
+N	recipe:mean-from-checked-copy:total	9	22	4	3	8	times
+N	recipe:mean-from-checked-copy:total	10	22	2	1	9	plus
+P	recipe:mean-from-checked-copy:arrayHasAtoms	15	2	
+T	recipe:mean-from-checked-copy:arrayHasAtoms	5	0	0	0
+T	recipe:mean-from-checked-copy:arrayHasAtoms	1	30	1	1
+T	recipe:mean-from-checked-copy:arrayHasAtoms	2	0	2	12
+T	recipe:mean-from-checked-copy:arrayHasAtoms	6	0	0	24
+T	recipe:mean-from-checked-copy:arrayHasAtoms	1	32	3	26
+T	recipe:mean-from-checked-copy:arrayHasAtoms	5	0	0	30
+T	recipe:mean-from-checked-copy:arrayHasAtoms	5	0	0	31
+T	recipe:mean-from-checked-copy:arrayHasAtoms	2	0	4	32
+T	recipe:mean-from-checked-copy:arrayHasAtoms	4	15	0	34
+T	recipe:mean-from-checked-copy:arrayHasAtoms	1	25	5	39
+T	recipe:mean-from-checked-copy:arrayHasAtoms	6	0	0	43
+T	recipe:mean-from-checked-copy:arrayHasAtoms	4	13	0	45
+T	recipe:mean-from-checked-copy:arrayHasAtoms	5	0	0	48
+T	recipe:mean-from-checked-copy:arrayHasAtoms	1	33	6	49
+T	recipe:mean-from-checked-copy:arrayHasAtoms	3	12	0	53
+T	recipe:mean-from-checked-copy:arrayHasAtoms	6	0	0	59
+T	recipe:mean-from-checked-copy:arrayHasAtoms	4	13	0	61
+T	recipe:mean-from-checked-copy:arrayHasAtoms	1	41	7	64
+T	recipe:mean-from-checked-copy:arrayHasAtoms	6	0	0	69
+T	recipe:mean-from-checked-copy:arrayHasAtoms	2	0	8	71
+N	recipe:mean-from-checked-copy:arrayHasAtoms	1	30	0	0	0	complement
+N	recipe:mean-from-checked-copy:arrayHasAtoms	2	58	0	0	0	scalarSource
+N	recipe:mean-from-checked-copy:arrayHasAtoms	3	32	0	0	0	and
+N	recipe:mean-from-checked-copy:arrayHasAtoms	4	11	0	1	0	0
+N	recipe:mean-from-checked-copy:arrayHasAtoms	5	25	0	0	0	less
+N	recipe:mean-from-checked-copy:arrayHasAtoms	6	33	0	0	0	min
+N	recipe:mean-from-checked-copy:arrayHasAtoms	7	41	0	0	0	shape
+N	recipe:mean-from-checked-copy:arrayHasAtoms	8	58	0	0	0	source
+N	recipe:mean-from-checked-copy:arrayHasAtoms	9	12	6	0	0	insert
+N	recipe:mean-from-checked-copy:arrayHasAtoms	10	18	4	5	0	bind
+N	recipe:mean-from-checked-copy:arrayHasAtoms	11	13	10	9	0	of
+N	recipe:mean-from-checked-copy:arrayHasAtoms	12	13	11	7	0	of
+N	recipe:mean-from-checked-copy:arrayHasAtoms	13	21	1	2	0	complement
+N	recipe:mean-from-checked-copy:arrayHasAtoms	14	21	12	8	0	of
+N	recipe:mean-from-checked-copy:arrayHasAtoms	15	22	3	13	14	and
+L	recipe:mean-from-checked-copy:arrayHasAtoms	0	0	0	0
+P	recipe:mean-from-checked-copy:scanLength	10	2	
+T	recipe:mean-from-checked-copy:scanLength	2	0	1	0
+T	recipe:mean-from-checked-copy:scanLength	1	4	2	12
+T	recipe:mean-from-checked-copy:scanLength	2	0	3	18
+T	recipe:mean-from-checked-copy:scanLength	1	32	4	32
+T	recipe:mean-from-checked-copy:scanLength	2	0	5	36
+T	recipe:mean-from-checked-copy:scanLength	1	25	6	38
+T	recipe:mean-from-checked-copy:scanLength	2	0	7	43
+N	recipe:mean-from-checked-copy:scanLength	1	58	0	0	0	sourceItems
+N	recipe:mean-from-checked-copy:scanLength	2	4	0	0	0	times
+N	recipe:mean-from-checked-copy:scanLength	3	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-checked-copy:scanLength	4	32	0	0	0	and
+N	recipe:mean-from-checked-copy:scanLength	5	11	0	1	0	0
+N	recipe:mean-from-checked-copy:scanLength	6	25	0	0	0	less
+N	recipe:mean-from-checked-copy:scanLength	7	58	0	0	0	total
+N	recipe:mean-from-checked-copy:scanLength	8	22	6	5	7	less
+N	recipe:mean-from-checked-copy:scanLength	9	22	4	3	8	and
+N	recipe:mean-from-checked-copy:scanLength	10	22	2	1	9	times
+L	recipe:mean-from-checked-copy:scanLength	0	0	0	0
+P	recipe:mean-from-checked-copy:ends	6	2	
+T	recipe:mean-from-checked-copy:ends	1	68	1	0
+T	recipe:mean-from-checked-copy:ends	2	0	2	13
+T	recipe:mean-from-checked-copy:ends	1	41	3	24
+T	recipe:mean-from-checked-copy:ends	2	0	4	32
+N	recipe:mean-from-checked-copy:ends	1	68	0	0	0	numpy.cumsum
+N	recipe:mean-from-checked-copy:ends	2	58	0	0	0	scanLength
+N	recipe:mean-from-checked-copy:ends	3	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy:ends	4	58	0	0	0	counts
+N	recipe:mean-from-checked-copy:ends	5	22	3	2	4	reshape
+N	recipe:mean-from-checked-copy:ends	6	21	1	5	0	numpy.cumsum
+P	recipe:mean-from-checked-copy:sites	11	2	
+T	recipe:mean-from-checked-copy:sites	1	28	1	0
+T	recipe:mean-from-checked-copy:sites	1	42	2	10
+T	recipe:mean-from-checked-copy:sites	2	0	3	15
+T	recipe:mean-from-checked-copy:sites	1	2	4	28
+T	recipe:mean-from-checked-copy:sites	2	0	5	33
+T	recipe:mean-from-checked-copy:sites	1	4	6	39
+T	recipe:mean-from-checked-copy:sites	2	0	7	45
+N	recipe:mean-from-checked-copy:sites	1	28	0	0	0	increment
+N	recipe:mean-from-checked-copy:sites	2	42	0	0	0	iota
+N	recipe:mean-from-checked-copy:sites	3	58	0	0	0	scalarSource
+N	recipe:mean-from-checked-copy:sites	4	2	0	0	0	plus
+N	recipe:mean-from-checked-copy:sites	5	58	0	0	0	total
+N	recipe:mean-from-checked-copy:sites	6	4	0	0	0	times
+N	recipe:mean-from-checked-copy:sites	7	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-checked-copy:sites	8	22	6	5	7	times
+N	recipe:mean-from-checked-copy:sites	9	22	4	3	8	plus
+N	recipe:mean-from-checked-copy:sites	10	21	2	9	0	iota
+N	recipe:mean-from-checked-copy:sites	11	21	1	10	0	increment
+P	recipe:mean-from-checked-copy:indices	4	2	
+T	recipe:mean-from-checked-copy:indices	2	0	1	0
+T	recipe:mean-from-checked-copy:indices	1	90	2	5
+T	recipe:mean-from-checked-copy:indices	2	0	3	24
+N	recipe:mean-from-checked-copy:indices	1	58	0	0	0	ends
+N	recipe:mean-from-checked-copy:indices	2	90	0	0	0	numpy.searchsorted
+N	recipe:mean-from-checked-copy:indices	3	58	0	0	0	sites
+N	recipe:mean-from-checked-copy:indices	4	22	2	1	3	numpy.searchsorted
+P	recipe:mean-from-checked-copy:result	7	2	
+T	recipe:mean-from-checked-copy:result	2	0	1	0
+T	recipe:mean-from-checked-copy:result	1	41	2	6
+T	recipe:mean-from-checked-copy:result	2	0	3	14
+T	recipe:mean-from-checked-copy:result	1	46	4	22
+T	recipe:mean-from-checked-copy:result	2	0	5	29
+N	recipe:mean-from-checked-copy:result	1	58	0	0	0	total
+N	recipe:mean-from-checked-copy:result	2	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy:result	3	58	0	0	0	indices
+N	recipe:mean-from-checked-copy:result	4	46	0	0	0	gather
+N	recipe:mean-from-checked-copy:result	5	58	0	0	0	source
+N	recipe:mean-from-checked-copy:result	6	22	4	3	5	gather
+N	recipe:mean-from-checked-copy:result	7	22	2	1	6	reshape
+P	recipe:mean-from-checked-copy:average	8	2	
+T	recipe:mean-from-checked-copy:average	5	0	0	0
+T	recipe:mean-from-checked-copy:average	2	0	1	1
+T	recipe:mean-from-checked-copy:average	5	0	0	10
+T	recipe:mean-from-checked-copy:average	1	2	2	11
+T	recipe:mean-from-checked-copy:average	3	12	0	16
+T	recipe:mean-from-checked-copy:average	6	0	0	22
+T	recipe:mean-from-checked-copy:average	2	0	3	24
+T	recipe:mean-from-checked-copy:average	6	0	0	30
+T	recipe:mean-from-checked-copy:average	1	5	4	32
+T	recipe:mean-from-checked-copy:average	2	0	5	39
+N	recipe:mean-from-checked-copy:average	1	58	0	0	0	controls
+N	recipe:mean-from-checked-copy:average	2	2	0	0	0	plus
+N	recipe:mean-from-checked-copy:average	3	58	0	0	0	source
+N	recipe:mean-from-checked-copy:average	4	5	0	0	0	divide
+N	recipe:mean-from-checked-copy:average	5	58	0	0	0	result
+N	recipe:mean-from-checked-copy:average	6	12	2	0	0	insert
+N	recipe:mean-from-checked-copy:average	7	22	6	1	3	insert
+N	recipe:mean-from-checked-copy:average	8	22	4	7	5	divide
+P	adapter:mean-from-checked-copy	3	1	
+T	adapter:mean-from-checked-copy	1	0	1	0
+T	adapter:mean-from-checked-copy	4	53	0	6
+T	adapter:mean-from-checked-copy	2	0	2	11
+N	adapter:mean-from-checked-copy	1	0	0	0	0	right
+N	adapter:mean-from-checked-copy	2	11	0	3	0	_
+N	adapter:mean-from-checked-copy	3	53	1	2	0	rank
+L	adapter:mean-from-checked-copy	0	2	0	9218868437227405312
+L	adapter:mean-from-checked-copy	1	0	1	4607182418800017408
+L	adapter:mean-from-checked-copy	2	2	0	9218868437227405312
+P	recipe:transpose-numpy-alias	1	1	
+T	recipe:transpose-numpy-alias	1	93	1	0
+N	recipe:transpose-numpy-alias	1	93	0	0	0	numpy.transpose
+P	recipe:transpose-packed:sourceShape	3	2	
+T	recipe:transpose-packed:sourceShape	1	41	1	0
+T	recipe:transpose-packed:sourceShape	2	0	2	6
+N	recipe:transpose-packed:sourceShape	1	41	0	0	0	shape
+N	recipe:transpose-packed:sourceShape	2	58	0	0	0	source
+N	recipe:transpose-packed:sourceShape	3	21	1	2	0	shape
+P	recipe:transpose-packed:nonempty	7	2	
+T	recipe:transpose-packed:nonempty	1	4	1	0
+T	recipe:transpose-packed:nonempty	3	12	0	6
+T	recipe:transpose-packed:nonempty	2	0	2	13
+T	recipe:transpose-packed:nonempty	1	25	3	15
+T	recipe:transpose-packed:nonempty	2	0	4	20
+N	recipe:transpose-packed:nonempty	1	4	0	0	0	times
+N	recipe:transpose-packed:nonempty	2	11	0	1	0	0
+N	recipe:transpose-packed:nonempty	3	25	0	0	0	less
+N	recipe:transpose-packed:nonempty	4	58	0	0	0	sourceShape
+N	recipe:transpose-packed:nonempty	5	22	3	2	4	less
+N	recipe:transpose-packed:nonempty	6	12	1	0	0	insert
+N	recipe:transpose-packed:nonempty	7	21	6	5	0	insert
+L	recipe:transpose-packed:nonempty	0	0	0	0
+P	recipe:transpose-packed:keep	7	2	
+T	recipe:transpose-packed:keep	5	0	0	0
+T	recipe:transpose-packed:keep	2	0	1	1
+T	recipe:transpose-packed:keep	1	25	2	3
+T	recipe:transpose-packed:keep	2	0	3	8
+T	recipe:transpose-packed:keep	6	0	0	19
+T	recipe:transpose-packed:keep	1	4	4	21
+T	recipe:transpose-packed:keep	2	0	5	27
+N	recipe:transpose-packed:keep	1	11	0	1	0	1
+N	recipe:transpose-packed:keep	2	25	0	0	0	less
+N	recipe:transpose-packed:keep	3	58	0	0	0	sourceShape
+N	recipe:transpose-packed:keep	4	4	0	0	0	times
+N	recipe:transpose-packed:keep	5	58	0	0	0	nonempty
+N	recipe:transpose-packed:keep	6	22	2	1	3	less
+N	recipe:transpose-packed:keep	7	22	4	6	5	times
+L	recipe:transpose-packed:keep	0	0	1	4607182418800017408
+P	recipe:transpose-packed:picked	11	2	
+T	recipe:transpose-packed:picked	5	0	0	0
+T	recipe:transpose-packed:picked	1	3	1	1
+T	recipe:transpose-packed:picked	1	2	2	7
+T	recipe:transpose-packed:picked	3	12	0	12
+T	recipe:transpose-packed:picked	2	0	3	19
+T	recipe:transpose-packed:picked	6	0	0	23
+T	recipe:transpose-packed:picked	1	47	4	25
+T	recipe:transpose-packed:picked	1	82	5	30
+T	recipe:transpose-packed:picked	2	0	6	44
+N	recipe:transpose-packed:picked	1	3	0	0	0	minus
+N	recipe:transpose-packed:picked	2	2	0	0	0	plus
+N	recipe:transpose-packed:picked	3	58	0	0	0	keep
+N	recipe:transpose-packed:picked	4	47	0	0	0	take
+N	recipe:transpose-packed:picked	5	82	0	0	0	numpy.argsort
+N	recipe:transpose-packed:picked	6	58	0	0	0	keep
+N	recipe:transpose-packed:picked	7	12	2	0	0	insert
+N	recipe:transpose-packed:picked	8	21	7	3	0	insert
+N	recipe:transpose-packed:picked	9	21	1	8	0	minus
+N	recipe:transpose-packed:picked	10	21	5	6	0	numpy.argsort
+N	recipe:transpose-packed:picked	11	22	4	9	10	take
+P	recipe:transpose-packed:compactShape	7	2	
+T	recipe:transpose-packed:compactShape	5	0	0	0
+T	recipe:transpose-packed:compactShape	2	0	1	1
+T	recipe:transpose-packed:compactShape	1	46	2	8
+T	recipe:transpose-packed:compactShape	2	0	3	15
+T	recipe:transpose-packed:compactShape	6	0	0	26
+T	recipe:transpose-packed:compactShape	1	43	4	28
+T	recipe:transpose-packed:compactShape	2	0	5	35
+N	recipe:transpose-packed:compactShape	1	58	0	0	0	picked
+N	recipe:transpose-packed:compactShape	2	46	0	0	0	gather
+N	recipe:transpose-packed:compactShape	3	58	0	0	0	sourceShape
+N	recipe:transpose-packed:compactShape	4	43	0	0	0	append
+N	recipe:transpose-packed:compactShape	5	58	0	0	0	nonempty
+N	recipe:transpose-packed:compactShape	6	22	2	1	3	gather
+N	recipe:transpose-packed:compactShape	7	22	4	6	5	append
+P	recipe:transpose-packed:packed	6	2	
+T	recipe:transpose-packed:packed	2	0	1	0
+T	recipe:transpose-packed:packed	1	41	2	13
+T	recipe:transpose-packed:packed	1	43	3	21
+T	recipe:transpose-packed:packed	2	0	4	27
+N	recipe:transpose-packed:packed	1	58	0	0	0	compactShape
+N	recipe:transpose-packed:packed	2	41	0	0	0	reshape
+N	recipe:transpose-packed:packed	3	43	0	0	0	ravel
+N	recipe:transpose-packed:packed	4	58	0	0	0	source
+N	recipe:transpose-packed:packed	5	21	3	4	0	ravel
+N	recipe:transpose-packed:packed	6	22	2	1	5	reshape
+P	recipe:transpose-packed:derived	10	2	
+T	recipe:transpose-packed:derived	5	0	0	0
+T	recipe:transpose-packed:derived	1	51	1	1
+T	recipe:transpose-packed:derived	2	0	2	9
+T	recipe:transpose-packed:derived	6	0	0	20
+T	recipe:transpose-packed:derived	1	41	3	22
+T	recipe:transpose-packed:derived	1	43	4	30
+T	recipe:transpose-packed:derived	1	93	5	36
+T	recipe:transpose-packed:derived	2	0	6	52
+N	recipe:transpose-packed:derived	1	51	0	0	0	reverse
+N	recipe:transpose-packed:derived	2	58	0	0	0	sourceShape
+N	recipe:transpose-packed:derived	3	41	0	0	0	reshape
+N	recipe:transpose-packed:derived	4	43	0	0	0	ravel
+N	recipe:transpose-packed:derived	5	93	0	0	0	numpy.transpose
+N	recipe:transpose-packed:derived	6	58	0	0	0	packed
+N	recipe:transpose-packed:derived	7	21	5	6	0	numpy.transpose
+N	recipe:transpose-packed:derived	8	21	1	2	0	reverse
+N	recipe:transpose-packed:derived	9	21	4	7	0	ravel
+N	recipe:transpose-packed:derived	10	22	3	8	9	reshape
+P	recipe:transpose-gather-monad:sourceShape	3	2	
+T	recipe:transpose-gather-monad:sourceShape	1	41	1	0
+T	recipe:transpose-gather-monad:sourceShape	2	0	2	6
+N	recipe:transpose-gather-monad:sourceShape	1	41	0	0	0	shape
+N	recipe:transpose-gather-monad:sourceShape	2	58	0	0	0	source
+N	recipe:transpose-gather-monad:sourceShape	3	21	1	2	0	shape
+P	recipe:transpose-gather-monad:axisRange	5	2	
+T	recipe:transpose-gather-monad:axisRange	1	42	1	0
+T	recipe:transpose-gather-monad:axisRange	1	41	2	5
+T	recipe:transpose-gather-monad:axisRange	2	0	3	11
+N	recipe:transpose-gather-monad:axisRange	1	42	0	0	0	iota
+N	recipe:transpose-gather-monad:axisRange	2	41	0	0	0	shape
+N	recipe:transpose-gather-monad:axisRange	3	58	0	0	0	sourceShape
+N	recipe:transpose-gather-monad:axisRange	4	21	2	3	0	shape
+N	recipe:transpose-gather-monad:axisRange	5	21	1	4	0	iota
+P	recipe:transpose-gather-monad:axisOrder	3	2	
+T	recipe:transpose-gather-monad:axisOrder	1	51	1	0
+T	recipe:transpose-gather-monad:axisOrder	2	0	2	8
+N	recipe:transpose-gather-monad:axisOrder	1	51	0	0	0	reverse
+N	recipe:transpose-gather-monad:axisOrder	2	58	0	0	0	axisRange
+N	recipe:transpose-gather-monad:axisOrder	3	21	1	2	0	reverse
+P	recipe:transpose-gather-monad:checkedUnit	1	2	
+T	recipe:transpose-gather-monad:checkedUnit	2	0	1	0
+N	recipe:transpose-gather-monad:checkedUnit	1	11	0	1	0	1
+L	recipe:transpose-gather-monad:checkedUnit	0	0	1	4607182418800017408
+P	recipe:transpose-gather-monad:outShape	4	2	
+T	recipe:transpose-gather-monad:outShape	2	0	1	0
+T	recipe:transpose-gather-monad:outShape	1	46	2	10
+T	recipe:transpose-gather-monad:outShape	2	0	3	17
+N	recipe:transpose-gather-monad:outShape	1	58	0	0	0	axisOrder
+N	recipe:transpose-gather-monad:outShape	2	46	0	0	0	gather
+N	recipe:transpose-gather-monad:outShape	3	58	0	0	0	sourceShape
+N	recipe:transpose-gather-monad:outShape	4	22	2	1	3	gather
+P	recipe:transpose-gather-monad:nonempty	7	2	
+T	recipe:transpose-gather-monad:nonempty	1	4	1	0
+T	recipe:transpose-gather-monad:nonempty	3	12	0	6
+T	recipe:transpose-gather-monad:nonempty	2	0	2	13
+T	recipe:transpose-gather-monad:nonempty	1	25	3	15
+T	recipe:transpose-gather-monad:nonempty	2	0	4	20
+N	recipe:transpose-gather-monad:nonempty	1	4	0	0	0	times
+N	recipe:transpose-gather-monad:nonempty	2	11	0	1	0	0
+N	recipe:transpose-gather-monad:nonempty	3	25	0	0	0	less
+N	recipe:transpose-gather-monad:nonempty	4	58	0	0	0	sourceShape
+N	recipe:transpose-gather-monad:nonempty	5	22	3	2	4	less
+N	recipe:transpose-gather-monad:nonempty	6	12	1	0	0	insert
+N	recipe:transpose-gather-monad:nonempty	7	21	6	5	0	insert
+L	recipe:transpose-gather-monad:nonempty	0	0	0	0
+P	recipe:transpose-gather-monad:safeSource	4	2	
+T	recipe:transpose-gather-monad:safeSource	2	0	1	0
+T	recipe:transpose-gather-monad:safeSource	1	4	2	12
+T	recipe:transpose-gather-monad:safeSource	2	0	3	18
+N	recipe:transpose-gather-monad:safeSource	1	58	0	0	0	sourceShape
+N	recipe:transpose-gather-monad:safeSource	2	4	0	0	0	times
+N	recipe:transpose-gather-monad:safeSource	3	58	0	0	0	nonempty
+N	recipe:transpose-gather-monad:safeSource	4	22	2	1	3	times
+P	recipe:transpose-gather-monad:safeOut	4	2	
+T	recipe:transpose-gather-monad:safeOut	2	0	1	0
+T	recipe:transpose-gather-monad:safeOut	1	4	2	9
+T	recipe:transpose-gather-monad:safeOut	2	0	3	15
+N	recipe:transpose-gather-monad:safeOut	1	58	0	0	0	outShape
+N	recipe:transpose-gather-monad:safeOut	2	4	0	0	0	times
+N	recipe:transpose-gather-monad:safeOut	3	58	0	0	0	nonempty
+N	recipe:transpose-gather-monad:safeOut	4	22	2	1	3	times
+P	recipe:transpose-gather-monad:sourceStrides	12	2	
+T	recipe:transpose-gather-monad:sourceStrides	1	49	1	0
+T	recipe:transpose-gather-monad:sourceStrides	1	51	2	7
+T	recipe:transpose-gather-monad:sourceStrides	1	69	3	15
+T	recipe:transpose-gather-monad:sourceStrides	1	51	4	29
+T	recipe:transpose-gather-monad:sourceStrides	5	0	0	37
+T	recipe:transpose-gather-monad:sourceStrides	2	0	5	38
+T	recipe:transpose-gather-monad:sourceStrides	1	43	6	49
+T	recipe:transpose-gather-monad:sourceStrides	2	0	7	56
+T	recipe:transpose-gather-monad:sourceStrides	6	0	0	67
+N	recipe:transpose-gather-monad:sourceStrides	1	49	0	0	0	behead
+N	recipe:transpose-gather-monad:sourceStrides	2	51	0	0	0	reverse
+N	recipe:transpose-gather-monad:sourceStrides	3	69	0	0	0	numpy.cumprod
+N	recipe:transpose-gather-monad:sourceStrides	4	51	0	0	0	reverse
+N	recipe:transpose-gather-monad:sourceStrides	5	58	0	0	0	safeSource
+N	recipe:transpose-gather-monad:sourceStrides	6	43	0	0	0	append
+N	recipe:transpose-gather-monad:sourceStrides	7	58	0	0	0	checkedUnit
+N	recipe:transpose-gather-monad:sourceStrides	8	22	6	5	7	append
+N	recipe:transpose-gather-monad:sourceStrides	9	21	4	8	0	reverse
+N	recipe:transpose-gather-monad:sourceStrides	10	21	3	9	0	numpy.cumprod
+N	recipe:transpose-gather-monad:sourceStrides	11	21	2	10	0	reverse
+N	recipe:transpose-gather-monad:sourceStrides	12	21	1	11	0	behead
+P	recipe:transpose-gather-monad:outStrides	12	2	
+T	recipe:transpose-gather-monad:outStrides	1	49	1	0
+T	recipe:transpose-gather-monad:outStrides	1	51	2	7
+T	recipe:transpose-gather-monad:outStrides	1	69	3	15
+T	recipe:transpose-gather-monad:outStrides	1	51	4	29
+T	recipe:transpose-gather-monad:outStrides	5	0	0	37
+T	recipe:transpose-gather-monad:outStrides	2	0	5	38
+T	recipe:transpose-gather-monad:outStrides	1	43	6	46
+T	recipe:transpose-gather-monad:outStrides	2	0	7	53
+T	recipe:transpose-gather-monad:outStrides	6	0	0	54
+N	recipe:transpose-gather-monad:outStrides	1	49	0	0	0	behead
+N	recipe:transpose-gather-monad:outStrides	2	51	0	0	0	reverse
+N	recipe:transpose-gather-monad:outStrides	3	69	0	0	0	numpy.cumprod
+N	recipe:transpose-gather-monad:outStrides	4	51	0	0	0	reverse
+N	recipe:transpose-gather-monad:outStrides	5	58	0	0	0	safeOut
+N	recipe:transpose-gather-monad:outStrides	6	43	0	0	0	append
+N	recipe:transpose-gather-monad:outStrides	7	11	0	1	0	1
+N	recipe:transpose-gather-monad:outStrides	8	22	6	5	7	append
+N	recipe:transpose-gather-monad:outStrides	9	21	4	8	0	reverse
+N	recipe:transpose-gather-monad:outStrides	10	21	3	9	0	numpy.cumprod
+N	recipe:transpose-gather-monad:outStrides	11	21	2	10	0	reverse
+N	recipe:transpose-gather-monad:outStrides	12	21	1	11	0	behead
+L	recipe:transpose-gather-monad:outStrides	0	0	1	4607182418800017408
+P	recipe:transpose-gather-monad:sourceSteps	4	2	
+T	recipe:transpose-gather-monad:sourceSteps	2	0	1	0
+T	recipe:transpose-gather-monad:sourceSteps	1	46	2	10
+T	recipe:transpose-gather-monad:sourceSteps	2	0	3	17
+N	recipe:transpose-gather-monad:sourceSteps	1	58	0	0	0	axisOrder
+N	recipe:transpose-gather-monad:sourceSteps	2	46	0	0	0	gather
+N	recipe:transpose-gather-monad:sourceSteps	3	58	0	0	0	sourceStrides
+N	recipe:transpose-gather-monad:sourceSteps	4	22	2	1	3	gather
+P	recipe:transpose-gather-monad:sites	6	2	
+T	recipe:transpose-gather-monad:sites	1	42	1	0
+T	recipe:transpose-gather-monad:sites	1	4	2	5
+T	recipe:transpose-gather-monad:sites	3	12	0	11
+T	recipe:transpose-gather-monad:sites	2	0	3	18
+N	recipe:transpose-gather-monad:sites	1	42	0	0	0	iota
+N	recipe:transpose-gather-monad:sites	2	4	0	0	0	times
+N	recipe:transpose-gather-monad:sites	3	58	0	0	0	safeOut
+N	recipe:transpose-gather-monad:sites	4	12	2	0	0	insert
+N	recipe:transpose-gather-monad:sites	5	21	4	3	0	insert
+N	recipe:transpose-gather-monad:sites	6	21	1	5	0	iota
+P	recipe:transpose-gather-monad:starts	8	2	
+T	recipe:transpose-gather-monad:starts	2	0	1	0
+T	recipe:transpose-gather-monad:starts	1	23	2	2
+T	recipe:transpose-gather-monad:starts	2	0	3	8
+T	recipe:transpose-gather-monad:starts	5	0	0	19
+T	recipe:transpose-gather-monad:starts	1	35	4	20
+T	recipe:transpose-gather-monad:starts	3	12	0	28
+T	recipe:transpose-gather-monad:starts	6	0	0	33
+T	recipe:transpose-gather-monad:starts	2	0	5	35
+N	recipe:transpose-gather-monad:starts	1	11	0	1	0	0
+N	recipe:transpose-gather-monad:starts	2	23	0	0	0	equal
+N	recipe:transpose-gather-monad:starts	3	58	0	0	0	outStrides
+N	recipe:transpose-gather-monad:starts	4	35	0	0	0	residue
+N	recipe:transpose-gather-monad:starts	5	58	0	0	0	sites
+N	recipe:transpose-gather-monad:starts	6	12	4	0	0	table
+N	recipe:transpose-gather-monad:starts	7	22	6	3	5	table
+N	recipe:transpose-gather-monad:starts	8	22	2	1	7	equal
+L	recipe:transpose-gather-monad:starts	0	0	0	0
+P	recipe:transpose-gather-monad:counts	7	2	
+T	recipe:transpose-gather-monad:counts	5	0	0	0
+T	recipe:transpose-gather-monad:counts	1	68	2	1
+T	recipe:transpose-gather-monad:counts	6	0	0	20
+T	recipe:transpose-gather-monad:counts	5	0	0	22
+T	recipe:transpose-gather-monad:counts	2	0	3	23
+T	recipe:transpose-gather-monad:counts	1	3	4	30
+T	recipe:transpose-gather-monad:counts	2	0	5	36
+T	recipe:transpose-gather-monad:counts	6	0	0	37
+N	recipe:transpose-gather-monad:counts	1	11	0	1	0	1
+N	recipe:transpose-gather-monad:counts	2	68	1	0	0	numpy.cumsum
+N	recipe:transpose-gather-monad:counts	3	58	0	0	0	starts
+N	recipe:transpose-gather-monad:counts	4	3	0	0	0	minus
+N	recipe:transpose-gather-monad:counts	5	11	1	1	0	0
+N	recipe:transpose-gather-monad:counts	6	22	4	3	5	minus
+N	recipe:transpose-gather-monad:counts	7	21	2	6	0	numpy.cumsum
+L	recipe:transpose-gather-monad:counts	0	0	1	4607182418800017408
+L	recipe:transpose-gather-monad:counts	1	0	0	0
+P	recipe:transpose-gather-monad:coordinates	7	2	
+T	recipe:transpose-gather-monad:coordinates	2	0	1	0
+T	recipe:transpose-gather-monad:coordinates	1	35	2	9
+T	recipe:transpose-gather-monad:coordinates	5	0	0	17
+T	recipe:transpose-gather-monad:coordinates	2	0	3	18
+T	recipe:transpose-gather-monad:coordinates	1	3	4	25
+T	recipe:transpose-gather-monad:coordinates	2	0	5	31
+T	recipe:transpose-gather-monad:coordinates	6	0	0	32
+N	recipe:transpose-gather-monad:coordinates	1	58	0	0	0	outShape
+N	recipe:transpose-gather-monad:coordinates	2	35	0	0	0	residue
+N	recipe:transpose-gather-monad:coordinates	3	58	0	0	0	counts
+N	recipe:transpose-gather-monad:coordinates	4	3	0	0	0	minus
+N	recipe:transpose-gather-monad:coordinates	5	11	0	1	0	1
+N	recipe:transpose-gather-monad:coordinates	6	22	4	3	5	minus
+N	recipe:transpose-gather-monad:coordinates	7	22	2	1	6	residue
+L	recipe:transpose-gather-monad:coordinates	0	0	1	4607182418800017408
+P	recipe:transpose-gather-monad:sourceIndices	7	2	
+T	recipe:transpose-gather-monad:sourceIndices	1	2	1	0
+T	recipe:transpose-gather-monad:sourceIndices	3	12	0	5
+T	recipe:transpose-gather-monad:sourceIndices	2	0	2	12
+T	recipe:transpose-gather-monad:sourceIndices	1	4	3	24
+T	recipe:transpose-gather-monad:sourceIndices	2	0	4	30
+N	recipe:transpose-gather-monad:sourceIndices	1	2	0	0	0	plus
+N	recipe:transpose-gather-monad:sourceIndices	2	58	0	0	0	sourceSteps
+N	recipe:transpose-gather-monad:sourceIndices	3	4	0	0	0	times
+N	recipe:transpose-gather-monad:sourceIndices	4	58	0	0	0	coordinates
+N	recipe:transpose-gather-monad:sourceIndices	5	22	3	2	4	times
+N	recipe:transpose-gather-monad:sourceIndices	6	12	1	0	0	insert
+N	recipe:transpose-gather-monad:sourceIndices	7	21	6	5	0	insert
+P	recipe:transpose-gather-monad:derived	9	2	
+T	recipe:transpose-gather-monad:derived	2	0	1	0
+T	recipe:transpose-gather-monad:derived	1	41	2	9
+T	recipe:transpose-gather-monad:derived	2	0	3	17
+T	recipe:transpose-gather-monad:derived	1	46	4	31
+T	recipe:transpose-gather-monad:derived	1	43	5	38
+T	recipe:transpose-gather-monad:derived	2	0	6	44
+N	recipe:transpose-gather-monad:derived	1	58	0	0	0	outShape
+N	recipe:transpose-gather-monad:derived	2	41	0	0	0	reshape
+N	recipe:transpose-gather-monad:derived	3	58	0	0	0	sourceIndices
+N	recipe:transpose-gather-monad:derived	4	46	0	0	0	gather
+N	recipe:transpose-gather-monad:derived	5	43	0	0	0	ravel
+N	recipe:transpose-gather-monad:derived	6	58	0	0	0	source
+N	recipe:transpose-gather-monad:derived	7	21	5	6	0	ravel
+N	recipe:transpose-gather-monad:derived	8	22	4	3	7	gather
+N	recipe:transpose-gather-monad:derived	9	22	2	1	8	reshape
+P	recipe:transpose-gather-dyad:sourceShape	3	2	
+T	recipe:transpose-gather-dyad:sourceShape	1	41	1	0
+T	recipe:transpose-gather-dyad:sourceShape	2	0	2	6
+N	recipe:transpose-gather-dyad:sourceShape	1	41	0	0	0	shape
+N	recipe:transpose-gather-dyad:sourceShape	2	58	0	0	0	source
+N	recipe:transpose-gather-dyad:sourceShape	3	21	1	2	0	shape
+P	recipe:transpose-gather-dyad:axisRange	5	2	
+T	recipe:transpose-gather-dyad:axisRange	1	42	1	0
+T	recipe:transpose-gather-dyad:axisRange	1	41	2	5
+T	recipe:transpose-gather-dyad:axisRange	2	0	3	11
+N	recipe:transpose-gather-dyad:axisRange	1	42	0	0	0	iota
+N	recipe:transpose-gather-dyad:axisRange	2	41	0	0	0	shape
+N	recipe:transpose-gather-dyad:axisRange	3	58	0	0	0	sourceShape
+N	recipe:transpose-gather-dyad:axisRange	4	21	2	3	0	shape
+N	recipe:transpose-gather-dyad:axisRange	5	21	1	4	0	iota
+P	recipe:transpose-gather-dyad:normalAxes	6	2	
+T	recipe:transpose-gather-dyad:normalAxes	5	0	0	0
+T	recipe:transpose-gather-dyad:normalAxes	1	43	1	1
+T	recipe:transpose-gather-dyad:normalAxes	2	0	2	7
+T	recipe:transpose-gather-dyad:normalAxes	6	0	0	11
+T	recipe:transpose-gather-dyad:normalAxes	1	46	3	13
+T	recipe:transpose-gather-dyad:normalAxes	2	0	4	20
+N	recipe:transpose-gather-dyad:normalAxes	1	43	0	0	0	ravel
+N	recipe:transpose-gather-dyad:normalAxes	2	58	0	0	0	axes
+N	recipe:transpose-gather-dyad:normalAxes	3	46	0	0	0	gather
+N	recipe:transpose-gather-dyad:normalAxes	4	58	0	0	0	axisRange
+N	recipe:transpose-gather-dyad:normalAxes	5	21	1	2	0	ravel
+N	recipe:transpose-gather-dyad:normalAxes	6	22	3	5	4	gather
+P	recipe:transpose-gather-dyad:hits	5	2	
+T	recipe:transpose-gather-dyad:hits	2	0	1	0
+T	recipe:transpose-gather-dyad:hits	5	0	0	11
+T	recipe:transpose-gather-dyad:hits	1	23	2	12
+T	recipe:transpose-gather-dyad:hits	3	12	0	18
+T	recipe:transpose-gather-dyad:hits	6	0	0	23
+T	recipe:transpose-gather-dyad:hits	2	0	3	25
+N	recipe:transpose-gather-dyad:hits	1	58	0	0	0	normalAxes
+N	recipe:transpose-gather-dyad:hits	2	23	0	0	0	equal
+N	recipe:transpose-gather-dyad:hits	3	58	0	0	0	axisRange
+N	recipe:transpose-gather-dyad:hits	4	12	2	0	0	table
+N	recipe:transpose-gather-dyad:hits	5	22	4	1	3	table
+P	recipe:transpose-gather-dyad:axisCounts	4	2	
+T	recipe:transpose-gather-dyad:axisCounts	1	2	1	0
+T	recipe:transpose-gather-dyad:axisCounts	3	12	0	5
+T	recipe:transpose-gather-dyad:axisCounts	2	0	2	12
+N	recipe:transpose-gather-dyad:axisCounts	1	2	0	0	0	plus
+N	recipe:transpose-gather-dyad:axisCounts	2	58	0	0	0	hits
+N	recipe:transpose-gather-dyad:axisCounts	3	12	1	0	0	insert
+N	recipe:transpose-gather-dyad:axisCounts	4	21	3	2	0	insert
+P	recipe:transpose-gather-dyad:checkedUnit	13	2	
+T	recipe:transpose-gather-dyad:checkedUnit	5	0	0	0
+T	recipe:transpose-gather-dyad:checkedUnit	2	0	1	1
+T	recipe:transpose-gather-dyad:checkedUnit	1	3	2	3
+T	recipe:transpose-gather-dyad:checkedUnit	1	4	3	9
+T	recipe:transpose-gather-dyad:checkedUnit	3	12	0	15
+T	recipe:transpose-gather-dyad:checkedUnit	2	0	4	22
+T	recipe:transpose-gather-dyad:checkedUnit	1	25	5	33
+T	recipe:transpose-gather-dyad:checkedUnit	2	0	6	38
+T	recipe:transpose-gather-dyad:checkedUnit	6	0	0	39
+T	recipe:transpose-gather-dyad:checkedUnit	1	46	7	41
+T	recipe:transpose-gather-dyad:checkedUnit	2	0	8	48
+N	recipe:transpose-gather-dyad:checkedUnit	1	11	0	1	0	1
+N	recipe:transpose-gather-dyad:checkedUnit	2	3	0	0	0	minus
+N	recipe:transpose-gather-dyad:checkedUnit	3	4	0	0	0	times
+N	recipe:transpose-gather-dyad:checkedUnit	4	58	0	0	0	axisCounts
+N	recipe:transpose-gather-dyad:checkedUnit	5	25	0	0	0	less
+N	recipe:transpose-gather-dyad:checkedUnit	6	11	1	1	0	2
+N	recipe:transpose-gather-dyad:checkedUnit	7	46	0	0	0	gather
+N	recipe:transpose-gather-dyad:checkedUnit	8	11	2	1	0	1
+N	recipe:transpose-gather-dyad:checkedUnit	9	22	5	4	6	less
+N	recipe:transpose-gather-dyad:checkedUnit	10	12	3	0	0	insert
+N	recipe:transpose-gather-dyad:checkedUnit	11	21	10	9	0	insert
+N	recipe:transpose-gather-dyad:checkedUnit	12	22	2	1	11	minus
+N	recipe:transpose-gather-dyad:checkedUnit	13	22	7	12	8	gather
+L	recipe:transpose-gather-dyad:checkedUnit	0	0	1	4607182418800017408
+L	recipe:transpose-gather-dyad:checkedUnit	1	1	2	4611686018427387904
+L	recipe:transpose-gather-dyad:checkedUnit	2	0	1	4607182418800017408
+P	recipe:transpose-gather-dyad:priorities	12	2	
+T	recipe:transpose-gather-dyad:priorities	5	0	0	0
+T	recipe:transpose-gather-dyad:priorities	1	42	1	1
+T	recipe:transpose-gather-dyad:priorities	1	41	2	6
+T	recipe:transpose-gather-dyad:priorities	2	0	3	12
+T	recipe:transpose-gather-dyad:priorities	6	0	0	22
+T	recipe:transpose-gather-dyad:priorities	1	2	4	24
+T	recipe:transpose-gather-dyad:priorities	1	47	5	29
+T	recipe:transpose-gather-dyad:priorities	1	41	6	34
+T	recipe:transpose-gather-dyad:priorities	2	0	7	40
+N	recipe:transpose-gather-dyad:priorities	1	42	0	0	0	iota
+N	recipe:transpose-gather-dyad:priorities	2	41	0	0	0	shape
+N	recipe:transpose-gather-dyad:priorities	3	58	0	0	0	normalAxes
+N	recipe:transpose-gather-dyad:priorities	4	2	0	0	0	plus
+N	recipe:transpose-gather-dyad:priorities	5	47	0	0	0	head
+N	recipe:transpose-gather-dyad:priorities	6	41	0	0	0	shape
+N	recipe:transpose-gather-dyad:priorities	7	58	0	0	0	sourceShape
+N	recipe:transpose-gather-dyad:priorities	8	21	6	7	0	shape
+N	recipe:transpose-gather-dyad:priorities	9	21	2	3	0	shape
+N	recipe:transpose-gather-dyad:priorities	10	21	1	9	0	iota
+N	recipe:transpose-gather-dyad:priorities	11	21	5	8	0	head
+N	recipe:transpose-gather-dyad:priorities	12	22	4	10	11	plus
+P	recipe:transpose-gather-dyad:moveKeys	7	2	
+T	recipe:transpose-gather-dyad:moveKeys	1	2	1	0
+T	recipe:transpose-gather-dyad:moveKeys	3	12	0	5
+T	recipe:transpose-gather-dyad:moveKeys	2	0	2	12
+T	recipe:transpose-gather-dyad:moveKeys	1	4	3	23
+T	recipe:transpose-gather-dyad:moveKeys	2	0	4	29
+N	recipe:transpose-gather-dyad:moveKeys	1	2	0	0	0	plus
+N	recipe:transpose-gather-dyad:moveKeys	2	58	0	0	0	priorities
+N	recipe:transpose-gather-dyad:moveKeys	3	4	0	0	0	times
+N	recipe:transpose-gather-dyad:moveKeys	4	58	0	0	0	hits
+N	recipe:transpose-gather-dyad:moveKeys	5	22	3	2	4	times
+N	recipe:transpose-gather-dyad:moveKeys	6	12	1	0	0	insert
+N	recipe:transpose-gather-dyad:moveKeys	7	21	6	5	0	insert
+P	recipe:transpose-gather-dyad:keepKeys	7	2	
+T	recipe:transpose-gather-dyad:keepKeys	2	0	1	0
+T	recipe:transpose-gather-dyad:keepKeys	1	4	2	10
+T	recipe:transpose-gather-dyad:keepKeys	2	0	3	16
+T	recipe:transpose-gather-dyad:keepKeys	1	23	4	18
+T	recipe:transpose-gather-dyad:keepKeys	2	0	5	24
+N	recipe:transpose-gather-dyad:keepKeys	1	58	0	0	0	axisRange
+N	recipe:transpose-gather-dyad:keepKeys	2	4	0	0	0	times
+N	recipe:transpose-gather-dyad:keepKeys	3	11	0	1	0	0
+N	recipe:transpose-gather-dyad:keepKeys	4	23	0	0	0	equal
+N	recipe:transpose-gather-dyad:keepKeys	5	58	0	0	0	axisCounts
+N	recipe:transpose-gather-dyad:keepKeys	6	22	4	3	5	equal
+N	recipe:transpose-gather-dyad:keepKeys	7	22	2	1	6	times
+L	recipe:transpose-gather-dyad:keepKeys	0	0	0	0
+P	recipe:transpose-gather-dyad:axisOrder	6	2	
+T	recipe:transpose-gather-dyad:axisOrder	1	82	1	0
+T	recipe:transpose-gather-dyad:axisOrder	2	0	2	14
+T	recipe:transpose-gather-dyad:axisOrder	1	2	3	23
+T	recipe:transpose-gather-dyad:axisOrder	2	0	4	28
+N	recipe:transpose-gather-dyad:axisOrder	1	82	0	0	0	numpy.argsort
+N	recipe:transpose-gather-dyad:axisOrder	2	58	0	0	0	keepKeys
+N	recipe:transpose-gather-dyad:axisOrder	3	2	0	0	0	plus
+N	recipe:transpose-gather-dyad:axisOrder	4	58	0	0	0	moveKeys
+N	recipe:transpose-gather-dyad:axisOrder	5	22	3	2	4	plus
+N	recipe:transpose-gather-dyad:axisOrder	6	21	1	5	0	numpy.argsort
+P	recipe:transpose-gather-dyad:outShape	4	2	
+T	recipe:transpose-gather-dyad:outShape	2	0	1	0
+T	recipe:transpose-gather-dyad:outShape	1	46	2	10
+T	recipe:transpose-gather-dyad:outShape	2	0	3	17
+N	recipe:transpose-gather-dyad:outShape	1	58	0	0	0	axisOrder
+N	recipe:transpose-gather-dyad:outShape	2	46	0	0	0	gather
+N	recipe:transpose-gather-dyad:outShape	3	58	0	0	0	sourceShape
+N	recipe:transpose-gather-dyad:outShape	4	22	2	1	3	gather
+P	recipe:transpose-gather-dyad:nonempty	7	2	
+T	recipe:transpose-gather-dyad:nonempty	1	4	1	0
+T	recipe:transpose-gather-dyad:nonempty	3	12	0	6
+T	recipe:transpose-gather-dyad:nonempty	2	0	2	13
+T	recipe:transpose-gather-dyad:nonempty	1	25	3	15
+T	recipe:transpose-gather-dyad:nonempty	2	0	4	20
+N	recipe:transpose-gather-dyad:nonempty	1	4	0	0	0	times
+N	recipe:transpose-gather-dyad:nonempty	2	11	0	1	0	0
+N	recipe:transpose-gather-dyad:nonempty	3	25	0	0	0	less
+N	recipe:transpose-gather-dyad:nonempty	4	58	0	0	0	sourceShape
+N	recipe:transpose-gather-dyad:nonempty	5	22	3	2	4	less
+N	recipe:transpose-gather-dyad:nonempty	6	12	1	0	0	insert
+N	recipe:transpose-gather-dyad:nonempty	7	21	6	5	0	insert
+L	recipe:transpose-gather-dyad:nonempty	0	0	0	0
+P	recipe:transpose-gather-dyad:safeSource	4	2	
+T	recipe:transpose-gather-dyad:safeSource	2	0	1	0
+T	recipe:transpose-gather-dyad:safeSource	1	4	2	12
+T	recipe:transpose-gather-dyad:safeSource	2	0	3	18
+N	recipe:transpose-gather-dyad:safeSource	1	58	0	0	0	sourceShape
+N	recipe:transpose-gather-dyad:safeSource	2	4	0	0	0	times
+N	recipe:transpose-gather-dyad:safeSource	3	58	0	0	0	nonempty
+N	recipe:transpose-gather-dyad:safeSource	4	22	2	1	3	times
+P	recipe:transpose-gather-dyad:safeOut	4	2	
+T	recipe:transpose-gather-dyad:safeOut	2	0	1	0
+T	recipe:transpose-gather-dyad:safeOut	1	4	2	9
+T	recipe:transpose-gather-dyad:safeOut	2	0	3	15
+N	recipe:transpose-gather-dyad:safeOut	1	58	0	0	0	outShape
+N	recipe:transpose-gather-dyad:safeOut	2	4	0	0	0	times
+N	recipe:transpose-gather-dyad:safeOut	3	58	0	0	0	nonempty
+N	recipe:transpose-gather-dyad:safeOut	4	22	2	1	3	times
+P	recipe:transpose-gather-dyad:sourceStrides	12	2	
+T	recipe:transpose-gather-dyad:sourceStrides	1	49	1	0
+T	recipe:transpose-gather-dyad:sourceStrides	1	51	2	7
+T	recipe:transpose-gather-dyad:sourceStrides	1	69	3	15
+T	recipe:transpose-gather-dyad:sourceStrides	1	51	4	29
+T	recipe:transpose-gather-dyad:sourceStrides	5	0	0	37
+T	recipe:transpose-gather-dyad:sourceStrides	2	0	5	38
+T	recipe:transpose-gather-dyad:sourceStrides	1	43	6	49
+T	recipe:transpose-gather-dyad:sourceStrides	2	0	7	56
+T	recipe:transpose-gather-dyad:sourceStrides	6	0	0	67
+N	recipe:transpose-gather-dyad:sourceStrides	1	49	0	0	0	behead
+N	recipe:transpose-gather-dyad:sourceStrides	2	51	0	0	0	reverse
+N	recipe:transpose-gather-dyad:sourceStrides	3	69	0	0	0	numpy.cumprod
+N	recipe:transpose-gather-dyad:sourceStrides	4	51	0	0	0	reverse
+N	recipe:transpose-gather-dyad:sourceStrides	5	58	0	0	0	safeSource
+N	recipe:transpose-gather-dyad:sourceStrides	6	43	0	0	0	append
+N	recipe:transpose-gather-dyad:sourceStrides	7	58	0	0	0	checkedUnit
+N	recipe:transpose-gather-dyad:sourceStrides	8	22	6	5	7	append
+N	recipe:transpose-gather-dyad:sourceStrides	9	21	4	8	0	reverse
+N	recipe:transpose-gather-dyad:sourceStrides	10	21	3	9	0	numpy.cumprod
+N	recipe:transpose-gather-dyad:sourceStrides	11	21	2	10	0	reverse
+N	recipe:transpose-gather-dyad:sourceStrides	12	21	1	11	0	behead
+P	recipe:transpose-gather-dyad:outStrides	12	2	
+T	recipe:transpose-gather-dyad:outStrides	1	49	1	0
+T	recipe:transpose-gather-dyad:outStrides	1	51	2	7
+T	recipe:transpose-gather-dyad:outStrides	1	69	3	15
+T	recipe:transpose-gather-dyad:outStrides	1	51	4	29
+T	recipe:transpose-gather-dyad:outStrides	5	0	0	37
+T	recipe:transpose-gather-dyad:outStrides	2	0	5	38
+T	recipe:transpose-gather-dyad:outStrides	1	43	6	46
+T	recipe:transpose-gather-dyad:outStrides	2	0	7	53
+T	recipe:transpose-gather-dyad:outStrides	6	0	0	54
+N	recipe:transpose-gather-dyad:outStrides	1	49	0	0	0	behead
+N	recipe:transpose-gather-dyad:outStrides	2	51	0	0	0	reverse
+N	recipe:transpose-gather-dyad:outStrides	3	69	0	0	0	numpy.cumprod
+N	recipe:transpose-gather-dyad:outStrides	4	51	0	0	0	reverse
+N	recipe:transpose-gather-dyad:outStrides	5	58	0	0	0	safeOut
+N	recipe:transpose-gather-dyad:outStrides	6	43	0	0	0	append
+N	recipe:transpose-gather-dyad:outStrides	7	11	0	1	0	1
+N	recipe:transpose-gather-dyad:outStrides	8	22	6	5	7	append
+N	recipe:transpose-gather-dyad:outStrides	9	21	4	8	0	reverse
+N	recipe:transpose-gather-dyad:outStrides	10	21	3	9	0	numpy.cumprod
+N	recipe:transpose-gather-dyad:outStrides	11	21	2	10	0	reverse
+N	recipe:transpose-gather-dyad:outStrides	12	21	1	11	0	behead
+L	recipe:transpose-gather-dyad:outStrides	0	0	1	4607182418800017408
+P	recipe:transpose-gather-dyad:sourceSteps	4	2	
+T	recipe:transpose-gather-dyad:sourceSteps	2	0	1	0
+T	recipe:transpose-gather-dyad:sourceSteps	1	46	2	10
+T	recipe:transpose-gather-dyad:sourceSteps	2	0	3	17
+N	recipe:transpose-gather-dyad:sourceSteps	1	58	0	0	0	axisOrder
+N	recipe:transpose-gather-dyad:sourceSteps	2	46	0	0	0	gather
+N	recipe:transpose-gather-dyad:sourceSteps	3	58	0	0	0	sourceStrides
+N	recipe:transpose-gather-dyad:sourceSteps	4	22	2	1	3	gather
+P	recipe:transpose-gather-dyad:sites	6	2	
+T	recipe:transpose-gather-dyad:sites	1	42	1	0
+T	recipe:transpose-gather-dyad:sites	1	4	2	5
+T	recipe:transpose-gather-dyad:sites	3	12	0	11
+T	recipe:transpose-gather-dyad:sites	2	0	3	18
+N	recipe:transpose-gather-dyad:sites	1	42	0	0	0	iota
+N	recipe:transpose-gather-dyad:sites	2	4	0	0	0	times
+N	recipe:transpose-gather-dyad:sites	3	58	0	0	0	safeOut
+N	recipe:transpose-gather-dyad:sites	4	12	2	0	0	insert
+N	recipe:transpose-gather-dyad:sites	5	21	4	3	0	insert
+N	recipe:transpose-gather-dyad:sites	6	21	1	5	0	iota
+P	recipe:transpose-gather-dyad:starts	8	2	
+T	recipe:transpose-gather-dyad:starts	2	0	1	0
+T	recipe:transpose-gather-dyad:starts	1	23	2	2
+T	recipe:transpose-gather-dyad:starts	2	0	3	8
+T	recipe:transpose-gather-dyad:starts	5	0	0	19
+T	recipe:transpose-gather-dyad:starts	1	35	4	20
+T	recipe:transpose-gather-dyad:starts	3	12	0	28
+T	recipe:transpose-gather-dyad:starts	6	0	0	33
+T	recipe:transpose-gather-dyad:starts	2	0	5	35
+N	recipe:transpose-gather-dyad:starts	1	11	0	1	0	0
+N	recipe:transpose-gather-dyad:starts	2	23	0	0	0	equal
+N	recipe:transpose-gather-dyad:starts	3	58	0	0	0	outStrides
+N	recipe:transpose-gather-dyad:starts	4	35	0	0	0	residue
+N	recipe:transpose-gather-dyad:starts	5	58	0	0	0	sites
+N	recipe:transpose-gather-dyad:starts	6	12	4	0	0	table
+N	recipe:transpose-gather-dyad:starts	7	22	6	3	5	table
+N	recipe:transpose-gather-dyad:starts	8	22	2	1	7	equal
+L	recipe:transpose-gather-dyad:starts	0	0	0	0
+P	recipe:transpose-gather-dyad:counts	7	2	
+T	recipe:transpose-gather-dyad:counts	5	0	0	0
+T	recipe:transpose-gather-dyad:counts	1	68	2	1
+T	recipe:transpose-gather-dyad:counts	6	0	0	20
+T	recipe:transpose-gather-dyad:counts	5	0	0	22
+T	recipe:transpose-gather-dyad:counts	2	0	3	23
+T	recipe:transpose-gather-dyad:counts	1	3	4	30
+T	recipe:transpose-gather-dyad:counts	2	0	5	36
+T	recipe:transpose-gather-dyad:counts	6	0	0	37
+N	recipe:transpose-gather-dyad:counts	1	11	0	1	0	1
+N	recipe:transpose-gather-dyad:counts	2	68	1	0	0	numpy.cumsum
+N	recipe:transpose-gather-dyad:counts	3	58	0	0	0	starts
+N	recipe:transpose-gather-dyad:counts	4	3	0	0	0	minus
+N	recipe:transpose-gather-dyad:counts	5	11	1	1	0	0
+N	recipe:transpose-gather-dyad:counts	6	22	4	3	5	minus
+N	recipe:transpose-gather-dyad:counts	7	21	2	6	0	numpy.cumsum
+L	recipe:transpose-gather-dyad:counts	0	0	1	4607182418800017408
+L	recipe:transpose-gather-dyad:counts	1	0	0	0
+P	recipe:transpose-gather-dyad:coordinates	7	2	
+T	recipe:transpose-gather-dyad:coordinates	2	0	1	0
+T	recipe:transpose-gather-dyad:coordinates	1	35	2	9
+T	recipe:transpose-gather-dyad:coordinates	5	0	0	17
+T	recipe:transpose-gather-dyad:coordinates	2	0	3	18
+T	recipe:transpose-gather-dyad:coordinates	1	3	4	25
+T	recipe:transpose-gather-dyad:coordinates	2	0	5	31
+T	recipe:transpose-gather-dyad:coordinates	6	0	0	32
+N	recipe:transpose-gather-dyad:coordinates	1	58	0	0	0	outShape
+N	recipe:transpose-gather-dyad:coordinates	2	35	0	0	0	residue
+N	recipe:transpose-gather-dyad:coordinates	3	58	0	0	0	counts
+N	recipe:transpose-gather-dyad:coordinates	4	3	0	0	0	minus
+N	recipe:transpose-gather-dyad:coordinates	5	11	0	1	0	1
+N	recipe:transpose-gather-dyad:coordinates	6	22	4	3	5	minus
+N	recipe:transpose-gather-dyad:coordinates	7	22	2	1	6	residue
+L	recipe:transpose-gather-dyad:coordinates	0	0	1	4607182418800017408
+P	recipe:transpose-gather-dyad:sourceIndices	7	2	
+T	recipe:transpose-gather-dyad:sourceIndices	1	2	1	0
+T	recipe:transpose-gather-dyad:sourceIndices	3	12	0	5
+T	recipe:transpose-gather-dyad:sourceIndices	2	0	2	12
+T	recipe:transpose-gather-dyad:sourceIndices	1	4	3	24
+T	recipe:transpose-gather-dyad:sourceIndices	2	0	4	30
+N	recipe:transpose-gather-dyad:sourceIndices	1	2	0	0	0	plus
+N	recipe:transpose-gather-dyad:sourceIndices	2	58	0	0	0	sourceSteps
+N	recipe:transpose-gather-dyad:sourceIndices	3	4	0	0	0	times
+N	recipe:transpose-gather-dyad:sourceIndices	4	58	0	0	0	coordinates
+N	recipe:transpose-gather-dyad:sourceIndices	5	22	3	2	4	times
+N	recipe:transpose-gather-dyad:sourceIndices	6	12	1	0	0	insert
+N	recipe:transpose-gather-dyad:sourceIndices	7	21	6	5	0	insert
+P	recipe:transpose-gather-dyad:derived	9	2	
+T	recipe:transpose-gather-dyad:derived	2	0	1	0
+T	recipe:transpose-gather-dyad:derived	1	41	2	9
+T	recipe:transpose-gather-dyad:derived	2	0	3	17
+T	recipe:transpose-gather-dyad:derived	1	46	4	31
+T	recipe:transpose-gather-dyad:derived	1	43	5	38
+T	recipe:transpose-gather-dyad:derived	2	0	6	44
+N	recipe:transpose-gather-dyad:derived	1	58	0	0	0	outShape
+N	recipe:transpose-gather-dyad:derived	2	41	0	0	0	reshape
+N	recipe:transpose-gather-dyad:derived	3	58	0	0	0	sourceIndices
+N	recipe:transpose-gather-dyad:derived	4	46	0	0	0	gather
+N	recipe:transpose-gather-dyad:derived	5	43	0	0	0	ravel
+N	recipe:transpose-gather-dyad:derived	6	58	0	0	0	source
+N	recipe:transpose-gather-dyad:derived	7	21	5	6	0	ravel
+N	recipe:transpose-gather-dyad:derived	8	22	4	3	7	gather
+N	recipe:transpose-gather-dyad:derived	9	22	2	1	8	reshape
+P	adapter:transpose-gather-dyad	3	1	
+T	adapter:transpose-gather-dyad	1	0	1	0
+T	adapter:transpose-gather-dyad	4	53	0	6
+T	adapter:transpose-gather-dyad	2	0	2	11
+N	adapter:transpose-gather-dyad	1	0	0	0	0	right
+N	adapter:transpose-gather-dyad	2	11	0	3	0	_
+N	adapter:transpose-gather-dyad	3	53	1	2	0	rank
+L	adapter:transpose-gather-dyad	0	2	0	9218868437227405312
+L	adapter:transpose-gather-dyad	1	0	1	4607182418800017408
+L	adapter:transpose-gather-dyad	2	2	0	9218868437227405312
+P	recipe:fixed-axis-flipud	2	1	
+T	recipe:fixed-axis-flipud	1	79	2	0
+N	recipe:fixed-axis-flipud	1	11	0	1	0	0
+N	recipe:fixed-axis-flipud	2	79	1	0	0	numpy.flip
+L	recipe:fixed-axis-flipud	0	0	0	0
+P	recipe:fixed-axis-fliplr	2	1	
+T	recipe:fixed-axis-fliplr	1	79	2	0
+N	recipe:fixed-axis-fliplr	1	11	0	1	0	1
+N	recipe:fixed-axis-fliplr	2	79	1	0	0	numpy.flip
+L	recipe:fixed-axis-fliplr	0	0	1	4607182418800017408
+P	recipe:conjugate-via-real	1	1	
+T	recipe:conjugate-via-real	1	70	1	0
+N	recipe:conjugate-via-real	1	70	0	0	0	numpy.real
 P	control:dot	4	1	
 T	control:dot	1	0	4	0
 N	control:dot	1	2	0	0	0	dot

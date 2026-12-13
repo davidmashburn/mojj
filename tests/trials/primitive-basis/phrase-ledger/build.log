@@ -12,7 +12,10 @@
   "sugar_targets": 7,
   "target_rows": 220,
   "baseline_leaves": 205,
-  "proposal_leaves": 197,
+  "withheld_targets": 8,
+  "retained_without_recipe_literals": 197,
+  "proposal_leaves": 200,
+  "unresolved_value_targets": 8,
   "unresolved_proposal_targets": 10
 }
 Outputs written under tests/trials/primitive-basis/phrase-ledger/outputs

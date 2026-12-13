@@ -2,32 +2,71 @@
   "withheld": ["SQUARE/M", "SQUARE/D", "DOUBLE/M", "DOUBLE/D", "TALLY/M", "TALLY/D", "TRANSPOSE/M", "TRANSPOSE/D"],
   "recipes": [
     {
-      "id": "square-reflex", "target": "SQUARE/M", "phrase": "times reflex",
-      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
-      "evidence": "controls.mojo: arithmetic",
-      "limitations": "Operand rank and insertion identity are separate contracts. No full-domain elimination certificate."
+      "id": "square-reflex",
+      "target": "SQUARE/M",
+      "phrase": "times reflex",
+      "domain": "Direct monadic calls on representable well-formed dense Bool, Int64 and Float64 nouns with available storage. Exact Float64 fixture bits are from the pinned arm64 macOS toolchain.",
+      "evidence": ["../square-double.md", "../square-double.mojo", "controls.mojo"],
+      "limitations": "Reflex reports whole-noun rank. Checked overflow raises with a different diagnostic. Typed ArrayGrad rejects the reflex replacement. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "claim": "source-argument-and-fixtures",
+      "parser_context": {"outer": "plus", "native": "square", "depth": 16}
     },
     {
-      "id": "double-reflex", "target": "DOUBLE/M", "phrase": "plus reflex",
-      "domain": "Direct calls on the finite numeric fixtures in controls.mojo; includes Bool promotion and Int64 overflow agreement. No modifier substitution claim.",
-      "evidence": "controls.mojo: arithmetic",
-      "limitations": "No full-domain or modifier-context elimination certificate."
+      "id": "square-atomic",
+      "target": "SQUARE/M",
+      "phrase": "(times reflex) bind plus",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb–verb bond and atomic identity plus.",
+      "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
+      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {"outer": "plus", "native": "square", "depth": 15}
     },
     {
-      "id": "leading-count", "target": "TALLY/M", "phrase": "head of (append bind 1) of shape",
+      "id": "double-reflex",
+      "target": "DOUBLE/M",
+      "phrase": "plus reflex",
+      "domain": "Direct monadic calls on representable well-formed dense Bool, Int64 and Float64 nouns with available storage. Exact Float64 fixture bits are from the pinned arm64 macOS toolchain.",
+      "evidence": ["../square-double.md", "../square-double.mojo", "controls.mojo"],
+      "limitations": "Reflex reports whole-noun rank. Checked overflow raises with a different diagnostic. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "claim": "source-argument-and-fixtures",
+      "parser_context": {"outer": "plus", "native": "double", "depth": 16}
+    },
+    {
+      "id": "double-atomic",
+      "target": "DOUBLE/M",
+      "phrase": "(plus reflex) bind plus",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb–verb bond and atomic identity plus.",
+      "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
+      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {"outer": "plus", "native": "double", "depth": 15}
+    },
+    {
+      "id": "leading-count",
+      "target": "TALLY/M",
+      "phrase": "head of (append bind 1) of shape",
       "domain": "Finite scalar, vector, matrix and empty-shape fixtures in controls.mojo, all three numeric dtypes.",
-      "evidence": "controls.mojo: tally",
+      "evidence": ["controls.mojo"],
       "limitations": "Does not replace dyadic copy; no resource-limit or arbitrary-rank proof."
     },
     {
-      "id": "count-vector-copy", "target": "TALLY/D",
+      "id": "count-vector-copy",
+      "target": "TALLY/D",
       "phrase": "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right",
       "domain": "Existing copy-gather.mojo assertions: 121 count vectors (length 0-4, entries 0-2), matrix widths 0-2, Bool/Int64/Float64; 1,089 cases.",
-      "evidence": "../copy-gather.mojo; ../copy-gather.mojj",
+      "evidence": ["../copy-gather.mojo", "../copy-gather.mojj"],
       "limitations": "Known invalid-count counterexamples: mismatched length and negative counts can succeed while native copy raises. Not a full-domain replacement."
     },
     {
-      "id": "transpose-gather", "target": "TRANSPOSE/M", "arguments": ["source"],
+      "id": "transpose-gather",
+      "target": "TRANSPOSE/M",
+      "arguments": ["source"],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs).",
+      "evidence": ["../transpose.mojj", "controls.mojo"],
+      "limitations": "Rank two only; no arbitrary-axis dyad, public-domain equivalence, overflow or resource proof.",
+      "reach": "staged-direct",
       "steps": [
         ["outShape", "(reverse of shape) source"],
         ["outWidth", "tail outShape"],
@@ -38,13 +77,16 @@
         ["colPart", "outCol times srcWidth"],
         ["sourceFlat", "colPart plus outRow"],
         ["result", "outShape reshape sourceFlat gather ravel source"]
-      ],
-      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs).",
-      "evidence": "../transpose.mojj; controls.mojo: transpose",
-      "limitations": "Rank two only; no arbitrary-axis dyad, public-domain equivalence, overflow or resource proof."
+      ]
     },
     {
-      "id": "transpose-take", "target": "TRANSPOSE/M", "arguments": ["source"],
+      "id": "transpose-take",
+      "target": "TRANSPOSE/M",
+      "arguments": ["source"],
+      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs, including 21 empty cases).",
+      "evidence": ["../take-vs-gather.mojj", "controls.mojo"],
+      "limitations": "Rank two and the finite fixtures only. Does not eliminate gather or ravel from the rest of the language; no full-domain substitution.",
+      "reach": "staged-direct",
       "steps": [
         ["outShape", "(reverse of shape) source"],
         ["outWidth", "tail outShape"],
@@ -56,10 +98,168 @@
         ["sourceFlat", "colPart plus outRow"],
         ["indices", "outShape reshape sourceFlat"],
         ["result", "source numpy.take indices"]
-      ],
-      "domain": "controls.mojo replays these exact phrase assignments on all rank-two shapes with extents 0-3 in Bool, Int64 and Float64 (48 inputs, including 21 empty cases).",
-      "evidence": "../take-vs-gather.mojj; controls.mojo: transpose",
-      "limitations": "Rank two and the finite fixtures only. Does not eliminate gather or ravel from the rest of the language; no full-domain substitution."
+      ]
+    },
+    {
+      "id": "nand-via-and",
+      "target": "SQUARE/D",
+      "phrase": "complement of and",
+      "claim": "source-argument-and-fixtures",
+      "domain": "Direct dyadic calls on well-formed dense Bool, Int64 and Float64 nouns. Shares Boolean validation, prefix agreement, accepted empty results and checked failures.",
+      "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
+      "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {"outer": "plus", "native": "square", "depth": 16}
+    },
+    {
+      "id": "nor-via-or",
+      "target": "DOUBLE/D",
+      "phrase": "complement of or",
+      "claim": "source-argument-and-fixtures",
+      "domain": "Direct dyadic calls on well-formed dense Bool, Int64 and Float64 nouns. Shares Boolean validation, prefix agreement, accepted empty results and checked failures.",
+      "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
+      "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {"outer": "plus", "native": "double", "depth": 16}
+    },
+    {
+      "id": "leading-count-no-append",
+      "target": "TALLY/M",
+      "phrase": "(head of shape) plus ((less bind 1) of head of shape of shape)",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns, including scalars, typed empties, arbitrary rank and maximum leading extent. Shares whole-noun monadic rank and absence of a Float64 monad kernel.",
+      "evidence": ["../tally-mean.md", "../tally-mean.mojo", "../tally.mojj"],
+      "limitations": "Descriptions and dyadic operand ranks differ. The candidate reads additional rank metadata. Allocation failures are outside the proof.",
+      "parser_context": {"outer": "minus", "native": "tally", "depth": 12},
+      "value_certified": true
+    },
+    {
+      "id": "mean-from-leading-count",
+      "target": "mean/M",
+      "phrase": "sum divide ((head of shape) plus ((less bind 1) of head of shape of shape))",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns. Preserves the original monadic right fold and division, checked failures and whole-noun rank.",
+      "evidence": ["../tally-mean.md", "../tally-mean.mojo", "../mean-tally.mojj"],
+      "limitations": "Optimizer fixtures cover selected compositions on the pinned arm64 macOS build. Descriptions and resource behavior can differ.",
+      "parser_context": {"outer": "minus", "native": "mean", "depth": 11},
+      "value_certified": true
+    },
+    {
+      "id": "checked-copy",
+      "target": "TALLY/D",
+      "arguments": ["controls", "source"],
+      "trial": {"file": "copy-checked.mojj", "block": 0},
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Direct scalar and vector count cells with representable intermediates. Uses native count conversion, length checks and checked totals; typed rank lift replays count frames, padding and empty prototypes. The checked nonnegative total bounds every prefix sum, including the retained wrapping scan.",
+      "evidence": ["../copy-checked.md", "../copy-checked.mojj", "../copy-checked.py", "../copy-checked.mojo"],
+      "limitations": "A dense Int64 position vector can exceed Int.MAX // 8 while the native Bool result's byte count fits. The tested single-expression expansions exceeded the parser's 512-byte input limit. Rank control is billed, with the typed wrapper supplying composition around the staged body. Error diagnostics differ."
+    },
+    {
+      "id": "mean-from-checked-copy",
+      "target": "mean/D",
+      "arguments": ["controls", "source"],
+      "extends": "checked-copy",
+      "rank_adapter": "right rank _ 1 _",
+      "reach": "staged-cell",
+      "domain": "Recomposition of the addition table divided by staged copy, with six exact successes and five rejection controls.",
+      "evidence": ["../copy-checked.md", "../copy-checked.mojo"],
+      "limitations": "Inherits copy's dense-position and callable bounds. In the typed replay the rank adapter belongs to the denominator, not the whole mean fork. Diagnostics may differ.",
+      "steps": [
+        ["average", "(controls (plus insert) source) divide result"]
+      ]
+    },
+    {
+      "id": "transpose-numpy-alias",
+      "target": "TRANSPOSE/M",
+      "phrase": "numpy.transpose",
+      "domain": "Restricted native NumPy reversal witness on tested rank and shape inputs. Shares the underlying permutation routine.",
+      "evidence": ["../transpose_basis_cells.mojo"],
+      "limitations": "Rejects rank 65 and the huge empty [0, Int.MAX, 2] native transpose accepts. A rank-64 wrapper preserves a leading axis that native transpose moves."
+    },
+    {
+      "id": "transpose-packed",
+      "target": "TRANSPOSE/M",
+      "arguments": ["source"],
+      "trial": {"file": "transpose-basis-packed.mojj", "block": 0},
+      "typed_replay": {
+        "file": "../transpose_basis_cells.mojo",
+        "entry": "def packed_monad(source: Noun) raises -> Noun:"
+      },
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-direct",
+      "domain": "Canonical owned dense Bool, Int64 and Float64 nouns when all intermediates fit. Removes singleton axes before reversal, bounding nonempty packed rank by 63. Packs empty input as [0].",
+      "evidence": ["../transpose-basis-packed.mojj", "../transpose_basis_cells.mojo"],
+      "limitations": "Staged with extra copies. Uses the retained NumPy permutation kernel. Accepts a malformed scalar with inactive storage that native transpose rejects."
+    },
+    {
+      "id": "transpose-gather-monad",
+      "target": "TRANSPOSE/M",
+      "arguments": ["source"],
+      "trial": {"file": "transpose-basis-cells.mojj", "block": 4},
+      "typed_replay": {
+        "file": "../transpose_basis_cells.mojo",
+        "entry": "def monad(source: Noun) raises -> Noun:",
+        "tail": "def permute(mut env: Session) raises -> Noun:",
+        "tail_start": "outShape"
+      },
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-direct",
+      "domain": "Staged row-major gather on canonical dense nouns with representable intermediates. Masks strides for empty input and avoids Float64 division when deriving integer coordinates.",
+      "evidence": ["../transpose-basis-cells.mojj", "../transpose_basis_cells.mojo"],
+      "limitations": "Materializes rank-by-atom Int64 tables. The table for shape [1, 2^60-1] exceeds the signed byte-count bound even though the Int64 source fits on paper. Accepts a malformed scalar native transpose rejects."
+    },
+    {
+      "id": "transpose-gather-dyad",
+      "target": "TRANSPOSE/D",
+      "arguments": ["axes", "source"],
+      "trial": {"file": "transpose-basis-cells.mojj", "block": 0},
+      "typed_replay": {
+        "file": "../transpose_basis_cells.mojo",
+        "entry": "def dyad(axes: Noun, source: Noun) raises -> Noun:",
+        "tail": "def permute(mut env: Session) raises -> Noun:",
+        "tail_start": "outShape"
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Scalar and vector axis cells using native gather conversion, signed axes and duplicate checks. Moves listed axes to the end in control order. Typed rank lift exercises framed controls, padded cells, empty prototypes and selected modifier cases.",
+      "evidence": ["../transpose-basis-cells.mojj", "../transpose_basis_cells.mojo"],
+      "limitations": "Stages require dense rank-by-atom and axis-by-control tables. Unequal same-sign Float64 controls require min(abs(value), abs(nearest)) > (1 - 2^-44) * max(abs(value), abs(nearest)); both signed zeros pass by equality and nonzero controls rounded to zero fail. The signed range still applies. The billed rank runs in a typed wrapper. Accepts a malformed scalar native transpose rejects. Diagnostics can differ."
+    },
+    {
+      "id": "fixed-axis-flipud",
+      "target": "NUMPY_FLIPUD/M",
+      "phrase": "numpy.flip axis 0",
+      "conditional": "fixed-axis",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "The native helper and parsed fixed-axis form share validation, permutation, whole-noun rank and default specialization hooks. Includes native invalid-rank outcomes.",
+      "evidence": ["../flip-fixed-axis.mojj", "../flip-fixed-axis.mojo", "../flip-fixed-axis.py", "../../../../src/mojj/numpy_flip.mojo", "../../../../src/mojj/_numpy_verbs.mojo"],
+      "limitations": "Count assumes named semantic delegation with original parser spellings and descriptions preserved. Inline expansion of a balanced expression with 22 native occurrences exceeds the 64-node parser budget."
+    },
+    {
+      "id": "fixed-axis-fliplr",
+      "target": "NUMPY_FLIPLR/M",
+      "phrase": "numpy.flip axis 1",
+      "conditional": "fixed-axis",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "The native helper and parsed fixed-axis form share validation, permutation, whole-noun rank and default specialization hooks. Includes native invalid-rank outcomes.",
+      "evidence": ["../flip-fixed-axis.mojj", "../flip-fixed-axis.mojo", "../flip-fixed-axis.py", "../../../../src/mojj/numpy_flip.mojo", "../../../../src/mojj/_numpy_verbs.mojo"],
+      "limitations": "Count assumes named semantic delegation with original parser spellings and descriptions preserved. Inline expansion changes expression structure and name-bearing diagnostics."
+    },
+    {
+      "id": "conjugate-via-real",
+      "target": "numpy_conjugate/M",
+      "phrase": "numpy.real",
+      "conditional": "scientific-identity",
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Both scientific verbs use the Float64 unary wrapper and identity kernels, with matching rank, scalar hooks, bit transport, validation, and contextual admission.",
+      "evidence": ["../real-conjugate.mojj", "../real-conjugate.mojo", "../../../../src/mojj/numpy_unary.mojo", "../../../../src/mojj/_unary_word.mojo"],
+      "limitations": "The named-delegation count preserves parser spellings, serialized registry identities, descriptions and diagnostics. The related identity numpy.positive admits symbolic derivative, while numpy.real rejects it."
     }
   ],
   "controls": [
