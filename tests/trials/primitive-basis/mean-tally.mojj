@@ -1,0 +1,19 @@
+hasScalarRank is (less bind 1) of head of shape of shape
+leadingCount is (head of shape) plus hasScalarRank
+leadingMean is sum divide leadingCount
+
+source is 7
+leadingMean source
+mean source
+
+source is 1.0 10000000000000000.0 _10000000000000000.0
+leadingMean source
+mean source
+
+source is 2 3 reshape iota 6
+leadingMean source
+mean source
+
+source is 0 2 reshape 1.0
+leadingMean source
+mean source

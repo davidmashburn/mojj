@@ -1,7 +1,38 @@
 leadingCount is head of (append bind 1) of shape
-leadingCount 17
-leadingCount 4 5 6
-leadingCount (0 reshape 1)
-leadingCount (2 3 reshape 1)
-leadingCount (2 0 reshape 1)
-leadingCount (0 2 reshape 1)
+hasScalarRank is (less bind 1) of head of shape of shape
+countWithoutAppend is (head of shape) plus hasScalarRank
+
+source is 17
+leadingCount source
+countWithoutAppend source
+tally source
+
+source is 4 5 6
+leadingCount source
+countWithoutAppend source
+tally source
+
+source is 0 reshape 1
+leadingCount source
+countWithoutAppend source
+tally source
+
+source is 2 3 reshape 1
+leadingCount source
+countWithoutAppend source
+tally source
+
+source is 2 0 reshape 1
+leadingCount source
+countWithoutAppend source
+tally source
+
+source is 0 2 reshape 1
+leadingCount source
+countWithoutAppend source
+tally source
+
+source is 9223372036854775807 0 9223372036854775807 reshape 1.0
+leadingCount source
+countWithoutAppend source
+tally source
