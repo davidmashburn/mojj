@@ -1,0 +1,19 @@
+source is 2 3 reshape 1.0 2.0 4.0 3.0 4.0 8.0
+numpy.mean source
+numpy.average source
+
+source is 2 3 reshape 1.0 2.0 4.0 3.0 4.0 8.0
+numpy.mean axis _1 source
+numpy.average axis _1 source
+
+source is 0 1 reshape 0.0
+numpy.mean axis 0 source
+numpy.average axis 0 source
+
+source is 0 0 reshape 0.0
+numpy.mean source
+numpy.average source
+
+source is 1 2 3 reshape 1.0 2.0 4.0 3.0 4.0 8.0
+numpy.mean axis _1 rank 2 source
+numpy.average axis _1 rank 2 source
