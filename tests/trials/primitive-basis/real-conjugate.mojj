@@ -1,0 +1,17 @@
+derived is numpy.real
+
+source is _0.0
+derived source
+numpy.conjugate source
+
+source is 2 3 reshape _0.0 1.5 _2.5 0.0 5.0 _6.0
+derived source
+numpy.conjugate source
+
+source is 2 0 3 reshape 0.0
+(derived rank 1) source
+(numpy.conjugate rank 1) source
+
+source is _0.0 2.0 _3.0 4.0
+(numpy.diff of derived) source
+(numpy.diff of numpy.conjugate) source
