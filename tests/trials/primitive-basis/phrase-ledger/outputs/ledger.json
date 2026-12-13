@@ -16,7 +16,7 @@
     "baseline_leaves": 205,
     "withheld_targets": 8,
     "retained_without_recipe_literals": 197,
-    "proposal_leaves": 200,
+    "proposal_leaves": 201,
     "unresolved_value_targets": 8,
     "unresolved_proposal_targets": 10
   },
@@ -1334,7 +1334,8 @@
       "proposal": "bounded-substitution",
       "recipes": [
         "count-vector-copy",
-        "checked-copy"
+        "checked-copy",
+        "copy-uniform-assembly"
       ],
       "value_proposal": "bounded-substitution"
     },
@@ -2857,7 +2858,8 @@
         "modifier/INSERT/D"
       ],
       "recipes": [
-        "mean-from-checked-copy"
+        "mean-from-checked-copy",
+        "mean-from-bounded-denominator"
       ],
       "unresolved_dependencies": [
         "TALLY/D"
@@ -3788,6 +3790,228 @@
       "status": "bounded-substitution"
     },
     {
+      "id": "copy-uniform-assembly",
+      "target": "TALLY/D",
+      "arguments": [
+        "controls",
+        "source"
+      ],
+      "trial": {
+        "file": "copy-assembly-rank.mojj",
+        "verb": "direct"
+      },
+      "claim": "source-argument-and-fixtures",
+      "reach": "direct-call",
+      "domain": "Canonical dense source with a nonempty leading frame and a valid scalar control or a length-matched vector of equal converted counts. The collapsed extent and logical sizes must be representable. Execution depends on rank cell allocation and container growth.",
+      "evidence": [
+        "../copy-assembly-rank.md",
+        "../copy-assembly-rank.mojo",
+        "../../../../src/mojj/arrays.mojo",
+        "../../../../src/mojj/verbs.mojo"
+      ],
+      "limitations": "Unequal counts lose row extents under padding and can create oversized rectangles. Empty frames can reject at the prototype. Even a zero-atom rectangle may require Int.MAX cell descriptors. The phrase does not guard its uniform-count domain.",
+      "phrase": "((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)",
+      "form": "callable",
+      "body_leaves": [
+        "DROP/D",
+        "HEAD/D",
+        "LAMINATE/M",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Int64/scalar/2",
+        "literal/Int64/vector[2]/0,-1",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "DROP/D",
+        "HEAD/D",
+        "LAMINATE/M",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Int64/scalar/2",
+        "literal/Int64/vector[2]/0,-1",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "count": 12,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "mean-from-bounded-denominator",
+      "target": "mean/D",
+      "arguments": [
+        "controls",
+        "source"
+      ],
+      "trial": {
+        "file": "mean-dyad-bounded.mojj",
+        "block": 0,
+        "display_result": "quotient"
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "For canonical dense dyadic mean, successful native calls bound the logical Int64 scan and position sizes by the Float64 result bytes. Checked admission and value agreement with the typed denominator rank adapter require representable intermediates, successful allocations, and pinned arithmetic.",
+      "evidence": [
+        "../mean-dyad-bounded.md",
+        "../mean-dyad-bounded.py",
+        "../mean-dyad-bounded.mojo",
+        "../../../../src/mojj/arrays.mojo",
+        "../../../../src/mojj/verbs.mojo",
+        "../../../../src/mojj/numpy_searchsorted.mojo"
+      ],
+      "limitations": "The pinned List doubling can overflow signed scan capacity bytes even where logical sizes fit. Rank metadata, prototypes, diagnostics, resources and single callable source substitution remain open. Rank wraps the denominator alone in the typed replay. The source fixture sequences noun assignments at rank one.",
+      "steps": [
+        [
+          "numerator",
+          "controls (plus insert) source"
+        ],
+        [
+          "counts",
+          "(curtail of shape of (ravel reshape (0 0 bind reshape))) controls"
+        ],
+        [
+          "scalarSource",
+          "((0 bind equal) of head of shape of shape) source"
+        ],
+        [
+          "scalarControls",
+          "((0 bind equal) of head of shape of shape) controls"
+        ],
+        [
+          "sourceItems",
+          "((head of shape) plus ((0 bind equal) of head of shape of shape)) source"
+        ],
+        [
+          "scalarFactor",
+          "increment (scalarControls times decrement sourceItems)"
+        ],
+        [
+          "bothArrays",
+          "complement (scalarSource or scalarControls)"
+        ],
+        [
+          "lengthGuard",
+          "(bothArrays and (sourceItems unequal ((head of shape) plus ((0 bind equal) of head of shape of shape)) controls)) gather 0"
+        ],
+        [
+          "total",
+          "lengthGuard plus scalarFactor times plus insert counts"
+        ],
+        [
+          "meanLimit",
+          "(sourceItems times scalarControls) plus (((head of shape) plus ((0 bind equal) of head of shape of shape)) controls) times complement scalarControls"
+        ],
+        [
+          "meanGuard",
+          "((complement (scalarSource and scalarControls)) and (meanLimit less total)) gather 0"
+        ],
+        [
+          "checkedTotal",
+          "meanGuard plus total"
+        ],
+        [
+          "arrayHasAtoms",
+          "(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"
+        ],
+        [
+          "scanLength",
+          "sourceItems times arrayHasAtoms and 0 less checkedTotal"
+        ],
+        [
+          "ends",
+          "numpy.cumsum scanLength reshape counts"
+        ],
+        [
+          "sites",
+          "increment iota scalarSource plus checkedTotal times arrayHasAtoms"
+        ],
+        [
+          "indices",
+          "ends numpy.searchsorted sites"
+        ],
+        [
+          "denominator",
+          "checkedTotal reshape indices gather source"
+        ],
+        [
+          "quotient",
+          "numerator divide denominator"
+        ]
+      ],
+      "form": "staged",
+      "body_leaves": [
+        "AND/D",
+        "COMPLEMENT/M",
+        "CURTAIL/M",
+        "DIVIDE/D",
+        "EQUAL/D",
+        "FLOOR_MIN/D",
+        "GATHER/D",
+        "GREATER_EQUAL/M",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "LESS_EQUAL/M",
+        "NUMPY_CUMSUM/M",
+        "NUMPY_SEARCHSORTED/D",
+        "OR/D",
+        "PLUS/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "UNEQUAL/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/vector[2]/0,0",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/RANK/D"
+      ],
+      "leaves": [
+        "AND/D",
+        "COMPLEMENT/M",
+        "CURTAIL/M",
+        "DIVIDE/D",
+        "EQUAL/D",
+        "FLOOR_MIN/D",
+        "GATHER/D",
+        "GREATER_EQUAL/M",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "LESS_EQUAL/M",
+        "NUMPY_CUMSUM/M",
+        "NUMPY_SEARCHSORTED/D",
+        "OR/D",
+        "PLUS/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "UNEQUAL/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/vector[2]/0,0",
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "count": 27,
+      "status": "bounded-substitution"
+    },
+    {
       "id": "transpose-numpy-alias",
       "target": "TRANSPOSE/M",
       "phrase": "numpy.transpose",
@@ -4478,6 +4702,170 @@
         "MINUS/D",
         "MINUS/M"
       ]
+    },
+    {
+      "id": "average-bare-monad",
+      "phrase": "numpy.average",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/M"
+      ]
+    },
+    {
+      "id": "average-bare-dyad",
+      "phrase": "numpy.average",
+      "valence": "D",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/D"
+      ]
+    },
+    {
+      "id": "average-mean-bare-monad",
+      "phrase": "numpy.mean",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_MEAN/M"
+      ]
+    },
+    {
+      "id": "average-mean-bare-dyad",
+      "phrase": "numpy.mean",
+      "valence": "D",
+      "comparison": true,
+      "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D",
+      "leaves": []
+    },
+    {
+      "id": "average-first-monad",
+      "phrase": "numpy.average axis 0",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/M",
+        "literal/Bool/scalar/0",
+        "modifier/AXIS/M"
+      ]
+    },
+    {
+      "id": "average-first-dyad",
+      "phrase": "numpy.average axis 0",
+      "valence": "D",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/D",
+        "literal/Bool/scalar/0",
+        "modifier/AXIS/D"
+      ]
+    },
+    {
+      "id": "average-mean-first-monad",
+      "phrase": "numpy.mean axis 0",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_MEAN/M",
+        "literal/Bool/scalar/0",
+        "modifier/AXIS/M"
+      ]
+    },
+    {
+      "id": "average-mean-first-dyad",
+      "phrase": "numpy.mean axis 0",
+      "valence": "D",
+      "comparison": true,
+      "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D",
+      "leaves": []
+    },
+    {
+      "id": "average-last-monad",
+      "phrase": "numpy.average axis _1",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/M",
+        "literal/Int64/scalar/-1",
+        "modifier/AXIS/M"
+      ]
+    },
+    {
+      "id": "average-last-dyad",
+      "phrase": "numpy.average axis _1",
+      "valence": "D",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/D",
+        "literal/Int64/scalar/-1",
+        "modifier/AXIS/D"
+      ]
+    },
+    {
+      "id": "average-mean-last-monad",
+      "phrase": "numpy.mean axis _1",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_MEAN/M",
+        "literal/Int64/scalar/-1",
+        "modifier/AXIS/M"
+      ]
+    },
+    {
+      "id": "average-mean-last-dyad",
+      "phrase": "numpy.mean axis _1",
+      "valence": "D",
+      "comparison": true,
+      "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D",
+      "leaves": []
+    },
+    {
+      "id": "average-ranked-monad",
+      "phrase": "(numpy.average axis _1) rank 2",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/M",
+        "literal/Int64/scalar/-1",
+        "literal/Int64/scalar/2",
+        "modifier/AXIS/M",
+        "modifier/RANK/M"
+      ]
+    },
+    {
+      "id": "average-ranked-dyad",
+      "phrase": "(numpy.average axis _1) rank 2",
+      "valence": "D",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_AVERAGE/D",
+        "literal/Int64/scalar/-1",
+        "literal/Int64/scalar/2",
+        "modifier/AXIS/D",
+        "modifier/RANK/D"
+      ]
+    },
+    {
+      "id": "average-mean-ranked-monad",
+      "phrase": "(numpy.mean axis _1) rank 2",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_MEAN/M",
+        "literal/Int64/scalar/-1",
+        "literal/Int64/scalar/2",
+        "modifier/AXIS/M",
+        "modifier/RANK/M"
+      ]
+    },
+    {
+      "id": "average-mean-ranked-dyad",
+      "phrase": "(numpy.mean axis _1) rank 2",
+      "valence": "D",
+      "comparison": true,
+      "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D",
+      "leaves": []
     }
   ],
   "unions": {
@@ -4543,7 +4931,7 @@
     "counts": {
       "baseline": 204,
       "without_recipe_literals": 196,
-      "expanded": 198
+      "expanded": 199
     }
   },
   "conditional_named_delegations": {
@@ -4562,13 +4950,14 @@
     "counts": {
       "baseline": 203,
       "without_recipe_literals": 195,
-      "expanded": 197
+      "expanded": 198
     }
   },
   "proposal_recipe_literals": [
     "literal/Bool/scalar/0",
     "literal/Bool/vector[2]/0,0",
-    "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000"
+    "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+    "literal/Int64/vector[2]/0,-1"
   ],
   "baseline_leaves": [
     "AND/D",
@@ -4874,6 +5263,7 @@
     "literal/Bool/vector[2]/0,0",
     "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
     "literal/Int64/scalar/2",
+    "literal/Int64/vector[2]/0,-1",
     "modifier/ATOP/D",
     "modifier/ATOP/M",
     "modifier/AXIS/D",

@@ -13,6 +13,7 @@ from replay import (
     replay_square_atomic, replay_double_atomic, replay_nand_via_and, replay_nor_via_or,
     replay_leading_count_no_append, replay_mean_from_leading_count,
     replay_checked_copy, replay_mean_from_checked_copy,
+    replay_copy_uniform_assembly, replay_mean_from_bounded_denominator,
     replay_transpose_numpy_alias, replay_transpose_packed, replay_transpose_gather_monad,
     replay_transpose_gather_dyad,
 )
@@ -66,6 +67,10 @@ def extended_recipes() raises:
     assert_true(same(replay_checked_copy(controls, numbers), Expr["copy"].dyad(controls, numbers)))
     assert_true(same(replay_mean_from_checked_copy(controls, numbers),
                      Expr["mean"].dyad(controls, numbers)))
+    assert_true(same(replay_mean_from_bounded_denominator(controls, numbers),
+                     Expr["mean"].dyad(controls, numbers)))
+    assert_true(same(replay_copy_uniform_assembly(Noun(2), numbers),
+                     Expr["copy"].dyad(Noun(2), numbers)))
     var source = Expr["2 1 3 reshape iota 6"].value()
     var native = Expr["transpose"].monad(source)
     assert_true(same(replay_transpose_numpy_alias(source), native))
@@ -74,7 +79,7 @@ def extended_recipes() raises:
     var axes = Noun(List[Int]([-1, 0]))
     assert_true(same(replay_transpose_gather_dyad(axes, source),
                      Expr["transpose"].dyad(axes, source)))
-    print("expanded ledger: 12 exact comparisons across the added recipe bodies")
+    print("expanded ledger: 14 exact comparisons across the added recipe bodies")
 
 
 def main() raises:

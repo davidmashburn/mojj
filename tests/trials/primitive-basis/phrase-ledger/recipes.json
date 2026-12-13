@@ -171,6 +171,29 @@
       ]
     },
     {
+      "id": "copy-uniform-assembly",
+      "target": "TALLY/D",
+      "arguments": ["controls", "source"],
+      "trial": {"file": "copy-assembly-rank.mojj", "verb": "direct"},
+      "claim": "source-argument-and-fixtures",
+      "reach": "direct-call",
+      "domain": "Canonical dense source with a nonempty leading frame and a valid scalar control or a length-matched vector of equal converted counts. The collapsed extent and logical sizes must be representable. Execution depends on rank cell allocation and container growth.",
+      "evidence": ["../copy-assembly-rank.md", "../copy-assembly-rank.mojo", "../../../../src/mojj/arrays.mojo", "../../../../src/mojj/verbs.mojo"],
+      "limitations": "Unequal counts lose row extents under padding and can create oversized rectangles. Empty frames can reject at the prototype. Even a zero-atom rectangle may require Int.MAX cell descriptors. The phrase does not guard its uniform-count domain."
+    },
+    {
+      "id": "mean-from-bounded-denominator",
+      "target": "mean/D",
+      "arguments": ["controls", "source"],
+      "trial": {"file": "mean-dyad-bounded.mojj", "block": 0, "display_result": "quotient"},
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "For canonical dense dyadic mean, successful native calls bound the logical Int64 scan and position sizes by the Float64 result bytes. Checked admission and value agreement with the typed denominator rank adapter require representable intermediates, successful allocations, and pinned arithmetic.",
+      "evidence": ["../mean-dyad-bounded.md", "../mean-dyad-bounded.py", "../mean-dyad-bounded.mojo", "../../../../src/mojj/arrays.mojo", "../../../../src/mojj/verbs.mojo", "../../../../src/mojj/numpy_searchsorted.mojo"],
+      "limitations": "The pinned List doubling can overflow signed scan capacity bytes even where logical sizes fit. Rank metadata, prototypes, diagnostics, resources and single callable source substitution remain open. Rank wraps the denominator alone in the typed replay. The source fixture sequences noun assignments at rank one."
+    },
+    {
       "id": "transpose-numpy-alias",
       "target": "TRANSPOSE/M",
       "phrase": "numpy.transpose",
@@ -279,6 +302,28 @@
     {"id": "literal-vector", "phrase": "(1 1.0) bind plus", "valence": "M"},
     {"id": "literal-negative-zero", "phrase": "_0.0:", "valence": "M"},
     {"id": "literal-positive-zero", "phrase": "0.0:", "valence": "M"},
-    {"id": "authored", "phrase": "modifier twice f is f of f\nminus twice", "valence": "D"}
+    {"id": "authored", "phrase": "modifier twice f is f of f\nminus twice", "valence": "D"},
+    {"id": "average-bare-monad", "phrase": "numpy.average", "valence": "M", "comparison": true},
+    {"id": "average-bare-dyad", "phrase": "numpy.average", "valence": "D", "comparison": true},
+    {"id": "average-mean-bare-monad", "phrase": "numpy.mean", "valence": "M", "comparison": true},
+    {"id": "average-mean-bare-dyad", "phrase": "numpy.mean", "valence": "D", "comparison": true, "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D"},
+    {"id": "average-first-monad", "phrase": "numpy.average axis 0", "valence": "M", "comparison": true},
+    {"id": "average-first-dyad", "phrase": "numpy.average axis 0", "valence": "D", "comparison": true},
+    {"id": "average-mean-first-monad", "phrase": "numpy.mean axis 0", "valence": "M", "comparison": true},
+    {"id": "average-mean-first-dyad", "phrase": "numpy.mean axis 0", "valence": "D", "comparison": true, "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D"},
+    {"id": "average-last-monad", "phrase": "numpy.average axis _1", "valence": "M", "comparison": true},
+    {"id": "average-last-dyad", "phrase": "numpy.average axis _1", "valence": "D", "comparison": true},
+    {"id": "average-mean-last-monad", "phrase": "numpy.mean axis _1", "valence": "M", "comparison": true},
+    {"id": "average-mean-last-dyad", "phrase": "numpy.mean axis _1", "valence": "D", "comparison": true, "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D"},
+    {"id": "average-ranked-monad", "phrase": "(numpy.average axis _1) rank 2", "valence": "M", "comparison": true},
+    {"id": "average-ranked-dyad", "phrase": "(numpy.average axis _1) rank 2", "valence": "D", "comparison": true},
+    {"id": "average-mean-ranked-monad", "phrase": "(numpy.mean axis _1) rank 2", "valence": "M", "comparison": true},
+    {"id": "average-mean-ranked-dyad", "phrase": "(numpy.mean axis _1) rank 2", "valence": "D", "comparison": true, "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D"}
+  ],
+  "control_evidence": [
+    "../numpy-average-mean.md", "../numpy-average-mean.mojj", "../numpy-average-mean.mojo",
+    "../../../../src/mojj/numpy_average.mojo", "../../../../src/mojj/numpy_reductions.mojo",
+    "../../../../src/mojj/_numpy_verbs.mojo", "../../../../src/mojj/_mapped_numpy_sum.mojo",
+    "../../../../src/mojj/_pairwise_sum.mojo"
   ]
 }

@@ -6,16 +6,19 @@ test_fail_closed_for_unhandled_syntax_and_host_nouns (__main__.LedgerControls.te
 test_inventory_reconciliation (__main__.LedgerControls.test_inventory_reconciliation) ... ok
 test_literals_bill_dtype_shape_and_float_bits (__main__.LedgerControls.test_literals_bill_dtype_shape_and_float_bits) ... ok
 test_manifest_pins_recipe_evidence_and_direct_runtime_dependencies (__main__.LedgerControls.test_manifest_pins_recipe_evidence_and_direct_runtime_dependencies) ... ok
+test_mean_denominator_matches_typed_replay (__main__.LedgerControls.test_mean_denominator_matches_typed_replay) ... ok
 test_modifier_expansion_and_valence (__main__.LedgerControls.test_modifier_expansion_and_valence) ... ok
+test_numpy_average_comparison_bills_stay_outside_proposal (__main__.LedgerControls.test_numpy_average_comparison_bills_stay_outside_proposal) ... ok
 test_parser_population_and_snapshot (__main__.LedgerControls.test_parser_population_and_snapshot) ... ok
 test_recipe_unions_and_candidate_gaps (__main__.LedgerControls.test_recipe_unions_and_candidate_gaps) ... ok
 test_reproduction_detects_crlf_changes (__main__.LedgerControls.test_reproduction_detects_crlf_changes) ... ok
 test_stage_and_rank_adapter_costs (__main__.LedgerControls.test_stage_and_rank_adapter_costs) ... ok
 test_typed_transpose_drift_fails_before_billing (__main__.LedgerControls.test_typed_transpose_drift_fails_before_billing) ... ok
 test_typed_transpose_proof_cannot_be_omitted (__main__.LedgerControls.test_typed_transpose_proof_cannot_be_omitted) ... ok
+test_uniform_copy_matches_authored_phrase_and_adds_one_literal (__main__.LedgerControls.test_uniform_copy_matches_authored_phrase_and_adds_one_literal) ... ok
 test_withholding_rejects_non_leaf_verb_targets (__main__.LedgerControls.test_withholding_rejects_non_leaf_verb_targets) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.046s
+Ran 19 tests in 0.067s
 
 OK

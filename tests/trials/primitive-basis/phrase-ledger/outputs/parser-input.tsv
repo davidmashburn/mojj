@@ -785,6 +785,27 @@ recipe:mean-from-checked-copy:indices	parse	ends numpy.searchsorted sites
 recipe:mean-from-checked-copy:result	parse	total reshape indices gather source
 recipe:mean-from-checked-copy:average	parse	(controls (plus insert) source) divide result
 adapter:mean-from-checked-copy	parse	right rank _ 1 _
+recipe:copy-uniform-assembly	parse	((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)
+recipe:mean-from-bounded-denominator:numerator	parse	controls (plus insert) source
+recipe:mean-from-bounded-denominator:counts	parse	(curtail of shape of (ravel reshape (0 0 bind reshape))) controls
+recipe:mean-from-bounded-denominator:scalarSource	parse	((0 bind equal) of head of shape of shape) source
+recipe:mean-from-bounded-denominator:scalarControls	parse	((0 bind equal) of head of shape of shape) controls
+recipe:mean-from-bounded-denominator:sourceItems	parse	((head of shape) plus ((0 bind equal) of head of shape of shape)) source
+recipe:mean-from-bounded-denominator:scalarFactor	parse	increment (scalarControls times decrement sourceItems)
+recipe:mean-from-bounded-denominator:bothArrays	parse	complement (scalarSource or scalarControls)
+recipe:mean-from-bounded-denominator:lengthGuard	parse	(bothArrays and (sourceItems unequal ((head of shape) plus ((0 bind equal) of head of shape of shape)) controls)) gather 0
+recipe:mean-from-bounded-denominator:total	parse	lengthGuard plus scalarFactor times plus insert counts
+recipe:mean-from-bounded-denominator:meanLimit	parse	(sourceItems times scalarControls) plus (((head of shape) plus ((0 bind equal) of head of shape of shape)) controls) times complement scalarControls
+recipe:mean-from-bounded-denominator:meanGuard	parse	((complement (scalarSource and scalarControls)) and (meanLimit less total)) gather 0
+recipe:mean-from-bounded-denominator:checkedTotal	parse	meanGuard plus total
+recipe:mean-from-bounded-denominator:arrayHasAtoms	parse	(complement scalarSource) and ((0 bind less) of (min insert) of shape) source
+recipe:mean-from-bounded-denominator:scanLength	parse	sourceItems times arrayHasAtoms and 0 less checkedTotal
+recipe:mean-from-bounded-denominator:ends	parse	numpy.cumsum scanLength reshape counts
+recipe:mean-from-bounded-denominator:sites	parse	increment iota scalarSource plus checkedTotal times arrayHasAtoms
+recipe:mean-from-bounded-denominator:indices	parse	ends numpy.searchsorted sites
+recipe:mean-from-bounded-denominator:denominator	parse	checkedTotal reshape indices gather source
+recipe:mean-from-bounded-denominator:quotient	parse	numerator divide denominator
+adapter:mean-from-bounded-denominator	parse	right rank _ 1 _
 recipe:transpose-numpy-alias	parse	numpy.transpose
 recipe:transpose-packed:sourceShape	parse	shape source
 recipe:transpose-packed:nonempty	parse	times insert 0 less sourceShape
@@ -854,3 +875,19 @@ control:literal-vector	parse	(1 1.0) bind plus
 control:literal-negative-zero	parse	_0.0:
 control:literal-positive-zero	parse	0.0:
 control:authored	parse	modifier twice f is f of f\nminus twice
+control:average-bare-monad	parse	numpy.average
+control:average-bare-dyad	parse	numpy.average
+control:average-mean-bare-monad	parse	numpy.mean
+control:average-mean-bare-dyad	parse	numpy.mean
+control:average-first-monad	parse	numpy.average axis 0
+control:average-first-dyad	parse	numpy.average axis 0
+control:average-mean-first-monad	parse	numpy.mean axis 0
+control:average-mean-first-dyad	parse	numpy.mean axis 0
+control:average-last-monad	parse	numpy.average axis _1
+control:average-last-dyad	parse	numpy.average axis _1
+control:average-mean-last-monad	parse	numpy.mean axis _1
+control:average-mean-last-dyad	parse	numpy.mean axis _1
+control:average-ranked-monad	parse	(numpy.average axis _1) rank 2
+control:average-ranked-dyad	parse	(numpy.average axis _1) rank 2
+control:average-mean-ranked-monad	parse	(numpy.mean axis _1) rank 2
+control:average-mean-ranked-dyad	parse	(numpy.mean axis _1) rank 2

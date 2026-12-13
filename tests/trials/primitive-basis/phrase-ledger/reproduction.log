@@ -14,7 +14,7 @@
   "baseline_leaves": 205,
   "withheld_targets": 8,
   "retained_without_recipe_literals": 197,
-  "proposal_leaves": 200,
+  "proposal_leaves": 201,
   "unresolved_value_targets": 8,
   "unresolved_proposal_targets": 10
 }

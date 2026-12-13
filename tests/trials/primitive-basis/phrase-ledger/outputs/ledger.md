@@ -23,7 +23,7 @@ not a minimum or a semantic independence result.
 | baseline_leaves | 205 |
 | withheld_targets | 8 |
 | retained_without_recipe_literals | 197 |
-| proposal_leaves | 200 |
+| proposal_leaves | 201 |
 | unresolved_value_targets | 8 |
 | unresolved_proposal_targets | 10 |
 
@@ -45,6 +45,8 @@ not a minimum or a semantic independence result.
 | mean-from-leading-count | mean/M | callable | monadic-contexts | source-argument-and-fixtures | 7 | 0 | 7 |
 | checked-copy | TALLY/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
 | mean-from-checked-copy | mean/D | staged | staged-cell | fixture-only | 27 | 2 | 29 |
+| copy-uniform-assembly | TALLY/D | callable | direct-call | source-argument-and-fixtures | 12 | 0 | 12 |
+| mean-from-bounded-denominator | mean/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
 | transpose-numpy-alias | TRANSPOSE/M | callable | direct-call | fixture-only | 1 | 0 | 1 |
 | transpose-packed | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 16 | 0 | 16 |
 | transpose-gather-monad | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 21 | 0 | 21 |
@@ -70,7 +72,30 @@ The native fixed-axis helpers delegate to the same retained axis kernel. The two
 | --- | ---: | ---: | ---: |
 | baseline | 205 | 204 | 203 |
 | without_recipe_literals | 197 | 196 | 195 |
-| expanded | 200 | 198 | 197 |
+| expanded | 201 | 199 | 198 |
+
+## NumPy average comparison controls
+
+These parser bills accompany native value and admission counterexamples. The controls do not contribute leaves to any proposal.
+
+| Expression | Valence | Billed leaves or admission |
+| --- | --- | --- |
+| `numpy.average` | M | `NUMPY_AVERAGE/M` |
+| `numpy.average` | D | `NUMPY_AVERAGE/D` |
+| `numpy.mean` | M | `NUMPY_MEAN/M` |
+| `numpy.mean` | D | Unsupported valence NUMPY_MEAN/D |
+| `numpy.average axis 0` | M | `NUMPY_AVERAGE/M`, `literal/Bool/scalar/0`, `modifier/AXIS/M` |
+| `numpy.average axis 0` | D | `NUMPY_AVERAGE/D`, `literal/Bool/scalar/0`, `modifier/AXIS/D` |
+| `numpy.mean axis 0` | M | `NUMPY_MEAN/M`, `literal/Bool/scalar/0`, `modifier/AXIS/M` |
+| `numpy.mean axis 0` | D | Unsupported valence NUMPY_MEAN/D |
+| `numpy.average axis _1` | M | `NUMPY_AVERAGE/M`, `literal/Int64/scalar/-1`, `modifier/AXIS/M` |
+| `numpy.average axis _1` | D | `NUMPY_AVERAGE/D`, `literal/Int64/scalar/-1`, `modifier/AXIS/D` |
+| `numpy.mean axis _1` | M | `NUMPY_MEAN/M`, `literal/Int64/scalar/-1`, `modifier/AXIS/M` |
+| `numpy.mean axis _1` | D | Unsupported valence NUMPY_MEAN/D |
+| `(numpy.average axis _1) rank 2` | M | `NUMPY_AVERAGE/M`, `literal/Int64/scalar/-1`, `literal/Int64/scalar/2`, `modifier/AXIS/M`, `modifier/RANK/M` |
+| `(numpy.average axis _1) rank 2` | D | `NUMPY_AVERAGE/D`, `literal/Int64/scalar/-1`, `literal/Int64/scalar/2`, `modifier/AXIS/D`, `modifier/RANK/D` |
+| `(numpy.mean axis _1) rank 2` | M | `NUMPY_MEAN/M`, `literal/Int64/scalar/-1`, `literal/Int64/scalar/2`, `modifier/AXIS/M`, `modifier/RANK/M` |
+| `(numpy.mean axis _1) rank 2` | D | Unsupported valence NUMPY_MEAN/D |
 
 ## Every canonical target
 
@@ -177,7 +202,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | STITCH/D | `,.`, `stitch` | retained | retained | retained |  |
 | TAIL/M | `tail`, `{:` | retained | retained | retained |  |
 | TALLY/M | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | certified-monadic-value | leading-count, leading-count-no-append |
-| TALLY/D | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | bounded-substitution | count-vector-copy, checked-copy |
+| TALLY/D | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | bounded-substitution | count-vector-copy, checked-copy, copy-uniform-assembly |
 | TIMES/M | `*`, `times` | retained | retained | retained |  |
 | TIMES/D | `*`, `times` | retained | retained | retained |  |
 | TRANSPOSE/M | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather, transpose-take, transpose-numpy-alias, transpose-packed, transpose-gather-monad |
@@ -296,7 +321,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | cos/M | `cos` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | dot/D | `dot` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | mean/M | `mean` | syntax-expanded | bounded-substitution | certified-monadic-value | mean-from-leading-count |
-| mean/D | `mean` | syntax-expanded | bounded-substitution | bounded-substitution | mean-from-checked-copy |
+| mean/D | `mean` | syntax-expanded | bounded-substitution | bounded-substitution | mean-from-checked-copy, mean-from-bounded-denominator |
 | sin/M | `sin` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | sum/M | `sum` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | sum/D | `sum` | syntax-expanded | syntax-expanded | syntax-expanded |  |

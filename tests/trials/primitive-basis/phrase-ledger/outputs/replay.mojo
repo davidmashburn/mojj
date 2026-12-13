@@ -101,6 +101,34 @@ def replay_mean_from_checked_copy(controls: Noun, source: Noun) raises -> Noun:
     env.assign("average", evaluate["(controls (plus insert) source) divide result"](env))
     return env.lookup("average")
 
+def replay_copy_uniform_assembly(controls: Noun, source: Noun) raises -> Noun:
+    return Expr["((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)"].dyad(controls, source)
+
+def replay_mean_from_bounded_denominator(controls: Noun, source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("controls", controls.copy())
+    env.assign("source", source.copy())
+    env.assign("numerator", evaluate["controls (plus insert) source"](env))
+    env.assign("counts", evaluate["(curtail of shape of (ravel reshape (0 0 bind reshape))) controls"](env))
+    env.assign("scalarSource", evaluate["((0 bind equal) of head of shape of shape) source"](env))
+    env.assign("scalarControls", evaluate["((0 bind equal) of head of shape of shape) controls"](env))
+    env.assign("sourceItems", evaluate["((head of shape) plus ((0 bind equal) of head of shape of shape)) source"](env))
+    env.assign("scalarFactor", evaluate["increment (scalarControls times decrement sourceItems)"](env))
+    env.assign("bothArrays", evaluate["complement (scalarSource or scalarControls)"](env))
+    env.assign("lengthGuard", evaluate["(bothArrays and (sourceItems unequal ((head of shape) plus ((0 bind equal) of head of shape of shape)) controls)) gather 0"](env))
+    env.assign("total", evaluate["lengthGuard plus scalarFactor times plus insert counts"](env))
+    env.assign("meanLimit", evaluate["(sourceItems times scalarControls) plus (((head of shape) plus ((0 bind equal) of head of shape of shape)) controls) times complement scalarControls"](env))
+    env.assign("meanGuard", evaluate["((complement (scalarSource and scalarControls)) and (meanLimit less total)) gather 0"](env))
+    env.assign("checkedTotal", evaluate["meanGuard plus total"](env))
+    env.assign("arrayHasAtoms", evaluate["(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"](env))
+    env.assign("scanLength", evaluate["sourceItems times arrayHasAtoms and 0 less checkedTotal"](env))
+    env.assign("ends", evaluate["numpy.cumsum scanLength reshape counts"](env))
+    env.assign("sites", evaluate["increment iota scalarSource plus checkedTotal times arrayHasAtoms"](env))
+    env.assign("indices", evaluate["ends numpy.searchsorted sites"](env))
+    env.assign("denominator", evaluate["checkedTotal reshape indices gather source"](env))
+    env.assign("quotient", evaluate["numerator divide denominator"](env))
+    return env.lookup("quotient")
+
 def replay_transpose_numpy_alias(source: Noun) raises -> Noun:
     return Expr["numpy.transpose"].monad(source)
 

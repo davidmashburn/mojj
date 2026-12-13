@@ -4656,6 +4656,558 @@ N	adapter:mean-from-checked-copy	3	53	1	2	0	rank
 L	adapter:mean-from-checked-copy	0	2	0	9218868437227405312
 L	adapter:mean-from-checked-copy	1	0	1	4607182418800017408
 L	adapter:mean-from-checked-copy	2	2	0	9218868437227405312
+P	recipe:copy-uniform-assembly	27	1	
+T	recipe:copy-uniform-assembly	5	0	0	0
+T	recipe:copy-uniform-assembly	5	0	0	1
+T	recipe:copy-uniform-assembly	5	0	0	2
+T	recipe:copy-uniform-assembly	5	0	0	3
+T	recipe:copy-uniform-assembly	1	4	1	4
+T	recipe:copy-uniform-assembly	3	12	0	10
+T	recipe:copy-uniform-assembly	6	0	0	16
+T	recipe:copy-uniform-assembly	4	13	0	18
+T	recipe:copy-uniform-assembly	5	0	0	21
+T	recipe:copy-uniform-assembly	2	0	2	22
+T	recipe:copy-uniform-assembly	4	15	0	24
+T	recipe:copy-uniform-assembly	1	47	3	29
+T	recipe:copy-uniform-assembly	6	0	0	33
+T	recipe:copy-uniform-assembly	4	13	0	35
+T	recipe:copy-uniform-assembly	1	41	4	38
+T	recipe:copy-uniform-assembly	6	0	0	43
+T	recipe:copy-uniform-assembly	1	43	5	45
+T	recipe:copy-uniform-assembly	5	0	0	52
+T	recipe:copy-uniform-assembly	5	0	0	53
+T	recipe:copy-uniform-assembly	2	0	6	54
+T	recipe:copy-uniform-assembly	4	15	0	56
+T	recipe:copy-uniform-assembly	1	49	7	61
+T	recipe:copy-uniform-assembly	6	0	0	65
+T	recipe:copy-uniform-assembly	4	13	0	67
+T	recipe:copy-uniform-assembly	1	41	8	70
+T	recipe:copy-uniform-assembly	6	0	0	75
+T	recipe:copy-uniform-assembly	6	0	0	76
+T	recipe:copy-uniform-assembly	1	41	9	78
+T	recipe:copy-uniform-assembly	1	43	10	86
+T	recipe:copy-uniform-assembly	6	0	0	91
+T	recipe:copy-uniform-assembly	4	13	0	93
+T	recipe:copy-uniform-assembly	5	0	0	96
+T	recipe:copy-uniform-assembly	5	0	0	97
+T	recipe:copy-uniform-assembly	5	0	0	98
+T	recipe:copy-uniform-assembly	1	1	11	99
+T	recipe:copy-uniform-assembly	1	41	12	104
+T	recipe:copy-uniform-assembly	5	0	0	112
+T	recipe:copy-uniform-assembly	1	45	13	113
+T	recipe:copy-uniform-assembly	4	13	0	122
+T	recipe:copy-uniform-assembly	1	0	14	125
+T	recipe:copy-uniform-assembly	6	0	0	130
+T	recipe:copy-uniform-assembly	6	0	0	131
+T	recipe:copy-uniform-assembly	6	0	0	132
+T	recipe:copy-uniform-assembly	4	53	0	134
+T	recipe:copy-uniform-assembly	2	0	15	139
+T	recipe:copy-uniform-assembly	6	0	0	143
+N	recipe:copy-uniform-assembly	1	4	0	0	0	times
+N	recipe:copy-uniform-assembly	2	11	0	1	0	2
+N	recipe:copy-uniform-assembly	3	47	0	0	0	head
+N	recipe:copy-uniform-assembly	4	41	0	0	0	shape
+N	recipe:copy-uniform-assembly	5	43	0	0	0	append
+N	recipe:copy-uniform-assembly	6	11	1	1	0	2
+N	recipe:copy-uniform-assembly	7	49	0	0	0	drop
+N	recipe:copy-uniform-assembly	8	41	0	0	0	shape
+N	recipe:copy-uniform-assembly	9	41	0	0	0	reshape
+N	recipe:copy-uniform-assembly	10	43	0	0	0	ravel
+N	recipe:copy-uniform-assembly	11	1	0	0	0	left
+N	recipe:copy-uniform-assembly	12	41	0	0	0	reshape
+N	recipe:copy-uniform-assembly	13	45	0	0	0	laminate
+N	recipe:copy-uniform-assembly	14	0	0	0	0	right
+N	recipe:copy-uniform-assembly	15	11	2	2	0	0
+N	recipe:copy-uniform-assembly	16	13	13	14	0	of
+N	recipe:copy-uniform-assembly	17	17	11	12	16	left
+N	recipe:copy-uniform-assembly	18	53	17	15	0	rank
+N	recipe:copy-uniform-assembly	19	18	6	7	0	bind
+N	recipe:copy-uniform-assembly	20	13	19	8	0	of
+N	recipe:copy-uniform-assembly	21	18	2	3	0	bind
+N	recipe:copy-uniform-assembly	22	12	1	0	0	insert
+N	recipe:copy-uniform-assembly	23	13	22	21	0	of
+N	recipe:copy-uniform-assembly	24	13	23	4	0	of
+N	recipe:copy-uniform-assembly	25	17	24	5	20	of
+N	recipe:copy-uniform-assembly	26	17	25	9	10	of
+N	recipe:copy-uniform-assembly	27	13	26	18	0	of
+L	recipe:copy-uniform-assembly	0	1	2	4611686018427387904
+L	recipe:copy-uniform-assembly	1	1	2	4611686018427387904
+L	recipe:copy-uniform-assembly	2	0	0	0
+L	recipe:copy-uniform-assembly	3	1	-1	13830554455654793216
+P	recipe:mean-from-bounded-denominator:numerator	5	2	
+T	recipe:mean-from-bounded-denominator:numerator	2	0	1	0
+T	recipe:mean-from-bounded-denominator:numerator	5	0	0	9
+T	recipe:mean-from-bounded-denominator:numerator	1	2	2	10
+T	recipe:mean-from-bounded-denominator:numerator	3	12	0	15
+T	recipe:mean-from-bounded-denominator:numerator	6	0	0	21
+T	recipe:mean-from-bounded-denominator:numerator	2	0	3	23
+N	recipe:mean-from-bounded-denominator:numerator	1	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator:numerator	2	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:numerator	3	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator:numerator	4	12	2	0	0	insert
+N	recipe:mean-from-bounded-denominator:numerator	5	22	4	1	3	insert
+P	recipe:mean-from-bounded-denominator:counts	12	2	
+T	recipe:mean-from-bounded-denominator:counts	5	0	0	0
+T	recipe:mean-from-bounded-denominator:counts	1	50	1	1
+T	recipe:mean-from-bounded-denominator:counts	4	13	0	9
+T	recipe:mean-from-bounded-denominator:counts	1	41	2	12
+T	recipe:mean-from-bounded-denominator:counts	4	13	0	18
+T	recipe:mean-from-bounded-denominator:counts	5	0	0	21
+T	recipe:mean-from-bounded-denominator:counts	1	43	3	22
+T	recipe:mean-from-bounded-denominator:counts	1	41	4	28
+T	recipe:mean-from-bounded-denominator:counts	5	0	0	36
+T	recipe:mean-from-bounded-denominator:counts	2	0	5	37
+T	recipe:mean-from-bounded-denominator:counts	4	15	0	41
+T	recipe:mean-from-bounded-denominator:counts	1	41	6	46
+T	recipe:mean-from-bounded-denominator:counts	6	0	0	53
+T	recipe:mean-from-bounded-denominator:counts	6	0	0	54
+T	recipe:mean-from-bounded-denominator:counts	6	0	0	55
+T	recipe:mean-from-bounded-denominator:counts	2	0	7	57
+N	recipe:mean-from-bounded-denominator:counts	1	50	0	0	0	curtail
+N	recipe:mean-from-bounded-denominator:counts	2	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:counts	3	43	0	0	0	ravel
+N	recipe:mean-from-bounded-denominator:counts	4	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator:counts	5	11	0	2	0	0
+N	recipe:mean-from-bounded-denominator:counts	6	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator:counts	7	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator:counts	8	18	5	6	0	bind
+N	recipe:mean-from-bounded-denominator:counts	9	17	3	4	8	ravel
+N	recipe:mean-from-bounded-denominator:counts	10	13	1	2	0	of
+N	recipe:mean-from-bounded-denominator:counts	11	13	10	9	0	of
+N	recipe:mean-from-bounded-denominator:counts	12	21	11	7	0	of
+L	recipe:mean-from-bounded-denominator:counts	0	0	0	0
+L	recipe:mean-from-bounded-denominator:counts	1	0	0	0
+P	recipe:mean-from-bounded-denominator:scalarSource	11	2	
+T	recipe:mean-from-bounded-denominator:scalarSource	5	0	0	0
+T	recipe:mean-from-bounded-denominator:scalarSource	5	0	0	1
+T	recipe:mean-from-bounded-denominator:scalarSource	2	0	1	2
+T	recipe:mean-from-bounded-denominator:scalarSource	4	15	0	4
+T	recipe:mean-from-bounded-denominator:scalarSource	1	23	2	9
+T	recipe:mean-from-bounded-denominator:scalarSource	6	0	0	14
+T	recipe:mean-from-bounded-denominator:scalarSource	4	13	0	16
+T	recipe:mean-from-bounded-denominator:scalarSource	1	47	3	19
+T	recipe:mean-from-bounded-denominator:scalarSource	4	13	0	24
+T	recipe:mean-from-bounded-denominator:scalarSource	1	41	4	27
+T	recipe:mean-from-bounded-denominator:scalarSource	4	13	0	33
+T	recipe:mean-from-bounded-denominator:scalarSource	1	41	5	36
+T	recipe:mean-from-bounded-denominator:scalarSource	6	0	0	41
+T	recipe:mean-from-bounded-denominator:scalarSource	2	0	6	43
+N	recipe:mean-from-bounded-denominator:scalarSource	1	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:scalarSource	2	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator:scalarSource	3	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:scalarSource	4	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:scalarSource	5	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:scalarSource	6	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator:scalarSource	7	18	1	2	0	bind
+N	recipe:mean-from-bounded-denominator:scalarSource	8	13	7	3	0	of
+N	recipe:mean-from-bounded-denominator:scalarSource	9	13	8	4	0	of
+N	recipe:mean-from-bounded-denominator:scalarSource	10	13	9	5	0	of
+N	recipe:mean-from-bounded-denominator:scalarSource	11	21	10	6	0	of
+L	recipe:mean-from-bounded-denominator:scalarSource	0	0	0	0
+P	recipe:mean-from-bounded-denominator:scalarControls	11	2	
+T	recipe:mean-from-bounded-denominator:scalarControls	5	0	0	0
+T	recipe:mean-from-bounded-denominator:scalarControls	5	0	0	1
+T	recipe:mean-from-bounded-denominator:scalarControls	2	0	1	2
+T	recipe:mean-from-bounded-denominator:scalarControls	4	15	0	4
+T	recipe:mean-from-bounded-denominator:scalarControls	1	23	2	9
+T	recipe:mean-from-bounded-denominator:scalarControls	6	0	0	14
+T	recipe:mean-from-bounded-denominator:scalarControls	4	13	0	16
+T	recipe:mean-from-bounded-denominator:scalarControls	1	47	3	19
+T	recipe:mean-from-bounded-denominator:scalarControls	4	13	0	24
+T	recipe:mean-from-bounded-denominator:scalarControls	1	41	4	27
+T	recipe:mean-from-bounded-denominator:scalarControls	4	13	0	33
+T	recipe:mean-from-bounded-denominator:scalarControls	1	41	5	36
+T	recipe:mean-from-bounded-denominator:scalarControls	6	0	0	41
+T	recipe:mean-from-bounded-denominator:scalarControls	2	0	6	43
+N	recipe:mean-from-bounded-denominator:scalarControls	1	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:scalarControls	2	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator:scalarControls	3	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:scalarControls	4	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:scalarControls	5	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:scalarControls	6	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator:scalarControls	7	18	1	2	0	bind
+N	recipe:mean-from-bounded-denominator:scalarControls	8	13	7	3	0	of
+N	recipe:mean-from-bounded-denominator:scalarControls	9	13	8	4	0	of
+N	recipe:mean-from-bounded-denominator:scalarControls	10	13	9	5	0	of
+N	recipe:mean-from-bounded-denominator:scalarControls	11	21	10	6	0	of
+L	recipe:mean-from-bounded-denominator:scalarControls	0	0	0	0
+P	recipe:mean-from-bounded-denominator:sourceItems	16	2	
+T	recipe:mean-from-bounded-denominator:sourceItems	5	0	0	0
+T	recipe:mean-from-bounded-denominator:sourceItems	5	0	0	1
+T	recipe:mean-from-bounded-denominator:sourceItems	1	47	1	2
+T	recipe:mean-from-bounded-denominator:sourceItems	4	13	0	7
+T	recipe:mean-from-bounded-denominator:sourceItems	1	41	2	10
+T	recipe:mean-from-bounded-denominator:sourceItems	6	0	0	15
+T	recipe:mean-from-bounded-denominator:sourceItems	1	2	3	17
+T	recipe:mean-from-bounded-denominator:sourceItems	5	0	0	22
+T	recipe:mean-from-bounded-denominator:sourceItems	5	0	0	23
+T	recipe:mean-from-bounded-denominator:sourceItems	2	0	4	24
+T	recipe:mean-from-bounded-denominator:sourceItems	4	15	0	26
+T	recipe:mean-from-bounded-denominator:sourceItems	1	23	5	31
+T	recipe:mean-from-bounded-denominator:sourceItems	6	0	0	36
+T	recipe:mean-from-bounded-denominator:sourceItems	4	13	0	38
+T	recipe:mean-from-bounded-denominator:sourceItems	1	47	6	41
+T	recipe:mean-from-bounded-denominator:sourceItems	4	13	0	46
+T	recipe:mean-from-bounded-denominator:sourceItems	1	41	7	49
+T	recipe:mean-from-bounded-denominator:sourceItems	4	13	0	55
+T	recipe:mean-from-bounded-denominator:sourceItems	1	41	8	58
+T	recipe:mean-from-bounded-denominator:sourceItems	6	0	0	63
+T	recipe:mean-from-bounded-denominator:sourceItems	6	0	0	64
+T	recipe:mean-from-bounded-denominator:sourceItems	2	0	9	66
+N	recipe:mean-from-bounded-denominator:sourceItems	1	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:sourceItems	2	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:sourceItems	3	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:sourceItems	4	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:sourceItems	5	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator:sourceItems	6	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:sourceItems	7	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:sourceItems	8	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:sourceItems	9	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator:sourceItems	10	18	4	5	0	bind
+N	recipe:mean-from-bounded-denominator:sourceItems	11	13	10	6	0	of
+N	recipe:mean-from-bounded-denominator:sourceItems	12	13	11	7	0	of
+N	recipe:mean-from-bounded-denominator:sourceItems	13	13	12	8	0	of
+N	recipe:mean-from-bounded-denominator:sourceItems	14	13	1	2	0	of
+N	recipe:mean-from-bounded-denominator:sourceItems	15	17	14	3	13	of
+N	recipe:mean-from-bounded-denominator:sourceItems	16	21	15	9	0	of
+L	recipe:mean-from-bounded-denominator:sourceItems	0	0	0	0
+P	recipe:mean-from-bounded-denominator:scalarFactor	8	2	
+T	recipe:mean-from-bounded-denominator:scalarFactor	1	28	1	0
+T	recipe:mean-from-bounded-denominator:scalarFactor	5	0	0	10
+T	recipe:mean-from-bounded-denominator:scalarFactor	2	0	2	11
+T	recipe:mean-from-bounded-denominator:scalarFactor	1	4	3	26
+T	recipe:mean-from-bounded-denominator:scalarFactor	1	27	4	32
+T	recipe:mean-from-bounded-denominator:scalarFactor	2	0	5	42
+T	recipe:mean-from-bounded-denominator:scalarFactor	6	0	0	53
+N	recipe:mean-from-bounded-denominator:scalarFactor	1	28	0	0	0	increment
+N	recipe:mean-from-bounded-denominator:scalarFactor	2	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator:scalarFactor	3	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator:scalarFactor	4	27	0	0	0	decrement
+N	recipe:mean-from-bounded-denominator:scalarFactor	5	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator:scalarFactor	6	21	4	5	0	decrement
+N	recipe:mean-from-bounded-denominator:scalarFactor	7	22	3	2	6	times
+N	recipe:mean-from-bounded-denominator:scalarFactor	8	21	1	7	0	increment
+P	recipe:mean-from-bounded-denominator:bothArrays	6	2	
+T	recipe:mean-from-bounded-denominator:bothArrays	1	30	1	0
+T	recipe:mean-from-bounded-denominator:bothArrays	5	0	0	11
+T	recipe:mean-from-bounded-denominator:bothArrays	2	0	2	12
+T	recipe:mean-from-bounded-denominator:bothArrays	1	31	3	25
+T	recipe:mean-from-bounded-denominator:bothArrays	2	0	4	28
+T	recipe:mean-from-bounded-denominator:bothArrays	6	0	0	42
+N	recipe:mean-from-bounded-denominator:bothArrays	1	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator:bothArrays	2	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator:bothArrays	3	31	0	0	0	or
+N	recipe:mean-from-bounded-denominator:bothArrays	4	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator:bothArrays	5	22	3	2	4	or
+N	recipe:mean-from-bounded-denominator:bothArrays	6	21	1	5	0	complement
+P	recipe:mean-from-bounded-denominator:lengthGuard	25	2	
+T	recipe:mean-from-bounded-denominator:lengthGuard	5	0	0	0
+T	recipe:mean-from-bounded-denominator:lengthGuard	2	0	1	1
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	32	2	12
+T	recipe:mean-from-bounded-denominator:lengthGuard	5	0	0	16
+T	recipe:mean-from-bounded-denominator:lengthGuard	2	0	3	17
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	24	4	29
+T	recipe:mean-from-bounded-denominator:lengthGuard	5	0	0	37
+T	recipe:mean-from-bounded-denominator:lengthGuard	5	0	0	38
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	47	5	39
+T	recipe:mean-from-bounded-denominator:lengthGuard	4	13	0	44
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	41	6	47
+T	recipe:mean-from-bounded-denominator:lengthGuard	6	0	0	52
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	2	7	54
+T	recipe:mean-from-bounded-denominator:lengthGuard	5	0	0	59
+T	recipe:mean-from-bounded-denominator:lengthGuard	5	0	0	60
+T	recipe:mean-from-bounded-denominator:lengthGuard	2	0	8	61
+T	recipe:mean-from-bounded-denominator:lengthGuard	4	15	0	63
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	23	9	68
+T	recipe:mean-from-bounded-denominator:lengthGuard	6	0	0	73
+T	recipe:mean-from-bounded-denominator:lengthGuard	4	13	0	75
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	47	10	78
+T	recipe:mean-from-bounded-denominator:lengthGuard	4	13	0	83
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	41	11	86
+T	recipe:mean-from-bounded-denominator:lengthGuard	4	13	0	92
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	41	12	95
+T	recipe:mean-from-bounded-denominator:lengthGuard	6	0	0	100
+T	recipe:mean-from-bounded-denominator:lengthGuard	6	0	0	101
+T	recipe:mean-from-bounded-denominator:lengthGuard	2	0	13	103
+T	recipe:mean-from-bounded-denominator:lengthGuard	6	0	0	111
+T	recipe:mean-from-bounded-denominator:lengthGuard	6	0	0	112
+T	recipe:mean-from-bounded-denominator:lengthGuard	1	46	14	114
+T	recipe:mean-from-bounded-denominator:lengthGuard	2	0	15	121
+N	recipe:mean-from-bounded-denominator:lengthGuard	1	58	0	0	0	bothArrays
+N	recipe:mean-from-bounded-denominator:lengthGuard	2	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator:lengthGuard	3	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator:lengthGuard	4	24	0	0	0	unequal
+N	recipe:mean-from-bounded-denominator:lengthGuard	5	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:lengthGuard	6	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:lengthGuard	7	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:lengthGuard	8	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:lengthGuard	9	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator:lengthGuard	10	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:lengthGuard	11	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:lengthGuard	12	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:lengthGuard	13	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator:lengthGuard	14	46	0	0	0	gather
+N	recipe:mean-from-bounded-denominator:lengthGuard	15	11	1	1	0	0
+N	recipe:mean-from-bounded-denominator:lengthGuard	16	18	8	9	0	bind
+N	recipe:mean-from-bounded-denominator:lengthGuard	17	13	16	10	0	of
+N	recipe:mean-from-bounded-denominator:lengthGuard	18	13	17	11	0	of
+N	recipe:mean-from-bounded-denominator:lengthGuard	19	13	18	12	0	of
+N	recipe:mean-from-bounded-denominator:lengthGuard	20	13	5	6	0	of
+N	recipe:mean-from-bounded-denominator:lengthGuard	21	17	20	7	19	of
+N	recipe:mean-from-bounded-denominator:lengthGuard	22	21	21	13	0	of
+N	recipe:mean-from-bounded-denominator:lengthGuard	23	22	4	3	22	unequal
+N	recipe:mean-from-bounded-denominator:lengthGuard	24	22	2	1	23	and
+N	recipe:mean-from-bounded-denominator:lengthGuard	25	22	14	24	15	gather
+L	recipe:mean-from-bounded-denominator:lengthGuard	0	0	0	0
+L	recipe:mean-from-bounded-denominator:lengthGuard	1	0	0	0
+P	recipe:mean-from-bounded-denominator:total	10	2	
+T	recipe:mean-from-bounded-denominator:total	2	0	1	0
+T	recipe:mean-from-bounded-denominator:total	1	2	2	12
+T	recipe:mean-from-bounded-denominator:total	2	0	3	17
+T	recipe:mean-from-bounded-denominator:total	1	4	4	30
+T	recipe:mean-from-bounded-denominator:total	1	2	5	36
+T	recipe:mean-from-bounded-denominator:total	3	12	0	41
+T	recipe:mean-from-bounded-denominator:total	2	0	6	48
+N	recipe:mean-from-bounded-denominator:total	1	58	0	0	0	lengthGuard
+N	recipe:mean-from-bounded-denominator:total	2	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:total	3	58	0	0	0	scalarFactor
+N	recipe:mean-from-bounded-denominator:total	4	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator:total	5	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:total	6	58	0	0	0	counts
+N	recipe:mean-from-bounded-denominator:total	7	12	5	0	0	insert
+N	recipe:mean-from-bounded-denominator:total	8	21	7	6	0	insert
+N	recipe:mean-from-bounded-denominator:total	9	22	4	3	8	times
+N	recipe:mean-from-bounded-denominator:total	10	22	2	1	9	plus
+P	recipe:mean-from-bounded-denominator:meanLimit	27	2	
+T	recipe:mean-from-bounded-denominator:meanLimit	5	0	0	0
+T	recipe:mean-from-bounded-denominator:meanLimit	2	0	1	1
+T	recipe:mean-from-bounded-denominator:meanLimit	1	4	2	13
+T	recipe:mean-from-bounded-denominator:meanLimit	2	0	3	19
+T	recipe:mean-from-bounded-denominator:meanLimit	6	0	0	33
+T	recipe:mean-from-bounded-denominator:meanLimit	1	2	4	35
+T	recipe:mean-from-bounded-denominator:meanLimit	5	0	0	40
+T	recipe:mean-from-bounded-denominator:meanLimit	5	0	0	41
+T	recipe:mean-from-bounded-denominator:meanLimit	5	0	0	42
+T	recipe:mean-from-bounded-denominator:meanLimit	1	47	5	43
+T	recipe:mean-from-bounded-denominator:meanLimit	4	13	0	48
+T	recipe:mean-from-bounded-denominator:meanLimit	1	41	6	51
+T	recipe:mean-from-bounded-denominator:meanLimit	6	0	0	56
+T	recipe:mean-from-bounded-denominator:meanLimit	1	2	7	58
+T	recipe:mean-from-bounded-denominator:meanLimit	5	0	0	63
+T	recipe:mean-from-bounded-denominator:meanLimit	5	0	0	64
+T	recipe:mean-from-bounded-denominator:meanLimit	2	0	8	65
+T	recipe:mean-from-bounded-denominator:meanLimit	4	15	0	67
+T	recipe:mean-from-bounded-denominator:meanLimit	1	23	9	72
+T	recipe:mean-from-bounded-denominator:meanLimit	6	0	0	77
+T	recipe:mean-from-bounded-denominator:meanLimit	4	13	0	79
+T	recipe:mean-from-bounded-denominator:meanLimit	1	47	10	82
+T	recipe:mean-from-bounded-denominator:meanLimit	4	13	0	87
+T	recipe:mean-from-bounded-denominator:meanLimit	1	41	11	90
+T	recipe:mean-from-bounded-denominator:meanLimit	4	13	0	96
+T	recipe:mean-from-bounded-denominator:meanLimit	1	41	12	99
+T	recipe:mean-from-bounded-denominator:meanLimit	6	0	0	104
+T	recipe:mean-from-bounded-denominator:meanLimit	6	0	0	105
+T	recipe:mean-from-bounded-denominator:meanLimit	2	0	13	107
+T	recipe:mean-from-bounded-denominator:meanLimit	6	0	0	115
+T	recipe:mean-from-bounded-denominator:meanLimit	1	4	14	117
+T	recipe:mean-from-bounded-denominator:meanLimit	1	30	15	123
+T	recipe:mean-from-bounded-denominator:meanLimit	2	0	16	134
+N	recipe:mean-from-bounded-denominator:meanLimit	1	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator:meanLimit	2	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator:meanLimit	3	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator:meanLimit	4	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:meanLimit	5	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:meanLimit	6	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:meanLimit	7	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:meanLimit	8	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:meanLimit	9	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator:meanLimit	10	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator:meanLimit	11	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:meanLimit	12	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:meanLimit	13	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator:meanLimit	14	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator:meanLimit	15	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator:meanLimit	16	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator:meanLimit	17	18	8	9	0	bind
+N	recipe:mean-from-bounded-denominator:meanLimit	18	13	17	10	0	of
+N	recipe:mean-from-bounded-denominator:meanLimit	19	13	18	11	0	of
+N	recipe:mean-from-bounded-denominator:meanLimit	20	13	19	12	0	of
+N	recipe:mean-from-bounded-denominator:meanLimit	21	13	5	6	0	of
+N	recipe:mean-from-bounded-denominator:meanLimit	22	17	21	7	20	of
+N	recipe:mean-from-bounded-denominator:meanLimit	23	21	22	13	0	of
+N	recipe:mean-from-bounded-denominator:meanLimit	24	21	15	16	0	complement
+N	recipe:mean-from-bounded-denominator:meanLimit	25	22	14	23	24	times
+N	recipe:mean-from-bounded-denominator:meanLimit	26	22	2	1	3	times
+N	recipe:mean-from-bounded-denominator:meanLimit	27	22	4	26	25	plus
+L	recipe:mean-from-bounded-denominator:meanLimit	0	0	0	0
+P	recipe:mean-from-bounded-denominator:meanGuard	15	2	
+T	recipe:mean-from-bounded-denominator:meanGuard	5	0	0	0
+T	recipe:mean-from-bounded-denominator:meanGuard	5	0	0	1
+T	recipe:mean-from-bounded-denominator:meanGuard	1	30	1	2
+T	recipe:mean-from-bounded-denominator:meanGuard	5	0	0	13
+T	recipe:mean-from-bounded-denominator:meanGuard	2	0	2	14
+T	recipe:mean-from-bounded-denominator:meanGuard	1	32	3	27
+T	recipe:mean-from-bounded-denominator:meanGuard	2	0	4	31
+T	recipe:mean-from-bounded-denominator:meanGuard	6	0	0	45
+T	recipe:mean-from-bounded-denominator:meanGuard	6	0	0	46
+T	recipe:mean-from-bounded-denominator:meanGuard	1	32	5	48
+T	recipe:mean-from-bounded-denominator:meanGuard	5	0	0	52
+T	recipe:mean-from-bounded-denominator:meanGuard	2	0	6	53
+T	recipe:mean-from-bounded-denominator:meanGuard	1	25	7	63
+T	recipe:mean-from-bounded-denominator:meanGuard	2	0	8	68
+T	recipe:mean-from-bounded-denominator:meanGuard	6	0	0	73
+T	recipe:mean-from-bounded-denominator:meanGuard	6	0	0	74
+T	recipe:mean-from-bounded-denominator:meanGuard	1	46	9	76
+T	recipe:mean-from-bounded-denominator:meanGuard	2	0	10	83
+N	recipe:mean-from-bounded-denominator:meanGuard	1	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator:meanGuard	2	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator:meanGuard	3	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator:meanGuard	4	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator:meanGuard	5	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator:meanGuard	6	58	0	0	0	meanLimit
+N	recipe:mean-from-bounded-denominator:meanGuard	7	25	0	0	0	less
+N	recipe:mean-from-bounded-denominator:meanGuard	8	58	0	0	0	total
+N	recipe:mean-from-bounded-denominator:meanGuard	9	46	0	0	0	gather
+N	recipe:mean-from-bounded-denominator:meanGuard	10	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:meanGuard	11	22	7	6	8	less
+N	recipe:mean-from-bounded-denominator:meanGuard	12	22	3	2	4	and
+N	recipe:mean-from-bounded-denominator:meanGuard	13	21	1	12	0	complement
+N	recipe:mean-from-bounded-denominator:meanGuard	14	22	5	13	11	and
+N	recipe:mean-from-bounded-denominator:meanGuard	15	22	9	14	10	gather
+L	recipe:mean-from-bounded-denominator:meanGuard	0	0	0	0
+P	recipe:mean-from-bounded-denominator:checkedTotal	4	2	
+T	recipe:mean-from-bounded-denominator:checkedTotal	2	0	1	0
+T	recipe:mean-from-bounded-denominator:checkedTotal	1	2	2	10
+T	recipe:mean-from-bounded-denominator:checkedTotal	2	0	3	15
+N	recipe:mean-from-bounded-denominator:checkedTotal	1	58	0	0	0	meanGuard
+N	recipe:mean-from-bounded-denominator:checkedTotal	2	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:checkedTotal	3	58	0	0	0	total
+N	recipe:mean-from-bounded-denominator:checkedTotal	4	22	2	1	3	plus
+P	recipe:mean-from-bounded-denominator:arrayHasAtoms	15	2	
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	5	0	0	0
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	1	30	1	1
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	2	0	2	12
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	6	0	0	24
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	1	32	3	26
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	5	0	0	30
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	5	0	0	31
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	2	0	4	32
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	4	15	0	34
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	1	25	5	39
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	6	0	0	43
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	4	13	0	45
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	5	0	0	48
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	1	33	6	49
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	3	12	0	53
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	6	0	0	59
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	4	13	0	61
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	1	41	7	64
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	6	0	0	69
+T	recipe:mean-from-bounded-denominator:arrayHasAtoms	2	0	8	71
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	1	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	2	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	3	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	4	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	5	25	0	0	0	less
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	6	33	0	0	0	min
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	7	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	8	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	9	12	6	0	0	insert
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	10	18	4	5	0	bind
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	11	13	10	9	0	of
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	12	13	11	7	0	of
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	13	21	1	2	0	complement
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	14	21	12	8	0	of
+N	recipe:mean-from-bounded-denominator:arrayHasAtoms	15	22	3	13	14	and
+L	recipe:mean-from-bounded-denominator:arrayHasAtoms	0	0	0	0
+P	recipe:mean-from-bounded-denominator:scanLength	10	2	
+T	recipe:mean-from-bounded-denominator:scanLength	2	0	1	0
+T	recipe:mean-from-bounded-denominator:scanLength	1	4	2	12
+T	recipe:mean-from-bounded-denominator:scanLength	2	0	3	18
+T	recipe:mean-from-bounded-denominator:scanLength	1	32	4	32
+T	recipe:mean-from-bounded-denominator:scanLength	2	0	5	36
+T	recipe:mean-from-bounded-denominator:scanLength	1	25	6	38
+T	recipe:mean-from-bounded-denominator:scanLength	2	0	7	43
+N	recipe:mean-from-bounded-denominator:scanLength	1	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator:scanLength	2	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator:scanLength	3	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-bounded-denominator:scanLength	4	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator:scanLength	5	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator:scanLength	6	25	0	0	0	less
+N	recipe:mean-from-bounded-denominator:scanLength	7	58	0	0	0	checkedTotal
+N	recipe:mean-from-bounded-denominator:scanLength	8	22	6	5	7	less
+N	recipe:mean-from-bounded-denominator:scanLength	9	22	4	3	8	and
+N	recipe:mean-from-bounded-denominator:scanLength	10	22	2	1	9	times
+L	recipe:mean-from-bounded-denominator:scanLength	0	0	0	0
+P	recipe:mean-from-bounded-denominator:ends	6	2	
+T	recipe:mean-from-bounded-denominator:ends	1	68	1	0
+T	recipe:mean-from-bounded-denominator:ends	2	0	2	13
+T	recipe:mean-from-bounded-denominator:ends	1	41	3	24
+T	recipe:mean-from-bounded-denominator:ends	2	0	4	32
+N	recipe:mean-from-bounded-denominator:ends	1	68	0	0	0	numpy.cumsum
+N	recipe:mean-from-bounded-denominator:ends	2	58	0	0	0	scanLength
+N	recipe:mean-from-bounded-denominator:ends	3	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator:ends	4	58	0	0	0	counts
+N	recipe:mean-from-bounded-denominator:ends	5	22	3	2	4	reshape
+N	recipe:mean-from-bounded-denominator:ends	6	21	1	5	0	numpy.cumsum
+P	recipe:mean-from-bounded-denominator:sites	11	2	
+T	recipe:mean-from-bounded-denominator:sites	1	28	1	0
+T	recipe:mean-from-bounded-denominator:sites	1	42	2	10
+T	recipe:mean-from-bounded-denominator:sites	2	0	3	15
+T	recipe:mean-from-bounded-denominator:sites	1	2	4	28
+T	recipe:mean-from-bounded-denominator:sites	2	0	5	33
+T	recipe:mean-from-bounded-denominator:sites	1	4	6	46
+T	recipe:mean-from-bounded-denominator:sites	2	0	7	52
+N	recipe:mean-from-bounded-denominator:sites	1	28	0	0	0	increment
+N	recipe:mean-from-bounded-denominator:sites	2	42	0	0	0	iota
+N	recipe:mean-from-bounded-denominator:sites	3	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator:sites	4	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator:sites	5	58	0	0	0	checkedTotal
+N	recipe:mean-from-bounded-denominator:sites	6	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator:sites	7	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-bounded-denominator:sites	8	22	6	5	7	times
+N	recipe:mean-from-bounded-denominator:sites	9	22	4	3	8	plus
+N	recipe:mean-from-bounded-denominator:sites	10	21	2	9	0	iota
+N	recipe:mean-from-bounded-denominator:sites	11	21	1	10	0	increment
+P	recipe:mean-from-bounded-denominator:indices	4	2	
+T	recipe:mean-from-bounded-denominator:indices	2	0	1	0
+T	recipe:mean-from-bounded-denominator:indices	1	90	2	5
+T	recipe:mean-from-bounded-denominator:indices	2	0	3	24
+N	recipe:mean-from-bounded-denominator:indices	1	58	0	0	0	ends
+N	recipe:mean-from-bounded-denominator:indices	2	90	0	0	0	numpy.searchsorted
+N	recipe:mean-from-bounded-denominator:indices	3	58	0	0	0	sites
+N	recipe:mean-from-bounded-denominator:indices	4	22	2	1	3	numpy.searchsorted
+P	recipe:mean-from-bounded-denominator:denominator	7	2	
+T	recipe:mean-from-bounded-denominator:denominator	2	0	1	0
+T	recipe:mean-from-bounded-denominator:denominator	1	41	2	13
+T	recipe:mean-from-bounded-denominator:denominator	2	0	3	21
+T	recipe:mean-from-bounded-denominator:denominator	1	46	4	29
+T	recipe:mean-from-bounded-denominator:denominator	2	0	5	36
+N	recipe:mean-from-bounded-denominator:denominator	1	58	0	0	0	checkedTotal
+N	recipe:mean-from-bounded-denominator:denominator	2	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator:denominator	3	58	0	0	0	indices
+N	recipe:mean-from-bounded-denominator:denominator	4	46	0	0	0	gather
+N	recipe:mean-from-bounded-denominator:denominator	5	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator:denominator	6	22	4	3	5	gather
+N	recipe:mean-from-bounded-denominator:denominator	7	22	2	1	6	reshape
+P	recipe:mean-from-bounded-denominator:quotient	4	2	
+T	recipe:mean-from-bounded-denominator:quotient	2	0	1	0
+T	recipe:mean-from-bounded-denominator:quotient	1	5	2	10
+T	recipe:mean-from-bounded-denominator:quotient	2	0	3	17
+N	recipe:mean-from-bounded-denominator:quotient	1	58	0	0	0	numerator
+N	recipe:mean-from-bounded-denominator:quotient	2	5	0	0	0	divide
+N	recipe:mean-from-bounded-denominator:quotient	3	58	0	0	0	denominator
+N	recipe:mean-from-bounded-denominator:quotient	4	22	2	1	3	divide
+P	adapter:mean-from-bounded-denominator	3	1	
+T	adapter:mean-from-bounded-denominator	1	0	1	0
+T	adapter:mean-from-bounded-denominator	4	53	0	6
+T	adapter:mean-from-bounded-denominator	2	0	2	11
+N	adapter:mean-from-bounded-denominator	1	0	0	0	0	right
+N	adapter:mean-from-bounded-denominator	2	11	0	3	0	_
+N	adapter:mean-from-bounded-denominator	3	53	1	2	0	rank
+L	adapter:mean-from-bounded-denominator	0	2	0	9218868437227405312
+L	adapter:mean-from-bounded-denominator	1	0	1	4607182418800017408
+L	adapter:mean-from-bounded-denominator	2	2	0	9218868437227405312
 P	recipe:transpose-numpy-alias	1	1	
 T	recipe:transpose-numpy-alias	1	93	1	0
 N	recipe:transpose-numpy-alias	1	93	0	0	0	numpy.transpose
@@ -5418,3 +5970,103 @@ T	control:authored	1	3	1	27
 T	control:authored	3	102	0	33
 N	control:authored	1	3	0	0	0	minus
 N	control:authored	2	13	1	1	0	of
+P	control:average-bare-monad	1	1	
+T	control:average-bare-monad	1	83	1	0
+N	control:average-bare-monad	1	83	0	0	0	numpy.average
+P	control:average-bare-dyad	1	1	
+T	control:average-bare-dyad	1	83	1	0
+N	control:average-bare-dyad	1	83	0	0	0	numpy.average
+P	control:average-mean-bare-monad	1	1	
+T	control:average-mean-bare-monad	1	71	1	0
+N	control:average-mean-bare-monad	1	71	0	0	0	numpy.mean
+P	control:average-mean-bare-dyad	1	1	
+T	control:average-mean-bare-dyad	1	71	1	0
+N	control:average-mean-bare-dyad	1	71	0	0	0	numpy.mean
+P	control:average-first-monad	2	1	
+T	control:average-first-monad	1	83	2	0
+N	control:average-first-monad	1	11	0	1	0	0
+N	control:average-first-monad	2	83	1	0	0	numpy.average
+L	control:average-first-monad	0	0	0	0
+P	control:average-first-dyad	2	1	
+T	control:average-first-dyad	1	83	2	0
+N	control:average-first-dyad	1	11	0	1	0	0
+N	control:average-first-dyad	2	83	1	0	0	numpy.average
+L	control:average-first-dyad	0	0	0	0
+P	control:average-mean-first-monad	2	1	
+T	control:average-mean-first-monad	1	71	2	0
+N	control:average-mean-first-monad	1	11	0	1	0	0
+N	control:average-mean-first-monad	2	71	1	0	0	numpy.mean
+L	control:average-mean-first-monad	0	0	0	0
+P	control:average-mean-first-dyad	2	1	
+T	control:average-mean-first-dyad	1	71	2	0
+N	control:average-mean-first-dyad	1	11	0	1	0	0
+N	control:average-mean-first-dyad	2	71	1	0	0	numpy.mean
+L	control:average-mean-first-dyad	0	0	0	0
+P	control:average-last-monad	2	1	
+T	control:average-last-monad	1	83	2	0
+N	control:average-last-monad	1	11	0	1	0	_1
+N	control:average-last-monad	2	83	1	0	0	numpy.average
+L	control:average-last-monad	0	1	-1	13830554455654793216
+P	control:average-last-dyad	2	1	
+T	control:average-last-dyad	1	83	2	0
+N	control:average-last-dyad	1	11	0	1	0	_1
+N	control:average-last-dyad	2	83	1	0	0	numpy.average
+L	control:average-last-dyad	0	1	-1	13830554455654793216
+P	control:average-mean-last-monad	2	1	
+T	control:average-mean-last-monad	1	71	2	0
+N	control:average-mean-last-monad	1	11	0	1	0	_1
+N	control:average-mean-last-monad	2	71	1	0	0	numpy.mean
+L	control:average-mean-last-monad	0	1	-1	13830554455654793216
+P	control:average-mean-last-dyad	2	1	
+T	control:average-mean-last-dyad	1	71	2	0
+N	control:average-mean-last-dyad	1	11	0	1	0	_1
+N	control:average-mean-last-dyad	2	71	1	0	0	numpy.mean
+L	control:average-mean-last-dyad	0	1	-1	13830554455654793216
+P	control:average-ranked-monad	4	1	
+T	control:average-ranked-monad	5	0	0	0
+T	control:average-ranked-monad	1	83	2	1
+T	control:average-ranked-monad	6	0	0	22
+T	control:average-ranked-monad	4	53	0	24
+T	control:average-ranked-monad	2	0	3	29
+N	control:average-ranked-monad	1	11	0	1	0	_1
+N	control:average-ranked-monad	2	83	1	0	0	numpy.average
+N	control:average-ranked-monad	3	11	1	1	0	2
+N	control:average-ranked-monad	4	53	2	3	0	rank
+L	control:average-ranked-monad	0	1	-1	13830554455654793216
+L	control:average-ranked-monad	1	1	2	4611686018427387904
+P	control:average-ranked-dyad	4	1	
+T	control:average-ranked-dyad	5	0	0	0
+T	control:average-ranked-dyad	1	83	2	1
+T	control:average-ranked-dyad	6	0	0	22
+T	control:average-ranked-dyad	4	53	0	24
+T	control:average-ranked-dyad	2	0	3	29
+N	control:average-ranked-dyad	1	11	0	1	0	_1
+N	control:average-ranked-dyad	2	83	1	0	0	numpy.average
+N	control:average-ranked-dyad	3	11	1	1	0	2
+N	control:average-ranked-dyad	4	53	2	3	0	rank
+L	control:average-ranked-dyad	0	1	-1	13830554455654793216
+L	control:average-ranked-dyad	1	1	2	4611686018427387904
+P	control:average-mean-ranked-monad	4	1	
+T	control:average-mean-ranked-monad	5	0	0	0
+T	control:average-mean-ranked-monad	1	71	2	1
+T	control:average-mean-ranked-monad	6	0	0	19
+T	control:average-mean-ranked-monad	4	53	0	21
+T	control:average-mean-ranked-monad	2	0	3	26
+N	control:average-mean-ranked-monad	1	11	0	1	0	_1
+N	control:average-mean-ranked-monad	2	71	1	0	0	numpy.mean
+N	control:average-mean-ranked-monad	3	11	1	1	0	2
+N	control:average-mean-ranked-monad	4	53	2	3	0	rank
+L	control:average-mean-ranked-monad	0	1	-1	13830554455654793216
+L	control:average-mean-ranked-monad	1	1	2	4611686018427387904
+P	control:average-mean-ranked-dyad	4	1	
+T	control:average-mean-ranked-dyad	5	0	0	0
+T	control:average-mean-ranked-dyad	1	71	2	1
+T	control:average-mean-ranked-dyad	6	0	0	19
+T	control:average-mean-ranked-dyad	4	53	0	21
+T	control:average-mean-ranked-dyad	2	0	3	26
+N	control:average-mean-ranked-dyad	1	11	0	1	0	_1
+N	control:average-mean-ranked-dyad	2	71	1	0	0	numpy.mean
+N	control:average-mean-ranked-dyad	3	11	1	1	0	2
+N	control:average-mean-ranked-dyad	4	53	2	3	0	rank
+L	control:average-mean-ranked-dyad	0	1	-1	13830554455654793216
+L	control:average-mean-ranked-dyad	1	1	2	4611686018427387904

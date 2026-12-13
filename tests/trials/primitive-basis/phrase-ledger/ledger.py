@@ -167,25 +167,41 @@ def requests_for(ordinary, scientific, symbols, config):
     return requests
 
 
-def trial_steps(trial, arguments):
-    """Read the stages after the selected fixture's input assignments."""
+def trial_source(filename):
+    """Expand the verb aliases with the CLI's own frontend."""
     sys.path.insert(0, str(ROOT / "bin"))
     try:
         from mojj_prompt import expand_verbs
     finally:
         sys.path.pop(0)
 
-    text = (HERE.parent / trial["file"]).read_text()
+    text = (HERE.parent / filename).read_text(encoding="utf-8")
     declarations, *blocks = re.split(r"(?m)(?=^source is )", text)
     aliases = {}
     for line in declarations.splitlines():
         if line:
             name, source = line.split(" is ", 1)
             aliases[name] = expand_verbs(source, aliases)
-    assignments = re.findall(r"(?m)^(\w+) is (.+)$", blocks[trial["block"]])
+    return aliases, blocks, expand_verbs
+
+
+def trial_steps(trial, arguments):
+    """Read the stages after the selected fixture's input assignments."""
+    aliases, blocks, expand_verbs = trial_source(trial["file"])
+    block = blocks[trial["block"]]
+    if "display_result" in trial:
+        body, result, reference = block.strip().rsplit("\n", 2)
+        if " is " in result or " is " in reference:
+            raise ValueError(f"Expected trailing derived and native displays: {trial}")
+    else:
+        body = block
+    assignments = re.findall(r"(?m)^(\w+) is (.+)$", body)
     if {name for name, _ in assignments[:len(arguments)]} != set(arguments):
         raise ValueError(f"Fixture inputs differ from recipe inputs: {trial}")
-    return [[name, expand_verbs(source, aliases)] for name, source in assignments[len(arguments):]]
+    stages = [[name, expand_verbs(source, aliases)] for name, source in assignments[len(arguments):]]
+    if "display_result" in trial:
+        stages.append([trial["display_result"], expand_verbs(result, aliases)])
+    return stages
 
 
 def typed_body(source, declaration):
@@ -246,7 +262,12 @@ def resolve_recipes(recipes):
             return resolved[name]
         recipe = by_id[name].copy()
         if "trial" in recipe:
-            recipe["steps"] = trial_steps(recipe["trial"], recipe["arguments"])
+            trial = recipe["trial"]
+            if "verb" in trial:
+                aliases, _, _ = trial_source(trial["file"])
+                recipe["phrase"] = aliases[trial["verb"]]
+            else:
+                recipe["steps"] = trial_steps(trial, recipe["arguments"])
         if "extends" in recipe:
             parent = resolve(recipe["extends"], (*visiting, name))
             if recipe["arguments"] != parent.get("arguments"):
@@ -648,8 +669,20 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
     unresolved = [t["id"] for t in targets if t["proposal"] in
                   {Status.BOUNDED.value, Status.UNCOVERED.value}]
     unresolved_values = [name for name in unresolved if name not in value_certificates]
-    controls = [{**c, "leaves": sorted(leaves.expression(asts["control:" + c["id"]], c["valence"]))}
-                for c in config["controls"]]
+    controls = []
+    for control in config["controls"]:
+        ast = asts["control:" + control["id"]]
+        expected_error = control.get("expected_leaf_error")
+        try:
+            bill = sorted(leaves.expression(ast, control["valence"]))
+        except ValueError as error:
+            if str(error) != expected_error:
+                raise
+            bill = []
+        else:
+            if expected_error:
+                raise ValueError(f"Control {control['id']} now has a leaf bill")
+        controls.append({**control, "leaves": bill})
     r = {recipe["id"]: set(recipe["leaves"]) for recipe in recipes}
     unions = {"gather+tally": sorted(r["transpose-gather"] | r["leading-count"]),
               "take+tally": sorted(r["transpose-take"] | r["leading-count"]),
@@ -719,6 +752,14 @@ def markdown(data):
                          ("without_recipe_literals", "retained_without_recipe_literals"),
                          ("expanded", "proposal_leaves")):
         lines.append(f"| {label} | {data['counts'][count]} | {fixed_axis[label]} | {combined[label]} |")
+    lines += ["", "## NumPy average comparison controls", "",
+              "These parser bills accompany native value and admission counterexamples. "
+              "The controls do not contribute leaves to any proposal.", "",
+              "| Expression | Valence | Billed leaves or admission |", "| --- | --- | --- |"]
+    for control in data["controls"]:
+        if control.get("comparison"):
+            bill = control.get("expected_leaf_error") or ", ".join(f"`{leaf}`" for leaf in control["leaves"])
+            lines.append(f"| `{control['phrase']}` | {control['valence']} | {bill} |")
     lines += ["", "## Every canonical target", "",
               "`proposal` withholds both arms of square, double, tally and transpose.",
               "A bounded substitution remains an unresolved whole-domain target. Literal families",
@@ -774,7 +815,7 @@ def replay_source(config):
     return "\n".join(lines) + "\n"
 
 
-def manifest_sources(recipes):
+def manifest_sources(recipes, control_evidence=()):
     sources = ["src/mojj/_syntax.mojo", "src/mojj/_scientific_names.mojo",
                "src/mojj/numpy_unary.mojo", "src/mojj/array_modifiers.mojo",
                "src/mojj/_verb_base.mojo", "src/mojj/_atomic.mojo", "src/mojj/nouns.mojo",
@@ -798,6 +839,7 @@ def manifest_sources(recipes):
         if "typed_replay" in recipe:
             evidence = [*evidence, recipe["typed_replay"]["file"]]
         sources.extend(str((HERE / path).resolve(strict=True).relative_to(ROOT)) for path in evidence)
+    sources.extend(str((HERE / path).resolve(strict=True).relative_to(ROOT)) for path in control_evidence)
     return sorted(set(sources))
 
 
@@ -821,7 +863,7 @@ def main():
     recipe_file = HERE / "recipes.json"
     recipe_bytes = recipe_file.read_bytes()
     config = json.loads(recipe_bytes)
-    sources = manifest_sources(config["recipes"])
+    sources = manifest_sources(config["recipes"], config["control_evidence"])
     hashes = source_hashes(ROOT, sources)
     if hashes[str(recipe_file.relative_to(ROOT))] != sha(recipe_bytes):
         raise SystemExit("Ledger recipes changed during generation. Rerun with stable inputs.")

@@ -1,6 +1,7 @@
 """Focused census/leaf controls; ledger.py --check separately reruns Mojo."""
 import json
 from pathlib import Path
+import runpy
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -32,7 +33,7 @@ class LedgerControls(unittest.TestCase):
                         primitive_verb_spellings=230, modifier_spellings=26,
                         sugar_spellings=5, sugar_targets=7, target_rows=220,
                         baseline_leaves=205, withheld_targets=8, retained_without_recipe_literals=197,
-                        proposal_leaves=200, unresolved_value_targets=8, unresolved_proposal_targets=10)
+                        proposal_leaves=201, unresolved_value_targets=8, unresolved_proposal_targets=10)
         for key, count in expected.items():
             self.assertEqual(self.data["counts"][key], count, key)
         self.assertEqual(len(self.targets), len(self.data["targets"]))
@@ -77,6 +78,7 @@ class LedgerControls(unittest.TestCase):
                     "leading-count-no-append": 5, "mean-from-leading-count": 7,
                     "checked-copy": 27, "mean-from-checked-copy": 29,
                     "transpose-gather": 13, "transpose-take": 12, "transpose-numpy-alias": 1,
+                    "copy-uniform-assembly": 12, "mean-from-bounded-denominator": 27,
                     "transpose-packed": 16, "transpose-gather-monad": 21, "transpose-gather-dyad": 26,
                     "fixed-axis-flipud": 3, "fixed-axis-fliplr": 3, "conjugate-via-real": 1}
         self.assertEqual(set(self.recipes), set(expected))
@@ -91,10 +93,10 @@ class LedgerControls(unittest.TestCase):
         self.assertIn("RAVEL_APPEND/M", self.data["proposal_leaves"])
         self.assertEqual(self.targets["TALLY/D"]["proposal"], ledger.Status.BOUNDED.value)
         self.assertEqual(self.targets["TRANSPOSE/D"]["proposal"], ledger.Status.BOUNDED.value)
-        for arm in "MD":
+        for arm, recipe_count in (("M", 1), ("D", 2)):
             target = self.targets["mean/" + arm]
             self.assertEqual(target["proposal"], ledger.Status.BOUNDED.value)
-            self.assertEqual(len(target["recipes"]), 1)
+            self.assertEqual(len(target["recipes"]), recipe_count)
             self.assertEqual(target["unresolved_dependencies"], ["TALLY/" + arm])
         self.assertEqual(set(self.data["unresolved_proposal_targets"]),
                          set(self.config["withheld"]) | {"mean/M", "mean/D"})
@@ -106,7 +108,7 @@ class LedgerControls(unittest.TestCase):
     def test_conditional_fixed_axis_flip_union(self):
         result = self.data["conditional_fixed_axis"]
         self.assertEqual(result["counts"], {"baseline": 204, "without_recipe_literals": 196,
-                                            "expanded": 198})
+                                            "expanded": 199})
         expected = {"NUMPY_FLIP/M", "modifier/AXIS/M"}
         for name, axis in (("flipud", 0), ("fliplr", 1)):
             recipe = self.recipes["fixed-axis-" + name]
@@ -116,7 +118,7 @@ class LedgerControls(unittest.TestCase):
         self.assertEqual(set(result["leaves"]), expected | {"literal/Bool/scalar/0", "literal/Bool/scalar/1"})
         combined = self.data["conditional_named_delegations"]
         self.assertEqual(combined["counts"], {"baseline": 203, "without_recipe_literals": 195,
-                                              "expanded": 197})
+                                              "expanded": 198})
         self.assertEqual(set(combined["targets"]), set(result["targets"]) | {"numpy_conjugate/M"})
         self.assertEqual(set(combined["leaves"]), set(result["leaves"]) | {"numpy_real/M"})
         self.assertEqual(self.recipes["conjugate-via-real"]["leaves"], ["numpy_real/M"])
@@ -126,6 +128,7 @@ class LedgerControls(unittest.TestCase):
         rank = {"modifier/RANK/D",
                 "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000"}
         for name, body_count in {"checked-copy": 25, "mean-from-checked-copy": 27,
+                                 "mean-from-bounded-denominator": 25,
                                  "transpose-gather-dyad": 24}.items():
             recipe = self.recipes[name]
             self.assertEqual(recipe["form"], "staged")
@@ -137,8 +140,78 @@ class LedgerControls(unittest.TestCase):
                          - set(self.recipes["checked-copy"]["leaves"]),
                          {"DIVIDE/D", "modifier/INSERT/D"})
         self.assertEqual(set(self.data["proposal_recipe_literals"]),
-                         {"literal/Bool/scalar/0", "literal/Bool/vector[2]/0,0"}
+                         {"literal/Bool/scalar/0", "literal/Bool/vector[2]/0,0",
+                          "literal/Int64/vector[2]/0,-1"}
                          | {leaf for leaf in rank if leaf.startswith("literal/")})
+
+    def test_mean_denominator_matches_typed_replay(self):
+        recipe = self.recipes["mean-from-bounded-denominator"]
+        numerator, *denominator, quotient = recipe["steps"]
+        self.assertEqual(numerator, ["numerator", "controls (plus insert) source"])
+        self.assertEqual(quotient, ["quotient", "numerator divide denominator"])
+        runner = runpy.run_path(str(self.directory.parent / "mean-dyad-bounded.py"))
+        typed_steps = runner["steps"](recipe["trial"]["file"], 3)
+        self.assertEqual(denominator, [list(step) for step in typed_steps])
+        body = ledger.staged_leaves({**recipe, "steps": denominator}, self.asts, self.leaves)
+        self.assertEqual(len(body), 23)
+        self.assertEqual(set(recipe["body_leaves"]) - body, {"DIVIDE/D", "modifier/INSERT/D"})
+        self.assertEqual(self.controls["mean-dyad"], ["DIVIDE/D", "PLUS/D", "TALLY/D", "modifier/INSERT/D"])
+        self.assertEqual(recipe["rank_adapter"], "right rank _ 1 _")
+        source = (self.directory.parent / "mean-dyad-bounded.mojo").read_text().splitlines()
+        self.assertIn("comptime Bounded = Fork[Insert[Plus], Divide, Rank[Denominator[True], Int.MAX, 1, Int.MAX]]",
+                      source)
+        self.assertIn("comptime Legacy = Fork[Insert[Plus], Divide, Rank[Denominator[False], Int.MAX, 1, Int.MAX]]",
+                      source)
+        start = source.index("struct Denominator[bounded: Bool](Verb):")
+        end = next(index for index in range(start + 1, len(source)) if source[index].startswith("comptime "))
+        denominator_verb = source[start:end]
+        dyad = denominator_verb.index("    def dyad(x: Noun, y: Noun) raises -> Noun:")
+        end_dyad = denominator_verb.index("    @staticmethod", dyad + 1)
+        self.assertEqual(denominator_verb[dyad + 1:end_dyad], [
+            "        comptime if Self.bounded:",
+            "            return bounded_denominator(x, y)",
+            "        else:",
+            "            return legacy_denominator(x, y)",
+            "",
+        ])
+        self.assertFalse(recipe.get("value_certified"))
+
+    def test_uniform_copy_matches_authored_phrase_and_adds_one_literal(self):
+        recipe = self.recipes["copy-uniform-assembly"]
+        self.assertEqual(recipe["form"], "callable")
+        self.assertEqual(recipe["adapter_leaves"], [])
+        source = (self.directory.parent / "copy-assembly-rank.mojo").read_text()
+        self.assertIn("comptime DIRECT = " + json.dumps(recipe["phrase"]), source.splitlines())
+        self.assertEqual(set(recipe["leaves"]), {
+            "DROP/D", "HEAD/D", "LAMINATE/M", "RAVEL_APPEND/D", "RAVEL_APPEND/M",
+            "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "TIMES/D", "modifier/INSERT/M",
+            "modifier/RANK/D", "literal/Int64/scalar/2", "literal/Int64/vector[2]/0,-1",
+        })
+        self.assertEqual(set(recipe["leaves"]) - set(self.data["baseline_leaves"]),
+                         {"literal/Int64/vector[2]/0,-1"})
+        self.assertFalse(recipe.get("value_certified"))
+
+    def test_numpy_average_comparison_bills_stay_outside_proposal(self):
+        controls = {c["id"]: c for c in self.data["controls"] if c.get("comparison")}
+        self.assertEqual(len(controls), 16)
+        for mode, literal in (("bare", None), ("first", "literal/Bool/scalar/0"),
+                              ("last", "literal/Int64/scalar/-1"), ("ranked", "literal/Int64/scalar/-1")):
+            for name, identity, arm in (("average", "NUMPY_AVERAGE", "M"), ("average", "NUMPY_AVERAGE", "D"),
+                                        ("average-mean", "NUMPY_MEAN", "M"), ("average-mean", "NUMPY_MEAN", "D")):
+                valence = "monad" if arm == "M" else "dyad"
+                control = controls[f"{name}-{mode}-{valence}"]
+                if (identity, arm) == ("NUMPY_MEAN", "D"):
+                    self.assertEqual(control["expected_leaf_error"], "Unsupported valence NUMPY_MEAN/D")
+                    self.assertEqual(control["leaves"], [])
+                    continue
+                expected = {f"{identity}/{arm}"}
+                if literal:
+                    expected.update({f"modifier/AXIS/{arm}", literal})
+                if mode == "ranked":
+                    expected.update({f"modifier/RANK/{arm}", "literal/Int64/scalar/2"})
+                self.assertEqual(set(control["leaves"]), expected)
+                self.assertEqual(self.targets[f"{identity}/{arm}"]["proposal"], ledger.Status.RETAINED.value)
+        self.assertNotIn("literal/Int64/scalar/-1", self.data["proposal_leaves"])
 
     def test_certified_monadic_values_preserve_original_sugar_dependencies(self):
         tally = self.recipes["leading-count-no-append"]
@@ -181,12 +254,13 @@ class LedgerControls(unittest.TestCase):
 
     def test_manifest_pins_recipe_evidence_and_direct_runtime_dependencies(self):
         manifest = json.loads((self.directory / "outputs/manifest.json").read_bytes())
-        sources = ledger.manifest_sources(self.config["recipes"])
+        sources = ledger.manifest_sources(self.config["recipes"], self.config["control_evidence"])
         self.assertEqual(set(manifest["sources"]), set(sources))
         self.assertTrue({
             "src/mojj/numpy_flip.mojo", "src/mojj/numpy_permutations.mojo", "src/mojj/_numpy_layout.mojo",
             "src/mojj/array_modifiers.mojo", "src/mojj/_verb_base.mojo", "src/mojj/nouns.mojo",
             "src/mojj/_noun_storage.mojo", "src/mojj/numpy_unary.mojo", "src/mojj/_unary_word.mojo",
+            "src/mojj/numpy_average.mojo", "src/mojj/_mapped_numpy_sum.mojo", "src/mojj/numpy_reductions.mojo",
         } <= set(sources))
         for recipe in self.config["recipes"]:
             for path in recipe["evidence"]:

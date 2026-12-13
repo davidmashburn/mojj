@@ -57,9 +57,10 @@ Three gaps keep these results from establishing a whole-language basis:
 The [phrase ledger](phrase-ledger/README.md) splits valences and expands
 sugar against the actual parser. It has 220 target rows and 205 baseline
 leaves. The eight-arm experiment retains 197 before recipe literals, and
-its expanded witness and adapter union has 200 leaves. The [named delegation
+its expanded witness and adapter union has 201 leaves. Uniform copy adds
+its Int64 rank vector to the earlier 200-leaf union. The [named delegation
 calculation](phrase-ledger/README.md#conditional-named-delegation) reduces the
-baseline to 203 and the expanded experiment to 197 if the fixed-axis flips
+baseline to 203 and the expanded experiment to 198 if the fixed-axis flips
 and Float64 conjugation delegate while preserving their public names and
 checker behavior. Ten whole-substitution gaps remain in the
 experiment. Monadic tally and mean have certified numeric replacements on
@@ -81,7 +82,9 @@ for their own public targets. [Exact leaf unions](phrase-ledger/outputs/ledger.m
 | --- | --- | --- |
 | `square`, `double` | Reflex and guarded Boolean compositions match direct dense-noun outcomes. An atomic `bind plus` wrapper restores the arithmetic monads' rank. [Arithmetic and Boolean trials](square-double.md) | Whole-noun Boolean composition changes operand ranks. Direct atomic rank lift changes a valid empty-frame outcome. Nested compositions can admit the original names while rejecting inline definitions, and diagnostics can differ. |
 | `tally` and `mean` | The five-leaf tally monad and seven-leaf mean monad preserve canonical dense numeric outcomes and monadic rank. [Tally and mean argument](tally-mean.md) | Parser depth, descriptions and intermediate allocations distinguish inline substitutes. Dyadic mean needs the copy behavior of its denominator. |
-| `copy` (tally D) | A 25-leaf staged cell validates and broadcasts counts, searches cumulative ends, and gathers source cells. Two more leaves supply the rank specification exercised by a typed wrapper. [Checked copy](copy-checked.md) | Dense Int64 positions impose a byte bound that native Bool results can avoid. The tested inline expansions exceed parser capacity. Mean D uses the same stages and adds division and the addition table, for 29 leaves with the rank specification. |
+| `copy` (tally D) | A 25-leaf staged cell validates and broadcasts counts, searches cumulative ends, and gathers source cells. Two more leaves supply the rank specification. A 12-leaf callable phrase assembles repeated rows for uniform counts. [Checked copy](copy-checked.md) · [Uniform copy](copy-assembly-rank.md) | Checked copy's dense Int64 positions impose a byte bound that native Bool results can avoid. Uniform copy has the native logical data width on its domain. Unequal counts can collide after padding, and rank may reject empty prototypes or retain a cell descriptor per source item even at zero volume. |
+| `mean` D | The mean-specific denominator bills 23 leaves. The addition table and division bring the staged body to 25, and rank on the denominator brings it to 27. [Staged dyadic mean](mean-dyad-bounded.md) | Logical Int64 scan and position lengths fit within the successful Float64 result byte count. The pinned List can double scan capacity beyond signed bytes. Source sequencing, typed rank, allocation and error diagnostics bound the witness. |
+| `numpy.average` | The unweighted monad uses the same kernel as `numpy.mean` on their common accepted domain. The weighted dyad has its own contract. [Counterexamples and bills](numpy-average-mean.md) | Empty explicit-axis outputs and bare rank or byte admission differ. Both monads and weighted average D stay in the retained basis. |
 | `transpose` | The packed monad uses 16 staged leaves and a retained NumPy permutation. Independent gather uses 21 for M and 24 for D, plus two for the dyadic rank specification. The dyad handles signed partial-axis controls and duplicates. [Packed trial](transpose-basis-packed.mojj) · [Gather trials](transpose-basis-cells.mojj) · [Typed replay](transpose_basis_cells.mojo) | The NumPy alias alone rejects rank 65 and some legal empty shapes. Staged forms need temporaries and can accept malformed typed storage rejected natively. Rank lifting around the dyadic stages is demonstrated in a typed wrapper. |
 | `reverse` | [Leading-axis mirror](reverse-2d.mojj) and [rank-two axis swap](swapaxes-rank2.mojj) are fixed-control witnesses. | General cyclic rotation requires arbitrary signed controls. |
 

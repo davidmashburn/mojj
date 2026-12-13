@@ -34,4 +34,4 @@ transpose gather and take: 48 exact comparisons each
 take domain: 27 nonempty and 21 empty inputs
 adverse controls: comparator sensitivity, copy length/negative counts, Boolean rejection
 registry examples: dot, sum, mean, reshape monad, curtail monad, average dyad, literal dtypes
-expanded ledger: 12 exact comparisons across the added recipe bodies
+expanded ledger: 14 exact comparisons across the added recipe bodies

@@ -92,17 +92,19 @@ exercises application to the actual cell body.
 
 Withholding both arms of square, double, tally and transpose leaves **197**
 baseline leaves. The union of retained leaves and the eight-arm experiment's
-recipes, including rank adapters, has **200** enumerated leaves. The
-additions are the Bool scalar `0`, the Bool vector `[0,0]`, and the Float64
-rank vector `[∞,1,∞]`, written `_ 1 _` in Mojj. The copy stages account for
-the two Bool literals and the adapters share the rank vector.
+recipes, including rank adapters, has **201** enumerated leaves. The earlier
+200-leaf union adds Bool scalar `0`, Bool vector `[0,0]`, and the shared
+Float64 rank vector `[∞,1,∞]`, written `_ 1 _` in Mojj. Uniform copy also
+bills the Int64 rank vector `[0,-1]`, written `0 _1`. Its other literal,
+Int64 scalar `2`, is already in the baseline.
 
 | Target | Recorded evidence | Outstanding boundary |
 | --- | --- | --- |
 | Square and double M | One billed leaf each for reflex direct calls. Two each with atomic monadic rank via `bind plus`. | Overflow diagnostics, parser depth, and typed `ArrayGrad` for square. |
 | Square and double D | Two billed leaves each for direct Boolean outcomes. | Composition changes operand rank. Atomic rank lift can validate a prototype even where the native dyad has no pairs. |
 | Tally M and mean M | Five and seven leaves, certified for canonical dense monadic numeric evaluation and monadic rank. The mean certificate resolves the tally dependency in that scope. | Parser depth, expression descriptions and extra rank allocations still distinguish substitution. Exceptional optimizer-path checks use the pinned arm64 macOS build. |
-| Copy D and mean D | 25 and 27 leaves for staged bodies, plus two leaves each for their shared rank specification. | Dense Int64 positions may exceed the byte bound of a representable Bool result. Typed rank lifting wraps the staged copy cell. |
+| Copy D | Checked copy uses 25 staged leaves and two rank leaves. A callable 12-leaf [uniform-copy phrase](../copy-assembly-rank.md) uses ranked assembly. | Checked copy can exceed the logical Int64 position byte bound for a Bool result. Uniform copy relies on equal converted counts, representable sizes and rank allocation. Padding, empty prototypes and cell descriptors limit its use. |
+| Mean D | The [mean-specific denominator](../mean-dyad-bounded.md) uses 23 leaves. The complete staged body uses 25 and the denominator rank adds two. The earlier ranked checked-copy mean uses 29. | The Float64 result bounds the logical Int64 scan and position sizes on successful native calls. List capacity doubling can exceed signed byte arithmetic. The typed fork applies rank only to the denominator. A single callable source substitution remains open. |
 | Transpose M | One retained NumPy alias on restricted inputs, 16 leaves for staged packing around that alias, and 21 for independent staged gather. | The unwrapped NumPy alias rejects rank 65 and some huge empty shapes. Staged forms add allocations and bypass validation of malformed typed storage. |
 | Transpose D | 24 leaves for a staged cell with signed partial-axis controls, plus two for the rank specification. | Materialized rank-by-atom and axis-by-control grids impose representation bounds. The typed wrapper supplies rank lifting. Malformed-storage rejection can differ. |
 
@@ -122,6 +124,12 @@ monadic one is resolved by a certified value substitution. The parser admits
 native tally and mean inside 12 and 11 enclosing compositions respectively
 where their inline recipes exceed its AST depth limit.
 
+`numpy.average` M, weighted `numpy.average` D, and `numpy.mean` M remain
+separate retained leaves. The [negative controls](../numpy-average-mean.md)
+show empty-output and bare layout admission differences despite the shared
+unweighted kernel. Their parser bills are comparison evidence outside the
+recipe union.
+
 ### Conditional named delegation
 
 `numpy.flip axis 0` and `numpy.flip axis 1` use the same native kernels as
@@ -135,7 +143,7 @@ input directly, but admits symbolic derivative where `numpy.real` does not.
 | --- | ---: | ---: | ---: |
 | Baseline | 205 | 204 | 203 |
 | Retained before recipe literals | 197 | 196 | 195 |
-| Expanded witnesses and adapters | 200 | 198 | 197 |
+| Expanded witnesses and adapters | 201 | 199 | 198 |
 
 The first two populations gain Bool `0` from the fixed-axis forms. The
 expanded population already contains it. All three targets remain retained
@@ -158,6 +166,9 @@ pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/squ
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose_basis_cells.mojo
 pixi run python3 -B tests/trials/primitive-basis/copy-checked.py --audit
 pixi run python3 -B tests/trials/primitive-basis/copy-checked.py
+pixi run python3 -B tests/trials/primitive-basis/mean-dyad-bounded.py
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/copy-assembly-rank.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/numpy-average-mean.mojo
 python3 -B tests/trials/primitive-basis/flip-fixed-axis.py
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-fixed-axis.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/real-conjugate.mojo
