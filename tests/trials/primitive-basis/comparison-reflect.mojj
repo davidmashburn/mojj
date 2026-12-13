@@ -1,0 +1,30 @@
+greater_via_less is less reflex
+ge_via_le is less_equal reflex
+
+source is 2 3 reshape 0 2 4 1 3 5
+lhs is 1 4
+lhs greater_via_less source
+lhs gt source
+lhs > source
+
+source is 2 3 reshape 0 2 4 1 3 5
+rhs is 2.0 3.0
+source ge_via_le rhs
+source ge rhs
+source >: rhs
+
+source is 0.0 _0.0 0.99999999999997 0.99999999999994 1.00000000000006
+1.0 greater_via_less source
+1.0 greater source
+
+source is 0.0 _0.0 0.99999999999997 0.99999999999994 1.00000000000006
+source ge_via_le 1.0
+source greater_equal 1.0
+
+source is 2 0 3 reshape 0.0
+1 2 greater_via_less source
+1 2 greater source
+
+source is 0 3 reshape 0
+source (ge_via_le rank 1) source
+source (greater_equal rank 1) source
