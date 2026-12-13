@@ -1,0 +1,30 @@
+integerCounts is curtail of shape of (ravel reshape (0 0 bind reshape))
+isAtom is (0 bind equal) of head of shape of shape
+items is (head of shape) plus isAtom
+hasAtoms is (0 bind less) of (min insert) of shape
+
+source is 2 2 reshape 3 5 7 11
+controls is 2 0
+
+numerator is controls (plus insert) source
+
+counts is integerCounts controls
+scalarSource is isAtom source
+scalarControls is isAtom controls
+sourceItems is items source
+scalarFactor is increment (scalarControls times decrement sourceItems)
+bothArrays is complement (scalarSource or scalarControls)
+lengthGuard is (bothArrays and (sourceItems unequal items controls)) gather 0
+total is lengthGuard plus scalarFactor times plus insert counts
+meanLimit is (sourceItems times scalarControls) plus (items controls) times complement scalarControls
+meanGuard is ((complement (scalarSource and scalarControls)) and (meanLimit less total)) gather 0
+checkedTotal is meanGuard plus total
+arrayHasAtoms is (complement scalarSource) and hasAtoms source
+scanLength is sourceItems times arrayHasAtoms and 0 less checkedTotal
+ends is numpy.cumsum scanLength reshape counts
+sites is increment iota scalarSource plus checkedTotal times arrayHasAtoms
+indices is ends numpy.searchsorted sites
+denominator is checkedTotal reshape indices gather source
+
+numerator divide denominator
+controls mean source
