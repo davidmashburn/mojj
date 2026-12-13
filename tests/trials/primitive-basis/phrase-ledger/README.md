@@ -92,19 +92,21 @@ exercises application to the actual cell body.
 
 Withholding both arms of square, double, tally and transpose leaves **197**
 baseline leaves. The union of retained leaves and the eight-arm experiment's
-recipes, including rank adapters, has **201** enumerated leaves. The earlier
-200-leaf union adds Bool scalar `0`, Bool vector `[0,0]`, and the shared
-Float64 rank vector `[∞,1,∞]`, written `_ 1 _` in Mojj. Uniform copy also
-bills the Int64 rank vector `[0,-1]`, written `0 _1`. Its other literal,
-Int64 scalar `2`, is already in the baseline.
+regular witnesses, including every alternative and its rank adapter, has
+**201** enumerated leaves. It adds Bool scalar `0`, Bool vector `[0,0]`,
+the shared Float64 rank vector `[∞,1,∞]` written `_ 1 _`, and uniform
+copy's Int64 rank vector `[0,-1]` written `0 _1`. The new constructed-zero
+alternatives use append D and the Bool scalar `0` already in this union.
+The older stages remain in the menu and still bill the Bool vector.
 
 | Target | Recorded evidence | Outstanding boundary |
 | --- | --- | --- |
 | Square and double M | One billed leaf each for reflex direct calls. Two each with atomic monadic rank via `bind plus`. | Overflow diagnostics, parser depth, and typed `ArrayGrad` for square. |
 | Square and double D | Two billed leaves each for direct Boolean outcomes. | Composition changes operand rank. Atomic rank lift can validate a prototype even where the native dyad has no pairs. |
 | Tally M and mean M | Five and seven leaves, certified for canonical dense monadic numeric evaluation and monadic rank. The mean certificate resolves the tally dependency in that scope. | Parser depth, expression descriptions and extra rank allocations still distinguish substitution. Exceptional optimizer-path checks use the pinned arm64 macOS build. |
-| Copy D | Checked copy uses 25 staged leaves and two rank leaves. A callable 12-leaf [uniform-copy phrase](../copy-assembly-rank.md) uses ranked assembly. | Checked copy can exceed the logical Int64 position byte bound for a Bool result. Uniform copy relies on equal converted counts, representable sizes and rank allocation. Padding, empty prototypes and cell descriptors limit its use. |
-| Mean D | The [mean-specific denominator](../mean-dyad-bounded.md) uses 23 leaves. The complete staged body uses 25 and the denominator rank adds two. The earlier ranked checked-copy mean uses 29. | The Float64 result bounds the logical Int64 scan and position sizes on successful native calls. List capacity doubling can exceed signed byte arithmetic. The typed fork applies rank only to the denominator. A single callable source substitution remains open. |
+| Copy D | Checked copy uses 25 staged leaves or 24 with constructed zero, plus two rank leaves. A callable 12-leaf [uniform-copy phrase](../copy-assembly-rank.md) uses ranked assembly. | Checked copy can exceed the logical Int64 position byte bound for a Bool result. Uniform copy relies on equal converted counts, representable sizes and rank allocation. Padding, empty prototypes and cell descriptors limit its use. |
+| Mean D | The [mean-specific denominator](../mean-dyad-bounded.md) uses 23 leaves with either zero shape. The complete staged body uses 25 and the denominator rank adds two. The ranked checked-copy mean uses 29 or 28 with constructed zero. | The Float64 result bounds the logical Int64 scan and position sizes on successful native calls. List capacity doubling can exceed signed byte arithmetic. The typed fork applies rank only to the denominator. A single callable source substitution remains open. |
+| Greater D and greater-equal D | `less reflex` and `less_equal reflex` each bill one retained dyadic leaf. The [comparison trial](../comparison-reflect.md) covers direct agreement and shape rejection. | Inline reflection reverses shape diagnostics, changes monadic admission or behavior, and loses the empty-insert identities. Both public dyads remain retained. |
 | Transpose M | One retained NumPy alias on restricted inputs, 16 leaves for staged packing around that alias, and 21 for independent staged gather. | The unwrapped NumPy alias rejects rank 65 and some huge empty shapes. Staged forms add allocations and bypass validation of malformed typed storage. |
 | Transpose D | 24 leaves for a staged cell with signed partial-axis controls, plus two for the rank specification. | Materialized rank-by-atom and axis-by-control grids impose representation bounds. The typed wrapper supplies rank lifting. Malformed-storage rejection can differ. |
 
@@ -130,6 +132,16 @@ show empty-output and bare layout admission differences despite the shared
 unweighted kernel. Their parser bills are comparison evidence outside the
 recipe union.
 
+The ledger resolves the constructed-zero stages through the transformation
+used by the [trial runner](../copy-literal.py) at `55ed07a`. In the guarded
+denominator, append D replaces the Bool vector and leaves the standalone bill
+at 23. The separate [selection audit](../phrase-selection/README.md) still
+enumerates minima on its `3470d06` pin. On that historical staged menu the
+[constructed-zero trial](../copy-literal.md) reports 199, 197 and 196
+if both chosen bodies switch, for delegations off, flips, and flips plus
+conjugation respectively. The current all-witness union and its conditional
+profiles are unions over a different menu.
+
 ### Conditional named delegation
 
 `numpy.flip axis 0` and `numpy.flip axis 1` use the same native kernels as
@@ -139,17 +151,26 @@ The Float64 identity `numpy.conjugate` can delegate to `numpy.real`, a
 single already-retained meaning. `numpy.positive` also returns its Float64
 input directly, but admits symbolic derivative where `numpy.real` does not.
 
-| Population | Recorded | Both fixed-axis flips | Flips and conjugate |
-| --- | ---: | ---: | ---: |
-| Baseline | 205 | 204 | 203 |
-| Retained before recipe literals | 197 | 196 | 195 |
-| Expanded witnesses and adapters | 201 | 199 | 198 |
+The two comparison adapters from `79617ac` swap atoms after public atomic
+agreement. They retain the original agreement order, names, descriptions,
+monadic behavior, and empty-insert identities. Each adapter replaces one
+dyadic bill with a leaf already retained. The checked-in callable witnesses
+and the separate typed adapter model support the two distinct claims.
+
+| Population | Delegations off | Both fixed-axis flips | Flips and conjugate | Reflected pair only | All five |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 205 | 204 | 203 | 203 | 201 |
+| Retained before recipe literals | 197 | 196 | 195 | 195 | 193 |
+| Expanded witnesses and adapters | 201 | 199 | 198 | 199 | 196 |
 
 The first two populations gain Bool `0` from the fixed-axis forms. The
-expanded population already contains it. All three targets remain retained
-in the primary census. The scenario assumes preserving public spellings,
-descriptions and parser admission. Inline expansion of 22 balanced fixed-axis
-calls reaches the 64-node parser limit that the original expression fits.
+expanded population already contains it. All five targets remain retained
+in the primary census. Each profile assumes preserved public operations and
+admission. Inline expansion of 22 balanced fixed-axis calls can exceed the
+64-node parser limit that the original expression fits. Empty insertion
+distinguishes the comparison phrases even when diagnostic text is outside
+the equivalence rule. These conditional bills leave the whole-language basis
+and its minimum size open.
 
 ## Reproduction
 

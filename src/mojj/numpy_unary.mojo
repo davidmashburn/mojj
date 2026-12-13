@@ -178,16 +178,6 @@ struct _Positive(ScalarOp):
         return "positive"
 
 
-struct _Conjugate(ScalarOp):
-    @staticmethod
-    def apply(x: Float64) -> Float64:
-        return x
-
-    @staticmethod
-    def describe() -> String:
-        return "conjugate"
-
-
 struct _Real(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -269,7 +259,8 @@ comptime _WordSinc = _UnaryWord["numpy_sinc", _Sinc]
 comptime _WordSpacing = _UnaryWord["numpy_spacing", _Spacing]
 comptime _WordNanToNum = _UnaryWord["numpy_nan_to_num", _NanToNum]
 comptime _WordAngle = _UnaryWord["numpy_angle", _Angle]
-comptime _WordConjugate = _UnaryWord["numpy_conjugate", _Conjugate]
+# On Float64 nouns conjugation shares the real kernel.
+comptime _WordConjugate = _UnaryWord["numpy_conjugate", _Real]
 comptime _WordReal = _UnaryWord["numpy_real", _Real]
 comptime _WordImag = _UnaryWord["numpy_imag", _Imag]
 comptime _WordNumpyI0 = _UnaryWord["numpy_i0", I0]

@@ -4656,6 +4656,710 @@ N	adapter:mean-from-checked-copy	3	53	1	2	0	rank
 L	adapter:mean-from-checked-copy	0	2	0	9218868437227405312
 L	adapter:mean-from-checked-copy	1	0	1	4607182418800017408
 L	adapter:mean-from-checked-copy	2	2	0	9218868437227405312
+P	recipe:checked-copy-constructed-zero:zeroShape	4	2	
+T	recipe:checked-copy-constructed-zero:zeroShape	2	0	1	0
+T	recipe:checked-copy-constructed-zero:zeroShape	1	43	2	2
+T	recipe:checked-copy-constructed-zero:zeroShape	2	0	3	9
+N	recipe:checked-copy-constructed-zero:zeroShape	1	11	0	1	0	0
+N	recipe:checked-copy-constructed-zero:zeroShape	2	43	0	0	0	append
+N	recipe:checked-copy-constructed-zero:zeroShape	3	11	1	1	0	0
+N	recipe:checked-copy-constructed-zero:zeroShape	4	22	2	1	3	append
+L	recipe:checked-copy-constructed-zero:zeroShape	0	0	0	0
+L	recipe:checked-copy-constructed-zero:zeroShape	1	0	0	0
+P	recipe:checked-copy-constructed-zero:emptySeed	4	2	
+T	recipe:checked-copy-constructed-zero:emptySeed	2	0	1	0
+T	recipe:checked-copy-constructed-zero:emptySeed	1	41	2	10
+T	recipe:checked-copy-constructed-zero:emptySeed	2	0	3	18
+N	recipe:checked-copy-constructed-zero:emptySeed	1	58	0	0	0	zeroShape
+N	recipe:checked-copy-constructed-zero:emptySeed	2	41	0	0	0	reshape
+N	recipe:checked-copy-constructed-zero:emptySeed	3	58	0	0	0	controls
+N	recipe:checked-copy-constructed-zero:emptySeed	4	22	2	1	3	reshape
+P	recipe:checked-copy-constructed-zero:counts	10	2	
+T	recipe:checked-copy-constructed-zero:counts	1	50	1	0
+T	recipe:checked-copy-constructed-zero:counts	1	41	2	8
+T	recipe:checked-copy-constructed-zero:counts	5	0	0	14
+T	recipe:checked-copy-constructed-zero:counts	5	0	0	15
+T	recipe:checked-copy-constructed-zero:counts	1	43	3	16
+T	recipe:checked-copy-constructed-zero:counts	2	0	4	22
+T	recipe:checked-copy-constructed-zero:counts	6	0	0	30
+T	recipe:checked-copy-constructed-zero:counts	1	41	5	32
+T	recipe:checked-copy-constructed-zero:counts	2	0	6	40
+T	recipe:checked-copy-constructed-zero:counts	6	0	0	49
+N	recipe:checked-copy-constructed-zero:counts	1	50	0	0	0	curtail
+N	recipe:checked-copy-constructed-zero:counts	2	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:counts	3	43	0	0	0	ravel
+N	recipe:checked-copy-constructed-zero:counts	4	58	0	0	0	controls
+N	recipe:checked-copy-constructed-zero:counts	5	41	0	0	0	reshape
+N	recipe:checked-copy-constructed-zero:counts	6	58	0	0	0	emptySeed
+N	recipe:checked-copy-constructed-zero:counts	7	21	3	4	0	ravel
+N	recipe:checked-copy-constructed-zero:counts	8	22	5	7	6	reshape
+N	recipe:checked-copy-constructed-zero:counts	9	21	2	8	0	shape
+N	recipe:checked-copy-constructed-zero:counts	10	21	1	9	0	curtail
+P	recipe:checked-copy-constructed-zero:scalarSource	11	2	
+T	recipe:checked-copy-constructed-zero:scalarSource	5	0	0	0
+T	recipe:checked-copy-constructed-zero:scalarSource	5	0	0	1
+T	recipe:checked-copy-constructed-zero:scalarSource	2	0	1	2
+T	recipe:checked-copy-constructed-zero:scalarSource	4	15	0	4
+T	recipe:checked-copy-constructed-zero:scalarSource	1	23	2	9
+T	recipe:checked-copy-constructed-zero:scalarSource	6	0	0	14
+T	recipe:checked-copy-constructed-zero:scalarSource	4	13	0	16
+T	recipe:checked-copy-constructed-zero:scalarSource	1	47	3	19
+T	recipe:checked-copy-constructed-zero:scalarSource	4	13	0	24
+T	recipe:checked-copy-constructed-zero:scalarSource	1	41	4	27
+T	recipe:checked-copy-constructed-zero:scalarSource	4	13	0	33
+T	recipe:checked-copy-constructed-zero:scalarSource	1	41	5	36
+T	recipe:checked-copy-constructed-zero:scalarSource	6	0	0	41
+T	recipe:checked-copy-constructed-zero:scalarSource	2	0	6	43
+N	recipe:checked-copy-constructed-zero:scalarSource	1	11	0	1	0	0
+N	recipe:checked-copy-constructed-zero:scalarSource	2	23	0	0	0	equal
+N	recipe:checked-copy-constructed-zero:scalarSource	3	47	0	0	0	head
+N	recipe:checked-copy-constructed-zero:scalarSource	4	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:scalarSource	5	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:scalarSource	6	58	0	0	0	source
+N	recipe:checked-copy-constructed-zero:scalarSource	7	18	1	2	0	bind
+N	recipe:checked-copy-constructed-zero:scalarSource	8	13	7	3	0	of
+N	recipe:checked-copy-constructed-zero:scalarSource	9	13	8	4	0	of
+N	recipe:checked-copy-constructed-zero:scalarSource	10	13	9	5	0	of
+N	recipe:checked-copy-constructed-zero:scalarSource	11	21	10	6	0	of
+L	recipe:checked-copy-constructed-zero:scalarSource	0	0	0	0
+P	recipe:checked-copy-constructed-zero:sourceItems	9	2	
+T	recipe:checked-copy-constructed-zero:sourceItems	5	0	0	0
+T	recipe:checked-copy-constructed-zero:sourceItems	1	47	1	1
+T	recipe:checked-copy-constructed-zero:sourceItems	4	13	0	6
+T	recipe:checked-copy-constructed-zero:sourceItems	5	0	0	9
+T	recipe:checked-copy-constructed-zero:sourceItems	1	43	2	10
+T	recipe:checked-copy-constructed-zero:sourceItems	4	15	0	17
+T	recipe:checked-copy-constructed-zero:sourceItems	2	0	3	22
+T	recipe:checked-copy-constructed-zero:sourceItems	6	0	0	23
+T	recipe:checked-copy-constructed-zero:sourceItems	4	13	0	25
+T	recipe:checked-copy-constructed-zero:sourceItems	1	41	4	28
+T	recipe:checked-copy-constructed-zero:sourceItems	6	0	0	33
+T	recipe:checked-copy-constructed-zero:sourceItems	2	0	5	35
+N	recipe:checked-copy-constructed-zero:sourceItems	1	47	0	0	0	head
+N	recipe:checked-copy-constructed-zero:sourceItems	2	43	0	0	0	append
+N	recipe:checked-copy-constructed-zero:sourceItems	3	11	0	1	0	1
+N	recipe:checked-copy-constructed-zero:sourceItems	4	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:sourceItems	5	58	0	0	0	source
+N	recipe:checked-copy-constructed-zero:sourceItems	6	19	2	3	0	bind
+N	recipe:checked-copy-constructed-zero:sourceItems	7	13	1	6	0	of
+N	recipe:checked-copy-constructed-zero:sourceItems	8	13	7	4	0	of
+N	recipe:checked-copy-constructed-zero:sourceItems	9	21	8	5	0	of
+L	recipe:checked-copy-constructed-zero:sourceItems	0	0	1	4607182418800017408
+P	recipe:checked-copy-constructed-zero:scalarFactor	18	2	
+T	recipe:checked-copy-constructed-zero:scalarFactor	1	28	1	0
+T	recipe:checked-copy-constructed-zero:scalarFactor	5	0	0	10
+T	recipe:checked-copy-constructed-zero:scalarFactor	5	0	0	11
+T	recipe:checked-copy-constructed-zero:scalarFactor	5	0	0	12
+T	recipe:checked-copy-constructed-zero:scalarFactor	2	0	2	13
+T	recipe:checked-copy-constructed-zero:scalarFactor	4	15	0	15
+T	recipe:checked-copy-constructed-zero:scalarFactor	1	23	3	20
+T	recipe:checked-copy-constructed-zero:scalarFactor	6	0	0	25
+T	recipe:checked-copy-constructed-zero:scalarFactor	4	13	0	27
+T	recipe:checked-copy-constructed-zero:scalarFactor	1	47	4	30
+T	recipe:checked-copy-constructed-zero:scalarFactor	4	13	0	35
+T	recipe:checked-copy-constructed-zero:scalarFactor	1	41	5	38
+T	recipe:checked-copy-constructed-zero:scalarFactor	4	13	0	44
+T	recipe:checked-copy-constructed-zero:scalarFactor	1	41	6	47
+T	recipe:checked-copy-constructed-zero:scalarFactor	6	0	0	52
+T	recipe:checked-copy-constructed-zero:scalarFactor	2	0	7	54
+T	recipe:checked-copy-constructed-zero:scalarFactor	6	0	0	62
+T	recipe:checked-copy-constructed-zero:scalarFactor	1	4	8	64
+T	recipe:checked-copy-constructed-zero:scalarFactor	1	27	9	70
+T	recipe:checked-copy-constructed-zero:scalarFactor	2	0	10	80
+N	recipe:checked-copy-constructed-zero:scalarFactor	1	28	0	0	0	increment
+N	recipe:checked-copy-constructed-zero:scalarFactor	2	11	0	1	0	0
+N	recipe:checked-copy-constructed-zero:scalarFactor	3	23	0	0	0	equal
+N	recipe:checked-copy-constructed-zero:scalarFactor	4	47	0	0	0	head
+N	recipe:checked-copy-constructed-zero:scalarFactor	5	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:scalarFactor	6	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:scalarFactor	7	58	0	0	0	controls
+N	recipe:checked-copy-constructed-zero:scalarFactor	8	4	0	0	0	times
+N	recipe:checked-copy-constructed-zero:scalarFactor	9	27	0	0	0	decrement
+N	recipe:checked-copy-constructed-zero:scalarFactor	10	58	0	0	0	sourceItems
+N	recipe:checked-copy-constructed-zero:scalarFactor	11	18	2	3	0	bind
+N	recipe:checked-copy-constructed-zero:scalarFactor	12	13	11	4	0	of
+N	recipe:checked-copy-constructed-zero:scalarFactor	13	13	12	5	0	of
+N	recipe:checked-copy-constructed-zero:scalarFactor	14	13	13	6	0	of
+N	recipe:checked-copy-constructed-zero:scalarFactor	15	21	14	7	0	of
+N	recipe:checked-copy-constructed-zero:scalarFactor	16	21	9	10	0	decrement
+N	recipe:checked-copy-constructed-zero:scalarFactor	17	22	8	15	16	times
+N	recipe:checked-copy-constructed-zero:scalarFactor	18	21	1	17	0	increment
+L	recipe:checked-copy-constructed-zero:scalarFactor	0	0	0	0
+P	recipe:checked-copy-constructed-zero:bothArrays	16	2	
+T	recipe:checked-copy-constructed-zero:bothArrays	1	30	1	0
+T	recipe:checked-copy-constructed-zero:bothArrays	2	0	2	11
+T	recipe:checked-copy-constructed-zero:bothArrays	1	31	3	24
+T	recipe:checked-copy-constructed-zero:bothArrays	5	0	0	27
+T	recipe:checked-copy-constructed-zero:bothArrays	5	0	0	28
+T	recipe:checked-copy-constructed-zero:bothArrays	2	0	4	29
+T	recipe:checked-copy-constructed-zero:bothArrays	4	15	0	31
+T	recipe:checked-copy-constructed-zero:bothArrays	1	23	5	36
+T	recipe:checked-copy-constructed-zero:bothArrays	6	0	0	41
+T	recipe:checked-copy-constructed-zero:bothArrays	4	13	0	43
+T	recipe:checked-copy-constructed-zero:bothArrays	1	47	6	46
+T	recipe:checked-copy-constructed-zero:bothArrays	4	13	0	51
+T	recipe:checked-copy-constructed-zero:bothArrays	1	41	7	54
+T	recipe:checked-copy-constructed-zero:bothArrays	4	13	0	60
+T	recipe:checked-copy-constructed-zero:bothArrays	1	41	8	63
+T	recipe:checked-copy-constructed-zero:bothArrays	6	0	0	68
+T	recipe:checked-copy-constructed-zero:bothArrays	2	0	9	70
+N	recipe:checked-copy-constructed-zero:bothArrays	1	30	0	0	0	complement
+N	recipe:checked-copy-constructed-zero:bothArrays	2	58	0	0	0	scalarSource
+N	recipe:checked-copy-constructed-zero:bothArrays	3	31	0	0	0	or
+N	recipe:checked-copy-constructed-zero:bothArrays	4	11	0	1	0	0
+N	recipe:checked-copy-constructed-zero:bothArrays	5	23	0	0	0	equal
+N	recipe:checked-copy-constructed-zero:bothArrays	6	47	0	0	0	head
+N	recipe:checked-copy-constructed-zero:bothArrays	7	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:bothArrays	8	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:bothArrays	9	58	0	0	0	controls
+N	recipe:checked-copy-constructed-zero:bothArrays	10	18	4	5	0	bind
+N	recipe:checked-copy-constructed-zero:bothArrays	11	13	10	6	0	of
+N	recipe:checked-copy-constructed-zero:bothArrays	12	13	11	7	0	of
+N	recipe:checked-copy-constructed-zero:bothArrays	13	13	12	8	0	of
+N	recipe:checked-copy-constructed-zero:bothArrays	14	21	13	9	0	of
+N	recipe:checked-copy-constructed-zero:bothArrays	15	22	3	2	14	or
+N	recipe:checked-copy-constructed-zero:bothArrays	16	21	1	15	0	complement
+L	recipe:checked-copy-constructed-zero:bothArrays	0	0	0	0
+P	recipe:checked-copy-constructed-zero:lengthGuard	18	2	
+T	recipe:checked-copy-constructed-zero:lengthGuard	5	0	0	0
+T	recipe:checked-copy-constructed-zero:lengthGuard	2	0	1	1
+T	recipe:checked-copy-constructed-zero:lengthGuard	1	32	2	12
+T	recipe:checked-copy-constructed-zero:lengthGuard	5	0	0	16
+T	recipe:checked-copy-constructed-zero:lengthGuard	2	0	3	17
+T	recipe:checked-copy-constructed-zero:lengthGuard	1	24	4	29
+T	recipe:checked-copy-constructed-zero:lengthGuard	5	0	0	37
+T	recipe:checked-copy-constructed-zero:lengthGuard	1	47	5	38
+T	recipe:checked-copy-constructed-zero:lengthGuard	4	13	0	43
+T	recipe:checked-copy-constructed-zero:lengthGuard	5	0	0	46
+T	recipe:checked-copy-constructed-zero:lengthGuard	1	43	6	47
+T	recipe:checked-copy-constructed-zero:lengthGuard	4	15	0	54
+T	recipe:checked-copy-constructed-zero:lengthGuard	2	0	7	59
+T	recipe:checked-copy-constructed-zero:lengthGuard	6	0	0	60
+T	recipe:checked-copy-constructed-zero:lengthGuard	4	13	0	62
+T	recipe:checked-copy-constructed-zero:lengthGuard	1	41	8	65
+T	recipe:checked-copy-constructed-zero:lengthGuard	6	0	0	70
+T	recipe:checked-copy-constructed-zero:lengthGuard	2	0	9	72
+T	recipe:checked-copy-constructed-zero:lengthGuard	6	0	0	80
+T	recipe:checked-copy-constructed-zero:lengthGuard	6	0	0	81
+T	recipe:checked-copy-constructed-zero:lengthGuard	1	46	10	83
+T	recipe:checked-copy-constructed-zero:lengthGuard	2	0	11	90
+N	recipe:checked-copy-constructed-zero:lengthGuard	1	58	0	0	0	bothArrays
+N	recipe:checked-copy-constructed-zero:lengthGuard	2	32	0	0	0	and
+N	recipe:checked-copy-constructed-zero:lengthGuard	3	58	0	0	0	sourceItems
+N	recipe:checked-copy-constructed-zero:lengthGuard	4	24	0	0	0	unequal
+N	recipe:checked-copy-constructed-zero:lengthGuard	5	47	0	0	0	head
+N	recipe:checked-copy-constructed-zero:lengthGuard	6	43	0	0	0	append
+N	recipe:checked-copy-constructed-zero:lengthGuard	7	11	0	1	0	1
+N	recipe:checked-copy-constructed-zero:lengthGuard	8	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:lengthGuard	9	58	0	0	0	controls
+N	recipe:checked-copy-constructed-zero:lengthGuard	10	46	0	0	0	gather
+N	recipe:checked-copy-constructed-zero:lengthGuard	11	11	1	1	0	0
+N	recipe:checked-copy-constructed-zero:lengthGuard	12	19	6	7	0	bind
+N	recipe:checked-copy-constructed-zero:lengthGuard	13	13	5	12	0	of
+N	recipe:checked-copy-constructed-zero:lengthGuard	14	13	13	8	0	of
+N	recipe:checked-copy-constructed-zero:lengthGuard	15	21	14	9	0	of
+N	recipe:checked-copy-constructed-zero:lengthGuard	16	22	4	3	15	unequal
+N	recipe:checked-copy-constructed-zero:lengthGuard	17	22	2	1	16	and
+N	recipe:checked-copy-constructed-zero:lengthGuard	18	22	10	17	11	gather
+L	recipe:checked-copy-constructed-zero:lengthGuard	0	0	1	4607182418800017408
+L	recipe:checked-copy-constructed-zero:lengthGuard	1	0	0	0
+P	recipe:checked-copy-constructed-zero:total	10	2	
+T	recipe:checked-copy-constructed-zero:total	2	0	1	0
+T	recipe:checked-copy-constructed-zero:total	1	2	2	12
+T	recipe:checked-copy-constructed-zero:total	2	0	3	17
+T	recipe:checked-copy-constructed-zero:total	1	4	4	30
+T	recipe:checked-copy-constructed-zero:total	1	2	5	36
+T	recipe:checked-copy-constructed-zero:total	3	12	0	41
+T	recipe:checked-copy-constructed-zero:total	2	0	6	48
+N	recipe:checked-copy-constructed-zero:total	1	58	0	0	0	lengthGuard
+N	recipe:checked-copy-constructed-zero:total	2	2	0	0	0	plus
+N	recipe:checked-copy-constructed-zero:total	3	58	0	0	0	scalarFactor
+N	recipe:checked-copy-constructed-zero:total	4	4	0	0	0	times
+N	recipe:checked-copy-constructed-zero:total	5	2	0	0	0	plus
+N	recipe:checked-copy-constructed-zero:total	6	58	0	0	0	counts
+N	recipe:checked-copy-constructed-zero:total	7	12	5	0	0	insert
+N	recipe:checked-copy-constructed-zero:total	8	21	7	6	0	insert
+N	recipe:checked-copy-constructed-zero:total	9	22	4	3	8	times
+N	recipe:checked-copy-constructed-zero:total	10	22	2	1	9	plus
+P	recipe:checked-copy-constructed-zero:arrayHasAtoms	15	2	
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	5	0	0	0
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	1	30	1	1
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	2	0	2	12
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	6	0	0	24
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	1	32	3	26
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	5	0	0	30
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	5	0	0	31
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	2	0	4	32
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	4	15	0	34
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	1	25	5	39
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	6	0	0	43
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	4	13	0	45
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	5	0	0	48
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	1	33	6	49
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	3	12	0	53
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	6	0	0	59
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	4	13	0	61
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	1	41	7	64
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	6	0	0	69
+T	recipe:checked-copy-constructed-zero:arrayHasAtoms	2	0	8	71
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	1	30	0	0	0	complement
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	2	58	0	0	0	scalarSource
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	3	32	0	0	0	and
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	4	11	0	1	0	0
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	5	25	0	0	0	less
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	6	33	0	0	0	min
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	7	41	0	0	0	shape
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	8	58	0	0	0	source
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	9	12	6	0	0	insert
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	10	18	4	5	0	bind
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	11	13	10	9	0	of
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	12	13	11	7	0	of
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	13	21	1	2	0	complement
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	14	21	12	8	0	of
+N	recipe:checked-copy-constructed-zero:arrayHasAtoms	15	22	3	13	14	and
+L	recipe:checked-copy-constructed-zero:arrayHasAtoms	0	0	0	0
+P	recipe:checked-copy-constructed-zero:scanLength	10	2	
+T	recipe:checked-copy-constructed-zero:scanLength	2	0	1	0
+T	recipe:checked-copy-constructed-zero:scanLength	1	4	2	12
+T	recipe:checked-copy-constructed-zero:scanLength	2	0	3	18
+T	recipe:checked-copy-constructed-zero:scanLength	1	32	4	32
+T	recipe:checked-copy-constructed-zero:scanLength	2	0	5	36
+T	recipe:checked-copy-constructed-zero:scanLength	1	25	6	38
+T	recipe:checked-copy-constructed-zero:scanLength	2	0	7	43
+N	recipe:checked-copy-constructed-zero:scanLength	1	58	0	0	0	sourceItems
+N	recipe:checked-copy-constructed-zero:scanLength	2	4	0	0	0	times
+N	recipe:checked-copy-constructed-zero:scanLength	3	58	0	0	0	arrayHasAtoms
+N	recipe:checked-copy-constructed-zero:scanLength	4	32	0	0	0	and
+N	recipe:checked-copy-constructed-zero:scanLength	5	11	0	1	0	0
+N	recipe:checked-copy-constructed-zero:scanLength	6	25	0	0	0	less
+N	recipe:checked-copy-constructed-zero:scanLength	7	58	0	0	0	total
+N	recipe:checked-copy-constructed-zero:scanLength	8	22	6	5	7	less
+N	recipe:checked-copy-constructed-zero:scanLength	9	22	4	3	8	and
+N	recipe:checked-copy-constructed-zero:scanLength	10	22	2	1	9	times
+L	recipe:checked-copy-constructed-zero:scanLength	0	0	0	0
+P	recipe:checked-copy-constructed-zero:ends	6	2	
+T	recipe:checked-copy-constructed-zero:ends	1	68	1	0
+T	recipe:checked-copy-constructed-zero:ends	2	0	2	13
+T	recipe:checked-copy-constructed-zero:ends	1	41	3	24
+T	recipe:checked-copy-constructed-zero:ends	2	0	4	32
+N	recipe:checked-copy-constructed-zero:ends	1	68	0	0	0	numpy.cumsum
+N	recipe:checked-copy-constructed-zero:ends	2	58	0	0	0	scanLength
+N	recipe:checked-copy-constructed-zero:ends	3	41	0	0	0	reshape
+N	recipe:checked-copy-constructed-zero:ends	4	58	0	0	0	counts
+N	recipe:checked-copy-constructed-zero:ends	5	22	3	2	4	reshape
+N	recipe:checked-copy-constructed-zero:ends	6	21	1	5	0	numpy.cumsum
+P	recipe:checked-copy-constructed-zero:sites	11	2	
+T	recipe:checked-copy-constructed-zero:sites	1	28	1	0
+T	recipe:checked-copy-constructed-zero:sites	1	42	2	10
+T	recipe:checked-copy-constructed-zero:sites	2	0	3	15
+T	recipe:checked-copy-constructed-zero:sites	1	2	4	28
+T	recipe:checked-copy-constructed-zero:sites	2	0	5	33
+T	recipe:checked-copy-constructed-zero:sites	1	4	6	39
+T	recipe:checked-copy-constructed-zero:sites	2	0	7	45
+N	recipe:checked-copy-constructed-zero:sites	1	28	0	0	0	increment
+N	recipe:checked-copy-constructed-zero:sites	2	42	0	0	0	iota
+N	recipe:checked-copy-constructed-zero:sites	3	58	0	0	0	scalarSource
+N	recipe:checked-copy-constructed-zero:sites	4	2	0	0	0	plus
+N	recipe:checked-copy-constructed-zero:sites	5	58	0	0	0	total
+N	recipe:checked-copy-constructed-zero:sites	6	4	0	0	0	times
+N	recipe:checked-copy-constructed-zero:sites	7	58	0	0	0	arrayHasAtoms
+N	recipe:checked-copy-constructed-zero:sites	8	22	6	5	7	times
+N	recipe:checked-copy-constructed-zero:sites	9	22	4	3	8	plus
+N	recipe:checked-copy-constructed-zero:sites	10	21	2	9	0	iota
+N	recipe:checked-copy-constructed-zero:sites	11	21	1	10	0	increment
+P	recipe:checked-copy-constructed-zero:indices	4	2	
+T	recipe:checked-copy-constructed-zero:indices	2	0	1	0
+T	recipe:checked-copy-constructed-zero:indices	1	90	2	5
+T	recipe:checked-copy-constructed-zero:indices	2	0	3	24
+N	recipe:checked-copy-constructed-zero:indices	1	58	0	0	0	ends
+N	recipe:checked-copy-constructed-zero:indices	2	90	0	0	0	numpy.searchsorted
+N	recipe:checked-copy-constructed-zero:indices	3	58	0	0	0	sites
+N	recipe:checked-copy-constructed-zero:indices	4	22	2	1	3	numpy.searchsorted
+P	recipe:checked-copy-constructed-zero:result	7	2	
+T	recipe:checked-copy-constructed-zero:result	2	0	1	0
+T	recipe:checked-copy-constructed-zero:result	1	41	2	6
+T	recipe:checked-copy-constructed-zero:result	2	0	3	14
+T	recipe:checked-copy-constructed-zero:result	1	46	4	22
+T	recipe:checked-copy-constructed-zero:result	2	0	5	29
+N	recipe:checked-copy-constructed-zero:result	1	58	0	0	0	total
+N	recipe:checked-copy-constructed-zero:result	2	41	0	0	0	reshape
+N	recipe:checked-copy-constructed-zero:result	3	58	0	0	0	indices
+N	recipe:checked-copy-constructed-zero:result	4	46	0	0	0	gather
+N	recipe:checked-copy-constructed-zero:result	5	58	0	0	0	source
+N	recipe:checked-copy-constructed-zero:result	6	22	4	3	5	gather
+N	recipe:checked-copy-constructed-zero:result	7	22	2	1	6	reshape
+P	adapter:checked-copy-constructed-zero	3	1	
+T	adapter:checked-copy-constructed-zero	1	0	1	0
+T	adapter:checked-copy-constructed-zero	4	53	0	6
+T	adapter:checked-copy-constructed-zero	2	0	2	11
+N	adapter:checked-copy-constructed-zero	1	0	0	0	0	right
+N	adapter:checked-copy-constructed-zero	2	11	0	3	0	_
+N	adapter:checked-copy-constructed-zero	3	53	1	2	0	rank
+L	adapter:checked-copy-constructed-zero	0	2	0	9218868437227405312
+L	adapter:checked-copy-constructed-zero	1	0	1	4607182418800017408
+L	adapter:checked-copy-constructed-zero	2	2	0	9218868437227405312
+P	recipe:mean-from-checked-copy-constructed-zero:numerator	5	2	
+T	recipe:mean-from-checked-copy-constructed-zero:numerator	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:numerator	5	0	0	9
+T	recipe:mean-from-checked-copy-constructed-zero:numerator	1	2	2	10
+T	recipe:mean-from-checked-copy-constructed-zero:numerator	3	12	0	15
+T	recipe:mean-from-checked-copy-constructed-zero:numerator	6	0	0	21
+T	recipe:mean-from-checked-copy-constructed-zero:numerator	2	0	3	23
+N	recipe:mean-from-checked-copy-constructed-zero:numerator	1	58	0	0	0	controls
+N	recipe:mean-from-checked-copy-constructed-zero:numerator	2	2	0	0	0	plus
+N	recipe:mean-from-checked-copy-constructed-zero:numerator	3	58	0	0	0	source
+N	recipe:mean-from-checked-copy-constructed-zero:numerator	4	12	2	0	0	insert
+N	recipe:mean-from-checked-copy-constructed-zero:numerator	5	22	4	1	3	insert
+P	recipe:mean-from-checked-copy-constructed-zero:zeroShape	4	2	
+T	recipe:mean-from-checked-copy-constructed-zero:zeroShape	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:zeroShape	1	43	2	2
+T	recipe:mean-from-checked-copy-constructed-zero:zeroShape	2	0	3	9
+N	recipe:mean-from-checked-copy-constructed-zero:zeroShape	1	11	0	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:zeroShape	2	43	0	0	0	append
+N	recipe:mean-from-checked-copy-constructed-zero:zeroShape	3	11	1	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:zeroShape	4	22	2	1	3	append
+L	recipe:mean-from-checked-copy-constructed-zero:zeroShape	0	0	0	0
+L	recipe:mean-from-checked-copy-constructed-zero:zeroShape	1	0	0	0
+P	recipe:mean-from-checked-copy-constructed-zero:emptySeed	4	2	
+T	recipe:mean-from-checked-copy-constructed-zero:emptySeed	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:emptySeed	1	41	2	10
+T	recipe:mean-from-checked-copy-constructed-zero:emptySeed	2	0	3	18
+N	recipe:mean-from-checked-copy-constructed-zero:emptySeed	1	58	0	0	0	zeroShape
+N	recipe:mean-from-checked-copy-constructed-zero:emptySeed	2	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy-constructed-zero:emptySeed	3	58	0	0	0	controls
+N	recipe:mean-from-checked-copy-constructed-zero:emptySeed	4	22	2	1	3	reshape
+P	recipe:mean-from-checked-copy-constructed-zero:counts	10	2	
+T	recipe:mean-from-checked-copy-constructed-zero:counts	1	50	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:counts	1	41	2	8
+T	recipe:mean-from-checked-copy-constructed-zero:counts	5	0	0	14
+T	recipe:mean-from-checked-copy-constructed-zero:counts	5	0	0	15
+T	recipe:mean-from-checked-copy-constructed-zero:counts	1	43	3	16
+T	recipe:mean-from-checked-copy-constructed-zero:counts	2	0	4	22
+T	recipe:mean-from-checked-copy-constructed-zero:counts	6	0	0	30
+T	recipe:mean-from-checked-copy-constructed-zero:counts	1	41	5	32
+T	recipe:mean-from-checked-copy-constructed-zero:counts	2	0	6	40
+T	recipe:mean-from-checked-copy-constructed-zero:counts	6	0	0	49
+N	recipe:mean-from-checked-copy-constructed-zero:counts	1	50	0	0	0	curtail
+N	recipe:mean-from-checked-copy-constructed-zero:counts	2	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:counts	3	43	0	0	0	ravel
+N	recipe:mean-from-checked-copy-constructed-zero:counts	4	58	0	0	0	controls
+N	recipe:mean-from-checked-copy-constructed-zero:counts	5	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy-constructed-zero:counts	6	58	0	0	0	emptySeed
+N	recipe:mean-from-checked-copy-constructed-zero:counts	7	21	3	4	0	ravel
+N	recipe:mean-from-checked-copy-constructed-zero:counts	8	22	5	7	6	reshape
+N	recipe:mean-from-checked-copy-constructed-zero:counts	9	21	2	8	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:counts	10	21	1	9	0	curtail
+P	recipe:mean-from-checked-copy-constructed-zero:scalarSource	11	2	
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	5	0	0	0
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	5	0	0	1
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	2	0	1	2
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	4	15	0	4
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	1	23	2	9
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	6	0	0	14
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	4	13	0	16
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	1	47	3	19
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	4	13	0	24
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	1	41	4	27
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	4	13	0	33
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	1	41	5	36
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	6	0	0	41
+T	recipe:mean-from-checked-copy-constructed-zero:scalarSource	2	0	6	43
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	1	11	0	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	2	23	0	0	0	equal
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	3	47	0	0	0	head
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	4	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	5	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	6	58	0	0	0	source
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	7	18	1	2	0	bind
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	8	13	7	3	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	9	13	8	4	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	10	13	9	5	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:scalarSource	11	21	10	6	0	of
+L	recipe:mean-from-checked-copy-constructed-zero:scalarSource	0	0	0	0
+P	recipe:mean-from-checked-copy-constructed-zero:sourceItems	9	2	
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	5	0	0	0
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	1	47	1	1
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	4	13	0	6
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	5	0	0	9
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	1	43	2	10
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	4	15	0	17
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	2	0	3	22
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	6	0	0	23
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	4	13	0	25
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	1	41	4	28
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	6	0	0	33
+T	recipe:mean-from-checked-copy-constructed-zero:sourceItems	2	0	5	35
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	1	47	0	0	0	head
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	2	43	0	0	0	append
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	3	11	0	1	0	1
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	4	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	5	58	0	0	0	source
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	6	19	2	3	0	bind
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	7	13	1	6	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	8	13	7	4	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:sourceItems	9	21	8	5	0	of
+L	recipe:mean-from-checked-copy-constructed-zero:sourceItems	0	0	1	4607182418800017408
+P	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	18	2	
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	28	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	5	0	0	10
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	5	0	0	11
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	5	0	0	12
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	2	0	2	13
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	4	15	0	15
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	23	3	20
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	6	0	0	25
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	4	13	0	27
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	47	4	30
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	4	13	0	35
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	41	5	38
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	4	13	0	44
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	41	6	47
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	6	0	0	52
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	2	0	7	54
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	6	0	0	62
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	4	8	64
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	27	9	70
+T	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	2	0	10	80
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	1	28	0	0	0	increment
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	2	11	0	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	3	23	0	0	0	equal
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	4	47	0	0	0	head
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	5	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	6	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	7	58	0	0	0	controls
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	8	4	0	0	0	times
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	9	27	0	0	0	decrement
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	10	58	0	0	0	sourceItems
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	11	18	2	3	0	bind
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	12	13	11	4	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	13	13	12	5	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	14	13	13	6	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	15	21	14	7	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	16	21	9	10	0	decrement
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	17	22	8	15	16	times
+N	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	18	21	1	17	0	increment
+L	recipe:mean-from-checked-copy-constructed-zero:scalarFactor	0	0	0	0
+P	recipe:mean-from-checked-copy-constructed-zero:bothArrays	16	2	
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	1	30	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	2	0	2	11
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	1	31	3	24
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	5	0	0	27
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	5	0	0	28
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	2	0	4	29
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	4	15	0	31
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	1	23	5	36
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	6	0	0	41
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	4	13	0	43
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	1	47	6	46
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	4	13	0	51
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	1	41	7	54
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	4	13	0	60
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	1	41	8	63
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	6	0	0	68
+T	recipe:mean-from-checked-copy-constructed-zero:bothArrays	2	0	9	70
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	1	30	0	0	0	complement
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	2	58	0	0	0	scalarSource
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	3	31	0	0	0	or
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	4	11	0	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	5	23	0	0	0	equal
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	6	47	0	0	0	head
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	7	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	8	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	9	58	0	0	0	controls
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	10	18	4	5	0	bind
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	11	13	10	6	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	12	13	11	7	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	13	13	12	8	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	14	21	13	9	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	15	22	3	2	14	or
+N	recipe:mean-from-checked-copy-constructed-zero:bothArrays	16	21	1	15	0	complement
+L	recipe:mean-from-checked-copy-constructed-zero:bothArrays	0	0	0	0
+P	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	18	2	
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	5	0	0	0
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	2	0	1	1
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	32	2	12
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	5	0	0	16
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	2	0	3	17
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	24	4	29
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	5	0	0	37
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	47	5	38
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	4	13	0	43
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	5	0	0	46
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	43	6	47
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	4	15	0	54
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	2	0	7	59
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	6	0	0	60
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	4	13	0	62
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	41	8	65
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	6	0	0	70
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	2	0	9	72
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	6	0	0	80
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	6	0	0	81
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	46	10	83
+T	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	2	0	11	90
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	58	0	0	0	bothArrays
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	2	32	0	0	0	and
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	3	58	0	0	0	sourceItems
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	4	24	0	0	0	unequal
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	5	47	0	0	0	head
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	6	43	0	0	0	append
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	7	11	0	1	0	1
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	8	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	9	58	0	0	0	controls
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	10	46	0	0	0	gather
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	11	11	1	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	12	19	6	7	0	bind
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	13	13	5	12	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	14	13	13	8	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	15	21	14	9	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	16	22	4	3	15	unequal
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	17	22	2	1	16	and
+N	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	18	22	10	17	11	gather
+L	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	0	0	1	4607182418800017408
+L	recipe:mean-from-checked-copy-constructed-zero:lengthGuard	1	0	0	0
+P	recipe:mean-from-checked-copy-constructed-zero:total	10	2	
+T	recipe:mean-from-checked-copy-constructed-zero:total	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:total	1	2	2	12
+T	recipe:mean-from-checked-copy-constructed-zero:total	2	0	3	17
+T	recipe:mean-from-checked-copy-constructed-zero:total	1	4	4	30
+T	recipe:mean-from-checked-copy-constructed-zero:total	1	2	5	36
+T	recipe:mean-from-checked-copy-constructed-zero:total	3	12	0	41
+T	recipe:mean-from-checked-copy-constructed-zero:total	2	0	6	48
+N	recipe:mean-from-checked-copy-constructed-zero:total	1	58	0	0	0	lengthGuard
+N	recipe:mean-from-checked-copy-constructed-zero:total	2	2	0	0	0	plus
+N	recipe:mean-from-checked-copy-constructed-zero:total	3	58	0	0	0	scalarFactor
+N	recipe:mean-from-checked-copy-constructed-zero:total	4	4	0	0	0	times
+N	recipe:mean-from-checked-copy-constructed-zero:total	5	2	0	0	0	plus
+N	recipe:mean-from-checked-copy-constructed-zero:total	6	58	0	0	0	counts
+N	recipe:mean-from-checked-copy-constructed-zero:total	7	12	5	0	0	insert
+N	recipe:mean-from-checked-copy-constructed-zero:total	8	21	7	6	0	insert
+N	recipe:mean-from-checked-copy-constructed-zero:total	9	22	4	3	8	times
+N	recipe:mean-from-checked-copy-constructed-zero:total	10	22	2	1	9	plus
+P	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	15	2	
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	5	0	0	0
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	1	30	1	1
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	2	0	2	12
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	6	0	0	24
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	1	32	3	26
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	5	0	0	30
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	5	0	0	31
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	2	0	4	32
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	4	15	0	34
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	1	25	5	39
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	6	0	0	43
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	4	13	0	45
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	5	0	0	48
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	1	33	6	49
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	3	12	0	53
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	6	0	0	59
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	4	13	0	61
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	1	41	7	64
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	6	0	0	69
+T	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	2	0	8	71
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	1	30	0	0	0	complement
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	2	58	0	0	0	scalarSource
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	3	32	0	0	0	and
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	4	11	0	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	5	25	0	0	0	less
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	6	33	0	0	0	min
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	7	41	0	0	0	shape
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	8	58	0	0	0	source
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	9	12	6	0	0	insert
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	10	18	4	5	0	bind
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	11	13	10	9	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	12	13	11	7	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	13	21	1	2	0	complement
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	14	21	12	8	0	of
+N	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	15	22	3	13	14	and
+L	recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	0	0	0	0
+P	recipe:mean-from-checked-copy-constructed-zero:scanLength	10	2	
+T	recipe:mean-from-checked-copy-constructed-zero:scanLength	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:scanLength	1	4	2	12
+T	recipe:mean-from-checked-copy-constructed-zero:scanLength	2	0	3	18
+T	recipe:mean-from-checked-copy-constructed-zero:scanLength	1	32	4	32
+T	recipe:mean-from-checked-copy-constructed-zero:scanLength	2	0	5	36
+T	recipe:mean-from-checked-copy-constructed-zero:scanLength	1	25	6	38
+T	recipe:mean-from-checked-copy-constructed-zero:scanLength	2	0	7	43
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	1	58	0	0	0	sourceItems
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	2	4	0	0	0	times
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	3	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	4	32	0	0	0	and
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	5	11	0	1	0	0
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	6	25	0	0	0	less
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	7	58	0	0	0	total
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	8	22	6	5	7	less
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	9	22	4	3	8	and
+N	recipe:mean-from-checked-copy-constructed-zero:scanLength	10	22	2	1	9	times
+L	recipe:mean-from-checked-copy-constructed-zero:scanLength	0	0	0	0
+P	recipe:mean-from-checked-copy-constructed-zero:ends	6	2	
+T	recipe:mean-from-checked-copy-constructed-zero:ends	1	68	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:ends	2	0	2	13
+T	recipe:mean-from-checked-copy-constructed-zero:ends	1	41	3	24
+T	recipe:mean-from-checked-copy-constructed-zero:ends	2	0	4	32
+N	recipe:mean-from-checked-copy-constructed-zero:ends	1	68	0	0	0	numpy.cumsum
+N	recipe:mean-from-checked-copy-constructed-zero:ends	2	58	0	0	0	scanLength
+N	recipe:mean-from-checked-copy-constructed-zero:ends	3	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy-constructed-zero:ends	4	58	0	0	0	counts
+N	recipe:mean-from-checked-copy-constructed-zero:ends	5	22	3	2	4	reshape
+N	recipe:mean-from-checked-copy-constructed-zero:ends	6	21	1	5	0	numpy.cumsum
+P	recipe:mean-from-checked-copy-constructed-zero:sites	11	2	
+T	recipe:mean-from-checked-copy-constructed-zero:sites	1	28	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:sites	1	42	2	10
+T	recipe:mean-from-checked-copy-constructed-zero:sites	2	0	3	15
+T	recipe:mean-from-checked-copy-constructed-zero:sites	1	2	4	28
+T	recipe:mean-from-checked-copy-constructed-zero:sites	2	0	5	33
+T	recipe:mean-from-checked-copy-constructed-zero:sites	1	4	6	39
+T	recipe:mean-from-checked-copy-constructed-zero:sites	2	0	7	45
+N	recipe:mean-from-checked-copy-constructed-zero:sites	1	28	0	0	0	increment
+N	recipe:mean-from-checked-copy-constructed-zero:sites	2	42	0	0	0	iota
+N	recipe:mean-from-checked-copy-constructed-zero:sites	3	58	0	0	0	scalarSource
+N	recipe:mean-from-checked-copy-constructed-zero:sites	4	2	0	0	0	plus
+N	recipe:mean-from-checked-copy-constructed-zero:sites	5	58	0	0	0	total
+N	recipe:mean-from-checked-copy-constructed-zero:sites	6	4	0	0	0	times
+N	recipe:mean-from-checked-copy-constructed-zero:sites	7	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-checked-copy-constructed-zero:sites	8	22	6	5	7	times
+N	recipe:mean-from-checked-copy-constructed-zero:sites	9	22	4	3	8	plus
+N	recipe:mean-from-checked-copy-constructed-zero:sites	10	21	2	9	0	iota
+N	recipe:mean-from-checked-copy-constructed-zero:sites	11	21	1	10	0	increment
+P	recipe:mean-from-checked-copy-constructed-zero:indices	4	2	
+T	recipe:mean-from-checked-copy-constructed-zero:indices	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:indices	1	90	2	5
+T	recipe:mean-from-checked-copy-constructed-zero:indices	2	0	3	24
+N	recipe:mean-from-checked-copy-constructed-zero:indices	1	58	0	0	0	ends
+N	recipe:mean-from-checked-copy-constructed-zero:indices	2	90	0	0	0	numpy.searchsorted
+N	recipe:mean-from-checked-copy-constructed-zero:indices	3	58	0	0	0	sites
+N	recipe:mean-from-checked-copy-constructed-zero:indices	4	22	2	1	3	numpy.searchsorted
+P	recipe:mean-from-checked-copy-constructed-zero:result	7	2	
+T	recipe:mean-from-checked-copy-constructed-zero:result	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:result	1	41	2	6
+T	recipe:mean-from-checked-copy-constructed-zero:result	2	0	3	14
+T	recipe:mean-from-checked-copy-constructed-zero:result	1	46	4	22
+T	recipe:mean-from-checked-copy-constructed-zero:result	2	0	5	29
+N	recipe:mean-from-checked-copy-constructed-zero:result	1	58	0	0	0	total
+N	recipe:mean-from-checked-copy-constructed-zero:result	2	41	0	0	0	reshape
+N	recipe:mean-from-checked-copy-constructed-zero:result	3	58	0	0	0	indices
+N	recipe:mean-from-checked-copy-constructed-zero:result	4	46	0	0	0	gather
+N	recipe:mean-from-checked-copy-constructed-zero:result	5	58	0	0	0	source
+N	recipe:mean-from-checked-copy-constructed-zero:result	6	22	4	3	5	gather
+N	recipe:mean-from-checked-copy-constructed-zero:result	7	22	2	1	6	reshape
+P	recipe:mean-from-checked-copy-constructed-zero:quotient	4	2	
+T	recipe:mean-from-checked-copy-constructed-zero:quotient	2	0	1	0
+T	recipe:mean-from-checked-copy-constructed-zero:quotient	1	5	2	10
+T	recipe:mean-from-checked-copy-constructed-zero:quotient	2	0	3	17
+N	recipe:mean-from-checked-copy-constructed-zero:quotient	1	58	0	0	0	numerator
+N	recipe:mean-from-checked-copy-constructed-zero:quotient	2	5	0	0	0	divide
+N	recipe:mean-from-checked-copy-constructed-zero:quotient	3	58	0	0	0	result
+N	recipe:mean-from-checked-copy-constructed-zero:quotient	4	22	2	1	3	divide
+P	adapter:mean-from-checked-copy-constructed-zero	3	1	
+T	adapter:mean-from-checked-copy-constructed-zero	1	0	1	0
+T	adapter:mean-from-checked-copy-constructed-zero	4	53	0	6
+T	adapter:mean-from-checked-copy-constructed-zero	2	0	2	11
+N	adapter:mean-from-checked-copy-constructed-zero	1	0	0	0	0	right
+N	adapter:mean-from-checked-copy-constructed-zero	2	11	0	3	0	_
+N	adapter:mean-from-checked-copy-constructed-zero	3	53	1	2	0	rank
+L	adapter:mean-from-checked-copy-constructed-zero	0	2	0	9218868437227405312
+L	adapter:mean-from-checked-copy-constructed-zero	1	0	1	4607182418800017408
+L	adapter:mean-from-checked-copy-constructed-zero	2	2	0	9218868437227405312
 P	recipe:copy-uniform-assembly	27	1	
 T	recipe:copy-uniform-assembly	5	0	0	0
 T	recipe:copy-uniform-assembly	5	0	0	1
@@ -5208,6 +5912,488 @@ N	adapter:mean-from-bounded-denominator	3	53	1	2	0	rank
 L	adapter:mean-from-bounded-denominator	0	2	0	9218868437227405312
 L	adapter:mean-from-bounded-denominator	1	0	1	4607182418800017408
 L	adapter:mean-from-bounded-denominator	2	2	0	9218868437227405312
+P	recipe:mean-from-bounded-denominator-constructed-zero:numerator	5	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:numerator	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:numerator	5	0	0	9
+T	recipe:mean-from-bounded-denominator-constructed-zero:numerator	1	2	2	10
+T	recipe:mean-from-bounded-denominator-constructed-zero:numerator	3	12	0	15
+T	recipe:mean-from-bounded-denominator-constructed-zero:numerator	6	0	0	21
+T	recipe:mean-from-bounded-denominator-constructed-zero:numerator	2	0	3	23
+N	recipe:mean-from-bounded-denominator-constructed-zero:numerator	1	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator-constructed-zero:numerator	2	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:numerator	3	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator-constructed-zero:numerator	4	12	2	0	0	insert
+N	recipe:mean-from-bounded-denominator-constructed-zero:numerator	5	22	4	1	3	insert
+P	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	4	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	1	43	2	2
+T	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	2	0	3	9
+N	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	1	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	2	43	0	0	0	append
+N	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	3	11	1	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	4	22	2	1	3	append
+L	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	0	0	0	0
+L	recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	1	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	4	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	1	41	2	10
+T	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	2	0	3	18
+N	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	1	58	0	0	0	zeroShape
+N	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	2	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	3	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	4	22	2	1	3	reshape
+P	recipe:mean-from-bounded-denominator-constructed-zero:counts	10	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	1	50	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	1	41	2	8
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	5	0	0	14
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	5	0	0	15
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	1	43	3	16
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	2	0	4	22
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	6	0	0	30
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	1	41	5	32
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	2	0	6	40
+T	recipe:mean-from-bounded-denominator-constructed-zero:counts	6	0	0	49
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	1	50	0	0	0	curtail
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	2	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	3	43	0	0	0	ravel
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	4	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	5	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	6	58	0	0	0	emptySeed
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	7	21	3	4	0	ravel
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	8	22	5	7	6	reshape
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	9	21	2	8	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:counts	10	21	1	9	0	curtail
+P	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	11	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	5	0	0	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	5	0	0	1
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	2	0	1	2
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	4	15	0	4
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	1	23	2	9
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	6	0	0	14
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	4	13	0	16
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	1	47	3	19
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	4	13	0	24
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	1	41	4	27
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	4	13	0	33
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	1	41	5	36
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	6	0	0	41
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	2	0	6	43
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	1	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	2	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	3	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	4	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	5	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	6	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	7	18	1	2	0	bind
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	8	13	7	3	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	9	13	8	4	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	10	13	9	5	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	11	21	10	6	0	of
+L	recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	0	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	11	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	5	0	0	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	5	0	0	1
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	2	0	1	2
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	4	15	0	4
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	1	23	2	9
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	6	0	0	14
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	4	13	0	16
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	1	47	3	19
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	4	13	0	24
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	1	41	4	27
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	4	13	0	33
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	1	41	5	36
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	6	0	0	41
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	2	0	6	43
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	1	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	2	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	3	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	4	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	5	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	6	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	7	18	1	2	0	bind
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	8	13	7	3	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	9	13	8	4	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	10	13	9	5	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	11	21	10	6	0	of
+L	recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	0	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	16	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	5	0	0	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	5	0	0	1
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	47	1	2
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	4	13	0	7
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	41	2	10
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	6	0	0	15
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	2	3	17
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	5	0	0	22
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	5	0	0	23
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	2	0	4	24
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	4	15	0	26
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	23	5	31
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	6	0	0	36
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	4	13	0	38
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	47	6	41
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	4	13	0	46
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	41	7	49
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	4	13	0	55
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	41	8	58
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	6	0	0	63
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	6	0	0	64
+T	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	2	0	9	66
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	1	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	2	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	3	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	4	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	5	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	6	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	7	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	8	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	9	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	10	18	4	5	0	bind
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	11	13	10	6	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	12	13	11	7	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	13	13	12	8	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	14	13	1	2	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	15	17	14	3	13	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	16	21	15	9	0	of
+L	recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	0	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	8	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	1	28	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	5	0	0	10
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	2	0	2	11
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	1	4	3	26
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	1	27	4	32
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	2	0	5	42
+T	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	6	0	0	53
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	1	28	0	0	0	increment
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	2	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	3	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	4	27	0	0	0	decrement
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	5	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	6	21	4	5	0	decrement
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	7	22	3	2	6	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	8	21	1	7	0	increment
+P	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	6	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	1	30	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	5	0	0	11
+T	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	2	0	2	12
+T	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	1	31	3	25
+T	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	2	0	4	28
+T	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	6	0	0	42
+N	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	1	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	2	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	3	31	0	0	0	or
+N	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	4	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	5	22	3	2	4	or
+N	recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	6	21	1	5	0	complement
+P	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	25	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	5	0	0	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	2	0	1	1
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	32	2	12
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	5	0	0	16
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	2	0	3	17
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	24	4	29
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	5	0	0	37
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	5	0	0	38
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	47	5	39
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	4	13	0	44
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	41	6	47
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	6	0	0	52
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	2	7	54
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	5	0	0	59
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	5	0	0	60
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	2	0	8	61
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	4	15	0	63
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	23	9	68
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	6	0	0	73
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	4	13	0	75
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	47	10	78
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	4	13	0	83
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	41	11	86
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	4	13	0	92
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	41	12	95
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	6	0	0	100
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	6	0	0	101
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	2	0	13	103
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	6	0	0	111
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	6	0	0	112
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	46	14	114
+T	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	2	0	15	121
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	58	0	0	0	bothArrays
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	2	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	3	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	4	24	0	0	0	unequal
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	5	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	6	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	7	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	8	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	9	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	10	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	11	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	12	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	13	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	14	46	0	0	0	gather
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	15	11	1	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	16	18	8	9	0	bind
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	17	13	16	10	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	18	13	17	11	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	19	13	18	12	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	20	13	5	6	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	21	17	20	7	19	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	22	21	21	13	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	23	22	4	3	22	unequal
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	24	22	2	1	23	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	25	22	14	24	15	gather
+L	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	0	0	0	0
+L	recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	1	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:total	10	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:total	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:total	1	2	2	12
+T	recipe:mean-from-bounded-denominator-constructed-zero:total	2	0	3	17
+T	recipe:mean-from-bounded-denominator-constructed-zero:total	1	4	4	30
+T	recipe:mean-from-bounded-denominator-constructed-zero:total	1	2	5	36
+T	recipe:mean-from-bounded-denominator-constructed-zero:total	3	12	0	41
+T	recipe:mean-from-bounded-denominator-constructed-zero:total	2	0	6	48
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	1	58	0	0	0	lengthGuard
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	2	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	3	58	0	0	0	scalarFactor
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	4	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	5	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	6	58	0	0	0	counts
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	7	12	5	0	0	insert
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	8	21	7	6	0	insert
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	9	22	4	3	8	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:total	10	22	2	1	9	plus
+P	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	27	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	5	0	0	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	2	0	1	1
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	4	2	13
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	2	0	3	19
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	6	0	0	33
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	2	4	35
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	5	0	0	40
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	5	0	0	41
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	5	0	0	42
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	47	5	43
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	4	13	0	48
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	41	6	51
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	6	0	0	56
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	2	7	58
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	5	0	0	63
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	5	0	0	64
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	2	0	8	65
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	4	15	0	67
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	23	9	72
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	6	0	0	77
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	4	13	0	79
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	47	10	82
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	4	13	0	87
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	41	11	90
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	4	13	0	96
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	41	12	99
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	6	0	0	104
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	6	0	0	105
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	2	0	13	107
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	6	0	0	115
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	4	14	117
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	30	15	123
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	2	0	16	134
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	1	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	2	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	3	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	4	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	5	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	6	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	7	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	8	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	9	23	0	0	0	equal
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	10	47	0	0	0	head
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	11	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	12	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	13	58	0	0	0	controls
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	14	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	15	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	16	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	17	18	8	9	0	bind
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	18	13	17	10	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	19	13	18	11	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	20	13	19	12	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	21	13	5	6	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	22	17	21	7	20	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	23	21	22	13	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	24	21	15	16	0	complement
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	25	22	14	23	24	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	26	22	2	1	3	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	27	22	4	26	25	plus
+L	recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	0	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	15	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	5	0	0	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	5	0	0	1
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	1	30	1	2
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	5	0	0	13
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	2	0	2	14
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	1	32	3	27
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	2	0	4	31
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	6	0	0	45
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	6	0	0	46
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	1	32	5	48
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	5	0	0	52
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	2	0	6	53
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	1	25	7	63
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	2	0	8	68
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	6	0	0	73
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	6	0	0	74
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	1	46	9	76
+T	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	2	0	10	83
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	1	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	2	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	3	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	4	58	0	0	0	scalarControls
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	5	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	6	58	0	0	0	meanLimit
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	7	25	0	0	0	less
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	8	58	0	0	0	total
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	9	46	0	0	0	gather
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	10	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	11	22	7	6	8	less
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	12	22	3	2	4	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	13	21	1	12	0	complement
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	14	22	5	13	11	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	15	22	9	14	10	gather
+L	recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	0	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	4	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	1	2	2	10
+T	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	2	0	3	15
+N	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	1	58	0	0	0	meanGuard
+N	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	2	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	3	58	0	0	0	total
+N	recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	4	22	2	1	3	plus
+P	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	15	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	5	0	0	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	1	30	1	1
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	2	0	2	12
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	6	0	0	24
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	1	32	3	26
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	5	0	0	30
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	5	0	0	31
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	2	0	4	32
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	4	15	0	34
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	1	25	5	39
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	6	0	0	43
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	4	13	0	45
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	5	0	0	48
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	1	33	6	49
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	3	12	0	53
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	6	0	0	59
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	4	13	0	61
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	1	41	7	64
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	6	0	0	69
+T	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	2	0	8	71
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	1	30	0	0	0	complement
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	2	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	3	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	4	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	5	25	0	0	0	less
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	6	33	0	0	0	min
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	7	41	0	0	0	shape
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	8	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	9	12	6	0	0	insert
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	10	18	4	5	0	bind
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	11	13	10	9	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	12	13	11	7	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	13	21	1	2	0	complement
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	14	21	12	8	0	of
+N	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	15	22	3	13	14	and
+L	recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	0	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	10	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	1	4	2	12
+T	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	2	0	3	18
+T	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	1	32	4	32
+T	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	2	0	5	36
+T	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	1	25	6	38
+T	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	2	0	7	43
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	1	58	0	0	0	sourceItems
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	2	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	3	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	4	32	0	0	0	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	5	11	0	1	0	0
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	6	25	0	0	0	less
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	7	58	0	0	0	checkedTotal
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	8	22	6	5	7	less
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	9	22	4	3	8	and
+N	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	10	22	2	1	9	times
+L	recipe:mean-from-bounded-denominator-constructed-zero:scanLength	0	0	0	0
+P	recipe:mean-from-bounded-denominator-constructed-zero:ends	6	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:ends	1	68	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:ends	2	0	2	13
+T	recipe:mean-from-bounded-denominator-constructed-zero:ends	1	41	3	24
+T	recipe:mean-from-bounded-denominator-constructed-zero:ends	2	0	4	32
+N	recipe:mean-from-bounded-denominator-constructed-zero:ends	1	68	0	0	0	numpy.cumsum
+N	recipe:mean-from-bounded-denominator-constructed-zero:ends	2	58	0	0	0	scanLength
+N	recipe:mean-from-bounded-denominator-constructed-zero:ends	3	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator-constructed-zero:ends	4	58	0	0	0	counts
+N	recipe:mean-from-bounded-denominator-constructed-zero:ends	5	22	3	2	4	reshape
+N	recipe:mean-from-bounded-denominator-constructed-zero:ends	6	21	1	5	0	numpy.cumsum
+P	recipe:mean-from-bounded-denominator-constructed-zero:sites	11	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:sites	1	28	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:sites	1	42	2	10
+T	recipe:mean-from-bounded-denominator-constructed-zero:sites	2	0	3	15
+T	recipe:mean-from-bounded-denominator-constructed-zero:sites	1	2	4	28
+T	recipe:mean-from-bounded-denominator-constructed-zero:sites	2	0	5	33
+T	recipe:mean-from-bounded-denominator-constructed-zero:sites	1	4	6	46
+T	recipe:mean-from-bounded-denominator-constructed-zero:sites	2	0	7	52
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	1	28	0	0	0	increment
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	2	42	0	0	0	iota
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	3	58	0	0	0	scalarSource
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	4	2	0	0	0	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	5	58	0	0	0	checkedTotal
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	6	4	0	0	0	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	7	58	0	0	0	arrayHasAtoms
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	8	22	6	5	7	times
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	9	22	4	3	8	plus
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	10	21	2	9	0	iota
+N	recipe:mean-from-bounded-denominator-constructed-zero:sites	11	21	1	10	0	increment
+P	recipe:mean-from-bounded-denominator-constructed-zero:indices	4	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:indices	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:indices	1	90	2	5
+T	recipe:mean-from-bounded-denominator-constructed-zero:indices	2	0	3	24
+N	recipe:mean-from-bounded-denominator-constructed-zero:indices	1	58	0	0	0	ends
+N	recipe:mean-from-bounded-denominator-constructed-zero:indices	2	90	0	0	0	numpy.searchsorted
+N	recipe:mean-from-bounded-denominator-constructed-zero:indices	3	58	0	0	0	sites
+N	recipe:mean-from-bounded-denominator-constructed-zero:indices	4	22	2	1	3	numpy.searchsorted
+P	recipe:mean-from-bounded-denominator-constructed-zero:denominator	7	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:denominator	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:denominator	1	41	2	13
+T	recipe:mean-from-bounded-denominator-constructed-zero:denominator	2	0	3	21
+T	recipe:mean-from-bounded-denominator-constructed-zero:denominator	1	46	4	29
+T	recipe:mean-from-bounded-denominator-constructed-zero:denominator	2	0	5	36
+N	recipe:mean-from-bounded-denominator-constructed-zero:denominator	1	58	0	0	0	checkedTotal
+N	recipe:mean-from-bounded-denominator-constructed-zero:denominator	2	41	0	0	0	reshape
+N	recipe:mean-from-bounded-denominator-constructed-zero:denominator	3	58	0	0	0	indices
+N	recipe:mean-from-bounded-denominator-constructed-zero:denominator	4	46	0	0	0	gather
+N	recipe:mean-from-bounded-denominator-constructed-zero:denominator	5	58	0	0	0	source
+N	recipe:mean-from-bounded-denominator-constructed-zero:denominator	6	22	4	3	5	gather
+N	recipe:mean-from-bounded-denominator-constructed-zero:denominator	7	22	2	1	6	reshape
+P	recipe:mean-from-bounded-denominator-constructed-zero:quotient	4	2	
+T	recipe:mean-from-bounded-denominator-constructed-zero:quotient	2	0	1	0
+T	recipe:mean-from-bounded-denominator-constructed-zero:quotient	1	5	2	10
+T	recipe:mean-from-bounded-denominator-constructed-zero:quotient	2	0	3	17
+N	recipe:mean-from-bounded-denominator-constructed-zero:quotient	1	58	0	0	0	numerator
+N	recipe:mean-from-bounded-denominator-constructed-zero:quotient	2	5	0	0	0	divide
+N	recipe:mean-from-bounded-denominator-constructed-zero:quotient	3	58	0	0	0	denominator
+N	recipe:mean-from-bounded-denominator-constructed-zero:quotient	4	22	2	1	3	divide
+P	adapter:mean-from-bounded-denominator-constructed-zero	3	1	
+T	adapter:mean-from-bounded-denominator-constructed-zero	1	0	1	0
+T	adapter:mean-from-bounded-denominator-constructed-zero	4	53	0	6
+T	adapter:mean-from-bounded-denominator-constructed-zero	2	0	2	11
+N	adapter:mean-from-bounded-denominator-constructed-zero	1	0	0	0	0	right
+N	adapter:mean-from-bounded-denominator-constructed-zero	2	11	0	3	0	_
+N	adapter:mean-from-bounded-denominator-constructed-zero	3	53	1	2	0	rank
+L	adapter:mean-from-bounded-denominator-constructed-zero	0	2	0	9218868437227405312
+L	adapter:mean-from-bounded-denominator-constructed-zero	1	0	1	4607182418800017408
+L	adapter:mean-from-bounded-denominator-constructed-zero	2	2	0	9218868437227405312
 P	recipe:transpose-numpy-alias	1	1	
 T	recipe:transpose-numpy-alias	1	93	1	0
 N	recipe:transpose-numpy-alias	1	93	0	0	0	numpy.transpose
@@ -5863,6 +7049,26 @@ L	recipe:fixed-axis-fliplr	0	0	1	4607182418800017408
 P	recipe:conjugate-via-real	1	1	
 T	recipe:conjugate-via-real	1	70	1	0
 N	recipe:conjugate-via-real	1	70	0	0	0	numpy.real
+P	recipe:greater-via-reflected-less	2	1	
+T	recipe:greater-via-reflected-less	1	25	1	0
+T	recipe:greater-via-reflected-less	3	40	0	5
+N	recipe:greater-via-reflected-less	1	25	0	0	0	less
+N	recipe:greater-via-reflected-less	2	40	1	0	0	reflex
+P	recipe:greater-equal-via-reflected-less-equal	2	1	
+T	recipe:greater-equal-via-reflected-less-equal	1	27	1	0
+T	recipe:greater-equal-via-reflected-less-equal	3	40	0	11
+N	recipe:greater-equal-via-reflected-less-equal	1	27	0	0	0	less_equal
+N	recipe:greater-equal-via-reflected-less-equal	2	40	1	0	0	reflex
+P	recipe:greater-named-reflection	2	1	
+T	recipe:greater-named-reflection	1	25	1	0
+T	recipe:greater-named-reflection	3	40	0	5
+N	recipe:greater-named-reflection	1	25	0	0	0	less
+N	recipe:greater-named-reflection	2	40	1	0	0	reflex
+P	recipe:greater-equal-named-reflection	2	1	
+T	recipe:greater-equal-named-reflection	1	27	1	0
+T	recipe:greater-equal-named-reflection	3	40	0	11
+N	recipe:greater-equal-named-reflection	1	27	0	0	0	less_equal
+N	recipe:greater-equal-named-reflection	2	40	1	0	0	reflex
 P	control:dot	4	1	
 T	control:dot	1	0	4	0
 N	control:dot	1	2	0	0	0	dot

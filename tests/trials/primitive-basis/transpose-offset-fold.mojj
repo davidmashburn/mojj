@@ -1,0 +1,181 @@
+source is 2 3 4 reshape iota 24
+axes is _1 0
+
+sourceShape is shape source
+axisRange is iota shape sourceShape
+normalAxes is (ravel axes) gather axisRange
+hits is normalAxes (equal table) axisRange
+axisCounts is plus insert hits
+checkedUnit is (1 minus times insert axisCounts less 2) gather 1
+priorities is (iota shape normalAxes) plus head shape sourceShape
+moveKeys is plus insert priorities times hits
+keepKeys is axisRange times 0 equal axisCounts
+axisOrder is numpy.argsort keepKeys plus moveKeys
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source
+
+source is 2 3 4 reshape 0.25 plus iota 24
+axes is 0
+
+sourceShape is shape source
+axisRange is iota shape sourceShape
+normalAxes is (ravel axes) gather axisRange
+hits is normalAxes (equal table) axisRange
+axisCounts is plus insert hits
+checkedUnit is (1 minus times insert axisCounts less 2) gather 1
+priorities is (iota shape normalAxes) plus head shape sourceShape
+moveKeys is plus insert priorities times hits
+keepKeys is axisRange times 0 equal axisCounts
+axisOrder is numpy.argsort keepKeys plus moveKeys
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source
+
+source is 2 1 3 reshape 0 equal 2 residue iota 6
+axes is iota 0
+
+sourceShape is shape source
+axisRange is iota shape sourceShape
+normalAxes is (ravel axes) gather axisRange
+hits is normalAxes (equal table) axisRange
+axisCounts is plus insert hits
+checkedUnit is (1 minus times insert axisCounts less 2) gather 1
+priorities is (iota shape normalAxes) plus head shape sourceShape
+moveKeys is plus insert priorities times hits
+keepKeys is axisRange times 0 equal axisCounts
+axisOrder is numpy.argsort keepKeys plus moveKeys
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source
+
+source is 7
+axes is iota 0
+
+sourceShape is shape source
+axisRange is iota shape sourceShape
+normalAxes is (ravel axes) gather axisRange
+hits is normalAxes (equal table) axisRange
+axisCounts is plus insert hits
+checkedUnit is (1 minus times insert axisCounts less 2) gather 1
+priorities is (iota shape normalAxes) plus head shape sourceShape
+moveKeys is plus insert priorities times hits
+keepKeys is axisRange times 0 equal axisCounts
+axisOrder is numpy.argsort keepKeys plus moveKeys
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source
+
+source is 2 0 reshape iota 0
+axes is 0
+
+sourceShape is shape source
+axisRange is iota shape sourceShape
+normalAxes is (ravel axes) gather axisRange
+hits is normalAxes (equal table) axisRange
+axisCounts is plus insert hits
+checkedUnit is (1 minus times insert axisCounts less 2) gather 1
+priorities is (iota shape normalAxes) plus head shape sourceShape
+moveKeys is plus insert priorities times hits
+keepKeys is axisRange times 0 equal axisCounts
+axisOrder is numpy.argsort keepKeys plus moveKeys
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source
+
+source is 0 9223372036854775807 2 reshape 0
+axes is 0
+
+sourceShape is shape source
+axisRange is iota shape sourceShape
+normalAxes is (ravel axes) gather axisRange
+hits is normalAxes (equal table) axisRange
+axisCounts is plus insert hits
+checkedUnit is (1 minus times insert axisCounts less 2) gather 1
+priorities is (iota shape normalAxes) plus head shape sourceShape
+moveKeys is plus insert priorities times hits
+keepKeys is axisRange times 0 equal axisCounts
+axisOrder is numpy.argsort keepKeys plus moveKeys
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source
+
+source is 1 reshape _7
+axes is _1
+
+sourceShape is shape source
+axisRange is iota shape sourceShape
+normalAxes is (ravel axes) gather axisRange
+hits is normalAxes (equal table) axisRange
+axisCounts is plus insert hits
+checkedUnit is (1 minus times insert axisCounts less 2) gather 1
+priorities is (iota shape normalAxes) plus head shape sourceShape
+moveKeys is plus insert priorities times hits
+keepKeys is axisRange times 0 equal axisCounts
+axisOrder is numpy.argsort keepKeys plus moveKeys
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source

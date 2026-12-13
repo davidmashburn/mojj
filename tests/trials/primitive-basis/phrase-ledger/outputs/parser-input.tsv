@@ -785,6 +785,40 @@ recipe:mean-from-checked-copy:indices	parse	ends numpy.searchsorted sites
 recipe:mean-from-checked-copy:result	parse	total reshape indices gather source
 recipe:mean-from-checked-copy:average	parse	(controls (plus insert) source) divide result
 adapter:mean-from-checked-copy	parse	right rank _ 1 _
+recipe:checked-copy-constructed-zero:zeroShape	parse	0 append 0
+recipe:checked-copy-constructed-zero:emptySeed	parse	zeroShape reshape controls
+recipe:checked-copy-constructed-zero:counts	parse	curtail shape ((ravel controls) reshape emptySeed)
+recipe:checked-copy-constructed-zero:scalarSource	parse	((0 bind equal) of head of shape of shape) source
+recipe:checked-copy-constructed-zero:sourceItems	parse	(head of (append bind 1) of shape) source
+recipe:checked-copy-constructed-zero:scalarFactor	parse	increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems
+recipe:checked-copy-constructed-zero:bothArrays	parse	complement scalarSource or ((0 bind equal) of head of shape of shape) controls
+recipe:checked-copy-constructed-zero:lengthGuard	parse	(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0
+recipe:checked-copy-constructed-zero:total	parse	lengthGuard plus scalarFactor times plus insert counts
+recipe:checked-copy-constructed-zero:arrayHasAtoms	parse	(complement scalarSource) and ((0 bind less) of (min insert) of shape) source
+recipe:checked-copy-constructed-zero:scanLength	parse	sourceItems times arrayHasAtoms and 0 less total
+recipe:checked-copy-constructed-zero:ends	parse	numpy.cumsum scanLength reshape counts
+recipe:checked-copy-constructed-zero:sites	parse	increment iota scalarSource plus total times arrayHasAtoms
+recipe:checked-copy-constructed-zero:indices	parse	ends numpy.searchsorted sites
+recipe:checked-copy-constructed-zero:result	parse	total reshape indices gather source
+adapter:checked-copy-constructed-zero	parse	right rank _ 1 _
+recipe:mean-from-checked-copy-constructed-zero:numerator	parse	controls (plus insert) source
+recipe:mean-from-checked-copy-constructed-zero:zeroShape	parse	0 append 0
+recipe:mean-from-checked-copy-constructed-zero:emptySeed	parse	zeroShape reshape controls
+recipe:mean-from-checked-copy-constructed-zero:counts	parse	curtail shape ((ravel controls) reshape emptySeed)
+recipe:mean-from-checked-copy-constructed-zero:scalarSource	parse	((0 bind equal) of head of shape of shape) source
+recipe:mean-from-checked-copy-constructed-zero:sourceItems	parse	(head of (append bind 1) of shape) source
+recipe:mean-from-checked-copy-constructed-zero:scalarFactor	parse	increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems
+recipe:mean-from-checked-copy-constructed-zero:bothArrays	parse	complement scalarSource or ((0 bind equal) of head of shape of shape) controls
+recipe:mean-from-checked-copy-constructed-zero:lengthGuard	parse	(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0
+recipe:mean-from-checked-copy-constructed-zero:total	parse	lengthGuard plus scalarFactor times plus insert counts
+recipe:mean-from-checked-copy-constructed-zero:arrayHasAtoms	parse	(complement scalarSource) and ((0 bind less) of (min insert) of shape) source
+recipe:mean-from-checked-copy-constructed-zero:scanLength	parse	sourceItems times arrayHasAtoms and 0 less total
+recipe:mean-from-checked-copy-constructed-zero:ends	parse	numpy.cumsum scanLength reshape counts
+recipe:mean-from-checked-copy-constructed-zero:sites	parse	increment iota scalarSource plus total times arrayHasAtoms
+recipe:mean-from-checked-copy-constructed-zero:indices	parse	ends numpy.searchsorted sites
+recipe:mean-from-checked-copy-constructed-zero:result	parse	total reshape indices gather source
+recipe:mean-from-checked-copy-constructed-zero:quotient	parse	numerator divide result
+adapter:mean-from-checked-copy-constructed-zero	parse	right rank _ 1 _
 recipe:copy-uniform-assembly	parse	((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)
 recipe:mean-from-bounded-denominator:numerator	parse	controls (plus insert) source
 recipe:mean-from-bounded-denominator:counts	parse	(curtail of shape of (ravel reshape (0 0 bind reshape))) controls
@@ -806,6 +840,28 @@ recipe:mean-from-bounded-denominator:indices	parse	ends numpy.searchsorted sites
 recipe:mean-from-bounded-denominator:denominator	parse	checkedTotal reshape indices gather source
 recipe:mean-from-bounded-denominator:quotient	parse	numerator divide denominator
 adapter:mean-from-bounded-denominator	parse	right rank _ 1 _
+recipe:mean-from-bounded-denominator-constructed-zero:numerator	parse	controls (plus insert) source
+recipe:mean-from-bounded-denominator-constructed-zero:zeroShape	parse	0 append 0
+recipe:mean-from-bounded-denominator-constructed-zero:emptySeed	parse	zeroShape reshape controls
+recipe:mean-from-bounded-denominator-constructed-zero:counts	parse	curtail shape ((ravel controls) reshape emptySeed)
+recipe:mean-from-bounded-denominator-constructed-zero:scalarSource	parse	((0 bind equal) of head of shape of shape) source
+recipe:mean-from-bounded-denominator-constructed-zero:scalarControls	parse	((0 bind equal) of head of shape of shape) controls
+recipe:mean-from-bounded-denominator-constructed-zero:sourceItems	parse	((head of shape) plus ((0 bind equal) of head of shape of shape)) source
+recipe:mean-from-bounded-denominator-constructed-zero:scalarFactor	parse	increment (scalarControls times decrement sourceItems)
+recipe:mean-from-bounded-denominator-constructed-zero:bothArrays	parse	complement (scalarSource or scalarControls)
+recipe:mean-from-bounded-denominator-constructed-zero:lengthGuard	parse	(bothArrays and (sourceItems unequal ((head of shape) plus ((0 bind equal) of head of shape of shape)) controls)) gather 0
+recipe:mean-from-bounded-denominator-constructed-zero:total	parse	lengthGuard plus scalarFactor times plus insert counts
+recipe:mean-from-bounded-denominator-constructed-zero:meanLimit	parse	(sourceItems times scalarControls) plus (((head of shape) plus ((0 bind equal) of head of shape of shape)) controls) times complement scalarControls
+recipe:mean-from-bounded-denominator-constructed-zero:meanGuard	parse	((complement (scalarSource and scalarControls)) and (meanLimit less total)) gather 0
+recipe:mean-from-bounded-denominator-constructed-zero:checkedTotal	parse	meanGuard plus total
+recipe:mean-from-bounded-denominator-constructed-zero:arrayHasAtoms	parse	(complement scalarSource) and ((0 bind less) of (min insert) of shape) source
+recipe:mean-from-bounded-denominator-constructed-zero:scanLength	parse	sourceItems times arrayHasAtoms and 0 less checkedTotal
+recipe:mean-from-bounded-denominator-constructed-zero:ends	parse	numpy.cumsum scanLength reshape counts
+recipe:mean-from-bounded-denominator-constructed-zero:sites	parse	increment iota scalarSource plus checkedTotal times arrayHasAtoms
+recipe:mean-from-bounded-denominator-constructed-zero:indices	parse	ends numpy.searchsorted sites
+recipe:mean-from-bounded-denominator-constructed-zero:denominator	parse	checkedTotal reshape indices gather source
+recipe:mean-from-bounded-denominator-constructed-zero:quotient	parse	numerator divide denominator
+adapter:mean-from-bounded-denominator-constructed-zero	parse	right rank _ 1 _
 recipe:transpose-numpy-alias	parse	numpy.transpose
 recipe:transpose-packed:sourceShape	parse	shape source
 recipe:transpose-packed:nonempty	parse	times insert 0 less sourceShape
@@ -858,6 +914,10 @@ adapter:transpose-gather-dyad	parse	right rank _ 1 _
 recipe:fixed-axis-flipud	parse	numpy.flip axis 0
 recipe:fixed-axis-fliplr	parse	numpy.flip axis 1
 recipe:conjugate-via-real	parse	numpy.real
+recipe:greater-via-reflected-less	parse	less reflex
+recipe:greater-equal-via-reflected-less-equal	parse	less_equal reflex
+recipe:greater-named-reflection	parse	less reflex
+recipe:greater-equal-named-reflection	parse	less_equal reflex
 control:dot	parse	dot
 control:dot-spelled	parse	+/ . *
 control:mean-monad	parse	mean

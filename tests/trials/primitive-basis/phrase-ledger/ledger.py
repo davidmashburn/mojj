@@ -13,6 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 
@@ -45,6 +46,7 @@ class Evidence(str, Enum):
 class Delegation(str, Enum):
     FIXED_AXIS = "fixed-axis"
     SCIENTIFIC_IDENTITY = "scientific-identity"
+    REFLECTED_COMPARISON = "reflected-comparison"
 
 
 class Reach(str, Enum):
@@ -52,6 +54,7 @@ class Reach(str, Enum):
     MONADIC = "monadic-contexts"
     CELL = "staged-cell"
     STAGED = "staged-direct"
+    NAMED_DYAD = "named-dyadic-arm"
 
 
 # Reviewed signatures, not inferred from one successful or failing input.
@@ -167,7 +170,7 @@ def requests_for(ordinary, scientific, symbols, config):
     return requests
 
 
-def trial_source(filename):
+def trial_source(filename, transform=None):
     """Expand the verb aliases with the CLI's own frontend."""
     sys.path.insert(0, str(ROOT / "bin"))
     try:
@@ -176,6 +179,13 @@ def trial_source(filename):
         sys.path.pop(0)
 
     text = (HERE.parent / filename).read_text(encoding="utf-8")
+    if transform:
+        # The trial runner modifies sys.path to import its local helpers.
+        old_path = sys.path[:]
+        try:
+            text = runpy.run_path(str(HERE.parent / transform))["transformed"](text)
+        finally:
+            sys.path[:] = old_path
     declarations, *blocks = re.split(r"(?m)(?=^source is )", text)
     aliases = {}
     for line in declarations.splitlines():
@@ -187,7 +197,7 @@ def trial_source(filename):
 
 def trial_steps(trial, arguments):
     """Read the stages after the selected fixture's input assignments."""
-    aliases, blocks, expand_verbs = trial_source(trial["file"])
+    aliases, blocks, expand_verbs = trial_source(trial["file"], trial.get("transform"))
     block = blocks[trial["block"]]
     if "display_result" in trial:
         body, result, reference = block.strip().rsplit("\n", 2)
@@ -264,7 +274,7 @@ def resolve_recipes(recipes):
         if "trial" in recipe:
             trial = recipe["trial"]
             if "verb" in trial:
-                aliases, _, _ = trial_source(trial["file"])
+                aliases, _, _ = trial_source(trial["file"], trial.get("transform"))
                 recipe["phrase"] = aliases[trial["verb"]]
             else:
                 recipe["steps"] = trial_steps(trial, recipe["arguments"])
@@ -272,7 +282,7 @@ def resolve_recipes(recipes):
             parent = resolve(recipe["extends"], (*visiting, name))
             if recipe["arguments"] != parent.get("arguments"):
                 raise ValueError(f"Incompatible input names for recipe {name}")
-            recipe["steps"] = [*parent["steps"], *recipe["steps"]]
+            recipe["steps"] = [*recipe.get("setup", []), *parent["steps"], *recipe["steps"]]
         if name in REQUIRED_TYPED_REPLAYS and "typed_replay" not in recipe:
             raise ValueError(f"Recipe {name} requires typed_replay evidence")
         if "typed_replay" in recipe:
@@ -642,6 +652,8 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
         return dict(targets=sorted(targets), leaves=sorted(required), counts=counts)
 
     fixed_axis = [recipe for recipe in delegations if recipe["conditional"] == Delegation.FIXED_AXIS]
+    reflected = [recipe for recipe in delegations if recipe["conditional"] == Delegation.REFLECTED_COMPARISON]
+    without_reflected = [recipe for recipe in delegations if recipe["conditional"] != Delegation.REFLECTED_COMPARISON]
     value_certificates = {}
     for recipe in recipes:
         if recipe.get("value_certified"):
@@ -688,7 +700,9 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
               "take+tally": sorted(r["transpose-take"] | r["leading-count"]),
               "arithmetic-direct": sorted(r["square-reflex"] | r["double-reflex"]
                                           | r["nand-via-and"] | r["nor-via-or"]),
-              "arithmetic-atomic-monads": sorted(r["square-atomic"] | r["double-atomic"])}
+              "arithmetic-atomic-monads": sorted(r["square-atomic"] | r["double-atomic"]),
+              "reflected-comparison-dyads": sorted(r["greater-via-reflected-less"]
+                                                   | r["greater-equal-via-reflected-less-equal"])}
     counts = dict(scientific_spellings=len(scientific),
                   ordinary_word_candidates=len(ordinary),
                   accepted_verb_modifier_spellings=len(accepted) + 1,  # axis is contextual
@@ -715,6 +729,8 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
                 syntax_only=sorted(punctuation), sugar=sugar,
                 recipes=recipes, controls=controls, unions=unions,
                 conditional_fixed_axis=delegation_union(fixed_axis),
+                conditional_flips_and_conjugate=delegation_union(without_reflected),
+                conditional_reflected_comparisons=delegation_union(reflected),
                 conditional_named_delegations=delegation_union(delegations),
                 proposal_recipe_literals=sorted(proposal - retained),
                 baseline_leaves=sorted(baseline), proposal_leaves=sorted(proposal),
@@ -726,8 +742,10 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
 def markdown(data):
     lines = ["# Generated phrase target/leaf ledger", "",
              "Rebuild with `python3 tests/trials/primitive-basis/phrase-ledger/ledger.py --write`.",
-             "Read [README.md](../README.md) for scope, equivalence, evidence and limits. Counts are syntactic,",
-             "not a minimum or a semantic independence result.", "", "## Reconciled counts", "",
+             "Read [README.md](../README.md) for scope, equivalence, evidence and limits. Minimality and",
+             "semantic independence remain open. The proposal includes all regular recorded",
+             "witnesses and their rank adapters, including alternative recipes for the same target.",
+             "", "## Reconciled counts", "",
              "| Census | Count |", "| --- | ---: |"]
     lines += [f"| {key} | {value} |" for key, value in data["counts"].items()]
     lines += ["", "## Recorded recipes", "",
@@ -742,16 +760,21 @@ def markdown(data):
               "", "| Recipe group | Union size |", "| --- | ---: |"]
     lines += [f"| {key} | {len(value)} |" for key, value in data["unions"].items()]
     fixed_axis = data["conditional_fixed_axis"]["counts"]
+    flips_and_conjugate = data["conditional_flips_and_conjugate"]["counts"]
+    reflected = data["conditional_reflected_comparisons"]["counts"]
     combined = data["conditional_named_delegations"]["counts"]
     lines += ["", "## Conditional named delegation", "",
               "The native fixed-axis helpers delegate to the same retained axis kernel. "
               "The two Float64 identity words use the same unary evaluation hooks. "
-              "These counts assume named semantic delegation with parser spellings and descriptions preserved.",
-              "", "| Population | Recorded | Fixed-axis pair | Pair and conjugate |", "| --- | ---: | ---: | ---: |"]
+              "The comparison adapters swap atoms after public agreement and keep both public verb shells. "
+              "Each profile assumes preservation of public identity and behavior.",
+              "", "| Population | Delegations off | Fixed-axis pair | Flips and conjugate | Reflected pair only | All five |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for label, count in (("baseline", "baseline_leaves"),
                          ("without_recipe_literals", "retained_without_recipe_literals"),
                          ("expanded", "proposal_leaves")):
-        lines.append(f"| {label} | {data['counts'][count]} | {fixed_axis[label]} | {combined[label]} |")
+        lines.append(f"| {label} | {data['counts'][count]} | {fixed_axis[label]} | "
+                     f"{flips_and_conjugate[label]} | {reflected[label]} | {combined[label]} |")
     lines += ["", "## NumPy average comparison controls", "",
               "These parser bills accompany native value and admission counterexamples. "
               "The controls do not contribute leaves to any proposal.", "",
@@ -836,6 +859,8 @@ def manifest_sources(recipes, control_evidence=()):
         evidence = recipe["evidence"]
         if "trial" in recipe:
             evidence = [*evidence, "../" + recipe["trial"]["file"]]
+            if "transform" in recipe["trial"]:
+                evidence.append("../" + recipe["trial"]["transform"])
         if "typed_replay" in recipe:
             evidence = [*evidence, recipe["typed_replay"]["file"]]
         sources.extend(str((HERE / path).resolve(strict=True).relative_to(ROOT)) for path in evidence)

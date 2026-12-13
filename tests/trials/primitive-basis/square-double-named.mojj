@@ -1,0 +1,25 @@
+allTrue is complement of (identity and complement)
+pairTrue is allTrue of and
+leftBit is (left and pairTrue)
+rightBit is (right and pairTrue)
+norViaAnd is ((complement of leftBit) and (complement of rightBit))
+
+source is 2 2 reshape 1.000000000000001 _0.0 1.0 0.0
+0 1 norViaAnd source
+0 1 double source
+
+source is 2 2 reshape 1.000000000000001 _0.0 _0.0 1.0
+source norViaAnd 0 1
+source nor 0 1
+
+source is 2 0 reshape 0.0
+3 norViaAnd source
+3 nor source
+
+source is 0 2 reshape 1
+source norViaAnd 3
+source nor 3
+
+source is 1 0 1
+norViaAnd insert source
+double insert source

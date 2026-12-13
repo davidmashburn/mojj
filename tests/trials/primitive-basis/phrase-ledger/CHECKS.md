@@ -8,19 +8,20 @@ manifest to identify the exact sources.
 | --- | --- |
 | Counting rules, reproduction and limitations | [README.md](README.md) and this file |
 | Runtime parser census and leaf accounting | `ledger.py`, `probe.mojo` |
-| 23 recipes and 33 standalone expression controls | [recipes.json](recipes.json) |
+| 30 recipes and 33 standalone expression controls | [recipes.json](recipes.json) |
 | Census and native replay controls | `test_ledger.py`, `controls.mojo` |
 | Complete target census and recipe bills | [ledger.json](outputs/ledger.json), [ledger.md](outputs/ledger.md) |
-| 893 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |
+| 953 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |
 | Compiled phrase replay generated from the billed recipes | `outputs/replay.mojo` |
-| Reproduction manifest (82 source and five output hashes) | [manifest.json](outputs/manifest.json) |
+| Reproduction manifest (90 source and five output hashes) | [manifest.json](outputs/manifest.json) |
 
 | Check | Observed result | Evidence |
 | --- | --- | --- |
-| Generate, rerun the parser and compare outputs | All six generated files reproduced byte-for-byte | [Build](build.log), [reproduction](reproduction.log) |
-| Independently recompute manifest hashes | All 82 source and five output hashes matched | [Manifest](outputs/manifest.json) |
-| Python census, leaf and dependency checks | 19 tests passed, including the two new recipe bills, source and typed correspondence, and 16 NumPy average and mean term/valence comparisons | [Python controls](python-controls.log) |
-| Native ledger replay | 14 added exact comparisons. The prior controls cover 24 exact arithmetic cases and four overflow rejections, 63 dense leading-count cases, and 48 cases each for rank-two gather and take transpose. | [Native controls](controls.log) |
+| Generate, rerun the parser and compare outputs | All six current generated files reproduced byte-for-byte | [Manifest](outputs/manifest.json) |
+| Independently recompute manifest hashes | All 90 source and five output hashes matched | [Manifest](outputs/manifest.json) |
+| Python census, leaf and dependency checks | 21 tests passed, including the transformed fixtures, reflected dyad bills, conditional profiles and cycle rejections | [Python checks](test_ledger.py) |
+| Historical selection checker | Automatic Git pin and explicit pinned bytes gave the same profile counts, ties and witnesses | [Selection audit](../phrase-selection/README.md) |
+| Earlier native ledger replay | 14 added exact comparisons. The prior controls cover 24 exact arithmetic cases and four overflow rejections, 63 dense leading-count cases, and 48 cases each for rank-two gather and take transpose. | [Native controls](controls.log) |
 | Historical short copy sweep | 1,089 count-vector cases and two invalid-count counterexamples | [Copy control log](copy-controls.log) |
 
 Independent reviews reran the companion trials and traced their native
@@ -31,6 +32,8 @@ dispatch. These executions complement the ledger replay.
 | Leading count and monadic mean | Native exact comparison, edge replays and 11 CLI blocks with 29 compared displays | Monadic numeric evaluation and rank on canonical dense nouns. The exceptional Float64 optimizer checks use this pinned build. |
 | Checked copy and earlier dyadic mean | 48,279 direct cell outcomes, native rank and rejection controls, and six matching dyadic mean outcomes plus five matching rejections | Staged copy and mean use a typed rank wrapper. Resource failures and diagnostics can differ. |
 | Mean-specific dyadic denominator | Replayed parser audit and native rank, bits and rejection ordering. Independent review compared 3,944 pairs plus 12 focused cases. | The physical capacity example is source arithmetic. The checked scope assumes successful allocations and the pinned arithmetic. |
+| Constructed-zero copy and mean | Parser audit confirmed ranked bills of 26, 28 and 27. Native replay passed 48,279 direct copy outcomes plus rank and rejection controls, six matching checked-copy mean results and five matching rejections, and the guarded denominator checks. | The staged variants inherit the typed rank wrappers and resource bounds. |
+| Reflected dyadic comparisons | Each direct and named witness bills its retained counterpart alone. The native fixture exercises 2,836 exact successes and 300 matching rejection cases per pair, plus context controls. | Empty insertion distinguishes inline reflection. The optional named witness assumes the original public atomic shell. |
 | Uniform copy | 249 exact or shape-metadata cases, plus padding, prototype and extent counterexamples. | The logical allocation bound is uniform-only. Rank still allocates cell descriptors and assembles dense output. |
 | NumPy average and mean | Native negative controls for empty output, bare rank and byte admission, plus weighted, numeric and optimizer fixtures. | Shared arithmetic preserves the bills and distinct admission of all three retained valences. |
 | Bounded mean, uniform copy and NumPy average CLI fixtures | CLI frontend batch compilation matched 16 displays across eight blocks. | The standard runner was stopped before its first mean fixture returned. The batch harness supplied the known verb-declaration replies and checked that the compiled sessions returned them. |
@@ -47,10 +50,11 @@ results. The current reproduction commands select comparable fixtures.
 
 The census has 220 public targets and 205 baseline leaves. Withholding the
 eight experimental arms leaves 197 before recipe literals, or 201 with the
-recorded witness and adapter union. Two certified monadic values leave eight
+recorded all-witness and adapter union. Two certified monadic values leave eight
 scoped evaluation gaps. Ten whole-substitution gaps remain. Conditional
 named delegation brings the expanded union to 199 with the two fixed-axis
-verbs, and to 198 when it also includes conjugation. Each conditional count
+verbs, 198 with those flips and conjugation, 199 with the reflected pair
+alone, or 196 with all five delegations. Each conditional count
 assumes preserving the corresponding public identity and admission.
 
 Confidence is high in the parser counts at the recorded hashes and reviewed

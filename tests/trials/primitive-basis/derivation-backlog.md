@@ -57,12 +57,14 @@ Three gaps keep these results from establishing a whole-language basis:
 The [phrase ledger](phrase-ledger/README.md) splits valences and expands
 sugar against the actual parser. It has 220 target rows and 205 baseline
 leaves. The eight-arm experiment retains 197 before recipe literals, and
-its expanded witness and adapter union has 201 leaves. Uniform copy adds
-its Int64 rank vector to the earlier 200-leaf union. The [named delegation
-calculation](phrase-ledger/README.md#conditional-named-delegation) reduces the
-baseline to 203 and the expanded experiment to 198 if the fixed-axis flips
-and Float64 conjugation delegate while preserving their public names and
-checker behavior. Ten whole-substitution gaps remain in the
+the union of all recorded regular witnesses and adapters has 201 leaves.
+The constructed-zero copy and mean options share leaves already in that
+union. The [named delegation calculation](phrase-ledger/README.md#conditional-named-delegation)
+gives 203 baseline and 198 expanded leaves with the fixed-axis flips and
+Float64 conjugation, or 201 baseline and 196 expanded with both named
+reflected comparisons also enabled. These figures assume that each named
+operation preserves its public behavior. The [selection audit](phrase-selection/README.md)
+still computes minima on its own historical pin. Ten whole-substitution gaps remain in the
 experiment. Monadic tally and mean have certified numeric replacements on
 canonical dense nouns, leaving eight gaps within the scoped value evaluation.
 

@@ -1,8 +1,9 @@
 # Generated phrase target/leaf ledger
 
 Rebuild with `python3 tests/trials/primitive-basis/phrase-ledger/ledger.py --write`.
-Read [README.md](../README.md) for scope, equivalence, evidence and limits. Counts are syntactic,
-not a minimum or a semantic independence result.
+Read [README.md](../README.md) for scope, equivalence, evidence and limits. Minimality and
+semantic independence remain open. The proposal includes all regular recorded
+witnesses and their rank adapters, including alternative recipes for the same target.
 
 ## Reconciled counts
 
@@ -45,8 +46,11 @@ not a minimum or a semantic independence result.
 | mean-from-leading-count | mean/M | callable | monadic-contexts | source-argument-and-fixtures | 7 | 0 | 7 |
 | checked-copy | TALLY/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
 | mean-from-checked-copy | mean/D | staged | staged-cell | fixture-only | 27 | 2 | 29 |
+| checked-copy-constructed-zero | TALLY/D | staged | staged-cell | source-argument-and-fixtures | 24 | 2 | 26 |
+| mean-from-checked-copy-constructed-zero | mean/D | staged | staged-cell | fixture-only | 26 | 2 | 28 |
 | copy-uniform-assembly | TALLY/D | callable | direct-call | source-argument-and-fixtures | 12 | 0 | 12 |
 | mean-from-bounded-denominator | mean/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
+| mean-from-bounded-denominator-constructed-zero | mean/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
 | transpose-numpy-alias | TRANSPOSE/M | callable | direct-call | fixture-only | 1 | 0 | 1 |
 | transpose-packed | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 16 | 0 | 16 |
 | transpose-gather-monad | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 21 | 0 | 21 |
@@ -54,6 +58,10 @@ not a minimum or a semantic independence result.
 | fixed-axis-flipud | NUMPY_FLIPUD/M | callable | monadic-contexts | source-argument-and-fixtures | 3 | 0 | 3 |
 | fixed-axis-fliplr | NUMPY_FLIPLR/M | callable | monadic-contexts | source-argument-and-fixtures | 3 | 0 | 3 |
 | conjugate-via-real | numpy_conjugate/M | callable | monadic-contexts | source-argument-and-fixtures | 1 | 0 | 1 |
+| greater-via-reflected-less | GREATER/D | callable | direct-call | source-argument-and-fixtures | 1 | 0 | 1 |
+| greater-equal-via-reflected-less-equal | GREATER_EQUAL/D | callable | direct-call | source-argument-and-fixtures | 1 | 0 | 1 |
+| greater-named-reflection | GREATER/D | callable | named-dyadic-arm | source-argument-and-fixtures | 1 | 0 | 1 |
+| greater-equal-named-reflection | GREATER_EQUAL/D | callable | named-dyadic-arm | source-argument-and-fixtures | 1 | 0 | 1 |
 
 Rank adapter counts bill the parsed rank schema and control literal. Typed wrappers apply those ranks around the staged cell bodies.
 
@@ -63,16 +71,17 @@ Rank adapter counts bill the parsed rank schema and control literal. Typed wrapp
 | take+tally | 15 |
 | arithmetic-direct | 5 |
 | arithmetic-atomic-monads | 3 |
+| reflected-comparison-dyads | 2 |
 
 ## Conditional named delegation
 
-The native fixed-axis helpers delegate to the same retained axis kernel. The two Float64 identity words use the same unary evaluation hooks. These counts assume named semantic delegation with parser spellings and descriptions preserved.
+The native fixed-axis helpers delegate to the same retained axis kernel. The two Float64 identity words use the same unary evaluation hooks. The comparison adapters swap atoms after public agreement and keep both public verb shells. Each profile assumes preservation of public identity and behavior.
 
-| Population | Recorded | Fixed-axis pair | Pair and conjugate |
-| --- | ---: | ---: | ---: |
-| baseline | 205 | 204 | 203 |
-| without_recipe_literals | 197 | 196 | 195 |
-| expanded | 201 | 199 | 198 |
+| Population | Delegations off | Fixed-axis pair | Flips and conjugate | Reflected pair only | All five |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | 205 | 204 | 203 | 203 | 201 |
+| without_recipe_literals | 197 | 196 | 195 | 195 | 193 |
+| expanded | 201 | 199 | 198 | 199 | 196 |
 
 ## NumPy average comparison controls
 
@@ -123,9 +132,9 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | FLOOR_MIN/M | `<.`, `floor`, `min`, `minimum` | retained | retained | retained |  |
 | FLOOR_MIN/D | `<.`, `floor`, `min`, `minimum` | retained | retained | retained |  |
 | GATHER/D | `gather`, `{` | retained | retained | retained |  |
-| GREATER/D | `>`, `greater`, `gt` | retained | retained | retained |  |
+| GREATER/D | `>`, `greater`, `gt` | retained | retained | retained | greater-via-reflected-less, greater-named-reflection |
 | GREATER_EQUAL/M | `>:`, `ge`, `greater_equal`, `increment` | retained | retained | retained |  |
-| GREATER_EQUAL/D | `>:`, `ge`, `greater_equal`, `increment` | retained | retained | retained |  |
+| GREATER_EQUAL/D | `>:`, `ge`, `greater_equal`, `increment` | retained | retained | retained | greater-equal-via-reflected-less-equal, greater-equal-named-reflection |
 | HEAD/M | `head`, `take`, `{.` | retained | retained | retained |  |
 | HEAD/D | `head`, `take`, `{.` | retained | retained | retained |  |
 | IOTA/M | `i.`, `iota` | retained | retained | retained |  |
@@ -202,7 +211,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | STITCH/D | `,.`, `stitch` | retained | retained | retained |  |
 | TAIL/M | `tail`, `{:` | retained | retained | retained |  |
 | TALLY/M | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | certified-monadic-value | leading-count, leading-count-no-append |
-| TALLY/D | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | bounded-substitution | count-vector-copy, checked-copy, copy-uniform-assembly |
+| TALLY/D | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | bounded-substitution | count-vector-copy, checked-copy, checked-copy-constructed-zero, copy-uniform-assembly |
 | TIMES/M | `*`, `times` | retained | retained | retained |  |
 | TIMES/D | `*`, `times` | retained | retained | retained |  |
 | TRANSPOSE/M | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather, transpose-take, transpose-numpy-alias, transpose-packed, transpose-gather-monad |
@@ -321,7 +330,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | cos/M | `cos` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | dot/D | `dot` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | mean/M | `mean` | syntax-expanded | bounded-substitution | certified-monadic-value | mean-from-leading-count |
-| mean/D | `mean` | syntax-expanded | bounded-substitution | bounded-substitution | mean-from-checked-copy, mean-from-bounded-denominator |
+| mean/D | `mean` | syntax-expanded | bounded-substitution | bounded-substitution | mean-from-checked-copy, mean-from-checked-copy-constructed-zero, mean-from-bounded-denominator, mean-from-bounded-denominator-constructed-zero |
 | sin/M | `sin` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | sum/M | `sum` | syntax-expanded | syntax-expanded | syntax-expanded |  |
 | sum/D | `sum` | syntax-expanded | syntax-expanded | syntax-expanded |  |

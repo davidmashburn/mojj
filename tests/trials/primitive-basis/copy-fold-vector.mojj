@@ -1,0 +1,61 @@
+counts is curtail of shape of (ravel reshape (0 0 bind reshape))
+weights is numpy.cumprod of (1 bind append) of (62 bind reshape) of (2 bind left)
+moduli is (append bind 0) of (1 bind drop) of weights
+remainders is (moduli (residue insert) counts)
+bitRows is numpy.transpose of (weights less_equal remainders)
+records is ((bitRows of left) stitch right)
+padded is ((increment of head of shape) head identity)
+decode is (plus insert) of (weights times ((0 bind unequal) of (63 bind head)))
+run is (decode reshape (63 bind drop))
+suffixAtoms is ((head of (1 bind drop) of shape) head ravel)
+step is laminate of ((run of left) append (suffixAtoms of right))
+foldRuns is (step insert) of padded
+
+source is 0 1 0
+controls is 1 2 0
+encoded is controls records source
+folded is foldRuns encoded
+suffixAtoms folded
+controls copy source
+
+source is 0 1 0
+controls is 0 2 1
+encoded is controls records source
+folded is foldRuns encoded
+suffixAtoms folded
+controls copy source
+
+source is 9223372036854775807 _9223372036854775808 17
+controls is 2 0 3
+encoded is controls records source
+folded is foldRuns encoded
+suffixAtoms folded
+controls copy source
+
+source is _0.0 _ 1.25
+controls is 2 1 0
+encoded is controls records source
+folded is foldRuns encoded
+suffixAtoms folded
+controls copy source
+
+source is 10 20 30
+controls is 0 0 0
+encoded is controls records source
+folded is foldRuns encoded
+suffixAtoms folded
+controls copy source
+
+source is 42
+controls is 2 0 3
+encoded is controls records source
+folded is foldRuns encoded
+suffixAtoms folded
+controls copy source
+
+source is 0 head 1.25
+controls is (0 head 10)
+encoded is controls records source
+folded is foldRuns encoded
+suffixAtoms folded
+controls copy source

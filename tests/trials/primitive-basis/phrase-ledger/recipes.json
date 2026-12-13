@@ -171,6 +171,31 @@
       ]
     },
     {
+      "id": "checked-copy-constructed-zero",
+      "target": "TALLY/D",
+      "arguments": ["controls", "source"],
+      "trial": {"file": "copy-checked.mojj", "block": 0, "transform": "copy-literal.py"},
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Checked copy on scalar and vector count cells with representable intermediates. The generator constructs the same empty seed shape with Bool zero and append D. The typed wrapper exercises count frames, padding and empty prototypes.",
+      "evidence": ["../copy-literal.md", "../copy-checked.md", "../copy-checked.mojo"],
+      "limitations": "Retains the checked copy position byte bound, resource and diagnostic differences, and staged execution. Rank applies through the typed wrapper."
+    },
+    {
+      "id": "mean-from-checked-copy-constructed-zero",
+      "target": "mean/D",
+      "arguments": ["controls", "source"],
+      "extends": "checked-copy-constructed-zero",
+      "setup": [["numerator", "controls (plus insert) source"]],
+      "steps": [["quotient", "numerator divide result"]],
+      "rank_adapter": "right rank _ 1 _",
+      "reach": "staged-cell",
+      "domain": "Addition table evaluated first, divided by checked copy with a constructed zero shape. The generated typed replay matched six results and five rejection controls.",
+      "evidence": ["../copy-literal.md", "../copy-literal.py", "../copy-checked.mojo"],
+      "limitations": "Retains the dense-position bound and the typed denominator-only rank wrapper. A single callable source expansion and resource or diagnostic equivalence remain open."
+    },
+    {
       "id": "copy-uniform-assembly",
       "target": "TALLY/D",
       "arguments": ["controls", "source"],
@@ -192,6 +217,18 @@
       "domain": "For canonical dense dyadic mean, successful native calls bound the logical Int64 scan and position sizes by the Float64 result bytes. Checked admission and value agreement with the typed denominator rank adapter require representable intermediates, successful allocations, and pinned arithmetic.",
       "evidence": ["../mean-dyad-bounded.md", "../mean-dyad-bounded.py", "../mean-dyad-bounded.mojo", "../../../../src/mojj/arrays.mojo", "../../../../src/mojj/verbs.mojo", "../../../../src/mojj/numpy_searchsorted.mojo"],
       "limitations": "The pinned List doubling can overflow signed scan capacity bytes even where logical sizes fit. Rank metadata, prototypes, diagnostics, resources and single callable source substitution remain open. Rank wraps the denominator alone in the typed replay. The source fixture sequences noun assignments at rank one."
+    },
+    {
+      "id": "mean-from-bounded-denominator-constructed-zero",
+      "target": "mean/D",
+      "arguments": ["controls", "source"],
+      "trial": {"file": "mean-dyad-bounded.mojj", "block": 0, "display_result": "quotient", "transform": "copy-literal.py"},
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "The actual transformed mean fixture evaluates the addition table before the guarded denominator and divides. For canonical dense nouns the native Float64 result bounds logical Int64 scan and position sizes on successful calls.",
+      "evidence": ["../copy-literal.md", "../mean-dyad-bounded.md", "../mean-dyad-bounded.py", "../mean-dyad-bounded.mojo"],
+      "limitations": "Retains the signed List capacity, resource and diagnostic limits of the guarded denominator. The typed wrapper ranks only the denominator. A single callable source body remains open."
     },
     {
       "id": "transpose-numpy-alias",
@@ -283,6 +320,52 @@
       "domain": "Both scientific verbs use the Float64 unary wrapper and identity kernels, with matching rank, scalar hooks, bit transport, validation, and contextual admission.",
       "evidence": ["../real-conjugate.mojj", "../real-conjugate.mojo", "../../../../src/mojj/numpy_unary.mojo", "../../../../src/mojj/_unary_word.mojo"],
       "limitations": "The named-delegation count preserves parser spellings, serialized registry identities, descriptions and diagnostics. The related identity numpy.positive admits symbolic derivative, while numpy.real rejects it."
+    },
+    {
+      "id": "greater-via-reflected-less",
+      "target": "GREATER/D",
+      "arguments": ["lhs", "rhs"],
+      "trial": {"file": "comparison-reflect.mojj", "verb": "greater_via_less"},
+      "claim": "source-argument-and-fixtures",
+      "reach": "direct-call",
+      "domain": "Canonical dense Bool, Int64 and Float64 direct dyadic calls. Prefix agreement and the swapped comparison kernel preserve Bool results and ordinary success or shape rejection.",
+      "evidence": ["../comparison-reflect.md", "../comparison-reflect.mojo", "../../../../src/mojj/predicates.mojo", "../../../../src/mojj/_atomic.mojo"],
+      "limitations": "Inline reflection changes ordered shape diagnostics, expression structure, parser depth, monadic admission and empty-insert identity."
+    },
+    {
+      "id": "greater-equal-via-reflected-less-equal",
+      "target": "GREATER_EQUAL/D",
+      "arguments": ["lhs", "rhs"],
+      "trial": {"file": "comparison-reflect.mojj", "verb": "ge_via_le"},
+      "claim": "source-argument-and-fixtures",
+      "reach": "direct-call",
+      "domain": "Canonical dense Bool, Int64 and Float64 direct dyadic calls. The reversed inclusive comparison preserves ordinary agreement outcomes, Bool results and false for unordered pairs.",
+      "evidence": ["../comparison-reflect.md", "../comparison-reflect.mojo", "../../../../src/mojj/predicates.mojo", "../../../../src/mojj/_atomic.mojo"],
+      "limitations": "Inline reflection changes ordered shape diagnostics, expression structure, parser depth and empty-insert identity. The public increment monad must remain."
+    },
+    {
+      "id": "greater-named-reflection",
+      "target": "GREATER/D",
+      "arguments": ["lhs", "rhs"],
+      "trial": {"file": "comparison-reflect.mojj", "verb": "greater_via_less"},
+      "conditional": "reflected-comparison",
+      "claim": "source-argument-and-fixtures",
+      "reach": "named-dyadic-arm",
+      "domain": "The typed ReflectedArm model keeps Greater's public atomic shell and calls Less only on the swapped atoms. The phrase fixture supplies the one-leaf bill.",
+      "evidence": ["../comparison-reflect.md", "../comparison-reflect.mojo", "../../../../src/mojj/predicates.mojo", "../../../../src/mojj/_atomic.mojo", "../../../../src/mojj/autodiff.mojo", "../../../../python/phrase_runtime.mojo", "../../../../python/array_runtime.mojo"],
+      "limitations": "The optional count assumes a named atomic-body delegation with existing agreement order, identities, unsupported monad, descriptions and public admission preserved. The generated phrase replay evaluates the inline witness."
+    },
+    {
+      "id": "greater-equal-named-reflection",
+      "target": "GREATER_EQUAL/D",
+      "arguments": ["lhs", "rhs"],
+      "trial": {"file": "comparison-reflect.mojj", "verb": "ge_via_le"},
+      "conditional": "reflected-comparison",
+      "claim": "source-argument-and-fixtures",
+      "reach": "named-dyadic-arm",
+      "domain": "The typed ReflectedArm model keeps GreaterEqual's public atomic shell and calls LessEqual only on the swapped atoms. The phrase fixture supplies the one-leaf bill.",
+      "evidence": ["../comparison-reflect.md", "../comparison-reflect.mojo", "../../../../src/mojj/predicates.mojo", "../../../../src/mojj/_atomic.mojo", "../../../../src/mojj/autodiff.mojo", "../../../../python/phrase_runtime.mojo", "../../../../python/array_runtime.mojo"],
+      "limitations": "The optional count assumes a named atomic-body delegation with existing agreement order, insertion identity, increment monad, descriptions and public admission preserved. The generated phrase replay evaluates the inline witness."
     }
   ],
   "controls": [

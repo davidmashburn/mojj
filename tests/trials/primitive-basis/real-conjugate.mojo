@@ -22,6 +22,14 @@ def compare_identities(source: Noun) raises:
     same_float_bits(real, Expr["numpy.positive"].monad(source))
 
 
+def dyad_error[phrase: StringLiteral](source: Noun) -> String:
+    try:
+        _ = Expr[phrase].dyad(source, source)
+    except e:
+        return String(e)
+    return ""
+
+
 def main() raises:
     # In particular, a copy must preserve the sign and payload of an sNaN.
     var atoms = List[Float64]()
@@ -56,10 +64,10 @@ def main() raises:
             _ = Expr["numpy.real"].monad(invalid)
         with assert_raises(contains="Float64"):
             _ = Expr["numpy.conjugate"].monad(invalid)
-    with assert_raises(contains="requires one argument"):
-        _ = Expr["numpy.real"].dyad(vector, vector)
-    with assert_raises(contains="requires one argument"):
-        _ = Expr["numpy.conjugate"].dyad(vector, vector)
+    assert_equal(Expr["numpy.real"].describe(), "numpy.real")
+    assert_equal(Expr["numpy.conjugate"].describe(), "numpy.conjugate")
+    assert_equal(dyad_error["numpy.real"](vector), "numpy_real requires one argument")
+    assert_equal(dyad_error["numpy.conjugate"](vector), "numpy_conjugate requires one argument")
 
     comptime assert Expr["numpy.real derivative"].ast.error != ""
     comptime assert Expr["numpy.conjugate derivative"].ast.error != ""

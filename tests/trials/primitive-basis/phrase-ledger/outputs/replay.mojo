@@ -101,6 +101,50 @@ def replay_mean_from_checked_copy(controls: Noun, source: Noun) raises -> Noun:
     env.assign("average", evaluate["(controls (plus insert) source) divide result"](env))
     return env.lookup("average")
 
+def replay_checked_copy_constructed_zero(controls: Noun, source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("controls", controls.copy())
+    env.assign("source", source.copy())
+    env.assign("zeroShape", evaluate["0 append 0"](env))
+    env.assign("emptySeed", evaluate["zeroShape reshape controls"](env))
+    env.assign("counts", evaluate["curtail shape ((ravel controls) reshape emptySeed)"](env))
+    env.assign("scalarSource", evaluate["((0 bind equal) of head of shape of shape) source"](env))
+    env.assign("sourceItems", evaluate["(head of (append bind 1) of shape) source"](env))
+    env.assign("scalarFactor", evaluate["increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems"](env))
+    env.assign("bothArrays", evaluate["complement scalarSource or ((0 bind equal) of head of shape of shape) controls"](env))
+    env.assign("lengthGuard", evaluate["(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0"](env))
+    env.assign("total", evaluate["lengthGuard plus scalarFactor times plus insert counts"](env))
+    env.assign("arrayHasAtoms", evaluate["(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"](env))
+    env.assign("scanLength", evaluate["sourceItems times arrayHasAtoms and 0 less total"](env))
+    env.assign("ends", evaluate["numpy.cumsum scanLength reshape counts"](env))
+    env.assign("sites", evaluate["increment iota scalarSource plus total times arrayHasAtoms"](env))
+    env.assign("indices", evaluate["ends numpy.searchsorted sites"](env))
+    env.assign("result", evaluate["total reshape indices gather source"](env))
+    return env.lookup("result")
+
+def replay_mean_from_checked_copy_constructed_zero(controls: Noun, source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("controls", controls.copy())
+    env.assign("source", source.copy())
+    env.assign("numerator", evaluate["controls (plus insert) source"](env))
+    env.assign("zeroShape", evaluate["0 append 0"](env))
+    env.assign("emptySeed", evaluate["zeroShape reshape controls"](env))
+    env.assign("counts", evaluate["curtail shape ((ravel controls) reshape emptySeed)"](env))
+    env.assign("scalarSource", evaluate["((0 bind equal) of head of shape of shape) source"](env))
+    env.assign("sourceItems", evaluate["(head of (append bind 1) of shape) source"](env))
+    env.assign("scalarFactor", evaluate["increment (((0 bind equal) of head of shape of shape) controls) times decrement sourceItems"](env))
+    env.assign("bothArrays", evaluate["complement scalarSource or ((0 bind equal) of head of shape of shape) controls"](env))
+    env.assign("lengthGuard", evaluate["(bothArrays and (sourceItems unequal (head of (append bind 1) of shape) controls)) gather 0"](env))
+    env.assign("total", evaluate["lengthGuard plus scalarFactor times plus insert counts"](env))
+    env.assign("arrayHasAtoms", evaluate["(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"](env))
+    env.assign("scanLength", evaluate["sourceItems times arrayHasAtoms and 0 less total"](env))
+    env.assign("ends", evaluate["numpy.cumsum scanLength reshape counts"](env))
+    env.assign("sites", evaluate["increment iota scalarSource plus total times arrayHasAtoms"](env))
+    env.assign("indices", evaluate["ends numpy.searchsorted sites"](env))
+    env.assign("result", evaluate["total reshape indices gather source"](env))
+    env.assign("quotient", evaluate["numerator divide result"](env))
+    return env.lookup("quotient")
+
 def replay_copy_uniform_assembly(controls: Noun, source: Noun) raises -> Noun:
     return Expr["((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)"].dyad(controls, source)
 
@@ -110,6 +154,33 @@ def replay_mean_from_bounded_denominator(controls: Noun, source: Noun) raises ->
     env.assign("source", source.copy())
     env.assign("numerator", evaluate["controls (plus insert) source"](env))
     env.assign("counts", evaluate["(curtail of shape of (ravel reshape (0 0 bind reshape))) controls"](env))
+    env.assign("scalarSource", evaluate["((0 bind equal) of head of shape of shape) source"](env))
+    env.assign("scalarControls", evaluate["((0 bind equal) of head of shape of shape) controls"](env))
+    env.assign("sourceItems", evaluate["((head of shape) plus ((0 bind equal) of head of shape of shape)) source"](env))
+    env.assign("scalarFactor", evaluate["increment (scalarControls times decrement sourceItems)"](env))
+    env.assign("bothArrays", evaluate["complement (scalarSource or scalarControls)"](env))
+    env.assign("lengthGuard", evaluate["(bothArrays and (sourceItems unequal ((head of shape) plus ((0 bind equal) of head of shape of shape)) controls)) gather 0"](env))
+    env.assign("total", evaluate["lengthGuard plus scalarFactor times plus insert counts"](env))
+    env.assign("meanLimit", evaluate["(sourceItems times scalarControls) plus (((head of shape) plus ((0 bind equal) of head of shape of shape)) controls) times complement scalarControls"](env))
+    env.assign("meanGuard", evaluate["((complement (scalarSource and scalarControls)) and (meanLimit less total)) gather 0"](env))
+    env.assign("checkedTotal", evaluate["meanGuard plus total"](env))
+    env.assign("arrayHasAtoms", evaluate["(complement scalarSource) and ((0 bind less) of (min insert) of shape) source"](env))
+    env.assign("scanLength", evaluate["sourceItems times arrayHasAtoms and 0 less checkedTotal"](env))
+    env.assign("ends", evaluate["numpy.cumsum scanLength reshape counts"](env))
+    env.assign("sites", evaluate["increment iota scalarSource plus checkedTotal times arrayHasAtoms"](env))
+    env.assign("indices", evaluate["ends numpy.searchsorted sites"](env))
+    env.assign("denominator", evaluate["checkedTotal reshape indices gather source"](env))
+    env.assign("quotient", evaluate["numerator divide denominator"](env))
+    return env.lookup("quotient")
+
+def replay_mean_from_bounded_denominator_constructed_zero(controls: Noun, source: Noun) raises -> Noun:
+    var env = Session()
+    env.assign("controls", controls.copy())
+    env.assign("source", source.copy())
+    env.assign("numerator", evaluate["controls (plus insert) source"](env))
+    env.assign("zeroShape", evaluate["0 append 0"](env))
+    env.assign("emptySeed", evaluate["zeroShape reshape controls"](env))
+    env.assign("counts", evaluate["curtail shape ((ravel controls) reshape emptySeed)"](env))
     env.assign("scalarSource", evaluate["((0 bind equal) of head of shape of shape) source"](env))
     env.assign("scalarControls", evaluate["((0 bind equal) of head of shape of shape) controls"](env))
     env.assign("sourceItems", evaluate["((head of shape) plus ((0 bind equal) of head of shape of shape)) source"](env))
@@ -203,3 +274,15 @@ def replay_fixed_axis_fliplr(source: Noun) raises -> Noun:
 
 def replay_conjugate_via_real(source: Noun) raises -> Noun:
     return Expr["numpy.real"].monad(source)
+
+def replay_greater_via_reflected_less(lhs: Noun, rhs: Noun) raises -> Noun:
+    return Expr["less reflex"].dyad(lhs, rhs)
+
+def replay_greater_equal_via_reflected_less_equal(lhs: Noun, rhs: Noun) raises -> Noun:
+    return Expr["less_equal reflex"].dyad(lhs, rhs)
+
+def replay_greater_named_reflection(lhs: Noun, rhs: Noun) raises -> Noun:
+    return Expr["less reflex"].dyad(lhs, rhs)
+
+def replay_greater_equal_named_reflection(lhs: Noun, rhs: Noun) raises -> Noun:
+    return Expr["less_equal reflex"].dyad(lhs, rhs)

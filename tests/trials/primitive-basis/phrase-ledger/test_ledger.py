@@ -77,10 +77,14 @@ class LedgerControls(unittest.TestCase):
                     "nand-via-and": 2, "nor-via-or": 2, "leading-count": 4, "count-vector-copy": 7,
                     "leading-count-no-append": 5, "mean-from-leading-count": 7,
                     "checked-copy": 27, "mean-from-checked-copy": 29,
+                    "checked-copy-constructed-zero": 26, "mean-from-checked-copy-constructed-zero": 28,
                     "transpose-gather": 13, "transpose-take": 12, "transpose-numpy-alias": 1,
                     "copy-uniform-assembly": 12, "mean-from-bounded-denominator": 27,
+                    "mean-from-bounded-denominator-constructed-zero": 27,
                     "transpose-packed": 16, "transpose-gather-monad": 21, "transpose-gather-dyad": 26,
-                    "fixed-axis-flipud": 3, "fixed-axis-fliplr": 3, "conjugate-via-real": 1}
+                    "fixed-axis-flipud": 3, "fixed-axis-fliplr": 3, "conjugate-via-real": 1,
+                    "greater-via-reflected-less": 1, "greater-equal-via-reflected-less-equal": 1,
+                    "greater-named-reflection": 1, "greater-equal-named-reflection": 1}
         self.assertEqual(set(self.recipes), set(expected))
         for name, count in expected.items():
             self.assertEqual(self.recipes[name]["count"], count)
@@ -93,7 +97,7 @@ class LedgerControls(unittest.TestCase):
         self.assertIn("RAVEL_APPEND/M", self.data["proposal_leaves"])
         self.assertEqual(self.targets["TALLY/D"]["proposal"], ledger.Status.BOUNDED.value)
         self.assertEqual(self.targets["TRANSPOSE/D"]["proposal"], ledger.Status.BOUNDED.value)
-        for arm, recipe_count in (("M", 1), ("D", 2)):
+        for arm, recipe_count in (("M", 1), ("D", 4)):
             target = self.targets["mean/" + arm]
             self.assertEqual(target["proposal"], ledger.Status.BOUNDED.value)
             self.assertEqual(len(target["recipes"]), recipe_count)
@@ -116,13 +120,60 @@ class LedgerControls(unittest.TestCase):
             self.assertEqual(self.targets[recipe["target"]]["proposal"], ledger.Status.RETAINED.value)
             self.assertEqual(set(recipe["leaves"]), expected | {f"literal/Bool/scalar/{axis}"})
         self.assertEqual(set(result["leaves"]), expected | {"literal/Bool/scalar/0", "literal/Bool/scalar/1"})
-        combined = self.data["conditional_named_delegations"]
+        combined = self.data["conditional_flips_and_conjugate"]
         self.assertEqual(combined["counts"], {"baseline": 203, "without_recipe_literals": 195,
                                               "expanded": 198})
         self.assertEqual(set(combined["targets"]), set(result["targets"]) | {"numpy_conjugate/M"})
         self.assertEqual(set(combined["leaves"]), set(result["leaves"]) | {"numpy_real/M"})
         self.assertEqual(self.recipes["conjugate-via-real"]["leaves"], ["numpy_real/M"])
         self.assertEqual(self.targets["numpy_conjugate/M"]["proposal"], ledger.Status.RETAINED.value)
+
+    def test_reflected_comparisons_bill_only_the_retained_dyads(self):
+        trial = self.directory.parent / "comparison-reflect.mojo"
+        source = trial.read_text()
+        adapter = ledger.typed_body(source, "def scalar_dyad(x: Noun, y: Noun) raises -> Noun:")
+        self.assertEqual(adapter, ["return Self.Retained.scalar_dyad(y, x)"])
+        expected = (
+            ("greater", "less", "Greater", "Less", "GT", "greater_via_less"),
+            ("greater-equal", "less-equal", "GreaterEqual", "LessEqual", "GE", "ge_via_le"),
+        )
+        leaves = set()
+        targets = set()
+        for target, leaf, target_type, leaf_type, adapter_name, alias in expected:
+            target_id = target.upper().replace("-", "_") + "/D"
+            leaf_id = leaf.upper().replace("-", "_") + "/D"
+            inline = self.recipes[f"{target}-via-reflected-{leaf}"]
+            named = self.recipes[f"{target}-named-reflection"]
+            for recipe in (inline, named):
+                self.assertEqual(recipe["target"], target_id)
+                self.assertEqual(recipe["trial"], {"file": "comparison-reflect.mojj", "verb": alias})
+                self.assertEqual(recipe["phrase"], leaf.replace("-", "_") + " reflex")
+                self.assertEqual(recipe["leaves"], [leaf_id])
+                self.assertEqual(recipe["adapter_leaves"], [])
+                self.assertFalse(recipe.get("value_certified"))
+            self.assertIn(f"comptime {adapter_name} = ReflectedArm[{target_type}, {leaf_type}]", source)
+            self.assertIn(f'check_pair[{target_type}, {adapter_name}, "{inline["phrase"]}"]', source)
+            self.assertEqual(inline["status"], ledger.Status.BOUNDED.value)
+            self.assertEqual(inline["reach"], ledger.Reach.DIRECT.value)
+            self.assertEqual(named["status"], ledger.Status.CONDITIONAL.value)
+            self.assertEqual(named["reach"], ledger.Reach.NAMED_DYAD.value)
+            self.assertEqual(self.targets[target_id]["proposal"], ledger.Status.RETAINED.value)
+            leaves.add(leaf_id)
+            targets.add(target_id)
+        self.assertEqual(self.data["unions"]["reflected-comparison-dyads"], sorted(leaves))
+        self.assertEqual(self.data["conditional_reflected_comparisons"], {
+            "targets": sorted(targets), "leaves": sorted(leaves),
+            "counts": {"baseline": 203, "without_recipe_literals": 195, "expanded": 199},
+        })
+        combined = self.data["conditional_named_delegations"]
+        previous = self.data["conditional_flips_and_conjugate"]
+        self.assertEqual(set(combined["targets"]), set(previous["targets"]) | targets)
+        self.assertEqual(set(combined["leaves"]), set(previous["leaves"]) | leaves)
+        self.assertEqual(combined["counts"], {"baseline": 201, "without_recipe_literals": 193,
+                                              "expanded": 196})
+        for target in ("GREATER_EQUAL/M", "LESS_EQUAL/M"):
+            self.assertEqual(self.targets[target]["proposal"], ledger.Status.RETAINED.value)
+            self.assertNotIn(target, combined["targets"])
 
     def test_stage_and_rank_adapter_costs(self):
         rank = {"modifier/RANK/D",
@@ -175,6 +226,49 @@ class LedgerControls(unittest.TestCase):
             "",
         ])
         self.assertFalse(recipe.get("value_certified"))
+
+    def test_constructed_zero_recipes_match_actual_transformed_fixtures(self):
+        source_dir = self.directory.parent
+        runner = runpy.run_path(str(source_dir / "copy-literal.py"))
+        copy = self.recipes["checked-copy-constructed-zero"]
+        mean = self.recipes["mean-from-checked-copy-constructed-zero"]
+        bounded = self.recipes["mean-from-bounded-denominator-constructed-zero"]
+        for recipe, trial, quotient in ((copy, "copy-checked", False),
+                                        (bounded, "mean-dyad-bounded", True)):
+            original = (source_dir / (trial + ".mojj")).read_text()
+            variant = runner["transformed"](original)
+            replay = runner["stages"](variant, trial, include_quotient=quotient)
+            self.assertEqual(recipe["steps"], [list(step) for step in replay])
+        numerator, *copy_stages, quotient = mean["steps"]
+        self.assertEqual(copy_stages, copy["steps"])
+        self.assertEqual(numerator, ["numerator", "controls (plus insert) source"])
+        self.assertEqual(quotient, ["quotient", "numerator divide result"])
+        typed = (source_dir / "copy-checked.mojo").read_text()
+        self.assertEqual(ledger.typed_body(typed, "def replay_mean(controls: Noun, source: Noun) raises -> Noun:"), [
+            'var numerator = Expr["plus insert"].dyad(controls, source)',
+            'return Expr["divide"].dyad(numerator, RankedCopy.dyad(controls, source))',
+        ])
+        rank = set(self.recipes["checked-copy"]["adapter_leaves"])
+        vector = {"literal/Bool/vector[2]/0,0"}
+        for recipe, old_name, body_count, added in (
+            (copy, "checked-copy", 24, set()),
+            (mean, "mean-from-checked-copy", 26, set()),
+            (bounded, "mean-from-bounded-denominator", 25, {"RAVEL_APPEND/D"}),
+        ):
+            with self.subTest(recipe=recipe["id"]):
+                body = set(recipe["body_leaves"])
+                old_body = set(self.recipes[old_name]["body_leaves"])
+                self.assertEqual(len(body), body_count)
+                self.assertEqual(old_body - body, vector)
+                self.assertEqual(body - old_body, added)
+                self.assertTrue(body.isdisjoint({"TALLY/M", "TALLY/D"}))
+                self.assertEqual(set(recipe["adapter_leaves"]), rank)
+                self.assertFalse(recipe.get("value_certified"))
+        body = ledger.staged_leaves({**bounded, "steps": bounded["steps"][1:-1]},
+                                    self.asts, self.leaves)
+        self.assertEqual(len(body), 23)
+        self.assertEqual(set(bounded["body_leaves"]) - body, {"DIVIDE/D", "modifier/INSERT/D"})
+        self.assertTrue(vector <= set(self.data["proposal_leaves"]))
 
     def test_uniform_copy_matches_authored_phrase_and_adds_one_literal(self):
         recipe = self.recipes["copy-uniform-assembly"]
@@ -238,6 +332,14 @@ class LedgerControls(unittest.TestCase):
         asts = {**self.asts, "recipe:square-reflex": self.asts["word:square"]}
         with self.assertRaisesRegex(ValueError, "depends on withheld targets.*SQUARE/M"):
             ledger.build(asts, self.kinds, self.scientific, self.ordinary, self.symbols, self.config)
+        by_id = {recipe["id"]: recipe.copy() for recipe in self.config["recipes"]}
+        by_id["checked-copy-constructed-zero"]["extends"] = "mean-from-checked-copy-constructed-zero"
+        with self.assertRaisesRegex(ValueError, "Cyclic recipe reference: checked-copy-constructed-zero "
+                                    "-> mean-from-checked-copy-constructed-zero -> checked-copy-constructed-zero"):
+            ledger.resolve_recipes(list(by_id.values()))
+        asts = {**self.asts, "recipe:greater-named-reflection": self.asts["word:greater"]}
+        with self.assertRaisesRegex(ValueError, "greater-named-reflection depends on withheld targets.*GREATER/D"):
+            ledger.build(asts, self.kinds, self.scientific, self.ordinary, self.symbols, self.config)
         recipe = self.recipes["transpose-packed"]
         with self.assertRaisesRegex(ValueError, "Unbound noun"):
             ledger.staged_leaves({**recipe, "steps": recipe["steps"][::-1]}, self.asts, self.leaves)
@@ -261,6 +363,10 @@ class LedgerControls(unittest.TestCase):
             "src/mojj/array_modifiers.mojo", "src/mojj/_verb_base.mojo", "src/mojj/nouns.mojo",
             "src/mojj/_noun_storage.mojo", "src/mojj/numpy_unary.mojo", "src/mojj/_unary_word.mojo",
             "src/mojj/numpy_average.mojo", "src/mojj/_mapped_numpy_sum.mojo", "src/mojj/numpy_reductions.mojo",
+            "src/mojj/autodiff.mojo", "python/phrase_runtime.mojo", "python/array_runtime.mojo",
+            "tests/trials/primitive-basis/copy-literal.py",
+            "tests/trials/primitive-basis/comparison-reflect.mojj",
+            "tests/trials/primitive-basis/comparison-reflect.mojo",
         } <= set(sources))
         for recipe in self.config["recipes"]:
             for path in recipe["evidence"]:
