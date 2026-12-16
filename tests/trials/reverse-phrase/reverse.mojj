@@ -1,0 +1,31 @@
+reverseItems is (((minus bind 1) of tally) minus (iota of tally)) gather right
+reverseShape is shape reshape (ravel of ((((minus bind 1) of tally) minus (iota of tally)) gather right))
+
+source is 2 3 reshape 0 1 2 3 4 5
+reverseItems source
+reverseShape source
+reverse source
+
+source is 0 2 reshape 0
+reverseItems source
+reverseShape source
+reverse source
+
+source is 2 0 reshape 0
+reverseItems source
+reverseShape source
+reverse source
+
+source is 1 3 reshape 0 1 2
+reverseItems source
+reverseShape source
+reverse source
+
+source is 2 1 3 reshape 0 1 2 3 4 5
+reverseItems source
+reverseShape source
+reverse source
+
+source is 17
+reverseShape source
+reverse source
