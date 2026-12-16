@@ -1,5 +1,7 @@
 # Build Mojj from an explicit primitive basis
 
+The [structural-core experiment](array-reference-cores.md) compares two proposed foundations against the same array operations and equivalence rules.
+
 Signed single-axis flip and moveaxis and a rank-generic transpose gather have executable witnesses. The transpose result assumes a valid permutation. Admission differences and whole-language minimality remain open. [December 11 implementation and remaining work](december-11-implementation.md).
 
 
