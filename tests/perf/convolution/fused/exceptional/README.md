@@ -73,6 +73,15 @@ For an independent capture that preserves the retained observations:
 pixi run --locked python3 tests/perf/convolution/fused/exceptional/run.py --processes 3 --output tests/perf/convolution/fused/exceptional/results-repeat
 ```
 
+Opt-in even-kernel-width shapes `(63, 4)`, `(257, 16)`, and `(1024, 64)` repeat the same
+fixtures and controls as the default pair. The extended run requires an output
+directory outside [results/](results/) to preserve the retained capture.
+
+```sh
+pixi run --locked python3 tests/perf/convolution/fused/exceptional/run.py \
+  --extended-shapes --output tests/perf/convolution/fused/exceptional/results-your-capture
+```
+
 The runner uses only the Python standard library. It requires macOS arm64
 because it reuses the existing Mach-O interposer. Its process-local binaries,
 libraries and fixture streams are disposable; temporary files are removed on
@@ -143,8 +152,31 @@ Use the dataset only when metadata reports `passed`. The runner invalidates
 previous receipts before replacing them and leaves a blocker on failure.
 Other threads, alternate allocation entry points and runtime allocations below
 the interposed boundary are outside coverage. No allocation sites are traced.
-The measured inputs are two nonempty Float64 vector shapes with signal-side
-NaNs. Kernel-side NaNs, other widths/layouts, empty/longer kernels and non-Float64
-dispatch are not allocation-measured here.
+The retained capture covers two nonempty Float64 vector shapes with signal-side
+NaNs. With `--extended-shapes`, three additional valid even-width pairs are measured
+the same way. Kernel-side NaNs, other widths/layouts, empty/longer kernels
+and non-Float64 dispatch are still not allocation-measured here.
+
+### Extended shapes (`--extended-shapes`, disposable capture)
+
+The extended runner used the same protocol on Apple M4 arm64, macOS 27.2.1,
+Mojo 1.1.0 (8189361e), with library inputs at `37a1a49`. It passed all 4,680
+evaluation scopes and 27 controls with zero allocator failures. Of the 65
+summary rows, the 26 for the original shapes matched the retained
+[summary.csv](results/summary.csv) exactly.
+
+| Signal × width | Forced eager events | Public, no NaN output | Public, NaN output | NaN public minus eager (bytes) |
+| --- | ---: | ---: | ---: | --- |
+| 63 × 4 | 468 | 1 | 469 | 1 event, 480 (= 60 outputs × 8) |
+| 257 × 16 | 2,238 | 1 | 2,239 | 1 event, 1,936 (= 242 × 8) |
+| 1,024 × 64 | 10,643 | 1 | 10,644 | 1 event, 7,688 (= 961 × 8) |
+
+Across the thirteen fixtures on each added shape, the public path used one
+allocation whenever the output contained no NaN. Every output with a NaN
+cost one allocation beyond eager evaluation, equal in size to the output
+vector. The first NaN for late inputs appeared at indices 59, 241 and 960.
+The signed-zero fixtures produced 56, 226 and 897 negative zeros respectively,
+with positive zero elsewhere. No direct-loop bit mismatches were observed.
+
 No latency, throughput, peak RSS, floating exception flags/traps, other host or
 all-platform guarantee is measured here.

@@ -29,6 +29,8 @@ spec.loader.exec_module(protocol)
 Instrumentation = protocol.Instrumentation
 Implementation = protocol.Implementation
 SHAPES = protocol.CASES
+# Even kernel widths; not part of the retained default capture.
+ADDITIONAL_SHAPES = ((63, 4), (257, 16), (1024, 64))
 REPLICATES = protocol.REPLICATES
 
 
@@ -142,7 +144,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--processes", type=int, default=3)
     parser.add_argument("--output", type=Path, default=HERE / "results")
+    parser.add_argument(
+        "--extended-shapes",
+        action="store_true",
+        help="add even-width shapes (63,4), (257,16), (1024,64) to the default pair",
+    )
     args = parser.parse_args()
+    shapes = list(SHAPES)
+    if args.extended_shapes:
+        shapes.extend(ADDITIONAL_SHAPES)
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         parser.error("reused interposer requires macOS arm64; no other platform claim")
     if args.processes < 3 or not __debug__:
@@ -152,6 +162,8 @@ def main():
     out = args.output.resolve()
     if out == HERE or not out.is_relative_to(HERE):
         parser.error("output must be a subdirectory of exceptional")
+    if args.extended_shapes and out.is_relative_to(HERE / "results"):
+        parser.error("use --output outside the retained results directory for --extended-shapes")
     out.mkdir(parents=True, exist_ok=True)
     for name in ("metadata.json", "samples.csv", "controls.csv", "summary.csv", "verification.txt", "blocker.txt"):
         (out / name).unlink(missing_ok=True)
@@ -192,13 +204,14 @@ def main():
             "runtime_sha256": protocol.digest(runtime_dir / "libKGENCompilerRTShared.dylib"),
             "fp_mode": "contract=off", "optimization_level": "3 (compiler default)",
             "processes_per_configuration": args.processes, "scopes_per_process": REPLICATES,
-            "shapes": SHAPES, "cases": list(Case), "inherited_allocator_environment": inherited,
+            "shapes": shapes, "extended_shapes": args.extended_shapes, "cases": list(Case),
+            "inherited_allocator_environment": inherited,
             "counter_boundary": "successful KGEN_CompilerRT_AlignedAlloc returns on the scope's thread",
             "child_environment_policy": "clear DYLD_*, Malloc*, MALLOC_*; inject only trial counter",
         })
         inputs, expectations = {}, {}
         for case in Case:
-            for n, k in SHAPES:
+            for n, k in shapes:
                 fixtures = [fixture(case, n, k, sample) for sample in range(REPLICATES)]
                 inputs[case, n, k] = "\n".join(data for data, _ in fixtures) + "\n"
                 for sample, (_, expected) in enumerate(fixtures, 1):
@@ -249,7 +262,7 @@ def main():
             configurations = [(mode, warm, case, n, k, implementation)
                               for mode, warm in ((Instrumentation.COUNTED, 1), (Instrumentation.COUNTED, 0),
                                                  (Instrumentation.DISABLED, 1), (Instrumentation.PLAIN, 1))
-                              for case in Case for n, k in SHAPES for implementation in Implementation]
+                              for case in Case for n, k in shapes for implementation in Implementation]
             for process in range(1, args.processes + 1):
                 shift = (process - 1) * 5 % len(configurations)
                 for order, (mode, warm, case, n, k, implementation) in enumerate(
@@ -282,7 +295,7 @@ def main():
         assert fingerprint() == source_before, "source changed during experiment"
         summary = []
         for case in Case:
-            for n, k in SHAPES:
+            for n, k in shapes:
                 counts = {}
                 for implementation in Implementation:
                     selected = [row for row in evaluations if row["instrumentation"] == Instrumentation.COUNTED
