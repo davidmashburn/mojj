@@ -25,22 +25,64 @@ and queries beyond the last endpoint are included.
 counts. `prefix_monotone` and `prefix_search_correct` connect the search to these
 endpoints without an assumed arbitrary cutoff. The infinite count function is
 only read through its first `n` entries; a finite count list can be extended by
-zeroes. This does not prove the separate expansion/list-lookup equivalence in
-the adjacent interval experiment.
+zeroes. The following proofs connect this result to the finite list model.
 
-Reproduce from the repository root, with the installed toolchain explicitly:
+## From binary search to expanded indices
 
-```sh
-~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean tests/trials/copy-search-proof/CopySearch.lean
+[CopyLookup.lean](CopyLookup.lean) imports both original models.
+`endpoint_eq` proves that every endpoint the binary search can inspect equals
+the corresponding element of the [cumulative list](../copy-interval-proof/CopyInterval.lean).
+Both compute the sum of the first `i + 1` counts. The earlier endpoints
+and the hit condition therefore characterize exactly the first matching
+list index. The sentinel `counts.length` becomes `none`.
+
+For every finite list of natural counts and every natural query,
+`search_eq_expansion` proves
+
+```lean
+binaryLookup counts query = (expand counts)[query]?
 ```
 
-The complete file checked successfully with exit code 0 on Lean 4.36.0. It
-prints the axioms of all five theorems: `propext` and `Quot.sound`, plus
-`Classical.choice` for cutoff existence and the two result theorems. No
-`sorryAx` or custom axioms occur. The three boundary examples also checked.
+`search_none_iff` proves that the lookup misses exactly when
+`counts.sum ≤ query`. This includes all-zero counts, repeated endpoints
+and exact boundaries. For example, counts `[0, 2, 0, 1, 0]` expand to
+`[1, 1, 3]`. Query 2 must skip both endpoints equal to 2 and select row 3.
 
-This is a checked mathematical translation of the loop, not verified Mojo code.
-It assumes nonnegative counts/query, exact natural arithmetic and valid endpoint
-access. Mojo admission, machine-integer overflow, allocation, source-index
-integration and translation equivalence are not proved here. No dependencies
-were installed, and no project tests or Mojo compiler were run for this unit.
+## Signed arithmetic
+
+[CopyInt64.lean](CopyInt64.lean) models prefix accumulation, comparisons,
+the difference and division in the midpoint, and the two updates with Lean
+`Int64`. If the count sum, list length and query are each below 2⁶³,
+`lookup64_eq_expansion` proves the same result as indexing the expanded list.
+All inputs start as naturals. Each prefix is bounded by the checked total.
+The active interval keeps the midpoint below the upper bound, so even the
+incremented midpoint fits. Signed division of the nonnegative difference
+agrees with natural division.
+
+The sum bound matters. With a single count of 2⁶³ and query 0, the signed
+endpoint wraps and lookup returns `none`. The natural model returns row 0.
+The Mojo reference rejects an overflowing total in `result_shape` before
+constructing endpoints. The checked examples also exercise the final valid
+row and the first miss when the total is 2⁶³ − 1.
+
+This verifies a model of vector counts on a nonscalar source. Fuel and
+list indexing remain natural numbers. The proof does not verify the Mojo
+translation, control conversion, shape or byte-count checks, memory
+allocation, scalar extension or the compiler.
+
+## Reproduction
+
+Run from the repository root. The script uses the installed Lean 4.36.0
+toolchain, accepts an absolute executable path in `LEAN`, and removes its
+temporary module files on exit.
+
+```sh
+sh tests/trials/copy-search-proof/check.sh
+pixi run mojo run --fp-mode contract=off -j 1 -I src tests/trials/copy-reference/run.mojo
+```
+
+On December 17 all four Lean files checked with warnings treated as errors.
+The reported axioms were limited to `propext`, `Quot.sound` and
+`Classical.choice`. The separate Mojo 1.1.0 sweep matched 439 acceptances
+and 849 rejections, plus five anchors, 19 boundary comparisons, five rank
+comparisons, map preflight, insertion and substitution controls.
