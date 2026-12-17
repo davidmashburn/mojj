@@ -1,6 +1,6 @@
 # Rectangular take by contiguous spans
 
-This separate execution experiment lowers the coordinate rule for signed take to row spans. It preserves the [baseline reference models](../take-reference/README.md) and makes no production change. The reference core explains which atom belongs at each coordinate; the lowering chooses how to copy those atoms. It uses the baseline count admission, scalar extension, shape, sign, infinity and output-byte rules unchanged.
+The original experiment lowered the coordinate rule for signed take to row spans. The [baseline reference models](../take-reference/README.md) remain independent. [Native integration](#native-integration) describes the subsequent change to take and drop. The reference core explains which atom belongs at each coordinate; the lowering chooses how to copy those atoms. It uses the baseline count admission, scalar extension, shape, sign, infinity and output-byte rules unchanged.
 
 ## Algorithm and bounded argument
 
@@ -20,7 +20,7 @@ Rank-zero output copies the source scalar. A zero result atom count returns its 
 
 Let `M` be result atoms, `F=M/w` result rows for a nonempty nonscalar result, `K<=M` copied atoms and `r` effective rank. Shape preparation takes O(r+k) work for `k` controls. Output initialization is O(M), row preparation is O(rF), and copying is O(K), for total O(M+rF). Scratch storage is O(r), excluding the O(M) output and shared rank assembly. No atom-address array is materialized. When `w=1`, the O(rM) coordinate bound remains; long final-axis spans amortize coordinate work across the row. These are bounds from the loops, not an allocation profiler or formal proof assistant.
 
-## Verification and measurement
+## Original verification and measurement
 
 Run from the repository root with the pinned Mojo 1.1.0 environment:
 
@@ -52,3 +52,34 @@ The span implementation is faster than all three alternatives in each measured b
 The list's last expansion holds 96+18,432 addresses on the interior case (148,224 bytes of Int payload), or 160+51,200 on the padded case (410,880 bytes). The coordinate implementation holds four coordinate integers (32 bytes). The span implementation holds two outer-coordinate integers (16 bytes), in addition to shared shape/control metadata. All implementations materialize the result; the span implementation initializes the whole output before overwriting valid positions. These calculated payload sizes exclude list capacity and allocator overhead.
 
 Any measured difference includes both span-level coordinate work and the use of typed storage initialization/copying instead of per-atom noun construction. It does not isolate their individual contributions. Results cover these two shapes and this host only. Performance on other dtypes, narrow rows, other ranks, other hosts and allocation regimes remains unmeasured. The experimental verb is dyadic only and has its own description, so the baseline public-substitution limits still apply. Full core test/demo/package suites were skipped for this research-only directory.
+
+## Native integration
+
+At `d16f8e5`, [the native slice loop](../../../src/mojj/arrays.mojo) uses
+the final-axis intersection above for take and drop. It validates owned
+storage before copying spans and shares the typed block writer with NumPy
+join. Count admission, rank handling and verb descriptions stay with the
+existing public words. The independent list and coordinate implementations
+remain useful oracles after this change.
+
+On December 17 the take reference sweep again matched all 3,482 accepted
+results and 3,078 rejections. [Array tests](../../test_arrays.mojo) also
+checked 693 signed three-axis drops against explicit retained coordinates,
+along with signed zero, a NaN payload, independent result storage, scalar
+extension, a huge empty shape and malformed storage.
+
+For a before/after comparison, build `checks.mojo` with the flags above
+against `src` at each revision. Run the executables in six pairs, alternating
+which goes first. Each cell below summarizes 24 batch averages from the
+native column (four batches per process, seven calls per batch). Values are
+microseconds per call on Apple M4, Darwin arm64, Mojo 1.1.0 (`8189361e`).
+
+| Int64 counts | Baseline `1906bb0` median (range) | Spans `d16f8e5` median (range) |
+| --- | ---: | ---: |
+| Interior `[96,-192]` | 797.6 (488.4–2,782.7) | 8.2 (7.1–12.3) |
+| Padded `[-160,320]` | 1,705.8 (1,136.4–6,257.0) | 18.0 (13.9–1,176.1) |
+
+Other compiler and test processes were active. The ranges show substantial
+scheduling noise, especially on the padded case. The lower medians apply
+only to these two wide-row fixtures. This comparison does not measure
+drop, narrow rows, other dtypes or end-to-end applications.
