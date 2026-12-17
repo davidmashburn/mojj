@@ -38,32 +38,35 @@ removes source and binary. It needs no J runtime, network service, participants,
 or language changes. Pixi may need to populate its normal dependency environment.
 The checked snapshot is [verification.txt](verification.txt): macOS arm64,
 Mojo 1.1.0 (`8189361e`), runtime/corpus/toolchain unchanged from
-`7aaddf95e24b1830bc1f0c482f9f31d5568161d0`.
+`d16f8e5cfa2bb07fb2bea241b49ec9bece18c8e5`.
 
 | Counted population | Current observation | Candidate role compatibility, not executed rejections |
 | --- | --- | --- |
 | All 142 entries of `tests/reference/cases.json`, parsed by Mojj | 2 target-bearing cases, 2 target nodes | `at-most` (`2 <: 2`) retains its binary role; `decrement` (`<: 4`) needs `decrement 4`: 1 unchanged, 1 spelling edit |
-| 48 tracked `.mojj` files under `tests/` and `examples/`, lexical alias prefilter | 25 matching lines in 3 files; selected right-hand sides parsed by Mojj with session names enabled | All 25 contain unary `decrement`, retaining their role |
+| 87 tracked `.mojj` files under `tests/` and `examples/` | 32 matching lines in 10 files | 27 unary `decrement` and five binary `less_equal` uses retain their roles |
 
-The three script counts are 22 in
-`tests/trials/primitive-basis/iota-signed-rank2.mojj`, 2 in
-`tests/trials/primitive-basis/iota-witness.mojj`, and 1 in
-`tests/trials/primitive-basis/scalar-derivations.mojj`.
-The checker asserts their identities, counts, spelling, and direct unary parent
-nodes; a new target structure stops for manual review. It also asserts the two
-reference case identities and their direct call roles, and executes their values.
-Thus the bounded reference impact is **1 of 142 cases requiring an edit**, not an
-estimate of external migration cost. The other 140 reference cases have no target
-kind; their values were not rerun.
+The checker pins each file’s count, spelling and relevant syntax tree edges.
+The 27 unary calls include 22 in `iota-signed-rank2`, two in `iota-witness`
+and one each in `copy-checked`, `mean-dyad-bounded` and `scalar-derivations`.
+The five comparisons illustrate why the parent of the verb matters.
 
-The script scan counts repeated fixture lines, not independent algorithms. It
-strips a simple noun assignment target, parses selected lines without evaluating
-their surrounding sessions, and checks only the currently observed direct calls.
-The lexical prefilter is not a module resolver. It excludes embedded Mojo/Python
-expression strings, Markdown examples, untracked files, external programs, and
-arbitrarily generated phrases. Source-linked host/alias tests below were inspected,
-not counted in that denominator. No existing target-bearing corpus train was found
-in these populations; the new train probes are deliberately constructed controls.
+- `moveaxis-list` calls the comparison directly.
+- `comparison-reflect` applies reflex, which uses both arguments of the comparison.
+- `copy-fold-vector` places the comparison in the middle of a fork.
+- `copy-gather` and `copy-scalar` place `less_equal table` in the middle of
+  a fork. That position calls the derived verb with two arguments, so the
+  comparison runs across pairs of items.
+
+The checker verifies and executes both target-bearing reference cases.
+**One of 142 reference cases needs a spelling edit** under the candidate.
+The other 140 cases have no target kind and were parsed only.
+
+The script scan counts repeated fixture lines. It strips assignment targets
+and expands the reviewed prior verb definitions with the prompt’s own
+`expand_verbs` before parsing each selected phrase. Other names are treated
+as nouns. It does not execute whole sessions, resolve modules or count
+embedded Mojo/Python strings, documentation, untracked files or generated
+programs. New matching files, counts or unrecognized roles require review.
 
 ## Affected implementation and existing coverage
 

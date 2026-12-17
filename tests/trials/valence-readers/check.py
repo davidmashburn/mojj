@@ -21,7 +21,34 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "bin"))
+from mojj_prompt import expand_verbs
+
 ALIASES = ("less_equal", "decrement", "le", "<:")
+
+
+class Parent(StrEnum):
+    REFLEX = "REFLEX"
+    MONAD = "MONAD"
+    FORK = "FORK"
+    INSERT = "INSERT"
+    DYAD = "DYAD"
+
+
+# Script name -> (number of lines, expected AST parent, prior verb definitions).
+# Other names on the selected RHSs denote nouns. Additions require role review.
+SCRIPT_ROLES = {
+    "comparison-reflect": (1, Parent.REFLEX, ()),
+    "copy-checked": (1, Parent.MONAD, ("isAtom",)),
+    "copy-fold-vector": (1, Parent.FORK, ("counts", "weights", "moduli", "remainders")),
+    "copy-gather": (1, Parent.INSERT, ("ends", "sites")),
+    "copy-scalar": (1, Parent.INSERT, ("ends", "sites")),
+    "iota-signed-rank2": (22, Parent.MONAD, ()),
+    "iota-witness": (2, Parent.MONAD, ()),
+    "mean-dyad-bounded": (1, Parent.MONAD, ()),
+    "moveaxis-list": (1, Parent.DYAD, ()),
+    "scalar-derivations": (1, Parent.MONAD, ()),
+}
 
 
 class ScalarKind(StrEnum):
@@ -103,18 +130,30 @@ def binding(name: String, allowed: Bool) raises:
     assert_equal(accepted, allowed)
 
 
-def script_sentence(source: String) raises -> Int:
+def script_sentence(source: String, expected: Kind) raises -> Int:
     var ast = parse(source, session=True)
     assert_equal(ast.error, "")
     var hits = 0
     for index in range(len(ast.nodes)):
         var node = ast.nodes[index]
         if node.kind == Kind.LESS_EQUAL:
-            # Deliberately bounded: a new alias or indirect use needs review.
-            assert_equal(ast.name_at(node.position), "decrement")
+            var alias = "decrement" if expected == Kind.MONAD else "less_equal"
+            assert_equal(ast.name_at(node.position), alias)
             var parents = 0
-            for parent in ast.nodes:
-                if parent.kind == Kind.MONAD and parent.a == index:
+            for j in range(len(ast.nodes)):
+                var parent = ast.nodes[j]
+                if parent.kind != expected:
+                    continue
+                if expected == Kind.FORK:
+                    parents += Int(parent.b == index)
+                elif parent.a == index:
+                    if expected == Kind.INSERT:
+                        # "table" is dyadic here because it centers a fork.
+                        var forks = 0
+                        for outer in ast.nodes:
+                            if outer.kind == Kind.FORK and outer.b == j:
+                                forks += 1
+                        assert_equal(forks, 1)
                     parents += 1
             assert_equal(parents, 1)
             hits += 1
@@ -135,8 +174,9 @@ def driver(cases: list[dict], scripts: dict[str, list[str]]) -> str:
     lines.append('    assert_equal(selected, 2)\n')
     for index, (path, sentences) in enumerate(scripts.items()):
         lines.append(f'    var script_{index} = 0\n')
+        role = SCRIPT_ROLES[Path(path).stem][1]
         for sentence in sentences:
-            lines.append(f'    script_{index} += script_sentence({json.dumps(sentence)})\n')
+            lines.append(f'    script_{index} += script_sentence({json.dumps(sentence)}, Kind.{role})\n')
         lines.extend((
             f'    assert_equal(script_{index}, {len(sentences)})\n',
             f'    print({json.dumps("SCRIPT|" + path + "|")} + String(script_{index}))\n',
@@ -205,16 +245,20 @@ def main() -> None:
     scripts = {}
     for path in files:
         sentences = []
+        verbs = {}
+        prior = SCRIPT_ROLES.get(Path(path).stem, (0, None, ()))[2]
         for line in (ROOT / path).read_text().splitlines():
+            assignment = re.fullmatch(r"\s*([A-Za-z_]\w*)\s*(?:=:|\bis\b)\s*(.+)", line)
             if target.search(line):
-                assignment = re.fullmatch(r"\s*[A-Za-z_]\w*\s*(?:=:|\bis\b)\s*(.+)", line)
-                sentences.append(assignment[1] if assignment else line)
+                assert set(verbs) == set(prior), path
+                sentences.append(expand_verbs(assignment[2] if assignment else line, verbs))
+            if assignment and assignment[1] in prior:
+                verbs[assignment[1]] = expand_verbs(assignment[2], verbs)
         if sentences:
             scripts[path] = sentences
     assert {p: len(s) for p, s in scripts.items()} == {
-        "tests/trials/primitive-basis/iota-signed-rank2.mojj": 22,
-        "tests/trials/primitive-basis/iota-witness.mojj": 2,
-        "tests/trials/primitive-basis/scalar-derivations.mojj": 1,
+        f"tests/trials/primitive-basis/{name}.mojj": spec[0]
+        for name, spec in SCRIPT_ROLES.items()
     }, "script inventory changed; review aliases and required roles"
     print("Captured UTC:", datetime.now(timezone.utc).isoformat(), flush=True)
     print("HEAD:", run(["git", "rev-parse", "HEAD"]).strip(), flush=True)
@@ -242,7 +286,7 @@ def main() -> None:
     print("Card-B role review: at-most unchanged; decrement needs `decrement 4`.")
     print("This role review covers only the two asserted direct-call ASTs.")
     print(f"Scanned {len(files)} tracked .mojj files under tests/ and examples/; "
-          "25 target lines in 3 files parsed as monadic `decrement`, unchanged under B.")
+          f"{sum(map(len, scripts.values()))} target lines in {len(scripts)} files matched reviewed roles.")
     print(f"Checked {len(PROBES)} scalar fixtures, 8 alias calls, 2 vectors, "
           "4 refused bindings, 1 accepted binding/read, and missing-right parse.")
 
