@@ -1,7 +1,7 @@
 """T2: trial-only named numeric columns over host-loaded Mojo tables.
 
-Run with ``pixi run python3 tests/trials/table_prompt.py``. See table_prompt.md
-for the experimental name convention and the remaining host-assisted steps.
+Run with ``pixi run test-table-prompt``. See table_prompt.md for the experimental
+name convention and the remaining host-assisted steps.
 """
 
 from contextlib import redirect_stdout

@@ -3,7 +3,7 @@
 Run from the checkout root:
 
 ```sh
-pixi run python3 tests/trials/table_prompt.py
+pixi run test-table-prompt
 ```
 
 The trial loads the existing quoted sales CSV into a real Mojo `Table` using
@@ -108,3 +108,6 @@ The integrated macOS replay on December 11 UTC passed all three validation-order
 controls with the shared checks applied. The live prompt selected rows
 `[0, 2]`, returned totals `16.0` and `0.0`, and preserved module access,
 Explain output and column reads after the table was reordered.
+
+On December 17 UTC, `pixi run test-table-prompt` passed the same replay.
+The task starts a real Mojo REPL and took about seven minutes on a cold run.
