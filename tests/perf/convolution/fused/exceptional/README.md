@@ -82,6 +82,10 @@ pixi run --locked python3 tests/perf/convolution/fused/exceptional/run.py \
   --extended-shapes --output tests/perf/convolution/fused/exceptional/results-your-capture
 ```
 
+Add `--kernel-nans` to run three extra cases on each selected shape. This
+option also requires a separate output directory and works independently of
+`--extended-shapes`.
+
 The runner uses only the Python standard library. It requires macOS arm64
 because it reuses the existing Mach-O interposer. Its process-local binaries,
 libraries and fixture streams are disposable; temporary files are removed on
@@ -154,7 +158,8 @@ Other threads, alternate allocation entry points and runtime allocations below
 the interposed boundary are outside coverage. No allocation sites are traced.
 The retained capture covers two nonempty Float64 vector shapes with signal-side
 NaNs. With `--extended-shapes`, three additional valid even-width pairs are measured
-the same way. Kernel-side NaNs, other widths/layouts, empty/longer kernels
+the same way. With `--kernel-nans`, every window contains a kernel NaN.
+Other widths/layouts, empty/longer kernels
 and non-Float64 dispatch are still not allocation-measured here.
 
 ### Extended shapes (`--extended-shapes`, disposable capture)
@@ -180,3 +185,22 @@ with positive zero elsewhere. No direct-loop bit mismatches were observed.
 
 No latency, throughput, peak RSS, floating exception flags/traps, other host or
 all-platform guarantee is measured here.
+
+### Kernel NaNs (`--kernel-nans --extended-shapes`, disposable capture)
+
+With library inputs at `dcfcc9e` on the same M4, all 5,760 evaluations and
+27 controls passed. The 65 previous summary rows matched exactly. On all
+15 additional case/shape pairs every output was NaN and public evaluation
+requested one output buffer beyond eager. Neither the public path nor the
+direct loop differed from eager on any output bit.
+
+| Input | First output bits | Remaining outputs |
+| --- | --- | --- |
+| Quiet NaN at kernel index 0 | `0xfff8000000000456` | Same |
+| Signaling NaN at the last kernel index | `0x7ff8000000000789` | Same, quiet bit set |
+| Quiet NaNs at signal index 0 and the last kernel index | `0x7ff8000000000123` | `0xfff8000000000456` |
+
+The last case places two NaNs in one product because convolution reverses
+the kernel. The first output carried the signal payload on this host.
+The independent check requires only a quiet NaN there. Every subsequent
+window excludes signal index 0, so the kernel payload is checked exactly.

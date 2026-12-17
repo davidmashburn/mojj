@@ -50,6 +50,12 @@ class Case(StrEnum):
     ZEROS = "signed_zeros"
 
 
+class KernelCase(StrEnum):
+    QUIET = "kernel_quiet_nan"
+    SIGNALING = "kernel_signaling_nan"
+    COMPETING = "kernel_and_signal_payloads"
+
+
 def bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
@@ -97,8 +103,18 @@ def fixture(case, n, k, replicate):
     elif case == Case.ZEROS:
         signal = [-0.0] * n
         signal[n // 2 + replicate] = 0.0
+    elif case == KernelCase.QUIET:
+        kernel[0] = number(0xFFF8000000000456)
+    elif case == KernelCase.SIGNALING:
+        kernel[-1] = number(0x7FF0000000000789)
+    elif case == KernelCase.COMPETING:
+        # Convolution reverses the kernel. Only the first output has two
+        # NaNs in the same product. All later windows have just the kernel NaN.
+        signal[0] = number(0x7FF8000000000123)
+        kernel[-1] = number(0xFFF8000000000456)
 
     expected = []
+    kernel_payloads = [bits(x) | (1 << 51) for x in kernel if math.isnan(x)]
     for start in range(n - k + 1):
         # Separate Python multiply/add operations, seeded with the final term;
         # never use sum()'s +0 seed or an FMA. The finite fixture also has an
@@ -109,6 +125,7 @@ def fixture(case, n, k, replicate):
             total = product + total
         if math.isnan(total):
             payloads = [bits(x) | (1 << 51) for x in signal[start:start + k] if math.isnan(x)]
+            payloads.extend(kernel_payloads)
             # A unique input NaN has a defined payload expectation in this
             # trial. Competing input NaNs and invalid operations only require
             # a quiet NaN; actual eager supplies the full bitwise reference.
@@ -149,7 +166,12 @@ def main():
         action="store_true",
         help="add even-width shapes (63,4), (257,16), (1024,64) to the default pair",
     )
+    parser.add_argument("--kernel-nans", action="store_true",
+                        help="add quiet, signaling and competing kernel NaN fixtures")
     args = parser.parse_args()
+    cases = list(Case)
+    if args.kernel_nans:
+        cases.extend(KernelCase)
     shapes = list(SHAPES)
     if args.extended_shapes:
         shapes.extend(ADDITIONAL_SHAPES)
@@ -162,8 +184,8 @@ def main():
     out = args.output.resolve()
     if out == HERE or not out.is_relative_to(HERE):
         parser.error("output must be a subdirectory of exceptional")
-    if args.extended_shapes and out.is_relative_to(HERE / "results"):
-        parser.error("use --output outside the retained results directory for --extended-shapes")
+    if (args.extended_shapes or args.kernel_nans) and out.is_relative_to(HERE / "results"):
+        parser.error("use --output outside the retained results directory for extra shapes or cases")
     out.mkdir(parents=True, exist_ok=True)
     for name in ("metadata.json", "samples.csv", "controls.csv", "summary.csv", "verification.txt", "blocker.txt"):
         (out / name).unlink(missing_ok=True)
@@ -204,13 +226,13 @@ def main():
             "runtime_sha256": protocol.digest(runtime_dir / "libKGENCompilerRTShared.dylib"),
             "fp_mode": "contract=off", "optimization_level": "3 (compiler default)",
             "processes_per_configuration": args.processes, "scopes_per_process": REPLICATES,
-            "shapes": shapes, "extended_shapes": args.extended_shapes, "cases": list(Case),
+            "shapes": shapes, "extended_shapes": args.extended_shapes, "cases": cases,
             "inherited_allocator_environment": inherited,
             "counter_boundary": "successful KGEN_CompilerRT_AlignedAlloc returns on the scope's thread",
             "child_environment_policy": "clear DYLD_*, Malloc*, MALLOC_*; inject only trial counter",
         })
         inputs, expectations = {}, {}
-        for case in Case:
+        for case in cases:
             for n, k in shapes:
                 fixtures = [fixture(case, n, k, sample) for sample in range(REPLICATES)]
                 inputs[case, n, k] = "\n".join(data for data, _ in fixtures) + "\n"
@@ -262,7 +284,7 @@ def main():
             configurations = [(mode, warm, case, n, k, implementation)
                               for mode, warm in ((Instrumentation.COUNTED, 1), (Instrumentation.COUNTED, 0),
                                                  (Instrumentation.DISABLED, 1), (Instrumentation.PLAIN, 1))
-                              for case in Case for n, k in shapes for implementation in Implementation]
+                              for case in cases for n, k in shapes for implementation in Implementation]
             for process in range(1, args.processes + 1):
                 shift = (process - 1) * 5 % len(configurations)
                 for order, (mode, warm, case, n, k, implementation) in enumerate(
@@ -294,7 +316,7 @@ def main():
         metadata["targeted_tests"] = ["test_optimizer.mojo", "test_numpy_kernels.mojo"]
         assert fingerprint() == source_before, "source changed during experiment"
         summary = []
-        for case in Case:
+        for case in cases:
             for n, k in shapes:
                 counts = {}
                 for implementation in Implementation:
