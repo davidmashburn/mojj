@@ -2,11 +2,9 @@
 
 from std.sys import size_of
 
-from ._atomic import _empty
 from ._noun_storage import _validate_owned
 from ._numpy_layout import _axis, _numpy_shape_size
-from ._verb_base import _numeric_int
-from .arrays import _promote
+from .arrays import _promote, _write_block, _zero_vector
 from .nouns import Noun, NounDType
 
 
@@ -50,38 +48,6 @@ def _join_shape[stack: Bool](inputs: List[Noun], axis: Optional[Int]) raises -> 
     return (dims^, selected)
 
 
-def _copy_span[T: ImplicitlyCopyable & Deinitable](
-    data: List[T], start: Int, count: Int, mut out: List[T], dest: Int,
-):
-    Span(out)[dest:dest + count].copy_from(Span(data)[start:start + count])
-
-
-def _write_block(y: Noun, start: Int, count: Int, mut out: Noun, dest: Int) raises:
-    if y.is_scalar():
-        if out.is_float64():
-            out.float_values[dest] = y.as_float()
-        elif out.is_int():
-            out.int_values[dest] = _numeric_int(y)
-        else:
-            out.bool_values[dest] = y.bool_value
-    elif y.dtype == out.dtype:
-        if y.is_float64():
-            _copy_span(y.float_values, start, count, out.float_values, dest)
-        elif y.is_int():
-            _copy_span(y.int_values, start, count, out.int_values, dest)
-        else:
-            _copy_span(y.bool_values, start, count, out.bool_values, dest)
-    elif y.is_int():
-        for i in range(count):
-            out.float_values[dest + i] = Float64(y.int_values[start + i])
-    elif out.is_float64():
-        for i in range(count):
-            out.float_values[dest + i] = Float64(Int(y.bool_values[start + i]))
-    else:
-        for i in range(count):
-            out.int_values[dest + i] = Int(y.bool_values[start + i])
-
-
 def _copy_blocks(inputs: List[Noun], outer: Int, mut out: Noun) raises:
     var chunks = List[Int](capacity=len(inputs))
     for j in range(len(inputs)):
@@ -108,18 +74,12 @@ def _join[stack: Bool](inputs: List[Noun], axis: Optional[Int]) raises -> Noun:
     ref dims = layout[0]
     var selected = layout[1]
     var size = _numpy_shape_size["numpy join output"](dims, _item_bytes(dtype))
-    var result = _empty(dtype)
+    var result = _zero_vector(dtype, size)
     if size:
         # Each common prefix selects one contiguous block from every source.
         var outer = 1
         for i in range(selected):
             outer *= dims[i]
-        if result.is_float64():
-            result.float_values = List[Float64](length=size, fill=0)
-        elif result.is_int():
-            result.int_values = List[Int](length=size, fill=0)
-        else:
-            result.bool_values = List[Bool](length=size, fill=False)
         _copy_blocks(inputs, outer, result)
     result.set_shape(dims)
     return result^

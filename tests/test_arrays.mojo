@@ -1,6 +1,7 @@
 """Numeric array vocabulary and shape-preserving operation tests."""
 
 from std.collections import List
+from std.memory import bitcast
 from std.testing import assert_equal, assert_raises
 
 from mojj import Expr, Noun
@@ -62,6 +63,40 @@ def test_construction() raises:
         _ = Iota.monad(Noun(2.5))
 
 
+def test_slice_spans() raises:
+    # Enumerate the retained source coordinates independently of the slice loop.
+    var cube = Iota.monad(ints([2, 3, 4]))
+    for i in range(-3, 4):
+        for j in range(-4, 5):
+            for k in range(-5, 6):
+                var expected = List[Int]()
+                for x in range(max(i, 0), 2 + min(i, 0)):
+                    for y in range(max(j, 0), 3 + min(j, 0)):
+                        for z in range(max(k, 0), 4 + min(k, 0)):
+                            expected.append(12 * x + 4 * y + z)
+                array(Drop.dyad(ints([i, j, k]), cube), [
+                    max(0, 2 - abs(i)), max(0, 3 - abs(j)), max(0, 4 - abs(k)),
+                ], expected)
+
+    var payload = UInt64(0x7ff8000000000012)
+    var source = Noun(List[Float64]([1.0, -0.0, bitcast[DType.float64](payload)]))
+    var dropped = Drop.dyad(Noun(1), source)
+    assert_equal(bitcast[DType.uint64](dropped.float_values[0]), UInt64(1) << 63)
+    assert_equal(bitcast[DType.uint64](dropped.float_values[1]), payload)
+    dropped.float_values[0] = 2.0
+    assert_equal(bitcast[DType.uint64](source.float_values[1]), UInt64(1) << 63)
+    var padded = Head.dyad(ints([-2, 3]), Noun(True))
+    shape(padded, [2, 3])
+    assert_equal(padded.as_bools(), [False, False, False, True, False, False])
+    var huge = Noun(List[Bool]()).with_shape([Int.MAX, 2, 0])
+    assert_equal(Head.dyad(ints([-1, -1, -1]), huge).as_bools(), [False])
+    shape(Drop.dyad(ints([1, 0, 0]), huge), [Int.MAX - 1, 2, 0])
+    var malformed = cube.copy()
+    _ = malformed.int_values.pop()
+    with assert_raises(contains="malformed Int64 noun shape"):
+        _ = Head.dyad(Noun(2), malformed)
+
+
 def test_selection_and_transforms() raises:
     var matrix = Iota.monad(ints([2, 3]))
     array(Head.monad(matrix), [3], [0, 1, 2])
@@ -97,4 +132,5 @@ def test_selection_and_transforms() raises:
 def main() raises:
     test_construction()
     test_selection_and_transforms()
+    test_slice_spans()
     print("PASS test_arrays")

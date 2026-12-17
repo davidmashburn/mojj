@@ -116,33 +116,85 @@ def _iota(y: Noun) raises -> Noun:
     return Noun(data).with_shape(dims)
 
 
+def _zero_vector(dtype: NounDType, size: Int) -> Noun:
+    var result = _empty(dtype)
+    if result.is_float64():
+        result.float_values = List[Float64](length=size, fill=0.0)
+    elif result.is_int():
+        result.int_values = List[Int](length=size, fill=0)
+    else:
+        result.bool_values = List[Bool](length=size, fill=False)
+    return result^
+
+
+def _copy_span[T: ImplicitlyCopyable & Deinitable](
+    data: List[T], start: Int, count: Int, mut out: List[T], dest: Int,
+):
+    Span(out)[dest:dest + count].copy_from(Span(data)[start:start + count])
+
+
+def _write_block(y: Noun, start: Int, count: Int, mut out: Noun, dest: Int) raises:
+    if y.is_scalar():
+        if out.is_float64():
+            out.float_values[dest] = y.as_float()
+        elif out.is_int():
+            out.int_values[dest] = _numeric_int(y)
+        else:
+            out.bool_values[dest] = y.bool_value
+    elif y.dtype == out.dtype:
+        if y.is_float64():
+            _copy_span(y.float_values, start, count, out.float_values, dest)
+        elif y.is_int():
+            _copy_span(y.int_values, start, count, out.int_values, dest)
+        else:
+            _copy_span(y.bool_values, start, count, out.bool_values, dest)
+    elif y.is_int():
+        for i in range(count):
+            out.float_values[dest + i] = Float64(y.int_values[start + i])
+    elif out.is_float64():
+        for i in range(count):
+            out.float_values[dest + i] = Float64(Int(y.bool_values[start + i]))
+    else:
+        for i in range(count):
+            out.int_values[dest + i] = Int(y.bool_values[start + i])
+
+
 def _sliced(
     y: Noun, input_dims: List[Int], output_dims: List[Int], offsets: List[Int],
 ) raises -> Noun:
     var size = _output_size(output_dims, y.dtype)
-    var result = _empty(y.dtype)
-    if y.length() == 0:
-        for _ in range(size):
-            _fill_atom(result)
-        return result.with_shape(output_dims)
-    for flat in range(size):
-        var remaining = flat
-        var index = 0
-        var stride = 1
+    _validate_owned(y)
+    if len(output_dims) == 0:
+        return y.copy()
+    var result = _zero_vector(y.dtype, size)
+    result.set_shape(output_dims)
+    if size == 0 or y.length() == 0:
+        return result^
+
+    # Intersect the final axis with the source once. Uncovered atoms retain fill.
+    var last = len(output_dims) - 1
+    var width = output_dims[last]
+    var left = max(0, -offsets[last])
+    var end = min(width, input_dims[last] - offsets[last])
+    var copied = end - left
+    if copied <= 0:
+        return result^
+    for row in range(size // width):
+        var remaining = row
+        var origin = left + offsets[last]
+        var stride = input_dims[last]
         var inside = True
-        for axis in range(len(output_dims) - 1, -1, -1):
+        for axis in range(last - 1, -1, -1):
             var coord = remaining % output_dims[axis] + offsets[axis]
             remaining //= output_dims[axis]
             if coord < 0 or coord >= input_dims[axis]:
                 inside = False
                 break
-            index += stride * coord
+            origin += stride * coord
             stride *= input_dims[axis]
         if inside:
-            _append_atom(result, y.at(index))
-        else:
-            _fill_atom(result)
-    return result.with_shape(output_dims)
+            _write_block(y, origin, copied, result, row * width + left)
+    return result^
 
 
 def _take_drop(counts: List[Int], y: Noun, take: Bool) raises -> Noun:
