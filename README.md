@@ -5,6 +5,8 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+The [incremental expression trial](plans/incremental-expressions.md) compares one maintained reduction against batch evaluation and proposes a separate Arrow buffer experiment.
+
 The [Mojo roadmap experiments](plans/mojo-roadmap.md) cover typed expressions, noun storage, borrowing and specialization. Each experiment keeps the current implementation as a comparison.
 
 The [array reference-core research plan](plans/array-reference-cores.md) compares a BQN-style core with construction by coordinates.

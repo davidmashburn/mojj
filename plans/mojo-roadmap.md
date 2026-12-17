@@ -27,6 +27,8 @@ Use the same hardware, inputs, optimization settings and warmup policy. Record c
 
 ## Collaborative formula trial
 
+First run the [incremental expression trial](incremental-expressions.md) on generated values with a fixed expression. This isolates change tracking and numerical behavior before the formula itself becomes editable.
+
 Following the [integrated roadmap](integrated-roadmap.md), evaluate a converged ymo formula against a versioned dataset from Moxi. Return a result or diagnostic tagged with the document revision, dataset version, evaluator version and numerical settings. Keep prepared objects and arrays local. Delay one result until a newer revision finishes. Moxi must discard the stale result. Check identical inputs under the same numerical contract before claiming reproducibility across machines.
 
 ## Compiler checks shared with the other projects
