@@ -11,6 +11,29 @@ from pathlib import Path
 import zipfile
 
 
+def check_preload(directory, manifest, control, isolated):
+    report = json.loads((directory / "preload.json").read_text())
+    assert manifest["preload_exit"] == 0 and report["outcome"] == "pass"
+    assert report["calls"] == control["calls"]
+    for field in ("unreadable_checks", "absent_checks", "forbidden_prefixes"):
+        assert report[field] == isolated[field], field
+    assert len(report["unreadable_checks"]) == 2
+    assert all(item["permission_denied"] for item in report["unreadable_checks"])
+    names = ("libMSupportGlobals.dylib", "libAsyncRTRuntimeGlobals.dylib",
+             "libKGENCompilerRTShared.dylib")
+    expected = {name: manifest["runtime_sha256"][name] for name in names}
+    assert manifest["runtime_private_copies"] == {
+        name: {"sha256": digest} for name, digest in expected.items()
+    }
+    assert report["preloaded_libraries"] == [
+        {"path": f"$WORK/runtime-private/{name}", "sha256": digest}
+        for name, digest in expected.items()
+    ]
+    observed = {path for path in report["loaded_images"] if Path(path).name in names}
+    assert observed == {item["path"] for item in report["preloaded_libraries"]}
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path, nargs="+")
@@ -46,13 +69,19 @@ def main():
         assert not any("libKGENCompilerRTShared" in path for path in isolated["loaded_images"])
         canaries = isolated["unreadable_checks"] + isolated["absent_checks"]
         assert len(canaries) == 2
-        for report in (control, isolated):
+        reports = [control, isolated]
+        if manifest.get("preload_runtime"):
+            assert manifest["isolated_failure_kind"] == isolated["failure_kind"] == "missing_runtime"
+            reports.append(check_preload(directory, manifest, control, isolated))
+        for report in reports:
             assert report["python_flags"] == {"isolated": 1, "no_site": 1, "dont_write_bytecode": 1}
             assert not any(name.startswith(("PIXI", "CONDA", "MODULAR", "MOJO", "DYLD", "LD_", "PYTHON"))
                            for name in report["environment_keys"])
         source_maps.append(manifest["build_input_sha256"])
         print(f"PASS {directory.name}: {len(members)} retained wheel members; recorded installed hashes reconcile; "
               "8 control calls pass; isolation catches missing runtime")
+        if manifest.get("preload_runtime"):
+            print("8 sandboxed calls match control with three verified private runtime copies.")
     assert all(mapping == source_maps[0] for mapping in source_maps)
     if len(source_maps) > 1:
         print("Build-input hashes match across these runs; platform behavior is assessed separately.")

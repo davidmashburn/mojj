@@ -19,11 +19,22 @@ callable, Float64 buffers and a scalar derivative. An audit hook rejects process
 launch and socket connections during import and calls. Loaded native image paths
 are recorded independently of declared dependencies.
 
-The control leaves Pixi readable. The isolated probe hides the build/runtime and
-source paths. A failure at import means **no isolated API call succeeded**; it is
-not counted as a portable-wheel pass. A driver returning `1` with both JSON
-reports present is the current expected negative result. Setup failures can also
-return nonzero; inspect the reports and logs to distinguish them.
+The control leaves Pixi readable. The isolated probe hides the runtime and
+source paths. When import fails because the loader cannot find
+`libKGENCompilerRTShared`, the current probe records `missing_runtime`. No
+isolated API calls ran. Other probe failures are marked `unexpected`.
+
+The optional macOS probe (`--preload-runtime`) repeats the same sandbox and
+read-denial checks. It verifies private copies of three Modular libraries
+against the Pixi runtime hashes and loads them with `ctypes` in dependency
+order. It checks the actual loaded paths and runs the same eight calls against
+the unchanged moved wheel. The copies are removed with the temporary directory.
+The wheel contains no bundled runtime libraries.
+
+For a completed macOS experiment the driver exits `0` if isolation succeeds,
+`1` for the known missing runtime, and `2` for unexpected probe failures,
+including a failed preload control. A setup error can also exit nonzero.
+Check the reports before interpreting an exit code.
 
 ## macOS reproduction
 
@@ -34,7 +45,16 @@ Python (substitute its absolute path):
 pixi install --frozen --offline
 pixi run --frozen python3 tests/trials/wheel-relocation/macos.py \
   --python /opt/homebrew/bin/python3 \
-  --output-dir tests/trials/wheel-relocation/results/macos-new
+  --output-dir tests/trials/wheel-relocation/.work/macos-default
+```
+
+To include the third probe and save `preload.json`, run the following command.
+
+```sh
+pixi run --frozen python3 tests/trials/wheel-relocation/macos.py \
+  --python /opt/homebrew/bin/python3 \
+  --preload-runtime \
+  --output-dir tests/trials/wheel-relocation/.work/macos-preload
 ```
 
 The output directory must not exist. The runner exports tracked build inputs
@@ -45,6 +65,26 @@ worktree's Pixi/source paths and common user runtime/cache paths, and denies
 network access. Two canaries prove that the runtime and `python/setup.py` are
 unreadable inside the same process before importing Mojj. The developer Pixi
 environment is never renamed, patched or deleted by the runner.
+
+### December 17 result
+
+On macOS 27.2.1 arm64 with external Python 3.14.7, Mojo 1.1.0 and clean
+build inputs at `d16f8e5`, both commands returned `1`. Each control passed
+eight calls. Each isolated import failed at `libKGENCompilerRTShared.dylib`.
+With both read-denial checks still in force, loading private copies of
+`libMSupportGlobals`, `libAsyncRTRuntimeGlobals` and `libKGENCompilerRTShared`
+let all eight calls match the control. This establishes sufficiency for these
+calls on this host. Library minimality, redistribution rights and standalone
+wheel support remain open.
+
+The following audit passed for both disposable captures. It compares the
+recorded checks, runtime hashes, loaded paths, API results and wheel contents.
+
+```sh
+python3 -I -B tests/trials/wheel-relocation/audit.py \
+  tests/trials/wheel-relocation/.work/macos-default \
+  tests/trials/wheel-relocation/.work/macos-preload
+```
 
 ## Local Linux reproduction
 
@@ -120,12 +160,13 @@ Linux's control also loaded Pixi's GNU C++ and GCC runtimes. The supplemental
 the output of `readelf -d`, `readelf --version-info` and `ldd` on
 `.pixi/envs/default/lib/libstdc++.so.6` and `libgcc_s.so.1` in the task export.
 
-The actual wheel archives remain beside their manifests for local inspection;
-`.gitignore` excludes `*.whl` from Git. Scratch exports/installations/dependency
+Each run saves its wheel beside the manifest for local inspection.
+Git excludes `*.whl`, so a fresh checkout lacks those archives. Scratch exports/installations/dependency
 staging are disposable. These archives contain the existing Mojj payload, not
 bundled Modular runtime libraries.
 
-After both recorded runs, audit the retained archives and recorded assertions:
+The historical reports under `results/` pin the driver and probe hashes at
+`d354d4e`. To audit them, use that revision and the original local archives.
 
 ```sh
 python3 -I -B tests/trials/wheel-relocation/audit.py \

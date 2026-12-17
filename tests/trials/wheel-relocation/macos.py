@@ -18,6 +18,8 @@ import sys
 import tempfile
 import zipfile
 
+from probe import FailureKind, Outcome
+
 
 TRIAL = Path(__file__).resolve().parent
 ROOT = TRIAL.parents[2]
@@ -36,6 +38,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--preload-runtime", action="store_true",
+                        help="Opt-in third probe: sandbox + canaries + ctypes preload of private runtime copies")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("This runner uses the macOS sandbox; it makes no Linux claim")
@@ -132,7 +136,13 @@ def main():
         manifest["installed_matches_wheel"] = True
         manifest["original_install_absent"] = True
         libraries = sorted((relocated / "mojj").glob("*.so")) + sorted((relocated / "mojj").glob("*.dylib"))
-        runtime_libraries = sorted((runtime / "lib").glob("lib*Globals.dylib")) + [runtime / "lib/libKGENCompilerRTShared.dylib"]
+        runtime_glob = sorted((runtime / "lib").glob("lib*Globals.dylib"))
+        runtime_libraries = runtime_glob + [runtime / "lib/libKGENCompilerRTShared.dylib"]
+        runtime_preload_order = [
+            runtime / "lib/libMSupportGlobals.dylib",
+            runtime / "lib/libAsyncRTRuntimeGlobals.dylib",
+            runtime / "lib/libKGENCompilerRTShared.dylib",
+        ]
         for name, binaries in (("wheel-dependencies.txt", libraries), ("runtime-dependencies.txt", runtime_libraries)):
             lines = []
             for binary in binaries:
@@ -146,6 +156,17 @@ def main():
         manifest["compiler_package"]["license_files"] = [name for name in metadata["files"]
             if any(word in name.lower() for word in ("license", "copying", "notice"))]
         manifest["runtime_sha256"] = {path.name: digest(path.read_bytes()) for path in runtime_libraries}
+        manifest["preload_runtime"] = args.preload_runtime
+        runtime_private = work / "runtime-private"
+        if args.preload_runtime:
+            runtime_private.mkdir()
+            private_runtime = {}
+            for runtime_path in runtime_preload_order:
+                target = runtime_private / runtime_path.name
+                shutil.copy2(runtime_path, target)
+                private_runtime[runtime_path.name] = {"sha256": digest(target.read_bytes())}
+                assert private_runtime[runtime_path.name]["sha256"] == manifest["runtime_sha256"][runtime_path.name]
+            manifest["runtime_private_copies"] = private_runtime
         # The build source and wheel are physically absent from the evaluation directory.
         shutil.rmtree(source)
         shutil.rmtree(work / "dist")
@@ -153,27 +174,54 @@ def main():
             (work / folder).mkdir()
         environment = {"PATH": "/usr/bin:/bin", "HOME": str(work / "home"),
                        "TMPDIR": str(work / "tmp"), "LANG": "C"}
+        forbidden = [ROOT / ".pixi", ROOT / "src", ROOT / "python", Path.home() / ".pixi",
+                     Path.home() / ".modular", Path.home() / "Library/Caches/rattler",
+                     Path.home() / ".cache"]
+        canaries = (runtime / "lib/libKGENCompilerRTShared.dylib", ROOT / "python/setup.py")
+        for path in canaries:
+            assert path.is_file()
+
+        def sandboxed_probe(*, preload=False):
+            command = [python, "-I", "-S", "-B", TRIAL / "probe.py", relocated]
+            for path in forbidden:
+                command += ["--forbid", path]
+            for path in canaries:
+                command += ["--unreadable", path]
+            if preload:
+                expected = work / "preload-expected.json"
+                expected.write_text(json.dumps(manifest["runtime_sha256"]))
+                for path in runtime_preload_order:
+                    command += ["--preload", runtime_private / path.name]
+                command += ["--preload-expected-sha256", expected]
+            return ["/usr/bin/sandbox-exec", "-f", work / "isolate.sb", *map(str, command)]
+
         command = [python, "-I", "-S", "-B", TRIAL / "probe.py", relocated]
         control = run(command, cwd=work / "cwd", env=environment)
         save("control.json", control.stdout)
         save("control.stderr", control.stderr)
-        forbidden = [ROOT / ".pixi", ROOT / "src", ROOT / "python", Path.home() / ".pixi",
-                     Path.home() / ".modular", Path.home() / "Library/Caches/rattler",
-                     Path.home() / ".cache"]
         profile = "(version 1)\n(allow default)\n(deny network*)\n" + "".join(
             f"(deny file-read* (subpath {json.dumps(str(path))}))\n" for path in forbidden)
         (work / "isolate.sb").write_text(profile)
         save("sandbox.sb", profile)
-        isolated_command = ["/usr/bin/sandbox-exec", "-f", work / "isolate.sb", *command]
-        for path in forbidden:
-            isolated_command += ["--forbid", path]
-        for path in (runtime / "lib/libKGENCompilerRTShared.dylib", ROOT / "python/setup.py"):
-            assert path.is_file()
-            isolated_command += ["--unreadable", path]
+        isolated_command = sandboxed_probe(preload=False)
         isolated = run(isolated_command, cwd=work / "cwd", env=environment)
         save("isolated.json", isolated.stdout)
         save("isolated.stderr", isolated.stderr)
+        isolated_report = json.loads(isolated.stdout or "{}")
+        manifest["isolated_failure_kind"] = isolated_report.get("failure_kind")
+        preload_exit = None
+        if args.preload_runtime:
+            preload_command = sandboxed_probe(preload=True)
+            preload = run(preload_command, cwd=work / "cwd", env=environment)
+            save("preload.json", preload.stdout)
+            save("preload.stderr", preload.stderr)
+            preload_exit = preload.returncode
+            preload_report = json.loads(preload.stdout or "{}")
+            manifest["preload_exit"] = preload_exit
+
         manifest["commands"] = {"control": list(map(str, command)), "isolated": list(map(str, isolated_command))}
+        if args.preload_runtime:
+            manifest["commands"]["preload"] = list(map(str, preload_command))
         manifest["control_exit"] = control.returncode
         manifest["isolated_exit"] = isolated.returncode
         manifest["installed_unchanged_after_probes"] = before == payload(relocated)
@@ -181,10 +229,22 @@ def main():
         manifest["scratch_removed_after_run"] = True
         manifest["finished_at"] = datetime.now(timezone.utc).isoformat()
         save("manifest.json", json.dumps(manifest, indent=2) + "\n")
-        print(json.dumps({"output": str(output), "control_exit": control.returncode,
-                          "isolated_exit": isolated.returncode, "wheel_sha256": manifest["wheel"]["sha256"]}))
-        control.check_returncode()
-        return 0 if isolated.returncode == 0 else 1
+        summary = {"output": str(output), "control_exit": control.returncode,
+                   "isolated_exit": isolated.returncode, "isolated_failure_kind": manifest["isolated_failure_kind"],
+                   "wheel_sha256": manifest["wheel"]["sha256"]}
+        if preload_exit is not None:
+            summary["preload_exit"] = preload_exit
+        print(json.dumps(summary))
+        if control.returncode != 0:
+            return 2
+        if args.preload_runtime and (
+            preload_exit != 0 or preload_report.get("outcome") != Outcome.PASS
+            or len(preload_report.get("calls", {})) != 8
+        ):
+            return 2
+        if isolated.returncode == 0:
+            return 0
+        return 1 if manifest["isolated_failure_kind"] == FailureKind.MISSING_RUNTIME else 2
 
 
 if __name__ == "__main__":
