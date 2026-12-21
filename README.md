@@ -137,6 +137,12 @@ From Mojo, import `mojj.tables` to decode CSV fields as text, apply a schema,
 look up keys, and select rows. Extract numeric columns to use them in ordinary
 Mojj expressions. See the [sales example and table API](docs/TABLES.md).
 
+For repeated edits to a numerical vector, see the [incremental mean of
+squares trial](docs/INCREMENTAL.md) for the bounds, fallback rules and
+measured cost of finding changed positions. The separate [Arrow buffer
+trial](experiments/arrow/README.md) compares borrowed and copied columns
+with both Mojj and Moxi readers. Both experiments are opt-in.
+
 ## Run locally
 
 Install [Pixi](https://pixi.sh/), then run these commands from this checkout:
