@@ -1,0 +1,173 @@
+# Incremental mean of squares
+
+Use `Expr["mean of square"].reduce(values)` by default. For repeated sparse
+replacements with trustworthy changed positions, import the opt-in experiment.
+
+```mojo
+from mojj.incremental import SquareMean
+
+var state = SquareMean(dataset_version=7)
+var values: List[Float64] = [1, 2, 3, 4, 5]
+_ = state.update(0, values)                       # 11
+values[2] = 7
+_ = state.update_changed(0, 1, values, [2])       # 19
+var completion = state.result()
+_ = values.pop(2)
+_ = state.update(2, values)                       # 11.5
+```
+
+Create a fresh instance on restart or dataset change. Feed nonnegative,
+monotonic local revisions of the *visible vector*. A revision names one
+immutable materialization. Duplicate and late revisions return the current
+answer. A skipped revision or wrong base rebuilds from the supplied values.
+A snapshot from `result()` includes revision, dataset version and value.
+Its type carries the evaluator version and numerical settings. Compare these
+with the active request before displaying a late completion.
+
+- `update` scans matching ends and replaces the changed interval atomically.
+  Insertions and deletions copy the new snapshot. A no-op still scans.
+- `update_changed` requires a complete, increasing list of changed indices.
+  It validates order and bounds and rebuilds on malformed indices or length
+  changes. **Omitted changes are undetectable without scanning.** Use
+  `update` whenever the producer cannot guarantee completeness.
+- `describe()` reports the phrase and current eligibility. When `exact` is
+  true, inspect `sum_squares` and `count` before division. When false the
+  numerator is unavailable and the answer comes from the real batch phrase.
+  A subsequent eligible revision rebuilds automatically.
+
+Each finite integral Float64 of magnitude at most 65,536 converts exactly
+to Int64 before multiplication. A square is at most 2^32. Up to 2^21
+elements sum to at most 2^53, exactly representable in both types. Removing
+old contributions before adding new ones keeps every partial total inside
+that interval. This also makes the batch summation order immaterial. Division
+uses Float64 and empty input yields NaN. Squaring either zero gives positive
+zero. Fractional values, NaNs, infinities and out-of-bounds inputs use batch
+semantics, including overflow and order effects. No floating delta is carried
+through cancellation or repeated edits.
+
+## Reproduce
+
+From the Mojj root with the pinned toolchain, run
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/test_incremental.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental_materialization.mojo
+```
+
+The test checks the phrase description against `(+/ % #) @: *:`, compares
+the integer numerator and count with expectations, then checks batch results.
+The generated 1,000-edit trace prints the seed, first divergent revision,
+input and replacement on failure.
+
+## Reducer measurements
+
+Apple M4, macOS 27.2.1, Mojo 1.1.0 (8189361e), base ea4474a, December 21,
+2026. Default optimization level 3, identical target SIMD settings and
+contraction off. Each row uses 41 matched revisions, seed 1221. Times are
+median/p95 in microseconds, rounded. The clock tick is about 0.042 µs.
+Five-element delta and kernel medians fell below one tick for one edit and
+full replacement. Batch medians were 0.125 µs. No tiny-vector speedup is
+claimed.
+
+| Length | Edits | Kernel | Batch | Snapshot diff | Known positions | Gap rebuild | Cold setup |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 4,096 | 1 | 3.33/3.38 | 3.88/4.17 | 4.96/6.88 | 0.04/0.17 | 3.21/3.54 | 3.29/3.46 |
+| 4,096 | 64 clustered | 3.33/3.38 | 3.88/4.04 | 5.38/6.79 | 0.25/0.29 | 3.17/3.50 | 3.25/3.54 |
+| 4,096 | 64 scattered | 3.38/3.54 | 4.25/4.54 | 14.83/25.54 | 0.25/0.88 | 3.50/8.67 | 3.75/6.92 |
+| 4,096 | all | 3.42/3.58 | 4.54/6.88 | 16.04/26.58 | 24.92/25.42 | 3.54/7.58 | 3.92/7.04 |
+| 1,048,576 | 1 | 929/1237 | 1394/2529 | 1933/3155 | 2.29/6.04 | 1623/3353 | 1581/2605 |
+| 1,048,576 | 64 clustered | 935/1981 | 1546/2784 | 1961/3847 | 0.96/1.54 | 2084/4063 | 1680/4543 |
+| 1,048,576 | 64 scattered | 925/1266 | 1500/2189 | 5555/8086 | 2.29/5.46 | 1490/2741 | 1745/2966 |
+| 1,048,576 | all | 907/1147 | 1431/2056 | 5490/6915 | 5080/6788 | 1635/2752 | 1464/2951 |
+
+Kernel reads the vector directly with `Mean[Map[Square]]`. Batch includes
+the public Expr input copy. Diff includes detecting changes, validation and
+snapshot maintenance. Known positions includes validation and writes given
+indices from the producer. Input generation and producer-side edits are
+outside the timer. Gap rebuild forces invalidation every revision. Cold
+setup constructs a fresh state in a warmed process. The fixed method order
+and shared machine limit fine-grained comparisons. A second run gave 1267 µs
+batch, 5164 µs diff and 1.75 µs known positions for the large scattered case.
+
+For a costlier transform, a separate run also took the square root of
+perfect-square inputs before reduction. Processing all roots for batch versus
+only changed roots for known positions took 11.96/21.25 versus 1.13/1.58 µs
+at 4,096 and 3252/4548 versus 2.75/7.21 µs at 1,048,576 for 64 scattered edits.
+
+Peak retained state from struct size plus measured snapshot capacity was
+120, 32,848 and 8,388,688 bytes respectively. This excludes caller buffers
+and allocator metadata. Setup and rebuild each copy one vector. The known
+positions path showed zero snapshot buffer changes and no rebuilds in 41
+updates, as did the diff path for rebuilds. All 41 invalidations rebuilt.
+The measurement covers vector storage only. It excludes allocator internals.
+
+At the reported medians, charging the entire setup cost against savings per
+sparse edit takes one edit at 4,096 and two at 1,048,576 for known positions.
+Snapshot comparison and full replacement did not recover setup cost at these
+sizes. Keep batch for those workloads. No automatic selection or memory budget
+is assumed.
+
+## From a visible edit to a result
+
+The second benchmark starts with the producer's private source vector. Each
+method independently generates the same positions, applies each replacement,
+copies the current vector and computes a result. The delta producer allocates
+and fills a list of positions while editing. Its consumer validates indices
+and changed values, then updates the retained snapshot. Stratified random
+positions are unique and ordered by construction. A producer receiving
+unsorted or duplicated indices would also pay to normalize them.
+
+Borrowed batch uses `Expr.reduce`, which copies its argument. Owned batch
+uses `Expr.reduce_owned` to consume the producer's copy. Each method rotates
+through first, second and third place in 41 matched blocks. The benchmark
+checks every result, the final vectors and the number of rebuilds. For
+short times, each block groups 512 revisions at length 5 and 16 at length
+4,096. At length 1,048,576 a block contains one revision. Times below are
+median/p95 of block averages in µs per revision. A win counts a block where
+delta beat owned batch. Break-even charges the full median cost of building
+the reducer from a ready vector, divided by the median paired saving per
+revision and rounded up. A dash means no positive median saving.
+
+| Length | Edits | Borrowed | Owned | Delta | Wins / 41 | Break-even edits |
+|---:|---|---:|---:|---:|---:|---:|
+| 5 | 1 | 0.188/0.310 | 0.110/0.171 | 0.193/0.301 | 0 | — |
+| 5 | all | 0.149/0.169 | 0.078/0.093 | 0.171/0.219 | 0 | — |
+| 4,096 | 1 | 5.96/6.57 | 4.42/6.93 | 0.919/1.51 | 41 | 2 |
+| 4,096 | 64 clustered | 4.64/7.54 | 4.09/6.60 | 1.02/2.26 | 40 | 2 |
+| 4,096 | 64 scattered | 6.31/6.79 | 4.88/5.36 | 2.31/2.74 | 40 | 3 |
+| 4,096 | 25% scattered | 11.47/15.21 | 10.90/12.60 | 11.74/19.65 | 4 | — |
+| 4,096 | all | 10.36/17.51 | 9.66/11.82 | 28.18/38.94 | 0 | — |
+| 1,048,576 | 1 | 1856/3431 | 1461/2308 | 485/986 | 41 | 2 |
+| 1,048,576 | 64 clustered | 2248/5781 | 1696/4620 | 606/1396 | 40 | 2 |
+| 1,048,576 | 64 scattered | 2174/3278 | 1494/2211 | 486/1125 | 40 | 2 |
+| 1,048,576 | 25% scattered | 3334/4398 | 2959/3522 | 3403/4274 | 6 | — |
+| 1,048,576 | all | 3085/3865 | 2691/3395 | 6806/9069 | 1 | — |
+
+A repeat with the same optimized binary gave 507 µs for 64 scattered edits
+across 1,048,576 elements versus 1485 µs with owned batch. Both runs recovered
+setup costs after two such revisions. Two earlier runs with concurrent
+compilation needed three. Tail latency varies with other work on the host.
+
+## Choosing a path
+
+For a maximum, the [extrema experiment](EXTREMA.md) compares rescanning
+with a bounded frequency index. Both runs favored rescanning five values.
+The index benefits larger vectors with sparse known edits at a cost of
+roughly one additional MiB per vector.
+
+For the five-value scratchpad, use owned batch when the producer can hand
+off its copy. The same choice is appropriate for broad replacement. Consider
+the reducer for repeated small updates when the materializer already knows
+the edited positions, can emit them in order, and can afford one additional
+retained Float64 vector. Without reliable indices, snapshot detection alone
+can exceed the cost of a full reduction. These data do not identify an exact
+crossover for intermediate edit densities.
+
+Each producer retains its own source. The reducer additionally retains
+80 bytes plus 8 bytes per value on this platform. All paths allocate a
+temporary 8n-byte materialization. Owned batch consumes it, borrowed batch
+copies it again, and delta also allocates an 8k-byte index payload per
+revision. These counts describe vector payloads in the benchmark. They
+exclude test replicas, result sinks, allocator bookkeeping and unrelated
+application state.
