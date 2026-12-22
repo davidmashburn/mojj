@@ -26,6 +26,11 @@ test-signal`. List the corpus without executing:
 python3 tests/numpy/run_replays.py --mojj-root src --list-only
 ```
 
+The runner compiles `predicates/replay.mojo` and
+`predicate_reductions/replay.mojo` separately to limit compiler memory use.
+When running either file directly, include `-I tests/numpy` for the shared
+Boolean checks.
+
 `replay.mojo` and `_checks.mojo` use Mojo and Mojj only. The runner uses the Python standard library. The Mojo fixtures run offline. The `-I build`
 invocation resolves Mojj from the built package rather than `src`.
 

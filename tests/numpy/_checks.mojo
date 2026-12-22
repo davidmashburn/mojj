@@ -3,10 +3,18 @@
 from std.collections import List
 from std.math import isinf, isnan
 from std.memory import bitcast
-from std.testing import assert_raises, assert_true
+from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Noun
 from mojj.nouns import NounDType
+
+
+def check_bool(actual: Noun, expected: Noun) raises:
+    assert_true(actual.is_bool() and actual.same_shape(expected))
+    if actual.is_scalar():
+        assert_equal(actual.bool_value, expected.bool_value)
+    else:
+        assert_equal(actual.bool_values, expected.bool_values)
 
 
 def noun(bits: List[UInt64], dims: List[Int]) raises -> Noun:
