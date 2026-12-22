@@ -58,7 +58,30 @@ pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental_materiali
 The test checks the phrase description against `(+/ % #) @: *:`, compares
 the integer numerator and count with expectations, then checks batch results.
 The generated 1,000-edit trace prints the seed, first divergent revision,
-input and replacement on failure.
+input and replacement on failure. A separate exhaustive check compares all
+7,225 ordered pairs of vectors up to length three over `[-1, 0, 2, 0.5]`.
+It follows each snapshot diff with positional updates to catch stale slots
+after permutations and to check recovery from fractional inputs.
+
+## Collaborative replay
+
+Two optional checks use Moxi at `0cf725bd` and Ymo at `a6cb318`. Set
+`MOXI_ROOT` and `YMO_ROOT` to the absolute paths of those checkouts
+and run from this repository.
+
+```sh
+pixi run mojo run -I "$YMO_ROOT" -I src "$MOXI_ROOT/experiments/scratchpad/test_transitions.mojo"
+YMO_ROOT="$YMO_ROOT" MOJJ_ROOT="$PWD" pixi run bash "$MOXI_ROOT/experiments/scratchpad/run.sh" formula
+```
+
+The [transition replay](https://github.com/davidmashburn/moxi/blob/0cf725bdb783f413b1ee3b01d77e9d815daf1148/experiments/scratchpad/test_transitions.mojo)
+checked each peer against batch evaluation, including a dropped deletion
+that left equal state vectors and different visible data. After reconciliation
+and a late replay both peers held `[-6]`, at local revisions 6 and 5.
+Neither a peer's revision nor the state vector alone identifies the visible
+input. The [formula replay](https://github.com/davidmashburn/moxi/blob/0cf725bdb783f413b1ee3b01d77e9d815daf1148/experiments/scratchpad/formula.mojo)
+rejected old formula and data completions and displayed 19 for version 2
+on both peers. These are in-process checks with local fixtures.
 
 ## Reducer measurements
 
@@ -151,8 +174,9 @@ compilation needed three. Tail latency varies with other work on the host.
 
 ## Choosing a path
 
-For a maximum, the [extrema experiment](EXTREMA.md) compares rescanning
-with a bounded frequency index. Both runs favored rescanning five values.
+The [extrema experiment](EXTREMA.md) compares rescanning with a bounded
+frequency index for minimum and maximum. Both measured maximum runs
+favored rescanning five values.
 The index benefits larger vectors with sparse known edits at a cost of
 roughly one additional MiB per vector.
 
