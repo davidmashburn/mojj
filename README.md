@@ -5,6 +5,8 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+[Predictable arguments](plans/predictable-arguments.md) records the English vocabulary decision, how defaults and repeated inputs work, and the implementation checks.
+
 The [incremental expression trial](plans/incremental-expressions.md) compares one maintained reduction against batch evaluation and proposes a separate Arrow buffer experiment.
 
 The [Mojo roadmap experiments](plans/mojo-roadmap.md) cover typed expressions, noun storage, borrowing and specialization. Each experiment keeps the current implementation as a comparison.
