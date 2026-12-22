@@ -179,3 +179,28 @@ and missing-runtime failures with isolation canaries. It must change if a future
 builder fixes relocation. It rechecks retained wheel bytes and recorded hash
 maps; it cannot reinspect removed installations. It compares source-input hashes
 across runs without claiming equivalent platform behavior.
+
+## Loading libraries beside the bridge on macOS
+
+Add `--adjacent-runtime` to the preload command above, using a fresh output
+directory. This runs two more isolated Python processes with preloading off.
+Both use copies of the same three libraries beside the installed Mojo bridge.
+The second run replaces the disposable bridge’s Pixi run path with
+`@loader_path` and signs that copy ad hoc. The driver restores the bridge,
+removes the three files and verifies the installation against its original
+hashes. Run `python3 -I -B tests/trials/wheel-relocation/audit.py OUTPUT_DIR`
+to check the reports, canaries, image paths and results. The runner retains
+exit code 1 for the original wheel’s missing runtime.
+
+On December 21, the macOS arm64 run on `03d924c` with Mojo 1.1.0 and external
+CPython 3.14.7 failed before the first call with the adjacent files alone.
+The prepared extension already had a loader-relative run path, but the first
+library opened by Python was `libmojj_python.dylib`. Its only run path pointed
+to the build environment. After changing that path, all eight calls matched
+the control and dyld reported all three images beside the bridge. The
+original wheel and all three runtime binaries stayed unchanged.
+
+This establishes a local loading strategy on one host. The tested wheel
+carried a macOS 27.0 tag while the bridge declared a 27.2 minimum. The test
+does not establish compatibility on earlier systems, distribution signing,
+or permission to ship the runtime. No runtime files are included here.

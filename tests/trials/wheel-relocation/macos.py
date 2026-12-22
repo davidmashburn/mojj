@@ -40,6 +40,8 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--preload-runtime", action="store_true",
                         help="Opt-in third probe: sandbox + canaries + ctypes preload of private runtime copies")
+    parser.add_argument("--adjacent-runtime", action="store_true",
+                        help="Try adjacent runtime files in a temporary installation without preloading")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("This runner uses the macOS sandbox; it makes no Linux claim")
@@ -219,6 +221,41 @@ def main():
             preload_report = json.loads(preload.stdout or "{}")
             manifest["preload_exit"] = preload_exit
 
+        if args.adjacent_runtime:
+            # Use the unmodified isolated command in fresh processes. Only the
+            # disposable install changes. Never put private files in the wheel.
+            adjacent = relocated / "mojj"
+            staged = {}
+            for original_path in runtime_preload_order:
+                path = adjacent / original_path.name
+                assert not path.exists()
+                shutil.copy2(original_path, path)
+                staged[path.name] = digest(path.read_bytes())
+                assert staged[path.name] == manifest["runtime_sha256"][path.name]
+            manifest["adjacent_sha256"] = staged
+            adjacent_run = run(isolated_command, cwd=work / "cwd", env=environment)
+            save("adjacent.json", adjacent_run.stdout)
+            save("adjacent.stderr", adjacent_run.stderr)
+            manifest["adjacent_exit"] = adjacent_run.returncode
+            # The extension already has @loader_path, but _native loads the
+            # Mojo library first. Modify only that disposable Mach-O copy.
+            bridge = adjacent / "libmojj_python.dylib"
+            backup = work / bridge.name
+            shutil.copy2(bridge, backup)
+            checked(["/usr/bin/install_name_tool", "-rpath", runtime / "lib",
+                     "@loader_path", bridge], "rpath.log")
+            checked(["/usr/bin/codesign", "--force", "--sign", "-", bridge], "adhoc.log")
+            checked(["/usr/bin/codesign", "--verify", bridge], "verify.log")
+            checked(["/usr/bin/otool", "-l", bridge], "local-dependencies.txt")
+            manifest["local_bridge_sha256"] = digest(bridge.read_bytes())
+            local = run(isolated_command, cwd=work / "cwd", env=environment)
+            save("local.json", local.stdout)
+            save("local.stderr", local.stderr)
+            manifest["local_exit"] = local.returncode
+            backup.replace(bridge)
+            for name in staged:
+                (adjacent / name).unlink()
+
         manifest["commands"] = {"control": list(map(str, command)), "isolated": list(map(str, isolated_command))}
         if args.preload_runtime:
             manifest["commands"]["preload"] = list(map(str, preload_command))
@@ -234,7 +271,12 @@ def main():
                    "wheel_sha256": manifest["wheel"]["sha256"]}
         if preload_exit is not None:
             summary["preload_exit"] = preload_exit
+        if args.adjacent_runtime:
+            summary["adjacent_exit"] = manifest["adjacent_exit"]
+            summary["local_exit"] = manifest["local_exit"]
         print(json.dumps(summary))
+        if args.adjacent_runtime and (adjacent_run.returncode == 0 or local.returncode != 0):
+            return 2
         if control.returncode != 0:
             return 2
         if args.preload_runtime and (
