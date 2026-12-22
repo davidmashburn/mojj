@@ -42,32 +42,16 @@ def differences_reference(x: Noun) raises -> Noun:
     return numpy_diff(numpy_divide(Noun(1.75), numpy_diff(numpy_sin(x))), -1)
 
 
-def main() raises:
-    var special = Noun(List[Float64]([
+def special_values() raises -> Noun:
+    return Noun(List[Float64]([
         -0., 0., -1., 1., 5e-324, -5e-324, -710., 710., inf[DType.float64](),
         -inf[DType.float64](), bitcast[DType.float64](UInt64(0xfff8000000005678)),
         bitcast[DType.float64](UInt64(0x7ff8000000000021)),
     ]))
-    word["numpy.exp"](special)
-    word["numpy.log"](special)
-    word["numpy.expm1"](special)
-    word["numpy.log1p"](special)
-    word["numpy.sqrt"](special)
-    word["numpy.absolute"](special)
-    word["numpy.sin"](special)
-    word["numpy.cos"](special)
-    word["numpy.tanh"](special)
-    word["scipy.special.expit"](special)
-    word["scipy.special.erf"](special)
-    word["scipy.special.erfc"](special)
-    word["scipy.special.log_expit"](special)
-    word["scipy.special.ndtr"](special)
-    word["scipy.special.entr"](special)
-    word["scipy.special.exprel"](special)
-    word["scipy.special.softplus"](special)
-    word["scipy.special.logit"](special)
-    word["scipy.special.cbrt"](special)
-    word["scipy.special.log1p"](special)
+
+
+def main() raises:
+    var special = special_values()
     comptime R = _Verb[differences, Expr[differences].ast.root].Region
     comptime assert R.supported and R.differences == 2 and R.uses_rolling
     comptime cheap = "numpy.diff of (numpy.diff of numpy.absolute)"

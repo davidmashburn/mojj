@@ -6,7 +6,7 @@
     "docs/PRIMITIVE-BASIS-COUNTING.md": "bbdd5b862210de9cabbf097d6b3bec99c058d4b6d1dd9bd211abd0a07508700f",
     "docs/SYNTAX.md": "56bdb84375a4ad91195de9db3d8d678e20f3792c683a87f6ee4a9627497ddebe",
     "pixi.lock": "ce36c9bfa6d1b1963630ff166e53e430990b6252e77ba68ce2c7aff6bd3c7c45",
-    "pixi.toml": "b6f18daf31a76562eb5479f531188d60b5aa30dff7d29cc67a2cec5ecb40a220",
+    "pixi.toml": "bdc35a5f545dc8af81285ffd97be4a5c851acda304da3fc27acf5d6b3bda3658",
     "python/array_runtime.mojo": "e69acd6f724666407871b2d23e2b711289b22af93ef88b4acc19bc220fade225",
     "python/phrase_runtime.mojo": "2082172c139a4a63981763c563a50c6be8e9229aef760d28564cffc09f406f9a",
     "src/mojj/_atomic.mojo": "7abaae8fd80b7f53f4f80b5898a04cb8112f951697af59c5e55de6cd4607afc1",
