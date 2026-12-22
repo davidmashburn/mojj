@@ -426,7 +426,7 @@ def main() raises:
 
     # The original qualified, composed literal phrase survives description.
     assert_equal(Expr["numpy.sum axis 1 numpy.diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy.add 10.0 20.0 30.0"].describe(),
-                 "monad(numpy.sum axis 1, monad(numpy.diff axis 1, dyad(numpy.add, dyad(shape-reshape, 2 3, 1.0 2.0 4.0 3.0 5.0 8.0), 10.0 20.0 30.0)))")
+                 "monad(numpy.sum axis 1, monad(numpy.diff axis 1, dyad(numpy.add, dyad(reshape, 2 3, 1.0 2.0 4.0 3.0 5.0 8.0), 10.0 20.0 30.0)))")
     check("pipeline_literal", Expr["numpy.sum axis 1 numpy.diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy.add 10.0 20.0 30.0"].value(),
           noun(List[UInt64]([UInt64(0x4037000000000000), UInt64(0x4039000000000000)]), List[Int]([2])),
           List[Float64]([4.085620730620578e-14, 4.440892098500628e-14]))

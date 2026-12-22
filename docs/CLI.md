@@ -161,7 +161,7 @@ Mojo also accepts a triple-quoted string for a single Mojj phrase. Line breaks s
     <em>2</em> <em>4</em> <em>6</em> <em>8</em>
 )"""]().as_ints())  # [6, 14]</code></pre>
 
-Session names start with an ASCII letter and can contain letters, digits, and underscores. Registered Mojj vocabulary words are reserved. Scientific operations use the exact qualified vocabulary; flat spellings such as `numpy_sum` are ordinary local names. Assignment stores scalars, arrays, and verbs. Use literals for noun operands inside a verb definition, such as the rank in `sum rank 1`. To give a verb a reusable name in Mojo, use a compile-time `Expr` as shown in the [words walkthrough](WORDS.md#run-it-as-a-program). Each input phrase is subject to the library’s [syntax limits](SYNTAX.md#bounds-and-validation).
+Session names start with an ASCII letter and can contain letters, digits, and underscores. Registered Mojj vocabulary words, including `sign`, are reserved. Scientific operations use the exact qualified vocabulary; flat spellings such as `numpy_sum` are ordinary local names. Assignment stores scalars, arrays, and verbs. Use literals for noun operands inside a verb definition, such as the rank in `sum rank 1`. To give a verb a reusable name in Mojo, use a compile-time `Expr` as shown in the [words walkthrough](WORDS.md#run-it-as-a-program). Each input phrase is subject to the library’s [syntax limits](SYNTAX.md#bounds-and-validation).
 
 ## Primitive-basis trial tasks
 

@@ -1,8 +1,9 @@
 # Compiled J phrases
 
-`Expr[source: StringLiteral]` parses a bounded J subset at compile time. Readable
-words and symbols produce the same typed verbs. Runtime inputs are `Noun` values;
-there is no runtime string parser or language interpreter.
+`Expr[source: StringLiteral]` parses a bounded J subset at compile time. English
+words and J symbols can select different argument counts. The compiled expression
+takes `Noun` values at runtime. The [Python interface](../python/README.md)
+also supports preparing a bounded subset of phrases at runtime.
 
 ## Trains and composition
 
@@ -16,58 +17,81 @@ Bare verb sequences form J trains. Use `of` or `@:` for composition.
 
 RMS is `sqrt of mean of square`. `sqrt mean square` is a fork whose middle
 verb applies mean dyadically. This has different domain and shape requirements.
-`negate` is an alias for the ambivalent verb `minus`.
 
-Descriptions show the J verb tree. `apply` and `map` can raise domain or
+A single input can supply both arguments of a multiplication. At 3,
+`(times reflex) 3` repeats the input (3 × 3 = 9), the hook `(times square) 3`
+squares the right copy (3 × 9 = 27), and the fork `(double times square) 3`
+also doubles the left copy (6 × 9 = 54). With two inputs, reflex swaps
+them, a hook transforms only the right input, and a fork sends both
+inputs to each outer verb.
+
+Descriptions preserve the verb tree and distinguish `times` from `*`. `apply` and `map` can raise domain or
 result-rank errors. An empty sum returns zero. An empty mean returns NaN.
 
 ## Vocabulary and valences
 
-| Words | Symbols | Monad | Dyad |
-| --- | --- | --- | --- |
-| <code data-mojj><strong>identity</strong></code>, <code data-mojj><strong>right</strong></code> | <code data-mojj><strong>&#93;</strong></code> | Identity | Right argument |
-| <code data-mojj><strong>left</strong></code> | <code data-mojj><strong>&#91;</strong></code> | Identity | Left argument |
-| <code data-mojj><strong>plus</strong></code> | <code data-mojj><strong>+</strong></code> | Identity for real nouns | Addition |
-| <code data-mojj><strong>minus</strong></code>, <code data-mojj><strong>negate</strong></code> | <code data-mojj><strong>-</strong></code> | Negation | Subtraction |
-| <code data-mojj><strong>times</strong></code> | <code data-mojj><strong>&#42;</strong></code> | Sign | Multiplication |
-| <code data-mojj><strong>divide</strong></code> | <code data-mojj><strong>%</strong></code> | Reciprocal | Float64 division (0 ÷ 0 yields NaN) |
-| <code data-mojj><strong>square</strong></code> | <code data-mojj><strong>&#42;:</strong></code> | Square | Boolean NAND |
-| <code data-mojj><strong>double</strong></code> | <code data-mojj><strong>+:</strong></code> | Double | Boolean NOR |
-| <code data-mojj><strong>sqrt</strong></code> | <code data-mojj><strong>%:</strong></code> | Real square root | Principal real nth root |
-| <code data-mojj><strong>tally</strong></code> | <code data-mojj><strong>#</strong></code> | Exact integer item count | Replicate or filter items |
-| <code data-mojj><strong>cap</strong></code> | <code data-mojj><strong>&#91;:</strong></code> | Only the left branch of a fork | Same restriction |
-| <code data-mojj><strong>sum</strong></code> | <code data-mojj><strong>+</strong><ins>/</ins></code> | Insertion of plus | Addition table |
-| <code data-mojj><strong>mean</strong></code> | <code data-mojj>(<strong>+</strong><ins>/</ins> <strong>%</strong> <strong>#</strong>)</code> | Derived mean | Dyadic fork over table, divide, and copy |
+Read one-input `plus` and `minus` as starting from zero, and `times` and
+`divide` as starting from one. On 5 they give 5, −5, 5 and 0.2 respectively.
+These defaults explain the results without rewriting the expression.
+Unary `plus` preserves Boolean data, `minus` negates positive floating zero
+to negative zero, and `times` promotes types as multiplication by integer one does.
 
-| Words | Symbols | Monad | Dyad |
-| --- | --- | --- | --- |
-| <code data-mojj><strong>floor</strong></code>, <code data-mojj><strong>min</strong></code> | <code data-mojj><strong>&lt;.</strong></code> | Floor | Minimum |
-| <code data-mojj><strong>ceiling</strong></code>, <code data-mojj><strong>max</strong></code> | <code data-mojj><strong>&gt;.</strong></code> | Ceiling | Maximum |
-| <code data-mojj><strong>abs</strong></code>, <code data-mojj><strong>residue</strong></code> | <code data-mojj><strong>&#124;</strong></code> | Magnitude | Residue |
-| <code data-mojj><strong>power</strong></code> | <code data-mojj><strong>^</strong></code> | Exponential | Power |
-| <code data-mojj><strong>log</strong></code> | <code data-mojj><strong>^.</strong></code> | Natural logarithm | Logarithm with left base |
-| <code data-mojj><strong>circle</strong></code> | <code data-mojj><strong>o.</strong></code> | Multiply by π | Select a real circular or hyperbolic function |
-| <code data-mojj><strong>equal</strong></code>, <code data-mojj><strong>unequal</strong></code>, <code data-mojj><strong>less</strong></code>, <code data-mojj><strong>greater</strong></code> | <code data-mojj><strong>=</strong></code>, <code data-mojj><strong>&#126;:</strong></code>, <code data-mojj><strong>&lt;</strong></code>, <code data-mojj><strong>&gt;</strong></code> | Unsupported | Elementwise comparison |
-| <code data-mojj><strong>decrement</strong></code>, <code data-mojj><strong>increment</strong></code> | <code data-mojj><strong>&lt;:</strong></code>, <code data-mojj><strong>&gt;:</strong></code> | Subtract or add one | At most or at least |
-| <code data-mojj><strong>halve</strong></code>, <code data-mojj><strong>match</strong></code> | <code data-mojj><strong>-:</strong></code> | Halve | Whole-array match |
-| <code data-mojj><strong>complement</strong></code> | <code data-mojj><strong>-.</strong></code> | One minus argument | Unsupported |
-| <code data-mojj><strong>or</strong></code>, <code data-mojj><strong>and</strong></code> | <code data-mojj><strong>+.</strong></code>, <code data-mojj><strong>&#42;.</strong></code> | Unsupported | Boolean OR or AND |
+Read each column separately. The J symbol accepts the operations in its row.
+For example, `* _5` means `sign _5`, while `3 * _5` means `3 times _5`.
+Use `times _5` to multiply by one. A word confined to one column requires
+that argument count even inside a train. For example, `square insert`
+would need a two-input `square`. Use `nand insert` for Boolean NAND reduction.
+
+| Symbol | One argument | Two arguments |
+| --- | --- | --- |
+| <code data-mojj><strong>&#93;</strong></code> | <code data-mojj><strong>identity</strong></code>, <code data-mojj><strong>right</strong></code> | <code data-mojj><strong>identity</strong></code>, <code data-mojj><strong>right</strong></code> select the right argument |
+| <code data-mojj><strong>&#91;</strong></code> | <code data-mojj><strong>left</strong></code> returns its input | <code data-mojj><strong>left</strong></code> selects the left argument |
+| <code data-mojj><strong>+</strong></code> | <code data-mojj><strong>plus</strong></code> | <code data-mojj><strong>plus</strong></code> |
+| <code data-mojj><strong>-</strong></code> | <code data-mojj><strong>minus</strong></code>, <code data-mojj><strong>negate</strong></code> | <code data-mojj><strong>minus</strong></code> |
+| <code data-mojj><strong>&#42;</strong></code> | <code data-mojj><strong>sign</strong></code> | <code data-mojj><strong>times</strong></code> |
+| <code data-mojj><em>1</em><ins>&amp;</ins><strong>&#42;</strong></code> | <code data-mojj><strong>times</strong></code> multiplies by one | — |
+| <code data-mojj><strong>%</strong></code> | <code data-mojj><strong>divide</strong></code> gives the reciprocal | <code data-mojj><strong>divide</strong></code> uses Float64 (0 ÷ 0 yields NaN) |
+| <code data-mojj><strong>&#42;:</strong></code> | <code data-mojj><strong>square</strong></code> | <code data-mojj><strong>nand</strong></code> |
+| <code data-mojj><strong>+:</strong></code> | <code data-mojj><strong>double</strong></code> | <code data-mojj><strong>nor</strong></code> |
+| <code data-mojj><strong>%:</strong></code> | <code data-mojj><strong>sqrt</strong></code>, <code data-mojj><strong>root</strong></code> take the square root | <code data-mojj><strong>root</strong></code> takes the principal real nth root |
+| <code data-mojj><strong>#</strong></code> | <code data-mojj><strong>tally</strong></code> counts leading items | <code data-mojj><strong>copy</strong></code>, <code data-mojj><strong>filter</strong></code> replicate or select items |
+| <code data-mojj><strong>&#91;:</strong></code> | <code data-mojj><strong>cap</strong></code> only as the left branch of a fork | Same restriction |
+| <code data-mojj><strong>+</strong><ins>/</ins></code> | <code data-mojj><strong>sum</strong></code> inserts plus | <code data-mojj><strong>sum</strong></code> makes an addition table |
+| <code data-mojj>(<strong>+</strong><ins>/</ins> <strong>%</strong> <strong>#</strong>)</code> | <code data-mojj><strong>mean</strong></code> computes the average | <code data-mojj><strong>mean</strong></code> uses a fork over table, divide and copy |
+
+| Symbol | One argument | Two arguments |
+| --- | --- | --- |
+| <code data-mojj><strong>&lt;.</strong></code> | <code data-mojj><strong>floor</strong></code> | <code data-mojj><strong>min</strong></code>, <code data-mojj><strong>minimum</strong></code> |
+| <code data-mojj><strong>&gt;.</strong></code> | <code data-mojj><strong>ceiling</strong></code>, <code data-mojj><strong>ceil</strong></code> | <code data-mojj><strong>max</strong></code>, <code data-mojj><strong>maximum</strong></code> |
+| <code data-mojj><strong>&#124;</strong></code> | <code data-mojj><strong>abs</strong></code> gives the magnitude | <code data-mojj><strong>residue</strong></code> |
+| <code data-mojj><strong>^</strong></code> | <code data-mojj><strong>power</strong></code>, <code data-mojj><strong>pow</strong></code> use base e | <code data-mojj><strong>power</strong></code>, <code data-mojj><strong>pow</strong></code> |
+| <code data-mojj><strong>^.</strong></code> | <code data-mojj><strong>log</strong></code>, <code data-mojj><strong>logarithm</strong></code> use base e | <code data-mojj><strong>log</strong></code>, <code data-mojj><strong>logarithm</strong></code> use the left base |
+| <code data-mojj><strong>o.</strong></code> | <code data-mojj><strong>circle</strong></code> multiplies by π | <code data-mojj><strong>circle</strong></code> selects a real circular or hyperbolic function |
+| <code data-mojj><strong>=</strong></code>, <code data-mojj><strong>&#126;:</strong></code>, <code data-mojj><strong>&lt;</strong></code>, <code data-mojj><strong>&gt;</strong></code> | Unsupported | <code data-mojj><strong>equal</strong></code> (<code data-mojj><strong>eq</strong></code>), <code data-mojj><strong>unequal</strong></code> (<code data-mojj><strong>ne</strong></code>), <code data-mojj><strong>less</strong></code> (<code data-mojj><strong>lt</strong></code>), <code data-mojj><strong>greater</strong></code> (<code data-mojj><strong>gt</strong></code>) compare elements |
+| <code data-mojj><strong>&lt;:</strong></code> | <code data-mojj><strong>decrement</strong></code> | <code data-mojj><strong>less&#95;equal</strong></code>, <code data-mojj><strong>le</strong></code> |
+| <code data-mojj><strong>&gt;:</strong></code> | <code data-mojj><strong>increment</strong></code> | <code data-mojj><strong>greater&#95;equal</strong></code>, <code data-mojj><strong>ge</strong></code> |
+| <code data-mojj><strong>-:</strong></code> | <code data-mojj><strong>halve</strong></code> | <code data-mojj><strong>match</strong></code> compares whole arrays |
+| <code data-mojj><strong>-.</strong></code> | <code data-mojj><strong>complement</strong></code>, <code data-mojj><strong>not</strong></code> subtract from one | Unsupported |
+| <code data-mojj><strong>+.</strong></code>, <code data-mojj><strong>&#42;.</strong></code> | Unsupported | <code data-mojj><strong>or</strong></code>, <code data-mojj><strong>and</strong></code> |
 
 `sin` and `cos` expand to `1&o.` and `2&o.`. The selectors 1 through 3 compute sine, cosine, and tangent. Selectors 5 through 7 compute their hyperbolic counterparts. Negative selectors compute inverse functions over their real domains. Expressions that require a complex noun raise a domain error.
 
 ## Array vocabulary
 
-| Symbol | Monad | Dyad |
+| Symbol | One argument | Two arguments |
 | --- | --- | --- |
-| <code data-mojj><strong>&#36;</strong></code> | Shape | Reshape |
-| <code data-mojj><strong>i.</strong></code> | Generate integer indices | Unsupported |
-| <code data-mojj><strong>,</strong></code> | Ravel | Append |
-| <code data-mojj><strong>,.</strong></code> | Make a table | Stitch |
-| <code data-mojj><strong>,:</strong></code> | Add a leading axis | Laminate |
-| <code data-mojj><strong>{</strong></code> | Unsupported | Gather leading items by integer index |
-| <code data-mojj><strong>{.</strong></code>, <code data-mojj><strong>{:</strong></code> | Head, tail | `{.` takes items, filling beyond bounds |
-| <code data-mojj><strong>}.</strong></code>, <code data-mojj><strong>}:</strong></code> | Drop first or last item | `}.` drops items |
-| <code data-mojj><strong>&#124;.</strong></code>, <code data-mojj><strong>&#124;:</strong></code> | Reverse leading items, transpose axes | Rotate, reorder axes |
+| <code data-mojj><strong>&#36;</strong></code> | <code data-mojj><strong>shape</strong></code> | <code data-mojj><strong>reshape</strong></code> |
+| <code data-mojj><strong>i.</strong></code> | <code data-mojj><strong>iota</strong></code> generates integer indices | Unsupported |
+| <code data-mojj><strong>,</strong></code> | <code data-mojj><strong>ravel</strong></code> | <code data-mojj><strong>append</strong></code> |
+| <code data-mojj><strong>,.</strong></code> | <code data-mojj><strong>stitch</strong></code> makes a table | <code data-mojj><strong>stitch</strong></code> |
+| <code data-mojj><strong>,:</strong></code> | <code data-mojj><strong>laminate</strong></code> adds a leading axis | <code data-mojj><strong>laminate</strong></code> |
+| <code data-mojj><strong>{</strong></code> | Unsupported | <code data-mojj><strong>gather</strong></code> selects leading items by integer index |
+| <code data-mojj><strong>{.</strong></code> | <code data-mojj><strong>head</strong></code> | <code data-mojj><strong>take</strong></code> fills beyond bounds |
+| <code data-mojj><strong>{:</strong></code> | <code data-mojj><strong>tail</strong></code> | Unsupported |
+| <code data-mojj><strong>}.</strong></code> | <code data-mojj><strong>behead</strong></code> drops the first item | <code data-mojj><strong>drop</strong></code> |
+| <code data-mojj><strong>}:</strong></code> | <code data-mojj><strong>curtail</strong></code> drops the last item | Unsupported |
+| <code data-mojj><strong>&#124;.</strong></code> | <code data-mojj><strong>reverse</strong></code> | <code data-mojj><strong>rotate</strong></code> |
+| <code data-mojj><strong>&#124;:</strong></code> | <code data-mojj><strong>transpose</strong></code> reverses axes | <code data-mojj><strong>transpose</strong></code> reorders axes |
 
 `i. 2 3` produces a two-row, three-column matrix. `+/ i. 2 3` sums the rows to produce `3 5 7`. Use `+/"1 i. 2 3` to sum each row separately and obtain `3 12`. `1 2 3 +/ . * 4 5 6` computes the dot product 32. The same expression accepts conforming matrices.
 
@@ -139,7 +163,9 @@ while `square of sin derivative` computes `cos(x)` squared. A postfix
 differentiate the whole composition. Repeating it differentiates the result.
 
 The supported rules cover identity, scalar literal constants, increment,
-decrement, negation, doubling, square, `sin`, `cos`, and `numpy.tanh`; the corresponding
+decrement, negation, doubling, square, unary `times`, `sin`, `cos`, and `numpy.tanh`.
+`times derivative` gives one. Neither `sign` nor unary `*` has a symbolic rule.
+The corresponding
 `numpy.positive`, `numpy.negative`, `numpy.square`, `numpy.sin`, and
 `numpy.cos` words are supported too. Bound circle selectors 1, 2, and 7 have
 the same rules. Composition uses the chain rule. Hooks, forks, and reflexes

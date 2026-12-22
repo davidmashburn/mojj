@@ -6,13 +6,13 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**211** rows — 5 derived, 152 native, 54 trial, 0 open.
+**221** rows — 5 derived, 153 native, 63 trial, 0 open.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 152 |
-| `trial` | 54 |
+| `native` | 153 |
+| `trial` | 63 |
 | `open` | 0 |
 
 ## Runnable Mojj checks

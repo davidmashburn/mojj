@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import Enum, IntEnum
 import hashlib
 import json
 from pathlib import Path
@@ -58,7 +58,15 @@ class Reach(str, Enum):
 
 
 # Reviewed signatures, not inferred from one successful or failing input.
-# Keys are parser identities; aliases can expose either supported arm.
+# Match WordRole in _syntax.mojo. The probe records each node's actual
+# restriction, including nodes inside authored verbs and syntax expansions.
+class WordRole(IntEnum):
+    SHARED = 0
+    UNARY = 1
+    BINARY = 2
+    MULTIPLY = 3
+
+
 CORE_SIGNATURES = {
     "RIGHT": "MD", "LEFT": "MD", "PLUS": "MD", "MINUS": "MD",
     "TIMES": "MD", "DIVIDE": "MD", "SQUARE": "MD", "DOUBLE": "MD",
@@ -116,6 +124,7 @@ class Ast:
     error: str
     tokens: list = field(default_factory=list)
     nodes: dict = field(default_factory=dict)
+    roles: dict = field(default_factory=dict)
     numbers: dict = field(default_factory=dict)
 
 
@@ -337,6 +346,7 @@ def decode_probe(raw):
         elif tag == "T":
             asts[key].tokens.append(tuple(map(int, row[2:])))
         elif tag == "N":
+            asts[key].roles[int(row[2])] = WordRole(int(row[8]))
             asts[key].nodes[int(row[2])] = (*map(int, row[3:7]), row[7])
         elif tag == "L":
             asts[key].numbers[int(row[2])] = tuple(map(int, row[3:]))
@@ -345,8 +355,12 @@ def decode_probe(raw):
     return asts
 
 
-def signature(kind):
+def signature(kind, role=WordRole.SHARED):
     if kind in CORE_SIGNATURES:
+        if role == WordRole.UNARY:
+            return "M"
+        if role == WordRole.BINARY:
+            return "D"
         return CORE_SIGNATURES[kind]
     if kind == "SCIENTIFIC_DYAD" or kind in NUMPY_DYADS:
         return "D"
@@ -374,8 +388,12 @@ class Leaves:
         self.kinds = kinds
         self.scientific = scientific
 
-    def identity(self, node):
+    def identity(self, node, role, valence):
         kind = self.kinds[node[0]]
+        # Unary * and sign still select the sign kernel. Unary times
+        # multiplies by integer one, so it needs its own retained target.
+        if kind == "TIMES" and valence == Valence.MONAD and role != WordRole.MULTIPLY:
+            return "SIGN"
         if kind in SCIENTIFIC_KINDS:
             assert node[4] in self.scientific
             return self.scientific[node[4]]
@@ -442,9 +460,9 @@ class Leaves:
             raise ValueError("Flood dependency analysis requires policy contracts")
         if kind == "DERIVATIVE":
             raise ValueError("Derivative expands generated code and adds a scalar gate; not analyzed")
-        if valence.value not in signature(kind):
+        if valence.value not in signature(kind, ast.roles[index]):
             raise ValueError(f"Unsupported valence {kind}/{valence.value}")
-        leaf = self.identity(node) + "/" + valence.value
+        leaf = self.identity(node, ast.roles[index], valence) + "/" + valence.value
         leaves = {leaf}
         # Axis has no standalone AST node; its presence is recorded in a.
         if a:
@@ -503,8 +521,9 @@ def census(asts, kinds, scientific, ordinary, symbols, leaves):
                                for v in Valence if not (kind == "DOT" and v == Valence.MONAD)
                                and not (kind == "BIND_LEFT" and v == Valence.DYAD)}
         else:
-            identity = leaves.identity(node)
-            verbs[(identity, kind)].append(spelling)
+            for arm in signature(kind, ast.roles[index]):
+                identity = leaves.identity(node, ast.roles[index], Valence(arm))
+                verbs[(identity, kind, arm)].append(spelling)
     assert set(modifiers) == set(MODIFIER_SAMPLES), "Unreviewed or missing modifier"
     for kind in modifiers:
         assert not asts["modifier:" + kind].error, kind
@@ -514,16 +533,25 @@ def census(asts, kinds, scientific, ordinary, symbols, leaves):
     return verbs, modifiers, sugar, punctuation, accepted
 
 
-def inventory_reconciliation(verbs, sugar, modifiers):
-    spellings = {spelling: (identity, signature(kind))
-                 for (identity, kind), aliases in verbs.items() for spelling in aliases}
+def inventory_reconciliation(verbs, sugar, modifiers, text=None):
+    by_arm = {}
+    for (identity, kind, arm), aliases in verbs.items():
+        for spelling in aliases:
+            by_arm.setdefault(spelling, {})[arm] = identity
+    spellings = {}
+    for spelling, identities in by_arm.items():
+        arms = "".join(a for a in "MD" if a in identities)
+        # A single glyph can refer to different operations at each valence.
+        label = "/".join(dict.fromkeys(identities[a] for a in arms))
+        spellings[spelling] = (label, arms)
     spellings.update({s: (s, "".join(arms)) for s, arms in sugar.items()})
     spellings.update({s: ("modifier/" + kind, "—")
                       for kind, aliases in modifiers.items() for s in aliases})
     spellings["cap"] = ("syntax/CAP", "syntax")
     rows = []
     covered = set()
-    text = (HERE.parent / "inventory.md").read_text()
+    if text is None:
+        text = (HERE.parent / "inventory.md").read_text()
     for line in text.splitlines():
         match = re.match(r'^\| `([^`]+)` \| (M|D|MD|—|API) \|', line)
         if not match:
@@ -542,14 +570,14 @@ def inventory_reconciliation(verbs, sugar, modifiers):
         rows.append(dict(word=spelling, declared=declared, actual=actual,
                          identity=identity, disposition=disposition))
         if actual != "syntax":
-            covered.update((identity, arm) for arm in declared if arm in actual)
+            covered.update((by_arm.get(spelling, {}).get(arm, identity), arm)
+                           for arm in declared if arm in actual)
             if actual == "—":
                 covered.update((identity, arm) for arm in MODIFIER_SIGNATURES[identity.split("/")[1]])
     missing = []
-    for (identity, kind), aliases in verbs.items():
-        for arm in signature(kind):
-            if (identity, arm) not in covered:
-                missing.append(identity + "/" + arm)
+    for identity, _, arm in verbs:
+        if (identity, arm) not in covered:
+            missing.append(identity + "/" + arm)
     missing += ["modifier/" + k + "/" + arm for k in modifiers
                 for arm in MODIFIER_SIGNATURES[k] if ("modifier/" + k, arm) not in covered]
     return dict(rows=rows, parser_targets_absent_from_inventory=sorted(missing),
@@ -564,7 +592,7 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
     withheld = set(config["withheld"])
     conditional = {recipe["target"] for recipe in config["recipes"] if recipe.get("conditional")}
     retained_verb_arms = {
-        f"{identity}/{arm}" for identity, kind in verbs if kind not in FREE_VERBS for arm in signature(kind)
+        f"{identity}/{arm}" for identity, kind, arm in verbs if kind not in FREE_VERBS
     }
     if unsupported := (withheld | conditional) - retained_verb_arms:
         raise ValueError(f"Only retained verb arms can be withheld or delegated: {sorted(unsupported)}")
@@ -596,16 +624,15 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
     for recipe in recipes:
         by_target[recipe["target"]].append(recipe["id"])
     targets = []
-    for (identity, kind), aliases in sorted(verbs.items()):
-        for arm in signature(kind):
-            target = identity + "/" + arm
-            baseline = Status.FREE if kind in FREE_VERBS else Status.RETAINED
-            proposal = baseline
-            if target in withheld:
-                proposal = Status.BOUNDED if target in by_target else Status.UNCOVERED
-            targets.append(dict(id=target, kind=kind, valence=arm, spellings=aliases,
-                                baseline=baseline.value, proposal=proposal.value,
-                                recipes=by_target[target]))
+    for (identity, kind, arm), aliases in sorted(verbs.items(), key=lambda item: item[0][:2]):
+        target = identity + "/" + arm
+        baseline = Status.FREE if kind in FREE_VERBS else Status.RETAINED
+        proposal = baseline
+        if target in withheld:
+            proposal = Status.BOUNDED if target in by_target else Status.UNCOVERED
+        targets.append(dict(id=target, kind=kind, valence=arm, spellings=aliases,
+                            baseline=baseline.value, proposal=proposal.value,
+                            recipes=by_target[target]))
     for kind, aliases in sorted(modifiers.items()):
         status = Status.FREE if kind in FREE_MODIFIERS else Status.RETAINED
         for arm in MODIFIER_SIGNATURES[kind]:
@@ -706,9 +733,9 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
     counts = dict(scientific_spellings=len(scientific),
                   ordinary_word_candidates=len(ordinary),
                   accepted_verb_modifier_spellings=len(accepted) + 1,  # axis is contextual
-                  primitive_verb_identities=len(verbs),
-                  primitive_verb_spellings=sum(map(len, verbs.values())),
-                  primitive_verb_targets=sum(len(signature(k)) for _, k in verbs),
+                  primitive_verb_identities=len({identity for identity, _, _ in verbs}),
+                  primitive_verb_spellings=len({word for words in verbs.values() for word in words}),
+                  primitive_verb_targets=len(verbs),
                   modifier_schemas=len(modifiers),
                   modifier_spellings=sum(map(len, modifiers.values())),
                   modifier_targets=sum(len(MODIFIER_SIGNATURES[k]) for k in modifiers),
@@ -784,7 +811,7 @@ def markdown(data):
             bill = control.get("expected_leaf_error") or ", ".join(f"`{leaf}`" for leaf in control["leaves"])
             lines.append(f"| `{control['phrase']}` | {control['valence']} | {bill} |")
     lines += ["", "## Every canonical target", "",
-              "`proposal` withholds both arms of square, double, tally and transpose.",
+              "`proposal` withholds square/NAND, double/NOR, tally/copy and both transpose arms.",
               "A bounded substitution remains an unresolved whole-domain target. Literal families",
               "and operand-parameterized modifier schemas are not finite enumerations of phrases.", "",
               "| Target | Spellings | Baseline | Proposal | Value proposal | Recipe |",
@@ -795,7 +822,7 @@ def markdown(data):
                      f"{target['proposal']} | {target['value_proposal']} | "
                      + ", ".join(target["recipes"]) + " |")
     lines += ["", "## Inventory reconciliation", "",
-              "Inventory MD rows split into arms; repeated spellings coalesce by parser identity.",
+              "Inventory MD rows split into arms; spellings coalesce by operation and arm.",
               "API rows are outside the phrase target. cap is syntax, not a callable verb.", "",
               "| Disposition | Rows |", "| --- | ---: |"]
     lines += [f"| {k} | {v} |" for k, v in data["inventory"]["disposition_counts"].items()]

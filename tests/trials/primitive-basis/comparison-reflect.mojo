@@ -186,7 +186,7 @@ def boundary_controls() raises:
     with assert_raises(contains="Int overflow in increment"):
         _ = GE.monad(Noun(Int.MAX))
     with assert_raises(contains="Int overflow in decrement"):
-        _ = Expr["less_equal"].monad(Noun(Int.MIN))
+        _ = Expr["decrement"].monad(Noun(Int.MIN))
 
 
 def run_prepared_scalar(program: List[UInt8], input: Float64) raises -> Float64:
@@ -203,9 +203,10 @@ def run_prepared_scalar(program: List[UInt8], input: Float64) raises -> Float64:
 def structure_and_ad() raises:
     assert_equal(Expr["gt"].describe(), "greater")
     assert_equal(Expr[">"].describe(), GT.describe())
-    assert_equal(Expr["increment"].describe(), GE.describe())
+    assert_equal(Expr[">:"].describe(), GE.describe())
+    assert_equal(Expr["increment"].describe(), "increment")
     assert_equal(Expr["less reflex"].describe(), "reflex(less)")
-    assert_equal(Expr["less_equal reflex"].describe(), "reflex(less-equal)")
+    assert_equal(Expr["less_equal reflex"].describe(), "reflex(less_equal)")
     assert_equal(GT.left_rank(), Greater.left_rank())
     assert_equal(GE.right_rank(), GreaterEqual.right_rank())
     for phrase in ["x > y", "x gt y", "x greater y"]:
@@ -213,7 +214,7 @@ def structure_and_ad() raises:
         assert_equal(tree.error, "")
         var lowered = _lower(tree^)
         assert_true(lowered.nodes[lowered.nodes[lowered.root].a].kind == Kind.GREATER)
-    for phrase in ["x >: y", "x ge y", "x increment y"]:
+    for phrase in ["x >: y", "x ge y", "x greater_equal y"]:
         var tree = parse(phrase, session=True)
         assert_equal(tree.error, "")
         var lowered = _lower(tree^)
@@ -236,8 +237,8 @@ def structure_and_ad() raises:
                 break
         assert_true(found_gap)
 
-    same(Expr["greater_equal derivative"].monad(Noun(4.0)), Noun(1.0))
-    same(Expr["less_equal derivative"].monad(Noun(4.0)), Noun(1.0))
+    same(Expr["increment derivative"].monad(Noun(4.0)), Noun(1.0))
+    same(Expr["decrement derivative"].monad(Noun(4.0)), Noun(1.0))
     for phrase in ["greater derivative", "(less reflex) derivative",
                    "(less_equal reflex) derivative", "(2 bind greater_equal) derivative"]:
         assert_true("derivative does not support" in parse(phrase).error)

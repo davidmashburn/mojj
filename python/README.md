@@ -45,12 +45,14 @@ storage.
 
 | Role | Supported forms |
 |---|---|
-| Unary operations | Square, negation and tally |
+| Unary operations | Square, negation, tally, multiplication by one (`times`) and sign (`sign` or `*`) |
 | Reduction | Sum (`plus insert`) and product (`times insert`) |
 | Dyad in a hook or fork | Addition, subtraction, multiplication and division |
 | Composition | Whole-result composition (`of` or `@:`), hooks and forks |
 
-The parser supplies the usual word and ASCII glyph aliases. For example,
+English words can have narrower meanings than their glyphs. For example,
+`sum of sign` sums the signs of the inputs, while `sum of times` multiplies
+each input by one before summing. Both `times insert` and `*/` give the product.
 `sum divide tally` and `mean` both produce NaN on an empty vector. Preparation
 checks the expression and infers its result rank from the parsed operators.
 For example, `minus sum` subtracts the sum of the input from each element. A malformed

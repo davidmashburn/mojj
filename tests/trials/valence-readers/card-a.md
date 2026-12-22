@@ -1,4 +1,7 @@
-# Card A
+# Card A — historical contract
+
+This retained card describes Mojj on 17 December 2026, before English argument
+contracts were separated. It is not the current language reference.
 
 Use this reference without running code. Give a value (distinguish numbers from
 Booleans) or write **unsupported**. Name the operation and argument count of each

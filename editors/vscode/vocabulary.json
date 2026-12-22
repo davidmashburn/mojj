@@ -186,6 +186,7 @@
     "scipy.special.xlog1py",
     "scipy.special.xlogy",
     "shape",
+    "sign",
     "sin",
     "solve",
     "sqrt",

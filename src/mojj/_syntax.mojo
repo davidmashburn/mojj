@@ -1,6 +1,6 @@
 """Bounded J parse-table subset for compilation and source inspection.
 
-Words normalize to the same terms as symbols. Reductions build syntax nodes;
+English words retain their argument contracts alongside shared kernels. Reductions build syntax nodes;
 no user noun sentence is executed by the parser.
 """
 from std.collections import List
@@ -273,6 +273,25 @@ struct Number(ImplicitlyCopyable):
         self.real = real
 
 
+struct WordRole(ImplicitlyCopyable, Equatable):
+    """How an English spelling specializes its underlying J primitive."""
+    var code: Int
+
+    def __init__(out self, code: Int):
+        self.code = code
+
+    comptime SHARED = Self(0)
+    comptime UNARY = Self(1)
+    comptime BINARY = Self(2)
+    comptime MULTIPLY = Self(3)
+
+    def __eq__(self, other: Self) -> Bool:
+        return self.code == other.code
+
+    def __ne__(self, other: Self) -> Bool:
+        return self.code != other.code
+
+
 struct Node(ImplicitlyCopyable):
     var kind: Kind
     var position: Int
@@ -280,6 +299,10 @@ struct Node(ImplicitlyCopyable):
     var b: Int
     var c: Int
     var depth: Int
+    var role: WordRole
+    # Index of an incompatible leaf for each possible call, or zero.
+    var bad_monad: Int
+    var bad_dyad: Int
 
     def __init__(out self, kind: Kind, position: Int, a: Int = 0, b: Int = 0, c: Int = 0, depth: Int = 0):
         self.kind = kind
@@ -288,6 +311,9 @@ struct Node(ImplicitlyCopyable):
         self.b = b
         self.c = c
         self.depth = depth
+        self.role = WordRole.SHARED
+        self.bad_monad = 0
+        self.bad_dyad = 0
 
 
 struct Term(ImplicitlyCopyable):
@@ -649,11 +675,23 @@ struct Syntax:
             else:
                 mapped.append(self.add(
                     node.kind, node.position,
-                    mapped[node.a], mapped[node.b], mapped[node.c],
+                    mapped[node.a], mapped[node.b], mapped[node.c], node.role,
                 ))
         return mapped[self.modifiers[modifier].root]
 
-    def add(mut self, kind: Kind, position: Int, a: Int = 0, b: Int = 0, c: Int = 0) -> Int:
+    def argument_error(self, bad: Int) -> String:
+        var leaf = self.nodes[bad]
+        var count = "one argument" if leaf.role == WordRole.UNARY else "two arguments"
+        return "'" + self.name_at(leaf.position) + "' takes " + count
+
+    def check_argument(mut self, bad: Int):
+        if bad != 0:
+            self.fail(self.nodes[bad].position, self.argument_error(bad))
+
+    def add(
+        mut self, kind: Kind, position: Int, a: Int = 0, b: Int = 0, c: Int = 0,
+        role: WordRole = WordRole.SHARED,
+    ) -> Int:
         if self.error != "":
             return 0
         if len(self.nodes) >= 65:
@@ -667,18 +705,57 @@ struct Syntax:
         if depth > 16:
             self.fail(position, "expression nesting exceeds 16 levels")
             return 0
-        self.nodes.append(Node(kind, position, a, b, c, depth))
+        var node = Node(kind, position, a, b, c, depth)
+        node.role = role
+        # Children precede parents. Summarize both calls once, even for a
+        # shared modifier operand. Only diagnose the call actually requested.
+        if role == WordRole.UNARY:
+            node.bad_dyad = len(self.nodes)
+        elif role == WordRole.BINARY:
+            node.bad_monad = len(self.nodes)
+        elif kind == Kind.MONAD:
+            self.check_argument(self.nodes[a].bad_monad)
+        elif kind == Kind.DYAD:
+            self.check_argument(self.nodes[a].bad_dyad)
+        elif kind == Kind.HOOK:
+            node.bad_monad = max(self.nodes[a].bad_dyad, self.nodes[b].bad_monad)
+            node.bad_dyad = node.bad_monad
+        elif kind == Kind.FORK:
+            var middle = self.nodes[b].bad_dyad
+            node.bad_monad = max(middle, max(self.nodes[a].bad_monad, self.nodes[c].bad_monad))
+            node.bad_dyad = max(middle, max(self.nodes[a].bad_dyad, self.nodes[c].bad_dyad))
+        elif kind == Kind.COMPOSE or kind == Kind.ATOP:
+            node.bad_monad = max(self.nodes[a].bad_monad, self.nodes[b].bad_monad)
+            node.bad_dyad = max(self.nodes[a].bad_monad, self.nodes[b].bad_dyad)
+        elif kind == Kind.BOND_VERBS:
+            node.bad_monad = max(self.nodes[a].bad_monad, self.nodes[b].bad_monad)
+            node.bad_dyad = max(self.nodes[a].bad_dyad, self.nodes[b].bad_monad)
+        elif kind == Kind.INSERT or kind == Kind.REFLEX or kind == Kind.BIND_RIGHT:
+            node.bad_monad = self.nodes[a].bad_dyad
+            node.bad_dyad = node.bad_monad
+        elif kind == Kind.BIND_LEFT:
+            node.bad_monad = self.nodes[b].bad_dyad
+            node.bad_dyad = node.bad_monad
+        elif kind == Kind.PREFIX or kind == Kind.SUFFIX:
+            node.bad_monad = self.nodes[a].bad_monad
+            node.bad_dyad = node.bad_monad
+        elif kind == Kind.FLOOD:
+            node.bad_dyad = max(self.nodes[a].bad_monad, self.nodes[b].bad_monad)
+        elif kind == Kind.RANK or (kind == Kind.REPEAT and self.repeat_count(b) > 0):
+            node.bad_monad = self.nodes[a].bad_monad
+            node.bad_dyad = self.nodes[a].bad_dyad
+        self.nodes.append(node)
         return len(self.nodes) - 1
 
-    def verb(mut self, kind: Kind, position: Int):
-        var node = self.add(kind, position)
+    def verb(mut self, kind: Kind, position: Int, role: WordRole = WordRole.SHARED):
+        var node = self.add(kind, position, role=role)
         self.tokens.append(Term(Part.VERB, position, node, kind))
 
     def derivative_node(mut self, kind: Kind, position: Int, a: Int = 0, b: Int = 0, c: Int = 0) -> Int:
         """Share generated subexpressions without copying their authored trees."""
         for index in range(len(self.nodes)):
             var node = self.nodes[index]
-            if node.kind == kind and node.a == a and node.b == b and node.c == c:
+            if node.role == WordRole.SHARED and node.kind == kind and node.a == a and node.b == b and node.c == c:
                 return index
         return self.add(kind, position, a, b, c)
 
@@ -732,6 +809,7 @@ struct Syntax:
         if (
             kind == Kind.RIGHT or kind == Kind.LEFT or kind == Kind.PLUS
             or kind == Kind.LESS_EQUAL or kind == Kind.GREATER_EQUAL
+            or node.role == WordRole.MULTIPLY
         ):
             result = self.derivative_constant(1, node.position)
         elif kind == Kind.MINUS:
@@ -829,6 +907,7 @@ struct Syntax:
     def derivative(mut self, operand: Int, position: Int) -> Int:
         if self.parameter != "":
             return self.add(Kind.DERIVATIVE, position, operand)
+        self.check_argument(self.nodes[operand].bad_monad)
         var cache = List[Int]()
         for _ in range(len(self.nodes)):
             cache.append(-1)
@@ -1128,6 +1207,7 @@ struct Syntax:
                     continue
                 else:
                     var kind = Kind.RIGHT
+                    var role = WordRole.SHARED
                     if word == "identity" or word == "right":
                         kind = Kind.RIGHT
                     elif word == "left":
@@ -1136,6 +1216,7 @@ struct Syntax:
                         kind = Kind.PLUS
                     elif word == "minus" or word == "negate":
                         kind = Kind.MINUS
+                        role = WordRole.UNARY if word == "negate" else WordRole.SHARED
                     elif scientific and word == "numpy_add":
                         kind = Kind.NUMPY_ADD
                     elif scientific and word == "numpy_correlate":
@@ -1168,18 +1249,23 @@ struct Syntax:
                         kind = Kind.MATMUL
                     elif word == "solve":
                         kind = Kind.SOLVE
-                    elif word == "times":
+                    elif word == "times" or word == "sign":
                         kind = Kind.TIMES
+                        role = WordRole.MULTIPLY if word == "times" else WordRole.UNARY
                     elif word == "divide":
                         kind = Kind.DIVIDE
                     elif word == "square" or word == "nand":
                         kind = Kind.SQUARE
+                        role = WordRole.UNARY if word == "square" else WordRole.BINARY
                     elif word == "double" or word == "nor":
                         kind = Kind.DOUBLE
+                        role = WordRole.UNARY if word == "double" else WordRole.BINARY
                     elif word == "sqrt" or word == "root":
                         kind = Kind.SQRT
+                        role = WordRole.UNARY if word == "sqrt" else WordRole.SHARED
                     elif word == "tally" or word == "copy" or word == "filter":
                         kind = Kind.TALLY
+                        role = WordRole.UNARY if word == "tally" else WordRole.BINARY
                     elif word == "cap":
                         kind = Kind.CAP
                     elif word == "equal" or word == "eq":
@@ -1196,14 +1282,17 @@ struct Syntax:
                         or word == "le"
                     ):
                         kind = Kind.LESS_EQUAL
+                        role = WordRole.UNARY if word == "decrement" else WordRole.BINARY
                     elif (
                         word == "greater_equal"
                         or word == "increment"
                         or word == "ge"
                     ):
                         kind = Kind.GREATER_EQUAL
+                        role = WordRole.UNARY if word == "increment" else WordRole.BINARY
                     elif word == "match" or word == "halve":
                         kind = Kind.MATCH_HALVE
+                        role = WordRole.UNARY if word == "halve" else WordRole.BINARY
                     elif word == "complement" or word == "not":
                         kind = Kind.COMPLEMENT
                     elif word == "or":
@@ -1212,6 +1301,7 @@ struct Syntax:
                         kind = Kind.AND
                     elif word == "floor" or word == "min" or word == "minimum":
                         kind = Kind.FLOOR_MIN
+                        role = WordRole.UNARY if word == "floor" else WordRole.BINARY
                     elif (
                         word == "ceiling"
                         or word == "ceil"
@@ -1219,8 +1309,10 @@ struct Syntax:
                         or word == "maximum"
                     ):
                         kind = Kind.CEILING_MAX
+                        role = WordRole.UNARY if word == "ceiling" or word == "ceil" else WordRole.BINARY
                     elif word == "abs" or word == "residue":
                         kind = Kind.MAGNITUDE_RESIDUE
+                        role = WordRole.UNARY if word == "abs" else WordRole.BINARY
                     elif word == "power" or word == "pow":
                         kind = Kind.POWER
                     elif word == "logarithm" or word == "log":
@@ -1229,10 +1321,12 @@ struct Syntax:
                         kind = Kind.CIRCLE
                     elif word == "shape" or word == "reshape":
                         kind = Kind.SHAPE_RESHAPE
+                        role = WordRole.UNARY if word == "shape" else WordRole.BINARY
                     elif word == "iota":
                         kind = Kind.IOTA
                     elif word == "ravel" or word == "append":
                         kind = Kind.RAVEL_APPEND
+                        role = WordRole.UNARY if word == "ravel" else WordRole.BINARY
                     elif word == "stitch":
                         kind = Kind.STITCH
                     elif word == "laminate":
@@ -1241,14 +1335,17 @@ struct Syntax:
                         kind = Kind.GATHER
                     elif word == "head" or word == "take":
                         kind = Kind.HEAD
+                        role = WordRole.UNARY if word == "head" else WordRole.BINARY
                     elif word == "tail":
                         kind = Kind.TAIL
                     elif word == "drop" or word == "behead":
                         kind = Kind.DROP
+                        role = WordRole.UNARY if word == "behead" else WordRole.BINARY
                     elif word == "curtail":
                         kind = Kind.CURTAIL
                     elif word == "reverse" or word == "rotate":
                         kind = Kind.REVERSE_ROTATE
+                        role = WordRole.UNARY if word == "reverse" else WordRole.BINARY
                     elif word == "transpose":
                         kind = Kind.TRANSPOSE
                     elif scientific and UnaryRegistry.index(word) >= 0:
@@ -1262,7 +1359,7 @@ struct Syntax:
                             self.fail(start, "unknown or captured name '" + word + "' in modifier body")
                         else:
                             self.fail(start, "unknown word '" + word + "'")
-                    self.verb(kind, start)
+                    self.verb(kind, start, role)
                     continue
             if ch == 40 or ch == 41:
                 var part = Part.OPEN
@@ -1491,6 +1588,7 @@ struct Syntax:
             reduction.kind == Kind.INSERT
             and self.nodes[reduction.a].kind == Kind.PLUS
             and self.nodes[right.node].kind == Kind.TIMES
+            and self.nodes[right.node].role != WordRole.UNARY
         )
 
     def reduce_once(mut self) -> Bool:

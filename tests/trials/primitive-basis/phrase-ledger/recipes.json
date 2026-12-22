@@ -108,7 +108,7 @@
       "domain": "Direct dyadic calls on well-formed dense Bool, Int64 and Float64 nouns. Shares Boolean validation, prefix agreement, accepted empty results and checked failures.",
       "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
       "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
-      "parser_context": {"outer": "plus", "native": "square", "depth": 16}
+      "parser_context": {"outer": "plus", "native": "nand", "depth": 16}
     },
     {
       "id": "nor-via-or",
@@ -118,7 +118,7 @@
       "domain": "Direct dyadic calls on well-formed dense Bool, Int64 and Float64 nouns. Shares Boolean validation, prefix agreement, accepted empty results and checked failures.",
       "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
       "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
-      "parser_context": {"outer": "plus", "native": "double", "depth": 16}
+      "parser_context": {"outer": "plus", "native": "nor", "depth": 16}
     },
     {
       "id": "leading-count-no-append",

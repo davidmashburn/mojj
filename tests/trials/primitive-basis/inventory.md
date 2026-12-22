@@ -30,11 +30,13 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | --- | --- | --- | --- |
 | `plus` | MD | trial-linked | Dyad addition; monad identity — [arithmetic.mojj](arithmetic.mojj), [increment.mojj](increment.mojj), [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
 | `minus` | MD | trial-linked | Monad negate; dyad subtract — [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
-| `times` | MD | trial-linked | Monad sign; dyad multiply — [arithmetic.mojj](arithmetic.mojj), [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
+| `times` | MD | trial-linked | Multiply by integer one or by the left argument — [arithmetic.mojj](arithmetic.mojj), [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
+| `sign` | M | trial-linked | Sign, also unary `*` — [arithmetic.mojj](arithmetic.mojj). |
 | `divide` | MD | trial-linked | Monad reciprocal; dyad Float64 division — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
-| `square` | MD | trial-linked | Monad square; dyad NAND — [arithmetic.mojj](arithmetic.mojj), [boolean.mojj](boolean.mojj). |
-| `double` | MD | trial-linked | Monad double; dyad NOR — [arithmetic.mojj](arithmetic.mojj), [boolean.mojj](boolean.mojj). |
-| `sqrt` | MD | trial-linked | Positive scalar square root via exponent 0.5 — [scalar-derivations.mojj](scalar-derivations.mojj); dyad principal real nth root. |
+| `square` | M | trial-linked | Square — [arithmetic.mojj](arithmetic.mojj), [boolean.mojj](boolean.mojj). |
+| `double` | M | trial-linked | Double — [arithmetic.mojj](arithmetic.mojj), [boolean.mojj](boolean.mojj). |
+| `sqrt` | M | trial-linked | Positive scalar square root via exponent 0.5 — [scalar-derivations.mojj](scalar-derivations.mojj). |
+| `root` | MD | trial-linked | Square root by default, or principal real nth root — [arithmetic.mojj](arithmetic.mojj). |
 
 ## Comparisons and Boolean dyads
 
@@ -44,23 +46,27 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `unequal` | D | trial-linked | Elementwise inequality via `complement of equal` — [scalar-derivations.mojj](scalar-derivations.mojj). |
 | `less` | D | trial-linked | Integer/bit order — basis for gates in [boolean.mojj](boolean.mojj). |
 | `greater` | D | trial-linked | Elementwise greater-than via `less reflex` — [scalar-derivations.mojj](scalar-derivations.mojj). |
-| `less_equal` | MD | trial-linked | Monad decrement via `minus bind 1` on success — [scalar-derivations.mojj](scalar-derivations.mojj); integer overflow reports `decrement`, not `subtraction`. Dyad at-most. |
-| `greater_equal` | MD | trial-linked | Monad increment; dyad at-least. Scalar increment is `plus bind 1` on success; integer overflow reports `increment`, not `addition` — [increment.mojj](increment.mojj). |
-| `match` | MD | trial-linked | Dyad whole-array match, compared with `equal` on scalar integers — [scalar-derivations.mojj](scalar-derivations.mojj); monad `halve`. |
+| `decrement` | M | trial-linked | Monad decrement via `minus bind 1` on success — [scalar-derivations.mojj](scalar-derivations.mojj); integer overflow reports `decrement`, not `subtraction`. |
+| `less_equal` | D | trial-linked | At most — [comparison-reflect.mojj](comparison-reflect.mojj). |
+| `increment` | M | trial-linked | Scalar increment is `plus bind 1` on success; integer overflow reports `increment`, not `addition` — [increment.mojj](increment.mojj). |
+| `greater_equal` | D | trial-linked | At least — [comparison-reflect.mojj](comparison-reflect.mojj). |
+| `match` | D | trial-linked | Dyad whole-array match, compared with `equal` on scalar integers — [scalar-derivations.mojj](scalar-derivations.mojj). |
 | `halve` | M | trial-linked | Float64 half — [arithmetic.mojj](arithmetic.mojj). |
 | `complement` | M | trial-linked | One minus (bit negation on domain) — [boolean.mojj](boolean.mojj). |
 | `and` | D | trial-linked | Boolean AND — [boolean.mojj](boolean.mojj). |
 | `or` | D | trial-linked | Boolean OR — [boolean.mojj](boolean.mojj). |
-| `nand` | D | trial-linked | Alias dyad of `square` on bits — [boolean.mojj](boolean.mojj). |
-| `nor` | D | trial-linked | Alias dyad of `double` on bits — [boolean.mojj](boolean.mojj). |
+| `nand` | D | trial-linked | Boolean NAND — [boolean.mojj](boolean.mojj). |
+| `nor` | D | trial-linked | Boolean NOR — [boolean.mojj](boolean.mojj). |
 
 ## Extrema, magnitude, exponentials (J verbs)
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `floor` | MD | trial-linked | Monad floor; dyad minimum — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [arithmetic.mojj](arithmetic.mojj). |
-| `ceiling` | MD | trial-linked | Monad ceiling; dyad maximum — [arithmetic.mojj](arithmetic.mojj). |
-| `abs` | MD | trial-linked | Monadic magnitude via `negate maximum right` on a negative integer — [scalar-derivations.mojj](scalar-derivations.mojj); dyad residue. |
+| `floor` | M | trial-linked | Floor — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [arithmetic.mojj](arithmetic.mojj). |
+| `minimum` | D | trial-linked | Minimum — [arithmetic.mojj](arithmetic.mojj). |
+| `ceiling` | M | trial-linked | Ceiling — [arithmetic.mojj](arithmetic.mojj). |
+| `maximum` | D | trial-linked | Maximum — [arithmetic.mojj](arithmetic.mojj). |
+| `abs` | M | trial-linked | Monadic magnitude via `negate maximum right` on a negative integer — [scalar-derivations.mojj](scalar-derivations.mojj). |
 | `residue` | D | trial-linked | Modulo/coordinate split — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
 | `power` | MD | trial-linked | Monad exp compared with base e raised to the sample exponent — [scalar-derivations.mojj](scalar-derivations.mojj); dyad power. |
 | `log` | MD | trial-linked | Monad ln; dyadic base change compared with a quotient of monadic logs — [scalar-derivations.mojj](scalar-derivations.mojj). |
@@ -75,7 +81,8 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `sum` | MD | derived | `+/` insertion; dyad addition table. |
 | `mean` | MD | derived | Fork `(+/ % #)`; documented in [SYNTAX](../../../docs/SYNTAX.md). |
 | `dot` | D | derived | `+/ . *` contraction of last/first axes. |
-| `tally` | MD | trial-linked | Monad leading count — [tally.mojj](tally.mojj), [reverse-1d.mojj](reverse-1d.mojj); needs capability outside SPUC — [shape-lower-bound.md](shape-lower-bound.md); dyad copy/filter native. |
+| `tally` | M | trial-linked | Monad leading count — [tally.mojj](tally.mojj), [reverse-1d.mojj](reverse-1d.mojj); needs capability outside SPUC — [shape-lower-bound.md](shape-lower-bound.md). |
+| `copy` | D | trial-linked | Replication or filtering — [copy-scalar.mojj](copy-scalar.mojj). |
 
 ## Modifiers and composition
 
@@ -97,10 +104,10 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `shape` | MD | trial-linked | Monad shape; dyad reshape — [tally.mojj](tally.mojj), [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj); sufficiency for tally — [shape-lower-bound.md](shape-lower-bound.md). |
+| `shape` | M | trial-linked | Shape — [tally.mojj](tally.mojj), [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj); sufficiency for tally — [shape-lower-bound.md](shape-lower-bound.md). |
 | `reshape` | D | trial-linked | Dyad arm of `$` — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
 | `iota` | M | trial-linked | Integer index grid — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
-| `ravel` | MD | trial-linked | Monad ravel; dyad append — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj), [reindex.mojo](reindex.mojo). |
+| `ravel` | M | trial-linked | Ravel — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj), [reindex.mojo](reindex.mojo). |
 | `append` | D | trial-linked | Dyad `,` — [tally.mojj](tally.mojj). |
 | `stitch` | MD | native-only | Table / stitch dyad; rank>2 transpose variants in [README](README.md). |
 | `laminate` | MD | native-only | Leading-axis laminate `,:`. |
@@ -110,11 +117,14 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
 | `gather` | D | trial-linked | Gather by index — [reindex.mojo](reindex.mojo), [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [swapaxes-rank2.mojj](swapaxes-rank2.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
-| `head` | MD | trial-linked | Take head / `{.` — [tally.mojj](tally.mojj), [flipud.mojj](flipud.mojj), [transpose-rank3.mojj](transpose-rank3.mojj). |
+| `head` | M | trial-linked | First item / `{.` — [tally.mojj](tally.mojj), [flipud.mojj](flipud.mojj), [transpose-rank3.mojj](transpose-rank3.mojj). |
+| `take` | D | trial-linked | Take items — [moveaxis-single.mojj](moveaxis-single.mojj). |
 | `tail` | M | trial-linked | Tail item — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
-| `drop` | MD | native-only | Behead / drop leading. |
+| `drop` | D | native-only | Drop leading items. |
+| `behead` | M | native-only | Remove the first item. |
 | `curtail` | D | native-only | Drop trailing. |
-| `reverse` | MD | trial-linked | Monad reverse; dyad rotate — [transpose.mojj](transpose.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
+| `reverse` | M | trial-linked | Reverse — [transpose.mojj](transpose.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
+| `rotate` | D | trial-linked | Rotate items — [flip-single-axis.mojj](flip-single-axis.mojj). |
 | `transpose` | MD | trial-linked | J `|:` — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj); separate from `numpy.transpose`. |
 
 ## Dense linear algebra
@@ -318,5 +328,5 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | --- | --- | --- | --- |
 | Whole-language primitive basis | — | trial-linked | [whole-language-ledger.md](whole-language-ledger.md) — phrase union and gaps documented; minimum cardinality unproven ([backlog](derivation-backlog.md#whole-language-primitive-basis)). |
 | Shape vs SPUC (tally lower bound) | — | trial-linked | [shape-lower-bound.md](shape-lower-bound.md) · [shape.mojo](shape.mojo). |
-| Ambivalent public verbs (`square`, `tally`, …) | — | trial-linked | [ambivalent-verbs-ledger.md](ambivalent-verbs-ledger.md) — per-valence coverage ledger; dyad gaps listed ([backlog](derivation-backlog.md#ambivalent-public-verbs)). |
+| Paired operations (`square` / `nand`, `tally` / `copy`, …) | — | trial-linked | [ambivalent-verbs-ledger.md](ambivalent-verbs-ledger.md) — per-valence coverage ledger; dyad gaps listed ([backlog](derivation-backlog.md#ambivalent-public-verbs)). |
 | Upstream NumPy/SciPy census | — | native-only | [scientific.csv](../../../docs/inventory/scientific.csv) — porting fit, not phrase inventory. |

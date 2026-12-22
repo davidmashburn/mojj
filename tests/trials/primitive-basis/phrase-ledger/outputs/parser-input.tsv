@@ -525,6 +525,8 @@ lex:scipy.special.xlogy	lex	scipy.special.xlogy
 word:scipy.special.xlogy	parse	scipy.special.xlogy
 lex:shape	lex	shape
 word:shape	parse	shape
+lex:sign	lex	sign
+word:sign	parse	sign
 lex:sin	lex	sin
 word:sin	parse	sin
 lex:solve	lex	solve
@@ -745,10 +747,10 @@ recipe:transpose-take:sourceFlat	parse	colPart plus outRow
 recipe:transpose-take:indices	parse	outShape reshape sourceFlat
 recipe:transpose-take:result	parse	source numpy.take indices
 recipe:nand-via-and	parse	complement of and
-context:nand-via-and:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (square))))))))))))))))
+context:nand-via-and:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (nand))))))))))))))))
 context:nand-via-and:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (complement of and))))))))))))))))
 recipe:nor-via-or	parse	complement of or
-context:nor-via-or:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (double))))))))))))))))
+context:nor-via-or:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (nor))))))))))))))))
 context:nor-via-or:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (complement of or))))))))))))))))
 recipe:leading-count-no-append	parse	(head of shape) plus ((less bind 1) of head of shape of shape)
 context:leading-count-no-append:native	parse	minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (minus of (tally))))))))))))
@@ -819,7 +821,7 @@ recipe:mean-from-checked-copy-constructed-zero:indices	parse	ends numpy.searchso
 recipe:mean-from-checked-copy-constructed-zero:result	parse	total reshape indices gather source
 recipe:mean-from-checked-copy-constructed-zero:quotient	parse	numerator divide result
 adapter:mean-from-checked-copy-constructed-zero	parse	right rank _ 1 _
-recipe:copy-uniform-assembly	parse	((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)
+recipe:copy-uniform-assembly	parse	((((times insert) of (2 bind take) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)
 recipe:mean-from-bounded-denominator:numerator	parse	controls (plus insert) source
 recipe:mean-from-bounded-denominator:counts	parse	(curtail of shape of (ravel reshape (0 0 bind reshape))) controls
 recipe:mean-from-bounded-denominator:scalarSource	parse	((0 bind equal) of head of shape of shape) source

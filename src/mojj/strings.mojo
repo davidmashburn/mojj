@@ -13,7 +13,7 @@ from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_
 from ._vector_region import _VectorRegion
 from ._window_product import _is_window_product, _window_product
 from ._seeded_flood import SeededFlood
-from ._syntax import Kind, NumberKind, Part
+from ._syntax import Kind, NumberKind, Part, WordRole
 from ._scalar_derivative import ScalarDerivative
 from .array_modifiers import Dot, Prefix, Rank, Suffix
 from .arrays import (
@@ -288,6 +288,8 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         elif _mapped_reduction(ast, Self.node):
             if y.is_vector() and y.is_float64():
                 return _reduce_map[ast.nodes[n.b].kind.code, False, _is_mean(ast, n.a)](y, y)
+        comptime if Self.current.role == WordRole.MULTIPLY:
+            return Times.dyad(Noun(1), y)
         return Self.Implementation.monad(y)
 
     @staticmethod
@@ -319,6 +321,8 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
 
     @staticmethod
     def float64_monad(value: Float64) raises -> Float64:
+        comptime if Self.current.role == WordRole.MULTIPLY:
+            return Times.float64_dyad(1.0, value)
         return Self.Implementation.float64_monad(value)
 
     @staticmethod
@@ -350,7 +354,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
             or Self.current.kind == Kind.NUMPY_TRANSPOSE
             or Self.current.kind == Kind.NUMPY_TAKE
         )
-        comptime if scientific and scientific_name(name) != name:
+        comptime if Self.current.role != WordRole.SHARED:
+            return name
+        elif scientific and scientific_name(name) != name:
             var description = name
             comptime if Self.has_axis:
                 description += " axis " + String(Self.axis).replace("-", "_")
@@ -415,6 +421,9 @@ struct Expr[source: StringLiteral]:
             comptime assert False, "Mojj consumer: monad requires a verb; use value for a noun sentence"
             return y.copy()
         else:
+            comptime bad = Self.ast.nodes[Self.ast.root].bad_monad
+            comptime if bad != 0:
+                raise Error(comptime (Self.ast.argument_error(bad)))
             return _Verb[Self.source, Self.ast.root].monad(y)
 
     @staticmethod
@@ -426,6 +435,9 @@ struct Expr[source: StringLiteral]:
             comptime assert False, "Mojj consumer: dyad requires a verb; use value for a noun sentence"
             return y.copy()
         else:
+            comptime bad = Self.ast.nodes[Self.ast.root].bad_dyad
+            comptime if bad != 0:
+                raise Error(comptime (Self.ast.argument_error(bad)))
             return _Verb[Self.source, Self.ast.root].dyad(x, y)
 
     @staticmethod

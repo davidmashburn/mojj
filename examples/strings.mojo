@@ -1,4 +1,4 @@
-"""Readable and symbolic J phrases compile to the same typed verbs."""
+"""Compare a readable phrase with its symbolic and typed equivalents."""
 from std.collections import List
 from std.testing import assert_equal
 import mojj as jj
@@ -12,7 +12,9 @@ def main() raises:
     var data: List[Float64] = [3.0, 4.0]
     var words = Words.reduce(data)
     assert_equal(words, Symbols.reduce(data))
-    assert_equal(Words.describe(), Typed.describe())
+    assert_equal(Symbols.describe(), Typed.describe())
+    assert_equal(jj.Expr["times"].apply(-5.0), -5.0)
+    assert_equal(jj.Expr["sign"].apply(-5.0), jj.Expr["*"].apply(-5.0))
     print(Words.describe())
     print("RMS:", words)
     print("hook at 3:", jj.Expr["minus square"].apply(3.0))

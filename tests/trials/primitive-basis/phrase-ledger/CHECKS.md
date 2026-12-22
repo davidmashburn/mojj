@@ -1,5 +1,7 @@
 # Observed checks and artifact manifest
 
+These historical results predate the English argument restrictions. For current counts see the [generated ledger](outputs/ledger.md).
+
 Checked on 2026-12-13 using pinned Mojo 1.1.0 (8189361e) on arm64 macOS.
 The [reproduction commands](README.md#reproduction) use the generated
 manifest to identify the exact sources.

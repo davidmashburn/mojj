@@ -143,7 +143,7 @@ VERB_WORDS = frozenset("""
     greater_equal gt halve head identity increment iota laminate le left less
     less_equal logarithm log lt match max maximum mean min minimum minus nand
     ne negate nor not or plus pow power ravel reshape residue reverse right
-    matmul root rotate shape solve sin sqrt square stitch sum tail take tally times transpose
+    matmul root rotate shape sign solve sin sqrt square stitch sum tail take tally times transpose
     unequal
 """.split()) | QUALIFIED_VERBS
 AXIS_VERBS = frozenset({

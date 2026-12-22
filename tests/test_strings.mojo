@@ -38,7 +38,8 @@ def test_trains_and_composition() raises:
     assert_equal(Expr["square plus double"].apply(3.0), 15.0)
     assert_equal(Expr["*: + +:"].describe(), Fork[Squared, Plus, Doubled].describe())
     assert_equal(Expr["cap minus square"].apply(3.0), -9.0)
-    assert_equal(Expr["[: - *:"].describe(), Expr["minus of square"].describe())
+    assert_equal(Expr["[: - *:"].describe(), Expr["- @: *:"].describe())
+    assert_equal(Expr["minus of square"].describe(), "compose_all(-, square)")
     # Even and odd trains repeatedly resolve the rightmost fork.
     assert_equal(Expr["+ - * %"].describe(), Expr["+ (- * %)"].describe())
     assert_equal(Expr["+ - * % +"].describe(), Expr["+ - (* % +)"].describe())
@@ -54,7 +55,8 @@ def test_reductions_and_rms() raises:
     assert_equal(Expr["minus insert"].reduce([1.0, 2.0, 3.0]), 2.0)
     assert_equal(Expr["-/"].reduce([1.0, 2.0, 3.0]), 2.0)
     close(Expr["sqrt of mean of square"].reduce(data), sqrt(7.5))
-    assert_equal(Expr["sqrt of mean of square"].describe(), Expr["%: @: (+/ % #) @: *:"].describe())
+    assert_equal(Expr["sqrt of mean of square"].describe(), "compose_all(compose_all(sqrt, fork(insert(+), %, #)), square)")
+    close(Expr["%: @: (+/ % #) @: *:"].reduce(data), sqrt(7.5))
     assert_true(Expr["sqrt mean square"].describe() != Expr["sqrt of mean of square"].describe())
     with assert_raises():
         _ = Expr["sqrt mean square"].reduce(data)
@@ -89,7 +91,8 @@ def test_rank_and_modifier_binding() raises:
     var y = Noun(List[Int]([7, 5, 3, 2]))
     assert_equal(Expr["*/ @: +"].dyad(x, y).as_float(), 2016.0)
     vector(Expr["*/ @ +"].dyad(x, y), [8.0, 7.0, 6.0, 6.0])
-    assert_equal(Expr["*/ @ +"].describe(), Expr["times insert atop plus"].describe())
+    assert_equal(Expr["times insert atop plus"].describe(), "atop(insert(times), +)")
+    vector(Expr["times insert atop plus"].dyad(x, y), [8.0, 7.0, 6.0, 6.0])
     assert_equal(Expr["*:@(+/)"].reduce([1.0, 2.0, 3.0, 4.0]), 100.0)
     assert_equal(Expr["*:@+/"].reduce([1.0, 2.0, 3.0, 4.0]), 6770404.0)
     assert_true(Expr["*:@(+/)"].describe() != Expr["*:@+/"].describe())
@@ -251,22 +254,73 @@ def test_exact_nouns() raises:
     assert_equal(Expr["*/ @ (10&+)"].reduce([1.0, 2.0, 3.0]), 1716.0)
 
 
+def test_argument_roles() raises:
+    assert_equal(Expr["times _5"].value().as_int(), -5)
+    assert_equal(Expr["sign _5"].value().as_int(), -1)
+    assert_equal(Expr["* _5"].value().as_int(), -1)
+    assert_equal(Expr["times"].map([-3.5, 0.0, 2.75]), List[Float64]([-3.5, 0.0, 2.75]))
+    assert_equal(Expr["times"].monad(Noun(List[Bool]())).as_ints(), List[Int]())
+    assert_equal(Expr["times 0 1"].value().as_ints(), List[Int]([0, 1]))
+    assert_equal(Expr["sign 0 1"].value().as_ints(), List[Int]([0, 1]))
+    assert_equal(Expr["times i.2 3"].value().dims(), List[Int]([2, 3]))
+    assert_equal(bitcast[DType.uint64](Expr["times"].apply(-0.0)), UInt64(1) << 63)
+    assert_equal(bitcast[DType.uint64](Expr["minus"].apply(0.0)), UInt64(1) << 63)
+    assert_equal(Expr["plus 1"].value().as_bool(), True)
+    assert_equal(Expr["root 25"].value().as_float(), 5.0)
+    assert_equal(Expr["2 root 25"].value().as_float(), 5.0)
+    assert_equal(Expr["(times reflex) 3"].value().as_int(), 9)
+    assert_equal(Expr["(times square) 3"].value().as_int(), 27)
+    assert_equal(Expr["2 (times square) 3"].value().as_int(), 18)
+    assert_equal(Expr["(double times square) 3"].value().as_int(), 54)
+    assert_equal(Expr["1 nand 1"].value().as_bool(), False)
+    assert_equal(Expr["0 nor 0"].value().as_bool(), True)
+    assert_equal(Expr["1 0 filter 8 9"].value().as_ints(), List[Int]([8]))
+    assert_equal(Expr["(plus sign) _3"].value().as_int(), -4)
+    assert_equal(Expr["(plus times) _3"].value().as_int(), -6)
+    assert_equal(Expr["(nand repeat 0) 3"].value().as_int(), 3)
+    assert_equal(Expr["sign"].describe(), "sign")
+    assert_equal(Expr["times"].describe(), "times")
+    assert_equal(Expr["nand"].describe(), "nand")
+    with assert_raises(contains="'nand' takes two arguments"):
+        _ = Expr["sum of nand"].reduce([2.0, 3.0])
+    with assert_raises(contains="'square' takes one argument"):
+        _ = Expr["square plus identity"].dyad(Noun(0), Noun(1))
+    for word in ["negate", "sign", "square", "double", "sqrt", "tally", "increment",
+                 "decrement", "halve", "floor", "ceiling", "ceil", "abs", "shape",
+                 "ravel", "head", "behead", "reverse"]:
+        var bad = parse("1 " + word + " 1")
+        assert_equal(bad.error, "Mojj syntax at byte 2: '" + word + "' takes one argument")
+    for word in ["nand", "nor", "copy", "filter", "less_equal", "le", "greater_equal",
+                 "ge", "match", "min", "minimum", "max", "maximum", "residue", "reshape",
+                 "append", "take", "drop", "rotate"]:
+        var bad = parse(word + " 1")
+        assert_equal(bad.error, "Mojj syntax at byte 0: '" + word + "' takes two arguments")
+    for phrase in ["(plus nand) 1", "(nand plus identity) 1", "sum of nand 1",
+                   "nand prefix 1", "nand rank 0 i.0", "nand derivative 1",
+                   "modifier twice f is f of f\nnand twice 1",
+                   "modifier after f is nand of f\nplus after 1"]:
+        assert_true("'nand' takes two arguments" in parse(String(phrase)).error)
+    for phrase in ["(square plus) 1", "square insert i.0", "square reflex 1",
+                   "(2 bind square) 1", "(square bind 2) 1", "1 (square plus identity) 1"]:
+        assert_true("'square' takes one argument" in parse(String(phrase)).error)
+
+
 def test_aliases() raises:
     assert_equal(Expr["identity"].describe(), Expr["]"].describe())
     assert_equal(Expr["left"].describe(), Expr["["].describe())
-    assert_equal(Expr["negate"].describe(), Expr["minus"].describe())
-    assert_equal(Expr["sqrt"].describe(), Expr["%:"].describe())
-    assert_equal(Expr["double"].describe(), Expr["+:"].describe())
-    assert_equal(Expr["square"].describe(), Expr["*:"].describe())
-    assert_equal(Expr["tally"].describe(), Expr["#"].describe())
+    assert_equal(Expr["negate"].describe(), "negate")
+    assert_equal(Expr["sqrt"].describe(), "sqrt")
+    assert_equal(Expr["double"].describe(), "double")
+    assert_equal(Expr["square"].describe(), "square")
+    assert_equal(Expr["tally"].describe(), "tally")
     assert_equal(Expr["sum"].describe(), Expr["plus insert"].describe())
     assert_equal(Expr["  square \t\r\n"].apply(3.0), 9.0)
-    assert_equal(Expr["group minus square end"].describe(), Expr["(- *:)"].describe())
+    assert_equal(Expr["group minus square end"].describe(), "hook(-, square)")
 
 
 def test_repeat() raises:
     assert_equal(Expr["+:^:3"].describe(), Repeat[Doubled, 3].describe())
-    assert_equal(Expr["double repeat 3"].describe(), Expr["+:^:3"].describe())
+    assert_equal(Expr["double repeat 3"].describe(), "repeat(double, 3)")
     assert_equal(Expr["+:^:3"].apply(2.0), 16.0)
     assert_equal(Expr["+:^:0"].apply(2.0), 2.0)
     assert_equal(Expr["+:^:1"].apply(2.0), 4.0)
@@ -350,6 +404,7 @@ def main() raises:
     test_binding_and_sentences()
     test_rank_and_modifier_binding()
     test_domains_and_reuse()
+    test_argument_roles()
     test_aliases()
     test_repeat()
     test_exact_nouns()

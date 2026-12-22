@@ -2,7 +2,7 @@
 
 from ._session import Session as Bindings, evaluate
 from ._scientific_names import scientific_name
-from ._syntax import Kind, Part
+from ._syntax import Kind, Part, WordRole
 from .nouns import Noun
 from ._noun_storage import _validate_owned
 from .numpy_reductions import numpy_sum
@@ -82,7 +82,9 @@ struct _Node[
             gradients.names.append(name)
             gradients.values.append(g.copy())
         elif n.kind == Kind.MONAD:
-            comptime if op.kind == Kind.MATCH_HALVE:
+            comptime if op.role == WordRole.MULTIPLY:
+                Self.Y.reverse(values, g, gradients)
+            elif op.kind == Kind.MATCH_HALVE:
                 Self.Y.reverse(values, Expr["halve"].monad(g), gradients)
             elif op.kind == Kind.SQUARE:
                 Self.Y.reverse(

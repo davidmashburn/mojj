@@ -29,6 +29,11 @@ function fixture(...lines) {
   };
 }
 
+test("suggests the unqualified sign verb", () => {
+  const h = fixture("sig");
+  assert.deepEqual(h.items(0).map(i => [i.label, i.kind]), [["sign", h.kinds.Function]]);
+});
+
 test("replaces the whole identifier including an existing suffix", () => {
   const h = fixture("A numpy.suZZ B");
   const items = h.items(0, 10);

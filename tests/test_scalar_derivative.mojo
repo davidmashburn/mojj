@@ -11,6 +11,7 @@ def close(actual: Float64, expected: Float64) raises:
 
 def test_analytic() raises:
     for x in [-2.0, -0.5, 0.0, 0.25, 1.5, 2.0]:
+        close(jj.Expr["times derivative"].apply(x), 1.0)
         close(jj.Expr["identity derivative"].apply(x), 1.0)
         close(jj.Expr["increment derivative"].apply(x), 1.0)
         close(jj.Expr["decrement derivative"].apply(x), 1.0)
@@ -40,7 +41,7 @@ def test_analytic() raises:
 
 
 def test_structure_and_boundaries() raises:
-    assert_equal(jj.Expr["square"].describe(), "*:")
+    assert_equal(jj.Expr["square"].describe(), "square")
     assert_equal(jj.Expr["square derivative"].describe(), "scalar_derivative(2&*)")
     var tree = parse("(square of sin) derivative")
     assert_equal(tree.error, "")

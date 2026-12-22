@@ -1,7 +1,7 @@
 """Prepare phrases on rank-one Float64 data with the Mojj parser."""
 
 from mojj._scientific_names import scientific_name
-from mojj._syntax import Kind, Node, Part, Syntax, parse
+from mojj._syntax import Kind, Node, Part, Syntax, WordRole, parse
 from mojj._optimizer import _is_mean, _is_sum, _mapped_sum
 from mojj.core import Compose, Identity, Negate, ScalarOp, Square
 from mojj.nouns import Noun
@@ -39,6 +39,7 @@ struct Step(ImplicitlyCopyable, Equatable):
     comptime IDENTITY = Self(13)
     comptime MEAN = Self(14)
     comptime VECTOR = Self(15)
+    # A leading 16 selects the named-array interpreter.
     comptime SCALAR = Self(64)
     comptime CONSTANT = Self(65)
     comptime CIRCLE = Self(66)
@@ -47,6 +48,8 @@ struct Step(ImplicitlyCopyable, Equatable):
     comptime DOUBLE = Self(69)
     comptime INCREMENT = Self(70)
     comptime DECREMENT = Self(71)
+    comptime SIGN = Self(72)
+    comptime TIMES_ONE = Self(73)
 
 
 # Bound bytecode separately: symbolic differentiation retains shared AST nodes,
@@ -86,6 +89,9 @@ def emit(
         steps.append(Step.CHECK_SCALAR.code)
         _ = emit(tree, node.a, True, steps, True)
         return True
+    if node.kind == Kind.TIMES:
+        steps.append((Step.TIMES_ONE if node.role == WordRole.MULTIPLY else Step.SIGN).code)
+        return scalar
     if scalar_program and (node.kind == Kind.RIGHT or node.kind == Kind.LEFT or node.kind == Kind.PLUS):
         steps.append(Step.IDENTITY.code)
         return scalar
@@ -197,6 +203,9 @@ def prepare_phrase(source: String) raises -> List[UInt8]:
         var program: List[UInt8] = [ArrayStep.PROGRAM.code]
         emit_array(tree, tree.root, program)
         return program^
+    tree.check_argument(tree.nodes[tree.root].bad_monad)
+    if tree.error != "":
+        raise Error(tree.error)
     var steps = List[UInt8]()
     if contains_derivative(tree, tree.root):
         steps.append(Step.SCALAR.code)
@@ -258,6 +267,10 @@ def evaluate_program(
             stack.append(Minus.monad(right))
         elif op == Step.IDENTITY:
             stack.append(right^)
+        elif op == Step.SIGN:
+            stack.append(Times.monad(right))
+        elif op == Step.TIMES_ONE:
+            stack.append(Times.dyad(Noun(1), right))
         elif op == Step.DOUBLE:
             stack.append(Doubled.monad(right))
         elif op == Step.INCREMENT:

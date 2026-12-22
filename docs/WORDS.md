@@ -22,6 +22,8 @@ print(jj["<strong>-</strong>"](jj(10), jj(3)).as_int())     # 7</code></pre>
 
 With zero arguments the phrase supplies its own data. Applying a verb to one argument is a **monadic application**. Applying it to a left and a right argument is a **dyadic application**. Every call returns a noun. Keep it in that form to feed another verb, and use accessors like `.as_int()` or `.as_ints()` when you want a Mojo value to print. The explicit forms are `Noun(data)`, `Expr[phrase].value()`, `Expr[phrase].monad(y)`, and `Expr[phrase].dyad(x, y)`.
 
+Try the same negative input with three verbs. `times _5` multiplies by one and gives −5. Both `sign _5` and `* _5` give −1. With two inputs, `3 times _5` and `3 * _5` both give −15. The [vocabulary tables](SYNTAX.md#vocabulary-and-valences) list which words accept each argument count.
+
 ## Work with the readings
 
 A scalar paired with a vector acts on each item. To double the readings and then keep only values above five, build a mask and pass it to `filter`.

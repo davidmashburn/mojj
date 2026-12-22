@@ -27,16 +27,16 @@ double source
 
 source is 2 2 reshape 1.000000000000001 _0.0 1.0 0.0
 0 1 nandViaAnd source
-0 1 square source
+0 1 nand source
 
 source is 2 2 reshape 1.000000000000001 _0.0 1.0 0.0
 0 1 norViaOr source
-0 1 double source
+0 1 nor source
 
 source is 2 0 reshape 0.0
 3 nandViaAnd source
-3 square source
+3 nand source
 
 source is 0 2 reshape 1
 source norViaOr 3
-source double 3
+source nor 3

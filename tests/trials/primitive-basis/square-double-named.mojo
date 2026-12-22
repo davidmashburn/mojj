@@ -94,10 +94,11 @@ def same(actual: Noun, expected: Noun) raises:
             assert_equal(a.as_bool(), b.as_bool())
 
 
-def interface[Adapter: Verb, word: StringLiteral, alias: StringLiteral,
+def interface[Adapter: Verb, word: StringLiteral, dyad_word: StringLiteral, glyph: StringLiteral,
               overflow: StringLiteral, no_identity: StringLiteral]() raises:
-    assert_equal(Adapter.describe(), Expr[word].describe())
-    assert_equal(Expr[alias].describe(), Expr[word].describe())
+    assert_equal(Adapter.describe(), Expr[glyph].describe())
+    assert_equal(Expr[word].describe(), String(word))
+    assert_equal(Expr[dyad_word].describe(), String(dyad_word))
     assert_equal(Adapter.monad_rank(), ATOM_RANK)
     assert_equal(Adapter.left_rank(), ATOM_RANK)
     assert_equal(Adapter.right_rank(), ATOM_RANK)
@@ -113,7 +114,7 @@ def interface[Adapter: Verb, word: StringLiteral, alias: StringLiteral,
     same(Adapter.monad(empty_bits), Noun(List[Int]()).with_shape([2, 0]))
     same(Adapter.dyad(Noun(3), empty), empty_bits)
     same(Adapter.dyad(empty, Noun(3)), empty_bits)
-    same(Adapter.dyad(bits, empty), Expr[word].dyad(bits, empty))
+    same(Adapter.dyad(bits, empty), Expr[dyad_word].dyad(bits, empty))
     with assert_raises(contains="Boolean operation requires values of 0 or 1"):
         _ = Adapter.dyad(Noun(3), Noun(0.0))
     with assert_raises(contains="Boolean operation requires values of 0 or 1"):
@@ -139,7 +140,7 @@ def interface[Adapter: Verb, word: StringLiteral, alias: StringLiteral,
     # Distinguish a real right fold, one item (no validation), no leading
     # items (identity lookup), and two leading items of width zero.
     var fold = Noun(List[Float64]([-0.0, 1.000000000000001, 1.0]))
-    same(Insert[Adapter].monad(fold), Expr[word + " insert"].monad(fold))
+    same(Insert[Adapter].monad(fold), Expr[dyad_word + " insert"].monad(fold))
     same(Insert[Adapter].monad(Noun(List[Int]([3]))), Noun(3))
     same(Insert[Adapter].monad(empty), Noun(List[Bool]()))
     with assert_raises(contains=no_identity):
@@ -213,8 +214,8 @@ def syntax_and_rules() raises:
 
 
 def main() raises:
-    interface[NamedSquare, "square", "nand", "square", "nand has no empty insertion identity"]()
-    interface[NamedDouble, "double", "nor", "double", "nor has no empty insertion identity"]()
+    interface[NamedSquare, "square", "nand", "*:", "square", "nand has no empty insertion identity"]()
+    interface[NamedDouble, "double", "nor", "+:", "double", "nor has no empty insertion identity"]()
     print("named rank, domain, diagnostics, Float64 bits and insert: PASS")
     nor_dependency()
     print("shared AND and its admission controls: PASS")

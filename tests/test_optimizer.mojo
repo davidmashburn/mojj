@@ -251,7 +251,7 @@ def main() raises:
     check(Noun(List[Float64]([4., 2., -1., 0.])).with_shape([2, 2]))
     check(Noun(2.0))
     same(Expr["sum square 2.0 3.0"].value(), Noun(13.0))
-    assert_equal(Expr["sum square 2.0 3.0"].describe(), "monad(insert(+), monad(*:, 2.0 3.0))")
+    assert_equal(Expr["sum square 2.0 3.0"].describe(), "monad(insert(+), monad(square, 2.0 3.0))")
 
     var env = Session()
     env.assign("x", Noun(List[Float64]([1e16, -1e16, 1.])))

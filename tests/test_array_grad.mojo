@@ -13,6 +13,8 @@ def main() raises:
     )
     assert_equal(g.lookup("b").as_floats(), [6.0, 15.0])
     var seed = Expr["2 3 reshape 1.0 2 3 4 5 6"].value()
+    var unchanged = ArrayGrad["times x"].pullback(env, seed)
+    assert_equal(unchanged.lookup("x").as_floats(), seed.as_floats())
     var scaled = ArrayGrad["x times 2.0"].pullback(env, seed)
     assert_equal(
         scaled.lookup("x").as_floats(), [2.0, 4.0, 6.0, 8.0, 10.0, 12.0]

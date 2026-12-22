@@ -64,7 +64,7 @@ MARKDOWN_EXAMPLE = re.compile(
     r"^```(?P<lang>[^\n`]*)\n(?P<code>.*?)^```[ \t]*$|(?P<table>(?:^\|[^\n]*\|(?:\n|$))+)",
     re.M | re.S,
 )
-PHRASE_COLUMNS = frozenset({"word", "words", "symbol", "symbols", "phrase", "expression", "mojj words", "mojj symbols", "in this sentence"})
+PHRASE_COLUMNS = frozenset({"word", "words", "one argument", "two arguments", "symbol", "symbols", "phrase", "expression", "mojj words", "mojj symbols", "in this sentence"})
 COMPARISON_ROWS = frozenset({"mojj words", "mojj symbols", "j"})
 
 

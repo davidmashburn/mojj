@@ -16,24 +16,24 @@ def check_array(value: Noun, dims: List[Int], atoms: List[Int]) raises:
 
 
 def test_array_verbs() raises:
-    aliases["shape", "$"]()
-    aliases["reshape", "$"]()
+    assert_equal(Expr["shape"].describe(), "shape")
+    assert_equal(Expr["reshape"].describe(), "reshape")
     aliases["iota", "i."]()
-    aliases["ravel", ","]()
-    aliases["append", ","]()
+    assert_equal(Expr["ravel"].describe(), "ravel")
+    assert_equal(Expr["append"].describe(), "append")
     aliases["stitch", ",."]()
     aliases["laminate", ",:"]()
     aliases["gather", "{"]()
-    aliases["head", "{."]()
+    assert_equal(Expr["head"].describe(), "head")
     aliases["tail", "{:"]()
-    aliases["take", "{."]()
-    aliases["drop", "}."]()
+    assert_equal(Expr["take"].describe(), "take")
+    assert_equal(Expr["drop"].describe(), "drop")
     aliases["curtail", "}:"]()
-    aliases["reverse", "|."]()
-    aliases["rotate", "|."]()
+    assert_equal(Expr["reverse"].describe(), "reverse")
+    assert_equal(Expr["rotate"].describe(), "rotate")
     aliases["transpose", "|:"]()
-    aliases["copy", "#"]()
-    aliases["filter", "#"]()
+    assert_equal(Expr["copy"].describe(), "copy")
+    assert_equal(Expr["filter"].describe(), "filter")
 
     check_array(Expr["2 3 $ i.6"].value(), [2, 3], [0, 1, 2, 3, 4, 5])
     check_array(Expr["10 20 + i.2 3"].value(), [2, 3], [10, 11, 12, 23, 24, 25])
@@ -56,8 +56,8 @@ def test_array_verbs() raises:
 
 def test_rank() raises:
     aliases["sum rank 1", '+/"1']()
-    aliases["tally rank _1", '#"_1']()
-    aliases["tally rank _", '#"_']()
+    assert_equal(Expr["tally rank _1"].describe(), 'tally " _1')
+    assert_equal(Expr["tally rank _"].describe(), 'tally " _')
 
     check_array(Expr['(+/"1) i.2 3'].value(), [2], [3, 12])
     check_array(Expr['(#"0 1) i.2 3'].value(), [2], [3, 3])
@@ -80,7 +80,7 @@ def test_segments_and_products() raises:
     aliases["sum prefix", "+/\\"]()
     aliases["sum scan", "+/\\"]()
     aliases["sum suffix", "+/\\."]()
-    aliases["times table", "*/"]()
+    assert_equal(Expr["times table"].describe(), "insert(times)")
     aliases["dot", "+/ . *"]()
     aliases["+/.*", "+/ . *"]()
 

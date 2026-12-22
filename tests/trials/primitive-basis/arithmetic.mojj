@@ -3,6 +3,14 @@ selfSum is plus reflex
 halfByTimes is times bind 0.5
 halfByDivide is divide bind 2
 
+times _5
+1 times _5
+sign _5
+* _5
+ceiling 2.5
+root 25
+2 root 25
+
 selfProduct 3
 square 3
 selfSum 4

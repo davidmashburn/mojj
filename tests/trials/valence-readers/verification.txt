@@ -1,3 +1,4 @@
+Historical run of the pre-split checker; does not verify current argument contracts.
 Captured UTC: 2026-12-17T08:05:19.697437+00:00
 HEAD: d16f8e5cfa2bb07fb2bea241b49ec9bece18c8e5
 Host: Darwin arm64

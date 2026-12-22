@@ -2,21 +2,21 @@
   "base": "b476752456eb136f9d955a9a43071402b1e30dab",
   "counts": {
     "scientific_spellings": 121,
-    "ordinary_word_candidates": 95,
-    "accepted_verb_modifier_spellings": 261,
-    "primitive_verb_identities": 162,
-    "primitive_verb_spellings": 230,
-    "primitive_verb_targets": 190,
+    "ordinary_word_candidates": 96,
+    "accepted_verb_modifier_spellings": 262,
+    "primitive_verb_identities": 163,
+    "primitive_verb_spellings": 231,
+    "primitive_verb_targets": 191,
     "modifier_schemas": 13,
     "modifier_spellings": 26,
     "modifier_targets": 23,
     "sugar_spellings": 5,
     "sugar_targets": 7,
-    "target_rows": 220,
-    "baseline_leaves": 205,
+    "target_rows": 221,
+    "baseline_leaves": 206,
     "withheld_targets": 8,
-    "retained_without_recipe_literals": 197,
-    "proposal_leaves": 201,
+    "retained_without_recipe_literals": 198,
+    "proposal_leaves": 202,
     "unresolved_value_targets": 8,
     "unresolved_proposal_targets": 10
   },
@@ -41,9 +41,7 @@
       "spellings": [
         ">.",
         "ceil",
-        "ceiling",
-        "max",
-        "maximum"
+        "ceiling"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -56,8 +54,6 @@
       "valence": "D",
       "spellings": [
         ">.",
-        "ceil",
-        "ceiling",
         "max",
         "maximum"
       ],
@@ -163,8 +159,7 @@
       "valence": "M",
       "spellings": [
         "+:",
-        "double",
-        "nor"
+        "double"
       ],
       "baseline": "retained",
       "proposal": "bounded-substitution",
@@ -180,7 +175,6 @@
       "valence": "D",
       "spellings": [
         "+:",
-        "double",
         "nor"
       ],
       "baseline": "retained",
@@ -196,7 +190,6 @@
       "valence": "M",
       "spellings": [
         "behead",
-        "drop",
         "}."
       ],
       "baseline": "retained",
@@ -209,7 +202,6 @@
       "kind": "DROP",
       "valence": "D",
       "spellings": [
-        "behead",
         "drop",
         "}."
       ],
@@ -238,9 +230,7 @@
       "valence": "M",
       "spellings": [
         "<.",
-        "floor",
-        "min",
-        "minimum"
+        "floor"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -253,7 +243,6 @@
       "valence": "D",
       "spellings": [
         "<.",
-        "floor",
         "min",
         "minimum"
       ],
@@ -298,8 +287,6 @@
       "valence": "M",
       "spellings": [
         ">:",
-        "ge",
-        "greater_equal",
         "increment"
       ],
       "baseline": "retained",
@@ -314,8 +301,7 @@
       "spellings": [
         ">:",
         "ge",
-        "greater_equal",
-        "increment"
+        "greater_equal"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -331,7 +317,6 @@
       "valence": "M",
       "spellings": [
         "head",
-        "take",
         "{."
       ],
       "baseline": "retained",
@@ -344,7 +329,6 @@
       "kind": "HEAD",
       "valence": "D",
       "spellings": [
-        "head",
         "take",
         "{."
       ],
@@ -438,9 +422,7 @@
       "valence": "M",
       "spellings": [
         "<:",
-        "decrement",
-        "le",
-        "less_equal"
+        "decrement"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -453,7 +435,6 @@
       "valence": "D",
       "spellings": [
         "<:",
-        "decrement",
         "le",
         "less_equal"
       ],
@@ -496,7 +477,6 @@
       "valence": "M",
       "spellings": [
         "abs",
-        "residue",
         "|"
       ],
       "baseline": "retained",
@@ -509,7 +489,6 @@
       "kind": "MAGNITUDE_RESIDUE",
       "valence": "D",
       "spellings": [
-        "abs",
         "residue",
         "|"
       ],
@@ -524,8 +503,7 @@
       "valence": "M",
       "spellings": [
         "-:",
-        "halve",
-        "match"
+        "halve"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -538,7 +516,6 @@
       "valence": "D",
       "spellings": [
         "-:",
-        "halve",
         "match"
       ],
       "baseline": "retained",
@@ -578,8 +555,7 @@
       "valence": "D",
       "spellings": [
         "-",
-        "minus",
-        "negate"
+        "minus"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -1011,7 +987,6 @@
       "valence": "M",
       "spellings": [
         ",",
-        "append",
         "ravel"
       ],
       "baseline": "retained",
@@ -1025,8 +1000,7 @@
       "valence": "D",
       "spellings": [
         ",",
-        "append",
-        "ravel"
+        "append"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -1039,7 +1013,6 @@
       "valence": "M",
       "spellings": [
         "reverse",
-        "rotate",
         "|."
       ],
       "baseline": "retained",
@@ -1052,7 +1025,6 @@
       "kind": "REVERSE_ROTATE",
       "valence": "D",
       "spellings": [
-        "reverse",
         "rotate",
         "|."
       ],
@@ -1167,7 +1139,6 @@
       "valence": "M",
       "spellings": [
         "$",
-        "reshape",
         "shape"
       ],
       "baseline": "retained",
@@ -1181,8 +1152,20 @@
       "valence": "D",
       "spellings": [
         "$",
-        "reshape",
-        "shape"
+        "reshape"
+      ],
+      "baseline": "retained",
+      "proposal": "retained",
+      "recipes": [],
+      "value_proposal": "retained"
+    },
+    {
+      "id": "SIGN/M",
+      "kind": "TIMES",
+      "valence": "M",
+      "spellings": [
+        "*",
+        "sign"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -1221,8 +1204,7 @@
       "valence": "D",
       "spellings": [
         "%:",
-        "root",
-        "sqrt"
+        "root"
       ],
       "baseline": "retained",
       "proposal": "retained",
@@ -1235,7 +1217,6 @@
       "valence": "M",
       "spellings": [
         "*:",
-        "nand",
         "square"
       ],
       "baseline": "retained",
@@ -1252,8 +1233,7 @@
       "valence": "D",
       "spellings": [
         "*:",
-        "nand",
-        "square"
+        "nand"
       ],
       "baseline": "retained",
       "proposal": "bounded-substitution",
@@ -1307,8 +1287,6 @@
       "valence": "M",
       "spellings": [
         "#",
-        "copy",
-        "filter",
         "tally"
       ],
       "baseline": "retained",
@@ -1333,8 +1311,7 @@
       "spellings": [
         "#",
         "copy",
-        "filter",
-        "tally"
+        "filter"
       ],
       "baseline": "retained",
       "proposal": "bounded-substitution",
@@ -1347,9 +1324,9 @@
       "value_proposal": "bounded-substitution"
     },
     {
-      "id": "TIMES/M",
+      "id": "TIMES/D",
       "kind": "TIMES",
-      "valence": "M",
+      "valence": "D",
       "spellings": [
         "*",
         "times"
@@ -1360,11 +1337,10 @@
       "value_proposal": "retained"
     },
     {
-      "id": "TIMES/D",
+      "id": "TIMES/M",
       "kind": "TIMES",
-      "valence": "D",
+      "valence": "M",
       "spellings": [
-        "*",
         "times"
       ],
       "baseline": "retained",
@@ -3387,7 +3363,7 @@
       "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
       "parser_context": {
         "outer": "plus",
-        "native": "square",
+        "native": "nand",
         "depth": 16
       },
       "form": "callable",
@@ -3418,7 +3394,7 @@
       "limitations": "Whole-noun composition changes atomic operand rank. Empty Insert diagnostic differs. An atomic rank lift validates an empty-frame prototype even where the native dyad has no pairs. The parser admits the native spelling under 16 nested compositions and rejects this inline expansion at the AST depth limit.",
       "parser_context": {
         "outer": "plus",
-        "native": "double",
+        "native": "nor",
         "depth": 16
       },
       "form": "callable",
@@ -4125,7 +4101,7 @@
         "../../../../src/mojj/verbs.mojo"
       ],
       "limitations": "Unequal counts lose row extents under padding and can create oversized rectangles. Empty frames can reject at the prototype. Even a zero-atom rectangle may require Int.MAX cell descriptors. The phrase does not guard its uniform-count domain.",
-      "phrase": "((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)",
+      "phrase": "((((times insert) of (2 bind take) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)",
       "form": "callable",
       "body_leaves": [
         "DROP/D",
@@ -5562,9 +5538,9 @@
       "modifier/AXIS/M"
     ],
     "counts": {
-      "baseline": 204,
-      "without_recipe_literals": 196,
-      "expanded": 199
+      "baseline": 205,
+      "without_recipe_literals": 197,
+      "expanded": 200
     }
   },
   "conditional_flips_and_conjugate": {
@@ -5581,9 +5557,9 @@
       "numpy_real/M"
     ],
     "counts": {
-      "baseline": 203,
-      "without_recipe_literals": 195,
-      "expanded": 198
+      "baseline": 204,
+      "without_recipe_literals": 196,
+      "expanded": 199
     }
   },
   "conditional_reflected_comparisons": {
@@ -5596,9 +5572,9 @@
       "LESS_EQUAL/D"
     ],
     "counts": {
-      "baseline": 203,
-      "without_recipe_literals": 195,
-      "expanded": 199
+      "baseline": 204,
+      "without_recipe_literals": 196,
+      "expanded": 200
     }
   },
   "conditional_named_delegations": {
@@ -5619,9 +5595,9 @@
       "numpy_real/M"
     ],
     "counts": {
-      "baseline": 201,
-      "without_recipe_literals": 193,
-      "expanded": 196
+      "baseline": 202,
+      "without_recipe_literals": 194,
+      "expanded": 197
     }
   },
   "proposal_recipe_literals": [
@@ -5715,6 +5691,7 @@
     "SCIPY_SPECIAL_SOFTMAX/M",
     "SHAPE_RESHAPE/D",
     "SHAPE_RESHAPE/M",
+    "SIGN/M",
     "SOLVE/D",
     "SQRT/D",
     "SQRT/M",
@@ -5920,6 +5897,7 @@
     "SCIPY_SPECIAL_SOFTMAX/M",
     "SHAPE_RESHAPE/D",
     "SHAPE_RESHAPE/M",
+    "SIGN/M",
     "SOLVE/D",
     "SQRT/D",
     "SQRT/M",
@@ -6114,6 +6092,13 @@
         "disposition": "matched"
       },
       {
+        "word": "sign",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SIGN",
+        "disposition": "matched"
+      },
+      {
         "word": "divide",
         "declared": "MD",
         "actual": "MD",
@@ -6122,20 +6107,27 @@
       },
       {
         "word": "square",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
         "identity": "SQUARE",
         "disposition": "matched"
       },
       {
         "word": "double",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
         "identity": "DOUBLE",
         "disposition": "matched"
       },
       {
         "word": "sqrt",
+        "declared": "M",
+        "actual": "M",
+        "identity": "SQRT",
+        "disposition": "matched"
+      },
+      {
+        "word": "root",
         "declared": "MD",
         "actual": "MD",
         "identity": "SQRT",
@@ -6170,32 +6162,46 @@
         "disposition": "matched"
       },
       {
-        "word": "less_equal",
-        "declared": "MD",
-        "actual": "MD",
+        "word": "decrement",
+        "declared": "M",
+        "actual": "M",
         "identity": "LESS_EQUAL",
         "disposition": "matched"
       },
       {
+        "word": "less_equal",
+        "declared": "D",
+        "actual": "D",
+        "identity": "LESS_EQUAL",
+        "disposition": "matched"
+      },
+      {
+        "word": "increment",
+        "declared": "M",
+        "actual": "M",
+        "identity": "GREATER_EQUAL",
+        "disposition": "matched"
+      },
+      {
         "word": "greater_equal",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "D",
+        "actual": "D",
         "identity": "GREATER_EQUAL",
         "disposition": "matched"
       },
       {
         "word": "match",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "D",
+        "actual": "D",
         "identity": "MATCH_HALVE",
         "disposition": "matched"
       },
       {
         "word": "halve",
         "declared": "M",
-        "actual": "MD",
+        "actual": "M",
         "identity": "MATCH_HALVE",
-        "disposition": "signature-differs"
+        "disposition": "matched"
       },
       {
         "word": "complement",
@@ -6221,44 +6227,58 @@
       {
         "word": "nand",
         "declared": "D",
-        "actual": "MD",
+        "actual": "D",
         "identity": "SQUARE",
-        "disposition": "signature-differs"
+        "disposition": "matched"
       },
       {
         "word": "nor",
         "declared": "D",
-        "actual": "MD",
+        "actual": "D",
         "identity": "DOUBLE",
-        "disposition": "signature-differs"
+        "disposition": "matched"
       },
       {
         "word": "floor",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
+        "identity": "FLOOR_MIN",
+        "disposition": "matched"
+      },
+      {
+        "word": "minimum",
+        "declared": "D",
+        "actual": "D",
         "identity": "FLOOR_MIN",
         "disposition": "matched"
       },
       {
         "word": "ceiling",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
+        "identity": "CEILING_MAX",
+        "disposition": "matched"
+      },
+      {
+        "word": "maximum",
+        "declared": "D",
+        "actual": "D",
         "identity": "CEILING_MAX",
         "disposition": "matched"
       },
       {
         "word": "abs",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
         "identity": "MAGNITUDE_RESIDUE",
         "disposition": "matched"
       },
       {
         "word": "residue",
         "declared": "D",
-        "actual": "MD",
+        "actual": "D",
         "identity": "MAGNITUDE_RESIDUE",
-        "disposition": "signature-differs"
+        "disposition": "matched"
       },
       {
         "word": "power",
@@ -6318,8 +6338,15 @@
       },
       {
         "word": "tally",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
+        "identity": "TALLY",
+        "disposition": "matched"
+      },
+      {
+        "word": "copy",
+        "declared": "D",
+        "actual": "D",
         "identity": "TALLY",
         "disposition": "matched"
       },
@@ -6402,17 +6429,17 @@
       },
       {
         "word": "shape",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
         "identity": "SHAPE_RESHAPE",
         "disposition": "matched"
       },
       {
         "word": "reshape",
         "declared": "D",
-        "actual": "MD",
+        "actual": "D",
         "identity": "SHAPE_RESHAPE",
-        "disposition": "signature-differs"
+        "disposition": "matched"
       },
       {
         "word": "iota",
@@ -6423,17 +6450,17 @@
       },
       {
         "word": "ravel",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
         "identity": "RAVEL_APPEND",
         "disposition": "matched"
       },
       {
         "word": "append",
         "declared": "D",
-        "actual": "MD",
+        "actual": "D",
         "identity": "RAVEL_APPEND",
-        "disposition": "signature-differs"
+        "disposition": "matched"
       },
       {
         "word": "stitch",
@@ -6458,8 +6485,15 @@
       },
       {
         "word": "head",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
+        "identity": "HEAD",
+        "disposition": "matched"
+      },
+      {
+        "word": "take",
+        "declared": "D",
+        "actual": "D",
         "identity": "HEAD",
         "disposition": "matched"
       },
@@ -6472,8 +6506,15 @@
       },
       {
         "word": "drop",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "D",
+        "actual": "D",
+        "identity": "DROP",
+        "disposition": "matched"
+      },
+      {
+        "word": "behead",
+        "declared": "M",
+        "actual": "M",
         "identity": "DROP",
         "disposition": "matched"
       },
@@ -6486,8 +6527,15 @@
       },
       {
         "word": "reverse",
-        "declared": "MD",
-        "actual": "MD",
+        "declared": "M",
+        "actual": "M",
+        "identity": "REVERSE_ROTATE",
+        "disposition": "matched"
+      },
+      {
+        "word": "rotate",
+        "declared": "D",
+        "actual": "D",
         "identity": "REVERSE_ROTATE",
         "disposition": "matched"
       },
@@ -7480,8 +7528,8 @@
     ],
     "disposition_counts": {
       "host-only": 21,
-      "matched": 177,
-      "signature-differs": 8,
+      "matched": 193,
+      "signature-differs": 2,
       "syntax-only": 1
     }
   }

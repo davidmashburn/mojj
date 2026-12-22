@@ -16,12 +16,12 @@ def close(actual: Float64, expected: Float64) raises:
 
 
 def test_numeric_vocabulary() raises:
-    aliases["halve", "-:"]()
-    aliases["decrement", "<:"]()
-    aliases["increment", ">:"]()
-    aliases["minimum", "<."]()
-    aliases["maximum", ">."]()
-    aliases["abs", "|"]()
+    assert_equal(Expr["halve"].describe(), "halve")
+    assert_equal(Expr["decrement"].describe(), "decrement")
+    assert_equal(Expr["increment"].describe(), "increment")
+    assert_equal(Expr["minimum"].describe(), "minimum")
+    assert_equal(Expr["maximum"].describe(), "maximum")
+    assert_equal(Expr["abs"].describe(), "abs")
     aliases["power", "^"]()
     aliases["log", "^."]()
     aliases["root", "%:"]()
@@ -55,14 +55,14 @@ def test_predicates_and_insertion() raises:
     aliases["unequal", "~:"]()
     aliases["less", "<"]()
     aliases["greater", ">"]()
-    aliases["less_equal", "<:"]()
-    aliases["greater_equal", ">:"]()
-    aliases["match", "-:"]()
+    assert_equal(Expr["less_equal"].describe(), "less_equal")
+    assert_equal(Expr["greater_equal"].describe(), "greater_equal")
+    assert_equal(Expr["match"].describe(), "match")
     aliases["complement", "-."]()
     aliases["or", "+."]()
     aliases["and", "*."]()
-    aliases["nor", "+:"]()
-    aliases["nand", "*:"]()
+    assert_equal(Expr["nor"].describe(), "nor")
+    assert_equal(Expr["nand"].describe(), "nand")
 
     assert_equal(Expr["1.0=1.00000000000001"].value().as_bool(), True)
     assert_equal(Expr["9007199254740993~:9007199254740992"].value().as_bool(), True)
@@ -85,7 +85,8 @@ def test_predicates_and_insertion() raises:
 
 
 def test_modifier_structure() raises:
-    aliases["minus bind square", "-&*:"]()
+    assert_equal(Expr["minus bind square"].describe(), "bond(-, square)")
+    assert_equal(Expr["4 (minus bind square) 3"].value().as_int(), 7)
     aliases["minus reflex", "-~"]()
     assert_equal(Expr["-&*:"].apply(3.0), -9.0)
     assert_equal(Expr["4 -&*: 3"].value().as_int(), 7)

@@ -28,6 +28,7 @@ class HighlightTest(unittest.TestCase):
             ("samples2", Role.NOUN), ("sum", Role.VERB), ("rank", Role.MODIFIER),
             ("1", Role.NOUN), ("readings_2", Role.NOUN),
         ])
+        self.check_roles("sign x", [("sign", Role.VERB), ("x", Role.NOUN)])
         self.check_roles("x times table dz", [
             ("x", Role.NOUN), ("times", Role.VERB), ("table", Role.MODIFIER), ("dz", Role.NOUN),
         ])
@@ -471,6 +472,27 @@ numpy.logical_not _0. 0. _ __
                                  capture_output=True, check=True)
         self.assertEqual(json.loads(explain.stdout)["tokens"],
                          [["verb", 0, 19], ["conjunction", 20, 22], ["verb", 23, 36], ["noun", 37, 38]])
+
+    def test_argument_roles(self):
+        commands = """sign =: 17
+times _5
+sign _5
+* _5
+sq =: square
+1 sq 1
+nand 5
+1 nand 1
+(times square) 3
+(double times square) 3
+"""
+        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
+                                capture_output=True, timeout=180)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("reserved or invalid name: sign", result.stderr)
+        self.assertIn("'square' takes one argument", result.stderr)
+        self.assertIn("'nand' takes two arguments", result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["-5", "-1", "-1", "False", "27", "54"],
+                         result.stderr)
 
     def test_named_verbs(self):
         commands = """avg =: sum divide tally

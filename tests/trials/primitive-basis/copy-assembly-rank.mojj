@@ -1,6 +1,6 @@
 row is (left reshape (laminate of right))
 blocks is row rank 0 _1
-leadingProd is (times insert) of (2 bind head) of shape
+leadingProd is (times insert) of (2 bind take) of shape
 directShape is leadingProd append ((2 bind drop) of shape)
 assemble is directShape reshape ravel
 direct is assemble of blocks

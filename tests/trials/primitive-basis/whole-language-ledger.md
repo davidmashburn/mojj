@@ -18,7 +18,7 @@ This closes the **whole-language primitive basis** inventory row: the question s
 | Index motion | [reindex.mojo](reindex.mojo) | one of `gather` or `numpy.take` |
 | Iota (partial) | [iota-open.md](iota-open.md) | trades `iota` for `numpy.cumsum`, `rank`, … |
 
-**Distinct billed meanings in the transpose + tally pair:** 16 (shared `shape`; neither trial derives the dyad of its headline word).
+**Distinct billed meanings in the transpose + tally pair:** 16 (shared `shape`; the trials leave dyadic transpose and copy open).
 
 ## What fragment bounds already prove
 

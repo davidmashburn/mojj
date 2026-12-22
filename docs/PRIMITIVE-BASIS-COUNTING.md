@@ -44,7 +44,7 @@ A derivation matches its target on a stated domain when, for every input in that
 
 Error text is outside this equivalence. A claim of **diagnostic equivalence** also requires the same message. Known mismatches are recorded, such as the integer overflow from monadic `square` naming a different operation than `times reflex`.
 
-Every count names its domain, for example rank two, extents zero through two, and Int64. A count for a whole public word must cover every dtype, empty shapes, and both valences. A narrower count describes a fragment of that word.
+Every count names its domain, for example rank two, extents zero through two, and Int64. A count for a whole public word must cover every dtype, empty shapes, and every supported valence. A narrower count describes a fragment of that word.
 
 ## Evidence
 

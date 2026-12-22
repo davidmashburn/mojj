@@ -58,9 +58,9 @@ def extended_recipes() raises:
     var left_bits = Noun(List[Bool]([True, False, True]))
     var right_bits = Noun(List[Float64]([1.000000000000001, -0.0, 0.0]))
     assert_true(same(replay_nand_via_and(left_bits, right_bits),
-                     Expr["square"].dyad(left_bits, right_bits)))
+                     Expr["nand"].dyad(left_bits, right_bits)))
     assert_true(same(replay_nor_via_or(left_bits, right_bits),
-                     Expr["double"].dyad(left_bits, right_bits)))
+                     Expr["nor"].dyad(left_bits, right_bits)))
     assert_true(same(replay_leading_count_no_append(numbers), Expr["tally"].monad(numbers)))
     assert_true(same(replay_mean_from_leading_count(numbers), Expr["mean"].monad(numbers)))
     var controls = Noun(List[Int]([2, 0, 1]))
@@ -185,7 +185,7 @@ def main() raises:
     assert_true(same(Expr["dot"].dyad(x, y), Expr["+/ . *"].dyad(x, y)))
     assert_true(same(Expr["sum"].monad(x), Expr["plus insert"].monad(x)))
     assert_true(same(Expr["mean"].monad(x), Expr["sum divide tally"].monad(x)))
-    assert_true(same(Expr["reshape"].monad(x), Expr["shape"].monad(x)))
+    assert_true(same(Expr["$"].monad(x), Expr["shape"].monad(x)))
     assert_true(same(Expr["curtail"].monad(x), Noun(List[Int]([1, 2]))))
     var ones = Noun(List[Float64]([1.0, 1.0, 1.0]))
     var values = Noun(List[Float64]([1.0, 2.0, 3.0]))
@@ -196,19 +196,19 @@ def main() raises:
     # Bounded-copy success and two concrete failures of full-domain substitution.
     var rows = Noun(List[Int]([10, 20, 30]))
     var counts = Noun(List[Int]([2, 0, 1]))
-    assert_true(same(replay_count_vector_copy(counts, rows), Expr["tally"].dyad(counts, rows)))
+    assert_true(same(replay_count_vector_copy(counts, rows), Expr["copy"].dyad(counts, rows)))
     var rejected = 0
     for bad in [Noun(List[Int]([1, 0])), Noun(List[Int]([-1, 2]))]:
         var source = rows.copy() if bad.int_values[0] == 1 else Noun(List[Int]([10, 20]))
         _ = replay_count_vector_copy(bad, source)
         try:
-            _ = Expr["tally"].dyad(bad, source)
+            _ = Expr["copy"].dyad(bad, source)
         except:
             rejected += 1
     assert_equal(rejected, 2)
     var boolean_rejected = False
     try:
-        _ = Expr["square"].dyad(Noun(1), Noun(2))
+        _ = Expr["nand"].dyad(Noun(1), Noun(2))
     except:
         boolean_rejected = True
     assert_true(boolean_rejected)
@@ -220,5 +220,5 @@ def main() raises:
     print("transpose gather and take:", transpose_checks, "exact comparisons each")
     print("take domain:", nonempty_take_checks, "nonempty and", empty_take_matches, "empty inputs")
     print("adverse controls: comparator sensitivity, copy length/negative counts, Boolean rejection")
-    print("registry examples: dot, sum, mean, reshape monad, curtail monad, average dyad, literal dtypes")
+    print("registry examples: dot, sum, mean, shape monad, curtail monad, average dyad, literal dtypes")
     extended_recipes()

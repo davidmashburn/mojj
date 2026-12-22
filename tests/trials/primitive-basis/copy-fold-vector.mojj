@@ -4,10 +4,10 @@ moduli is (append bind 0) of (1 bind drop) of weights
 remainders is (moduli (residue insert) counts)
 bitRows is numpy.transpose of (weights less_equal remainders)
 records is ((bitRows of left) stitch right)
-padded is ((increment of head of shape) head identity)
-decode is (plus insert) of (weights times ((0 bind unequal) of (63 bind head)))
+padded is ((increment of head of shape) take identity)
+decode is (plus insert) of (weights times ((0 bind unequal) of (63 bind take)))
 run is (decode reshape (63 bind drop))
-suffixAtoms is ((head of (1 bind drop) of shape) head ravel)
+suffixAtoms is ((head of (1 bind drop) of shape) take ravel)
 step is laminate of ((run of left) append (suffixAtoms of right))
 foldRuns is (step insert) of padded
 
@@ -53,8 +53,8 @@ folded is foldRuns encoded
 suffixAtoms folded
 controls copy source
 
-source is 0 head 1.25
-controls is (0 head 10)
+source is 0 take 1.25
+controls is (0 take 10)
 encoded is controls records source
 folded is foldRuns encoded
 suffixAtoms folded

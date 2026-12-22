@@ -7,12 +7,12 @@ uses two acyclic recipes under the [counting rules](../../../docs/PRIMITIVE-BASI
 | Target and spellings | Dyadic recipe | Billed leaf |
 | --- | --- | --- |
 | `GREATER/D` (`>`, `greater`, `gt`) | `less reflex` | `LESS/D` |
-| `GREATER_EQUAL/D` (`>:`, `greater_equal`, `ge`, `increment`) | `less_equal reflex` | `LESS_EQUAL/D` |
+| `GREATER_EQUAL/D` (`>:`, `greater_equal`, `ge`) | `less_equal reflex` | `LESS_EQUAL/D` |
 
 The union is two already-retained leaves. Free dyadic reflex swaps arguments.
 No constants, rank controls, counterpart monads, or target dyads occur in
 either body. Keep each public Kind and its aliases, including `<:`,
-`less_equal`, `le`, and `decrement` for the retained inclusive comparator.
+`less_equal` and `le` for the retained inclusive comparator.
 `>` and `<` have unsupported monads. `>:` and `<:` keep their respective
 increment and decrement monads, including checked integer overflow,
 Float64 behavior and empty result dtypes.
@@ -50,8 +50,8 @@ infinities, subnormals and Float64 values at a tolerance boundary.
   exposes the same metadata requirement. A nonempty right fold and
   representative explicit rank calls, including empty frames, agree.
 - `reflex` introduces a monad that compares its argument with itself.
-  It would change the unsupported strict monad and replace increment with
-  a Bool result in the inclusive pair. It also adds a parsed node and
+  Both English comparisons reject a single argument. For `>:`, the
+  reflected phrase would replace increment with a Bool result. It also adds a parsed node and
   depth. Deep expressions using a primitive can be admitted where the
   inline phrase is rejected. `Expr.describe` and the CLI explanation
   JSON distinguish the public names from the reflected structures.
@@ -59,7 +59,7 @@ infinities, subnormals and Float64 values at a tolerance boundary.
   comparison and reflex nodes alone. The [vector regions](../../../src/mojj/_vector_region.mojo)
   and [Expr dispatch](../../../src/mojj/strings.mojo) expose no special
   Float64 comparison path for this rewrite.
-- Scalar symbolic AD supports the inclusive monads with derivative one.
+- Scalar symbolic AD supports `increment` and `decrement` with derivative one.
   It rejects these comparison dyad forms under binding or reflex.
   [ArrayGrad](../../../src/mojj/autodiff.mojo) evaluates both dyadic forms
   in the forward pass and has no reverse rule for either. The

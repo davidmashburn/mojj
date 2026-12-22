@@ -1,7 +1,8 @@
-"""Check the decrement/comparison reader fixtures against current, unmodified Mojj.
+"""Check current decrement/comparison contracts and retained reader fixtures.
 
 Run from the repository root: python3 tests/trials/valence-readers/check.py
-This checks current execution, not an implementation of card B.
+The cards and verification.txt retain the historical December 17 trial. Current
+English words have separate argument contracts; the J glyph keeps both roles.
 """
 
 from __future__ import annotations
@@ -65,16 +66,11 @@ class Probe:
     value: int | bool | float
 
 
-# IDs match the separately administered cards and answer key. Repairs use only
-# existing words: there is no hypothetical-language evaluator in this trial.
+# IDs match the historical cards and answer key. Keep rejected calls below
+# rather than silently dropping fixtures whose argument contract changed.
 PROBES = (
-    Probe("1", "less_equal 8", ScalarKind.INT, 7),
-    Probe("2", "3 decrement 5", ScalarKind.BOOL, True),
     Probe("3", "(less_equal identity) 8", ScalarKind.BOOL, True),
-    Probe("4", "(plus less_equal) 8", ScalarKind.INT, 15),
     Probe("5a", "(decrement plus identity) 8", ScalarKind.INT, 15),
-    Probe("5b", "3 (decrement plus identity) 8", ScalarKind.INT, 9),
-    Probe("6", "(identity decrement identity) 8", ScalarKind.BOOL, True),
     Probe("repair-1", "decrement 8", ScalarKind.INT, 7),
     Probe("repair-2", "3 less_equal 5", ScalarKind.BOOL, True),
     Probe("repair-4", "(plus decrement) 8", ScalarKind.INT, 15),
@@ -83,10 +79,46 @@ PROBES = (
     Probe("reference-at-most", "2 <: 2", ScalarKind.BOOL, True),
     Probe("reference-decrement", "<: 4", ScalarKind.INT, 3),
     Probe("noun-bond", "(3 bind less_equal) 8", ScalarKind.BOOL, True),
-    Probe("verb-bond-monad", "(less_equal bind identity) 8", ScalarKind.INT, 7),
     Probe("verb-bond-dyad", "3 (less_equal bind identity) 8", ScalarKind.BOOL, True),
-    Probe("singleton-insert", "decrement insert 8", ScalarKind.INT, 8),
-    Probe("float", "less_equal 2.5", ScalarKind.FLOAT, 1.5),
+    Probe("repair-verb-bond-monad", "(decrement bind identity) 8", ScalarKind.INT, 7),
+    Probe("repair-singleton-insert", "less_equal insert 8", ScalarKind.INT, 8),
+    Probe("repair-float", "decrement 2.5", ScalarKind.FLOAT, 1.5),
+)
+
+
+@dataclass(frozen=True)
+class Rejection:
+    id: str
+    expression: str
+    word: str
+    required: Parent
+
+    @property
+    def diagnostic(self) -> str:
+        arguments = {Parent.MONAD: "one argument", Parent.DYAD: "two arguments"}
+        return (f"Mojj syntax at byte {self.expression.index(self.word)}: "
+                f"'{self.word}' takes {arguments[self.required]}")
+
+
+REJECTIONS = (
+    Rejection("1", "less_equal 8", "less_equal", Parent.DYAD),
+    Rejection("2", "3 decrement 5", "decrement", Parent.MONAD),
+    Rejection("4", "(plus less_equal) 8", "less_equal", Parent.DYAD),
+    Rejection("5b", "3 (decrement plus identity) 8", "decrement", Parent.MONAD),
+    Rejection("6", "(identity decrement identity) 8", "decrement", Parent.MONAD),
+    Rejection("verb-bond-monad", "(less_equal bind identity) 8", "less_equal", Parent.DYAD),
+    Rejection("singleton-insert", "decrement insert 8", "decrement", Parent.MONAD),
+    Rejection("float", "less_equal 2.5", "less_equal", Parent.DYAD),
+    Rejection("vector", "less_equal 4 8 12", "less_equal", Parent.DYAD),
+)
+
+
+# A missing required role denotes the J glyph's established two-role contract.
+ALIAS_CONTRACTS = (
+    ("less_equal", "less_equal", Parent.DYAD),
+    ("decrement", "decrement", Parent.MONAD),
+    ("le", "le", Parent.DYAD),
+    ("<:", "less-equal", None),
 )
 
 
@@ -128,6 +160,13 @@ def binding(name: String, allowed: Bool) raises:
         assert_equal(String(error), "reserved or invalid name: " + name)
         accepted = False
     assert_equal(accepted, allowed)
+
+
+def rejected(id: String, source: String, diagnostic: String) raises:
+    for session in [False, True]:
+        var ast = parse(source, session=session)
+        if ast.error != diagnostic:
+            raise Error("wrong rejection for " + id + ": " + ast.error)
 
 
 def script_sentence(source: String, expected: Kind) raises -> Int:
@@ -193,25 +232,39 @@ def driver(cases: list[dict], scripts: dict[str, list[str]]) -> str:
             f'    assert_equal(p_{probe.id.replace("-", "_")}.{accessor}(), '
             f'{probe.value!r})\n',
         ))
-    for index, word in enumerate(ALIASES):
+    for rejection in REJECTIONS:
+        lines.append(f'    rejected({json.dumps(rejection.id)}, '
+                     f'{json.dumps(rejection.expression)}, '
+                     f'{json.dumps(rejection.diagnostic)})\n')
+    for index, (word, description, required) in enumerate(ALIAS_CONTRACTS):
         literal = json.dumps(word)
         name = f"alias_{index}"
         lines.extend((
             f'    var {name} = parse({literal})\n',
             f'    assert_equal({name}.error, "")\n',
             f'    assert_true({name}.nodes[{name}.root].kind == Kind.LESS_EQUAL)\n',
-            f'    assert_equal(Expr[{literal}].describe(), "less-equal")\n',
-            f'    assert_equal(Expr[{json.dumps(word + " 8")}].value().as_int(), 7)\n',
-            f'    assert_equal(Expr[{json.dumps("3 " + word + " 5")}].value().as_bool(), True)\n',
+            f'    assert_equal(Expr[{literal}].describe(), {json.dumps(description)})\n',
             f'    binding({literal}, False)\n',
         ))
+        for role, expression, accessor, value in (
+            (Parent.MONAD, word + " 8", "as_int", "7"),
+            (Parent.DYAD, "3 " + word + " 5", "as_bool", "True"),
+        ):
+            if required is None or required == role:
+                lines.append(f'    assert_equal(Expr[{json.dumps(expression)}].value().'
+                             f'{accessor}(), {value})\n')
+            else:
+                rejection = Rejection("alias-" + word, expression, word, required)
+                lines.append(f'    rejected({json.dumps(rejection.id)}, '
+                             f'{json.dumps(expression)}, '
+                             f'{json.dumps(rejection.diagnostic)})\n')
     lines.append('''    binding("at_most", True)
     var env = Session()
     env.assign("at_most", Noun(17))
     assert_equal(evaluate["at_most"](env).as_int(), 17)
     var missing_right = parse("3 less_equal")
     assert_true(missing_right.error != "")
-    var samples = Expr["less_equal 4 8 12"].value()
+    var samples = Expr["decrement 4 8 12"].value()
     assert_true(samples.dtype == NounDType.INT)
     assert_equal(samples.dims(), [3])
     assert_equal(samples.as_ints(), [3, 7, 11])
@@ -283,12 +336,16 @@ def main() -> None:
     ]), output
     print(output, end="")
     print(f"Parsed reference cases: {len(cases)}; target-bearing: 2; target nodes: 2")
-    print("Card-B role review: at-most unchanged; decrement needs `decrement 4`.")
-    print("This role review covers only the two asserted direct-call ASTs.")
+    print("J-glyph reference roles unchanged: at-most dyad and decrement monad.")
+    print("The English decrement/comparison contracts are checked separately.")
     print(f"Scanned {len(files)} tracked .mojj files under tests/ and examples/; "
           f"{sum(map(len, scripts.values()))} target lines in {len(scripts)} files matched reviewed roles.")
-    print(f"Checked {len(PROBES)} scalar fixtures, 8 alias calls, 2 vectors, "
-          "4 refused bindings, 1 accepted binding/read, and missing-right parse.")
+    alias_calls = sum(2 if required is None else 1
+                      for _, _, required in ALIAS_CONTRACTS)
+    alias_rejections = 2 * len(ALIAS_CONTRACTS) - alias_calls
+    print(f"Checked {len(PROBES)} scalar fixtures, {alias_calls} accepted alias calls, "
+          f"{len(REJECTIONS) + alias_rejections} role rejections in both parse modes, "
+          "2 vectors, 4 refused bindings, 1 accepted binding/read, and missing-right parse.")
 
 
 if __name__ == "__main__":

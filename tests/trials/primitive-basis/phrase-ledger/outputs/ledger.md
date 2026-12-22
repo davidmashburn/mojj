@@ -10,21 +10,21 @@ witnesses and their rank adapters, including alternative recipes for the same ta
 | Census | Count |
 | --- | ---: |
 | scientific_spellings | 121 |
-| ordinary_word_candidates | 95 |
-| accepted_verb_modifier_spellings | 261 |
-| primitive_verb_identities | 162 |
-| primitive_verb_spellings | 230 |
-| primitive_verb_targets | 190 |
+| ordinary_word_candidates | 96 |
+| accepted_verb_modifier_spellings | 262 |
+| primitive_verb_identities | 163 |
+| primitive_verb_spellings | 231 |
+| primitive_verb_targets | 191 |
 | modifier_schemas | 13 |
 | modifier_spellings | 26 |
 | modifier_targets | 23 |
 | sugar_spellings | 5 |
 | sugar_targets | 7 |
-| target_rows | 220 |
-| baseline_leaves | 205 |
+| target_rows | 221 |
+| baseline_leaves | 206 |
 | withheld_targets | 8 |
-| retained_without_recipe_literals | 197 |
-| proposal_leaves | 201 |
+| retained_without_recipe_literals | 198 |
+| proposal_leaves | 202 |
 | unresolved_value_targets | 8 |
 | unresolved_proposal_targets | 10 |
 
@@ -79,9 +79,9 @@ The native fixed-axis helpers delegate to the same retained axis kernel. The two
 
 | Population | Delegations off | Fixed-axis pair | Flips and conjugate | Reflected pair only | All five |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| baseline | 205 | 204 | 203 | 203 | 201 |
-| without_recipe_literals | 197 | 196 | 195 | 195 | 193 |
-| expanded | 201 | 199 | 198 | 199 | 196 |
+| baseline | 206 | 205 | 204 | 204 | 202 |
+| without_recipe_literals | 198 | 197 | 196 | 196 | 194 |
+| expanded | 202 | 200 | 199 | 200 | 197 |
 
 ## NumPy average comparison controls
 
@@ -108,15 +108,15 @@ These parser bills accompany native value and admission counterexamples. The con
 
 ## Every canonical target
 
-`proposal` withholds both arms of square, double, tally and transpose.
+`proposal` withholds square/NAND, double/NOR, tally/copy and both transpose arms.
 A bounded substitution remains an unresolved whole-domain target. Literal families
 and operand-parameterized modifier schemas are not finite enumerations of phrases.
 
 | Target | Spellings | Baseline | Proposal | Value proposal | Recipe |
 | --- | --- | --- | --- | --- | --- |
 | AND/D | `*.`, `and` | retained | retained | retained |  |
-| CEILING_MAX/M | `>.`, `ceil`, `ceiling`, `max`, `maximum` | retained | retained | retained |  |
-| CEILING_MAX/D | `>.`, `ceil`, `ceiling`, `max`, `maximum` | retained | retained | retained |  |
+| CEILING_MAX/M | `>.`, `ceil`, `ceiling` | retained | retained | retained |  |
+| CEILING_MAX/D | `>.`, `max`, `maximum` | retained | retained | retained |  |
 | CIRCLE/M | `circle`, `o.` | retained | retained | retained |  |
 | CIRCLE/D | `circle`, `o.` | retained | retained | retained |  |
 | COMPLEMENT/M | `-.`, `complement`, `not` | retained | retained | retained |  |
@@ -124,36 +124,36 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | DIAGONAL/M | `diagonal` | retained | retained | retained |  |
 | DIVIDE/M | `%`, `divide` | retained | retained | retained |  |
 | DIVIDE/D | `%`, `divide` | retained | retained | retained |  |
-| DOUBLE/M | `+:`, `double`, `nor` | retained | bounded-substitution | bounded-substitution | double-reflex, double-atomic |
-| DOUBLE/D | `+:`, `double`, `nor` | retained | bounded-substitution | bounded-substitution | nor-via-or |
-| DROP/M | `behead`, `drop`, `}.` | retained | retained | retained |  |
-| DROP/D | `behead`, `drop`, `}.` | retained | retained | retained |  |
+| DOUBLE/M | `+:`, `double` | retained | bounded-substitution | bounded-substitution | double-reflex, double-atomic |
+| DOUBLE/D | `+:`, `nor` | retained | bounded-substitution | bounded-substitution | nor-via-or |
+| DROP/M | `behead`, `}.` | retained | retained | retained |  |
+| DROP/D | `drop`, `}.` | retained | retained | retained |  |
 | EQUAL/D | `=`, `eq`, `equal` | retained | retained | retained |  |
-| FLOOR_MIN/M | `<.`, `floor`, `min`, `minimum` | retained | retained | retained |  |
-| FLOOR_MIN/D | `<.`, `floor`, `min`, `minimum` | retained | retained | retained |  |
+| FLOOR_MIN/M | `<.`, `floor` | retained | retained | retained |  |
+| FLOOR_MIN/D | `<.`, `min`, `minimum` | retained | retained | retained |  |
 | GATHER/D | `gather`, `{` | retained | retained | retained |  |
 | GREATER/D | `>`, `greater`, `gt` | retained | retained | retained | greater-via-reflected-less, greater-named-reflection |
-| GREATER_EQUAL/M | `>:`, `ge`, `greater_equal`, `increment` | retained | retained | retained |  |
-| GREATER_EQUAL/D | `>:`, `ge`, `greater_equal`, `increment` | retained | retained | retained | greater-equal-via-reflected-less-equal, greater-equal-named-reflection |
-| HEAD/M | `head`, `take`, `{.` | retained | retained | retained |  |
-| HEAD/D | `head`, `take`, `{.` | retained | retained | retained |  |
+| GREATER_EQUAL/M | `>:`, `increment` | retained | retained | retained |  |
+| GREATER_EQUAL/D | `>:`, `ge`, `greater_equal` | retained | retained | retained | greater-equal-via-reflected-less-equal, greater-equal-named-reflection |
+| HEAD/M | `head`, `{.` | retained | retained | retained |  |
+| HEAD/D | `take`, `{.` | retained | retained | retained |  |
 | IOTA/M | `i.`, `iota` | retained | retained | retained |  |
 | LAMINATE/M | `,:`, `laminate` | retained | retained | retained |  |
 | LAMINATE/D | `,:`, `laminate` | retained | retained | retained |  |
 | LEFT/M | `[`, `left` | free-wiring | free-wiring | free-wiring |  |
 | LEFT/D | `[`, `left` | free-wiring | free-wiring | free-wiring |  |
 | LESS/D | `<`, `less`, `lt` | retained | retained | retained |  |
-| LESS_EQUAL/M | `<:`, `decrement`, `le`, `less_equal` | retained | retained | retained |  |
-| LESS_EQUAL/D | `<:`, `decrement`, `le`, `less_equal` | retained | retained | retained |  |
+| LESS_EQUAL/M | `<:`, `decrement` | retained | retained | retained |  |
+| LESS_EQUAL/D | `<:`, `le`, `less_equal` | retained | retained | retained |  |
 | LOGARITHM/M | `^.`, `log`, `logarithm` | retained | retained | retained |  |
 | LOGARITHM/D | `^.`, `log`, `logarithm` | retained | retained | retained |  |
-| MAGNITUDE_RESIDUE/M | `abs`, `residue`, `&#124;` | retained | retained | retained |  |
-| MAGNITUDE_RESIDUE/D | `abs`, `residue`, `&#124;` | retained | retained | retained |  |
-| MATCH_HALVE/M | `-:`, `halve`, `match` | retained | retained | retained |  |
-| MATCH_HALVE/D | `-:`, `halve`, `match` | retained | retained | retained |  |
+| MAGNITUDE_RESIDUE/M | `abs`, `&#124;` | retained | retained | retained |  |
+| MAGNITUDE_RESIDUE/D | `residue`, `&#124;` | retained | retained | retained |  |
+| MATCH_HALVE/M | `-:`, `halve` | retained | retained | retained |  |
+| MATCH_HALVE/D | `-:`, `match` | retained | retained | retained |  |
 | MATMUL/D | `matmul` | retained | retained | retained |  |
 | MINUS/M | `-`, `minus`, `negate` | retained | retained | retained |  |
-| MINUS/D | `-`, `minus`, `negate` | retained | retained | retained |  |
+| MINUS/D | `-`, `minus` | retained | retained | retained |  |
 | NUMPY_ADD/D | `numpy.add` | retained | retained | retained |  |
 | NUMPY_ARGSORT/M | `numpy.argsort` | retained | retained | retained |  |
 | NUMPY_AVERAGE/M | `numpy.average` | retained | retained | retained |  |
@@ -188,10 +188,10 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | PLUS/D | `+`, `plus` | retained | retained | retained |  |
 | POWER/M | `^`, `pow`, `power` | retained | retained | retained |  |
 | POWER/D | `^`, `pow`, `power` | retained | retained | retained |  |
-| RAVEL_APPEND/M | `,`, `append`, `ravel` | retained | retained | retained |  |
-| RAVEL_APPEND/D | `,`, `append`, `ravel` | retained | retained | retained |  |
-| REVERSE_ROTATE/M | `reverse`, `rotate`, `&#124;.` | retained | retained | retained |  |
-| REVERSE_ROTATE/D | `reverse`, `rotate`, `&#124;.` | retained | retained | retained |  |
+| RAVEL_APPEND/M | `,`, `ravel` | retained | retained | retained |  |
+| RAVEL_APPEND/D | `,`, `append` | retained | retained | retained |  |
+| REVERSE_ROTATE/M | `reverse`, `&#124;.` | retained | retained | retained |  |
+| REVERSE_ROTATE/D | `rotate`, `&#124;.` | retained | retained | retained |  |
 | RIGHT/M | `]`, `identity`, `right` | free-wiring | free-wiring | free-wiring |  |
 | RIGHT/D | `]`, `identity`, `right` | free-wiring | free-wiring | free-wiring |  |
 | SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID/M | `scipy.integrate.cumulative_trapezoid` | retained | retained | retained |  |
@@ -200,20 +200,21 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | SCIPY_SPECIAL_LOGSUMEXP/M | `scipy.special.logsumexp` | retained | retained | retained |  |
 | SCIPY_SPECIAL_LOG_SOFTMAX/M | `scipy.special.log_softmax` | retained | retained | retained |  |
 | SCIPY_SPECIAL_SOFTMAX/M | `scipy.special.softmax` | retained | retained | retained |  |
-| SHAPE_RESHAPE/M | `$`, `reshape`, `shape` | retained | retained | retained |  |
-| SHAPE_RESHAPE/D | `$`, `reshape`, `shape` | retained | retained | retained |  |
+| SHAPE_RESHAPE/M | `$`, `shape` | retained | retained | retained |  |
+| SHAPE_RESHAPE/D | `$`, `reshape` | retained | retained | retained |  |
+| SIGN/M | `*`, `sign` | retained | retained | retained |  |
 | SOLVE/D | `solve` | retained | retained | retained |  |
 | SQRT/M | `%:`, `root`, `sqrt` | retained | retained | retained |  |
-| SQRT/D | `%:`, `root`, `sqrt` | retained | retained | retained |  |
-| SQUARE/M | `*:`, `nand`, `square` | retained | bounded-substitution | bounded-substitution | square-reflex, square-atomic |
-| SQUARE/D | `*:`, `nand`, `square` | retained | bounded-substitution | bounded-substitution | nand-via-and |
+| SQRT/D | `%:`, `root` | retained | retained | retained |  |
+| SQUARE/M | `*:`, `square` | retained | bounded-substitution | bounded-substitution | square-reflex, square-atomic |
+| SQUARE/D | `*:`, `nand` | retained | bounded-substitution | bounded-substitution | nand-via-and |
 | STITCH/M | `,.`, `stitch` | retained | retained | retained |  |
 | STITCH/D | `,.`, `stitch` | retained | retained | retained |  |
 | TAIL/M | `tail`, `{:` | retained | retained | retained |  |
-| TALLY/M | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | certified-monadic-value | leading-count, leading-count-no-append |
-| TALLY/D | `#`, `copy`, `filter`, `tally` | retained | bounded-substitution | bounded-substitution | count-vector-copy, checked-copy, checked-copy-constructed-zero, copy-uniform-assembly |
-| TIMES/M | `*`, `times` | retained | retained | retained |  |
+| TALLY/M | `#`, `tally` | retained | bounded-substitution | certified-monadic-value | leading-count, leading-count-no-append |
+| TALLY/D | `#`, `copy`, `filter` | retained | bounded-substitution | bounded-substitution | count-vector-copy, checked-copy, checked-copy-constructed-zero, copy-uniform-assembly |
 | TIMES/D | `*`, `times` | retained | retained | retained |  |
+| TIMES/M | `times` | retained | retained | retained |  |
 | TRANSPOSE/M | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather, transpose-take, transpose-numpy-alias, transpose-packed, transpose-gather-monad |
 | TRANSPOSE/D | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather-dyad |
 | UNEQUAL/D | `ne`, `unequal`, `~:` | retained | retained | retained |  |
@@ -337,25 +338,19 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 
 ## Inventory reconciliation
 
-Inventory MD rows split into arms; repeated spellings coalesce by parser identity.
+Inventory MD rows split into arms; spellings coalesce by operation and arm.
 API rows are outside the phrase target. cap is syntax, not a callable verb.
 
 | Disposition | Rows |
 | --- | ---: |
 | host-only | 21 |
-| matched | 177 |
-| signature-differs | 8 |
+| matched | 193 |
+| signature-differs | 2 |
 | syntax-only | 1 |
 
 | Word | Inventory | Parser | Disposition |
 | --- | --- | --- | --- |
 | cap | MD | syntax | syntax-only |
-| halve | M | MD | signature-differs |
-| nand | D | MD | signature-differs |
-| nor | D | MD | signature-differs |
-| residue | D | MD | signature-differs |
-| reshape | D | MD | signature-differs |
-| append | D | MD | signature-differs |
 | curtail | D | M | signature-differs |
 | numpy.average | M | MD | signature-differs |
 

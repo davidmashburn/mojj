@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -140,6 +141,7 @@ class PreparedTests(unittest.TestCase):
     def test_scalar_derivatives(self):
         cases = [
             ("identity derivative", lambda x: 1.0),
+            ("times derivative", lambda x: 1.0),
             ("increment derivative", lambda x: 1.0),
             ("decrement derivative", lambda x: 1.0),
             ("(square of increment) derivative", lambda x: 2.0 * (x + 1.0)),
@@ -215,9 +217,21 @@ class PreparedTests(unittest.TestCase):
                     self.assertEqual(observed.hex(), answer.hex())
         self.assertGreater(errors, 0)
 
+    def test_sign_before_reduction(self):
+        for phrase in ("sum of sign", "sum of *"):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(jj.prepare(phrase)([-2., 0., 3., 5.]), 1.)
+
+    def test_times_uses_multiplication(self):
+        signaling_nan, = struct.unpack(">d", bytes.fromhex("7ff0000000000001"))
+        values = array("d", [-0., signaling_nan, math.inf])
+        expected = array("d", (1. * x for x in values))
+        self.assertEqual(array("d", jj.prepare("times")(values)).tobytes(), expected.tobytes())
+
     def test_prepared_vector_phrases(self):
         values = [-2., 0., 3.]
         for phrase, expected in [
+            ("times", values), ("sign", [-1., 0., 1.]), ("*", [-1., 0., 1.]),
             ("square", [4., 0., 9.]), ("minus", [2., -0., -3.]),
             ("minus of square", [-4., -0., -9.]), ("square of minus", [4., 0., 9.]),
             ("square of square of minus", [16., 0., 81.]),
@@ -240,6 +254,8 @@ class PreparedTests(unittest.TestCase):
     def test_prepare_diagnostics(self):
         for phrase, pattern in [
             ("sum of )", "Mojj syntax at byte"),
+            ("sum of nand", "byte 7: 'nand' takes two arguments"),
+            ("square insert", "byte 0: 'square' takes one argument"),
             ("sum of sqrt", "byte 7: 'sqrt'.*unsupported as a monad"),
             ("sum equal tally", "byte 4: 'equal'.*unsupported as a dyad"),
             ("minus insert", "byte 0: 'minus'.*unsupported as an insertion operand"),

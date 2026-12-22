@@ -27,30 +27,43 @@ class LedgerControls(unittest.TestCase):
         requests = ledger.requests_for(self.ordinary, self.scientific, self.symbols, self.config)
         self.assertEqual(set(requests), set(self.asts))
         self.assertEqual(self.data, json.loads((self.directory / "outputs/ledger.json").read_text()))
-        expected = dict(scientific_spellings=121, ordinary_word_candidates=95,
-                        accepted_verb_modifier_spellings=261, primitive_verb_identities=162,
-                        primitive_verb_targets=190, modifier_schemas=13, modifier_targets=23,
-                        primitive_verb_spellings=230, modifier_spellings=26,
-                        sugar_spellings=5, sugar_targets=7, target_rows=220,
-                        baseline_leaves=205, withheld_targets=8, retained_without_recipe_literals=197,
-                        proposal_leaves=201, unresolved_value_targets=8, unresolved_proposal_targets=10)
+        expected = dict(scientific_spellings=121, ordinary_word_candidates=96,
+                        accepted_verb_modifier_spellings=262, primitive_verb_identities=163,
+                        primitive_verb_targets=191, modifier_schemas=13, modifier_targets=23,
+                        primitive_verb_spellings=231, modifier_spellings=26,
+                        sugar_spellings=5, sugar_targets=7, target_rows=221,
+                        baseline_leaves=206, withheld_targets=8, retained_without_recipe_literals=198,
+                        proposal_leaves=202, unresolved_value_targets=8, unresolved_proposal_targets=10)
         for key, count in expected.items():
             self.assertEqual(self.data["counts"][key], count, key)
         self.assertEqual(len(self.targets), len(self.data["targets"]))
         self.assertEqual(sum(t["kind"] == "sugar" for t in self.targets.values()), 7)
 
-    def test_aliases_share_identity_and_valences(self):
-        for identity, aliases in {
-            "SQUARE": {"square", "nand", "*:"}, "TALLY": {"tally", "copy", "filter", "#"},
-            "SHAPE_RESHAPE": {"shape", "reshape", "$"}, "RAVEL_APPEND": {"ravel", "append", ","},
+    def test_spellings_select_only_their_own_arms(self):
+        for target, aliases in {
+            "SQUARE/M": {"square", "*:"}, "SQUARE/D": {"nand", "*:"},
+            "TALLY/M": {"tally", "#"}, "TALLY/D": {"copy", "filter", "#"},
+            "SHAPE_RESHAPE/M": {"shape", "$"}, "SHAPE_RESHAPE/D": {"reshape", "$"},
+            "RAVEL_APPEND/M": {"ravel", ","}, "RAVEL_APPEND/D": {"append", ","},
+            "SIGN/M": {"sign", "*"}, "TIMES/M": {"times"}, "TIMES/D": {"times", "*"},
         }.items():
-            for arm in "MD":
-                self.assertTrue(aliases <= set(self.targets[identity + "/" + arm]["spellings"]))
+            self.assertEqual(aliases, set(self.targets[target]["spellings"]))
+        for word, arm in (("nand", ledger.Valence.MONAD), ("tally", ledger.Valence.DYAD)):
+            with self.assertRaisesRegex(ValueError, "Unsupported valence"):
+                self.leaves.expression(self.asts["word:" + word], arm)
         self.assertIn("CURTAIL/M", self.targets)
         self.assertNotIn("CURTAIL/D", self.targets)
         self.assertIn("NUMPY_AVERAGE/D", self.targets)
         self.assertEqual(self.targets["MATMUL/D"]["proposal"], ledger.Status.RETAINED.value)
         self.assertFalse(any(t["kind"] == "CAP" for t in self.targets.values()))
+
+    def test_inventory_distinguishes_glyph_arms(self):
+        verbs = {("SIGN", "TIMES", "M"): {"sign", "*"},
+                 ("TIMES", "TIMES", "D"): {"times", "*"},
+                 ("TIMES", "TIMES", "M"): {"times"}}
+        result = ledger.inventory_reconciliation(verbs, {}, {}, "| `*` | MD |")
+        self.assertEqual(result["rows"][0]["identity"], "SIGN/TIMES")
+        self.assertEqual(result["parser_targets_absent_from_inventory"], ["TIMES/M"])
 
     def test_modifier_expansion_and_valence(self):
         self.assertEqual(self.controls["dot"], self.controls["dot-spelled"])
@@ -111,8 +124,8 @@ class LedgerControls(unittest.TestCase):
 
     def test_conditional_fixed_axis_flip_union(self):
         result = self.data["conditional_fixed_axis"]
-        self.assertEqual(result["counts"], {"baseline": 204, "without_recipe_literals": 196,
-                                            "expanded": 199})
+        self.assertEqual(result["counts"], {"baseline": 205, "without_recipe_literals": 197,
+                                            "expanded": 200})
         expected = {"NUMPY_FLIP/M", "modifier/AXIS/M"}
         for name, axis in (("flipud", 0), ("fliplr", 1)):
             recipe = self.recipes["fixed-axis-" + name]
@@ -121,8 +134,8 @@ class LedgerControls(unittest.TestCase):
             self.assertEqual(set(recipe["leaves"]), expected | {f"literal/Bool/scalar/{axis}"})
         self.assertEqual(set(result["leaves"]), expected | {"literal/Bool/scalar/0", "literal/Bool/scalar/1"})
         combined = self.data["conditional_flips_and_conjugate"]
-        self.assertEqual(combined["counts"], {"baseline": 203, "without_recipe_literals": 195,
-                                              "expanded": 198})
+        self.assertEqual(combined["counts"], {"baseline": 204, "without_recipe_literals": 196,
+                                              "expanded": 199})
         self.assertEqual(set(combined["targets"]), set(result["targets"]) | {"numpy_conjugate/M"})
         self.assertEqual(set(combined["leaves"]), set(result["leaves"]) | {"numpy_real/M"})
         self.assertEqual(self.recipes["conjugate-via-real"]["leaves"], ["numpy_real/M"])
@@ -163,14 +176,14 @@ class LedgerControls(unittest.TestCase):
         self.assertEqual(self.data["unions"]["reflected-comparison-dyads"], sorted(leaves))
         self.assertEqual(self.data["conditional_reflected_comparisons"], {
             "targets": sorted(targets), "leaves": sorted(leaves),
-            "counts": {"baseline": 203, "without_recipe_literals": 195, "expanded": 199},
+            "counts": {"baseline": 204, "without_recipe_literals": 196, "expanded": 200},
         })
         combined = self.data["conditional_named_delegations"]
         previous = self.data["conditional_flips_and_conjugate"]
         self.assertEqual(set(combined["targets"]), set(previous["targets"]) | targets)
         self.assertEqual(set(combined["leaves"]), set(previous["leaves"]) | leaves)
-        self.assertEqual(combined["counts"], {"baseline": 201, "without_recipe_literals": 193,
-                                              "expanded": 196})
+        self.assertEqual(combined["counts"], {"baseline": 202, "without_recipe_literals": 194,
+                                              "expanded": 197})
         for target in ("GREATER_EQUAL/M", "LESS_EQUAL/M"):
             self.assertEqual(self.targets[target]["proposal"], ledger.Status.RETAINED.value)
             self.assertNotIn(target, combined["targets"])
@@ -420,9 +433,9 @@ class LedgerControls(unittest.TestCase):
 
     def test_inventory_reconciliation(self):
         inventory = self.data["inventory"]
-        self.assertEqual(len(inventory["rows"]), 207)  # excludes four legend rows and topic rows
+        self.assertEqual(len(inventory["rows"]), 217)  # excludes four legend rows and topic rows
         self.assertEqual(inventory["disposition_counts"],
-                         {"host-only": 21, "matched": 177, "signature-differs": 8, "syntax-only": 1})
+                         {"host-only": 21, "matched": 193, "signature-differs": 2, "syntax-only": 1})
         self.assertEqual(set(inventory["parser_targets_absent_from_inventory"]),
                          {"CURTAIL/M", "NUMPY_AVERAGE/D", "modifier/DERIVATIVE/M", "modifier/DOT/D"})
 

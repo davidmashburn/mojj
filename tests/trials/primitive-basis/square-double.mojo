@@ -173,23 +173,23 @@ def contexts() raises:
     same(Expr["shape atop ((times reflex) bind plus)"].monad(bits), shape_of_atoms)
     same(Expr["shape atop ((plus reflex) bind plus)"].monad(bits), shape_of_atoms)
 
-    same(Expr["shape atop square"].dyad(bits, bits), shape_of_atoms)
-    same(Expr["shape atop double"].dyad(bits, bits), shape_of_atoms)
+    same(Expr["shape atop nand"].dyad(bits, bits), shape_of_atoms)
+    same(Expr["shape atop nor"].dyad(bits, bits), shape_of_atoms)
     same(Expr["shape atop (complement of and)"].dyad(bits, bits), vector_shape)
     same(Expr["shape atop (complement of or)"].dyad(bits, bits), vector_shape)
     same(Expr["shape atop (complement atop and)"].dyad(bits, bits), shape_of_atoms)
     same(Expr["shape atop (complement atop or)"].dyad(bits, bits), shape_of_atoms)
-    same(Expr["square"].dyad(Noun(3), empty), Noun(List[Bool]()))
-    same(Expr["double"].dyad(empty, Noun(3)), Noun(List[Bool]()))
+    same(Expr["nand"].dyad(Noun(3), empty), Noun(List[Bool]()))
+    same(Expr["nor"].dyad(empty, Noun(3)), Noun(List[Bool]()))
     with assert_raises(contains="Boolean operation requires values of 0 or 1"):
         _ = Expr["complement atop and"].dyad(Noun(3), empty)
     with assert_raises(contains="Boolean operation requires values of 0 or 1"):
         _ = Expr["complement atop or"].dyad(empty, Noun(3))
 
     with assert_raises(contains="nand has no empty insertion identity"):
-        _ = Expr["square insert"].monad(empty)
+        _ = Expr["nand insert"].monad(empty)
     with assert_raises(contains="nor has no empty insertion identity"):
-        _ = Expr["double insert"].monad(empty)
+        _ = Expr["nor insert"].monad(empty)
     with assert_raises(contains="Insert identity is unsupported for this verb"):
         _ = Expr["(complement of and) insert"].monad(empty)
     with assert_raises(contains="Insert identity is unsupported for this verb"):
@@ -226,8 +226,8 @@ def main() raises:
         for j in range(len(dyads)):
             ref left = dyads[i]
             ref right = dyads[j]
-            nands += Int(boolean["square", NAND_VIA_AND](left, right))
-            nors += Int(boolean["double", NOR_VIA_OR](left, right))
+            nands += Int(boolean["nand", NAND_VIA_AND](left, right))
+            nors += Int(boolean["nor", NOR_VIA_OR](left, right))
 
     assert_equal(squares, len(monads) - 16)
     assert_equal(doubles, len(monads) - 8)

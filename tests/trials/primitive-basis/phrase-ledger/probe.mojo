@@ -31,7 +31,7 @@ def main() raises:
         for i in range(1, len(ast.nodes)):
             var node = ast.nodes[i]
             print("N", fields[0], i, node.kind.code, node.a, node.b, node.c,
-                  ast.name_at(node.position), sep="\t")
+                  ast.name_at(node.position), node.role.code, sep="\t")
         for i in range(len(ast.numbers)):
             var number = ast.numbers[i]
             print("L", fields[0], i, number.kind.code, number.integer,

@@ -26,7 +26,7 @@ give indices `0 0 2`, as in the prior witness. No host map enters the phrase.
 
 The actual native implementation is `_replicate` in
 [arrays.mojo](../../../src/mojj/arrays.mojo), reached by `Copy.dyad` and by
-the synonymous CLI dyads `tally` and `copy`. With a
+the CLI dyads `#` and `copy`. With a
 nonnegative scalar Int64 count `c`:
 
 - A scalar source is one item, and the result is a **vector of length `c`**,
@@ -60,8 +60,8 @@ this is a **nine-leaf upper bound for the verified fragment**:
 | dyadic `gather` | Select complete source cells |
 
 The last seven meanings are the prior derivation's leaves. Monadic `tally`
-is a retained dependency, distinct from the target's dyadic `tally` meaning;
-calling the target by its `copy` alias would not derive it. There are four
+is a retained dependency, distinct from the dyadic `copy` target.
+Calling the target by its `#` alias would not derive it. There are four
 helper aliases and one result alias, no candidate literals, and no new word
 or modifier. Names, grouping, application, projections and `of` are free
 wiring. No minimality, performance, modifier-substitution or whole-word
@@ -114,7 +114,7 @@ The [parity audit](copy-scalar.py) uses the CLI's actual `expand_verbs`, checks
 the exact compiled `COPY_ITEMS`, count and index bodies, and audits the leaf
 spellings and absence of literals. The body parses as one dyadic verb with
 24 syntax nodes. The CLI trial has 13 source blocks and 39 displayed
-comparisons of the phrase, `tally` and `copy`; empty cases display shape.
+comparisons of the phrase, `#` and `copy`; empty cases display shape.
 CLI spellings `0` and `1` are Boolean literals; the typed replay explicitly
 uses Int64 counts, including zero and one.
 

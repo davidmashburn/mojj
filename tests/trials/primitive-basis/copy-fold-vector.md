@@ -99,8 +99,8 @@ The expanded spelling of the combined dyad exceeds the parser's
 This is a staged phrase. The exact typed replay is set up to invoke its
 three parsed stages directly. `records` invokes stitch,
 `residue insert` is a dyadic table, and `step insert` is a monadic
-reduction whose reshape and append do the copying. None invokes COPY
-or the dyadic tally alias. The two dotted NumPy operations supply
+reduction whose reshape and append do the copying. None invokes `copy`,
+`filter` or dyadic `#`. The two dotted NumPy operations supply
 integer prefix products and move the Bool count headers.
 
 Direct vector count cells and scalar or vector sources are the scope.
@@ -124,7 +124,7 @@ COPY comparisons, 393 count-header and payload probes, seven paired
 rejections and two raw-stitch collisions. It uses Mojo integer
 operations for extracting and decoding count bits and Mojo conditionals
 for detecting the seed. It uses production reshape for count validation
-and run construction, stitch for packing, head for padding and
+and run construction, stitch for packing, take for padding and
 extraction, and drop, append, laminate and `Insert` for folding. These
 checks cover the construction and its bit-preserving paths
 independently of executing the complete parsed phrase.

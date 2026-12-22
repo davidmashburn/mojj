@@ -10,15 +10,15 @@ inputs. The counting rules treat error text and modifier behavior separately.
 | --- | --- | --- | --- |
 | `square` monad | `times reflex` | dyadic `times` (1) | Whole-noun rank. Integer overflow names multiplication. |
 | `double` monad | `plus reflex` | dyadic `plus` (1) | Whole-noun rank. Integer overflow names addition. |
-| `square` dyad (NAND) | `complement of and` | monadic `complement`, dyadic `and` (2) | Whole-noun ranks. Empty insertion error text differs. |
-| `double` dyad (NOR) | `complement of or` | monadic `complement`, dyadic `or` (2) | Whole-noun ranks. Empty insertion error text differs. |
+| `nand` dyad | `complement of and` | monadic `complement`, dyadic `and` (2) | Whole-noun ranks. Empty insertion error text differs. |
+| `nor` dyad | `complement of or` | monadic `complement`, dyadic `or` (2) | Whole-noun ranks. Empty insertion error text differs. |
 
 The four direct definitions use five distinct leaves in total. `reflex` and
 `of` supply free wiring. All five leaves are retained in the illustrative
 ledger candidate, and there is no dependency on either valence of `square`
 or `double`. `or` uses the private `_nand` function, whose body expands to
 scalar `_not` and `_and` on validated bits. That private expansion introduces
-no dependency on the public `square` dyad.
+no dependency on the public `nand` dyad.
 [Phrase ledger](phrase-ledger/README.md) · [Boolean kernel](../../../src/mojj/predicates.mojo)
 
 ## Arithmetic monads
@@ -77,7 +77,7 @@ raise, with verb-specific and generic diagnostics respectively.
 [Composition](../../../src/mojj/verbs.mojo) · [Insertion identities](../../../src/mojj/predicates.mojo)
 
 Atom-rank `atop` and explicit `rank 0` have a shared obstruction. Native
-`3 square 0.0` and `3 double 0.0` reject the invalid `3`. With an empty
+`3 nand 0.0` and `3 nor 0.0` reject the invalid `3`. With an empty
 Float64 vector for the right argument, they return an empty Bool vector.
 `rank_dyad` at two atomic ranks calls its body on `(3, 0.0)` for the actual
 scalar pair and uses the same pair as the prototype on the empty frame.

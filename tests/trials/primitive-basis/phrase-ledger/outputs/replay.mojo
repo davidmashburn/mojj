@@ -146,7 +146,7 @@ def replay_mean_from_checked_copy_constructed_zero(controls: Noun, source: Noun)
     return env.lookup("quotient")
 
 def replay_copy_uniform_assembly(controls: Noun, source: Noun) raises -> Noun:
-    return Expr["((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)"].dyad(controls, source)
+    return Expr["((((times insert) of (2 bind take) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)"].dyad(controls, source)
 
 def replay_mean_from_bounded_denominator(controls: Noun, source: Noun) raises -> Noun:
     var env = Session()

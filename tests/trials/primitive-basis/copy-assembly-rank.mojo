@@ -15,7 +15,7 @@ from mojj.verbs import Tally
 
 # Expanded aliases from copy-assembly-rank.mojj.
 comptime BLOCKS = "((left reshape (laminate of right))) rank 0 _1"
-comptime DIRECT = "((((times insert) of (2 bind head) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)"
+comptime DIRECT = "((((times insert) of (2 bind take) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)"
 
 
 def same(actual: Noun, expected: Noun) raises:

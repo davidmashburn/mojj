@@ -92,6 +92,9 @@ Readable words and J symbols share one bounded grammar and typed verb model:
 comptime Symbols = jj.Expr["<strong>%:</strong> <ins>@:</ins> (<strong>+</strong><ins>/</ins> <strong>%</strong> <strong>#</strong>) <ins>@:</ins> <strong>*:</strong>"]
 var rms = Words.reduce(data)</code></pre>
 
+Check the [argument counts](docs/SYNTAX.md#vocabulary-and-valences) when switching spellings.
+With one input, `times` multiplies by one and `*` computes `sign`. With two inputs, both multiply.
+
 Bare verb sequences form J trains. `Expr["minus square"].apply(3.0)` is -6;
 `Expr["minus of square"].apply(3.0)` is -9. Composition requires `of` or `@:`.
 Mean is the derived fork `(+/ % #)`. An empty vector has sum and tally zero, so its mean is NaN.

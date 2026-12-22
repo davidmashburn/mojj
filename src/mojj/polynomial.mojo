@@ -6,7 +6,7 @@ so extraction can reject an intermediate that later cancellation would remove.
 """
 
 from ._float64 import _rounded_product
-from ._syntax import Kind, NumberKind, Part, Syntax, parse
+from ._syntax import Kind, NumberKind, Part, Syntax, WordRole, parse
 from ._verb_base import _checked_add, _checked_mul, _checked_sub
 from .nouns import Noun
 from .strings import Expr
@@ -127,7 +127,7 @@ struct _Expansion:
     def monad(mut self, index: Int, argument: List[Int]) raises -> List[Int]:
         var node = self.ast.nodes[index]
         var kind = node.kind
-        if kind == Kind.RIGHT or kind == Kind.LEFT or kind == Kind.PLUS:
+        if kind == Kind.RIGHT or kind == Kind.LEFT or kind == Kind.PLUS or node.role == WordRole.MULTIPLY:
             self.reserve(len(argument), node.position)
             return argument.copy()
         if kind == Kind.LITERAL or kind == Kind.CONSTANT:
@@ -179,6 +179,10 @@ struct CheckedPolynomial:
         var ast = parse(source, True)
         if ast.error != "":
             raise Error(ast.error)
+        if ast.part == Part.VERB:
+            ast.check_argument(ast.nodes[ast.root].bad_monad)
+            if ast.error != "":
+                raise Error(ast.error)
         var variable_ast = parse(variable, True)
         if variable_ast.error != "" or variable_ast.nodes[variable_ast.root].kind != Kind.NAME:
             raise Error("polynomial variable must be an unreserved scalar name")

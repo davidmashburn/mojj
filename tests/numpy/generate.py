@@ -17,7 +17,7 @@ import numpy as np
 NUMPY_VERSION = "2.5.5"
 FIXTURE_DIR = Path(__file__).resolve().parent
 PIPELINE_SOURCE = "numpy.sum axis 1 numpy.diff axis 1 (2 3 reshape 1.0 2.0 4.0 3.0 5.0 8.0) numpy.add 10.0 20.0 30.0"
-PIPELINE_DESCRIPTION = "monad(numpy.sum axis 1, monad(numpy.diff axis 1, dyad(numpy.add, dyad(shape-reshape, 2 3, 1.0 2.0 4.0 3.0 5.0 8.0), 10.0 20.0 30.0)))"
+PIPELINE_DESCRIPTION = "monad(numpy.sum axis 1, monad(numpy.diff axis 1, dyad(numpy.add, dyad(reshape, 2 3, 1.0 2.0 4.0 3.0 5.0 8.0), 10.0 20.0 30.0)))"
 
 
 class Operation(str, Enum):

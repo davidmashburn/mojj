@@ -1,4 +1,7 @@
-# Card B
+# Card B — historical paper contract
+
+This retained proposal is not the current language reference. Its rule for `<:`
+differs from the 22 December 2026 decision: the current glyph retains both roles.
 
 Use this reference without running code. Give a value (distinguish numbers from
 Booleans) or write **unsupported**. Name the operation and argument count of each

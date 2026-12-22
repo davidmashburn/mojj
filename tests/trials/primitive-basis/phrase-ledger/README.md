@@ -10,7 +10,7 @@ domains, limitations and inventory dispositions.
 ## Target and counting boundary
 
 The target population is the finite phrase vocabulary admitted by the parser
-at `b476752456eb136f9d955a9a43071402b1e30dab`, with callable verb and modifier
+in the sources hashed by the generated manifest, with verb and modifier
 valences split. This includes scientific words and retains `MATMUL/D` as its
 actual runtime operation, including backend-dependent bits. It excludes
 typed-only APIs, host-generated controls, CLI statement/worklist language and
@@ -27,24 +27,25 @@ The census reconciles as follows:
 | Population | Count | Reconciliation |
 | --- | ---: | --- |
 | Scientific dotted spellings | 121 | Actual `_scientific_names.mojo` entries, all tokenized |
-| Accepted verb/modifier spellings | 261 | 230 primitive + 26 modifier + 5 sugar spellings |
-| Primitive verb identities | 162 | Parser Kind, or registered scientific operation |
-| Primitive verb targets | 190 | Separate supported M/D arms; includes 4 free projections |
+| Accepted verb/modifier spellings | 262 | 231 primitive + 26 modifier + 5 sugar spellings |
+| Primitive verb identities | 163 | Parser operation, or registered scientific operation |
+| Primitive verb targets | 191 | Separate supported M/D arms; includes 4 free projections |
 | Modifier schemas / targets | 13 / 23 | Separate M/D applications; includes 6 free wiring arms |
 | Sugar targets | 7 | `sum` MD, `mean` MD, `sin` M, `cos` M, `dot` D |
-| All finite target rows | 220 | 190 + 23 + 7 |
-| Retained baseline leaves | 205 | 186 verb arms + 17 modifier arms + 2 concrete literals |
+| All finite target rows | 221 | 191 + 23 + 7 |
+| Retained baseline leaves | 206 | 187 verb arms + 17 modifier arms + 2 concrete literals |
 
-Aliases coalesce only when the parser selects the same operation. For example,
-`shape`, `reshape` and `$` all expose the same MD identity. Separately named
-parser operations remain distinct even if their implementations share a helper.
-This is a conservative syntactic count, not semantic independence.
+Spellings coalesce by operation and argument count. The parser probe records
+each node's WordRole. For example, `shape` and unary `$` share one target,
+while `reshape` and dyadic `$` share another. Unary `*` and `sign` select
+`SIGN/M`. Unary `times` multiplies by integer one and counts separately as
+`TIMES/M`. Both multiplication spellings select `TIMES/D` with two arguments.
+The count is syntactic and makes no claim of semantic independence.
 
-The 207 inventory **word** rows reconcile to 177 matching signatures, 8
+The 217 inventory **word** rows reconcile to 193 matching signatures, 2
 signature differences, 21 host-only rows and 1 syntax-only `cap` row. Four
-legend rows and the basis-wide topic rows are outside that population. Six of
-the differences are narrower labels for aliases whose parser exposes both
-arms. The other two are `curtail` (inventory D, implementation M) and
+legend rows and the basis-wide topic rows are outside that population.
+The differences are `curtail` (inventory D, implementation M) and
 `numpy.average` (inventory M, implementation MD). The inventory omits four
 actual targets: `CURTAIL/M`, `NUMPY_AVERAGE/D`, `modifier/DERIVATIVE/M`, and
 `modifier/DOT/D`.
@@ -90,10 +91,10 @@ exercises application to the actual cell body.
 
 ## Candidate and coverage
 
-Withholding both arms of square, double, tally and transpose leaves **197**
+Withholding square/NAND, double/NOR, tally/copy and both transpose arms leaves **198**
 baseline leaves. The union of retained leaves and the eight-arm experiment's
 regular witnesses, including every alternative and its rank adapter, has
-**201** enumerated leaves. It adds Bool scalar `0`, Bool vector `[0,0]`,
+**202** enumerated leaves. It adds Bool scalar `0`, Bool vector `[0,0]`,
 the shared Float64 rank vector `[∞,1,∞]` written `_ 1 _`, and uniform
 copy's Int64 rank vector `[0,-1]` written `0 _1`. The new constructed-zero
 alternatives use append D and the Bool scalar `0` already in this union.
@@ -102,7 +103,7 @@ The older stages remain in the menu and still bill the Bool vector.
 | Target | Recorded evidence | Outstanding boundary |
 | --- | --- | --- |
 | Square and double M | One billed leaf each for reflex direct calls. Two each with atomic monadic rank via `bind plus`. | Overflow diagnostics, parser depth, and typed `ArrayGrad` for square. |
-| Square and double D | Two billed leaves each for direct Boolean outcomes. | Composition changes operand rank. Atomic rank lift can validate a prototype even where the native dyad has no pairs. |
+| NAND and NOR | Two billed leaves each for direct Boolean outcomes. | Composition changes operand rank. Atomic rank lift can validate a prototype even where the native dyad has no pairs. |
 | Tally M and mean M | Five and seven leaves, certified for canonical dense monadic numeric evaluation and monadic rank. The mean certificate resolves the tally dependency in that scope. | Parser depth, expression descriptions and extra rank allocations still distinguish substitution. Exceptional optimizer-path checks use the pinned arm64 macOS build. |
 | Copy D | Checked copy uses 25 staged leaves or 24 with constructed zero, plus two rank leaves. A callable 12-leaf [uniform-copy phrase](../copy-assembly-rank.md) uses ranked assembly. | Checked copy can exceed the logical Int64 position byte bound for a Bool result. Uniform copy relies on equal converted counts, representable sizes and rank allocation. Padding, empty prototypes and cell descriptors limit its use. |
 | Mean D | The [mean-specific denominator](../mean-dyad-bounded.md) uses 23 leaves with either zero shape. The complete staged body uses 25 and the denominator rank adds two. The ranked checked-copy mean uses 29 or 28 with constructed zero. | The Float64 result bounds the logical Int64 scan and position sizes on successful native calls. List capacity doubling can exceed signed byte arithmetic. The typed fork applies rank only to the denominator. A single callable source substitution remains open. |
@@ -159,9 +160,9 @@ and the separate typed adapter model support the two distinct claims.
 
 | Population | Delegations off | Both fixed-axis flips | Flips and conjugate | Reflected pair only | All five |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Baseline | 205 | 204 | 203 | 203 | 201 |
-| Retained before recipe literals | 197 | 196 | 195 | 195 | 193 |
-| Expanded witnesses and adapters | 201 | 199 | 198 | 199 | 196 |
+| Baseline | 206 | 205 | 204 | 204 | 202 |
+| Retained before recipe literals | 198 | 197 | 196 | 196 | 194 |
+| Expanded witnesses and adapters | 202 | 200 | 199 | 200 | 197 |
 
 The first two populations gain Bool `0` from the fixed-axis forms. The
 expanded population already contains it. All five targets remain retained

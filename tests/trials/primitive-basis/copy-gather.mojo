@@ -10,7 +10,7 @@ comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table)
 
 def check(counts: List[Int], source: Noun) raises:
     var actual = Expr[COPY_ITEMS].dyad(Noun(counts.copy()), source)
-    var native = Expr["tally"].dyad(Noun(counts.copy()), source)
+    var native = Expr["copy"].dyad(Noun(counts.copy()), source)
     var dims = source.dims()
     var total = 0
     for n in counts:
@@ -44,7 +44,7 @@ def check_outside_domain(counts: List[Int], rows: List[Int], expected: Int, diag
     assert_equal(actual.dims(), List[Int]([1]))
     assert_equal(actual.int_values, List[Int]([expected]))
     try:
-        _ = Expr["tally"].dyad(Noun(counts.copy()), source)
+        _ = Expr["copy"].dyad(Noun(counts.copy()), source)
     except e:
         assert_true(diagnostic in String(e))
         return
@@ -79,4 +79,4 @@ def main() raises:
     check_outside_domain([1, 0], [10, 20, 30], 10, "lengths disagree")
     check_outside_domain([-1, 2], [10, 20], 20, "nonnegative")
     assert_equal(checks, 1089)
-    print(checks, "count-vector copies match native tally and direct row repetition")
+    print(checks, "count-vector copies match native copy and direct row repetition")

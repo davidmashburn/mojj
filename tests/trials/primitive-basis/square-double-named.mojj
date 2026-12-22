@@ -6,7 +6,7 @@ norViaAnd is ((complement of leftBit) and (complement of rightBit))
 
 source is 2 2 reshape 1.000000000000001 _0.0 1.0 0.0
 0 1 norViaAnd source
-0 1 double source
+0 1 +: source
 
 source is 2 2 reshape 1.000000000000001 _0.0 _0.0 1.0
 source norViaAnd 0 1
@@ -22,4 +22,4 @@ source nor 3
 
 source is 1 0 1
 norViaAnd insert source
-double insert source
+nor insert source
