@@ -1,0 +1,40 @@
+"""Compare static and dynamic shapes at the public and typed boundaries."""
+
+from std.math import inf, isnan
+from std.memory import bitcast
+from std.testing import assert_equal, assert_raises, assert_true
+from mojj import Expr
+from fixed import Generic, SquareMean
+
+
+def check[n: Int](values: List[Float64]) raises:
+    comptime Known = SquareMean[DType.float64, 1, n]
+    comptime Dynamic = SquareMean[DType.float64, 1]
+    comptime assert Known.output_rank == 0 and Known.mapped_rank == 1
+    comptime assert Known.element == DType.float64
+    var expected = Expr["mean of square"].reduce(values)
+    for result in [Known.evaluate(values), Dynamic.evaluate(values), Generic.evaluate(values)]:
+        if n == 0:
+            assert_true(isnan(result) and isnan(expected))
+        else:
+            assert_equal(bitcast[DType.uint64](result), bitcast[DType.uint64](expected))
+
+
+def main() raises:
+    check[0]([])
+    check[1]([-0.0])
+    check[3]([1., 2., 3.])
+    # Fusing the first product into the addition raises the mean by 2.
+    var witness: List[Float64] = [134217729., 1.25]
+    assert_equal(Expr["mean of square"].reduce(witness), Float64(9007199388958720))
+    check[2](witness)
+    check[4]([134217728., 1., 1., 1.])
+    check[4]([1., 1., 1., 134217728.])
+    check[5]([0.1, -0.2, 0.3, -0.4, 0.5])
+    check[2]([inf[DType.float64](), -inf[DType.float64]()])
+    check[2]([bitcast[DType.float64](UInt64(0x7ff8000000000042)), 1.])
+    check[2]([5e-324, 1.e308])
+    check[4096](List[Float64](length=4096, fill=0.375))
+    with assert_raises(contains="declared vector extent"):
+        _ = SquareMean[DType.float64, 1, 3].evaluate([1., 2.])
+    print("11 shape cases and mismatched extent passed")
