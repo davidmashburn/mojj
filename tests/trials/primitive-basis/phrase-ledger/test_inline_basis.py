@@ -3,6 +3,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 import unittest
 
+from obstructions import HERE, split
 from inline_basis import (
     CASES, Valence, arms, compare, described_arms, report, with_contexts, with_descriptions,
 )
@@ -13,6 +14,19 @@ class InlineChecks(unittest.TestCase):
         menu, free = arms()
         self.assertEqual(len(menu), 191)
         self.assertEqual(free, {"LEFT/M", "RIGHT/M", "LEFT/D", "RIGHT/D"})
+
+    def test_obstruction_parts(self):
+        source = (HERE.parent / "primitive-obstructions.mojo").read_text()
+        menu, _ = arms()
+        parts = list(split(source, menu))
+        self.assertEqual([part.count("](matrix)") for part in parts], [48, 48, 48, 47])
+        prefix = source[:source.index('    monad["')]
+        for part in parts:
+            self.assertTrue(part.startswith(prefix))
+        self.assertEqual(prefix + "".join(p[len(prefix):] for p in parts), source)
+        broken = source.replace('    dyad["and"]', '    unexpected()\n    dyad["and"]')
+        with self.assertRaisesRegex(ValueError, "contiguous census"):
+            list(split(broken, menu))
 
     @staticmethod
     def row(word, rank="0", outcome="Int[] 1"):

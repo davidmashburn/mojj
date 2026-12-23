@@ -2,7 +2,7 @@
 
 The December 23 replay uses the English argument restrictions. The
 [generated ledger](outputs/ledger.md) covers 221 targets and 206 baseline
-leaves. The 33 Python tests reconcile all 132 monadic and 59 dyadic primitive
+leaves. The 34 Python tests reconcile all 132 monadic and 59 dyadic primitive
 arms. The [selection audit](../phrase-selection/README.md) checks a separate
 pin for each menu.
 

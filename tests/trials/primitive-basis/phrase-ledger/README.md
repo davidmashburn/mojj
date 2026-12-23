@@ -181,7 +181,14 @@ still selects that primitive's operation.
 [Native checks](../primitive-obstructions.mojo) exercise the depth boundary
 and eliminate the depth-zero candidates. [The census check](test_ledger.py)
 matches the tested spellings to all 132 monadic and 59 dyadic primitive
-arms, once each. Let `A` be a 2-by-3 Int64 matrix filled with 3.
+arms, once each. The [split runner](obstructions.py) compiles at most 48
+arms at a time in both floating-point modes. Each part repeats the shared
+setup and only the last includes the trailing controls. A [reconstruction
+test](test_inline_basis.py) checks that concatenating the four bodies
+reproduces the original source in order. Use this runner when a single
+compiler invocation strains memory.
+
+Let `A` be a 2-by-3 Int64 matrix filled with 3.
 
 * Square and `numpy.square` return matrices of nines of the original
   shape. On Int64 minimum, square rejects overflow while `numpy.square`
@@ -362,7 +369,7 @@ python3 -B tests/trials/primitive-basis/phrase-ledger/inline_basis.py
 python3 -B tests/trials/primitive-basis/phrase-ledger/mean_inline.py
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/tally-mean.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/square-double.mojo
-pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/primitive-obstructions.mojo
+pixi run --locked python3 -B tests/trials/primitive-basis/phrase-ledger/obstructions.py
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose_basis_cells.mojo
 pixi run python3 -B tests/trials/primitive-basis/transpose-axis-order-check.py
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-axis-order.mojo
