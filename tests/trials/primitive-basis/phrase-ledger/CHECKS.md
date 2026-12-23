@@ -1,6 +1,10 @@
 # Observed checks and artifact manifest
 
-These historical results predate the English argument restrictions. For current counts see the [generated ledger](outputs/ledger.md).
+The December 23 replay uses the English argument restrictions. The
+[generated ledger](outputs/ledger.md) covers 221 targets and 206 baseline
+leaves. The 26 Python tests reconcile all 132 monadic and 59 dyadic primitive
+arms. The [selection audit](../phrase-selection/README.md) checks a separate
+pin for each menu. The tables below record earlier observations.
 
 The December 21, 2026 update uses the pinned arm64 macOS toolchain.
 Earlier trial results below come from the December 13 review.
@@ -15,7 +19,7 @@ manifest to identify the exact sources.
 | Census and native replay controls | `test_ledger.py`, `controls.mojo` |
 | Complete target census and recipe bills | [ledger.json](outputs/ledger.json), [ledger.md](outputs/ledger.md) |
 | 962 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |
-| Compiled phrase replay generated from the billed recipes | `outputs/replay.mojo` |
+| Replay source generated from the billed recipes | `outputs/replay.mojo` |
 | Reproduction manifest (95 source and five output hashes) | [manifest.json](outputs/manifest.json) |
 
 | Check | Observed result | Evidence |
@@ -32,7 +36,10 @@ manifest to identify the exact sources.
 | Historical short copy sweep | 1,089 count-vector cases and two invalid-count counterexamples | [Copy control log](copy-controls.log) |
 
 The following companion results are historical evidence. The December 21
-change did not rerun this entire set.
+change did not rerun this entire set. Generating replay source does not
+execute every recipe. The [constructed-zero copy and mean drivers](../copy-literal.md#domain-and-reproduction)
+exercise the typed rank wrappers. The [reflected comparison model](../comparison-reflect.md#reproduce)
+checks the comparison recipes separately.
 
 | Unit | Observed evidence | Scope |
 | --- | --- | --- |

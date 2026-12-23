@@ -1,0 +1,103 @@
+import copy
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+import check_selection as audit
+
+
+class SelectionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.snapshot = audit.SNAPSHOTS["current"]
+        source, _ = audit.ledger_bytes(None, cls.snapshot)
+        if sha256(source).hexdigest() != cls.snapshot.digest:
+            raise ValueError("current ledger digest drift")
+        cls.data = json.loads(source)
+        cls.inputs = audit.census(cls.data, cls.snapshot)
+
+    def solve(self, profile, mode="off", lock=False):
+        return audit.solve(*self.inputs, self.snapshot.profiles[profile],
+                           self.snapshot.delegations[mode], lock,
+                           self.snapshot.matched_denominators)
+
+    def assignments(self, result):
+        return [result["fixed_choices"] | entry["variable_choices"] for entry in result["optima"]]
+
+    def test_certified_menu_matches_ledger(self):
+        certified = {r["id"] for r in self.data["recipes"] if r.get("value_certified")}
+        self.assertEqual(self.snapshot.profiles["certified-with-fallbacks"].recipes, certified)
+        result = self.solve("certified-with-fallbacks")
+        self.assertEqual((result["minimum"], len(result["optima"])), (203, 2))
+        self.assertEqual({a["TRANSPOSE/M"] for a in self.assignments(result)},
+                         {"native", "transpose-packed-callable"})
+
+    def test_staged_minimum_preserves_exact_checked_pairs(self):
+        literal = self.solve("staged-literal")
+        self.assertEqual((literal["minimum"], len(literal["optima"])), (201, 2))
+        for assignment in self.assignments(literal):
+            self.assertEqual((assignment["TALLY/D"], assignment["mean/D"]),
+                             ("checked-copy", "mean-from-checked-copy"))
+        matched = self.solve("staged-matched")
+        self.assertEqual((matched["assignments"], matched["eligible"],
+                          matched["denominator_pair_rejected"], matched["minimum"]), (24, 4, 4, 200))
+        self.assertEqual({a["TRANSPOSE/M"] for a in self.assignments(matched)},
+                         {"transpose-packed", "transpose-gather-monad"})
+        for assignment in self.assignments(matched):
+            self.assertEqual((assignment["TALLY/D"], assignment["mean/D"]),
+                             ("checked-copy-constructed-zero", "mean-from-checked-copy-constructed-zero"))
+        for item in literal["optima"]:
+            self.assertIn("literal/Bool/vector[2]/0,0", item["added"])
+        for item in matched["optima"]:
+            self.assertNotIn("literal/Bool/vector[2]/0,0", item["added"])
+
+    def test_guarded_denominator_and_copy_have_distinct_drivers(self):
+        result = self.solve("recorded")
+        self.assertEqual((result["eligible"], result["minimum"], len(result["optima"])), (1920, 198, 144))
+        self.assertEqual({(a["TALLY/D"], a["mean/D"]) for a in self.assignments(result)}, {
+            ("checked-copy-constructed-zero", "mean-from-checked-copy-constructed-zero"),
+            ("checked-copy-constructed-zero", "mean-from-bounded-denominator-constructed-zero"),
+            ("count-vector-copy", "mean-from-bounded-denominator-constructed-zero"),
+        })
+
+    def test_named_and_inline_reflection_have_separate_choices(self):
+        direct = self.solve("direct-with-fallbacks", "comparisons")
+        self.assertEqual((direct["minimum"], len(direct["optima"])), (199, 8))
+        self.assertEqual({a["GREATER/D"] for a in self.assignments(direct)},
+                         {"greater-via-reflected-less", "greater-named-reflection"})
+        whole = self.solve("whole-with-fallbacks", "comparisons")
+        self.assertEqual((whole["minimum"], len(whole["optima"])), (204, 1))
+        assignment = self.assignments(whole)[0]
+        self.assertEqual(assignment["GREATER_EQUAL/M"], "native")
+        self.assertEqual(assignment["GREATER_EQUAL/D"], "greater-equal-named-reflection")
+        locked = self.solve("whole-with-fallbacks", "comparisons", lock=True)
+        self.assertEqual((locked["minimum"], locked["valence_lock_rejected"]), (205, 2))
+        self.assertEqual(self.assignments(locked)[0]["GREATER_EQUAL/D"], "native")
+
+    def test_census_fails_closed_for_changed_classifications(self):
+        for recipe_id, field, value, diagnostic in (
+            ("copy-uniform-assembly", "id", "future-copy", "unclassified or missing recipes"),
+            ("mean-from-checked-copy-constructed-zero", "extends", "checked-copy", "matched denominator drift"),
+            ("greater-named-reflection", "reach", "direct-call", "reflection classification drift"),
+        ):
+            with self.subTest(recipe=recipe_id, field=field):
+                changed = copy.deepcopy(self.data)
+                next(row for row in changed["recipes"] if row["id"] == recipe_id)[field] = value
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    audit.census(changed, self.snapshot)
+
+    def test_wrong_ledger_and_snapshot_specific_mode_fail_closed(self):
+        command = [sys.executable, "-B", str(Path(audit.__file__).resolve()), "--snapshot", "current"]
+        bad_bytes = subprocess.run(command + ["--ledger", "-"], input=b"{}", capture_output=True)
+        self.assertEqual(bad_bytes.returncode, 2)
+        self.assertIn(b"reviewed ledger expected", bad_bytes.stderr)
+        bad_mode = subprocess.run(command + ["--delegations", "flips"], capture_output=True)
+        self.assertEqual(bad_mode.returncode, 2)
+        self.assertIn(b"invalid delegations", bad_mode.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -73,7 +73,7 @@
     "tests/trials/primitive-basis/numpy-average-mean.md": "2d96c8bee0ffd40e4fd0c429b0e37ecd1741636ada0e2fd32535d8ed99cbe769",
     "tests/trials/primitive-basis/numpy-average-mean.mojj": "ac4cef8d737f911aed52ef1410a93a7f73fc6dce29d0a8f2c0ef9d1b01a106a4",
     "tests/trials/primitive-basis/numpy-average-mean.mojo": "5466feb9a6b2fb9b00df1d7796bf8c93f3cc8392a89ec18d1e988af2337f76d9",
-    "tests/trials/primitive-basis/phrase-ledger/README.md": "a08460cf15abda49b956deaad3a9bca4fe4693df258f7ee0984f04ff43ba83f5",
+    "tests/trials/primitive-basis/phrase-ledger/README.md": "0dc9206aa8c1e0a6a96a60c17d128f1d16d9001dc5c6b7172f629879df0bdd13",
     "tests/trials/primitive-basis/phrase-ledger/controls.mojo": "001a7b69d8faebc564d54cb08d3513e464bdea739ea805f9790096a3867847a5",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "e35e0c82c628c8be419e7abb54483406537c3675b98f608168e1e593bf058063",
     "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "ce5a5bfa04f584c8421c2d9b9163c855d704019c6636d212a243f5e862e75f8c",

@@ -151,8 +151,8 @@ recipe union.
 The ledger resolves the constructed-zero stages through the transformation
 used by the [trial runner](../copy-literal.py) at `55ed07a`. In the guarded
 denominator, append D replaces the Bool vector and leaves the standalone bill
-at 23. The separate [selection audit](../phrase-selection/README.md) still
-enumerates minima on its `3470d06` pin. On that historical staged menu the
+at 23. The separate [selection audit](../phrase-selection/README.md) compares
+the current menu with the historical `3470d06` pin. On that historical staged menu the
 [constructed-zero trial](../copy-literal.md) reports 199, 197 and 196
 if both chosen bodies switch, for delegations off, flips, and flips plus
 conjugation respectively. The current all-witness union and its conditional

@@ -17,6 +17,10 @@ import sys
 LEDGER_REVISION = "3470d06606b6db0fc209a8fca6ff8854611cad33"
 LEDGER_PATH = Path("tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json")
 SOURCE_SHA256 = "7e863dfc847ae0979cc793d3a04a1930cd4fb3c621f3c35f1bac162bc25c7b60"
+CURRENT_REVISION = "d47d13102d9c6baba411568444935ff2ac96f811"
+CURRENT_SHA256 = "7a10f3c22c84b1d78fb650a666b266e19311dcab47c6868223eddacccf909287"
+HISTORICAL_SNAPSHOT = "historical"
+CURRENT_SNAPSHOT = "current"
 
 NATIVE = "native"
 FREE_WIRING = "free wiring"
@@ -42,6 +46,24 @@ HISTORICAL_STAGED = ATOMIC_MONADS | DIRECT_DYADS | set(SHARED_TALLY_PAIRS.values
 MEAN_TALLY = {"mean/M": "TALLY/M", "mean/D": "TALLY/D"}
 FLIPS = {"fixed-axis-fliplr", "fixed-axis-flipud"}
 NAMED = FLIPS | {"conjugate-via-real"}
+HISTORICAL_REGULAR = HISTORICAL_STAGED | {
+    "square-reflex", "double-reflex", "leading-count", "count-vector-copy",
+    "transpose-gather", "transpose-take", "transpose-numpy-alias",
+}
+CONSTRUCTED_COPY = "checked-copy-constructed-zero"
+CONSTRUCTED_MEAN = "mean-from-checked-copy-constructed-zero"
+GUARDED_MEANS = {
+    "mean-from-bounded-denominator", "mean-from-bounded-denominator-constructed-zero",
+}
+DIRECT_REFLECTIONS = {
+    "greater-named-reflection": "greater-via-reflected-less",
+    "greater-equal-named-reflection": "greater-equal-via-reflected-less-equal",
+}
+CERTIFIED_MONADS = DENSE_MONADIC | ATOMIC_MONADS | {"transpose-packed-callable"}
+CURRENT_REGULAR = CERTIFIED_MONADS | HISTORICAL_REGULAR | GUARDED_MEANS | set(DIRECT_REFLECTIONS.values()) | {
+    CONSTRUCTED_COPY, CONSTRUCTED_MEAN, "copy-uniform-assembly",
+}
+MATCHED_DENOMINATORS = {"mean-from-checked-copy": "checked-copy", CONSTRUCTED_MEAN: CONSTRUCTED_COPY}
 
 
 @dataclass(frozen=True)
@@ -67,6 +89,42 @@ PROFILES = {
     "whole-with-fallbacks": Profile(set()),
 }
 DELEGATIONS = {"off": set(), "flips": FLIPS, "all": NAMED}
+CURRENT_PROFILES = {
+    "recorded": Profile(CURRENT_REGULAR, withhold=True),
+    "staged-literal": PROFILES["historical-staged"],
+    "staged-matched": Profile(HISTORICAL_STAGED | {CONSTRUCTED_COPY, CONSTRUCTED_MEAN}, withhold=True),
+    "checked-with-fallbacks": Profile(DENSE_MONADIC | set(MATCHED_DENOMINATORS)
+                                      | set(MATCHED_DENOMINATORS.values())),
+    "direct-with-fallbacks": Profile(CERTIFIED_MONADS | DIRECT_DYADS
+                                     | set(DIRECT_REFLECTIONS.values())),
+    "monadic-rank-with-fallbacks": Profile(CERTIFIED_MONADS),
+    "certified-with-fallbacks": Profile(CERTIFIED_MONADS),
+    "whole-with-fallbacks": PROFILES["whole-with-fallbacks"],
+}
+CURRENT_DELEGATIONS = {
+    "off": set(),
+    "flips-and-conjugate": NAMED,
+    "comparisons": set(DIRECT_REFLECTIONS),
+    "all": NAMED | DIRECT_REFLECTIONS.keys(),
+}
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    revision: str
+    digest: str
+    profiles: dict[str, Profile]
+    delegations: dict[str, set[str]]
+    regular: set[str]
+    matched_denominators: dict[str, str]
+
+
+SNAPSHOTS = {
+    HISTORICAL_SNAPSHOT: Snapshot(LEDGER_REVISION, SOURCE_SHA256, PROFILES, DELEGATIONS,
+                                  HISTORICAL_REGULAR, {}),
+    CURRENT_SNAPSHOT: Snapshot(CURRENT_REVISION, CURRENT_SHA256, CURRENT_PROFILES, CURRENT_DELEGATIONS,
+                               CURRENT_REGULAR, MATCHED_DENOMINATORS),
+}
 
 
 @dataclass(frozen=True)
@@ -86,9 +144,12 @@ def indexed(rows):
     return result
 
 
-def census(data):
+def census(data, snapshot):
     targets = indexed(data["targets"])
     recipes = indexed(data["recipes"])
+    named = set().union(*snapshot.delegations.values())
+    require(set(recipes) == snapshot.regular | named,
+            f"unclassified or missing recipes: {sorted(set(recipes) ^ (snapshot.regular | named))}")
     baseline = frozenset(data["baseline_leaves"])
     historical = {
         key for key, row in targets.items()
@@ -117,14 +178,24 @@ def census(data):
         mean_leaves = set(recipes[SHARED_TALLY_PAIRS[mean]]["leaves"])
         require(tally_leaves <= mean_leaves and tally not in mean_leaves,
                 f"inline tally bill drift: {mean}")
-    historical_union = set(baseline - historical)
-    for recipe in recipes.values():
-        if recipe["id"] not in NAMED:
-            historical_union.update(recipe["leaves"])
-    require(historical_union == set(data["proposal_leaves"]), "expanded proposal drift")
-    require({r["id"] for r in recipes.values() if r.get("conditional")} == NAMED,
+    witness_union = set(baseline - historical)
+    for name in snapshot.regular:
+        witness_union.update(recipes[name]["leaves"])
+    require(witness_union == set(data["proposal_leaves"]), "expanded proposal drift")
+    require({r["id"] for r in recipes.values() if r.get("conditional")} == named,
             "conditional recipe drift")
-    require(HISTORICAL_STAGED <= recipes.keys(), "reviewed recipe missing")
+    for mean_name, copy_name in snapshot.matched_denominators.items():
+        mean, copy = recipes[mean_name], recipes[copy_name]
+        require((mean["target"], copy["target"]) == ("mean/D", "TALLY/D")
+                and mean["extends"] == copy_name and mean["adapter_leaves"] == copy["adapter_leaves"]
+                and set(mean["leaves"]) == set(copy["leaves"]) | {"DIVIDE/D", "modifier/INSERT/D"},
+                f"matched denominator drift: {mean_name}")
+    for name in named & DIRECT_REFLECTIONS.keys():
+        shell, inline = recipes[name], recipes[DIRECT_REFLECTIONS[name]]
+        require(shell["conditional"] == "reflected-comparison"
+                and shell["reach"] == "named-dyadic-arm" and inline["reach"] == "direct-call"
+                and shell["target"] == inline["target"] and shell["leaves"] == inline["leaves"],
+                f"reflection classification drift: {name}")
     return targets, recipes, baseline, historical
 
 
@@ -143,7 +214,7 @@ def menus(targets, recipes, historical, profile, named):
             require(disposition == SYNTAX_EXPANDED, f"unknown baseline disposition for {key}")
             options.append(Choice(RAW_SUGAR, frozenset(row["leaves"])))
         for name in row["recipes"]:
-            if name in NAMED:
+            if recipes[name].get("conditional"):
                 allowed = name in named
             else:
                 allowed = profile.recipes is None or name in profile.recipes
@@ -197,8 +268,10 @@ def tied_native_arms(selection, targets):
     return all(len(values) == 1 for values in activity.values())
 
 
-def solve(targets, recipes, baseline, historical, profile, delegation, lock_valences=False):
-    choices = menus(targets, recipes, historical, profile, DELEGATIONS[delegation])
+def solve(targets, recipes, baseline, historical, profile, named, lock_valences=False,
+          matched_denominators=None):
+    matched_denominators = matched_denominators or {}
+    choices = menus(targets, recipes, historical, profile, named)
     empty = sorted(target for target, options in choices.items() if not options)
     if empty:
         blocked_mean = {
@@ -214,6 +287,8 @@ def solve(targets, recipes, baseline, historical, profile, delegation, lock_vale
     variable = sorted(set(choices) - fixed.keys())
     stats = dict.fromkeys(("assignments", "raw_mean_rejected", "valence_lock_rejected",
                            "cycles", "eligible"), 0)
+    if matched_denominators:
+        stats["denominator_pair_rejected"] = 0
     minima = []
     minimum = float("inf")
     for picked in product(*(choices[target] for target in variable)):
@@ -224,6 +299,10 @@ def solve(targets, recipes, baseline, historical, profile, delegation, lock_vale
             for mean, tally in MEAN_TALLY.items()
         ):
             stats["raw_mean_rejected"] += 1
+            continue
+        required_copy = matched_denominators.get(selection["mean/D"].name)
+        if required_copy and selection["TALLY/D"].name != required_copy:
+            stats["denominator_pair_rejected"] += 1
             continue
         if lock_valences and not tied_native_arms(selection, targets):
             stats["valence_lock_rejected"] += 1
@@ -280,7 +359,7 @@ def check_controls(targets, recipes, baseline, historical):
     require(expand(loop)["A/M"] == {"B/D"}, "native terminal control failed")
 
 
-def ledger_bytes(path):
+def ledger_bytes(path, snapshot):
     if path == "-":
         return sys.stdin.buffer.read(), "stdin"
     if path is not None:
@@ -289,57 +368,78 @@ def ledger_bytes(path):
     local = root / LEDGER_PATH
     if local.is_file():
         source = local.read_bytes()
-        if sha256(source).hexdigest() == SOURCE_SHA256:
+        if sha256(source).hexdigest() == snapshot.digest:
             return source, str(LEDGER_PATH)
-    revision_path = f"{LEDGER_REVISION}:{LEDGER_PATH.as_posix()}"
+    revision_path = f"{snapshot.revision}:{LEDGER_PATH.as_posix()}"
     source = subprocess.check_output(["git", "show", revision_path], cwd=root)
     return source, revision_path
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshot", choices=SNAPSHOTS, default=HISTORICAL_SNAPSHOT,
+                        help="reviewed recipe menu (default: historical)")
     parser.add_argument("--ledger", metavar="PATH", help="pinned ledger bytes from a file or '-'")
-    parser.add_argument("--profile", choices=PROFILES, action="append")
-    parser.add_argument("--delegations", choices=DELEGATIONS, action="append")
+    parser.add_argument("--profile", action="append", metavar="NAME",
+                        help="; ".join(f"{name}: {', '.join(menu.profiles)}" for name, menu in SNAPSHOTS.items()))
+    parser.add_argument("--delegations", action="append", metavar="MODE",
+                        help="; ".join(f"{name}: {', '.join(menu.delegations)}" for name, menu in SNAPSHOTS.items()))
     parser.add_argument("--lock-valences", action="store_true")
     parser.add_argument("--json", action="store_true", help="all optimal selections and their bills")
     args = parser.parse_args()
+    snapshot = SNAPSHOTS[args.snapshot]
+    profiles = args.profile or snapshot.profiles
+    modes = args.delegations or snapshot.delegations
+    for label, selected, available in (("profile", profiles, snapshot.profiles),
+                                       ("delegations", modes, snapshot.delegations)):
+        for name in selected:
+            if name not in available:
+                parser.error(f"invalid {label} {name!r} for {args.snapshot}; choose from {', '.join(available)}")
     try:
-        source, origin = ledger_bytes(args.ledger)
+        source, origin = ledger_bytes(args.ledger, snapshot)
     except (OSError, subprocess.CalledProcessError) as error:
         parser.error(f"cannot read the reviewed ledger: {error}")
     digest = sha256(source).hexdigest()
-    if digest != SOURCE_SHA256:
-        parser.error(f"reviewed ledger expected {SOURCE_SHA256}, got {digest}")
+    if digest != snapshot.digest:
+        parser.error(f"reviewed ledger expected {snapshot.digest}, got {digest}")
     data = json.loads(source)
-    targets, recipes, baseline, historical = census(data)
+    targets, recipes, baseline, historical = census(data, snapshot)
     check_controls(targets, recipes, baseline, historical)
     results = {}
-    for profile, mode in product(args.profile or PROFILES, args.delegations or DELEGATIONS):
+    for profile, mode in product(profiles, modes):
         results[f"{profile}/{mode}"] = solve(
-            targets, recipes, baseline, historical, PROFILES[profile], mode, args.lock_valences
+            targets, recipes, baseline, historical, snapshot.profiles[profile],
+            snapshot.delegations[mode], args.lock_valences, snapshot.matched_denominators
         )
+    is_current = args.snapshot == CURRENT_SNAPSHOT
     if args.json:
-        print(json.dumps({
-            "sha256": digest, "ledger_revision": LEDGER_REVISION,
+        report = {
+            "sha256": digest, "ledger_revision": snapshot.revision,
             "targets": len(targets), "baseline": len(baseline),
             "historically_withheld": sorted(historical),
             "historical_whole_gaps": data["unresolved_proposal_targets"],
             "historical_value_gaps": data["unresolved_value_targets"],
             "lock_valences": args.lock_valences, "results": results,
-        }, indent=2))
+        }
+        if is_current:
+            report["recipes"] = len(recipes)
+        print(json.dumps(report, indent=2))
         return
     print(f"{digest}  {origin}")
-    print(f"{len(targets)} targets, baseline {len(baseline)}; valence lock {args.lock_valences}")
+    counts = f"{len(targets)} targets"
+    if is_current:
+        counts += f", {len(recipes)} recipes"
+    print(f"{counts}, baseline {len(baseline)}; valence lock {args.lock_valences}")
+    label_width = max(39, max(map(len, results)))
     for name, result in results.items():
         if result["minimum"] is None:
-            print(f"{name:<39} infeasible")
+            print(f"{name:<{label_width}} infeasible")
             if result.get("no_choice_for"):
                 print("  No eligible choice for " + ", ".join(result["no_choice_for"]))
             for mean, tally in result.get("raw_mean_requires_native", {}).items():
                 print(f"  No eligible explicit recipe for {mean}; raw sugar requires native {tally}")
             continue
-        print(f"{name:<39} {result['minimum']:3} ({result['delta']:+3})  "
+        print(f"{name:<{label_width}} {result['minimum']:3} ({result['delta']:+3})  "
               f"{result['eligible']:5}/{result['assignments']:<5} eligible  "
               f"{len(result['optima']):3} ties  {result['cycles']} cycles")
 

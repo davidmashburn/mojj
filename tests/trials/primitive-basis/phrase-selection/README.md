@@ -17,10 +17,18 @@ git show 3470d06:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json 
 ```
 
 `--ledger PATH` accepts the same pinned bytes from a file. Changed bytes need a
-new classification review and pin. The smaller copy literal construction and
-later ledger recipe additions are outside this snapshot.
+new classification review and pin. The historical snapshot remains the default.
 
-## Minimum leaf unions
+Select `--snapshot current` to use the 31 classified recipes and 221 targets
+at `d47d13102d9c6baba411568444935ff2ac96f811`. This snapshot also uses the working
+tree when its bytes match. To reproduce it directly from Git, run the following.
+
+```sh
+git show d47d131:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
+  python3 -B tests/trials/primitive-basis/phrase-selection/check_selection.py --snapshot current --ledger -
+```
+
+## Historical minimum leaf unions
 
 All 220 canonical targets receive one choice. Native arms and typed literal
 values are terminal leaves. Free wiring has no bill. The checker follows the
@@ -57,6 +65,59 @@ preservation of dispatch identity and semantics. Flipud saves one in the
 historical menus and ties native in the fallback menus, where Bool `0` costs
 a new leaf.
 
+## Current minimum leaf unions
+
+Each cell gives the minimum number of leaves, followed by the number of tied
+assignments. Each enabled named choice is optional. `comparisons` admits the
+two shell-preserving dyadic reflections. `all` adds both flips and conjugate.
+
+| Profile | `off` | `flips-and-conjugate` | `comparisons` | `all` |
+| --- | ---: | ---: | ---: | ---: |
+| `recorded` | 198 / 144 | 195 / 144 | 198 / 576 | 195 / 576 |
+| `staged-literal` | 201 / 2 | 198 / 2 | 199 / 2 | 196 / 2 |
+| `staged-matched` | 200 / 2 | 197 / 2 | 198 / 2 | 195 / 2 |
+| `checked-with-fallbacks` | 205 / 1 | 203 / 3 | 203 / 1 | 201 / 3 |
+| `direct-with-fallbacks` | 199 / 2 | 196 / 1 | 199 / 8 | 196 / 4 |
+| `monadic-rank-with-fallbacks` | 203 / 2 | 200 / 1 | 201 / 2 | 198 / 1 |
+| `certified-with-fallbacks` | 203 / 2 | 200 / 1 | 201 / 2 | 198 / 1 |
+| `whole-with-fallbacks` | 206 / 1 | 204 / 2 | 204 / 1 | 202 / 2 |
+
+- `recorded` withholds the same eight arms as the historical experiment. It
+  admits direct, staged, and narrowly scoped recipes across the recorded
+  domains. Both inline comparison recipes save a leaf each, so the named
+  versions add ties because they have the same bills. The best assignments
+  can use the guarded denominator with short standalone copy or with checked
+  constructed-zero copy. The guarded recipe calls its own checked denominator.
+  The short standalone copy still has the mismatch and negative-count failures
+  above. The uniform-count rank-assembly copy is an eligible distinct recipe
+  within its recorded domain and appears in no optimum.
+  [Rank assembly domain](../copy-assembly-rank.md)
+- `staged-literal` retains the original checked denominator and copy's shared
+  Bool vector `[0,0]`. `staged-matched` adds the compact zero-shape construction
+  to both. Each checked mean recipe requires its exact standalone checked copy
+  counterpart. The constructed pair drops one unique leaf and keeps the
+  Float64 rank vector `[∞,1,∞]`. Each minimum ties packed and independent-gather
+  monadic transpose. A native tally fallback remains available in each fallback
+  menu. The checked fallback menu admits both matched pairs, and its `off`
+  minimum uses native dyadic tally and raw dyadic mean.
+  [Constructed zero](../copy-literal.md) · [Guarded denominator](../mean-dyad-bounded.md)
+- The direct fallback menu admits inline comparisons for direct evaluation.
+  The inline phrases reverse the length diagnostic and lack the named Insert
+  identities. The proposed named delegation preserves agreement order,
+  description, insertion identity, and the inclusive monad in the typed replay.
+  The monadic-rank and certified fallback menus have the monadic scopes
+  described below. The whole-contract menu admits only native arms, baseline
+  sugar, and explicitly enabled named delegations. Its 202-leaf minimum thus
+  depends on the recorded shell assumptions for the chosen delegations, which
+  reuse the retained axis-flip kernels and Float64 real-identity behavior.
+  [Reflected comparisons](../comparison-reflect.md) · [Named identity scope](../phrase-ledger/README.md)
+
+The current `--lock-valences` sensitivity retains the inclusive dyad in
+whole-contract mode because its monad remains native. The four whole-contract
+minima become 206 / 204 / 205 / 203. The four staged matched minima become
+200 / 197 / 199 / 196. Use `--json --lock-valences` for every tied assignment
+and the count rejected by each compatibility check.
+
 ## Scope of the witnesses
 
 - The historical staged and direct fallback menus admit NAND and NOR as
@@ -75,25 +136,38 @@ a new leaf.
   bounds the logical scan and position lengths when other intermediates fit.
   The guarded-mean trial still identifies a List doubling overflow in size
   arithmetic and uses a typed rank adapter on the denominator. The capacity
-  argument requires no huge allocation, and the guarded recipe is outside
-  the pinned menu. Packed transpose still relies on NumPy permutation, whose
+  argument requires no huge allocation. The guarded recipes enter only the
+  current `recorded` menu. Ranked checks run the typed adapter over left rank-one
+  cells and the whole right noun. The direct denominator phrase establishes
+  cell behavior, and the typed replay exercises the surrounding rank separately.
+  Packed transpose still relies on NumPy permutation, whose
   raw alias rejects rank 65 and the empty shape `[0, Int.MAX, 2]`.
   Independent gather instead has a rank-by-atom table bound.
   [Checked copy](../copy-checked.md) · [Guarded mean replay](../mean-dyad-bounded.mojo) ·
   [Transpose](../transpose-gather-generic.md)
-- The certified fallback menu substitutes tally and mean only for the recorded
+- The current certified and monadic-rank menus admit square, double, tally,
+  mean and callable packed transpose for the recorded
   dense numeric monadic evaluation with representable intermediates and the
-  pinned optimizer evidence. Whole-contract fallback keeps all eight native
+  pinned optimizer evidence. The historical certified menu admits only tally
+  and mean. Whole-contract fallback keeps all eight native
   arms and raw mean in both valences. Counting an arm does not count its
   spellings independently. For example, `copy`, `filter`, and `tally` share
   the canonical tally identity, and optimized mean and typed consumers can
   depend on the original AST. `numpy.average` remains a separate contract.
   `--lock-valences` ties native retention across
   the arms of each canonical identity. It leaves mean sugar choices independent.
-  With that lock, the direct menu costs 201/200/199, the monadic-rank and
-  certified menus cost 205/204/203, and the other minima are unchanged.
+  In the historical snapshot with that lock, the direct menu costs
+  201/200/199, the monadic-rank and certified menus cost 205/204/203, and
+  the other minima are unchanged.
   [Dense monadic certificate](../tally-mean.md) · [Average controls](../numpy-average-mean.mojj) ·
   [Ledger scope](../phrase-ledger/README.md)
 
-These bounds apply to the classified finite menus. The audit exercises neither
-a combined dispatch implementation nor unrecorded phrases.
+The audit counts terminal leaves across the classified finite menus. The trial
+links document the evaluated contracts and their limits. A combined dispatch
+implementation and phrases outside those menus remain untested by this audit.
+
+Run the focused checker tests from the repository root.
+
+```sh
+python3 -B -m unittest discover -s tests/trials/primitive-basis/phrase-selection
+```

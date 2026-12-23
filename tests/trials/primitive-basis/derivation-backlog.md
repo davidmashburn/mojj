@@ -64,7 +64,7 @@ gives 204 baseline and 199 expanded leaves with the fixed-axis flips and
 Float64 conjugation, or 202 baseline and 197 expanded with both named
 reflected comparisons also enabled. These figures assume that each named
 operation preserves its public behavior. The [selection audit](phrase-selection/README.md)
-still computes minima on its own historical pin. Ten whole-substitution gaps remain in the
+compares the historical and current menus. Ten whole-substitution gaps remain in the
 experiment. All five monads now have certified values and rank on canonical
 dense nouns with representable intermediates. Five dyads lack replacements.
 For two of them the [rank obstruction](square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
