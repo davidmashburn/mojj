@@ -3,8 +3,9 @@
 With no arguments, run every trial here and then `boolean.py`. With
 `DERIVED_CHECK=1`, compare derived phrases to native references in each
 `source is …` block (all display lines in a block must print the same
-result). Trials without `source is` blocks fall back to matching the
-last two printed results.
+result). For unpaired displays in this directory, check the entire
+file against its witness. External scripts without blocks retain the
+last-two-results fallback.
 """
 from __future__ import annotations
 
@@ -30,103 +31,63 @@ def _is_definition(line: str) -> bool:
     return left.isidentifier()
 
 
-def _source_blocks(content: str) -> list[list[str]]:
-    blocks: list[list[str]] = []
-    current: list[str] = []
+def _displays(content: str) -> tuple[list[str], list[list[str]]]:
+    """Collect display sentences before and within source blocks, in order."""
+    preamble: list[str] = []
+    groups: list[list[str]] = []
+    current = preamble
     for line in content.splitlines():
-        if line.strip().startswith("source is ") and current:
-            blocks.append(current)
+        if line.strip().startswith("source is "):
             current = []
-        current.append(line)
-    if current:
-        blocks.append(current)
-    return blocks
-
-
-def _display_statements(block: list[str]) -> list[str]:
-    if not any(l.strip().startswith("source is ") for l in block):
-        return []
-    stmts: list[str] = []
-    for line in block:
-        if _is_definition(line):
-            continue
-        stmts.append(line.strip())
-    return stmts
-
-
-def _result_lines(stdout: str) -> list[str]:
-    # Mojj prints one line per evaluated sentence (shape prefix, vectors, scalars).
-    skip_prefixes = ("mojj>", "Error", "error:")
-    out: list[str] = []
-    for ln in stdout.splitlines():
-        if not ln.strip():
-            continue
-        if any(ln.startswith(p) for p in skip_prefixes):
-            continue
-        out.append(ln)
-    return out
+            groups.append(current)
+        elif not _is_definition(line):
+            current.append(line.strip())
+    return preamble, [group for group in groups if group]
 
 
 def check_derived_file(path: Path, stdout: str) -> int:
-    content = path.read_text()
-    blocks = _source_blocks(content)
-    groups = [_display_statements(b) for b in blocks if _display_statements(b)]
-    results = _result_lines(stdout)
+    def fail(reason: str) -> int:
+        print(f"derived check failed: {reason}", file=sys.stderr, flush=True)
+        return 1
 
-    if not groups:
-        # Witness-only trials (arithmetic, tally, boolean tables) skip block checks.
+    preamble, groups = _displays(path.read_text())
+    statements = preamble + [stmt for group in groups for stmt in group]
+    results = [line for line in stdout.splitlines() if line.strip()]
+    local = path.resolve().parent == HERE
+    if not groups and not local:
         if len(results) < 2:
             print("derived check: skipped (no source blocks)", flush=True)
-            return 0
-        if len(results) >= 2 and results[-2] == results[-1]:
+        elif results[-2] != results[-1]:
+            return fail(f"last two results differ: {results[-2:]!r}")
+        else:
             print("derived check: last two results match", flush=True)
-            return 0
-        print(
-            "derived check failed; last two results:",
-            *results[-2:],
-            sep="\n  ",
-            file=sys.stderr,
-            flush=True,
-        )
-        return 1
+        return 0
 
-    expected = sum(len(g) for g in groups)
-    if len(results) < expected:
-        print(
-            f"derived check failed: expected {expected} results, got {len(results)}",
-            file=sys.stderr,
-            flush=True,
-        )
-        return 1
+    if len(results) != len(statements):
+        return fail(f"expected {len(statements)} results, got {len(results)}")
 
-    offset = len(results) - expected
-    if offset < 0:
-        offset = 0
-    # Allow preamble displays before first `source is` block.
-    slice_start = len(results) - expected
-    chunk = results[slice_start:]
-    pos = 0
-    for block_idx, group in enumerate(groups):
-        block_results = chunk[pos : pos + len(group)]
-        pos += len(group)
-        if len(block_results) != len(group):
-            print(f"derived check failed: block {block_idx + 1} size mismatch", file=sys.stderr)
-            return 1
-        first = block_results[0]
-        for stmt, got in zip(group, block_results):
+    unpaired = (local and bool(preamble)) or not groups or any(len(group) == 1 for group in groups)
+    if unpaired:
+        witness = HERE / "witnesses" / (path.stem + ".txt")
+        if not local or not witness.is_file() or not statements:
+            return fail("unpaired displays require a checked-in witness")
+        expected = witness.read_text().splitlines()
+        if len(expected) != len(statements):
+            return fail(f"{witness.name} has {len(expected)} lines for {len(statements)} displays")
+        for stmt, want, got in zip(statements, expected, results):
+            if got != want:
+                return fail(f"{stmt!r} expected {want!r}, got {got!r}")
+
+    pos = len(preamble)
+    for index, group in enumerate(groups, 1):
+        first = results[pos]
+        for stmt in group:
+            got = results[pos]
             if got != first:
-                print(
-                    f"derived check failed in block {block_idx + 1}",
-                    f"  sentence: {stmt!r}",
-                    f"  expected: {first!r}",
-                    f"  got:      {got!r}",
-                    sep="\n",
-                    file=sys.stderr,
-                    flush=True,
-                )
-                return 1
+                return fail(f"block {index}, {stmt!r} expected {first!r}, got {got!r}")
+            pos += 1
     print(
-        f"derived check: {len(groups)} block(s), {expected} compared result(s) match",
+        f"derived check: {len(groups)} block(s), {len(results)} compared result(s) match",
         flush=True,
     )
     return 0

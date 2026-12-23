@@ -32,13 +32,13 @@ phrases with the typed replay and count the leaves.
 
 ### Derived check (`DERIVED_CHECK=1`)
 
-Pass trial paths to evaluate only those files; [boolean.py](boolean.py) is skipped for explicit paths. With `DERIVED_CHECK=1`, the runner compares every display sentence in each `source is …` block: all results in the block must print identically (so a transpose block may check `derived`, `|: source`, and `numpy.transpose source` together). Trials without `source is` blocks still compare only the last two printed lines.
+Pass trial paths to evaluate only those files; [boolean.py](boolean.py) is skipped for explicit paths. With `DERIVED_CHECK=1`, the runner compares every display sentence in each `source is …` block: all results in the block must print identically (so a transpose block may check `derived`, `|: source`, and `numpy.transpose source` together). The runner also checks the exact number of displays.
 
 ```sh
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/fliplr.mojj tests/trials/primitive-basis/flipud.mojj
 ```
 
-Printed lines must match exactly (`shape [2, 3] [3, 2, 1, 6, 5, 4]`, etc.). Float64 `[0.0, 1.0, 2.0]` does not match Int64 `[0, 1, 2]` ([iota-open.md](iota-open.md)). Witness-only files ([arithmetic.mojj](arithmetic.mojj), [tally.mojj](tally.mojj), [rot90.mojj](rot90.mojj)) omit `source is` blocks or references; [boolean.mojj](boolean.mojj) relies on the last-two-lines fallback for its gate table pair.
+Printed lines must match exactly (`shape [2, 3] [3, 2, 1, 6, 5, 4]`, etc.). Float64 `[0.0, 1.0, 2.0]` does not match Int64 `[0, 1, 2]` ([iota-open.md](iota-open.md)). For trials with unpaired displays, [witnesses/](witnesses/) pins every output line in order. These cover arithmetic, Boolean tables, increment, iota, rot90 and scalar derivations. Check new witnesses against the intended values, shapes and dtypes before adding them. External scripts without source blocks retain the last-two-lines comparison when there are at least two results.
 
 ## Monadic increment
 
