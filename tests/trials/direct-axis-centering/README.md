@@ -140,14 +140,19 @@ descriptions, and source hashes are in [result.json](result.json).
 From this repository root with the already-installed pinned compiler:
 
 ```sh
+evidence=$(mktemp -d)
 python3 tests/trials/direct-axis-centering/check.py \
-  --mojo /path/to/existing/mojj/.pixi/envs/default/bin/mojo
+  --mojo .pixi/envs/default/bin/mojo \
+  --evidence-dir "$evidence/direct" --cli-timeout 3600
 ```
 
 The stdlib-only runner also requires `patch`. It uses the retained trial's
 bounded subprocess helper, captures native-output digests, removes scratch
-and child processes on completion or handled timeout, and removes an old
-result before a rerun. The real CLI has a ten-minute bound. A process-local
+and child processes on completion or handled timeout. The optional
+evidence directory must be new. Without it, a run replaces the log and
+removes the old result in this trial directory before starting. The CLI
+defaults to 600 seconds. The example allows an hour for a busy machine.
+The other subprocess limits are unchanged. A process-local
 `pixi` shim permits only `run mojo repl` and dispatches to the supplied
 compiler. No environment is installed in this worktree. Results record the
 source revision, planning revision, compiler, source hashes, and FP modes.

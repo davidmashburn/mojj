@@ -134,7 +134,13 @@ def cli_script():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mojo", default=shutil.which("mojo"), required=not shutil.which("mojo"))
+    parser.add_argument("--cli-timeout", type=int, default=600,
+                        help="seconds allowed for the CLI replay (default: 600)")
+    parser.add_argument("--evidence-dir", type=Path,
+                        help="create a new directory for the log and result instead of updating this trial")
     args = parser.parse_args()
+    if args.cli_timeout <= 0:
+        parser.error("--cli-timeout must be positive")
     mojo = Path(args.mojo).resolve()
     env = os.environ.copy()
     env.update(MODULAR_HOME=str(mojo.parent.parent / "share/max"),
@@ -154,8 +160,16 @@ def main():
                "retained_sha256": {name: digest(RETAINED / name) for name in ("check.py", "trial.mojo")},
                "production_sha256": before, "phrase_sizes": sizes,
                "contract": "Float64 shapes and all finite bits equal the direct typed reducer; NaN classification only"}
-    (HERE / "result.json").unlink(missing_ok=True)
-    with (HERE / "verification.log").open("w") as log, tempfile.TemporaryDirectory(prefix=".scratch-", dir=HERE) as temp:
+    summary["cli_timeout_seconds"] = args.cli_timeout
+    evidence = args.evidence_dir or HERE
+    if args.evidence_dir is not None:
+        try:
+            evidence.mkdir(parents=True)
+        except FileExistsError:
+            parser.error("--evidence-dir must be a new directory")
+    else:
+        (HERE / "result.json").unlink(missing_ok=True)
+    with (evidence / "verification.log").open("w") as log, tempfile.TemporaryDirectory(prefix=".scratch-", dir=HERE) as temp:
         scratch = Path(temp)
         summary["mojo"] = oracle.run([mojo, "--version"], env, log).strip()
         assert summary["mojo"].startswith("Mojo 1.1.0 ")
@@ -215,7 +229,8 @@ def main():
         (scratch / "pixi").chmod(0o755)
         env["PATH"] = str(scratch) + os.pathsep + env["PATH"]
         output = oracle.run([sys.executable, overlay / "bin/mojj", "--source-root", HERE,
-                             "run", scratch / "caller.mojj"], env, log, timeout=600, expected_exit=1)
+                             "run", scratch / "caller.mojj"], env, log,
+                            timeout=args.cli_timeout, expected_exit=1)
         lines = [line.strip() for line in output.splitlines() if line.strip()]
         assert len(lines) == 9 and all(s in {"1", "True"} for s in lines[:3]), lines
         expected = ["axis out of range", "axis out of range", "axis argument must be an Int or Bool scalar",
@@ -226,8 +241,8 @@ def main():
         assert source_hashes() == before, "production sources changed"
         summary["production_unchanged"] = True
         log.write("PASS: 3 real CLI calls with caller shadowing/rebinding; 6 expected diagnostics.\n")
-        (HERE / "result.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
-    assert not list(HERE.glob(".scratch-*")), "scratch leaked"
+        (evidence / "result.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    assert not scratch.exists(), "scratch leaked"
     print(f"PASS: {len(cases)} fixtures / {sum(len(c.axes) for c in cases)} signed-axis cases in two FP modes; {rejected} invalid axes; CLI scope/rebinding + 6 diagnostics; production unchanged")
 
 
