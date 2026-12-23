@@ -8,34 +8,55 @@ def main() raises:
         bool_noun([False], []),
         int_noun([Int.MIN], []),
         int_noun([0], []),
+        int_noun([Int.MIN], []),
+        int_noun([Int.MIN], []),
+        int_noun([Int.MIN], []),
     )
     check(
         bool_noun([True], []),
         int_noun([Int.MIN], []),
         int_noun([Int.MIN], []),
+        int_noun([-9223372036854775807], []),
+        int_noun([-9223372036854775807], []),
+        int_noun([Int.MAX], []),
     )
     check(
         bool_noun([False], []),
         int_noun([-9223372036854775807], []),
         int_noun([0], []),
+        int_noun([-9223372036854775807], []),
+        int_noun([Int.MAX], []),
+        int_noun([-9223372036854775807], []),
     )
     check(
         bool_noun([True], []),
         int_noun([-9223372036854775807], []),
         int_noun([-9223372036854775807], []),
+        int_noun([-9223372036854775806], []),
+        int_noun([Int.MIN], []),
+        int_noun([Int.MIN], []),
     )
     check(
         bool_noun([False], []),
         int_noun([-1], []),
         int_noun([0], []),
+        int_noun([-1], []),
+        int_noun([1], []),
+        int_noun([-1], []),
     )
     check(
         bool_noun([True], []),
         int_noun([-1], []),
         int_noun([-1], []),
+        int_noun([0], []),
+        int_noun([2], []),
+        int_noun([-2], []),
     )
     check(
         bool_noun([False], []),
+        int_noun([0], []),
+        int_noun([0], []),
+        int_noun([0], []),
         int_noun([0], []),
         int_noun([0], []),
     )
@@ -43,114 +64,183 @@ def main() raises:
         bool_noun([True], []),
         int_noun([0], []),
         int_noun([0], []),
+        int_noun([1], []),
+        int_noun([1], []),
+        int_noun([-1], []),
     )
     check(
         bool_noun([False], []),
         int_noun([1], []),
         int_noun([0], []),
+        int_noun([1], []),
+        int_noun([-1], []),
+        int_noun([1], []),
     )
     check(
         bool_noun([True], []),
         int_noun([1], []),
         int_noun([1], []),
+        int_noun([2], []),
+        int_noun([0], []),
+        int_noun([0], []),
     )
     check(
         bool_noun([False], []),
         int_noun([9223372036854775806], []),
         int_noun([0], []),
+        int_noun([9223372036854775806], []),
+        int_noun([-9223372036854775806], []),
+        int_noun([9223372036854775806], []),
     )
     check(
         bool_noun([True], []),
         int_noun([9223372036854775806], []),
         int_noun([9223372036854775806], []),
+        int_noun([Int.MAX], []),
+        int_noun([-9223372036854775805], []),
+        int_noun([9223372036854775805], []),
     )
     check(
         bool_noun([False], []),
         int_noun([Int.MAX], []),
         int_noun([0], []),
+        int_noun([Int.MAX], []),
+        int_noun([-9223372036854775807], []),
+        int_noun([Int.MAX], []),
     )
     check(
         bool_noun([True], []),
         int_noun([Int.MAX], []),
         int_noun([Int.MAX], []),
+        int_noun([Int.MIN], []),
+        int_noun([-9223372036854775806], []),
+        int_noun([9223372036854775806], []),
     )
     check(
         bool_noun([False], []),
         int_noun([Int.MIN, -9223372036854775807, -1, 0, 1, 9223372036854775806, Int.MAX], [7]),
         int_noun([0, 0, 0, 0, 0, 0, 0], [7]),
+        int_noun([Int.MIN, -9223372036854775807, -1, 0, 1, 9223372036854775806, Int.MAX], [7]),
+        int_noun([Int.MIN, Int.MAX, 1, 0, -1, -9223372036854775806, -9223372036854775807], [7]),
+        int_noun([Int.MIN, -9223372036854775807, -1, 0, 1, 9223372036854775806, Int.MAX], [7]),
     )
     check(
         bool_noun([True], []),
         int_noun([Int.MIN, -9223372036854775807, -1, 0, 1, 9223372036854775806, Int.MAX], [7]),
         int_noun([Int.MIN, -9223372036854775807, -1, 0, 1, 9223372036854775806, Int.MAX], [7]),
+        int_noun([-9223372036854775807, -9223372036854775806, 0, 1, 2, Int.MAX, Int.MIN], [7]),
+        int_noun([-9223372036854775807, Int.MIN, 2, 1, 0, -9223372036854775805, -9223372036854775806], [7]),
+        int_noun([Int.MAX, Int.MIN, -2, -1, 0, 9223372036854775805, 9223372036854775806], [7]),
     )
     check(
         bool_noun([False, True], [2]),
         int_noun([Int.MIN], []),
         int_noun([0, Int.MIN], [2]),
+        int_noun([Int.MIN, -9223372036854775807], [2]),
+        int_noun([Int.MIN, -9223372036854775807], [2]),
+        int_noun([Int.MIN, Int.MAX], [2]),
     )
     check(
         bool_noun([True, False], [2]),
         int_noun([Int.MAX], []),
         int_noun([Int.MAX, 0], [2]),
+        int_noun([Int.MIN, Int.MAX], [2]),
+        int_noun([-9223372036854775806, -9223372036854775807], [2]),
+        int_noun([9223372036854775806, Int.MAX], [2]),
     )
     check(
         bool_noun([True, False, True, False, True, False, True], [7]),
         int_noun([Int.MIN, -9223372036854775807, -1, 0, 1, 9223372036854775806, Int.MAX], [7]),
         int_noun([Int.MIN, 0, -1, 0, 1, 0, Int.MAX], [7]),
+        int_noun([-9223372036854775807, -9223372036854775807, 0, 0, 2, 9223372036854775806, Int.MIN], [7]),
+        int_noun([-9223372036854775807, Int.MAX, 2, 0, 0, -9223372036854775806, -9223372036854775806], [7]),
+        int_noun([Int.MAX, -9223372036854775807, -2, 0, 0, 9223372036854775806, 9223372036854775806], [7]),
     )
     check(
         bool_noun([False, True, False, True, False, True, False], [7]),
         int_noun([Int.MIN, -9223372036854775807, -1, 0, 1, 9223372036854775806, Int.MAX], [7]),
         int_noun([0, -9223372036854775807, 0, 0, 0, 9223372036854775806, 0], [7]),
+        int_noun([Int.MIN, -9223372036854775806, -1, 1, 1, Int.MAX, Int.MAX], [7]),
+        int_noun([Int.MIN, Int.MIN, 1, 1, -1, -9223372036854775805, -9223372036854775807], [7]),
+        int_noun([Int.MIN, Int.MIN, -1, -1, 1, 9223372036854775805, Int.MAX], [7]),
     )
     check(
         bool_noun([True, False, True, False], [4]),
         int_noun([30, 58, -3, -11], [4]),
         int_noun([30, 0, -3, 0], [4]),
+        int_noun([31, 58, -2, -11], [4]),
+        int_noun([-29, -58, 4, 11], [4]),
+        int_noun([29, 58, -4, -11], [4]),
     )
     check(
         bool_noun([True, False, True], [3]),
         int_noun([30, 58, -3, -11, 0, 9007199254740993], [2, 3]),
         int_noun([30, 0, -3, -11, 0, 9007199254740993], [2, 3]),
+        int_noun([31, 58, -2, -10, 0, 9007199254740994], [2, 3]),
+        int_noun([-29, -58, 4, 12, 0, -9007199254740992], [2, 3]),
+        int_noun([29, 58, -4, -12, 0, 9007199254740992], [2, 3]),
     )
     check(
         bool_noun([True, False], [2, 1]),
         int_noun([Int.MIN, 0, Int.MAX], [3]),
         int_noun([Int.MIN, 0, Int.MAX, 0, 0, 0], [2, 3]),
+        int_noun([-9223372036854775807, 1, Int.MIN, Int.MIN, 0, Int.MAX], [2, 3]),
+        int_noun([-9223372036854775807, 1, -9223372036854775806, Int.MIN, 0, -9223372036854775807], [2, 3]),
+        int_noun([Int.MAX, -1, 9223372036854775806, Int.MIN, 0, Int.MAX], [2, 3]),
     )
     check(
         bool_noun([True, False, True, False, True, False], [2, 3]),
         int_noun([Int.MIN, -1, Int.MAX], [3]),
         int_noun([Int.MIN, 0, Int.MAX, 0, -1, 0], [2, 3]),
+        int_noun([-9223372036854775807, -1, Int.MIN, Int.MIN, 0, Int.MAX], [2, 3]),
+        int_noun([-9223372036854775807, 1, -9223372036854775806, Int.MIN, 2, -9223372036854775807], [2, 3]),
+        int_noun([Int.MAX, -1, 9223372036854775806, Int.MIN, -2, Int.MAX], [2, 3]),
     )
     check(
         bool_noun([True, False, False, True], [1, 4, 1]),
         int_noun([Int.MIN, Int.MAX, -3, 0, -9223372036854775807, 9223372036854775806], [2, 1, 3]),
         int_noun([Int.MIN, Int.MAX, -3, 0, 0, 0, 0, 0, 0, Int.MIN, Int.MAX, -3, 0, -9223372036854775807, 9223372036854775806, 0, 0, 0, 0, 0, 0, 0, -9223372036854775807, 9223372036854775806], [2, 4, 3]),
+        int_noun([-9223372036854775807, Int.MIN, -2, Int.MIN, Int.MAX, -3, Int.MIN, Int.MAX, -3, -9223372036854775807, Int.MIN, -2, 1, -9223372036854775806, Int.MAX, 0, -9223372036854775807, 9223372036854775806, 0, -9223372036854775807, 9223372036854775806, 1, -9223372036854775806, Int.MAX], [2, 4, 3]),
+        int_noun([-9223372036854775807, -9223372036854775806, 4, Int.MIN, -9223372036854775807, 3, Int.MIN, -9223372036854775807, 3, -9223372036854775807, -9223372036854775806, 4, 1, Int.MIN, -9223372036854775805, 0, Int.MAX, -9223372036854775806, 0, Int.MAX, -9223372036854775806, 1, Int.MIN, -9223372036854775805], [2, 4, 3]),
+        int_noun([Int.MAX, 9223372036854775806, -4, Int.MIN, Int.MAX, -3, Int.MIN, Int.MAX, -3, Int.MAX, 9223372036854775806, -4, -1, Int.MIN, 9223372036854775805, 0, -9223372036854775807, 9223372036854775806, 0, -9223372036854775807, 9223372036854775806, -1, Int.MIN, 9223372036854775805], [2, 4, 3]),
     )
     check(
         bool_noun([True, False, False, True], [2, 1, 2]),
         int_noun([Int.MIN, Int.MAX, -1, 0, 1, 9007199254740993], [2, 1, 3, 1]),
         int_noun([Int.MIN, 0, Int.MAX, 0, -1, 0, 0, Int.MIN, 0, Int.MAX, 0, -1, 0, 0, 1, 0, 9007199254740993, 0, 0, 0, 0, 1, 0, 9007199254740993], [2, 2, 3, 2]),
+        int_noun([-9223372036854775807, Int.MIN, Int.MIN, Int.MAX, 0, -1, Int.MIN, -9223372036854775807, Int.MAX, Int.MIN, -1, 0, 1, 0, 2, 1, 9007199254740994, 9007199254740993, 0, 1, 1, 2, 9007199254740993, 9007199254740994], [2, 2, 3, 2]),
+        int_noun([-9223372036854775807, Int.MIN, -9223372036854775806, -9223372036854775807, 2, 1, Int.MIN, -9223372036854775807, -9223372036854775807, -9223372036854775806, 1, 2, 1, 0, 0, -1, -9007199254740992, -9007199254740993, 0, 1, -1, 0, -9007199254740993, -9007199254740992], [2, 2, 3, 2]),
+        int_noun([Int.MAX, Int.MIN, 9223372036854775806, Int.MAX, -2, -1, Int.MIN, Int.MAX, Int.MAX, 9223372036854775806, -1, -2, -1, 0, 0, 1, 9007199254740992, 9007199254740993, 0, -1, 1, 0, 9007199254740993, 9007199254740992], [2, 2, 3, 2]),
     )
     check(
         bool_noun([True], [1, 1, 1]),
         int_noun([Int.MIN], []),
         int_noun([Int.MIN], [1, 1, 1]),
+        int_noun([-9223372036854775807], [1, 1, 1]),
+        int_noun([-9223372036854775807], [1, 1, 1]),
+        int_noun([Int.MAX], [1, 1, 1]),
     )
     check(
         bool_noun([False], []),
         int_noun([Int.MAX], [1, 1, 1]),
         int_noun([0], [1, 1, 1]),
+        int_noun([Int.MAX], [1, 1, 1]),
+        int_noun([-9223372036854775807], [1, 1, 1]),
+        int_noun([Int.MAX], [1, 1, 1]),
     )
     check(
         bool_noun([], [2, 0, 3]),
         int_noun([Int.MIN, -1, Int.MAX], [1, 1, 3]),
         int_noun([], [2, 0, 3]),
+        int_noun([], [2, 0, 3]),
+        int_noun([], [2, 0, 3]),
+        int_noun([], [2, 0, 3]),
     )
     check(
         bool_noun([True, False, True], [1, 1, 3]),
+        int_noun([], [2, 0, 3]),
+        int_noun([], [2, 0, 3]),
+        int_noun([], [2, 0, 3]),
         int_noun([], [2, 0, 3]),
         int_noun([], [2, 0, 3]),
     )
@@ -158,9 +248,15 @@ def main() raises:
         bool_noun([], [0]),
         int_noun([Int.MIN], []),
         int_noun([], [0]),
+        int_noun([], [0]),
+        int_noun([], [0]),
+        int_noun([], [0]),
     )
     check(
         bool_noun([False], []),
+        int_noun([], [0]),
+        int_noun([], [0]),
+        int_noun([], [0]),
         int_noun([], [0]),
         int_noun([], [0]),
     )
@@ -168,11 +264,17 @@ def main() raises:
         bool_noun([], [1, 0, 1]),
         int_noun([], [3, 0, 2]),
         int_noun([], [3, 0, 2]),
+        int_noun([], [3, 0, 2]),
+        int_noun([], [3, 0, 2]),
+        int_noun([], [3, 0, 2]),
     )
     check(
         bool_noun([True, False], [2]),
         int_noun([9007199254740993, -3, 0, 58, -11, 30], [3, 2]),
         int_noun([9007199254740993, 0, 0, 0, -11, 0], [3, 2]),
+        int_noun([9007199254740994, -3, 1, 58, -10, 30], [3, 2]),
+        int_noun([-9007199254740992, 3, 1, -58, 12, -30], [3, 2]),
+        int_noun([9007199254740992, -3, -1, 58, -12, 30], [3, 2]),
     )
     mismatch(bool_noun([False, False], [2]), int_noun([30, 58, -3, -11, 0, 9007199254740993], [2, 3]))
     mismatch(bool_noun([], [2, 0, 3]), int_noun([], [4, 0, 3]))

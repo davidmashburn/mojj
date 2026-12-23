@@ -1,4 +1,4 @@
-"""Pin the Bool/Int64 multiplication pilot to NumPy 2.5.5; replay needs no NumPy."""
+"""Pin the Bool/Int64 arithmetic to NumPy 2.5.5; replay needs no NumPy."""
 import argparse
 from pathlib import Path
 
@@ -70,12 +70,10 @@ def replay():
         try:
             result = np.multiply(mask, values)
         except ValueError:
-            try:
-                np.multiply(values, mask)
-            except ValueError:
-                pass
-            else:
-                raise AssertionError("shape error must hold in both orders")
+            for op in (np.add, np.subtract, np.multiply):
+                for x, y in ((mask, values), (values, mask)):
+                    with np.testing.assert_raises(ValueError):
+                        op(x, y)
             lines.append(f"    mismatch({noun(mask)}, {noun(values)})")
             failures += 1
         else:
@@ -86,8 +84,20 @@ def replay():
             # Independently check the mask interpretation with arbitrary-precision integers.
             a, b = np.broadcast_arrays(mask, values)
             assert list(result.flat) == [int(v) if m else 0 for m, v in zip(a.flat, b.flat)]
+            total = np.add(mask, values)
+            difference = np.subtract(mask, values)
+            reverse_difference = np.subtract(values, mask)
+            np.testing.assert_array_equal(total, np.add(values, mask), strict=True)
+            for expected, op in ((total, lambda m, v: m + v),
+                                 (difference, lambda m, v: m - v),
+                                 (reverse_difference, lambda m, v: v - m)):
+                assert expected.dtype == np.int64 and expected.shape == result.shape
+                assert list(expected.flat) == [
+                    (op(int(m), int(v)) - lo) % (1 << 64) + lo for m, v in zip(a.flat, b.flat)
+                ]
             lines += ['    check(', f'        {noun(mask)},', f'        {noun(values)},',
-                      f'        {noun(result)},', '    )']
+                      f'        {noun(result)},', f'        {noun(total)},',
+                      f'        {noun(difference)},', f'        {noun(reverse_difference)},', '    )']
             successes += 1
 
     # NumPy accepts these pairs; they deliberately remain outside Mojj's pilot.
@@ -111,7 +121,7 @@ if __name__ == "__main__":
     source, successes, failures = replay()
     path = Path(__file__).with_name("replay.mojo")
     if arguments.check:
-        assert path.read_text() == source, "stale Bool/Int64 multiply replay"
+        assert path.read_text() == source, "stale Bool/Int64 arithmetic replay"
     else:
         path.write_text(source)
     print(f"NumPy {np.__version__}: {successes} value cases, {failures} shape errors, "

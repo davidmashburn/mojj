@@ -70,7 +70,7 @@ def _binary[op: def(Float64, Float64) raises thin -> Float64](x: Noun, y: Noun) 
     if y.rank > 1:
         _ = _numpy_shape_size["scipy special"](y._dimensions, size_of[Float64]())
     var dims = List[Int]()
-    var values = _broadcast_arrays[Float64, op](
+    var values = _broadcast_arrays[Float64, Float64, Float64, op](
         x, y, x.float_value, y.float_value, x.float_values, y.float_values, 0.0, dims,
     )
     # Two representable empty inputs may broadcast to an impossible byte extent.

@@ -4104,22 +4104,25 @@ class NumpyTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             evaluate(scale=scale, A=matrix)
 
-    def test_prepared_multiply_dtype_boundary(self):
-        # Computed Bool/Int64 nouns use the shared multiply kernel. Data bindings stay Float64.
+    def test_prepared_integer_arithmetic_dtype_boundary(self):
+        # Computed Bool/Int64 nouns use the shared kernels. Data bindings stay Float64.
         a = np.array([[-1., 0., -2.], [1., -3., 0.]])
         b = np.array([3., 1., 2.])
-        for left, right in (("numpy.signbit A", "numpy.argsort B"),
-                            ("numpy.argsort B", "numpy.signbit A")):
-            evaluate = jj.prepare(f"({left}) numpy.multiply ({right})")
-            for x in (a, a[:0], a[:, ::-1]):
-                observed = evaluate(A=x, B=b)
-                expected = np.multiply(np.signbit(x), np.argsort(b, kind="stable"))
-                self.assertEqual(observed.dtype, np.dtype(np.int64))
-                self.assertEqual(observed.shape, expected.shape)
-                np.testing.assert_array_equal(observed, expected)
-                self.assertTrue(observed.flags.owndata)
-            with self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
-                evaluate(A=a, B=np.ones(2))
+        for op in (np.add, np.subtract, np.multiply):
+            for reverse in (False, True):
+                terms = ("numpy.signbit A", "numpy.argsort B")
+                left, right = reversed(terms) if reverse else terms
+                evaluate = jj.prepare(f"({left}) numpy.{op.__name__} ({right})")
+                for x in (a, a[:0], a[:, ::-1]):
+                    observed = evaluate(A=x, B=b)
+                    mask, indices = np.signbit(x), np.argsort(b, kind="stable")
+                    expected = op(indices, mask) if reverse else op(mask, indices)
+                    self.assertEqual(observed.dtype, np.dtype(np.int64))
+                    self.assertEqual(observed.shape, expected.shape)
+                    np.testing.assert_array_equal(observed, expected)
+                    self.assertTrue(observed.flags.owndata)
+                with self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+                    evaluate(A=a, B=np.ones(2))
 
         direct = jj.prepare("A numpy.multiply B")
         np.testing.assert_array_equal(direct(A=a, B=b), np.multiply(a, b))

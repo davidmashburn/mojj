@@ -70,12 +70,12 @@ def check_contract() raises:
     var x = noun([Int.MAX, -1], [2])
     _check(Expr["2 bind numpy.add"].monad(x), noun([Int.MIN + 1, 1], [2]))
     _check(Expr["numpy.add bind 2"].monad(x), noun([Int.MIN + 1, 1], [2]))
-    with assert_raises(contains="Float64 or Int64 nouns of the same dtype"):
-        _ = Expr["1 bind numpy.add"].monad(x)  # J literal 1 is Bool.
+    # Literal one is Bool. Subtraction must respect binding order.
+    _check(Expr["1 bind numpy.add"].monad(x), noun([Int.MIN, 0], [2]))
+    _check(Expr["1 bind numpy.subtract"].monad(x), noun([1 - Int.MAX, 2], [2]))
+    _check(Expr["numpy.subtract bind 1"].monad(x), noun([Int.MAX - 1, -2], [2]))
     with assert_raises(contains="overflow"):
         _ = Expr["+"].dyad(Noun(Int.MAX), Noun(1))
-    _reject_add_subtract(x, Noun(True))
-    _reject_add_subtract(Noun(True), x)
     _reject_pair(x, Noun(1.0))
     _reject_pair(Noun(1.0), x)
     _reject_pair(Noun(True), Noun(False))

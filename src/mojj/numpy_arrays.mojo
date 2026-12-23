@@ -28,6 +28,31 @@ def _multiply_int64(left: Int, right: Int) raises -> Int:
     return Int(bitcast[DType.int64](UInt64(left) * UInt64(right)))
 
 
+@always_inline
+def _apply_mask[op: def(Int, Int) raises thin -> Int, mask_left: Bool](
+    mask: Bool, value: Int,
+) raises -> Int:
+    comptime if mask_left:
+        return op(Int(mask), value)
+    else:
+        return op(value, Int(mask))
+
+
+def _mixed_integer[op: def(Int, Int) raises thin -> Int, mask_left: Bool](
+    mask: Noun, values: Noun,
+) raises -> Noun:
+    _validate_bool(mask)
+    _validate_int64(values)
+    if mask.is_scalar() and values.is_scalar():
+        return Noun(_apply_mask[op, mask_left](mask.bool_value, values.int_value))
+    # Read Bool atoms in place. Only the result needs Int64 storage.
+    var dims = List[Int]()
+    var data = _broadcast_arrays[Bool, Int, Int, _apply_mask[op, mask_left]](
+        mask, values, mask.bool_value, values.int_value, mask.bool_values, values.int_values, 0, dims
+    )
+    return _owned_array(data^, dims)
+
+
 def _numeric_broadcast[Op: Verb, int_op: def(Int, Int) raises thin -> Int](
     x: Noun, y: Noun,
 ) raises -> Noun:
@@ -37,47 +62,34 @@ def _numeric_broadcast[Op: Verb, int_op: def(Int, Int) raises thin -> Int](
         if x.is_scalar() and y.is_scalar():
             return Noun(int_op(x.int_value, y.int_value))
         var dims = List[Int]()
-        var data = _broadcast_arrays[Int, int_op](
+        var data = _broadcast_arrays[Int, Int, Int, int_op](
             x, y, x.int_value, y.int_value, x.int_values, y.int_values, 0, dims
         )
         return _owned_array(data^, dims)
+    if x.is_bool() and y.is_int():
+        return _mixed_integer[int_op, True](x, y)
+    if x.is_int() and y.is_bool():
+        return _mixed_integer[int_op, False](y, x)
     if not x.is_float64() or not y.is_float64():
-        raise Error("NumPy arithmetic operands require Float64 or Int64 nouns of the same dtype")
+        raise Error(
+            "NumPy arithmetic operands require Float64 or Int64 nouns of the same dtype"
+            " or one Bool and one Int64 noun"
+        )
     return _broadcast[Op](x, y)
 
 
 def numpy_add(x: Noun, y: Noun) raises -> Noun:
-    """Add like-typed Float64 or Int64 nouns. Integer results wrap modulo 2**64."""
+    """Add like-typed Float64/Int64 or mixed Bool/Int64 nouns. Integer results wrap modulo 2**64."""
     return _numeric_broadcast[Plus, _add_int64](x, y)
 
 
 def numpy_subtract(x: Noun, y: Noun) raises -> Noun:
-    """Subtract like-typed Float64 or Int64 nouns. Integer results wrap modulo 2**64."""
+    """Subtract like-typed Float64/Int64 or mixed Bool/Int64 nouns. Integer results wrap modulo 2**64."""
     return _numeric_broadcast[Minus, _subtract_int64](x, y)
-
-
-def _multiply_bool_int64(mask: Noun, values: Noun) raises -> Noun:
-    _validate_bool(mask)
-    _validate_int64(values)
-    if mask.is_scalar() and values.is_scalar():
-        return Noun(_multiply_int64(Int(mask.bool_value), values.int_value))
-    # Promote only the mask, retaining exact Int64 atoms and the shared layout rules.
-    var integer_mask = List[Int](capacity=len(mask.bool_values))
-    for value in mask.bool_values:
-        integer_mask.append(Int(value))
-    var dims = List[Int]()
-    var data = _broadcast_arrays[Int, _multiply_int64](
-        mask, values, Int(mask.bool_value), values.int_value, integer_mask, values.int_values, 0, dims
-    )
-    return _owned_array(data^, dims)
 
 
 def numpy_multiply(x: Noun, y: Noun) raises -> Noun:
     """Multiply like-typed Float64/Int64 or mixed Bool/Int64 nouns; Int64 wraps modulo 2**64."""
-    if x.is_bool() and y.is_int():
-        return _multiply_bool_int64(x, y)
-    if x.is_int() and y.is_bool():
-        return _multiply_bool_int64(y, x)
     return _numeric_broadcast[Times, _multiply_int64](x, y)
 
 
@@ -577,7 +589,7 @@ def _broadcast[Op: Verb](x: Noun, y: Noun) raises -> Noun:
     if x.is_scalar() and y.is_scalar():
         return Noun(Op.float64_dyad(x.float_value, y.float_value))
     var dims = List[Int]()
-    var data = _broadcast_arrays[Float64, Op.float64_dyad](
+    var data = _broadcast_arrays[Float64, Float64, Float64, Op.float64_dyad](
         x, y, x.float_value, y.float_value, x.float_values, y.float_values, 0.0, dims
     )
     return _owned_array(data^, dims)
@@ -591,8 +603,13 @@ struct _BroadcastAxis(ImplicitlyCopyable):
     var coordinate: Int
 
 
-def _broadcast_arrays[T: ImplicitlyCopyable & Deinitable, op: def(T, T) raises thin -> T](
-    x: Noun, y: Noun, x_scalar: T, y_scalar: T, left_data: List[T], right_data: List[T], zero: T,
+def _broadcast_arrays[
+    L: ImplicitlyCopyable & Deinitable,
+    R: ImplicitlyCopyable & Deinitable,
+    T: ImplicitlyCopyable & Deinitable,
+    op: def(L, R) raises thin -> T,
+](
+    x: Noun, y: Noun, x_scalar: L, y_scalar: R, left_data: List[L], right_data: List[R], zero: T,
     mut dims: List[Int],
 ) raises -> List[T]:
     var left_dims = x.dims()

@@ -1,7 +1,7 @@
 from std.collections import List
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Expr, Noun, numpy_multiply
+from mojj import Expr, Noun, numpy_add, numpy_multiply, numpy_subtract
 from mojj.nouns import NounDType
 
 
@@ -28,11 +28,26 @@ def equal(actual: Noun, expected: Noun) raises:
         assert_equal(actual.int_values, expected.int_values)
 
 
-def check(mask: Noun, values: Noun, expected: Noun) raises:
+def product(mask: Noun, values: Noun, expected: Noun) raises:
     equal(numpy_multiply(mask, values), expected)
     equal(numpy_multiply(values, mask), expected)
     equal(Expr["numpy.multiply"].dyad(mask, values), expected)
     equal(Expr["numpy.multiply"].dyad(values, mask), expected)
+
+
+def check(
+    mask: Noun, values: Noun, expected: Noun, total: Noun,
+    difference: Noun, reverse_difference: Noun,
+) raises:
+    product(mask, values, expected)
+    equal(numpy_add(mask, values), total)
+    equal(numpy_add(values, mask), total)
+    equal(Expr["numpy.add"].dyad(mask, values), total)
+    equal(Expr["numpy.add"].dyad(values, mask), total)
+    equal(numpy_subtract(mask, values), difference)
+    equal(numpy_subtract(values, mask), reverse_difference)
+    equal(Expr["numpy.subtract"].dyad(mask, values), difference)
+    equal(Expr["numpy.subtract"].dyad(values, mask), reverse_difference)
 
 
 def mismatch(mask: Noun, values: Noun) raises:
@@ -40,6 +55,14 @@ def mismatch(mask: Noun, values: Noun) raises:
 
 
 def reject(x: Noun, y: Noun, message: String = "Float64 or Int64 nouns of the same dtype") raises:
+    with assert_raises(contains=message):
+        _ = numpy_add(x, y)
+    with assert_raises(contains=message):
+        _ = numpy_add(y, x)
+    with assert_raises(contains=message):
+        _ = numpy_subtract(x, y)
+    with assert_raises(contains=message):
+        _ = numpy_subtract(y, x)
     with assert_raises(contains=message):
         _ = numpy_multiply(x, y)
     with assert_raises(contains=message):
@@ -74,9 +97,9 @@ def check_contract() raises:
     assert_equal(mask.bool_values, List[Bool]([False, False, True, False]))
 
     # Preserve existing huge-empty handling without computing overflowing strides.
-    check(bool_noun([], [Int.MAX, Int.MAX, 0]), Noun(Int.MIN),
+    product(bool_noun([], [Int.MAX, Int.MAX, 0]), Noun(Int.MIN),
           int_noun([], [Int.MAX, Int.MAX, 0]))
-    check(Noun(False), int_noun([], [Int.MAX, Int.MAX, 0]),
+    product(Noun(False), int_noun([], [Int.MAX, Int.MAX, 0]),
           int_noun([], [Int.MAX, Int.MAX, 0]))
 
     var broken = Noun(True)

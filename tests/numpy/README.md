@@ -99,10 +99,11 @@ messages. Other dtypes, optional NumPy arguments,
 random/exhaustive testing, NaN payloads, performance, and other toolchains or
 platforms are outside this corpus.
 
-## Bool × Int64 multiply pilot
+## Bool × Int64 arithmetic
 
 [`bool_int_multiply/replay.mojo`](bool_int_multiply/replay.mojo) pins
-`numpy.multiply` on Bool × Int64 in both argument orders to NumPy 2.5.5.
+`numpy.add`, `numpy.subtract` and `numpy.multiply` on Bool × Int64 in both
+argument orders to NumPy 2.5.5.
 Every successful case checks exact Int64 dtype, rank, dimensions, atom count
 and values through both the typed function and compiled `Expr`. Cases cover
 both signed endpoints under true and false masks, integers above Float64's
@@ -117,13 +118,20 @@ Bool × Bool, Bool × Float64 and Int64 × Float64; these pairs intentionally
 remain dtype errors in Mojj, including empty inputs. Handwritten controls
 check malformed Bool/Int64 storage, result ownership, literal binding and
 composition. `int_add/replay.mojo` retains like-typed wrapping arithmetic and
-Bool/Int64 rejection for add and subtract. Python prepared data bindings
+checks bound Bool offsets in both subtraction orders. Python prepared data bindings
 retain their Float64 domain; computed Bool/Int64 operands use the shared
-multiply kernel without a new binding or ABI.
+arithmetic kernels without a new binding or ABI.
+
+The mask is read in its original storage. The [allocation probe](../perf/mixed_allocations.mojo)
+compares equal-length inputs at 4,096 and 1,048,576 atoms in both argument
+orders. For all three operations on the M4, aligned allocation bytes grew
+by eight bytes per additional result in both floating-point modes. This
+measures the aligned allocator only and makes no timing claim.
 
 ```sh
 uv run --python 3.13 --with numpy==2.5.5 python tests/numpy/bool_int_multiply/generate.py --check
 pixi run mojo run --fp-mode contract=off -I src tests/numpy/bool_int_multiply/replay.mojo
+pixi run python3 tests/perf/probe_allocations.py tests/perf/mixed_allocations.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/numpy/int_add/replay.mojo
 pixi run mojo run -I src tests/trials/exact-sales/check.mojo
 ```

@@ -8,7 +8,7 @@ Float64. The same pipeline stops at sum if its first two steps use Int64.
 
 | Word | Typed Mojo and compiled phrases | Outside the supported contract |
 | --- | --- | --- |
-| [numpy.add](../../src/mojj/numpy_arrays.mojo) | Two Float64 nouns or two Int64 nouns. Align trailing dimensions. Missing and singleton dimensions broadcast. Scalars and zero extents participate. | Mixed dtypes, Bool inputs, promotion, casting options, supplied outputs and masked writes. |
+| [numpy.add](../../src/mojj/numpy_arrays.mojo) | Two Float64 nouns, two Int64 nouns or one Bool and one Int64 noun. Align trailing dimensions. Missing and singleton dimensions broadcast. Scalars and zero extents participate. | Mixed Float64 inputs, Bool pairs, other promotion, casting options, supplied outputs and masked writes. |
 | [numpy.diff](../../src/mojj/numpy_arrays.mojo) | Float64 or Int64. First forward difference on the last axis by default. One signed axis of length k becomes length max(k − 1, 0). Scalars raise an error. | Bool or unsigned differences, arbitrary order, prepend and append. |
 | [numpy.sum](../../src/mojj/numpy_reductions.mojo) | Float64 only. All atoms by default. One signed axis removes that dimension. Scalars accept axes 0 and −1. Empty lanes sum to positive zero. Typed Mojo alone offers `keepdims`. | Bool or Int64 accumulation, requested accumulator dtype, axis tuples, initial value, masks and supplied outputs. |
 

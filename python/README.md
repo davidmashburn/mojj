@@ -107,11 +107,12 @@ jj.prepare("numpy.sum A")(A=A)  # array(23.), shape ()
 The expression adds the offset to each row, takes adjacent differences across
 columns, and sums each resulting row. The native Mojj parser handles grouping
 and evaluation order. `numpy.add`, `numpy.subtract`, `numpy.multiply`, and `numpy.divide` use trailing-axis broadcasting.
-Within a sentence, `numpy.multiply` accepts computed Bool and Int64 nouns
-in either order and returns Int64. For example,
+Within a sentence, `numpy.add`, `numpy.subtract` and `numpy.multiply` accept
+one computed Bool and one Int64 noun in either order. They return Int64
+with wrapping arithmetic, using zero for false and one for true. For example,
 `(numpy.signbit A) numpy.multiply (numpy.argsort B)` masks the integer indices.
 Bool × Bool, Bool × Float64 and Int64 × Float64 raise dtype errors. Named data
-bindings still require Float64 ndarrays; Bool or Int64 multiplication inputs
+bindings still require Float64 ndarrays; Bool or Int64 inputs
 cannot be bound directly. Native Mojo and compiled `Expr` callers can supply
 Bool/Int64 nouns directly.
 `numpy.floor`, `numpy.ceil` and `numpy.trunc` also preserve computed

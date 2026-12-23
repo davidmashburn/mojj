@@ -319,13 +319,14 @@ or `mojj.numpy_sum(y, axis=k)`.
 With two Int64 nouns, `numpy.add`, `numpy.subtract`, and `numpy.multiply`
 return Int64 and wrap modulo 2⁶⁴ on overflow. The same rule applies to each
 step of an Int64 `numpy.diff`, `numpy.cumsum`, or `numpy.cumprod`.
-`numpy.multiply` also accepts Bool × Int64 in either order and returns Int64:
-a true mask keeps the integer, including either signed endpoint; a false mask
-returns integer zero. It uses the same trailing-axis broadcasting, including
+All three dyads also accept Bool × Int64 in either order and return Int64.
+False contributes zero and true contributes one. Subtraction respects
+argument order, so `1 numpy.subtract 3` gives `_2`. Multiplying by true
+keeps the integer, including either signed endpoint. Multiplying by false
+returns integer zero. The same trailing-axis broadcasting applies, including
 scalar and empty shapes. For example, `1 0 1 numpy.multiply 30 58 _3` returns
 `30 0 _3`. Bool × Bool, Bool × Float64 and Int64 × Float64 still raise dtype
-errors. Bool × Int64 remains invalid for `numpy.add` and `numpy.subtract`.
-The literals
+errors for these three words. The literals
 `0` and `1` are Boolean in Mojj expressions. Use `1.0` for a Float64
 offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 
