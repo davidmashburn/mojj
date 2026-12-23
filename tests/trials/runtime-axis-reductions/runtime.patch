@@ -1,0 +1,56 @@
+--- a/src/mojj/_axis_reductions.mojo
++++ b/src/mojj/_axis_reductions.mojo
+@@ -2,4 +2,5 @@
+ from ._verb_base import Verb, WHOLE_NOUN_RANK
+ from .nouns import Noun
++from ._noun_storage import _validate_owned
+ from .numpy_argextrema import numpy_argmax, numpy_argmin
+ from .numpy_extrema import numpy_nanmax, numpy_nanmin, numpy_ptp
+@@ -33,4 +34,11 @@
+
+
++def _runtime_axis(x: Noun) raises -> Int:
++    if not x.is_scalar() or (not x.is_int() and not x.is_bool()):
++        raise Error("expected an Int or Bool scalar axis")
++    _validate_owned(x)
++    return x.int_value if x.is_int() else Int(x.bool_value)
++
++
+ def reduction_index(name: String) -> Int:
+     comptime for i in range(len(REDUCTIONS)):
+@@ -51,5 +59,8 @@
+     @staticmethod
+     def dyad(x: Noun, y: Noun) raises -> Noun:
+-        raise Error(Self.describe() + " requires one argument")
++        comptime if Self.has_axis:
++            raise Error(Self.describe() + " requires one argument")
++        else:
++            return Self.entry.kernel(y, _runtime_axis(x), keepdims=False)
+
+     @staticmethod
+--- a/src/mojj/_numpy_verbs.mojo
++++ b/src/mojj/_numpy_verbs.mojo
+@@ -2,4 +2,5 @@
+
+ from ._syntax import Kind
++from ._axis_reductions import _runtime_axis
+ from ._verb_base import Verb, WHOLE_NOUN_RANK
+ from .nouns import Noun
+@@ -159,4 +160,17 @@
+             else:
+                 return numpy_average(x, weights=y)
++        elif not Self.has_axis and (
++            Self.kind == Kind.NUMPY_SUM or Self.kind == Kind.NUMPY_PROD
++            or Self.kind == Kind.NUMPY_MEAN or Self.kind.is_statistic()
++        ):
++            var selected = _runtime_axis(x)
++            comptime if Self.kind == Kind.NUMPY_SUM:
++                return numpy_sum(y, selected)
++            elif Self.kind == Kind.NUMPY_PROD:
++                return numpy_prod(y, selected)
++            elif Self.kind == Kind.NUMPY_MEAN:
++                return numpy_mean(y, selected)
++            else:
++                return _statistic(Self.kind, y, selected)
+         else:
+             raise Error(Self.describe() + " requires one argument")
