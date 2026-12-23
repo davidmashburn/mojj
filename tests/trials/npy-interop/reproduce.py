@@ -10,7 +10,9 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shlex
+import sys
 import shutil
 import subprocess
 import tarfile
@@ -90,13 +92,53 @@ def verify_install(wheel, site):
     }
 
 
+DEPLOYMENT = "mojj/_deployment.py"
+MACOS_RUNTIME = ("libMSupportGlobals.dylib", "libAsyncRTRuntimeGlobals.dylib",
+                 "libKGENCompilerRTShared.dylib")
+
+
+def linked_minimum(commands):
+    versions = []
+    for command in commands.split("Load command "):
+        if "cmd LC_BUILD_VERSION" in command or "cmd LC_VERSION_MIN_MACOSX" in command:
+            field = "minos" if "cmd LC_BUILD_VERSION" in command else "version"
+            version, = re.findall(r"^\s*" + field + r" (\d+(?:\.\d+){0,2})\s*$",
+                                  command, re.MULTILINE)
+            versions.append(tuple(map(int, (version.split(".") + ["0", "0"])[:3])))
+    if not versions:
+        raise ValueError("missing linked macOS minimum")
+    return max(versions)
+
+
+def verify_python(payload, before, generated, site, runtime, run):
+    expected = {name.removeprefix("python/src/"): entry["sha256"]
+                for name, entry in before.items()
+                if name.startswith("python/src/mojj/") and name.endswith(".py")}
+    evidence = {}
+    if generated:
+        images = ("mojj/libmojj_python.dylib", "mojj/_prepared.abi3.so")
+        minima = {name: linked_minimum(run(["otool", "-l", site / name])) for name in images}
+        fingerprints = {name: sha256((runtime / name).read_bytes()) for name in MACOS_RUNTIME}
+        manifest = (f"MINIMUM_MACOS = {max(minima.values())!r}\n"
+                    f"RUNTIME_SHA256 = {fingerprints!r}\n")
+        expected[DEPLOYMENT] = sha256(manifest.encode())
+        evidence = {"linked_minima": minima, "runtime_sha256": fingerprints}
+    actual = {name: digest for name, digest in payload.items()
+              if name.startswith("mojj/") and name.endswith(".py")}
+    assert actual == expected, "installed Python sources or deployment manifest differ"
+    return evidence
+
+
 def main():
     if not __debug__:
         raise SystemExit("Run with Python assertions enabled for provenance checks")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True, help="Must not exist")
     parser.add_argument("--python", default="3.13", help="Already available CPython (default: 3.13)")
+    parser.add_argument("--revision", default=REVISION, help="Full trusted Git commit ID")
     arguments = parser.parse_args()
+    if not re.fullmatch(r"[0-9a-f]{40}", arguments.revision):
+        parser.error("--revision must be a full lowercase Git commit ID")
     for tool in ("git", "uv", "mojo"):
         if shutil.which(tool) is None:
             parser.error(f"{tool} is required; activate the pinned Pixi toolchain")
@@ -132,16 +174,16 @@ def main():
                 raise RuntimeError(f"{command[0]} failed; see {output / 'run.log'}")
             return completed.stdout.strip()
 
-        revision = run(["git", "rev-parse", "--verify", REVISION + "^{commit}"], cwd=ROOT)
-        assert revision == REVISION
-        tree = run(["git", "rev-parse", REVISION + "^{tree}"], cwd=ROOT)
+        revision = run(["git", "rev-parse", "--verify", arguments.revision + "^{commit}"], cwd=ROOT)
+        assert revision == arguments.revision
+        tree = run(["git", "rev-parse", revision + "^{tree}"], cwd=ROOT)
         archive = work / "source.tar"
-        run(["git", "archive", "--format=tar", "--output", archive, REVISION, *BUILD_PATHS], cwd=ROOT)
+        run(["git", "archive", "--format=tar", "--output", archive, revision, *BUILD_PATHS], cwd=ROOT)
         source = work / "source"
         with tarfile.open(archive) as exported:
             exported.extractall(source, filter="data")
         entries = subprocess.check_output(
-            ["git", "ls-tree", "-rz", REVISION, "--", *BUILD_PATHS], cwd=ROOT
+            ["git", "ls-tree", "-rz", revision, "--", *BUILD_PATHS], cwd=ROOT
         )
         before = source_hashes(source, entries)
         assert sorted(path.relative_to(source).as_posix() for path in source.rglob("*") if path.is_file()) == sorted(before)
@@ -180,9 +222,10 @@ def main():
         site = Path(run([interpreters["producer"], "-I", "-c",
                          "import sysconfig; print(sysconfig.get_path('purelib'))"]))
         installed = verify_install(wheel, site)
-        for name, digest in installed["installed_payload_sha256"].items():
-            if name.startswith("mojj/") and name.endswith(".py"):
-                assert digest == before["python/src/" + name]["sha256"]
+        generated = (sys.platform == "darwin" and
+                     "_deployment.py" in (source / "python/setup.py").read_text())
+        deployment = verify_python(installed["installed_payload_sha256"], before, generated,
+                                   site, toolchain_root / "lib", run)
         assert installed["installed_payload_sha256"]["mojj/THIRD_PARTY_NOTICES.txt"] == before["THIRD_PARTY_NOTICES.txt"]["sha256"]
         run([interpreters["producer"], "-I", "-B", TRIAL / "check.py",
              "--output-dir", output / "arrays"])
@@ -212,7 +255,8 @@ def main():
             "checks": {
                 "producer": "arrays/result.json", "numpy_only_consumer": "arrays/consumer.json",
                 "wheel_record_verified": True, "installed_record_verified": True,
-                "python_payload_matches_committed_source": True,
+                "committed_python_sources_match": True,
+                "generated_macos_deployment": deployment or None,
                 "wheel_and_installed_bytes_unchanged_after_evaluation": True,
             },
             "trial_sha256": {name: sha256((TRIAL / name).read_bytes())
@@ -220,7 +264,7 @@ def main():
             "retention": "Source export, wheel, venvs and uv cache are disposable; hashes and logs retained.",
         }
     (output / "provenance.json").write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: clean {REVISION} -> fresh wheel -> isolated producer + NumPy-only consumer")
+    print(f"PASS: clean {revision} -> fresh wheel -> isolated producer + NumPy-only consumer")
     print(f"Evidence: {output}")
 
 

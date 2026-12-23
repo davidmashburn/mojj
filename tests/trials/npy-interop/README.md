@@ -24,8 +24,14 @@ pixi run --frozen python3 tests/trials/npy-interop/reproduce.py \
   --output-dir tests/trials/npy-interop/results-new
 ```
 
+The default preserves the historical trial. To evaluate another trusted commit,
+append `--revision "$(git rev-parse HEAD)"` and choose a fresh output directory.
+The runner requires a full lowercase commit ID and runs build code from it.
+Run `python3 -B -m unittest discover -s tests/trials/npy-interop` to check the
+provenance logic without building a wheel.
+
 The output directory must not exist. The runner exports only the committed build
-inputs (`src/`, `python/`, `pixi.toml`, `pixi.lock`, and notices) from exact revision
+inputs (`src/`, `python/`, `pixi.toml`, `pixi.lock`, and notices) by default from revision
 `22c231d3c2a1fde5a262fed953dd633132e798cb`; working-copy changes cannot enter the
 build. It checks each exported file against its Git blob and records SHA-256s
 before and after building. It reuses `python/setup.py` and the `uv build` flow
@@ -47,7 +53,18 @@ file hashes. Neither evaluation process launches a build or subprocess.
 identity, wheel-archive and member hashes, and installed payload hashes. It checks
 the wheel's `RECORD`, compares every installed wheel payload byte (except the
 installer-rewritten `RECORD`), and independently checks installed `RECORD` hashes
-before and after evaluation. `run.log` retains commands and output with local
+before and after evaluation. The installed Python modules must match the Git
+export. For macOS builds that generate `_deployment.py`, the runner also
+reconstructs that file from both installed images’ load commands and SHA-256
+hashes of the three toolchain runtime libraries. The generated file is checked
+separately from the committed modules.
+
+On December 23 the historical revision and `74163e5` both passed on Apple
+arm64. The two runs wrote byte-identical input and result files. Both images in
+the newer wheel specified macOS 27.2 on this host. This exercises a local
+build and install only.
+
+`run.log` retains commands and output with local
 paths replaced by `$CHECKOUT`, `$WORK`, `$OUTPUT`, and `$HOME`. A failure leaves
 diagnostics but no overall success report. Disposable exports, wheel, environments
 and uv cache are removed automatically, including on a failed run. The existing
