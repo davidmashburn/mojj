@@ -233,9 +233,22 @@ diagnostic. Other build failures do not count.
 On December 23, with Mojo 1.1.0 on macOS 27.2.1, the old builder emitted
 a wheel reporting 11.0 throughout despite a warning about a 27.2 object.
 The updated builder rejected that link. Both host images declared 27.2.
-An experimental build also targeting 11.0 in Mojo with an Apple M1 CPU
-target linked cleanly and passed the 35 non-NumPy tests on this host.
-No earlier operating system or M1 processor was tested.
+
+Add `--aligned` to build a third wheel in a temporary copy. The probe
+sets the Mojo triple to `arm64-apple-macosx11.0`, targets `apple-m1` and
+sets the linker deployment target to 11.0. It requires local CPython
+3.11 through 3.15 interpreters discoverable by uv, plus NumPy 2.5.5 and
+SciPy 1.18.0 for the 3.13 run. It uses the separately installed Mojo
+runtime through `MOJJ_RUNTIME_DIR`. The normal build keeps the host target.
+
+On the same M4 Mac the filename and wheel metadata agreed on
+`cp311-abi3-macosx_11_0_arm64`. Both images declared 11.0. Both these and
+the host images were arm64 and passed `codesign --verify --strict`. With
+the same experimental wheel, 36 tests ran successfully without optional
+dependencies on each interpreter (130 skipped per run). All 166 passed
+with NumPy and SciPy on 3.13. Compatibility on macOS 11 and Apple M1,
+distribution signing and installation without a separate runtime remain
+unverified.
 
 ## Which binaries and terms did the probes use?
 
