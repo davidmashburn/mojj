@@ -1,5 +1,6 @@
 """Tests are launched against an installed package from a temporary directory."""
 from array import array
+import ast
 import ctypes
 import gc
 from importlib.util import find_spec
@@ -53,6 +54,26 @@ NUMPY_PREDICATES = (
 
 
 requires_scipy = unittest.skipIf(find_spec("scipy") is None, "SciPy oracle is unavailable")
+
+
+def read_noun(field):
+    dims, dtype, values = field.split(":")
+    shape = tuple(ast.literal_eval(dims))
+    data = ast.literal_eval(values)
+    if len(data) != math.prod(shape):
+        raise ValueError(f"Invalid compiled reference for shape {shape}")
+    return shape, dtype, data
+
+
+def plain_noun(field):
+    shape, dtype, data = read_noun(field)
+    # The positional API converts integer results such as tally to Float64.
+    if dtype == "float64":
+        values = array("d")
+        values.frombytes(array("Q", data).tobytes())
+    else:
+        values = array("d", data)
+    return shape, values
 
 
 class PlainPythonTests(unittest.TestCase):
@@ -185,37 +206,32 @@ class PreparedTests(unittest.TestCase):
     def test_compiled_parity(self):
         prepared = {}
         rows = REFERENCE.read_text().splitlines()
-        self.assertEqual(len(rows), 132)
+        self.assertEqual(len(rows), 34 * 8 + 6 * 4)
         errors = 0
+        self.assertEqual(len(rows), len(set(rows)))
         for row in rows:
             phrase, source, expected = row.split("\t")
-            if phrase not in prepared:
-                prepared[phrase] = jj.prepare(phrase)
             with self.subTest(phrase=phrase, source=source):
-                values = [float(x) for x in source[1:-1].split(",") if x.strip()]
-                if expected.startswith("error "):
-                    with self.assertRaisesRegex(ValueError, ".+") as native_error:
-                        prepared[phrase](array("d", values))
-                    self.assertEqual(str(native_error.exception), expected.removeprefix("error "))
-                    errors += 1
-                    with self.assertRaises(ValueError) as caught:
-                        prepared[phrase](values)
-                    self.assertEqual(str(caught.exception), expected.removeprefix("error "))
-                    self.assertEqual(prepared[phrase]([]), 0.0)
-                    continue
-                if expected.startswith("["):
-                    vector = [float(x) for x in expected[1:-1].split(",") if x.strip()]
-                    for value in (values, array("d", values)):
-                        self.assertEqual([x.hex() for x in prepared[phrase](value)],
-                                         [x.hex() for x in vector])
-                    continue
-                observed = prepared[phrase](values)
-                answer = float(expected)
-                if math.isnan(answer):
-                    self.assertTrue(math.isnan(observed))
-                else:
-                    self.assertEqual(observed.hex(), answer.hex())
+                if phrase not in prepared:
+                    prepared[phrase] = jj.prepare(phrase)
+                evaluate = prepared[phrase]
+                shape, data = plain_noun(source)
+                inputs = (list(data), data) if shape else (data[0],)
+                for value in inputs:
+                    if expected.startswith("error "):
+                        with self.assertRaises(ValueError) as caught:
+                            evaluate(value)
+                        self.assertEqual(str(caught.exception), expected.removeprefix("error "))
+                        errors += 1
+                        self.assertEqual(evaluate([]), 0.0)
+                        continue
+                    dims, answer = plain_noun(expected)
+                    actual = evaluate(value)
+                    self.assertIs(type(actual), list if dims else float)
+                    result = array("d", actual if dims else [actual])
+                    self.assertEqual(result.tobytes(), answer.tobytes())
         self.assertGreater(errors, 0)
+        self.assertEqual(len(prepared), 34 + 6)
 
     def test_sign_before_reduction(self):
         for phrase in ("sum of sign", "sum of *"):
@@ -696,6 +712,43 @@ class NativeContractTests(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    def test_compiled_named_parity(self):
+        def read_array(field):
+            shape, dtype, data = read_noun(field)
+            if dtype == "float64":
+                return np.array(data, dtype=np.uint64).view(np.float64).reshape(shape)
+            return np.array(data, dtype=dtype).reshape(shape)
+
+        prepared = {}
+        errors = 0
+        rows = REFERENCE.with_name("named-reference.tsv").read_text().splitlines()
+        self.assertEqual(len(rows), len(set(rows)))
+        for row in rows:
+            phrase, *inputs, expected = row.split("\t")
+            if len(inputs) == 1:
+                source = f"({phrase}) A"
+            else:
+                source = f"A {phrase} B"
+            with self.subTest(source=source, inputs=inputs):
+                if source not in prepared:
+                    prepared[source] = jj.prepare(source)
+                bindings = {"A": read_array(inputs[0])}
+                if len(inputs) == 2:
+                    bindings["B"] = read_array(inputs[1])
+                if expected.startswith("error "):
+                    with self.assertRaises(ValueError) as caught:
+                        prepared[source](**bindings)
+                    self.assertEqual(str(caught.exception), expected.removeprefix("error "))
+                    errors += 1
+                    continue
+                answer = read_array(expected)
+                actual = prepared[source](**bindings)
+                self.assertIsInstance(actual, np.ndarray)
+                self.assertEqual(actual.shape, answer.shape)
+                self.assertEqual(actual.dtype, answer.dtype)
+                self.assertEqual(actual.tobytes(), answer.tobytes())
+        self.assertGreater(errors, 0)
+
     def test_qualified_scientific_words(self):
         matrix = np.array([[1., 2., 3.], [4., 5., 6.]], dtype=np.float64)
         for axis in (None, 0, -1):

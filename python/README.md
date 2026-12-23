@@ -26,6 +26,11 @@ nor a child process. The Mojo-only library remains independently consumable.
 
 ## Prepare a verb over a vector
 
+For a phrase and inputs accepted by both interfaces, Python's `jj.prepare`
+and Mojo's compiled `Expr` must give the same result or evaluation error.
+Python wraps the result in the types described below. A phrase available
+only in Mojo falls outside this comparison.
+
 `prepare(source)` parses an ASCII Mojj verb in process and returns a reusable
 callable. Pass a flat sequence or rank-one native Float64 buffer to the callable
 as its sole argument. A reduction returns a Python float. A vector-valued
@@ -363,7 +368,7 @@ evaluator and may allocate intermediate arrays.
 ## Repeatable installed-package checks
 
 ```sh
-pixi run python3 python/test_installed.py
+pixi run test-python
 ```
 
 This builds a wheel, installs into a temporary directory, and runs the suite
@@ -388,18 +393,37 @@ wire values, capacity/count overflow, null/alignment failures, bounded caller
 error storage, unchanged output on validation failure, recovery after failure,
 loader diagnostics and repeated in-process calls. NumPy adds rank-zero,
 broadcast, unaligned, wrong-dtype/endian/rank and ndarray ownership checks.
-A separate Mojo executable specializes 17 scalar phrases and five vector phrases
-at compile time. The installed package runs each against six vectors and checks its result or error against
-that executable, including right-fold rounding, signed zero, NaN and overflow.
 
-With Mojo 1.1.0, the installed wheel passed all three dependency configurations
-on an M4 Mac and in an emulated x86-64 Linux guest. Both used CPython 3.15.2 for
-the dependency-free run and CPython 3.13 for the reference runs. Further
-verification remains open for other Python minors, threaded calls, actual
-memory exhaustion, malformed or indirect exporters, and relocation to a clean
-machine without Pixi.
+### Comparing Python with compiled Mojo
 
-The same installed-wheel suite passed on the hosted Ubuntu 24.04 x86-64 runner
+The tests compile Mojo expressions separately and replay the same inputs
+through the installed wheel. They check result shape, element order, values
+and evaluation errors. Float64 comparisons use the underlying bits so a
+changed zero sign or NaN payload is visible. Named arrays must also match
+the compiled result's dtype.
+
+- `pixi run test-python` compares 34 phrases on eight vectors and six
+  derivatives on four scalars, for 296 cases. These include `times`, `sign`,
+  `*`, hooks, forks, reductions and chains of square and negation.
+- `pixi run test-python-reference` adds 454 named-array cases in each NumPy
+  environment. They cover all 121 shared qualified words, including both
+  forms of `numpy.average`, plus `diagonal`, `matmul` and `solve`. Cases
+  include scalar and empty arrays, axes, broadcasting and invalid indices.
+
+The runner checks the [word inventory](../docs/inventory/qualified-words.csv)
+against the scientific phrase registry and requires a successful example
+for each shared argument count. The 13 typed-only entries have no phrase
+form. These examples cannot cover every composition or input bit pattern.
+
+### Earlier platform checks
+
+Before the expanded comparisons, the wheel built with Mojo 1.1.0 passed
+all three configurations on an M4 Mac and in an emulated x86-64 Linux
+guest. Both used CPython 3.15.2 for the dependency-free run and CPython
+3.13 for the reference runs. Other Python minors, threaded calls, actual
+memory exhaustion and malformed or indirect exporters remain unverified.
+
+The earlier suite also passed on the hosted Ubuntu 24.04 x86-64 runner
 at revision `4d1137b`. Of 152 tests, 30 ran with site packages disabled, 136
 with NumPy 2.5.5, and all 152 with NumPy and SciPy 1.18.0. All three runs used
 the same locally built wheel from outside the checkout. On Linux the stable-ABI

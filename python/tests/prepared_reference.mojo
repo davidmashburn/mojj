@@ -1,32 +1,57 @@
-"""Generate compiled Expr results for comparison with installed runtime phrases."""
-from mojj import Expr
-from std.math import inf, nan
+"""Emit the inputs and outcomes of compiled expressions for the installed wheel."""
+from mojj import Expr, Noun
+from std.math import inf
+from std.memory import bitcast
 
 
-def reference[phrase: StringLiteral](values: List[Float64]):
+def write_noun(x: Noun) raises:
+    # Preserve shape independently of flat storage, including empty axes.
+    print(x.dims(), end=":")
+    if x.is_float64():
+        var bits = List[UInt64]()
+        for i in range(x.length()):
+            bits.append(bitcast[DType.uint64](x.at(i).as_float()))
+        print("float64:", bits, sep="", end="")
+    elif x.is_int():
+        print("int64:", [x.as_int()] if x.is_scalar() else x.int_values.copy(), sep="", end="")
+    else:
+        print("bool:", [x.as_bool()] if x.is_scalar() else x.bool_values.copy(), sep="", end="")
+
+
+def monad[phrase: StringLiteral](y: Noun) raises:
     print(String(phrase), end="\t")
-    print(values, end="\t")
+    write_noun(y)
+    print(end="\t")
     try:
-        print(Expr[phrase].reduce(values))
+        write_noun(Expr[phrase].monad(y))
     except error:
-        print("error ", error, sep="")
+        print("error ", error, sep="", end="")
+    print()
 
 
-def vector_reference[phrase: StringLiteral](values: List[Float64]):
+def dyad[phrase: StringLiteral](x: Noun, y: Noun) raises:
     print(String(phrase), end="\t")
-    print(values, end="\t")
+    write_noun(x)
+    print(end="\t")
+    write_noun(y)
+    print(end="\t")
     try:
-        print(Expr[phrase].map(values))
+        write_noun(Expr[phrase].dyad(x, y))
     except error:
-        print("error ", error, sep="")
+        print("error ", error, sep="", end="")
+    print()
 
 
-def fixture(values: List[Float64]):
-    vector_reference["minus of square"](values)
-    vector_reference["square of minus"](values)
-    vector_reference["minus of square of minus of minus of square"](values)
-    vector_reference["minus sum"](values)
-    vector_reference["square minus tally"](values)
+def reference[phrase: StringLiteral](values: List[Float64]) raises:
+    monad[phrase](Noun(values))
+
+
+def fixture(values: List[Float64]) raises:
+    reference["minus of square"](values)
+    reference["square of minus"](values)
+    reference["minus of square of minus of minus of square"](values)
+    reference["minus sum"](values)
+    reference["square minus tally"](values)
     reference["sum"](values)
     reference["mean"](values)
     reference["sum divide tally"](values)
@@ -44,12 +69,37 @@ def fixture(values: List[Float64]):
     reference["(sum plus tally) times (tally minus sum)"](values)
     reference["sum of (divide minus)"](values)
     reference["square of square of square of square of square of square of tally"](values)
+    reference["square"](values)
+    reference["minus"](values)
+    reference["negate"](values)
+    reference["times"](values)
+    reference["sign"](values)
+    reference["*"](values)
+    reference["sum of sign"](values)
+    reference["sum of *"](values)
+    reference["sum of times"](values)
+    reference["*/"](values)
+    reference["times square"](values)
+    reference["square times sign"](values)
 
 
-def main():
+def main() raises:
     fixture(List[Float64]())
     fixture([-0.0])
     fixture([-3.0, 2.0, -2.0, 1.0])
     fixture([1.0e16, -1.0e16, 1.0])
     fixture([inf[DType.float64](), -inf[DType.float64]()])
-    fixture([nan[DType.float64](), 1.0])
+    fixture([bitcast[DType.float64](UInt64(0xfff8000000000042)), 1.0])
+    fixture([0., -0., 5.e-324, bitcast[DType.float64](UInt64(0x7ff0000000000001))])
+    # Cross the four-lane map boundary with both NaN signs and a scalar tail.
+    var quiet = bitcast[DType.float64](UInt64(0x7ff8000000000123))
+    var signaling = bitcast[DType.float64](UInt64(0xfff0000000000456))
+    fixture([quiet, -quiet, signaling, -signaling, -quiet])
+    for x in [-2., -0., 0.25, 1.5]:
+        var y = Noun(Float64(x))
+        monad["times derivative"](y)
+        monad["square derivative"](y)
+        monad["(square times sin) derivative"](y)
+        monad["(square of increment) derivative"](y)
+        monad["numpy.tanh derivative"](y)
+        monad["square derivative derivative"](y)

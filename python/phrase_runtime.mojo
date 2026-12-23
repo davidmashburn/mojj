@@ -3,7 +3,8 @@
 from mojj._scientific_names import scientific_name
 from mojj._syntax import Kind, Node, Part, Syntax, WordRole, parse
 from mojj._optimizer import _is_mean, _is_sum, _mapped_sum
-from mojj.core import Compose, Identity, Negate, ScalarOp, Square
+from mojj._float64 import _rounded_intermediate
+from mojj.core import Identity, Negate, ScalarOp, Square
 from mojj.nouns import Noun
 from mojj.circle import Circle
 from mojj.numpy_unary import UnaryRegistry
@@ -366,7 +367,7 @@ def evaluate_buffer(
     return evaluate_program(program, size, src, count).as_float()
 
 
-def _map[Op: ScalarOp](
+def _map[Inner: ScalarOp, Outer: ScalarOp = Identity](
     src: Pointer[Float64, ImmutAnyOrigin], dst: Pointer[Float64, MutAnyOrigin], count: Int,
 ):
     comptime width = 4
@@ -374,10 +375,12 @@ def _map[Op: ScalarOp](
     for i in range(0, end, width):
         var chunk = src.unsafe_load[width=width](i)
         comptime for lane in range(width):
-            chunk[lane] = Op.apply(chunk[lane])
+            # Preserve the NaN sign of each intermediate, as separate Expr
+            # maps do. Otherwise the compiler can fold (-x) * (-x) to x * x.
+            chunk[lane] = Outer.apply(_rounded_intermediate(Inner.apply(chunk[lane])))
         dst.unsafe_store[width=width](i, chunk)
     for i in range(end, count):
-        dst[unsafe_offset=i] = Op.apply(src[unsafe_offset=i])
+        dst[unsafe_offset=i] = Outer.apply(_rounded_intermediate(Inner.apply(src[unsafe_offset=i])))
 
 
 def _map_pair[Inner: ScalarOp](
@@ -387,9 +390,9 @@ def _map_pair[Inner: ScalarOp](
     if outer == Step.IDENTITY:
         _map[Inner](src, dst, count)
     elif outer == Step.SQUARE:
-        _map[Compose[Square, Inner]](src, dst, count)
+        _map[Inner, Square](src, dst, count)
     else:
-        _map[Compose[Negate, Inner]](src, dst, count)
+        _map[Inner, Negate](src, dst, count)
 
 
 def evaluate_vector(
