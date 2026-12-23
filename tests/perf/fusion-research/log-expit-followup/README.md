@@ -29,13 +29,27 @@ pixi run mojo run -I src "$trial"
 pixi run mojo run --fp-mode contract=off -I src "$trial"
 ```
 
-The probe compares Float64 result bits with public eager operations and
-checks ordered reads and map counts inside the reader. It exercises vectors
-only. It does not check floating-point exception flags or the machine code
-of an uninstrumented build. Native x86-64 replay remains necessary because
-the original failure depended on target code generation. This probe changes
-no production dispatch and establishes no speedup.
+The probe compares Float64 result bits with public eager operations. One
+specialization checks ordered reads and map counts. A second compiles out
+both counters and the order check. The prefix returns the index after its
+last leaf, so both versions resume from the same point without consulting
+a counter. The first two output lines show the historical input's result
+bits for eager evaluation, the direct reader and the candidate. The direct
+reader is a diagnostic control. Only the candidates must match eager bits.
+
+The [manual Linux workflow](../../../../.github/workflows/log-expit.yml)
+runs both commands on x86-64 and records the target and compiler. Inspect
+the two witness lines even on a passing run. Code generation can change
+whether the direct reader exhibits the historical difference. The probe
+covers vectors only and does not inspect floating-point exception flags
+or machine code. Production dispatch is unchanged.
 
 On macOS arm64 at `03d924c`, both commands passed 5,246 vector cases each
 for both reductions, including the historical witness. All 20,984 result
 comparisons and the corresponding read-order and map-count checks passed.
+
+On December 23, both specializations passed in both modes on macOS arm64
+with Mojo 1.1.0 (8189361e). The 5,246 vectors yielded 41,968 comparisons
+across two reductions, two specializations and two compiler modes. All
+three paths returned bits `0x7ff8000000000001` for the historical input
+on this host. The x86-64 result remains open.
