@@ -920,7 +920,7 @@ class NumpyTests(unittest.TestCase):
         np.testing.assert_array_equal(by_column(A=matrix), jj.prepare("numpy.sum axis 0 scipy.special.entr A")(A=matrix))
         with self.assertRaisesRegex(ValueError, "axis out of range"):
             jj.prepare("numpy.sum axis 2 A")(A=matrix)
-        for source in ("(numpy.sum of numpy.isnan) A", "(numpy.sum of numpy.add) A"):
+        for source in ("(numpy.mean of numpy.isnan) A", "(numpy.sum of numpy.add) A"):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare(source)
 
@@ -1051,6 +1051,12 @@ class NumpyTests(unittest.TestCase):
             ("numpy.all", np.all),
             ("numpy.any", np.any),
             ("numpy.count_nonzero", np.count_nonzero),
+            ("numpy.argmin", np.argmin),
+            ("numpy.argmax", np.argmax),
+            ("numpy.sum", np.sum),
+            ("numpy.prod", np.prod),
+            ("numpy.nansum", np.nansum),
+            ("numpy.nanprod", np.nanprod),
         )
         predicates = NUMPY_PREDICATES
         for red_name, red_fn in reductions:
@@ -1060,28 +1066,37 @@ class NumpyTests(unittest.TestCase):
                     evaluate = jj.prepare(phrase)
                     alt = jj.prepare(f"{red_name}{suffix} of {pred_name} A")
                     for array in cases:
-                        if axis in (1, -2) and array.ndim != 2:
-                            continue
                         with self.subTest(
                             red=red_name, pred=pred_name, suffix=suffix, shape=array.shape,
                         ):
                             with warnings.catch_warnings():
                                 warnings.simplefilter("ignore", RuntimeWarning)
                                 mask = pred_fn(array)
-                                expected = np.asarray(red_fn(mask, axis=axis))
-                                for fn in (evaluate, alt):
-                                    actual = fn(A=array)
-                                    self.assertEqual(actual.shape, expected.shape)
-                                    if red_name == "numpy.count_nonzero":
-                                        self.assertEqual(actual.dtype, np.dtype(np.int64))
-                                    else:
-                                        self.assertEqual(actual.dtype, np.dtype(np.bool_))
-                                    np.testing.assert_array_equal(actual, expected)
+                                try:
+                                    expected = np.asarray(red_fn(mask, axis=axis))
+                                except np.exceptions.AxisError:
+                                    for fn in (evaluate, alt):
+                                        with self.assertRaisesRegex(ValueError, "axis out of range"):
+                                            fn(A=array)
+                                    continue
+                                except ValueError:
+                                    self.assertIn(red_fn, (np.argmin, np.argmax))
+                                    for fn in (evaluate, alt):
+                                        with self.assertRaisesRegex(ValueError, "empty"):
+                                            fn(A=array)
+                                else:
+                                    for fn in (evaluate, alt):
+                                        actual = fn(A=array)
+                                        np.testing.assert_array_equal(actual, expected, strict=True)
+                                        self.assertTrue(actual.flags.owndata)
+            for bad_axis in ("_3", "2"):
+                with self.assertRaisesRegex(ValueError, "axis out of range"):
+                    jj.prepare(f"({red_name} axis {bad_axis} of numpy.signbit) A")
         for source in (
-            "(numpy.argmax of numpy.isnan) A",
-            "(numpy.argmin of numpy.signbit) A",
-            "(numpy.sum of numpy.isnan) A",
+            "(numpy.nanmean of numpy.signbit) A",
+            "(numpy.ptp of numpy.isnan) A",
             "(numpy.any of numpy.sqrt) A",
+            "(numpy.argmax of numpy.add) A",
         ):
             with self.subTest(source=source):
                 with self.assertRaises(ValueError):

@@ -247,12 +247,17 @@ order. Each of these five reductions accepts one axis from −2 through 1. `nump
 `numpy.isinf`, `numpy.isnan`, `numpy.signbit`, `numpy.isposinf`,
 `numpy.isneginf`, and `numpy.logical_not` keep the input shape and return
 Boolean values. On prepared Float64 inputs, `numpy.logical_not` is true for both
-signed zeros and false for every other value, including NaNs and infinities. Each of `numpy.all`,
-`numpy.any`, and `numpy.count_nonzero` may compose with those seven predicates, with or without one axis from −2 through 1
-(for example `(numpy.any of numpy.isnan) A` or
-`numpy.all axis _1 of numpy.isfinite A`). Explicit `of` compositions with `numpy.argmax`,
-`numpy.argmin`, a non-predicate producer such as `numpy.sqrt`, or another
-reduction such as `numpy.sum`, are rejected.
+signed zeros and false for every other value, including NaNs and infinities.
+Use `of` to reduce any of those seven predicate masks with `numpy.all`,
+`numpy.any`, `numpy.count_nonzero`, `numpy.argmin`, `numpy.argmax`,
+`numpy.sum`, `numpy.prod`, `numpy.nansum` or `numpy.nanprod`. For example,
+`(numpy.sum axis _1 of numpy.isnan) A` counts NaNs per row. Applying
+`numpy.nansum` to that mask gives the same result because the mask itself
+contains no NaNs. In `numpy.argmax axis 0 of numpy.signbit A`, an all-false
+column returns index zero. Reducing an empty axis with either index word
+raises. A single axis from −2 through 1 may be specified, subject to input
+rank. `numpy.any of numpy.sqrt` and `numpy.nanmean of numpy.signbit` are
+outside the supported compositions.
 
 The elementwise words `numpy.expm1`, `numpy.log1p`, `numpy.log10`, `numpy.log2`, `numpy.exp`, `numpy.exp2`, `numpy.log`,
 `numpy.sqrt`, `numpy.square`, `numpy.absolute`, `numpy.acosh`, `numpy.angle`, `numpy.arccos`, `numpy.arcsin`, `numpy.arctan`, `numpy.asinh`, `numpy.atanh`, `numpy.sin`, `numpy.sinc`, `numpy.sinh`, `numpy.spacing`, `numpy.cos`, `numpy.cosh`, `numpy.deg2rad`, `numpy.tan`, `numpy.tanh`,

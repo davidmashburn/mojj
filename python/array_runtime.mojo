@@ -7,7 +7,7 @@ from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj._predicate_words import PREDICATES, predicate_index
 from mojj._scientific_dyad_words import SCIENTIFIC_DYADS, dyad_index
 from mojj._scientific_names import scientific_name
-from mojj._syntax import Kind, Node, Syntax
+from mojj._syntax import Kind, Syntax
 from mojj.nouns import Noun, shape_size
 from mojj._pairwise_sum import _Float64Source
 from mojj.numpy_arrays import numpy_add, numpy_subtract, numpy_multiply, numpy_divide, numpy_diff, numpy_sum
@@ -109,39 +109,34 @@ def _run_scientific_dyad(index: Int, x: Noun, y: Noun) raises -> Noun:
     raise Error("invalid scientific dyad")
 
 
-def _truth_compose_axis(tree: Syntax, consumer: Node) raises -> Optional[Int]:
-    if not consumer.a:
-        return None
-    var axis = tree.numbers[tree.nodes[consumer.a].a].integer
-    if axis < -2 or axis > 1:
-        raise Error("axis out of range for scientific reduction")
-    return axis
+def _accepts_mask(tree: Syntax, index: Int) -> Bool:
+    var consumer = tree.nodes[tree.nodes[index].a]
+    if consumer.kind == Kind.NUMPY_SUM or consumer.kind == Kind.NUMPY_PROD:
+        return True
+    if consumer.kind != Kind.SCIENTIFIC_REDUCTION:
+        return False
+    if _composed_truth_kind(tree, index):
+        return True
+    # Index and integral reductions can consume a materialized mask without
+    # being candidates for a fused truth fold.
+    comptime argmin = reduction_index("numpy_argmin")
+    comptime argmax = reduction_index("numpy_argmax")
+    comptime nansum = reduction_index("numpy_nansum")
+    comptime nanprod = reduction_index("numpy_nanprod")
+    var reduction = reduction_index(scientific_name(tree.name_at(consumer.position)))
+    return reduction == argmin or reduction == argmax or reduction == nansum or reduction == nanprod
 
 
-def _emit_truth_compose(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
+def _check_predicate_composition(tree: Syntax, index: Int) raises:
     var node = tree.nodes[index]
-    if node.kind != Kind.COMPOSE:
-        raise Error("unsupported scientific operation at byte " + String(node.position))
     var consumer = tree.nodes[node.a]
     var producer = tree.nodes[node.b]
-    if consumer.kind != Kind.SCIENTIFIC_REDUCTION or producer.kind != Kind.SCIENTIFIC_PREDICATE:
+    if producer.kind != Kind.SCIENTIFIC_PREDICATE or not _accepts_mask(tree, index):
         raise Error("unsupported scientific operation at byte " + String(node.position))
-    var reduction = reduction_index(scientific_name(tree.name_at(consumer.position)))
-    if not _composed_truth_kind(tree, index):
-        raise Error("unsupported scientific operation at byte " + String(consumer.position))
-    var predicate = predicate_index(scientific_name(tree.name_at(producer.position)))
-    if predicate < 0 or predicate >= _PREDICATE_COUNT:
-        raise Error("unsupported scientific operation at byte " + String(producer.position))
-    steps.append(ArrayStep.SCIENTIFIC_PREDICATE.code)
-    steps.append(UInt8(predicate))
-    steps.append(ArrayStep.REDUCTION.code)
-    steps.append(UInt8(Kind.SCIENTIFIC_REDUCTION.code))
-    steps.append(UInt8(reduction))
-    var axis = _truth_compose_axis(tree, consumer)
-    if axis is None:
-        steps.append(_NO_AXIS)
-        return
-    steps.append(UInt8(axis.value() + 2))
+    if consumer.a:
+        var axis = tree.numbers[tree.nodes[consumer.a].a].integer
+        if axis < -2 or axis > 1:
+            raise Error("axis out of range for scientific reduction")
 
 
 def emit_array(
@@ -230,11 +225,10 @@ def emit_array_monad(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
     """Emit each whole-noun operand in the authored composition order."""
     var op = tree.nodes[index]
     if op.kind == Kind.COMPOSE:
-        if _float_composition(tree, index):
-            emit_array_monad(tree, op.b, steps)
-            emit_array_monad(tree, op.a, steps)
-        else:
-            _emit_truth_compose(tree, index, steps)
+        if not _float_composition(tree, index):
+            _check_predicate_composition(tree, index)
+        emit_array_monad(tree, op.b, steps)
+        emit_array_monad(tree, op.a, steps)
         return
     if op.kind == Kind.SCIENTIFIC_UNARY:
         steps.append(ArrayStep.SCIENTIFIC_UNARY.code)
