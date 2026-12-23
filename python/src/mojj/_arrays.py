@@ -2,6 +2,7 @@
 import ctypes
 from enum import IntEnum
 import re
+import sys
 
 from . import _native
 
@@ -59,6 +60,16 @@ _AXIS_OPERAND_MAX = 4
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 
 
+def reject_masked(value):
+    """Neither the buffer protocol nor np.asarray carries a NumPy mask."""
+    if isinstance(value, memoryview):
+        value = value.obj
+    # A mask may be created after prepare(). Keep NumPy optional for plain buffers.
+    masked = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
+    if masked is not None and isinstance(value, masked):
+        raise TypeError("Mojj does not support masked arrays. Fill or remove masked values first.")
+
+
 def _inputs(np, names, arguments, name_steps=None):
     owners = []
     views = (_native.ArrayView * len(names))()
@@ -69,6 +80,7 @@ def _inputs(np, names, arguments, name_steps=None):
         label = "Int64" if integer else "Float64"
         if not isinstance(value, np.ndarray):
             raise TypeError(f"{name} requires a native {label} ndarray")
+        reject_masked(value)
         array = np.asarray(value)
         if array.dtype != np.dtype(dtype):
             raise TypeError(f"{name} requires a native-endian {label} ndarray")

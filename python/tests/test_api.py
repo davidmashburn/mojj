@@ -747,6 +747,32 @@ class NativeContractTests(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    def test_masked_inputs_do_not_lose_missing_values(self):
+        a = np.ma.array([1., 999., 3.], mask=[False, True, False])
+        self.assertEqual(np.sum(a), 4.)
+        self.assertEqual(np.sum(a.data), 1003.)
+        square = jj.prepare("square")
+        total = jj.prepare("sum")
+        for fn in (jj.mean, jj.square, square, total):
+            with memoryview(a) as view:
+                for value in (a, a[::-1], view, np.ma.array(a.data, mask=False)):
+                    with self.subTest(fn=fn, value=value), self.assertRaisesRegex(TypeError, "masked"):
+                        fn(value)
+        with self.assertRaisesRegex(TypeError, "masked"):
+            total(value=a)
+        with self.assertRaisesRegex(TypeError, "masked"):
+            jj.prepare("square derivative")(np.ma.array(9., mask=True))
+        for phrase, inputs in (
+            ("numpy.sum A", dict(A=a)),
+            ("numpy.diff A", dict(A=a)),
+            ("A numpy.add B", dict(A=a.data, B=a)),
+            ("A numpy.take B", dict(A=a.data, B=np.ma.array([0, 1], mask=[False, True]))),
+        ):
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(TypeError, "masked"):
+                jj.prepare(phrase)(**inputs)
+        self.assertEqual(total(a.filled(0.)), 4.)
+        np.testing.assert_array_equal(square(a.compressed()), [1., 9.])
+
     def test_compiled_named_parity(self):
         def read_array(field):
             shape, dtype, data = read_noun(field)

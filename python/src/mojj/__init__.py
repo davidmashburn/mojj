@@ -45,6 +45,7 @@ def _number(value: object) -> float:
 def _prepare(value: object) -> _Input:
     if type(value) in (int, float):
         return _Input((ctypes.c_double * 1)(_number(value)), True, None)
+    _arrays.reject_masked(value)
     try:
         view = memoryview(value)
     except TypeError:
@@ -185,4 +186,11 @@ def prepare(source: str) -> Callable[..., object]:
 
     if scalar:
         return convert_and_reduce
-    return _prepared.bind(program, convert_and_reduce, _native.check_status, _vector_storage, _vector_output)
+    bound = _prepared.bind(program, convert_and_reduce, _native.check_status, _vector_storage, _vector_output)
+
+    def evaluate(value):
+        # Contiguous buffers can go straight to the native kernel without _prepare.
+        _arrays.reject_masked(value)
+        return bound(value)
+
+    return evaluate

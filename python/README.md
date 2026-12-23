@@ -271,7 +271,14 @@ operations. [Installed comparison](../tests/perf/fusion-research/prepared-axis/R
 
 Inputs may be rank zero, one, or two. NumPy supplies the array storage and
 Mojj evaluates the operations in Mojo. Read-only and strided views are
-accepted. When the entire sentence is a recognized axis reduction over named
+accepted. Direct and prepared calls reject NumPy `MaskedArray` inputs,
+including arrays with an all-false mask and memoryviews backed by them.
+The buffer protocol would expose the underlying values without their mask.
+Choose a missing-value policy first. For example, use `a.filled(0.)` to
+replace masked entries by zero or `a.compressed()` to keep only the visible
+entries as a vector.
+
+When the entire sentence is a recognized axis reduction over named
 inputs, the reducer borrows their aligned C-order buffers for that call. An
 unaligned or non-C-contiguous view first needs a layout conversion. Empty
 matrices, incompatible operand shapes, and reductions that produce a NaN
