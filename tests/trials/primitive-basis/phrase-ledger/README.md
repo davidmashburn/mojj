@@ -220,48 +220,74 @@ use a deeper body only when there is spare room.
 Group arms by their reported ranks and direct outcomes. A failure is one
 outcome regardless of diagnostic. Successful results must agree in dtype,
 shape and all ordered atoms. Ignore NaN payloads and signs of zero. Compare
-other Float64 values exactly. Each monad receives 14 inputs and each dyad
-18 input pairs. The 2,910 calls include the Int64 minimum, empty arrays,
-a rank-65 singleton, unequal weights, Boolean masks, asymmetric matrices
-and nonfinite values. Every arm has at least one successful call. The
-minimum distinguishes `numpy.absolute` (wraps in Int64) from `|` (promotes
-to Float64), even when zero signs are ignored.
+other Float64 values exactly. Each monad receives 15 inputs and each dyad
+18 input pairs. The 3,042 calls include the Int64 minimum, empty arrays,
+rank-65 Int64 and Float64 singletons, unequal weights, Boolean masks,
+asymmetric matrices and nonfinite values. Every arm has at least one
+successful call. The Int64 minimum distinguishes `numpy.absolute` (wraps)
+from `|` (promotes to Float64). The Float64 singleton separates
+`numpy.average` (rejects rank 65) from `numpy.mean` (returns one).
+The Int64 singleton alone misses this split because both reject it.
 
 On macOS arm64 with Mojo 1.1.0 and contraction disabled, the 132 monadic
-arms formed 124 classes. All 59 dyadic arms separated. Three classes
+arms formed 125 classes. All 59 dyadic arms separated. Three classes
 contain free wiring (the two monadic projections together and each dyadic
-projection separately). That leaves **at least 180 paid primitive arms**
-out of 187 in this fixed inline model. A retained arm can cover only one
-class. The eight tied monadic groups were:
+projection separately). Thus **at least 181 of 187 paid primitive arms**
+are necessary even before testing an axis suffix. One retained arm can
+cover only one class.
 
-- `left` and `right`
-- `numpy.average` and `numpy.mean`
-- `numpy.conjugate` and `numpy.positive`
-- `plus` and `numpy.real`
-- NumPy and SciPy counterparts of `cbrt`, `i0`, `log1p` and `trapezoid`
-  (one group per function)
+#### A matching direct-call construction
 
-The replay checks two stronger contracts in `check_contexts`.
+For the direct observations above, 181 paid arms also suffice. Keep
+every arm except the six on the left. The driver checks each substitution
+against the original rank, success or failure, dtype, shape and atom bits
+**before** grouping NaNs and signed zeros for the lower bound. Each
+replacement is a shorter primitive spelling. Both free projections stay.
 
-* Preserve admitted calls and keep the axis suffix fixed. On a Float64
-  array of shape `[0, 3]`, `numpy.mean axis 1` returns an empty vector.
-  `numpy.average axis 1` raises on the zero output size. Both expressions
-  parse, so neither arm can replace the other. This requires **at least
-  181 paid arms**.
-* Also preserve parser rejection. `plus`, `+` and `numpy.positive` each
-  admit `derivative` and return one at 2. Both `numpy.real` and
+| Replace this monad | Use this monad | Shared behavior |
+|---|---|---|
+| `numpy.real` | `plus` | Identity on all three numeric types |
+| `numpy.conjugate` | `numpy.positive` | Identity on Float64 and Int64, reject Bool |
+| `scipy.special.cbrt` | `numpy.cbrt` | `_Libm["cbrt"]` |
+| `scipy.special.i0` | `numpy.i0` | `I0` |
+| `scipy.special.log1p` | `numpy.log1p` | `Log1p` |
+| `scipy.integrate.trapezoid` | `numpy.trapezoid` | `numpy_trapezoid` with its default axis |
+
+The source explains why these pairs agree beyond the sample. On valid
+dense nouns, [Plus](../../../../src/mojj/verbs.mojo) copies its input.
+[The unary dispatcher](../../../../src/mojj/_unary_word.mojo) maps the
+Float64 identity and restores the original shape. Its two integral
+identity policies differ only in accepting Bool. The two
+[NumPy identity kernels](../../../../src/mojj/numpy_unary.mojo) return
+their argument unchanged. The three [SciPy unary
+entries](../../../../src/mojj/scipy_special.mojo) select the same scalar
+operations and Float64 checks as their NumPy counterparts. Both
+[trapezoid branches](../../../../src/mojj/_numpy_verbs.mojo) call the
+same reduction. This argument assumes valid storage, successful
+allocations and the same numerical settings. The exact-bit checks cover
+the fixtures on this host.
+
+The construction covers bare monadic or dyadic calls at a known valence
+and their reported ranks. It makes no assertion that one spelling can
+replace another inside any larger expression. In particular, replacing
+a monad by an ambivalent verb can change which dyads are accepted.
+
+#### Context checks
+
+* On a Float64 array of shape `[0, 3]`, `numpy.mean axis 1` returns an
+  empty vector and `numpy.average axis 1` raises on zero output size.
+  This rank-two witness splits the same pair as rank 65. Count it once.
+* To preserve parser rejection as well, `plus`, `+` and `numpy.positive`
+  each admit `derivative` and return one at 2. Both `numpy.real` and
   `numpy.conjugate` reject that suffix. The driver checks all spellings.
   This splits the two identity pairs, requiring **at least 183 of 187
   paid primitive arms**. Preserving only admitted expressions would
   allow a replacement to admit additional sources, so that weaker rule
   alone does not justify these two extra arms.
 
-Bool inputs distinguish the two pairs. Real and plus copy them.
-Positive and conjugate reject them. A tie does not grant permission to
-remove either arm.
-This bound counts existing primitive arms only. It excludes
-modifier and literal costs. It does not constrain a new primitive, an
-alternative parser, named delegation or a rewrite of an enclosing tree.
+These counts exclude modifier and literal costs. They do not constrain
+a new primitive, an alternative parser, named delegation or a rewrite of
+an enclosing tree.
 
 #### Preserving public descriptions
 

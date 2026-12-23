@@ -2,7 +2,7 @@
 
 The December 23 replay uses the English argument restrictions. The
 [generated ledger](outputs/ledger.md) covers 221 targets and 206 baseline
-leaves. The 34 Python tests reconcile all 132 monadic and 59 dyadic primitive
+leaves. The 35 Python tests reconcile all 132 monadic and 59 dyadic primitive
 arms. The [selection audit](../phrase-selection/README.md) checks a separate
 pin for each menu.
 
@@ -23,7 +23,10 @@ manifest to identify the exact sources.
 The current [native census](../primitive-obstructions.mojo) covers 132
 monadic and 59 dyadic primitive arms. It includes integer overflow for
 square and [individual rank obstructions](../square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
-for eight dyads.
+for eight dyads. The [direct-call census](README.md#a-matching-direct-call-construction)
+uses a rank-65 Float64 singleton to distinguish average and mean. Its
+six proposed substitutions must preserve exact bits on the fixtures,
+including negative zero and NaN payloads.
 
 ## Historical observations
 

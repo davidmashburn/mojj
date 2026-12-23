@@ -8,9 +8,18 @@ import tempfile
 
 from ledger import HERE, ROOT, Valence
 
-CASES = {Valence.MONAD: 14, Valence.DYAD: 18}
+CASES = {Valence.MONAD: 15, Valence.DYAD: 18}
 COUNTS = {Valence.MONAD: 132, Valence.DYAD: 59}
 FREE = "free-wiring"
+# Direct monadic calls only. Keep the shorter of the two public spellings.
+DIRECT = {
+    "numpy_real/M": "PLUS/M",
+    "numpy_conjugate/M": "numpy_positive/M",
+    "scipy_special_cbrt/M": "numpy_cbrt/M",
+    "scipy_special_i0/M": "numpy_i0/M",
+    "scipy_special_log1p/M": "numpy_log1p/M",
+    "SCIPY_INTEGRATE_TRAPEZOID/M": "NUMPY_TRAPEZOID/M",
+}
 
 
 def arms():
@@ -38,7 +47,7 @@ def arms():
     return menu, free
 
 
-def compare(menu, text):
+def compare(menu, text, *, exact=False):
     """One differing observation rules out a pair. A tie gives no proof."""
     groups = defaultdict(list)
     seen = set()
@@ -52,9 +61,23 @@ def compare(menu, text):
         ranks = tuple(map(int, rank.split(",")))
         assert len(values) == CASES[arm] and all(values), key
         assert any(value != "error" for value in values), key
+        if not exact:
+            values = [re.sub(r"\b(nan|zero):[0-9]+\b", r"\1", v) for v in values]
         groups[arm, ranks, tuple(values)].append(menu[key])
     assert seen == menu.keys(), menu.keys() - seen
     return groups
+
+
+def check_direct(menu, groups, free):
+    """Check the proposed substitutions on raw bits before coarsening."""
+    words = {key: word for (arm, word), key in menu.items() if arm == Valence.MONAD}
+    classes = {key: items for items in groups.values() for key in items}
+    kept = set(menu.values()) - DIRECT.keys() - free
+    for source, target in DIRECT.items():
+        assert target in kept and source not in free
+        assert len(words[target]) <= len(words[source])
+        assert target in classes[source], (source, target)
+    return len(kept)
 
 
 def report(groups, free):
@@ -72,10 +95,12 @@ def report(groups, free):
 def with_contexts(groups, free, *, preserve_rejections=False):
     """Separate accepted axis calls and, optionally, rejected derivatives."""
     paid = [set(rows) for rows in groups.values() if free.isdisjoint(rows)]
-    assert {"NUMPY_AVERAGE/M", "NUMPY_MEAN/M"} in paid
+    # Both bare and axis probes separate this pair. Count the split once.
+    assert {"NUMPY_AVERAGE/M"} in paid
+    assert {"NUMPY_MEAN/M"} in paid
     assert {"numpy_conjugate/M", "numpy_positive/M"} in paid
     assert {"PLUS/M", "numpy_real/M"} in paid
-    return len(paid) + 1 + (2 if preserve_rejections else 0)
+    return len(paid) + (2 if preserve_rejections else 0)
 
 
 def described_arms(menu):
@@ -119,10 +144,13 @@ def main():
         result = subprocess.run(["pixi", "run", "--locked", "mojo", "run", "--fp-mode",
                                  "contract=off", "-I", "src", str(trial)], cwd=ROOT,
                                 check=True, stdout=subprocess.PIPE, text=True)
+    kept = check_direct(menu, compare(menu, result.stdout, exact=True), free)
     groups = compare(menu, result.stdout)
-    assert report(groups, free) >= 180
+    direct = report(groups, free)
+    assert direct == kept == 181
+    print(len(DIRECT), "direct substitutions checked on exact bits")
     minimum = with_contexts(groups, free)
-    assert minimum >= 181
+    assert minimum == direct
     print(minimum, "paid arms required with fixed axis contexts")
     strict = with_contexts(groups, free, preserve_rejections=True)
     assert strict >= 183

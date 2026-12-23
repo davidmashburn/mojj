@@ -31,11 +31,10 @@ def observe(result: Noun) raises -> String:
         if result.is_float64():
             var number = atom.float_value
             if isnan(number):
-                text += "nan"
+                text += "nan:"
             elif number == 0.:
-                text += "0"
-            else:
-                text += String(bitcast[DType.uint64](number))
+                text += "zero:"
+            text += String(bitcast[DType.uint64](number))
         elif result.is_int():
             text += String(atom.int_value)
         else:
@@ -74,8 +73,12 @@ def check_D[word: StringLiteral](cases: List[Tuple[Noun, Noun]]) raises:
 
 
 def check_contexts() raises:
-    # Keeping the axis suffix in place distinguishes the two unweighted
-    # reductions even though a plain reduction always returns a scalar.
+    # A rank-65 Float64 singleton separates the bare verbs. The axis
+    # check is an independent witness on an ordinary rank-two noun.
+    var high = Noun(1.).with_shape(List[Int](length=65, fill=1))
+    assert_equal(Expr["numpy.mean"].monad(high).float_value, 1.)
+    with assert_raises(contains="supports at most 64 dimensions"):
+        _ = Expr["numpy.average"].monad(high)
     var empty = Noun(List[Float64]()).with_shape([0, 3])
     var means = Expr["numpy.mean axis 1"].monad(empty)
     assert_equal(means.dims(), [0])
@@ -106,8 +109,9 @@ def main() raises:
     var monads: List[Noun] = [
         Noun(0), Noun(2), Noun(-1), Noun(Int.MIN), Noun(0.25), Noun(True),
         vector.copy(), matrix.copy(), floats.copy(), bits.copy(), empty.copy(), missing.copy(),
-        Noun(List[Float64]([-inf[DType.float64](), inf[DType.float64](), 1.75])),
+        Noun(List[Float64]([-inf[DType.float64](), inf[DType.float64](), 1.75, -0., 0.])),
         Noun(3).with_shape(List[Int](length=65, fill=1)),
+        Noun(1.).with_shape(List[Int](length=65, fill=1)),
     ]
     var dyads: List[Tuple[Noun, Noun]] = [
         (Noun(0), Noun(0)), (Noun(1), Noun(0)), (Noun(0), Noun(1)),

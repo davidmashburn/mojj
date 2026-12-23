@@ -5,7 +5,7 @@ import unittest
 
 from obstructions import HERE, split
 from inline_basis import (
-    CASES, Valence, arms, compare, described_arms, report, with_contexts, with_descriptions,
+    CASES, DIRECT, Valence, arms, check_direct, compare, described_arms, report, with_contexts, with_descriptions,
 )
 
 
@@ -42,6 +42,21 @@ class InlineChecks(unittest.TestCase):
         with redirect_stdout(StringIO()):
             self.assertEqual(report(groups, {"free"}), 3)
 
+    def test_direct_ties_require_exact_bits(self):
+        menu, free = arms()
+        value = "Float64[2] zero:0 nan:9221120237041090561"
+        rows = [self.row(word, outcome=value) for (arm, word), key in menu.items()
+                if arm == Valence.MONAD and (key in DIRECT or key in DIRECT.values())]
+        subset = {key: val for key, val in menu.items() if val in DIRECT or val in DIRECT.values()}
+        def observed(lines, exact=True):
+            return compare(subset, "\n".join(lines), exact=exact)
+        self.assertEqual(check_direct(menu, observed(rows), free), 181)
+        for old, new in (("zero:0", "zero:9223372036854775808"), ("0561", "0562")):
+            changed = [rows[0].replace(old, new), *rows[1:]]
+            self.assertEqual(observed(rows, False), observed(changed, False))
+            with self.assertRaises(AssertionError):
+                check_direct(menu, observed(changed), free)
+
     def test_incomplete_or_duplicate_output_fails(self):
         menu = {(Valence.MONAD, "safe"): "SAFE/M"}
         row = self.row("safe")
@@ -66,7 +81,8 @@ class InlineChecks(unittest.TestCase):
 
     def test_contexts_require_exact_paid_ties(self):
         groups = {
-            0: ["NUMPY_AVERAGE/M", "NUMPY_MEAN/M"],
+            0: ["NUMPY_AVERAGE/M"],
+            4: ["NUMPY_MEAN/M"],
             1: ["numpy_conjugate/M", "numpy_positive/M"],
             3: ["PLUS/M", "numpy_real/M"],
             2: ["LEFT/M", "RIGHT/M"],
@@ -77,7 +93,7 @@ class InlineChecks(unittest.TestCase):
             with_descriptions({0: ["PLUS/M", "numpy_real/M"]}, set(), {"numpy_real/M": "+"})
         with self.assertRaises(AssertionError):
             with_contexts(groups, {"numpy_positive/M"})
-        groups[0].append("OTHER/M")
+        groups[0].extend(groups.pop(4))
         with self.assertRaises(AssertionError):
             with_contexts(groups, set())
 
