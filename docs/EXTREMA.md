@@ -20,6 +20,14 @@ for minimum). These are internal trial values. Each mode checks the first
 and last removal of a tied extremum against an independent rescan, deletes
 the remaining values, then repopulates the index and replaces both endpoints.
 
+For a producer that needs **both** endpoints, the [block
+trial](../tests/trials/incremental-range/README.md) stores one pair per block,
+covers the full native integer range and tags each completion with the active
+dataset, revision and formula. At 1,048,576 values it retained 16,464 bytes
+with blocks of 1,024. For a smaller example with 4,096 values and width 64,
+changing 64 adjacent positions favored the index. Spacing those edits one
+per block favored a scan. Neither experiment changes the public API.
+
 ## Maximum measurements
 
 The table records the original maximum-only trial at `03d924c`. It does
