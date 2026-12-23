@@ -343,6 +343,14 @@ Int64 shapes and dtype without a Float64 conversion. Arithmetic wraps modulo
 2⁶⁴, so negating or taking the absolute value of −2⁶³ returns −2⁶³.
 Of these four words only `numpy.absolute` accepts Bool, returning a copy.
 NumPy squares Bool into Int8, a dtype Mojj does not represent.
+
+For Int64 and Bool, `numpy.real` and `numpy.nan_to_num` copy the input
+and `numpy.imag` returns zeros with the same shape and dtype.
+`numpy.positive` and `numpy.conjugate` copy Int64 inputs. Both reject
+Bool. NumPy rejects Boolean positive and uses Int8 for Boolean conjugation.
+For example, `numpy.imag numpy.signbit y` produces an all-false Bool
+noun with the shape of `y`.
+
 `numpy.rint` requires Float64, rounds halfway values to the nearest even integer and preserves
 signed zero, independent of the caller's floating-point rounding mode.
 `numpy.power` returns one when the base is one or the exponent is zero, including

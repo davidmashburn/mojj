@@ -5435,14 +5435,14 @@
       "conditional": "scientific-identity",
       "claim": "source-argument-and-fixtures",
       "reach": "monadic-contexts",
-      "domain": "Both scientific verbs use the Float64 unary wrapper and identity kernels, with matching rank, scalar hooks, bit transport, validation, and contextual admission.",
+      "domain": "After the named conjugate wrapper validates its Int64 or Float64 input, real has matching rank, scalar hooks and bit transport. The wrapper must still reject Bool.",
       "evidence": [
         "../real-conjugate.mojj",
         "../real-conjugate.mojo",
         "../../../../src/mojj/numpy_unary.mojo",
         "../../../../src/mojj/_unary_word.mojo"
       ],
-      "limitations": "The named-delegation count preserves parser spellings, serialized registry identities, descriptions and diagnostics. The related identity numpy.positive admits symbolic derivative, while numpy.real rejects it.",
+      "limitations": "Only named delegation retains the Boolean rejection, parser spelling, registry identity, description and diagnostics. Direct replacement by numpy.real would accept Bool. The related numpy.positive admits symbolic derivative, while numpy.conjugate rejects it.",
       "form": "callable",
       "body_leaves": [
         "numpy_real/M"

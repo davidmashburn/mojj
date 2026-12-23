@@ -223,31 +223,33 @@ arms formed 124 classes. All 59 dyadic arms separated. Three classes
 contain free wiring (the two monadic projections together and each dyadic
 projection separately). That leaves **at least 180 paid primitive arms**
 out of 187 in this fixed inline model. A retained arm can cover only one
-class. The seven tied monadic groups were:
+class. The eight tied monadic groups were:
 
 - `left` and `right`
 - `numpy.average` and `numpy.mean`
-- `numpy.conjugate`, `numpy.positive` and `numpy.real`
+- `numpy.conjugate` and `numpy.positive`
+- `plus` and `numpy.real`
 - NumPy and SciPy counterparts of `cbrt`, `i0`, `log1p` and `trapezoid`
   (one group per function)
 
-Two direct ties split when we keep the surrounding source fixed.
-The replay checks all three contexts in `check_contexts`.
+The replay checks two stronger contracts in `check_contexts`.
 
-* On a Float64 array of shape `[0, 3]`, `numpy.mean axis 1` returns an
-  empty vector. `numpy.average axis 1` raises on the zero output size.
-  Neither can replace the other while keeping the axis suffix.
-* Of the three real-valued identities, only `numpy.positive derivative`
-  parses and returns one at 2. So the positive arm must stay. It cannot
-  cover `numpy.real` as well. With spaces between `plus of` and
-  `numpy.real` filling the 512-byte source limit, the sole spelling of
-  `numpy.positive` is four bytes too long. This requires at least two
-  representatives. The check does not separate real and conjugate.
+* Preserve admitted calls and keep the axis suffix fixed. On a Float64
+  array of shape `[0, 3]`, `numpy.mean axis 1` returns an empty vector.
+  `numpy.average axis 1` raises on the zero output size. Both expressions
+  parse, so neither arm can replace the other. This requires **at least
+  181 paid arms**.
+* Also preserve parser rejection. `plus`, `+` and `numpy.positive` each
+  admit `derivative` and return one at 2. Both `numpy.real` and
+  `numpy.conjugate` reject that suffix. The driver checks all spellings.
+  This splits the two identity pairs, requiring **at least 183 of 187
+  paid primitive arms**. Preserving only admitted expressions would
+  allow a replacement to admit additional sources, so that weaker rule
+  alone does not justify these two extra arms.
 
-Each group therefore requires one more paid arm. With fixed surrounding
-bytes and modifiers, **at least 182 of 187 paid primitive arms** remain.
-The direct-call bound of 180 alone uses neither the byte witness nor those
-modifiers. A tie does not grant permission to remove either arm.
+Bool inputs distinguish the two pairs. Real and plus copy them.
+Positive and conjugate reject them. A tie does not grant permission to
+remove either arm.
 This bound counts existing primitive arms only. It excludes
 modifier and literal costs. It does not constrain a new primitive, an
 alternative parser, named delegation or a rewrite of an enclosing tree.
@@ -257,10 +259,9 @@ alternative parser, named delegation or a rewrite of an enclosing tree.
 If a fixed inline replacement must also preserve `Expr.describe()`, all
 **187 paid primitive arms** are necessary. The direct observations already
 separate every paid dyad. For each remaining paid monadic tie the driver
-checks that each member has just one spelling in the census and that
-the spellings differ. In the same native replay it checks that each such
-spelling describes itself exactly. The replay checks 99 singly spelled
-qualified monads in all. A member cannot supply its peer's description,
+checks all spellings against the census. Both spellings of monadic
+plus describe themselves as `+`. The replay checks that 99 singly
+spelled qualified monads each describe themselves exactly. A member cannot supply its peer's description,
 even when both call the same scalar kernel. Free projections cost nothing
 under this convention.
 
@@ -318,9 +319,11 @@ when each is removed individually and source limits are set aside.
 `numpy.flip axis 0` and `numpy.flip axis 1` use the same native kernels as
 `numpy.flipud` and `numpy.fliplr`. Each recipe bills three leaves. The union
 is four because they share monadic `NUMPY_FLIP` and monadic `AXIS`.
-The Float64 identity `numpy.conjugate` can delegate to `numpy.real`, a
-single already-retained meaning. `numpy.positive` also returns its Float64
-input directly, but admits symbolic derivative where `numpy.real` does not.
+The named `numpy.conjugate` wrapper must reject Bool before delegating
+to `numpy.real`, a single already-retained meaning. Both copy Int64 and
+preserve all Float64 bits. Direct substitution would admit Bool. The
+[identity trial](../real-conjugate.mojo) also checks the distinct
+derivative behavior of `numpy.positive`.
 
 The two comparison adapters from `79617ac` swap atoms after public atomic
 agreement. They retain the original agreement order, names, descriptions,

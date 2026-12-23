@@ -1316,9 +1316,10 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Float64"):
                 jj.prepare(source)(A=matrix)
 
-    def test_integral_unary_arithmetic_on_computed_nouns(self):
+    def test_integral_unary_words_on_computed_nouns(self):
         matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
-        for name in ("square", "negative", "sign", "absolute"):
+        for name in ("square", "negative", "sign", "absolute", "real",
+                     "imag", "conjugate", "positive", "nan_to_num"):
             integers = jj.prepare(f"numpy.{name} numpy.negative numpy.argsort A")
             flags = jj.prepare(f"numpy.{name} numpy.signbit A")
             for array in (matrix, matrix.T, matrix[:, :0], np.array(-0.)):
@@ -1329,10 +1330,10 @@ class NumpyTests(unittest.TestCase):
                     self.assertEqual(actual.dtype, np.dtype(np.int64))
                     np.testing.assert_array_equal(actual, expected)
                     self.assertTrue(actual.flags.owndata)
-                    if name == "absolute":
+                    if name in ("absolute", "real", "imag", "nan_to_num"):
                         actual = flags(A=array)
                         self.assertEqual(actual.dtype, np.dtype(np.bool_))
-                        np.testing.assert_array_equal(actual, np.absolute(np.signbit(array)))
+                        np.testing.assert_array_equal(actual, getattr(np, name)(np.signbit(array)))
                         self.assertTrue(actual.flags.owndata)
                     else:
                         with self.assertRaisesRegex(ValueError, "Int64 or Float64"):

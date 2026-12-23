@@ -82,16 +82,14 @@ def check_contexts() raises:
     with assert_raises(contains="division by zero"):
         _ = Expr["numpy.average axis 1"].monad(empty)
 
-    # Only positive can supply the derivative. It cannot also replace
-    # real when the source fills the parser's byte budget.
+    # Within each identity pair only one member supports derivative.
     assert_equal(Expr["numpy.positive derivative"].apply(2.), 1.)
+    assert_equal(Expr["plus derivative"].apply(2.), 1.)
+    assert_equal(Expr["+ derivative"].apply(2.), 1.)
+    assert_equal(Expr["plus"].describe(), "+")
+    assert_equal(Expr["+"].describe(), "+")
     for word in ["numpy.real", "numpy.conjugate"]:
         assert_true("derivative does not support" in parse(word + " derivative").error)
-    var prefix = String("plus of ")
-    while prefix.byte_length() < 512 - String("numpy.real").byte_length():
-        prefix += " "
-    assert_equal(parse(prefix + "numpy.real").error, "")
-    assert_true("512 ASCII bytes" in parse(prefix + "numpy.positive").error)
 
 
 def main() raises:

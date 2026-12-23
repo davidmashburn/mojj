@@ -121,6 +121,11 @@ Bool and Int64 values, shapes and dtypes. For example,
 computed Int64 nouns. They preserve shape and dtype and wrap on overflow.
 For example, `numpy.negative numpy.argsort A` negates the integer indices.
 Only `numpy.absolute` among these four also accepts Bool. It copies the values.
+`numpy.real` and `numpy.nan_to_num` preserve computed Bool and Int64
+values. `numpy.imag` returns zeros of the same shape and dtype.
+`numpy.positive` and `numpy.conjugate` copy Int64 values. Neither accepts
+Bool. NumPy rejects Boolean positive and returns Int8 for Boolean
+conjugation, outside Mojj's dtype set.
 `numpy.rint` still requires Float64.
 `numpy.diff` takes first differences along the last axis by default.
 `numpy.sort` and `numpy.argsort` stable-sort along the last axis by default.

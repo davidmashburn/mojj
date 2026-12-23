@@ -53,10 +53,14 @@ class InlineChecks(unittest.TestCase):
     def test_contexts_require_exact_paid_ties(self):
         groups = {
             0: ["NUMPY_AVERAGE/M", "NUMPY_MEAN/M"],
-            1: ["numpy_conjugate/M", "numpy_positive/M", "numpy_real/M"],
+            1: ["numpy_conjugate/M", "numpy_positive/M"],
+            3: ["PLUS/M", "numpy_real/M"],
             2: ["LEFT/M", "RIGHT/M"],
         }
         self.assertEqual(with_contexts(groups, {"LEFT/M"}), 4)
+        self.assertEqual(with_contexts(groups, {"LEFT/M"}, preserve_rejections=True), 6)
+        with self.assertRaises(AssertionError):
+            with_descriptions({0: ["PLUS/M", "numpy_real/M"]}, set(), {"numpy_real/M": "+"})
         with self.assertRaises(AssertionError):
             with_contexts(groups, {"numpy_positive/M"})
         groups[0].append("OTHER/M")

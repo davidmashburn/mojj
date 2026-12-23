@@ -18,6 +18,7 @@ def same_float_bits(actual: Noun, expected: Noun) raises:
 def compare_identities(source: Noun) raises:
     var real = Expr["numpy.real"].monad(source)
     same_float_bits(real, source)
+    same_float_bits(real, Expr["plus"].monad(source))
     same_float_bits(real, Expr["numpy.conjugate"].monad(source))
     same_float_bits(real, Expr["numpy.positive"].monad(source))
 
@@ -59,11 +60,25 @@ def main() raises:
         Expr["numpy.diff of numpy.real"].monad(vector),
         Expr["numpy.diff of numpy.conjugate"].monad(vector),
     )
-    for invalid in [Noun(1), Noun(True), Noun(List[Int]()), Noun(List[Bool]())]:
-        with assert_raises(contains="Float64"):
-            _ = Expr["numpy.real"].monad(invalid)
-        with assert_raises(contains="Float64"):
-            _ = Expr["numpy.conjugate"].monad(invalid)
+    for y in [
+        Noun(Int.MAX), Noun(List[Int]()), Noun(List[Int]([Int.MIN, 9007199254740993])),
+    ]:
+        for actual in [
+            Expr["numpy.real"].monad(y), Expr["numpy.conjugate"].monad(y),
+            Expr["numpy.positive"].monad(y), Expr["plus"].monad(y),
+        ]:
+            assert_true(actual.is_int() and actual.same_shape(y))
+            for i in range(y.length()):
+                assert_equal(actual.at(i).as_int(), y.at(i).as_int())
+    for y in [Noun(True), Noun(List[Bool]()), Noun(List[Bool]([False, True]))]:
+        for actual in [Expr["numpy.real"].monad(y), Expr["plus"].monad(y)]:
+            assert_true(actual.is_bool() and actual.same_shape(y))
+            for i in range(y.length()):
+                assert_equal(actual.at(i).as_bool(), y.at(i).as_bool())
+        with assert_raises(contains="Int64 or Float64"):
+            _ = Expr["numpy.positive"].monad(y)
+        with assert_raises(contains="Int64 or Float64"):
+            _ = Expr["numpy.conjugate"].monad(y)
     assert_equal(Expr["numpy.real"].describe(), "numpy.real")
     assert_equal(Expr["numpy.conjugate"].describe(), "numpy.conjugate")
     assert_equal(dyad_error["numpy.real"](vector), "numpy_real requires one argument")

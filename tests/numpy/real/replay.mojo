@@ -5,6 +5,7 @@ from std.math import isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
+from rounding_checks import check_integral
 from mojj import Expr, Noun, numpy_real
 
 
@@ -59,5 +60,4 @@ def main() raises:
     with assert_raises(contains="numpy_real requires one argument"):
         _ = Expr["numpy.real"].dyad(matrix, matrix)
     comptime assert Expr["numpy.real axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.real"].monad(Noun(List[Int]([1, 2])))
+    check_integral["numpy.real", numpy_real]()

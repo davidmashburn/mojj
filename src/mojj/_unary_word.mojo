@@ -3,6 +3,7 @@
 from ._numpy_layout import _validate_float64
 from ._noun_storage import _validate_owned
 from .numpy_arrays import _multiply_int64, _subtract_int64
+from .arrays import _zero_vector
 from ._verb_base import ATOM_RANK, Verb
 from .core import ScalarOp
 from .nouns import Noun
@@ -16,6 +17,8 @@ struct _Integral:
     comptime NEGATIVE = 3
     comptime SQUARE = 4
     comptime SIGN = 5
+    comptime INT64_IDENTITY = 6
+    comptime ZERO = 7
 
 
 @always_inline
@@ -33,8 +36,18 @@ def _apply_int[op: Int](value: Int) raises -> Int:
 
 def _apply_integral[op: Int](y: Noun) raises -> Noun:
     _validate_owned(y)
-    comptime if op == _Integral.IDENTITY:
+    comptime if op == _Integral.IDENTITY or op == _Integral.INT64_IDENTITY:
+        comptime if op == _Integral.INT64_IDENTITY:
+            if y.is_bool():
+                raise Error("expected an Int64 or Float64 noun")
         return y.copy()
+    elif op == _Integral.ZERO:
+        if y.is_scalar():
+            return Noun(False) if y.is_bool() else Noun(0)
+        var zeros = _zero_vector(y.dtype, y.length())
+        if not y.is_vector():
+            zeros.set_shape(y.dims())
+        return zeros^
     else:
         if y.is_bool():
             comptime if op == _Integral.ABSOLUTE:

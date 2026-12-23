@@ -27,8 +27,10 @@ def arms():
                    and not row["id"].startswith("modifier/")}
         aliases = {word: key for key, row in targets.items() for word in row["spellings"]}
         if arm == Valence.MONAD:
-            # The byte witness relies on positive having no shorter spelling.
-            assert targets["numpy_positive/M"]["spellings"] == ["numpy.positive"]
+            # The derivative checks and descriptions exercise all identity spellings.
+            assert set(targets["PLUS/M"]["spellings"]) == {"+", "plus"}
+            for name in ("positive", "real", "conjugate"):
+                assert targets[f"numpy_{name}/M"]["spellings"] == [f"numpy.{name}"]
         assert len(targets) == COUNTS[arm]
         assert Counter(aliases[word] for word in spellings) == Counter(targets.keys())
         menu.update({(arm, word): aliases[word] for word in spellings})
@@ -67,13 +69,13 @@ def report(groups, free):
     return paid
 
 
-def with_contexts(groups, free):
-    """Apply the extra witnesses only to the two exact, paid direct-call ties."""
+def with_contexts(groups, free, *, preserve_rejections=False):
+    """Separate accepted axis calls and, optionally, rejected derivatives."""
     paid = [set(rows) for rows in groups.values() if free.isdisjoint(rows)]
     assert {"NUMPY_AVERAGE/M", "NUMPY_MEAN/M"} in paid
-    assert {"numpy_conjugate/M", "numpy_positive/M", "numpy_real/M"} in paid
-    # Each of those two groups needs at least two distinct representatives.
-    return len(paid) + 2
+    assert {"numpy_conjugate/M", "numpy_positive/M"} in paid
+    assert {"PLUS/M", "numpy_real/M"} in paid
+    return len(paid) + 1 + (2 if preserve_rejections else 0)
 
 
 def described_arms(menu):
@@ -85,7 +87,8 @@ def described_arms(menu):
 
 
 def with_descriptions(groups, free, descriptions):
-    """Every paid tie must consist of distinct, singly spelled descriptions."""
+    """Both aliases of PLUS describe themselves as + in the native checks."""
+    descriptions = {**descriptions, "PLUS/M": "+"}
     paid = 0
     for rows in groups.values():
         if not free.isdisjoint(rows):
@@ -119,8 +122,11 @@ def main():
     groups = compare(menu, result.stdout)
     assert report(groups, free) >= 180
     minimum = with_contexts(groups, free)
-    assert minimum >= 182
-    print(minimum, "paid arms required with fixed axis, derivative and byte contexts")
+    assert minimum >= 181
+    print(minimum, "paid arms required with fixed axis contexts")
+    strict = with_contexts(groups, free, preserve_rejections=True)
+    assert strict >= 183
+    print(strict, "paid arms required when derivative rejections must also match")
     paid = with_descriptions(groups, free, descriptions)
     assert paid == len(menu) - len(free) == 187
     print(len(descriptions), "qualified descriptions checked,", paid,

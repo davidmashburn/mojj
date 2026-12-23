@@ -4,6 +4,8 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
+from integer_unary_checks import check_int
+from mojj.numpy_unary import UnaryRegistry
 from mojj import Expr, Noun, numpy_imag
 
 comptime _PosZero = bitcast[DType.float64](UInt64(0x0))
@@ -63,5 +65,17 @@ def main() raises:
     with assert_raises(contains="numpy_imag requires one argument"):
         _ = Expr["numpy.imag"].dyad(matrix, matrix)
     comptime assert Expr["numpy.imag axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.imag"].monad(Noun(List[Int]([1, 2])))
+    check_int["numpy.imag", numpy_imag](List[Int](length=8, fill=0))
+    var flags = Noun(List[Bool]([True, False, True, True])).with_shape([2, 2])
+    for y in [Noun(True), Noun(False), flags.copy(), Noun(List[Bool]()).with_shape([0, 3])]:
+        for result in [
+            numpy_imag(y), Expr["numpy.imag"].monad(y),
+            UnaryRegistry.run(UnaryRegistry.index("numpy.imag"), y),
+        ]:
+            assert_true(result.is_bool() and result.same_shape(y))
+            for i in range(result.length()):
+                assert_true(not result.at(i).as_bool())
+    assert_true(flags.bool_values[0])
+    flags.int_values.append(1)
+    with assert_raises(contains="malformed Bool"):
+        _ = numpy_imag(flags)

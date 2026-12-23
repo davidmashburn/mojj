@@ -96,12 +96,14 @@ the parser limit, so only a depth-zero verb can work. Compare those verbs
 on rank, errors, shape, dtype and numeric results. Across 2,910 calls,
 all 59 dyadic arms separated and the 132 monadic arms formed 124 groups.
 Three groups contain free projections. That requires 180 paid arms.
-Keeping surrounding bytes and modifiers fixed raises the lower bound
-to **182 of 187 paid primitive arms**. An empty axis output separates
-`numpy.average` from `numpy.mean`. Only `numpy.positive` among three
-identities supports the derivative, and its spelling cannot fit everywhere
-`numpy.real` fits. Named implementations and rewrites of a surrounding
-phrase have different constraints. See the [witnesses and counting
+Keeping an axis suffix fixed raises the bound to 181. An empty axis
+output separates `numpy.average` from `numpy.mean`. Requiring rejected
+derivatives to stay rejected raises it to **183 of 187 paid primitive
+arms**. Among two pairs of identity verbs, `plus` and `numpy.positive`
+support differentiation while `numpy.real` and `numpy.conjugate` do not.
+Preserving public descriptions requires all 187. Named implementations
+and rewrites of a surrounding phrase have different constraints.
+See the [witnesses and counting
 rules](../tests/trials/primitive-basis/phrase-ledger/README.md#a-lower-bound-for-all-primitive-arms).
 
 ## Trial corpus

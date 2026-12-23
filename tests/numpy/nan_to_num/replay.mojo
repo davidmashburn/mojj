@@ -4,6 +4,7 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
+from rounding_checks import check_integral
 from mojj import Expr, Noun, numpy_nan_to_num
 
 comptime _PosZero = bitcast[DType.float64](UInt64(0x0))
@@ -58,5 +59,4 @@ def main() raises:
     with assert_raises(contains="numpy_nan_to_num requires one argument"):
         _ = Expr["numpy.nan_to_num"].dyad(matrix, matrix)
     comptime assert Expr["numpy.nan_to_num axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.nan_to_num"].monad(Noun(List[Int]([1, 2])))
+    check_integral["numpy.nan_to_num", numpy_nan_to_num]()

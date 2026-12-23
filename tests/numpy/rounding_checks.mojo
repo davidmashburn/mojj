@@ -1,4 +1,4 @@
-"""Shared exact identity checks for the integral rounding loops."""
+"""Shared exact checks for words that copy Bool and Int64 inputs unchanged."""
 
 from std.collections import List
 from std.testing import assert_equal, assert_raises, assert_true

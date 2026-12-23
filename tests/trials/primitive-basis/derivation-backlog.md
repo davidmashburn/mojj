@@ -61,7 +61,7 @@ the union of all recorded regular witnesses and adapters has 202 leaves.
 The constructed-zero copy and mean options share leaves already in that
 union. The [named delegation calculation](phrase-ledger/README.md#conditional-named-delegation)
 gives 204 baseline and 199 expanded leaves with the fixed-axis flips and
-Float64 conjugation, or 202 baseline and 197 expanded with both named
+conjugation with its dtype check, or 202 baseline and 197 expanded with both named
 reflected comparisons also enabled. These figures assume that each named
 operation preserves its public behavior. The [selection audit](phrase-selection/README.md)
 compares the historical and current menus. Ten whole-substitution gaps remain in the
