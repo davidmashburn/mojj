@@ -1,0 +1,8 @@
+import rowgrade
+
+keys is 6 2 reshape 2.0 4.0 1.0 1.0 2.0 3.0 1.0 1.0 _0.0 2.0 0.0 2.0
+ids is 105 107 110 102 109 103
+rowgrade.up keys
+rowgrade.down keys
+(rowgrade.up keys) gather ids
+(rowgrade.down keys) gather ids

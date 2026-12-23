@@ -1,4 +1,4 @@
-# Float64 vector grade and NaN boundary (J3)
+# Float64 grade and NaN boundary (J3)
 
 [grade.mojj](grade.mojj) contains two verbs composed entirely from existing
 words. Ascending grade is `numpy.argsort`. Descending stably grades the
@@ -147,10 +147,52 @@ model of the pinned binary, not an exhaustive IEEE-754 or cross-platform
 guarantee. A counterexample, runtime/compiler change or different sort path
 would require revisiting that model and the shared domain.
 
-Not checked: all 2^64 encodings, lengths above 16,384, other platforms,
+The vector study did not check all 2^64 encodings, lengths above 16,384, other platforms,
 alternate floating exception modes (signaling NaNs used the default mode),
-lexicographic Float64 rows, other ranks, or performance. The core `test`, `demo` and `package-smoke` tasks were skipped
+other ranks or performance. The core `test`, `demo` and `package-smoke` tasks were skipped
 because this change adds only a trial fixture. No grammar, runtime or public
 API change is proposed. The remaining design question is whether a future
 grade contract should expose Mojj's NaN bucket or pinned J's bit ordering;
 these results do not make that API decision.
+
+## Two-column rows
+
+[rowgrade.mojj](rowgrade.mojj) stably grades the second column, then grades
+the first column in that order. Gathering the first permutation by the
+second gives original row indices. Use the same direction in both passes.
+[rows.mojj](rows.mojj) includes duplicate keys and signed zeros. Its two
+permutations and two gathered ID vectors are
+
+```text
+[4, 5, 1, 3, 2, 0]
+[0, 2, 1, 3, 4, 5]
+[109, 103, 107, 102, 110, 105]
+[105, 110, 107, 102, 109, 103]
+```
+
+With the pinned J runtime installed, run both checks from the repository root.
+
+```sh
+pixi run --locked python3 -B bin/mojj run tests/trials/float-grade/rows.mojj
+pixi run --locked python3 -B tests/trials/float-grade/rows.py
+```
+
+[rows.py](rows.py) compares both directions for 2,438 tables in each
+compiler mode. Seven named examples include empty and singleton tables.
+The 2,401 ordered pairs exhaust two rows of two columns over negative and
+positive infinity, both zeros, one and both signs of a quiet NaN. Another
+30 seeded tables of 3–513 rows repeat the first row at the end.
+
+On Apple silicon, Mojj matched the stable numeric tuple oracle for all
+4,876 permutations per mode. Pinned J 9.6.3 agreed on every one of the
+1,282 directions without NaNs. Overall J matched that oracle 3,425 times
+and the vector bit-order model 3,465 times. Neither predicts all rows.
+
+For the exhaustive pairs, compare columns from the left. A decisive
+numeric difference ends the comparison. If a NaN is reached first, J
+returns `[1, 0]` in **both** directions, including for identical rows
+`(NaN, 1)` and `(NaN, 1)`. Mojj keeps `[0, 1]` for that tie. The NaN
+case occurred in column zero for 1,176 pairs and column one for 168.
+The other 1,057 pairs agreed in both directions. For longer tables with
+NaNs the harness checks the permutation and gathered data and counts
+model matches. It makes no prediction about J's ordering in those cases.

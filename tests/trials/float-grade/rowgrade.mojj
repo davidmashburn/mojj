@@ -1,0 +1,8 @@
+import grade
+
+primary is (0 bind gather) of transpose
+secondary is (1 bind gather) of transpose
+bySecondUp is grade.up of secondary
+bySecondDown is grade.down of secondary
+up is (grade.up of (bySecondUp gather primary)) gather bySecondUp
+down is (grade.down of (bySecondDown gather primary)) gather bySecondDown
