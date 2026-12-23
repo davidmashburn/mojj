@@ -1,6 +1,6 @@
 --- a/src/mojj/_axis_reductions.mojo
 +++ b/src/mojj/_axis_reductions.mojo
-@@ -33,11 +33,11 @@
+@@ -32,12 +32,12 @@
  ])
 
 
@@ -15,3 +15,4 @@
 
 
  def reduction_index(name: String) -> Int:
+     comptime for i in range(len(REDUCTIONS)):
