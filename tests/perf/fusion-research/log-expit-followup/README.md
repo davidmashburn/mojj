@@ -102,3 +102,36 @@ also passed 41,968 comparisons. It used Pixi 0.81.0, the locked Linux
 environment and Mojo 1.1.0 (8189361e). All three witness paths again
 returned `0x7ff8000000000001` in both modes. This result applies to the
 emulator. It does not establish which payload a native x86-64 host selects.
+
+## Intermediate allocations
+
+The [allocation probe](allocations.mojo) brackets one warmed call to the
+same eager and uncounted paths as the timing trial. On the M4, the
+[scoped counter](../../convolution/fused/allocation-counts/README.md)
+observed the following successful aligned allocation requests. Both
+reductions and both compiler modes agreed at lengths 128, 8,192 and
+65,536 in all three repetitions.
+
+| Input | Eager | NaN replay |
+| --- | --- | --- |
+| Finite or one signaling NaN | One 8n-byte vector | None |
+| Two identical signaling NaNs | One 8n-byte vector | One 8n-byte vector |
+| Two distinct signaling NaNs at either end | One 8n-byte vector | One 8n-byte vector |
+
+The second NaN triggers the full scratch buffer even when its payload
+matches the first. Early exit from expensive maps can save time on those
+inputs but saves no vector storage. Results must still match the eager
+bits in each scope. The probe checks an empty scope, disabled counting,
+and one 512-byte list before accepting measurements.
+
+Run `pixi run --locked python3 tests/perf/fusion-research/log-expit-followup/allocations.py`
+from the repository root. On Darwin the probe uses the existing process-local
+counter. On Linux the linker wraps calls to `KGEN_CompilerRT_AlignedAlloc`
+from the trial executable only. Calls internal to shared libraries can be
+invisible to the Linux counter. Both counters measure the evaluating
+thread's requests, excluding input creation, unrelated allocators, peak
+resident memory and allocator overhead.
+
+The locked emulated Linux x86-64 replay produced the same 180 paired
+rows as the M4, including all byte and call counts. Native x86-64
+confirmation is still pending. The manual workflow runs this check.

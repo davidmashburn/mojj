@@ -29,6 +29,8 @@ jobs:
       - name: Check without contraction
         if: ${{ !cancelled() && steps.target.outcome == 'success' }}
         run: pixi run --locked mojo run --fp-mode contract=off -I src tests/perf/fusion-research/log-expit-followup/replay.mojo
+      - name: Check aligned allocation counts in both modes
+        run: pixi run --locked python3 tests/perf/fusion-research/log-expit-followup/allocations.py
       - name: Compare finite and conflicting inputs
         run: |
           trial=tests/perf/fusion-research/log-expit-followup
