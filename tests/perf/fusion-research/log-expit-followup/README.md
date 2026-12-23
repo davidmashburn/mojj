@@ -96,3 +96,9 @@ conflicts skip almost all of the expensive maps. The scratch allocation
 and replay can outweigh that saving when the conflict comes late.
 Keep eager dispatch pending measurements on quiet hosts and the native
 x86-64 correctness check.
+
+The December 23 Linux x86-64 replay under Docker emulation on arm64
+also passed 41,968 comparisons. It used Pixi 0.81.0, the locked Linux
+environment and Mojo 1.1.0 (8189361e). All three witness paths again
+returned `0x7ff8000000000001` in both modes. This result applies to the
+emulator. It does not establish which payload a native x86-64 host selects.
