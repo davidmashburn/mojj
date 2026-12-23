@@ -904,16 +904,19 @@ class NumpyTests(unittest.TestCase):
                 jj.prepare(source)
 
     def test_prepared_integral_reductions(self):
-        matrix = np.array([[3., 1., 2.], [5., 4., 6.]])
+        matrix = np.array([[3., -1., -2.], [-5., 4., -0.]])
+        producers = (
+            ("numpy.argsort", np.argsort),
+            ("numpy.diff numpy.argsort", lambda a: np.diff(np.argsort(a))),
+            ("numpy.signbit", np.signbit),
+        )
         for op in (np.all, np.any, np.count_nonzero, np.argmax, np.argmin):
             word = f"numpy.{op.__name__}"
             for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
-                for producer in ("numpy.argsort", "numpy.diff numpy.argsort"):
+                for producer, reference in producers:
                     evaluate = jj.prepare(f"{word}{suffix} {producer} A")
                     for array in (matrix, matrix.T, matrix[:0], matrix[:, :0], np.array(-0.)):
-                        values = np.argsort(array)
-                        if producer.startswith("numpy.diff"):
-                            values = np.diff(values)
+                        values = reference(array)
                         with self.subTest(op=word, producer=producer, shape=array.shape, axis=axis):
                             try:
                                 expected = np.asarray(op(values, axis=axis))
@@ -925,11 +928,9 @@ class NumpyTests(unittest.TestCase):
                                 actual = evaluate(A=array)
                                 np.testing.assert_array_equal(actual, expected, strict=True)
                                 self.assertTrue(actual.flags.owndata)
-            with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
-                jj.prepare(f"{word} A")(A=np.argsort(matrix))
-        for word in ("argmin", "argmax"):
-            with self.assertRaisesRegex(ValueError, "Float64"):
-                jj.prepare(f"numpy.{word} numpy.signbit A")(A=matrix)
+            for array in (np.argsort(matrix), np.signbit(matrix)):
+                with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
+                    jj.prepare(f"{word} A")(A=array)
 
     def test_prepared_typed_reductions(self):
         matrix = np.array([[0., 1., 2.], [3., 0., 4.]], dtype=np.float64)
@@ -1057,6 +1058,7 @@ class NumpyTests(unittest.TestCase):
                                     np.testing.assert_array_equal(actual, expected)
         for source in (
             "(numpy.argmax of numpy.isnan) A",
+            "(numpy.argmin of numpy.signbit) A",
             "(numpy.sum of numpy.isnan) A",
             "(numpy.any of numpy.sqrt) A",
         ):

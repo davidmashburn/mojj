@@ -42,7 +42,12 @@ def main() raises:
         var fields = line.split("|")
         var words = numbers(fields[4])
         var y: Noun
-        if fields[0] == "i":
+        if fields[0] == "b":
+            var bits = List[Bool](capacity=len(words))
+            for word in words:
+                bits.append(Bool(word))
+            y = Noun(bits)
+        elif fields[0] == "i":
             y = Noun(words)
         else:
             var samples = List[Float64](capacity=len(words))

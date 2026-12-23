@@ -19,8 +19,10 @@ def main() raises:
     assert_true(count.is_scalar() and count.is_int())
     assert_equal(count.int_value, 3)
     check(Expr["numpy.any atop numpy.signbit"].monad(a2), numpy_signbit(a2))
-    with assert_raises(contains="require a Float64 or Int64"):
-        _ = Expr["numpy.argmin of numpy.signbit"].monad(a2)
+    assert_equal(Expr["numpy.argmin of numpy.signbit"].monad(a2).as_int(), 1)
+    var first = Expr["numpy.argmax axis 0 of numpy.signbit"].monad(a2)
+    assert_equal(first.dims(), [2])
+    assert_equal(first.int_values, [0, 1])
     var columns = Expr["numpy.count_nonzero axis 0 of numpy.signbit"].monad(a2)
     assert_true(columns.is_int())
     assert_equal(columns.dims(), [2])

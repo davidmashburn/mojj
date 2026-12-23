@@ -1,8 +1,8 @@
-"""First extremum indices of owned Float64 and Int64 nouns in C order."""
+"""First extremum indices of owned Bool, Int64 and Float64 nouns in C order."""
 
 from std.collections import List
 
-from ._numpy_layout import _axis, _output_size, _validate_float64, _validate_int64
+from ._numpy_layout import _axis, _output_size, _validate_bool, _validate_float64, _validate_int64
 from .nouns import Noun, VECTOR_RANK
 
 
@@ -15,7 +15,7 @@ def _arg_lane[minimum: Bool, T: Comparable & ImplicitlyCopyable & Deinitable](
     var winner = 0
     for i in range(1, extent):
         var value = values[start + i * stride]
-        # Self-inequality identifies either NaN kind and is always false for Int.
+        # Self-inequality identifies either NaN kind and is false for Int and Bool.
         if value != value:
             return i
         if (value < best) if minimum else (value > best):
@@ -66,13 +66,16 @@ def _indices[minimum: Bool, T: Comparable & ImplicitlyCopyable & Deinitable](
 
 
 def _argextremum[minimum: Bool](y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
+    if y.is_bool():
+        _validate_bool(y)
+        return _indices[minimum](y, y.bool_values, axis, keepdims)
     if y.is_int():
         _validate_int64(y)
         return _indices[minimum](y, y.int_values, axis, keepdims)
     if y.is_float64():
         _validate_float64(y)
         return _indices[minimum](y, y.float_values, axis, keepdims)
-    raise Error("numpy_argmin and numpy_argmax require a Float64 or Int64 noun")
+    raise Error("numpy_argmin and numpy_argmax require a Bool, Int64 or Float64 noun")
 
 
 def numpy_argmin(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:

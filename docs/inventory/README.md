@@ -62,9 +62,10 @@ the listed failure cases for owned Float64 nouns.
 
 `jj.numpy_argmin(y)` and `jj.numpy_argmax(y)` return the first matching index
 in row-major order. A signed `axis` gives indices within that axis and
-`keepdims=True` retains reduced dimensions at length one. Float64 and Int64
-inputs return Int64 indices. A NaN wins over every numeric value. Signed
-zeros tie. An empty reduction axis raises.
+`keepdims=True` retains reduced dimensions at length one. Bool, Int64 and
+Float64 inputs return Int64 indices. False precedes true, so the maximum
+index of an all-false mask is zero. A NaN wins over every numeric value.
+Signed zeros tie. An empty reduction axis raises.
 
 Ordinary Mojj sentences accept `numpy.argmin`, `numpy.argmax`, `numpy.any`,
 `numpy.all` and `numpy.count_nonzero`. Each reduces the whole noun by default.

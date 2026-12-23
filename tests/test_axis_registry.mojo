@@ -48,8 +48,7 @@ def test_axis_registry() raises:
         _ = Expr["numpy.argmin axis 2"].monad(input)
     with assert_raises(contains="empty"):
         _ = Expr["numpy.argmin"].monad(Noun(List[Int]()))
-    with assert_raises(contains="require a Float64 or Int64"):
-        _ = Expr["numpy.argmax"].monad(Noun(True))
+    assert_equal(Expr["numpy.argmax"].monad(Noun(True)).as_int(), 0)
     assert_true(parse("numpy.argmin axis 1.5").error != "")
     assert_true(parse("numpy.argmax axis nope").error != "")
     comptime assert Kind.SCIENTIFIC_UNARY.code == 70 and Kind.NUMPY_MAX.code == 76

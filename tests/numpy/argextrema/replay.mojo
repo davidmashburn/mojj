@@ -44,8 +44,18 @@ def main() raises:
     for axis in [Int.MIN, Int.MAX, -2, 1]:
         with assert_raises(contains="axis out of range"):
             _ = numpy_argmax(Noun(0), axis)
-    with assert_raises(contains="Float64 or Int64"):
-        _ = numpy_argmin(Noun(True))
+    assert_equal(numpy_argmin(Noun(True)).as_int(), 0)
+    assert_equal(numpy_argmax(Noun(False), 0).as_int(), 0)
+    var bits: List[Bool] = [False, True, True, True, False, True]
+    var mask = Noun(bits).with_shape([2, 3])
+    assert_equal(numpy_argmax(mask).as_int(), 1)
+    assert_equal(numpy_argmin(mask, -1).int_values, [0, 1])
+    var cols = numpy_argmax(mask, 0, keepdims=True)
+    assert_equal(cols.dims(), [1, 3])
+    assert_equal(cols.int_values, [1, 0, 0])
+    mask.int_values.append(0)
+    with assert_raises(contains="malformed"):
+        _ = numpy_argmin(mask)
     empty.rank = 3
     with assert_raises(contains="malformed"):
         _ = numpy_argmin(empty)

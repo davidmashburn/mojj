@@ -239,7 +239,9 @@ axes 0 and _1.
 `numpy.all` and `numpy.any` return Boolean results. `numpy.count_nonzero`
 returns an Int64 count. All three accept Float64 inputs and computed Bool
 or Int64 values. `numpy.argmax` and `numpy.argmin` return Int64 indices for
-Float64 or computed Int64 values. For example, `numpy.argmax axis _1
+the same inputs, choosing the first occurrence. For example,
+`numpy.argmax axis _1 numpy.signbit A` finds each row’s first negative
+sign, returning zero if the mask is all false. `numpy.argmax axis _1
 numpy.argsort A` finds the position of each row’s last column in its sorted
 order. Each of these five reductions accepts one axis from −2 through 1. `numpy.isfinite`,
 `numpy.isinf`, `numpy.isnan`, `numpy.signbit`, `numpy.isposinf`,
@@ -248,7 +250,7 @@ Boolean values. On prepared Float64 inputs, `numpy.logical_not` is true for both
 signed zeros and false for every other value, including NaNs and infinities. Each of `numpy.all`,
 `numpy.any`, and `numpy.count_nonzero` may compose with those seven predicates, with or without one axis from −2 through 1
 (for example `(numpy.any of numpy.isnan) A` or
-`numpy.all axis _1 of numpy.isfinite A`). Compositions with `numpy.argmax`,
+`numpy.all axis _1 of numpy.isfinite A`). Explicit `of` compositions with `numpy.argmax`,
 `numpy.argmin`, a non-predicate producer such as `numpy.sqrt`, or another
 reduction such as `numpy.sum`, are rejected.
 

@@ -64,17 +64,31 @@ def fixtures(dtype):
         specials = np.array([0, 1 << 63, 1, (1 << 63) + 1, 0x7ff0000000000000,
                              0xfff0000000000000, 0x7ff0000000000042, 0xfff8000000001234,
                              0x7fefffffffffffff, 0xffefffffffffffff], np.uint64).view(dtype)
+    elif dtype == np.bool_:
+        specials = np.array([False, True])
     else:
         lim = np.iinfo(dtype)
         specials = np.array([0, -1, 1, 2**53, 2**53 + 1, lim.min, lim.max], dtype)
     for shape in [(), (0,), (1,), (0, 0), (3, 0), (0, 3), (0, 2, 0), (2, 0, 3),
                   (3, 5), (2, 7, 3), (3, 1, 2, 4), (1,) * 63 + (2,)]:
         size = math.prod(shape)
+        if dtype == np.bool_:
+            for bit in (True, False):
+                yield np.full(shape, bit, dtype)
+            yield rng.choice(specials, size).reshape(shape)
+            continue
         for values in (rng.choice(specials, size), rng.integers(-3, 4, size).astype(dtype),
                        rng.bit_generator.random_raw(size).view(dtype)):
             yield values.reshape(shape)
 
     for n in [2, 7, 8, 9, 15, 16, 17, 31, 32, 33, 127, 128, 129, 257, 8191, 8192, 8193]:
+        if dtype == np.bool_:
+            for bit in (False, True):
+                for pos in (n // 2, n - 1):
+                    values = np.full(n, bit, dtype)
+                    values[pos] = not bit
+                    yield values
+            continue
         for x, y in ((-3, 4), (0, -0.0) if dtype == np.float64 else (2**53 + 1, 2**53),
                      (specials[-1], specials[-2])):
             values = np.full(n, x, dtype)
@@ -94,15 +108,16 @@ def main(runners):
         raise SystemExit("Use NumPy 2.5.5 and pass compiled differential runner paths")
     records, expected = [], []
     atoms = rejects = 0
-    for dtype in (np.float64, np.int64):
+    for dtype, tag in ((np.float64, "f"), (np.int64, "i"), (np.bool_, "b")):
         for a in fixtures(dtype):
+            data = a.ravel().astype(np.int64) if dtype == np.bool_ else a.ravel().view(np.int64)
             axes = [None, *range(-a.ndim - 1, a.ndim + 1)]
             if a.ndim == 0:
                 axes.extend((-2, 1))
             for axis, keep in itertools.product(axes, (False, True)):
-                record = "|".join(("f" if dtype == np.float64 else "i", field(a.shape),
+                record = "|".join((tag, field(a.shape),
                                    "*" if axis is None else str(axis), str(int(keep)),
-                                   field(a.ravel().view(np.int64))))
+                                   field(data)))
                 records.append(record)
                 for minimum in (True, False):
                     want, count = reference(a, axis, keep, minimum)
