@@ -5,6 +5,8 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+[Python and Mojo word parity](plans/python-word-parity.md) defines how to compare prepared and compiled phrases on shared inputs.
+
 [Predictable arguments](plans/predictable-arguments.md) records the English vocabulary decision, how defaults and repeated inputs work, and the implementation checks.
 
 The [incremental expression trial](plans/incremental-expressions.md) compares one maintained reduction against batch evaluation and proposes a separate Arrow buffer experiment.
