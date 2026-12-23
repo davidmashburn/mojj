@@ -111,3 +111,29 @@ Explain output and column reads after the table was reordered.
 
 On December 17 UTC, `pixi run test-table-prompt` passed the same replay.
 The task starts a real Mojo REPL and took about seven minutes on a cold run.
+
+## A second query over the scientific inventory
+
+Run the [inventory join](table_inventory.mojo) from the repository root.
+
+```sh
+pixi run --locked mojo run -I src tests/trials/table_inventory.mojo
+```
+
+Which high-fit operations in the porting census have a prepared dyad?
+The two CSVs use different row orders and populations. The trial indexes
+`scientific.csv` by the complete `api` string, skips the unnamed CSR
+adapter in `qualified-words.csv`, and looks up each remaining qualified
+name. It checks that every key exists before filtering on the prepared
+role. The compiled session evaluates `goodFit and (binaryOnly or either)`.
+In inventory order the answer is `numpy.add`, `numpy.divide`,
+`numpy.maximum`, `numpy.minimum`, `numpy.multiply`, `numpy.power` and
+`numpy.subtract`. Fit is the census rating for the core operation.
+
+The small controls include a word with both roles, the same leaf in two
+namespaces, repeated queries, an empty selection, duplicate keys and a
+missing key on a row the final filter would discard. The host still
+performs whole-text comparisons, dictionary lookup and text projection.
+These steps recur in both queries. A numeric mask suffices for selection
+but cannot express the lookup or return the names. This trial introduces
+no public field syntax.
