@@ -16,6 +16,7 @@ import signal
 import subprocess
 import sys
 from pathlib import Path
+from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
@@ -114,13 +115,15 @@ def run_bounded(command: list[str], seconds: float) -> subprocess.CompletedProce
         try:
             ready.register(proc.stdout, selectors.EVENT_READ)
             while True:
+                deadline = monotonic() + seconds
                 if not ready.select(seconds):
                     raise subprocess.TimeoutExpired(command, seconds)
                 block = os.read(proc.stdout.fileno(), 65536)
                 if not block:
                     break
                 output.extend(block)
-            code = proc.wait(timeout=seconds)
+            # EOF consumes the current allowance. It isn't another display.
+            code = proc.wait(timeout=max(0.0, deadline - monotonic()))
         except BaseException as error:
             # The CLI owns Pixi, Mojo and the debugger. Killing just the CLI
             # can leave a descendant holding stdout and the CI job open.

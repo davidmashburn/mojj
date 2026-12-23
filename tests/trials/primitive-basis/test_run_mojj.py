@@ -93,6 +93,16 @@ class IdleLimit(unittest.TestCase):
         kill.assert_called_once()
         self.assertNotEqual(kill.call_args.args[0], os.getpgrp())
 
+    def test_eof_does_not_restart_timer(self):
+        with patch.object(runner, "monotonic", side_effect=[0, 2, 2.75]), \
+             patch.object(runner.selectors, "DefaultSelector"), \
+             patch.object(runner.subprocess, "Popen") as create, \
+             patch.object(os, "read", side_effect=[b"display", b""]):
+            process = create.return_value.__enter__.return_value
+            process.wait.return_value = 0
+            runner.run_bounded(["cli"], 1)
+            process.wait.assert_called_once_with(timeout=0.25)
+
     def test_shutdown_without_stdout(self):
         code = "import os, time; os.close(1); time.sleep(15)"
         with self.assertRaises(subprocess.TimeoutExpired):
