@@ -92,7 +92,7 @@ class LedgerControls(unittest.TestCase):
                     "leading-count-no-append": 5, "mean-from-leading-count": 7,
                     "checked-copy": 27, "mean-from-checked-copy": 29,
                     "checked-copy-constructed-zero": 26, "mean-from-checked-copy-constructed-zero": 28,
-                    "transpose-gather": 13, "transpose-take": 12, "transpose-numpy-alias": 1,
+                    "average-via-transpose": 2, "transpose-gather": 13, "transpose-take": 12, "transpose-numpy-alias": 1,
                     "copy-uniform-assembly": 12, "mean-from-bounded-denominator": 27,
                     "mean-from-bounded-denominator-constructed-zero": 27,
                     "transpose-packed": 16, "transpose-packed-callable": 16,
@@ -319,7 +319,11 @@ class LedgerControls(unittest.TestCase):
 
     def test_numpy_average_comparison_bills_stay_outside_proposal(self):
         controls = {c["id"]: c for c in self.data["controls"] if c.get("comparison")}
-        self.assertEqual(len(controls), 16)
+        self.assertEqual(len(controls), 17)
+        self.assertEqual(set(controls["average-empty-take"]["leaves"]),
+                         {"NUMPY_TAKE/D", "literal/Bool/scalar/0", "SHAPE_RESHAPE/M", "NUMPY_MEAN/M"})
+        self.assertEqual(set(self.recipes["average-via-transpose"]["leaves"]),
+                         {"NUMPY_TRANSPOSE/M", "NUMPY_MEAN/M"})
         for mode, literal in (("bare", None), ("first", "literal/Bool/scalar/0"),
                               ("last", "literal/Int64/scalar/-1"), ("ranked", "literal/Int64/scalar/-1")):
             for name, identity, arm in (("average", "NUMPY_AVERAGE", "M"), ("average", "NUMPY_AVERAGE", "D"),
@@ -351,13 +355,15 @@ class LedgerControls(unittest.TestCase):
         self.assertEqual(self.recipes["transpose-gather"]["claim"], ledger.Evidence.FIXTURE.value)
         certified = {"TALLY/M": "leading-count-no-append", "mean/M": "mean-from-leading-count",
                      "SQUARE/M": "square-atomic", "DOUBLE/M": "double-atomic",
-                     "TRANSPOSE/M": "transpose-packed-callable"}
+                     "TRANSPOSE/M": "transpose-packed-callable",
+                     "NUMPY_AVERAGE/M": "average-via-transpose"}
         self.assertEqual({r["id"] for r in self.recipes.values() if r.get("value_certified")},
                          set(certified.values()))
         for name, recipe_id in certified.items():
             recipe = self.recipes[recipe_id]
             target = self.targets[name]
-            self.assertEqual(target["proposal"], ledger.Status.BOUNDED.value)
+            expected = ledger.Status.RETAINED if name == "NUMPY_AVERAGE/M" else ledger.Status.BOUNDED
+            self.assertEqual(target["proposal"], expected.value)
             self.assertEqual(target["value_proposal"], ledger.Status.CERTIFIED_VALUE.value)
             self.assertEqual(target["value_leaves"], recipe["leaves"])
         self.assertIn("TALLY/M", self.targets["mean/M"]["leaves"])

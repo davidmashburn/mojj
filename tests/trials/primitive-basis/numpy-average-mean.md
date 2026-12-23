@@ -1,7 +1,7 @@
 # NumPy average and mean comparison controls
 
-Retain `NUMPY_AVERAGE/M`, `NUMPY_AVERAGE/D` and `NUMPY_MEAN/M` under the
-phrase counting rules. The unweighted average wrapper validates the owned
+Bare monadic `numpy.average` has a two-leaf value replacement. Keep
+all three public meanings for whole-phrase substitution. The unweighted average wrapper validates the owned
 Float64 layout, calls the same mean kernel and checks the result length.
 The native fixtures compare bits on the common accepted domain around
 contiguous pairwise boundaries, on strided lanes and for signed zero.
@@ -36,10 +36,57 @@ scalar minus one. The two fixed-axis mean M forms share four leaves in total.
 Rank 2 adds its valence-specific Rank leaf and the Int64 scalar `2`.
 These comparison bills do not enter the recipe union or reduce the basis.
 
+## Guarding the bare mean
+
+```mojj
+viaTranspose is numpy.transpose right numpy.mean
+viaEmpty is (numpy.take bind (shape 0)) right numpy.mean
+```
+
+The fork evaluates both arms on the original input. Its middle verb
+`right` discards the left result. The right arm therefore sees the
+original summation order even when the left arm permutes the data.
+
+For canonical dense nouns with representable storage and successful
+allocations, consider the checks performed by
+[`numpy_average`](../../../src/mojj/numpy_average.mojo).
+
+1. Both paths require Float64. Other dtypes fail in average or in the
+   right arm's mean. Diagnostic text and the order of failures may differ.
+2. [NumPy transpose](../../../src/mojj/numpy_permutations.mojo) validates
+   owned storage. Above rank one it applies the same
+   [layout check](../../../src/mojj/_numpy_layout.mojo) as average,
+   including the rank limit and byte product of the nonzero extents.
+   Representable scalars and vectors already meet both bounds. Reversing
+   the axes preserves the product. The [permutation](../../../src/mojj/arrays.mojo)
+   skips strides for empty data. Otherwise all partial stride products
+   fit within the checked count.
+3. For admitted data, both call the same [mean](../../../src/mojj/numpy_reductions.mojo)
+   on the same bits. With no axis or keepdims, mean always returns one
+   scalar, even on an empty input. Average's empty-output check cannot
+   fail. Native average and both forks have whole-noun monadic rank.
+
+This bills two leaves, `NUMPY_TRANSPOSE/M` and `NUMPY_MEAN/M`. The
+permutation can allocate a full discarded copy. The four-leaf control
+instead takes an empty Int64 index vector (the shape of scalar zero).
+[`numpy_take`](../../../src/mojj/numpy_take.mojo) checks the same source
+layout at every rank before gathering zero values. Its additional leaves
+and literal are listed in the comparison table.
+
+The [native fixture](numpy-average-mean.mojo) compares both guards on
+396 successes and 69 rejections, including a malformed-storage control
+outside the proof domain. It checks result bits with signed zeros,
+infinities and competing NaN payloads. The [script](average-guards.mojj)
+checks 12 displays across four inputs. Neither fork supplies the weighted
+dyad or the literal-axis interface. Both change the description, and
+16 enclosing `plus of` compositions admit bare average but exceed the
+parser limit with the transpose fork.
+
 ## Reproduction
 
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/numpy-average-mean.mojo
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/average-guards.mojj
 python3 -B tests/trials/primitive-basis/phrase-ledger/ledger.py --check
 ```
 

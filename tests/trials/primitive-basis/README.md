@@ -15,6 +15,11 @@ Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/
 | `trial` | 63 |
 | `open` | 0 |
 
+[Guarded average](numpy-average-mean.md) compares two callable replacements
+for bare `numpy.average`. Run [average-guards.mojj](average-guards.mojj)
+for successful calls and [numpy-average-mean.mojo](numpy-average-mean.mojo)
+for bit patterns, invalid inputs and the explicit-axis boundary.
+
 ## Runnable Mojj checks
 
 `pixi run test-primitive-basis-mojj` evaluates every `*.mojj` file here with `bin/mojj run` (one fresh REPL per file), then runs [boolean.py](boolean.py). The script phrases in [boolean.mojj](boolean.mojj) are part of that loop; the Python checker reproduces the exhaustive two-input gate classification from the basis doc (assertions on universal gates and `less` closure). Native gather/index sweeps live under `pixi run test-primitive-basis-indexing`.

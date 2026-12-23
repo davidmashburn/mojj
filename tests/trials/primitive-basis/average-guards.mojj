@@ -1,0 +1,22 @@
+viaTranspose is numpy.transpose right numpy.mean
+viaEmpty is (numpy.take bind (shape 0)) right numpy.mean
+
+source is 2 3 reshape 1.0 2.0 4.0 3.0 4.0 8.0
+viaTranspose source
+viaEmpty source
+numpy.average source
+
+source is _0.0
+viaTranspose source
+viaEmpty source
+numpy.average source
+
+source is 0 1152921504606846975 reshape 0.0
+viaTranspose source
+viaEmpty source
+numpy.average source
+
+source is (64 reshape 1) reshape 4.0
+viaTranspose source
+viaEmpty source
+numpy.average source

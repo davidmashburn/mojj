@@ -236,6 +236,18 @@
       "limitations": "Retains the signed List capacity, resource and diagnostic limits of the guarded denominator. The typed wrapper ranks only the denominator. A single callable source body remains open."
     },
     {
+      "id": "average-via-transpose",
+      "target": "NUMPY_AVERAGE/M",
+      "trial": {"file": "average-guards.mojj", "verb": "viaTranspose"},
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Bare unweighted average on canonical dense nouns with representable storage. NumPy transpose checks the layout, and NumPy mean reduces the original data. Both verbs have whole-noun rank.",
+      "evidence": ["../numpy-average-mean.md", "../numpy-average-mean.mojo"],
+      "limitations": "Allocates a discarded permutation. Does not reproduce the explicit axis or weighted interface, descriptions, diagnostic text or all enclosing parser contexts.",
+      "parser_context": {"outer": "plus", "native": "numpy.average", "depth": 16},
+      "value_certified": true
+    },
+    {
       "id": "transpose-numpy-alias",
       "target": "TRANSPOSE/M",
       "phrase": "numpy.transpose",
@@ -437,6 +449,7 @@
     {"id": "literal-negative-zero", "phrase": "_0.0:", "valence": "M"},
     {"id": "literal-positive-zero", "phrase": "0.0:", "valence": "M"},
     {"id": "authored", "phrase": "modifier twice f is f of f\nminus twice", "valence": "D"},
+    {"id": "average-empty-take", "phrase": "(numpy.take bind (shape 0)) right numpy.mean", "valence": "M", "comparison": true},
     {"id": "average-bare-monad", "phrase": "numpy.average", "valence": "M", "comparison": true},
     {"id": "average-bare-dyad", "phrase": "numpy.average", "valence": "D", "comparison": true},
     {"id": "average-mean-bare-monad", "phrase": "numpy.mean", "valence": "M", "comparison": true},

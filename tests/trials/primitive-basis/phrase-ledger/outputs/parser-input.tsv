@@ -870,6 +870,9 @@ recipe:mean-from-bounded-denominator-constructed-zero:indices	parse	ends numpy.s
 recipe:mean-from-bounded-denominator-constructed-zero:denominator	parse	checkedTotal reshape indices gather source
 recipe:mean-from-bounded-denominator-constructed-zero:quotient	parse	numerator divide denominator
 adapter:mean-from-bounded-denominator-constructed-zero	parse	right rank _ 1 _
+recipe:average-via-transpose	parse	numpy.transpose right numpy.mean
+context:average-via-transpose:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (numpy.average))))))))))))))))
+context:average-via-transpose:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (numpy.transpose right numpy.mean))))))))))))))))
 recipe:transpose-numpy-alias	parse	numpy.transpose
 recipe:transpose-packed-callable	parse	(reverse of shape) reshape ((ravel of numpy.transpose) of (((((((minus of (plus insert)) take numpy.argsort) of ((1 bind less) times ((times insert) of (0 bind less)))) gather right) append ((times insert) of (0 bind less))) of shape) reshape ravel))
 context:transpose-packed-callable:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (transpose)))))))
@@ -989,6 +992,7 @@ control:literal-vector	parse	(1 1.0) bind plus
 control:literal-negative-zero	parse	_0.0:
 control:literal-positive-zero	parse	0.0:
 control:authored	parse	modifier twice f is f of f\nminus twice
+control:average-empty-take	parse	(numpy.take bind (shape 0)) right numpy.mean
 control:average-bare-monad	parse	numpy.average
 control:average-bare-dyad	parse	numpy.average
 control:average-mean-bare-monad	parse	numpy.mean

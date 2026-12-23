@@ -141,11 +141,13 @@ limit. This includes seven enclosing compositions for packed transpose,
 the two tally candidates. The remaining one-node `numpy.transpose` alias
 rejects rank 65 and the huge empty shape `0 Int.MAX 2`.
 
-`numpy.average` M, weighted `numpy.average` D, and `numpy.mean` M remain
-separate retained leaves. The [negative controls](../numpy-average-mean.md)
-show empty-output and bare layout admission differences despite the shared
-unweighted kernel. Their parser bills are comparison evidence outside the
-recipe union.
+Outside the ten targets above, [guarded average](../numpy-average-mean.md)
+certifies a sixth monadic value replacement. The two-leaf fork
+`numpy.transpose right numpy.mean` checks layout and reduces the original
+data. Its parser control fails at 16 enclosing compositions. The four-leaf
+empty-take control avoids the discarded permutation. Only the transpose
+fork enters the recipe menu. The baseline and whole-phrase census retain
+`numpy.average` M, weighted `numpy.average` D, and `numpy.mean` M separately.
 
 The ledger resolves the constructed-zero stages through the transformation
 used by the [trial runner](../copy-literal.py) at `55ed07a`. In the guarded

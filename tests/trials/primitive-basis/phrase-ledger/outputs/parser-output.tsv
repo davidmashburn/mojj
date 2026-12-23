@@ -6983,6 +6983,216 @@ N	adapter:mean-from-bounded-denominator-constructed-zero	3	53	1	2	0	rank	0
 L	adapter:mean-from-bounded-denominator-constructed-zero	0	2	0	9218868437227405312
 L	adapter:mean-from-bounded-denominator-constructed-zero	1	0	1	4607182418800017408
 L	adapter:mean-from-bounded-denominator-constructed-zero	2	2	0	9218868437227405312
+P	recipe:average-via-transpose	4	1	
+T	recipe:average-via-transpose	1	93	1	0
+T	recipe:average-via-transpose	1	0	2	16
+T	recipe:average-via-transpose	1	71	3	22
+N	recipe:average-via-transpose	1	93	0	0	0	numpy.transpose	0
+N	recipe:average-via-transpose	2	0	0	0	0	right	0
+N	recipe:average-via-transpose	3	71	0	0	0	numpy.mean	0
+N	recipe:average-via-transpose	4	17	1	2	3	numpy.transpose	0
+P	context:average-via-transpose:native	33	1	
+T	context:average-via-transpose:native	1	2	1	0
+T	context:average-via-transpose:native	4	13	0	5
+T	context:average-via-transpose:native	5	0	0	8
+T	context:average-via-transpose:native	1	2	2	9
+T	context:average-via-transpose:native	4	13	0	14
+T	context:average-via-transpose:native	5	0	0	17
+T	context:average-via-transpose:native	1	2	3	18
+T	context:average-via-transpose:native	4	13	0	23
+T	context:average-via-transpose:native	5	0	0	26
+T	context:average-via-transpose:native	1	2	4	27
+T	context:average-via-transpose:native	4	13	0	32
+T	context:average-via-transpose:native	5	0	0	35
+T	context:average-via-transpose:native	1	2	5	36
+T	context:average-via-transpose:native	4	13	0	41
+T	context:average-via-transpose:native	5	0	0	44
+T	context:average-via-transpose:native	1	2	6	45
+T	context:average-via-transpose:native	4	13	0	50
+T	context:average-via-transpose:native	5	0	0	53
+T	context:average-via-transpose:native	1	2	7	54
+T	context:average-via-transpose:native	4	13	0	59
+T	context:average-via-transpose:native	5	0	0	62
+T	context:average-via-transpose:native	1	2	8	63
+T	context:average-via-transpose:native	4	13	0	68
+T	context:average-via-transpose:native	5	0	0	71
+T	context:average-via-transpose:native	1	2	9	72
+T	context:average-via-transpose:native	4	13	0	77
+T	context:average-via-transpose:native	5	0	0	80
+T	context:average-via-transpose:native	1	2	10	81
+T	context:average-via-transpose:native	4	13	0	86
+T	context:average-via-transpose:native	5	0	0	89
+T	context:average-via-transpose:native	1	2	11	90
+T	context:average-via-transpose:native	4	13	0	95
+T	context:average-via-transpose:native	5	0	0	98
+T	context:average-via-transpose:native	1	2	12	99
+T	context:average-via-transpose:native	4	13	0	104
+T	context:average-via-transpose:native	5	0	0	107
+T	context:average-via-transpose:native	1	2	13	108
+T	context:average-via-transpose:native	4	13	0	113
+T	context:average-via-transpose:native	5	0	0	116
+T	context:average-via-transpose:native	1	2	14	117
+T	context:average-via-transpose:native	4	13	0	122
+T	context:average-via-transpose:native	5	0	0	125
+T	context:average-via-transpose:native	1	2	15	126
+T	context:average-via-transpose:native	4	13	0	131
+T	context:average-via-transpose:native	5	0	0	134
+T	context:average-via-transpose:native	1	2	16	135
+T	context:average-via-transpose:native	4	13	0	140
+T	context:average-via-transpose:native	5	0	0	143
+T	context:average-via-transpose:native	1	83	17	144
+T	context:average-via-transpose:native	6	0	0	157
+T	context:average-via-transpose:native	6	0	0	158
+T	context:average-via-transpose:native	6	0	0	159
+T	context:average-via-transpose:native	6	0	0	160
+T	context:average-via-transpose:native	6	0	0	161
+T	context:average-via-transpose:native	6	0	0	162
+T	context:average-via-transpose:native	6	0	0	163
+T	context:average-via-transpose:native	6	0	0	164
+T	context:average-via-transpose:native	6	0	0	165
+T	context:average-via-transpose:native	6	0	0	166
+T	context:average-via-transpose:native	6	0	0	167
+T	context:average-via-transpose:native	6	0	0	168
+T	context:average-via-transpose:native	6	0	0	169
+T	context:average-via-transpose:native	6	0	0	170
+T	context:average-via-transpose:native	6	0	0	171
+T	context:average-via-transpose:native	6	0	0	172
+N	context:average-via-transpose:native	1	2	0	0	0	plus	0
+N	context:average-via-transpose:native	2	2	0	0	0	plus	0
+N	context:average-via-transpose:native	3	2	0	0	0	plus	0
+N	context:average-via-transpose:native	4	2	0	0	0	plus	0
+N	context:average-via-transpose:native	5	2	0	0	0	plus	0
+N	context:average-via-transpose:native	6	2	0	0	0	plus	0
+N	context:average-via-transpose:native	7	2	0	0	0	plus	0
+N	context:average-via-transpose:native	8	2	0	0	0	plus	0
+N	context:average-via-transpose:native	9	2	0	0	0	plus	0
+N	context:average-via-transpose:native	10	2	0	0	0	plus	0
+N	context:average-via-transpose:native	11	2	0	0	0	plus	0
+N	context:average-via-transpose:native	12	2	0	0	0	plus	0
+N	context:average-via-transpose:native	13	2	0	0	0	plus	0
+N	context:average-via-transpose:native	14	2	0	0	0	plus	0
+N	context:average-via-transpose:native	15	2	0	0	0	plus	0
+N	context:average-via-transpose:native	16	2	0	0	0	plus	0
+N	context:average-via-transpose:native	17	83	0	0	0	numpy.average	0
+N	context:average-via-transpose:native	18	13	16	17	0	of	0
+N	context:average-via-transpose:native	19	13	15	18	0	of	0
+N	context:average-via-transpose:native	20	13	14	19	0	of	0
+N	context:average-via-transpose:native	21	13	13	20	0	of	0
+N	context:average-via-transpose:native	22	13	12	21	0	of	0
+N	context:average-via-transpose:native	23	13	11	22	0	of	0
+N	context:average-via-transpose:native	24	13	10	23	0	of	0
+N	context:average-via-transpose:native	25	13	9	24	0	of	0
+N	context:average-via-transpose:native	26	13	8	25	0	of	0
+N	context:average-via-transpose:native	27	13	7	26	0	of	0
+N	context:average-via-transpose:native	28	13	6	27	0	of	0
+N	context:average-via-transpose:native	29	13	5	28	0	of	0
+N	context:average-via-transpose:native	30	13	4	29	0	of	0
+N	context:average-via-transpose:native	31	13	3	30	0	of	0
+N	context:average-via-transpose:native	32	13	2	31	0	of	0
+N	context:average-via-transpose:native	33	13	1	32	0	of	0
+P	context:average-via-transpose:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:average-via-transpose:expanded	1	2	1	0
+T	context:average-via-transpose:expanded	4	13	0	5
+T	context:average-via-transpose:expanded	5	0	0	8
+T	context:average-via-transpose:expanded	1	2	2	9
+T	context:average-via-transpose:expanded	4	13	0	14
+T	context:average-via-transpose:expanded	5	0	0	17
+T	context:average-via-transpose:expanded	1	2	3	18
+T	context:average-via-transpose:expanded	4	13	0	23
+T	context:average-via-transpose:expanded	5	0	0	26
+T	context:average-via-transpose:expanded	1	2	4	27
+T	context:average-via-transpose:expanded	4	13	0	32
+T	context:average-via-transpose:expanded	5	0	0	35
+T	context:average-via-transpose:expanded	1	2	5	36
+T	context:average-via-transpose:expanded	4	13	0	41
+T	context:average-via-transpose:expanded	5	0	0	44
+T	context:average-via-transpose:expanded	1	2	6	45
+T	context:average-via-transpose:expanded	4	13	0	50
+T	context:average-via-transpose:expanded	5	0	0	53
+T	context:average-via-transpose:expanded	1	2	7	54
+T	context:average-via-transpose:expanded	4	13	0	59
+T	context:average-via-transpose:expanded	5	0	0	62
+T	context:average-via-transpose:expanded	1	2	8	63
+T	context:average-via-transpose:expanded	4	13	0	68
+T	context:average-via-transpose:expanded	5	0	0	71
+T	context:average-via-transpose:expanded	1	2	9	72
+T	context:average-via-transpose:expanded	4	13	0	77
+T	context:average-via-transpose:expanded	5	0	0	80
+T	context:average-via-transpose:expanded	1	2	10	81
+T	context:average-via-transpose:expanded	4	13	0	86
+T	context:average-via-transpose:expanded	5	0	0	89
+T	context:average-via-transpose:expanded	1	2	11	90
+T	context:average-via-transpose:expanded	4	13	0	95
+T	context:average-via-transpose:expanded	5	0	0	98
+T	context:average-via-transpose:expanded	1	2	12	99
+T	context:average-via-transpose:expanded	4	13	0	104
+T	context:average-via-transpose:expanded	5	0	0	107
+T	context:average-via-transpose:expanded	1	2	13	108
+T	context:average-via-transpose:expanded	4	13	0	113
+T	context:average-via-transpose:expanded	5	0	0	116
+T	context:average-via-transpose:expanded	1	2	14	117
+T	context:average-via-transpose:expanded	4	13	0	122
+T	context:average-via-transpose:expanded	5	0	0	125
+T	context:average-via-transpose:expanded	1	2	15	126
+T	context:average-via-transpose:expanded	4	13	0	131
+T	context:average-via-transpose:expanded	5	0	0	134
+T	context:average-via-transpose:expanded	1	2	16	135
+T	context:average-via-transpose:expanded	4	13	0	140
+T	context:average-via-transpose:expanded	5	0	0	143
+T	context:average-via-transpose:expanded	1	93	17	144
+T	context:average-via-transpose:expanded	1	0	18	160
+T	context:average-via-transpose:expanded	1	71	19	166
+T	context:average-via-transpose:expanded	6	0	0	176
+T	context:average-via-transpose:expanded	6	0	0	177
+T	context:average-via-transpose:expanded	6	0	0	178
+T	context:average-via-transpose:expanded	6	0	0	179
+T	context:average-via-transpose:expanded	6	0	0	180
+T	context:average-via-transpose:expanded	6	0	0	181
+T	context:average-via-transpose:expanded	6	0	0	182
+T	context:average-via-transpose:expanded	6	0	0	183
+T	context:average-via-transpose:expanded	6	0	0	184
+T	context:average-via-transpose:expanded	6	0	0	185
+T	context:average-via-transpose:expanded	6	0	0	186
+T	context:average-via-transpose:expanded	6	0	0	187
+T	context:average-via-transpose:expanded	6	0	0	188
+T	context:average-via-transpose:expanded	6	0	0	189
+T	context:average-via-transpose:expanded	6	0	0	190
+T	context:average-via-transpose:expanded	6	0	0	191
+N	context:average-via-transpose:expanded	1	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	2	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	3	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	4	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	5	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	6	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	7	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	8	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	9	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	10	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	11	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	12	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	13	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	14	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	15	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	16	2	0	0	0	plus	0
+N	context:average-via-transpose:expanded	17	93	0	0	0	numpy.transpose	0
+N	context:average-via-transpose:expanded	18	0	0	0	0	right	0
+N	context:average-via-transpose:expanded	19	71	0	0	0	numpy.mean	0
+N	context:average-via-transpose:expanded	20	17	17	18	19	numpy.transpose	0
+N	context:average-via-transpose:expanded	21	13	16	20	0	of	0
+N	context:average-via-transpose:expanded	22	13	15	21	0	of	0
+N	context:average-via-transpose:expanded	23	13	14	22	0	of	0
+N	context:average-via-transpose:expanded	24	13	13	23	0	of	0
+N	context:average-via-transpose:expanded	25	13	12	24	0	of	0
+N	context:average-via-transpose:expanded	26	13	11	25	0	of	0
+N	context:average-via-transpose:expanded	27	13	10	26	0	of	0
+N	context:average-via-transpose:expanded	28	13	9	27	0	of	0
+N	context:average-via-transpose:expanded	29	13	8	28	0	of	0
+N	context:average-via-transpose:expanded	30	13	7	29	0	of	0
+N	context:average-via-transpose:expanded	31	13	6	30	0	of	0
+N	context:average-via-transpose:expanded	32	13	5	31	0	of	0
+N	context:average-via-transpose:expanded	33	13	4	32	0	of	0
+N	context:average-via-transpose:expanded	34	13	3	33	0	of	0
+N	context:average-via-transpose:expanded	35	13	2	34	0	of	0
 P	recipe:transpose-numpy-alias	1	1	
 T	recipe:transpose-numpy-alias	1	93	1	0
 N	recipe:transpose-numpy-alias	1	93	0	0	0	numpy.transpose	0
@@ -8836,6 +9046,26 @@ T	control:authored	1	3	1	27
 T	control:authored	3	102	0	33
 N	control:authored	1	3	0	0	0	minus	0
 N	control:authored	2	13	1	1	0	of	0
+P	control:average-empty-take	8	1	
+T	control:average-empty-take	5	0	0	0
+T	control:average-empty-take	1	94	1	1
+T	control:average-empty-take	4	15	0	12
+T	control:average-empty-take	5	0	0	17
+T	control:average-empty-take	1	41	2	18
+T	control:average-empty-take	2	0	3	24
+T	control:average-empty-take	6	0	0	25
+T	control:average-empty-take	6	0	0	26
+T	control:average-empty-take	1	0	4	28
+T	control:average-empty-take	1	71	5	34
+N	control:average-empty-take	1	94	0	0	0	numpy.take	0
+N	control:average-empty-take	2	41	0	0	0	shape	1
+N	control:average-empty-take	3	11	0	1	0	0	0
+N	control:average-empty-take	4	0	0	0	0	right	0
+N	control:average-empty-take	5	71	0	0	0	numpy.mean	0
+N	control:average-empty-take	6	21	2	3	0	shape	0
+N	control:average-empty-take	7	19	1	6	0	bind	0
+N	control:average-empty-take	8	17	7	4	5	bind	0
+L	control:average-empty-take	0	0	0	0
 P	control:average-bare-monad	1	1	
 T	control:average-bare-monad	1	83	1	0
 N	control:average-bare-monad	1	83	0	0	0	numpy.average	0

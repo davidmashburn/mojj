@@ -200,6 +200,9 @@ def replay_mean_from_bounded_denominator_constructed_zero(controls: Noun, source
     env.assign("quotient", evaluate["numerator divide denominator"](env))
     return env.lookup("quotient")
 
+def replay_average_via_transpose(source: Noun) raises -> Noun:
+    return Expr["numpy.transpose right numpy.mean"].monad(source)
+
 def replay_transpose_numpy_alias(source: Noun) raises -> Noun:
     return Expr["numpy.transpose"].monad(source)
 

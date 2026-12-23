@@ -51,6 +51,7 @@ witnesses and their rank adapters, including alternative recipes for the same ta
 | copy-uniform-assembly | TALLY/D | callable | direct-call | source-argument-and-fixtures | 12 | 0 | 12 |
 | mean-from-bounded-denominator | mean/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
 | mean-from-bounded-denominator-constructed-zero | mean/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
+| average-via-transpose | NUMPY_AVERAGE/M | callable | monadic-contexts | source-argument-and-fixtures | 2 | 0 | 2 |
 | transpose-numpy-alias | TRANSPOSE/M | callable | direct-call | fixture-only | 1 | 0 | 1 |
 | transpose-packed-callable | TRANSPOSE/M | callable | monadic-contexts | source-argument-and-fixtures | 16 | 0 | 16 |
 | transpose-packed | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 16 | 0 | 16 |
@@ -92,6 +93,7 @@ These parser bills accompany native value and admission counterexamples. The con
 
 | Expression | Valence | Billed leaves or admission |
 | --- | --- | --- |
+| `(numpy.take bind (shape 0)) right numpy.mean` | M | `NUMPY_MEAN/M`, `NUMPY_TAKE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/0` |
 | `numpy.average` | M | `NUMPY_AVERAGE/M` |
 | `numpy.average` | D | `NUMPY_AVERAGE/D` |
 | `numpy.mean` | M | `NUMPY_MEAN/M` |
@@ -159,7 +161,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | MINUS/D | `-`, `minus` | retained | retained | retained |  |
 | NUMPY_ADD/D | `numpy.add` | retained | retained | retained |  |
 | NUMPY_ARGSORT/M | `numpy.argsort` | retained | retained | retained |  |
-| NUMPY_AVERAGE/M | `numpy.average` | retained | retained | retained |  |
+| NUMPY_AVERAGE/M | `numpy.average` | retained | retained | certified-monadic-value | average-via-transpose |
 | NUMPY_AVERAGE/D | `numpy.average` | retained | retained | retained |  |
 | NUMPY_CONVOLVE/D | `numpy.convolve` | retained | retained | retained |  |
 | NUMPY_CORRELATE/D | `numpy.correlate` | retained | retained | retained |  |

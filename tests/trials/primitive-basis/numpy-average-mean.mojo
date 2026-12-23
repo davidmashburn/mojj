@@ -8,6 +8,7 @@ from mojj import Expr, numpy_average, numpy_mean
 from mojj._mapped_numpy_sum import _supports_mapped_numpy_sum
 from mojj._syntax import Kind, parse
 from mojj.nouns import Noun
+from mojj.strings import _Verb
 
 
 def _same_float64(x: Noun, y: Noun) raises:
@@ -23,6 +24,66 @@ def _same_float64(x: Noun, y: Noun) raises:
                 bitcast[DType.uint64](x.float_values[i]),
                 bitcast[DType.uint64](y.float_values[i]),
             )
+
+
+comptime ByTranspose = "numpy.transpose right numpy.mean"
+comptime ByTake = "(numpy.take bind (shape 0)) right numpy.mean"
+comptime Layout = Expr[ByTranspose]
+comptime EmptyTake = Expr[ByTake]
+
+
+def _accepted(y: Noun) raises:
+    var expected = Expr["numpy.average"].monad(y)
+    _same_float64(Layout.monad(y), expected)
+    _same_float64(EmptyTake.monad(y), expected)
+
+
+def _rejected(y: Noun, reason: String) raises:
+    with assert_raises(contains=reason):
+        _ = Expr["numpy.average"].monad(y)
+    with assert_raises(contains=reason):
+        _ = Layout.monad(y)
+    with assert_raises(contains=reason):
+        _ = EmptyTake.monad(y)
+
+
+def _guarded_mean() raises:
+    comptime Native = _Verb["numpy.average", Expr["numpy.average"].ast.root]
+    assert_equal(_Verb[ByTranspose, Layout.ast.root].monad_rank(), Native.monad_rank())
+    assert_equal(_Verb[ByTake, EmptyTake.ast.root].monad_rank(), Native.monad_rank())
+    var terms = List[Float64]([
+        1e16, 1., -1e16, -0., 0., bitcast[DType.float64](UInt64(1)),
+        bitcast[DType.float64](UInt64(0x7ff0000000000000)),
+        bitcast[DType.float64](UInt64(0xfff0000000000000)),
+        bitcast[DType.float64](UInt64(0x7ff0000000000001)),
+        bitcast[DType.float64](UInt64(0xfff8000000001234)),
+    ])
+    for x in terms:
+        _accepted(Noun(x))
+    for length in [0, 1, 2, 3, 7, 8, 9, 127, 128, 129, 255, 256, 257]:
+        for offset in range(len(terms)):
+            var data = List[Float64]()
+            for i in range(length):
+                data.append(terms[(offset + i) % len(terms)])
+            var y = Noun(data^)
+            _accepted(y)
+            _accepted(y.with_shape([1, length, 1]))
+    for rank in range(2, 65):
+        var dims = List[Int](length=rank, fill=1)
+        dims[0] = 2
+        dims[rank - 1] = 3
+        _accepted(Noun(List[Float64]([1e16, 2., -1e16, 1., -0., -1.])).with_shape(dims))
+        dims[rank - 1] = 0
+        dims[0] = Int.MAX // 8
+        _accepted(Noun(List[Float64]()).with_shape(dims))
+        dims[0] += 1
+        _rejected(Noun(List[Float64]()).with_shape(dims), "shape byte count overflows Int")
+    _rejected(Noun(1.).with_shape(List[Int](length=65, fill=1)), "supports at most 64 dimensions")
+    for y in [Noun(True), Noun(7), Noun(List[Bool]()), Noun(List[Int]([4, 2]))]:
+        _rejected(y, "require Float64")
+    var data = Noun(List[Float64]([1.0, 2.0]))
+    data.bool_values.append(True)
+    _rejected(data, "malformed Float64 noun storage")
 
 
 def _empty_and_layout() raises:
@@ -135,6 +196,7 @@ def _parser_and_contexts() raises:
 
 
 def main() raises:
+    _guarded_mean()
     _empty_and_layout()
     _numeric()
     _parser_and_contexts()

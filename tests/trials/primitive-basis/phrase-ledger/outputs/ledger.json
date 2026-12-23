@@ -599,8 +599,14 @@
       ],
       "baseline": "retained",
       "proposal": "retained",
-      "recipes": [],
-      "value_proposal": "retained"
+      "recipes": [
+        "average-via-transpose"
+      ],
+      "value_proposal": "certified-monadic-value",
+      "value_leaves": [
+        "NUMPY_MEAN/M",
+        "NUMPY_TRANSPOSE/M"
+      ]
     },
     {
       "id": "NUMPY_AVERAGE/D",
@@ -4523,6 +4529,41 @@
       "status": "bounded-substitution"
     },
     {
+      "id": "average-via-transpose",
+      "target": "NUMPY_AVERAGE/M",
+      "trial": {
+        "file": "average-guards.mojj",
+        "verb": "viaTranspose"
+      },
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Bare unweighted average on canonical dense nouns with representable storage. NumPy transpose checks the layout, and NumPy mean reduces the original data. Both verbs have whole-noun rank.",
+      "evidence": [
+        "../numpy-average-mean.md",
+        "../numpy-average-mean.mojo"
+      ],
+      "limitations": "Allocates a discarded permutation. Does not reproduce the explicit axis or weighted interface, descriptions, diagnostic text or all enclosing parser contexts.",
+      "parser_context": {
+        "outer": "plus",
+        "native": "numpy.average",
+        "depth": 16
+      },
+      "value_certified": true,
+      "phrase": "numpy.transpose right numpy.mean",
+      "form": "callable",
+      "body_leaves": [
+        "NUMPY_MEAN/M",
+        "NUMPY_TRANSPOSE/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "NUMPY_MEAN/M",
+        "NUMPY_TRANSPOSE/M"
+      ],
+      "count": 2,
+      "status": "bounded-substitution"
+    },
+    {
       "id": "transpose-numpy-alias",
       "target": "TRANSPOSE/M",
       "phrase": "numpy.transpose",
@@ -5754,6 +5795,18 @@
       "leaves": [
         "MINUS/D",
         "MINUS/M"
+      ]
+    },
+    {
+      "id": "average-empty-take",
+      "phrase": "(numpy.take bind (shape 0)) right numpy.mean",
+      "valence": "M",
+      "comparison": true,
+      "leaves": [
+        "NUMPY_MEAN/M",
+        "NUMPY_TAKE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0"
       ]
     },
     {
