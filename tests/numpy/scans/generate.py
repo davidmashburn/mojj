@@ -73,7 +73,6 @@ for op, native in [("numpy.cumsum", "numpy_cumsum"), ("numpy.cumprod", "numpy_cu
         f'    assert_equal(Expr["{op} axis _1"].describe(), "{op} axis _1")',
         '    with assert_raises(contains="requires one argument"):',
         f'        _ = Expr["{op}"].dyad(y, y)',
-        '    with assert_raises(contains="require Float64"):',
-        f'        _ = {native}(Noun(True))',
+        f'    assert_equal({native}(Noun(True)).int_values, List[Int]([1]))',
     ]
 Path(__file__).with_name("replay.mojo").write_text("\n".join(lines) + "\n")

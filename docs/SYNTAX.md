@@ -318,9 +318,12 @@ or `mojj.numpy_sum(y, axis=k)`.
 
 With two Int64 nouns, `numpy.add`, `numpy.subtract`, and `numpy.multiply`
 return Int64 and wrap modulo 2⁶⁴ on overflow. The same rule applies to each
-step of an Int64 `numpy.diff`, `numpy.cumsum`, `numpy.cumprod`, or `numpy.sum`.
-On Bool nouns, `numpy.sum` counts true atoms in each lane. For example,
+step of an Int64 `numpy.diff`, `numpy.cumsum`, `numpy.cumprod`, `numpy.sum`,
+or `numpy.prod`. On Bool nouns the sums and products, including scans,
+accumulate Int64 zeros and ones. For example,
 `numpy.sum axis 1 (2 3 reshape 1 0 1 0 0 1)` gives the Int64 vector `2 1`.
+On both integral types, `numpy.nansum` and `numpy.nanprod` give the same
+results as `numpy.sum` and `numpy.prod`.
 All three dyads also accept Bool × Int64 in either order and return Int64.
 False contributes zero and true contributes one. Subtraction respects
 argument order, so `1 numpy.subtract 3` gives `_2`. Multiplying by true
@@ -382,7 +385,7 @@ copies zero element bytes. The CLI separately copies 72 bytes of input elements
 when it reads the two named bindings. These counts follow the storage operations
 and exclude shape metadata, allocator overhead, and input construction.
 
-Contiguous sums use pairwise addition. A reduction across strided elements of
+Contiguous Float64 sums use pairwise addition. A reduction across strided elements of
 a row-major noun adds them in input order. `numpy.mean` divides this sum by
 the size of the reduced axis and returns NaN for an empty lane. `numpy.prod`
 multiplies each lane in order, with empty product one. Typed callers can use
@@ -414,8 +417,9 @@ Axis and shape errors raise Mojo errors. Float64 arithmetic produces IEEE Float6
 values, including infinities and NaNs. The kernels do not issue Python warnings.
 The scan words `numpy.cumsum` and `numpy.cumprod` flatten the input in
 row-major order unless a signed axis is supplied. A scalar gives a length-one
-vector. Each partial result includes the current element in input order. Dtype
-promotion, masks, writable output buffers, and arbitrary borrowed
+vector. Each partial result includes the current element in input order.
+For instance, `numpy.cumprod 1 1 0 1` gives the Int64 vector `1 1 0 0`.
+Choosing the accumulator dtype, masked writes, writable output buffers, and arbitrary borrowed
 NumPy-style views remain open.
 
 ## Dense linear algebra

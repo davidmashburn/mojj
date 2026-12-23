@@ -547,10 +547,8 @@ def main() raises:
     assert_equal(Expr["numpy.cumsum axis _1"].describe(), "numpy.cumsum axis _1")
     with assert_raises(contains="requires one argument"):
         _ = Expr["numpy.cumsum"].dyad(y, y)
-    with assert_raises(contains="require Float64"):
-        _ = numpy_cumsum(Noun(True))
+    assert_equal(numpy_cumsum(Noun(True)).int_values, List[Int]([1]))
     assert_equal(Expr["numpy.cumprod axis _1"].describe(), "numpy.cumprod axis _1")
     with assert_raises(contains="requires one argument"):
         _ = Expr["numpy.cumprod"].dyad(y, y)
-    with assert_raises(contains="require Float64"):
-        _ = numpy_cumprod(Noun(True))
+    assert_equal(numpy_cumprod(Noun(True)).int_values, List[Int]([1]))

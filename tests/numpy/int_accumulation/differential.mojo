@@ -1,8 +1,8 @@
-"""Read one shaped Int64 noun and check scans, differences and sums by axis."""
+"""Read one shaped Int64 noun and check scans, differences and reductions by axis."""
 
 from std.collections import List
 
-from mojj import Noun, numpy_cumprod, numpy_cumsum, numpy_diff, numpy_sum
+from mojj import Noun, numpy_cumprod, numpy_cumsum, numpy_diff, numpy_sum, numpy_prod, numpy_nansum, numpy_nanprod
 
 
 def parse(field: StringSlice) raises -> List[Int]:
@@ -69,12 +69,33 @@ def main() raises:
         var selected = Optional[Int]()
         if axis != 99:
             selected = axis
+        try:
+            emit(numpy_cumsum(mask) if axis == 99 else numpy_cumsum(mask, axis))
+        except:
+            print("error")
+        try:
+            emit(numpy_cumprod(mask) if axis == 99 else numpy_cumprod(mask, axis))
+        except:
+            print("error")
         for keep in range(2):
-            try:
-                emit(numpy_sum(x, selected, keepdims=Bool(keep)), allow_scalar=True)
-            except:
-                print("error")
-            try:
-                emit(numpy_sum(mask, selected, keepdims=Bool(keep)), allow_scalar=True)
-            except:
-                print("error")
+            reductions(x, selected, Bool(keep))
+            reductions(mask, selected, Bool(keep))
+
+
+def reductions(y: Noun, selected: Optional[Int], keep: Bool) raises:
+    try:
+        emit(numpy_sum(y, selected, keepdims=keep), allow_scalar=True)
+    except:
+        print("error")
+    try:
+        emit(numpy_prod(y, selected, keepdims=keep), allow_scalar=True)
+    except:
+        print("error")
+    try:
+        emit(numpy_nansum(y, selected, keepdims=keep), allow_scalar=True)
+    except:
+        print("error")
+    try:
+        emit(numpy_nanprod(y, selected, keepdims=keep), allow_scalar=True)
+    except:
+        print("error")

@@ -99,19 +99,22 @@ messages. Other dtypes, optional NumPy arguments,
 random/exhaustive testing, NaN payloads, performance, and other toolchains or
 platforms are outside this corpus.
 
-## Integral sums
+## Integral sums and products
 
-`numpy.sum` counts true atoms on Bool inputs and wraps Int64 sums modulo
-2⁶⁴. Both return Int64. The [kernel checks](../test_numpy_kernels.mojo)
+On Bool inputs, `numpy.sum` counts true atoms and `numpy.prod` returns one
+when every atom is true, including empty lanes. The [integral replay](int_accumulation/replay.mojo)
+checks the same rules for scans and NaN-skipping reductions. All return
+Int64 and wrap modulo 2⁶⁴. The [kernel checks](../test_numpy_kernels.mojo)
 cover extrema, invalid storage, empty lanes, the composed absolute value
 path and typed `keepdims`. The [holdout](int_accumulation/holdout.py)
-compares scans, differences and sums against NumPy 2.5.5 for 900 seeded
+compares scans, differences, sums and products against NumPy 2.5.5 for 900 seeded
 arrays and all shapes of rank zero through four with extents zero through
 three. Each structured shape checks the default axis, both spellings of
 every axis and, for nonscalars, the two adjacent out-of-range axes. Both settings of
-`keepdims` are tested for sums, including sums of negative-value masks.
+`keepdims` are tested for sum, product, nansum and nanprod on both
+Int64 values and negative-value masks.
 The same masks test `numpy.diff` against both NumPy and adjacent inequality.
-Each mode covers 55,736 results, including 18,246 expected errors.
+Each mode covers 153,274 results, including 48,486 expected errors.
 
 ```sh
 pixi run --locked mojo build -I src tests/numpy/int_accumulation/differential.mojo -o build/integer-default

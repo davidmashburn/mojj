@@ -2,12 +2,8 @@
 
 from std.math import isnan
 
-from mojj._axis_reductions import reduction_index
+from mojj._axis_reductions import REDUCTIONS, reduction_index
 from mojj._predicate_words import PREDICATES, predicate_index
-from mojj.numpy_argextrema import numpy_argmax, numpy_argmin
-from mojj.numpy_extrema import numpy_nanmax, numpy_nanmin, numpy_ptp
-from mojj.numpy_reductions import numpy_nanmean, numpy_nanprod, numpy_nansum
-from mojj.numpy_truth import numpy_all, numpy_any, numpy_count_nonzero
 from mojj._scientific_dyad_words import SCIENTIFIC_DYADS, dyad_index
 from mojj._scientific_names import scientific_name
 from mojj._syntax import Kind, Node, Syntax
@@ -101,7 +97,6 @@ struct ArrayStep(ImplicitlyCopyable, Equatable):
 
 comptime _NO_AXIS = UInt8(255)
 comptime _AXIS_OPERAND_MAX = UInt8(4)
-comptime _REDUCTION_COUNT = 11
 comptime _PREDICATE_COUNT = len(PREDICATES)
 
 
@@ -638,34 +633,18 @@ comptime _STORAGE_INT64 = 2
 
 
 def _scientific_reduction(index: Int, y: Noun, axis: Optional[Int]) raises -> Noun:
-    if index < 0 or index >= _REDUCTION_COUNT:
-        raise Error("invalid scientific reduction")
-    if index == 2 or index == 3 or index == 5 or index == 6 or index == 7 or index == 8 or index == 9 or index == 10:
-        if not y.is_float64():
-            raise Error("scientific reductions require a Float64 noun")
-    elif not y.is_float64() and not y.is_bool():
-        raise Error("scientific reductions require a Float64 noun")
-    if index == 0:
-        return numpy_all(y, axis, keepdims=False)
-    if index == 1:
-        return numpy_any(y, axis, keepdims=False)
-    if index == 2:
-        return numpy_argmax(y, axis, keepdims=False)
-    if index == 3:
-        return numpy_argmin(y, axis, keepdims=False)
-    if index == 5:
-        return numpy_nanmin(y, axis, keepdims=False)
-    if index == 6:
-        return numpy_nanmax(y, axis, keepdims=False)
-    if index == 7:
-        return numpy_nansum(y, axis, keepdims=False)
-    if index == 8:
-        return numpy_nanprod(y, axis, keepdims=False)
-    if index == 9:
-        return numpy_nanmean(y, axis, keepdims=False)
-    if index == 10:
-        return numpy_ptp(y, axis, keepdims=False)
-    return numpy_count_nonzero(y, axis, keepdims=False)
+    comptime nansum = reduction_index("numpy_nansum")
+    comptime nanprod = reduction_index("numpy_nanprod")
+    comptime for i in range(len(REDUCTIONS)):
+        comptime entry = REDUCTIONS[i]
+        if index == i:
+            # Keep the prepared boundary for the other reductions. Only
+            # the NaN-skipping sum and product also accept computed Int64.
+            comptime if i != nansum and i != nanprod:
+                if not y.is_float64() and not (Bool(entry.truth_kind) and y.is_bool()):
+                    raise Error("scientific reductions require a Float64 noun")
+            return entry.kernel(y, axis, keepdims=False)
+    raise Error("invalid scientific reduction")
 
 
 def _array_storage(noun: Noun) raises -> Int:

@@ -1368,6 +1368,35 @@ class NumpyTests(unittest.TestCase):
         expected = np.diff(np.argsort(matrix) + np.signbit(matrix), axis=1).sum(axis=1)
         np.testing.assert_array_equal(pipeline(A=matrix), expected)
 
+    def test_integral_products_and_scans_on_computed_nouns(self):
+        matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
+        arrays = (matrix, matrix.T, matrix[:, :0], matrix[:0], np.array(-0.),
+                  np.arange(24., dtype=np.float64)[::-1])
+        for op in (np.prod, np.nansum, np.nanprod, np.cumsum, np.cumprod):
+            word = f"numpy.{op.__name__}"
+            for name in ("signbit", "argsort"):
+                for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+                    evaluate = jj.prepare(f"{word}{suffix} numpy.{name} A")
+                    for array in arrays:
+                        with self.subTest(op=word, source=name, shape=array.shape, axis=axis):
+                            values = getattr(np, name)(array)
+                            actual = evaluate(A=array)
+                            expected = op(values, axis=axis)
+                            np.testing.assert_array_equal(actual, np.asarray(expected), strict=True)
+                            self.assertEqual(actual.dtype, np.dtype(np.int64))
+                            self.assertTrue(actual.flags.owndata)
+                with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
+                    jj.prepare(f"{word} A")(A=getattr(np, name)(matrix))
+        for name in ("signbit", "argsort"):
+            for word in ("nanmean", "nanmin", "nanmax", "ptp"):
+                with self.subTest(word=word, source=name), self.assertRaisesRegex(ValueError, "Float64"):
+                    jj.prepare(f"numpy.{word} numpy.{name} A")(A=matrix)
+        negative = -np.arange(1., 25.)
+        values = np.argsort(negative) + np.signbit(negative)
+        for op in (np.prod, np.nanprod, np.cumprod):
+            evaluate = jj.prepare(f"numpy.{op.__name__} (numpy.argsort A) numpy.add numpy.signbit A")
+            np.testing.assert_array_equal(evaluate(A=negative), np.asarray(op(values)), strict=True)
+
     def test_computed_integral_axis_pipeline_falls_back(self):
         matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
         offset = matrix[0]
@@ -1384,8 +1413,9 @@ class NumpyTests(unittest.TestCase):
         self.assertEqual(actual.dtype, np.dtype(np.int64))
         expected = np.diff(integers + np.signbit(offset)).sum(axis=-1)
         np.testing.assert_array_equal(actual, expected)
+        product = jj.prepare("numpy.prod axis 1 numpy.diff numpy.argsort A")
+        np.testing.assert_array_equal(product(A=matrix), np.diff(integers).prod(axis=1), strict=True)
         for source in ("numpy.mean axis 1 numpy.diff numpy.argsort A",
-                       "numpy.prod axis 1 numpy.diff numpy.argsort A",
                        "numpy.sum axis 1 A numpy.add numpy.signbit offset"):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, "Float64"):
                 arguments = {"A": matrix}

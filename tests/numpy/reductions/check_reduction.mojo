@@ -48,8 +48,7 @@ def contract() raises:
         _ = jj.Expr["numpy.mean"].dyad(y, y)
     with assert_raises(contains="require Float64"):
         _ = jj.numpy_mean(jj.Noun(True))
-    with assert_raises(contains="require Float64"):
-        _ = jj.numpy_prod(jj.Noun(1))
+    assert_equal(jj.numpy_prod(jj.Noun(1)).as_int(), 1)
     var empty = jj.Noun(List[Float64]()).with_shape([Int.MAX, 0])
     with assert_raises(contains="storage byte count overflows Int"):
         _ = jj.numpy_mean(empty, 1, keepdims=True)

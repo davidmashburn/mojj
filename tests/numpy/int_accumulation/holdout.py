@@ -1,4 +1,4 @@
-"""Check Int64 scans, differences and integral sums against pinned NumPy and modular scalar arithmetic."""
+"""Check Int64 scans, differences and integral reductions against pinned NumPy and modular scalar arithmetic."""
 import argparse
 import itertools
 import math
@@ -84,16 +84,28 @@ def main(runners):
             np.testing.assert_array_equal(np.moveaxis(changed, difference_axis, -1),
                                           moved[..., 1:] != moved[..., :-1])
             expected.append(field(changed.shape) + "|" + field(map(int, changed.flat)))
+        reduction_axis = None if option == 99 else option
+        for operation, api in operations[:2]:
+            try:
+                result = api(mask, axis=reduction_axis)
+            except (ValueError, IndexError):
+                expected.append("error")
+                continue
+            verify_lane(mask, result, reduction_axis, operation)
+            assert result.dtype == np.int64
+            expected.append(field(result.shape) + "|" + field(result.flat))
         for keep in (False, True):
             for values in (x, mask):
-                try:
-                    total = values.sum(axis=None if option == 99 else option, keepdims=keep)
-                except np.exceptions.AxisError:
-                    expected.append("error")
-                    continue
-                assert total.dtype == np.int64
-                expected.append(field(total.shape) + "|" + field(total.flat))
-    per_request = len(operations) + 5
+                for reduce in (np.sum, np.prod, np.nansum, np.nanprod):
+                    try:
+                        total = reduce(values, axis=reduction_axis, keepdims=keep)
+                    except np.exceptions.AxisError:
+                        expected.append("error")
+                        continue
+                    assert total.dtype == np.int64
+                    expected.append(field(total.shape) + "|" + field(total.flat))
+    # Three scans/differences per dtype and four reductions per dtype and shape policy.
+    per_request = 3 * 2 + 4 * 2 * 2
     assert len(expected) == len(requests) * per_request
     for runner in runners:
         output = subprocess.run([str(runner.resolve())], input="\n".join(requests) + "\n",

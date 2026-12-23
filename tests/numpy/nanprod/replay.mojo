@@ -73,5 +73,4 @@ def main() raises:
     owned.float_values[0] = 99.
     assert_equal(bits(shaped.float_values[0]), UInt64(0x7FF8000000000000))
 
-    with assert_raises(contains="Float64"):
-        _ = numpy_nanprod(Noun(List[Int]([1, 2])))
+    assert_equal(numpy_nanprod(Noun(List[Int]([1, 2]))).as_int(), 2)

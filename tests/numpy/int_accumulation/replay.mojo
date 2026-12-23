@@ -1,9 +1,9 @@
-"""Wrap Int64 scans and first differences at each operation."""
+"""Check wrapping integer operations, mask promotion and empty identities."""
 
 from std.collections import List
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Expr, Noun, numpy_cumprod, numpy_cumsum, numpy_diff
+from mojj import Expr, Noun, numpy_cumprod, numpy_cumsum, numpy_diff, numpy_prod, numpy_nansum, numpy_nanprod
 
 
 def check(actual: Noun, dims: List[Int], atoms: List[Int]) raises:
@@ -40,3 +40,33 @@ def main() raises:
         _ = numpy_cumsum(broken)
     with assert_raises(contains="malformed Int64"):
         _ = numpy_diff(broken)
+
+    check(numpy_prod(x, 1), [2], [-2, lo])
+    check(Expr["numpy.nanprod axis _1"].monad(x), [2], [-2, lo])
+    check(numpy_nansum(x, 0, keepdims=True), [1, 2], [-1, 1])
+    assert_equal(numpy_prod(x).as_int(), 0)
+    assert_equal(Expr["numpy.prod"].monad(scalar).as_int(), lo)
+    check(numpy_prod(empty, 1), [2, 3], [1, 1, 1, 1, 1, 1])
+    check(numpy_nanprod(empty, 1, keepdims=True), [2, 1, 3], [1, 1, 1, 1, 1, 1])
+    check(numpy_nansum(empty, 1), [2, 3], [0, 0, 0, 0, 0, 0])
+    var mask = Noun(List[Bool]([True, True, False, True])).with_shape([2, 2])
+    check(Expr["numpy.cumsum axis 1"].monad(mask), [2, 2], [1, 2, 0, 1])
+    check(Expr["numpy.cumprod axis _2"].monad(mask), [2, 2], [1, 1, 0, 1])
+    check(numpy_cumsum(mask), [4], [1, 2, 2, 3])
+    check(numpy_cumprod(mask), [4], [1, 1, 0, 0])
+    check(Expr["numpy.prod axis 1"].monad(mask), [2], [1, 0])
+    check(Expr["numpy.nansum axis 0"].monad(mask), [2], [1, 2])
+    check(numpy_nanprod(mask, 0, keepdims=True), [1, 2], [0, 1])
+    var owned = numpy_cumprod(mask)
+    owned.int_values[0] = 42
+    assert_equal(mask.bool_values, List[Bool]([True, True, False, True]))
+    var malformed = Noun(False)
+    malformed.float_values.append(0.)
+    with assert_raises(contains="malformed Bool"):
+        _ = numpy_cumsum(malformed)
+    with assert_raises(contains="malformed Bool"):
+        _ = numpy_nanprod(malformed)
+    with assert_raises(contains="malformed Int64"):
+        _ = numpy_prod(broken)
+    with assert_raises(contains="malformed Int64"):
+        _ = numpy_nansum(broken)

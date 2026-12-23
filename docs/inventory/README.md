@@ -50,8 +50,8 @@ The current conversion is checked by
 | numpy.diff | `numpy.diff y`, `jj.numpy_diff(y, axis=k)` | Adjacent changes on Bool, first differences on Float64 and wrapping Int64, default last axis or one signed axis | Higher orders, prepend/append, unsigned inputs |
 | numpy.min, numpy.max | `numpy.max axis 1 y` and corresponding typed functions | Float64, global or signed axis, typed `keepdims`, deterministic IEEE zero ties and NaN selection | Masks, supplied output, `initial` |
 | numpy.var, numpy.std | `numpy.std axis 1 y` and corresponding typed functions | Two-pass Float64 reductions, signed axis, typed integer `ddof` and `keepdims` | Axis tuples, masks and supplied output |
-| numpy.sum, numpy.mean, numpy.prod | `numpy.mean axis 1 y`, corresponding typed functions | Float64 whole-array and signed-axis reductions, empty lanes, typed `keepdims`. Sum also accepts Bool and Int64 with Int64 output | Axis tuples, explicit dtype, masks and supplied output |
-| numpy.cumsum, numpy.cumprod | `numpy.cumsum y`, `numpy.cumprod axis k y`, corresponding typed functions | Float64 or wrapping Int64, flattened or signed-axis inclusive scans, scalar promotion | Dtype selection, Bool, supplied output |
+| numpy.sum, numpy.mean, numpy.prod | `numpy.mean axis 1 y`, corresponding typed functions | Float64 whole-array and signed-axis reductions, empty lanes, typed `keepdims`. Sum and product also accept Bool and Int64 with Int64 output | Axis tuples, explicit dtype, masks and supplied output |
+| numpy.cumsum, numpy.cumprod | `numpy.cumsum y`, `numpy.cumprod axis k y`, corresponding typed functions | Float64, wrapping Int64 or Bool promoted to Int64, flattened or signed-axis inclusive scans, scalar promotion | Dtype selection, supplied output |
 
 The [worked phrase](../SYNTAX.md#numpy-array-words) composes add, diff, and sum.
 The [offline replay](../../tests/numpy/replay.mojo) checks results against

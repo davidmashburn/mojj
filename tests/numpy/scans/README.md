@@ -4,7 +4,8 @@ The replay checks parsed `numpy.cumsum` and `numpy.cumprod` against the typed
 Mojo functions `numpy_cumsum` and `numpy_cumprod`. With no axis, both operations scan flattened
 C-order input. A signed axis preserves array shape. A scalar becomes a vector
 of length one, and accepts axes 0 and -1. Each lane copies its first value,
-then accumulates left to right.
+then accumulates left to right. The [integral replay](../int_accumulation/replay.mojo)
+checks wrapping Int64 prefixes and Bool inputs promoted to Int64.
 
 Expected outputs come from NumPy 2.5.5's `cumsum` and `cumprod`. The checks
 compare Float64 bits, including signed zero and infinity, and compare NaNs
