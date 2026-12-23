@@ -3,6 +3,7 @@
 from std.math import isnan
 
 from mojj._axis_reductions import REDUCTIONS, reduction_index
+from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj._predicate_words import PREDICATES, predicate_index
 from mojj._scientific_dyad_words import SCIENTIFIC_DYADS, dyad_index
 from mojj._scientific_names import scientific_name
@@ -126,7 +127,7 @@ def _emit_truth_compose(tree: Syntax, index: Int, mut steps: List[UInt8]) raises
     if consumer.kind != Kind.SCIENTIFIC_REDUCTION or producer.kind != Kind.SCIENTIFIC_PREDICATE:
         raise Error("unsupported scientific operation at byte " + String(node.position))
     var reduction = reduction_index(scientific_name(tree.name_at(consumer.position)))
-    if reduction != 0 and reduction != 1 and reduction != 4:
+    if not _composed_truth_kind(tree, index):
         raise Error("unsupported scientific operation at byte " + String(consumer.position))
     var predicate = predicate_index(scientific_name(tree.name_at(producer.position)))
     if predicate < 0 or predicate >= _PREDICATE_COUNT:
@@ -633,16 +634,10 @@ comptime _STORAGE_INT64 = 2
 
 
 def _scientific_reduction(index: Int, y: Noun, axis: Optional[Int]) raises -> Noun:
-    comptime nansum = reduction_index("numpy_nansum")
-    comptime nanprod = reduction_index("numpy_nanprod")
+    # The same typed kernel validates computed nouns in both front ends.
     comptime for i in range(len(REDUCTIONS)):
         comptime entry = REDUCTIONS[i]
         if index == i:
-            # Keep the prepared boundary for the other reductions. Only
-            # the NaN-skipping sum and product also accept computed Int64.
-            comptime if i != nansum and i != nanprod:
-                if not y.is_float64() and not (Bool(entry.truth_kind) and y.is_bool()):
-                    raise Error("scientific reductions require a Float64 noun")
             return entry.kernel(y, axis, keepdims=False)
     raise Error("invalid scientific reduction")
 

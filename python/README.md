@@ -236,9 +236,12 @@ lane, the sum is positive zero, the product is one and the mean is quiet NaN.
 peak-to-peak range with NaN propagation and rejects an empty reduced dimension.
 Sum and product accept
 axes 0 and _1.
-`numpy.all` and `numpy.any` reduce a Float64 array to Boolean. `numpy.count_nonzero`
-returns an Int64 count. `numpy.argmax` and `numpy.argmin` return Int64 indices.
-Each of those five accepts one axis from −2 through 1. `numpy.isfinite`,
+`numpy.all` and `numpy.any` return Boolean results. `numpy.count_nonzero`
+returns an Int64 count. All three accept Float64 inputs and computed Bool
+or Int64 values. `numpy.argmax` and `numpy.argmin` return Int64 indices for
+Float64 or computed Int64 values. For example, `numpy.argmax axis _1
+numpy.argsort A` finds the position of each row’s last column in its sorted
+order. Each of these five reductions accepts one axis from −2 through 1. `numpy.isfinite`,
 `numpy.isinf`, `numpy.isnan`, `numpy.signbit`, `numpy.isposinf`,
 `numpy.isneginf`, and `numpy.logical_not` keep the input shape and return
 Boolean values. On prepared Float64 inputs, `numpy.logical_not` is true for both

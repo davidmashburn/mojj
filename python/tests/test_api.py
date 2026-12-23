@@ -903,6 +903,34 @@ class NumpyTests(unittest.TestCase):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare(source)
 
+    def test_prepared_integral_reductions(self):
+        matrix = np.array([[3., 1., 2.], [5., 4., 6.]])
+        for op in (np.all, np.any, np.count_nonzero, np.argmax, np.argmin):
+            word = f"numpy.{op.__name__}"
+            for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+                for producer in ("numpy.argsort", "numpy.diff numpy.argsort"):
+                    evaluate = jj.prepare(f"{word}{suffix} {producer} A")
+                    for array in (matrix, matrix.T, matrix[:0], matrix[:, :0], np.array(-0.)):
+                        values = np.argsort(array)
+                        if producer.startswith("numpy.diff"):
+                            values = np.diff(values)
+                        with self.subTest(op=word, producer=producer, shape=array.shape, axis=axis):
+                            try:
+                                expected = np.asarray(op(values, axis=axis))
+                            except ValueError:
+                                self.assertIn(op, (np.argmin, np.argmax))
+                                with self.assertRaisesRegex(ValueError, "empty"):
+                                    evaluate(A=array)
+                            else:
+                                actual = evaluate(A=array)
+                                np.testing.assert_array_equal(actual, expected, strict=True)
+                                self.assertTrue(actual.flags.owndata)
+            with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
+                jj.prepare(f"{word} A")(A=np.argsort(matrix))
+        for word in ("argmin", "argmax"):
+            with self.assertRaisesRegex(ValueError, "Float64"):
+                jj.prepare(f"numpy.{word} numpy.signbit A")(A=matrix)
+
     def test_prepared_typed_reductions(self):
         matrix = np.array([[0., 1., 2.], [3., 0., 4.]], dtype=np.float64)
         scalar = np.array(5., dtype=np.float64)
