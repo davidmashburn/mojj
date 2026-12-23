@@ -26,6 +26,9 @@ def arms():
                    if row["valence"] == arm.value and row["kind"] != "sugar"
                    and not row["id"].startswith("modifier/")}
         aliases = {word: key for key, row in targets.items() for word in row["spellings"]}
+        if arm == Valence.MONAD:
+            # The byte witness relies on positive having no shorter spelling.
+            assert targets["numpy_positive/M"]["spellings"] == ["numpy.positive"]
         assert len(targets) == COUNTS[arm]
         assert Counter(aliases[word] for word in spellings) == Counter(targets.keys())
         menu.update({(arm, word): aliases[word] for word in spellings})
@@ -64,6 +67,15 @@ def report(groups, free):
     return paid
 
 
+def with_contexts(groups, free):
+    """Apply the extra witnesses only to the two exact, paid direct-call ties."""
+    paid = [set(rows) for rows in groups.values() if free.isdisjoint(rows)]
+    assert {"NUMPY_AVERAGE/M", "NUMPY_MEAN/M"} in paid
+    assert {"numpy_conjugate/M", "numpy_positive/M", "numpy_real/M"} in paid
+    # Each of those two groups needs at least two distinct representatives.
+    return len(paid) + 2
+
+
 def main():
     if not __debug__:
         raise SystemExit("Run without -O so the census checks execute")
@@ -80,6 +92,9 @@ def main():
                                 check=True, stdout=subprocess.PIPE, text=True)
     groups = compare(menu, result.stdout)
     assert report(groups, free) >= 180
+    minimum = with_contexts(groups, free)
+    assert minimum >= 182
+    print(minimum, "paid arms required with fixed axis, derivative and byte contexts")
 
 
 if __name__ == "__main__":

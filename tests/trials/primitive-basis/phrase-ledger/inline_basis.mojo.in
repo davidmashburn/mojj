@@ -1,7 +1,7 @@
 """Observe rank, admission, shape, dtype and values of primitive arms."""
 from std.math import inf, isnan
 from std.memory import bitcast
-from std.testing import assert_equal, assert_true
+from std.testing import assert_equal, assert_raises, assert_true
 from mojj import Expr, Noun
 from mojj._syntax import Part, parse
 from mojj.strings import _Verb
@@ -73,7 +73,29 @@ def check_D[word: StringLiteral](cases: List[Tuple[Noun, Noun]]) raises:
     print(line)
 
 
+def check_contexts() raises:
+    # Keeping the axis suffix in place distinguishes the two unweighted
+    # reductions even though a plain reduction always returns a scalar.
+    var empty = Noun(List[Float64]()).with_shape([0, 3])
+    var means = Expr["numpy.mean axis 1"].monad(empty)
+    assert_equal(means.dims(), [0])
+    with assert_raises(contains="division by zero"):
+        _ = Expr["numpy.average axis 1"].monad(empty)
+
+    # Only positive can supply the derivative. It cannot also replace
+    # real when the source fills the parser's byte budget.
+    assert_equal(Expr["numpy.positive derivative"].apply(2.), 1.)
+    for word in ["numpy.real", "numpy.conjugate"]:
+        assert_true("derivative does not support" in parse(word + " derivative").error)
+    var prefix = String("plus of ")
+    while prefix.byte_length() < 512 - String("numpy.real").byte_length():
+        prefix += " "
+    assert_equal(parse(prefix + "numpy.real").error, "")
+    assert_true("512 ASCII bytes" in parse(prefix + "numpy.positive").error)
+
+
 def main() raises:
+    check_contexts()
     var vector = Noun(List[Int]([1, 0, 2]))
     var matrix = Noun(List[Int]([2, 1, 0, 2, 2, 1])).with_shape([2, 3])
     var floats = Noun(List[Float64]([-1.5, 0.25, 2.]))

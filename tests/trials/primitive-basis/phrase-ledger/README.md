@@ -226,8 +226,24 @@ class. The seven tied monadic groups were:
 - NumPy and SciPy counterparts of `cbrt`, `i0`, `log1p` and `trapezoid`
   (one group per function)
 
-A tie leaves the pair unresolved. It does not grant permission to remove
-either arm. This bound counts existing primitive arms only. It excludes
+Two direct ties split when we keep the surrounding source fixed.
+The replay checks all three contexts in `check_contexts`.
+
+* On a Float64 array of shape `[0, 3]`, `numpy.mean axis 1` returns an
+  empty vector. `numpy.average axis 1` raises on the zero output size.
+  Neither can replace the other while keeping the axis suffix.
+* Of the three real-valued identities, only `numpy.positive derivative`
+  parses and returns one at 2. So the positive arm must stay. It cannot
+  cover `numpy.real` as well. With spaces between `plus of` and
+  `numpy.real` filling the 512-byte source limit, the sole spelling of
+  `numpy.positive` is four bytes too long. This requires at least two
+  representatives. The check does not separate real and conjugate.
+
+Each group therefore requires one more paid arm. With fixed surrounding
+bytes and modifiers, **at least 182 of 187 paid primitive arms** remain.
+The direct-call bound of 180 alone uses neither the byte witness nor those
+modifiers. A tie does not grant permission to remove either arm.
+This bound counts existing primitive arms only. It excludes
 modifier and literal costs. It does not constrain a new primitive, an
 alternative parser, named delegation or a rewrite of an enclosing tree.
 

@@ -3,7 +3,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 import unittest
 
-from inline_basis import CASES, Valence, arms, compare, report
+from inline_basis import CASES, Valence, arms, compare, report, with_contexts
 
 
 class InlineChecks(unittest.TestCase):
@@ -33,6 +33,19 @@ class InlineChecks(unittest.TestCase):
                     self.row("other"), self.row("safe", outcome="error")):
             with self.subTest(bad=bad), self.assertRaises(AssertionError):
                 compare(menu, bad)
+
+    def test_contexts_require_exact_paid_ties(self):
+        groups = {
+            0: ["NUMPY_AVERAGE/M", "NUMPY_MEAN/M"],
+            1: ["numpy_conjugate/M", "numpy_positive/M", "numpy_real/M"],
+            2: ["LEFT/M", "RIGHT/M"],
+        }
+        self.assertEqual(with_contexts(groups, {"LEFT/M"}), 4)
+        with self.assertRaises(AssertionError):
+            with_contexts(groups, {"numpy_positive/M"})
+        groups[0].append("OTHER/M")
+        with self.assertRaises(AssertionError):
+            with_contexts(groups, set())
 
 
 if __name__ == "__main__":
