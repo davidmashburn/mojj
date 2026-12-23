@@ -1,10 +1,10 @@
-# Maintaining a maximum after edits
+# Maintaining a minimum or maximum after edits
 
-**Rescan the five-value scratchpad.** The frequency index retained 1,048,616
-extra bytes and never recovered setup cost at that size. For 1,048,576
-values, consider indexing when the producer knows the old and new values,
-edits stay sparse and the extra memory is acceptable. Both runs recovered
-setup after two sparse revisions. Full replacement favored a rescan.
+**Rescan the five-value scratchpad for either extremum.** The frequency index
+retained 1,048,616 extra bytes and never recovered setup cost at that size.
+For 1,048,576 values, consider indexing when the producer knows the old and
+new values, edits stay sparse and the extra memory is acceptable. Both modes
+recovered setup after two sparse revisions in each repeat. Full replacement favored a rescan.
 
 This standalone experiment uses the [mean-of-squares trial](INCREMENTAL.md)
 integer domain of −65,536 through 65,536. The index stores 131,073 native
@@ -13,7 +13,17 @@ increment the new one. After all edits, the search descends past empty bins
 until it finds a live maximum. Removing one of two equal maxima therefore
 keeps the answer. Removing the last may scan the entire domain.
 
-## Evidence
+The same index handles minima by storing negated keys and negating the
+result. The domain is symmetric, so neither negation can overflow. An empty
+index returns a sentinel outside the domain (−65,537 for maximum and 65,537
+for minimum). These are internal trial values. Each mode checks the first
+and last removal of a tied extremum against an independent rescan, deletes
+the remaining values, then repopulates the index and replaces both endpoints.
+
+## Maximum measurements
+
+The table records the original maximum-only trial at `03d924c`. It does
+not establish timings for minimum or the revised harness.
 
 Apple M4, macOS 27.2.1, Mojo 1.1.0, default optimization level 3. First run
 times are median/p95 in nanoseconds per revision, truncated to whole ns.
@@ -52,13 +62,40 @@ and measured counter capacity, excluding the shared input requirement and
 allocator overhead. Values are trusted and bounded. These traces do not
 establish a general crossover or cover floating-point extrema.
 
+## Minimum and maximum on the revised harness
+
+On December 21 the mirrored minimum and maximum runs checked each
+answer and final vector against rescanning. Both used the same host and
+compiler as above. The ranges below span **two runs per mode**. Timings
+are the block medians in nanoseconds per revision for minimum. Wins and
+break-even counts use paired blocks, as in the original trial.
+
+| Values | Edits | Minimum scan | Minimum index | Minimum wins out of 41 | Minimum break-even | Maximum break-even |
+|---:|---|---:|---:|---:|---:|---:|
+| 5 | 1 | 3–4 | 4 | 0 | — | — |
+| 5 | all | 17–18 | 17–19 | 2–7 | — | — |
+| 5 | 1, wide gap | 5 | 10,828–11,479 | 0 | — | — |
+| 1,048,576 | 1 | 678,635–681,375 | 10–21 | 41 | 2 | 2 |
+| 1,048,576 | 64 | 654,875–678,177 | 406–437 | 41 | 2 | 2 |
+| 1,048,576 | 262,144 | 891,354–955,312 | 758,020–807,375 | 38–40 | 8 | 8–9 |
+| 1,048,576 | all | 1,683,354–1,900,458 | 3,059,552–3,505,896 | 0 | — | — |
+| 1,048,576 | 1, wide gap | 628,791–679,135 | 9,958–10,760 | 41 | 2 | 2 |
+
+Each index retained 1,048,616 bytes. Replacing the last copy of an
+extremum across a wide gap can cost thousands of nanoseconds even at five
+values. On the million-value vector the rescan still cost more in every
+wide-gap block. Full replacement favored scanning in all four runs. Treat
+the single-digit timings as rough measurements on a shared host.
+
 ## Reproduce
 
-From the Mojj root, run the compiled binary twice.
+From the Mojj root, run the correctness checks without timing. These also
+replay single, partial and full replacements against both scans. Omit
+`--check` to time maximum, or pass `--minimum` to time the mirrored edits
+against a direct minimum scan. Run each timed variant twice on an idle host.
 
 ```sh
 mkdir -p build
 pixi run mojo build --fp-mode contract=off tests/perf/incremental_extrema.mojo -o build/incremental_extrema
-build/incremental_extrema
-build/incremental_extrema
+build/incremental_extrema --check
 ```

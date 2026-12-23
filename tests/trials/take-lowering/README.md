@@ -83,3 +83,51 @@ Other compiler and test processes were active. The ranges show substantial
 scheduling noise, especially on the padded case. The lower medians apply
 only to these two wide-row fixtures. This comparison does not measure
 drop, narrow rows, other dtypes or end-to-end applications.
+
+## Narrow rows and drop
+
+On December 21, [slices.mojo](slices.mojo) compared the public take and
+drop implementations at `1906bb0` and `03d924ce`. Both binaries check the
+shape, dtype and every output atom against explicit coordinates before
+timing a batch. Each source has 32,768 atoms and either 4 or 256 columns.
+Interior take retains the first three quarters of the rows and the last
+three quarters of the columns. Drop removes the complementary edges.
+Padded take adds a quarter of the source height above and a quarter of
+the width on the right, filling both regions with zero.
+
+The cells give median microseconds per call **before → after** across
+12 pairs on Apple M4, macOS arm64, Mojo 1.1.0. Each process times seven
+calls per case, including result construction and reading one atom per
+call. The comparison alternates which binary goes first. The span loop
+had the lower batch average in all 12 pairs for each of the 18 cases.
+
+| Dtype | Columns | Interior take | Padded take | Drop |
+| --- | ---: | ---: | ---: | ---: |
+| Bool | 4 | 235.3 → 35.1 | 662.4 → 63.2 | 240.9 → 36.1 |
+| Bool | 256 | 235.0 → 7.3 | 671.5 → 18.4 | 236.0 → 7.3 |
+| Int64 | 4 | 248.4 → 82.4 | 684.6 → 46.7 | 245.1 → 79.5 |
+| Int64 | 256 | 246.6 → 6.8 | 699.1 → 12.5 | 247.0 → 6.8 |
+| Float64 | 4 | 233.7 → 80.4 | 669.0 → 49.8 | 232.7 → 82.1 |
+| Float64 | 256 | 235.4 → 6.6 | 695.6 → 11.6 | 236.1 → 6.7 |
+
+Narrow rows leave less contiguous data per copy. For example, Int64
+interior take took about 82 µs on four columns and 7 µs on 256 columns
+with the span loop. These measurements cover two-dimensional owned
+arrays on a shared host. They do not isolate scheduling effects or
+predict other ranks or end-to-end workloads.
+
+To reproduce from the repository root, use a fresh temporary directory.
+[compare.py](compare.py) emits the paired nanoseconds as CSV on stdout
+and per-case medians and win counts on stderr.
+
+```sh
+work=$(mktemp -d)
+trial=tests/trials/take-lowering
+for rev in 1906bb0 03d924ce; do
+    mkdir "$work/$rev"
+    git archive "$rev" src | tar -x -C "$work/$rev"
+    pixi run mojo build -O3 --fp-mode contract=off -I "$work/$rev/src" \
+        "$trial/slices.mojo" -o "$work/$rev/probe"
+done
+python3 "$trial/compare.py" "$work/1906bb0/probe" "$work/03d924ce/probe" > "$work/pairs.csv"
+```
