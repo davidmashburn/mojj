@@ -199,6 +199,38 @@ uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0 \
 cmp docs/inventory/scientific.csv "$api_dir/scientific.csv"
 ```
 
+### Which names can I use?
+
+With the same `api_dir` and wheels, generate a separate spelling report.
+
+```sh
+uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0 \
+  python tools/scientific_reach.py "$api_dir" "$api_dir/report"
+uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0 \
+  python tests/test_scientific_reach.py
+```
+
+`reach.csv` keeps the fit rating when one exists and adds other public
+Python objects in the two Sphinx inventories, excluding modules, plus
+classes exported by the modules visited above. The report checks every
+old name and ten sentinels including `numpy.ndarray.shape`,
+`numpy.ufunc.reduce`, `scipy.linalg.blas.dgemm` and `scipy.sparse.csr_matrix`.
+`summary.json` records input hashes, wheel tags, versions and the report hash.
+
+On macOS arm64 with CPython 3.13.11 the union contained 8,289 names.
+The live phrase registry accounted for 121. Another 15 had a typed-only
+mapping, including the three byte and text utilities. The CSR adapter
+has no exact upstream name and appears separately in the summary.
+These counts measure spellings. They say nothing about full option,
+dtype or error compatibility, or operations expressible via J phrases.
+
+Among the 8,153 unmapped names, 124 shared an exported Python object
+with a registered word. For example, use `numpy.absolute` in a phrase
+even though NumPy exposes the same object as `numpy.abs`. The
+`same_object` column records identity within one Python process. It
+cannot establish equivalence between distinct implementations. Unlisted
+instance members and target-specific differences remain outside this run.
+
 ## Sparse matrix–vector products
 
 `jj.scipy_sparse_csr_matvec(data, indices, indptr, x, rows=m, cols=n)`

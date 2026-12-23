@@ -104,12 +104,13 @@ def export_names(mod):
     return keys
 
 
-def read_inventory(path, package):
+def discover(path, package):
+    """Keep documentation roles separate from objects found at runtime."""
     header = path.read_bytes().split(b"\n", 4)
     version = header[2].decode().removeprefix("# Version: ")
     if not (package.__version__ == version or package.__version__.startswith(version + ".")):
         raise ValueError(f"{path} does not match {package.__version__}")
-    rows = {}
+    roles, exports = {}, {}
     modules = set()
     for line in zlib.decompress(header[4]).decode().splitlines():
         name, role, *_ = line.split()
@@ -119,8 +120,8 @@ def read_inventory(path, package):
             continue
         if role == "py:module":
             modules.add(name)
-        elif role in {"py:function", "py:method"}:
-            rows[name] = (role[3:], None)
+        elif role.startswith("py:"):
+            roles[name] = role[3:]
     # Include public exports missing from Sphinx, especially ufuncs, aliases,
     # distribution objects and generated Fortran wrappers tagged as data.
     visited = set()
@@ -140,8 +141,18 @@ def read_inventory(path, package):
             if isinstance(obj, types.ModuleType):
                 if obj.__name__ == name and hasattr(mod, "__all__"):
                     modules.add(name)
-            elif callable(obj) and not inspect.isclass(obj):
-                rows[name] = (rows.get(name, ("callable",))[0], obj)
+            elif callable(obj) or inspect.isclass(obj):
+                exports[name] = obj
+    return roles, exports
+
+
+def read_inventory(path, package):
+    roles, exports = discover(path, package)
+    rows = {name: (role, None) for name, role in roles.items()
+            if role in {"function", "method"}}
+    for name, obj in exports.items():
+        if not inspect.isclass(obj):
+            rows[name] = (rows.get(name, ("callable",))[0], obj)
     return rows
 
 
