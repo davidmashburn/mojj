@@ -193,8 +193,46 @@ arms, once each. Let `A` be a 2-by-3 Int64 matrix filled with 3.
 
 No retained primitive survives. The depth-zero argument does not apply
 to either arm of `mean`, whose native spelling already expands to a fork.
-It also leaves open rewrites of enclosing trees, named delegation, and
-semantic substitutions that need only work where both expressions fit.
+The following check uses a different admission boundary for that word.
+
+#### Fixed text in the argument position of `mean`
+
+For this check, replace exactly the four bytes of `mean` with a closed verb.
+Keep every other byte, including spaces. In `plus of mean`, put enough
+spaces before `mean` to reach 512 bytes. That source parses. One more byte
+fails. The new verb must therefore fit in four bytes and must still be the
+right operand of the original composition.
+
+In [the reduction table](../../../../src/mojj/_syntax.mojo), a conjunction
+to the left of a verb prevents a hook, fork, ordinary postfix or another
+conjunction beginning at that verb from reducing first. For example,
+`plus of +/` applies insertion to the composition. The postfix exceptions
+are `derivative`, which exceeds four bytes, and caller-defined modifiers,
+which are outside a closed replacement. This leaves a single verb token
+or a parenthesized verb. Groups have room for two bytes inside. Apart from
+single tokens, that allows two one-byte verbs forming a hook, or a verb
+with a one-byte postfix. A noun cannot stand alone as the verb, and a
+conjunction needs operands on both sides.
+
+[The driver](mean_inline.py) uses the scanner census, checks the context
+with the live parser and generates [compiled calls](mean_inline.mojo.in).
+The nonconstant menu has 342 spellings including the original. It even allows the
+withheld primitives. Of 254 monadic calls, only `mean` returned the Float64
+scalar 4 for `2.0 6.0`. Of 264 dyadic calls, only `mean` returned the
+Float64 matrix with rows `2 4` and `1 3` for left argument `2 0` and the
+same right argument. Errors fail these successful witnesses.
+
+Numeric literals followed by `:` form a separate family of single-token
+verbs. [The scanner](../../../../src/mojj/_syntax.mojo) requires one number.
+[ConstantNoun](../../../../src/mojj/verbs.mojo) returns that same scalar on
+every call. The trial checks that `4.:` matches the first monadic answer
+but misses the mean of `2.0 8.0`, which is 5. No fixed number gives both
+results or returns the matrix required by the dyad.
+
+This excludes fixed text replacements of either arm under this byte and
+operand requirement. Reformatting, rewriting the enclosing expression,
+named delegation, and value equality where both expressions fit remain
+separate questions.
 The [Boolean rank argument](../square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
 gives a separate obstruction for the last question.
 
@@ -238,6 +276,7 @@ python3 -B tests/trials/primitive-basis/phrase-ledger/ledger.py --check
 python3 -B tests/trials/primitive-basis/phrase-ledger/test_ledger.py
 pixi run mojo run --fp-mode contract=off -I src -I tests/trials/primitive-basis/phrase-ledger/outputs tests/trials/primitive-basis/phrase-ledger/controls.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/copy-gather.mojo
+python3 -B tests/trials/primitive-basis/phrase-ledger/mean_inline.py
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/tally-mean.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/square-double.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/primitive-obstructions.mojo

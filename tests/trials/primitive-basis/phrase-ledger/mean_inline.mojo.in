@@ -1,0 +1,48 @@
+"""Witnesses for the fixed inline mean menu. Generated calls follow main."""
+from std.testing import assert_equal, assert_true
+from mojj import Expr, Noun
+
+
+def matches(actual: Noun, expected: Noun) -> Bool:
+    if not actual.is_float64() or actual.dims() != expected.dims():
+        return False
+    if expected.is_scalar():
+        return actual.float_value == expected.float_value
+    return actual.float_values == expected.float_values
+
+
+def check_M[phrase: StringLiteral](x: Noun, y: Noun, expected: Noun) raises:
+    var same = False
+    try:
+        same = matches(Expr[phrase].monad(y), expected)
+    except:
+        pass
+    assert_equal(same, phrase == "mean", String(phrase))
+
+
+def check_D[phrase: StringLiteral](x: Noun, y: Noun, expected: Noun) raises:
+    var same = False
+    try:
+        same = matches(Expr[phrase].dyad(x, y), expected)
+    except:
+        pass
+    assert_equal(same, phrase == "mean", String(phrase))
+
+
+def main() raises:
+    var x = Noun(List[Int]([2, 0]))
+    var y = Noun(List[Float64]([2., 6.]))
+    var expected_M = Expr["mean"].monad(y)
+    var expected_D = Expr["mean"].dyad(x, y)
+    assert_true(matches(expected_M, Noun(4.)))
+    # Literal constants are an infinite syntax family before the byte cap.
+    # One can match this mean, but no fixed scalar can match both means.
+    var other = Noun(List[Float64]([2., 8.]))
+    assert_true(matches(Expr["4.:"].monad(y), expected_M))
+    assert_true(matches(Expr["mean"].monad(other), Noun(5.)))
+    assert_true(not matches(Expr["4.:"].monad(other), Noun(5.)))
+    assert_true(not matches(Expr["4.:"].dyad(x, y), expected_D))
+    assert_true(not matches(Noun(3.), expected_M))
+    assert_true(not matches(Noun(4), expected_M))
+    assert_true(not matches(Noun(List[Float64]([4.])), expected_M))
+    assert_true(matches(expected_D, Noun(List[Float64]([2., 4., 1., 3.])).with_shape([2, 2])))

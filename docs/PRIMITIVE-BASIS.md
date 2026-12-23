@@ -93,7 +93,7 @@ On successful scalar inputs, the native square and double monads use the same ar
 The [primitive-basis trials](../tests/trials/primitive-basis/README.md) hold runnable Mojj phrases, native index sweeps, and census data for the array side of this study.
 
 - [shape-lower-bound.md](../tests/trials/primitive-basis/shape-lower-bound.md) — SPUC closure, ravel invariant, and why monadic `tally` sits outside it.
-- [inventory.md](../tests/trials/primitive-basis/inventory.md) — **211** public meanings with `derived`, `native-only`, `trial-linked`, or `open` status per row.
+- [inventory.md](../tests/trials/primitive-basis/inventory.md) — **219** word rows with `derived`, `native-only`, `trial-linked`, or `open` status per row.
 - [derivation-backlog.md](../tests/trials/primitive-basis/derivation-backlog.md) — gather–shape targets; permutation and flip surface, proven rows vs stubs.
 
 Checked-in gather proofs beyond rank-two transpose (above): [transpose-rank3.mojj](../tests/trials/primitive-basis/transpose-rank3.mojj) (full axis reverse; exhaust [transpose-rank3.mojo](../tests/trials/primitive-basis/transpose-rank3.mojo)), [rot90.mojj](../tests/trials/primitive-basis/rot90.mojj) (rank-2 k=1 as `numpy.transpose` composed with `numpy.fliplr`), [reverse-1d.mojj](../tests/trials/primitive-basis/reverse-1d.mojj) (1-D mirror index). [take-vs-gather.mojj](../tests/trials/primitive-basis/take-vs-gather.mojj) applies the rank-two transpose indices with `numpy.take` and with `gather ravel`. Evaluate every `*.mojj` trial with `pixi run test-primitive-basis-mojj`.

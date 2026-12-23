@@ -882,6 +882,7 @@ def manifest_sources(recipes, control_evidence=()):
                *SIGNATURE_SOURCES]
     sources += [str(p.relative_to(ROOT)) for p in sorted(HERE.glob("*.py"))]
     sources += [str(p.relative_to(ROOT)) for p in sorted(HERE.glob("*.mojo"))]
+    sources += [str((HERE / "mean_inline.mojo.in").relative_to(ROOT))]
     sources += [str((HERE / "recipes.json").relative_to(ROOT))]
     sources += [str((HERE / "README.md").relative_to(ROOT))]
     sources += ["bin/mojj_prompt.py"]
