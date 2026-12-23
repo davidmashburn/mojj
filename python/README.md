@@ -111,8 +111,12 @@ Within a sentence, `numpy.add`, `numpy.subtract` and `numpy.multiply` accept
 one computed Bool and one Int64 noun in either order. They return Int64
 with wrapping arithmetic, using zero for false and one for true. For example,
 `(numpy.signbit A) numpy.multiply (numpy.argsort B)` masks the integer indices.
-Bool × Bool, Bool × Float64 and Int64 × Float64 raise dtype errors. Named data
-bindings still require Float64 ndarrays; Bool or Int64 inputs
+With two masks, `numpy.add` returns their logical OR and `numpy.multiply`
+returns their logical AND. Boolean subtraction and mixed Float64 operands
+raise dtype errors. `numpy.diff numpy.signbit A` returns a Boolean array
+marking sign-bit changes along the last axis. To count these changes by
+row in a matrix, use `numpy.sum axis 1 numpy.diff numpy.signbit A`.
+Named data bindings still require Float64 ndarrays. Bool or Int64 inputs
 cannot be bound directly. Native Mojo and compiled `Expr` callers can supply
 Bool/Int64 nouns directly.
 `numpy.floor`, `numpy.ceil` and `numpy.trunc` also preserve computed

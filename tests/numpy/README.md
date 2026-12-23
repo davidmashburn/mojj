@@ -110,6 +110,8 @@ arrays and all shapes of rank zero through four with extents zero through
 three. Each structured shape checks the default axis, both spellings of
 every axis and, for nonscalars, the two adjacent out-of-range axes. Both settings of
 `keepdims` are tested for sums, including sums of negative-value masks.
+The same masks test `numpy.diff` against both NumPy and adjacent inequality.
+Each mode covers 55,736 results, including 18,246 expected errors.
 
 ```sh
 pixi run --locked mojo build -I src tests/numpy/int_accumulation/differential.mojo -o build/integer-default
@@ -122,7 +124,7 @@ uv run --no-project --python 3.13 --with numpy==2.5.5 python tests/numpy/int_acc
 [`bool_int_multiply/replay.mojo`](bool_int_multiply/replay.mojo) pins
 `numpy.add`, `numpy.subtract` and `numpy.multiply` on Bool × Int64 in both
 argument orders to NumPy 2.5.5.
-Every successful case checks exact Int64 dtype, rank, dimensions, atom count
+Every successful mixed case checks exact Int64 dtype, rank, dimensions, atom count
 and values through both the typed function and compiled `Expr`. Cases cover
 both signed endpoints under true and false masks, integers above Float64's
 exact range, scalar/vector and matrix broadcasting, alternating higher-rank
@@ -131,9 +133,10 @@ zero masks or empty axes. NumPy views are materialized in logical C order.
 The exact-sales trial supplies the billable sales/credit caller.
 
 The generator checks both NumPy operand orders and independently verifies
-each result with Python integers. It also records NumPy's result dtypes for
-Bool × Bool, Bool × Float64 and Int64 × Float64; these pairs intentionally
-remain dtype errors in Mojj, including empty inputs. Handwritten controls
+mixed results with Python integers. Nine Bool pairs also check addition
+against logical OR, multiplication against logical AND and rejection of
+subtraction. Bool × Float64 and Int64 × Float64 remain dtype errors in
+Mojj, including empty inputs. Handwritten controls
 check malformed Bool/Int64 storage, result ownership, literal binding and
 composition. `int_add/replay.mojo` retains like-typed wrapping arithmetic and
 checks bound Bool offsets in both subtraction orders. Python prepared data bindings

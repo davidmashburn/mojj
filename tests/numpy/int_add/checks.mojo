@@ -78,7 +78,8 @@ def check_contract() raises:
         _ = Expr["+"].dyad(Noun(Int.MAX), Noun(1))
     _reject_pair(x, Noun(1.0))
     _reject_pair(Noun(1.0), x)
-    _reject_pair(Noun(True), Noun(False))
+    with assert_raises():
+        _ = numpy_subtract(Noun(True), Noun(False))
     _reject_pair(Noun(True), Noun(1.0))
     _reject_pair(Noun(1.0), Noun(True))
     _reject_pair(noun([], [0]), Noun(List[Float64]()))

@@ -1,7 +1,7 @@
 from std.collections import List
 from std.testing import assert_equal, assert_raises, assert_true
 
-from mojj import Expr, Noun, numpy_add, numpy_multiply, numpy_subtract
+from mojj import Expr, Noun, numpy_add, numpy_diff, numpy_multiply, numpy_subtract
 from mojj.nouns import NounDType
 
 
@@ -50,6 +50,61 @@ def check(
     equal(Expr["numpy.subtract"].dyad(values, mask), reverse_difference)
 
 
+def equal_mask(actual: Noun, expected: Noun) raises:
+    assert_true(actual.is_bool())
+    assert_equal(actual.rank, expected.rank)
+    assert_equal(actual.dims(), expected.dims())
+    if actual.is_scalar():
+        assert_equal(actual.bool_value, expected.bool_value)
+    else:
+        assert_equal(actual.bool_values, expected.bool_values)
+
+
+def check_bool(x: Noun, y: Noun, total: Noun, both: Noun) raises:
+    equal_mask(numpy_add(x, y), total)
+    equal_mask(numpy_add(y, x), total)
+    equal_mask(Expr["numpy.add"].dyad(x, y), total)
+    equal_mask(numpy_multiply(x, y), both)
+    equal_mask(numpy_multiply(y, x), both)
+    equal_mask(Expr["numpy.multiply"].dyad(y, x), both)
+    with assert_raises():
+        _ = numpy_subtract(x, y)
+    with assert_raises():
+        _ = Expr["numpy.subtract"].dyad(y, x)
+
+
+def check_masks() raises:
+    var x = bool_noun([True, False, False, True, True, False], [2, 3])
+    var changed = bool_noun([True, False, False, True], [2, 2])
+    equal_mask(numpy_diff(x), changed)
+    equal_mask(Expr["numpy.diff axis _2"].monad(x), bool_noun([False, True, False], [1, 3]))
+    equal_mask(numpy_diff(bool_noun([True], [1])), bool_noun([], [0]))
+    equal_mask(numpy_diff(bool_noun([], [2, 0, 3]), 1), bool_noun([], [2, 0, 3]))
+    equal_mask(Expr["numpy.multiply bind 1"].monad(x), x)
+    var total = numpy_add(x, Noun(False))
+    var product = numpy_multiply(Noun(True), x)
+    var delta = numpy_diff(x)
+    x.bool_values[0] = False
+    assert_true(total.bool_values[0] and product.bool_values[0] and delta.bool_values[0])
+    total.bool_values[0] = False
+    assert_true(product.bool_values[0])
+    with assert_raises(contains="at least one axis"):
+        _ = numpy_diff(Noun(True))
+    with assert_raises():
+        _ = numpy_diff(x, 2)
+    with assert_raises(contains="broadcast shape mismatch"):
+        _ = numpy_add(x, bool_noun([True, False], [2]))
+    with assert_raises(contains="broadcast shape mismatch"):
+        _ = numpy_multiply(bool_noun([True, False], [2]), x)
+    x.int_values.append(1)
+    with assert_raises(contains="malformed Bool noun storage"):
+        _ = numpy_diff(x)
+    with assert_raises(contains="malformed Bool noun storage"):
+        _ = numpy_multiply(x, Noun(True))
+    with assert_raises(contains="malformed Bool noun storage"):
+        _ = numpy_add(Noun(True), x)
+
+
 def mismatch(mask: Noun, values: Noun) raises:
     reject(mask, values, "broadcast shape mismatch")
 
@@ -74,6 +129,7 @@ def reject(x: Noun, y: Noun, message: String = "Float64 or Int64 nouns of the sa
 
 
 def check_contract() raises:
+    check_masks()
     var values = int_noun([Int.MIN, Int.MAX, -3, 0], [4])
     var mask = bool_noun([True, False, True, False], [4])
     var expected = int_noun([Int.MIN, 0, -3, 0], [4])

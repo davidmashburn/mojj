@@ -4189,9 +4189,35 @@ class NumpyTests(unittest.TestCase):
                        "B numpy.multiply (numpy.signbit A)",
                        "(numpy.argsort A) numpy.multiply B",
                        "B numpy.multiply (numpy.argsort A)",
-                       "(numpy.signbit A) numpy.multiply (numpy.signbit B)"):
+                       "(numpy.signbit A) numpy.subtract (numpy.signbit B)"):
             with self.assertRaisesRegex(ValueError, "same dtype"):
                 jj.prepare(source)(A=a, B=b)
+
+    def test_prepared_boolean_arithmetic_and_changes(self):
+        a = np.array([[-0., 0., -2.], [1., -3., np.nan]])
+        b = np.array([3., -1., 2.])
+        for op in (np.add, np.multiply):
+            phrase = f"(numpy.signbit A) numpy.{op.__name__} (numpy.signbit B)"
+            evaluate = jj.prepare(phrase)
+            for x in (a, a[:0], a[:, ::-1], a[:1]):
+                expected = op(np.signbit(x), np.signbit(b))
+                result = evaluate(A=x, B=b)
+                np.testing.assert_array_equal(result, expected, strict=True)
+                self.assertTrue(result.flags.owndata)
+            with self.assertRaisesRegex(ValueError, "broadcast shape mismatch"):
+                evaluate(A=a, B=b[:2])
+        for axis, literal in ((0, "0"), (1, "1"), (-1, "_1"), (-2, "_2")):
+            phrase = f"numpy.diff axis {literal} numpy.signbit A"
+            evaluate = jj.prepare(phrase)
+            count = jj.prepare(f"numpy.sum axis {literal} {phrase}")
+            for x in (a, a[:0], a[:, :1], a[:, ::-1]):
+                expected = np.diff(np.signbit(x), axis=axis)
+                actual = evaluate(A=x)
+                np.testing.assert_array_equal(actual, expected, strict=True)
+                self.assertTrue(actual.flags.owndata)
+                np.testing.assert_array_equal(count(A=x), expected.sum(axis=axis), strict=True)
+        with self.assertRaises(ValueError):
+            jj.prepare("numpy.diff numpy.signbit A")(A=np.array(-1.))
 
     def test_prepared_numpy_sort(self):
         sort_default = jj.prepare("numpy.sort A")

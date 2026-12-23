@@ -8,8 +8,8 @@ Float64. With Int64 inputs the same pipeline gives the same values as Int64.
 
 | Word | Typed Mojo and compiled phrases | Outside the supported contract |
 | --- | --- | --- |
-| [numpy.add](../../src/mojj/numpy_arrays.mojo) | Two Float64 nouns, two Int64 nouns or one Bool and one Int64 noun. Align trailing dimensions. Missing and singleton dimensions broadcast. Scalars and zero extents participate. | Mixed Float64 inputs, Bool pairs, other promotion, casting options, supplied outputs and masked writes. |
-| [numpy.diff](../../src/mojj/numpy_arrays.mojo) | Float64 or Int64. First forward difference on the last axis by default. One signed axis of length k becomes length max(k − 1, 0). Scalars raise an error. | Bool or unsigned differences, arbitrary order, prepend and append. |
+| [numpy.add](../../src/mojj/numpy_arrays.mojo) | Two Float64 nouns, two Int64 nouns, two Bool masks (logical OR) or one Bool and one Int64 noun. Align trailing dimensions. Missing and singleton dimensions broadcast. Scalars and zero extents participate. | Mixed Float64 inputs, other promotion, casting options, supplied outputs and masked writes. |
+| [numpy.diff](../../src/mojj/numpy_arrays.mojo) | First forward differences on Float64 or Int64 and adjacent changes on Bool. The last axis is the default. One signed axis of length k becomes length max(k − 1, 0). Scalars raise an error. | Unsigned differences, arbitrary order, prepend and append. |
 | [numpy.sum](../../src/mojj/numpy_reductions.mojo) | Float64 stays Float64. Bool counts and wrapping Int64 totals return Int64. All atoms by default. One signed axis removes that dimension. Scalars accept axes 0 and −1. Empty lanes sum to zero (positive for Float64). Typed Mojo alone offers `keepdims`. | Requested accumulator dtype, axis tuples, initial value, masks and supplied outputs. |
 
 Int64 addition, subtraction and summation wrap modulo 2⁶⁴. The literals `0` and `1`
@@ -37,7 +37,8 @@ A complete eligible Float64 axis pipeline can borrow the normalized inputs.
 When a computed operand is integral, the [axis optimization](../../python/array_runtime.mojo)
 falls back to the original instructions. For instance,
 `numpy.sum axis 1 numpy.diff axis 1 numpy.argsort A` operates on Int64
-indices and returns an Int64 array.
+indices and returns an Int64 array. In `numpy.sum axis 1 numpy.diff numpy.signbit A`,
+the difference produces a mask and the sum counts sign changes by row.
 The returned ndarray owns its storage, including for scalar results.
 The [allocation trial](../perf/fusion-research/prepared-borrow/README.md)
 recorded six native allocations and 192 requested bytes for a borrowed

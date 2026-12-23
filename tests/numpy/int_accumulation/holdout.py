@@ -72,8 +72,20 @@ def main(runners):
             verify_lane(x, result, axis, operation)
             assert result.dtype == np.int64
             expected.append(field(result.shape) + "|" + field(result.flat))
+        mask = x < 0
+        difference_axis = -1 if option == 99 else option
+        try:
+            changed = np.diff(mask, axis=difference_axis)
+        except (ValueError, IndexError):
+            expected.append("error")
+        else:
+            moved = np.moveaxis(mask, difference_axis, -1)
+            assert changed.dtype == np.bool_
+            np.testing.assert_array_equal(np.moveaxis(changed, difference_axis, -1),
+                                          moved[..., 1:] != moved[..., :-1])
+            expected.append(field(changed.shape) + "|" + field(map(int, changed.flat)))
         for keep in (False, True):
-            for values in (x, x < 0):
+            for values in (x, mask):
                 try:
                     total = values.sum(axis=None if option == 99 else option, keepdims=keep)
                 except np.exceptions.AxisError:
@@ -81,7 +93,7 @@ def main(runners):
                     continue
                 assert total.dtype == np.int64
                 expected.append(field(total.shape) + "|" + field(total.flat))
-    per_request = len(operations) + 4
+    per_request = len(operations) + 5
     assert len(expected) == len(requests) * per_request
     for runner in runners:
         output = subprocess.run([str(runner.resolve())], input="\n".join(requests) + "\n",

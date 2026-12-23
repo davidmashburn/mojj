@@ -55,6 +55,17 @@ def main() raises:
         for value in values:
             flags.append(value < 0)
         var mask = Noun(flags).with_shape(dims)
+        try:
+            var delta = numpy_diff(mask) if axis == 99 else numpy_diff(mask, axis)
+            if not delta.is_bool() or delta.is_scalar():
+                print("unexpected diff result dtype or rank")
+            else:
+                var bits = List[Int]()
+                for value in delta.bool_values:
+                    bits.append(Int(value))
+                print(field(delta.dims()), field(bits), sep="|")
+        except:
+            print("error")
         var selected = Optional[Int]()
         if axis != 99:
             selected = axis

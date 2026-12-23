@@ -53,6 +53,33 @@ def _mixed_integer[op: def(Int, Int) raises thin -> Int, mask_left: Bool](
     return _owned_array(data^, dims)
 
 
+@always_inline
+def _either(left: Bool, right: Bool) raises -> Bool:
+    return left or right
+
+
+@always_inline
+def _both(left: Bool, right: Bool) raises -> Bool:
+    return left and right
+
+
+@always_inline
+def _changed(left: Bool, right: Bool) raises -> Bool:
+    return left != right
+
+
+def _boolean_broadcast[op: def(Bool, Bool) raises thin -> Bool](x: Noun, y: Noun) raises -> Noun:
+    _validate_bool(x)
+    _validate_bool(y)
+    if x.is_scalar() and y.is_scalar():
+        return Noun(op(x.bool_value, y.bool_value))
+    var dims = List[Int]()
+    var data = _broadcast_arrays[Bool, Bool, Bool, op](
+        x, y, x.bool_value, y.bool_value, x.bool_values, y.bool_values, False, dims
+    )
+    return _owned_array(data^, dims)
+
+
 def _numeric_broadcast[Op: Verb, int_op: def(Int, Int) raises thin -> Int](
     x: Noun, y: Noun,
 ) raises -> Noun:
@@ -79,7 +106,9 @@ def _numeric_broadcast[Op: Verb, int_op: def(Int, Int) raises thin -> Int](
 
 
 def numpy_add(x: Noun, y: Noun) raises -> Noun:
-    """Add like-typed Float64/Int64 or mixed Bool/Int64 nouns. Integer results wrap modulo 2**64."""
+    """Add numeric nouns with Int64 wraparound, or take the logical OR of two masks."""
+    if x.is_bool() and y.is_bool():
+        return _boolean_broadcast[_either](x, y)
     return _numeric_broadcast[Plus, _add_int64](x, y)
 
 
@@ -89,7 +118,9 @@ def numpy_subtract(x: Noun, y: Noun) raises -> Noun:
 
 
 def numpy_multiply(x: Noun, y: Noun) raises -> Noun:
-    """Multiply like-typed Float64/Int64 or mixed Bool/Int64 nouns; Int64 wraps modulo 2**64."""
+    """Multiply numeric nouns with Int64 wraparound, or take the logical AND of two masks."""
+    if x.is_bool() and y.is_bool():
+        return _boolean_broadcast[_both](x, y)
     return _numeric_broadcast[Times, _multiply_int64](x, y)
 
 
@@ -714,8 +745,10 @@ def _difference_values[T: ImplicitlyCopyable & Deinitable, subtract: def(T, T) r
 
 
 def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
-    """Return the first forward difference along one signed axis."""
-    if y.is_int():
+    """Return forward differences along one axis, or adjacent changes for a Boolean mask."""
+    if y.is_bool():
+        _validate_bool(y)
+    elif y.is_int():
         _validate_int64(y)
     else:
         _validate_float64(y)
@@ -726,6 +759,8 @@ def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
         return Noun.from_owned_float64(diff(y.float_values))
     var dims = y.dims()
     dims[selected] = max(dims[selected] - 1, 0)
+    if y.is_bool():
+        return _owned_array(_difference_values[Bool, _changed](y.bool_values, dims, selected, False), dims)
     if y.is_int():
         return _owned_array(_difference_values[Int, _subtract_int64](y.int_values, dims, selected, 0), dims)
     return _owned_array(_difference_values[Float64, Minus.float64_dyad](y.float_values, dims, selected, 0.0), dims)

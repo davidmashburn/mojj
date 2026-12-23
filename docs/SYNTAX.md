@@ -327,8 +327,12 @@ argument order, so `1 numpy.subtract 3` gives `_2`. Multiplying by true
 keeps the integer, including either signed endpoint. Multiplying by false
 returns integer zero. The same trailing-axis broadcasting applies, including
 scalar and empty shapes. For example, `1 0 1 numpy.multiply 30 58 _3` returns
-`30 0 _3`. Bool × Bool, Bool × Float64 and Int64 × Float64 still raise dtype
-errors for these three words. The literals
+`30 0 _3`. Mixing Float64 with Bool or Int64 raises a dtype error.
+
+For two Bool nouns, `numpy.add` means OR and `numpy.multiply` means AND.
+Both return Bool. Boolean subtraction raises a dtype error. Use
+`numpy.diff` on a mask to find changes between adjacent atoms. For example,
+`numpy.diff 1 1 0 1` gives the Bool vector `0 1 1`. The literals
 `0` and `1` are Boolean in Mojj expressions. Use `1.0` for a Float64
 offset or construct `jj.Noun(Int(1))` for a typed integer offset.
 

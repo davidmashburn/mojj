@@ -4,7 +4,7 @@
   "sources": {
     "bin/mojj_prompt.py": "18f5466c47d48656eed32d54b814a26c36695a5cd105b0384f44d303142da1ef",
     "docs/PRIMITIVE-BASIS-COUNTING.md": "bbdd5b862210de9cabbf097d6b3bec99c058d4b6d1dd9bd211abd0a07508700f",
-    "docs/SYNTAX.md": "c36bd93e5d079c95e4bd4dae94fb2f07895fc6530e8b180dc0dc7364f2796e02",
+    "docs/SYNTAX.md": "c607e98f4d7009a50677f3b665264134aedc50a32c89224cccff858248426010",
     "pixi.lock": "ce36c9bfa6d1b1963630ff166e53e430990b6252e77ba68ce2c7aff6bd3c7c45",
     "pixi.toml": "64160ccacfa292eb42181af129b84d5516083eec5b933025339e49ca853ff1ca",
     "python/array_runtime.mojo": "732cacd211e4367ac6d2623a1796b0f5a4fc742a26107c3015538268124d76a6",
@@ -13,7 +13,7 @@
     "src/mojj/_axis_reductions.mojo": "a6608c454a2a86797ebe340b00538c7a6ff24a56a2f783dd06971a7d6e56f4c2",
     "src/mojj/_mapped_numpy_sum.mojo": "4050b5eaccf4e5dff4b8d004bc2624e7b74adce14b2f93b21cbfaf8f2164ebdd",
     "src/mojj/_noun_storage.mojo": "33ca52af58886bbac92502e0e74012a2c8bfcfa9681d7d11593014d164f673d3",
-    "src/mojj/_numpy_layout.mojo": "6445ce8c08986b13e95b20ab0ec37afca212d941fb367c6683ea593c477203c9",
+    "src/mojj/_numpy_layout.mojo": "96fd585aea5928348ef6de345f9d407b80c506b3984311d2459fe962cb4beb39",
     "src/mojj/_numpy_verbs.mojo": "3acb48390e671412fa9e2509590c91fab679a7f7739772cb7a90225a4782c9b2",
     "src/mojj/_optimizer.mojo": "0f569f2463b89d6e7b7b180446763a121e350adf3814811778961c3961e77a31",
     "src/mojj/_pairwise_sum.mojo": "f1b1c19159f2b1211846401369750d58efa284ddc020e4fed1dda6968e30e7a8",
