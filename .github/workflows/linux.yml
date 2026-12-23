@@ -65,14 +65,14 @@ jobs:
           - test-modules
           - test-language
           - test-parser
-          - test-primitive-basis-mojj --shard 1/8
-          - test-primitive-basis-mojj --shard 2/8
-          - test-primitive-basis-mojj --shard 3/8
-          - test-primitive-basis-mojj --shard 4/8
-          - test-primitive-basis-mojj --shard 5/8
-          - test-primitive-basis-mojj --shard 6/8
-          - test-primitive-basis-mojj --shard 7/8
-          - test-primitive-basis-mojj --shard 8/8
+          - test-primitive-basis-grouped --shard 1/8
+          - test-primitive-basis-grouped --shard 2/8
+          - test-primitive-basis-grouped --shard 3/8
+          - test-primitive-basis-grouped --shard 4/8
+          - test-primitive-basis-grouped --shard 5/8
+          - test-primitive-basis-grouped --shard 6/8
+          - test-primitive-basis-grouped --shard 7/8
+          - test-primitive-basis-grouped --shard 8/8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

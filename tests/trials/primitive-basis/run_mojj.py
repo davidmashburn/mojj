@@ -5,7 +5,8 @@ With no arguments, run every trial here and then `boolean.py`. With
 `source is …` block (all display lines in a block must print the same
 result). For unpaired displays in this directory, check the entire
 file against its witness. External scripts without blocks retain the
-last-two-results fallback.
+last-two-results fallback. Pass --grouped first to combine one-line trial
+sentences into bounded cells in the same REPL.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import signal
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -137,10 +139,13 @@ def run_bounded(command: list[str], seconds: float) -> subprocess.CompletedProce
     return subprocess.CompletedProcess(command, code, stdout=output.decode())
 
 
-def run_mojj(path: Path, seconds: int | None) -> int:
+def run_mojj(path: Path, seconds: int | None, classifier: Path | None = None) -> int:
     label = os.path.relpath(path, ROOT)
     print(label, flush=True)
-    command = [sys.executable, str(MOJJ), "run", str(path)]
+    if classifier is None:
+        command = [sys.executable, str(MOJJ), "run", str(path)]
+    else:
+        command = [sys.executable, str(HERE / "grouped.py"), str(path), str(classifier)]
     if seconds is None:
         result = subprocess.run(
             command, cwd=ROOT, stdout=subprocess.PIPE if DERIVED_CHECK else None, text=True,
@@ -196,15 +201,26 @@ def select(argv: list[str], *, description=__doc__) -> tuple[list[Path], bool]:
 
 
 def main(argv: list[str]) -> int:
-    paths, check_boolean = select(argv)
+    grouped = argv[:1] == ["--grouped"]
+    paths, check_boolean = select(argv[1:] if grouped else argv)
     try:
         seconds = idle_limit()
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
+    if not grouped:
+        return run_all(paths, check_boolean, seconds)
+    with TemporaryDirectory() as tmp:
+        classifier = Path(tmp) / "classify"
+        subprocess.run(["mojo", "build", "-I", "src", HERE / "classify.mojo",
+                        "-o", classifier], cwd=ROOT, check=True)
+        return run_all(paths, check_boolean, seconds, classifier)
+
+
+def run_all(paths, check_boolean, seconds, classifier=None):
     failed = False
     for path in paths:
-        if run_mojj(path, seconds):
+        if run_mojj(path, seconds, classifier):
             failed = True
     if check_boolean:
         checker = HERE / "boolean.py"

@@ -179,7 +179,9 @@ pixi run test-primitive-basis-mojj
 
 evaluates every `tests/trials/primitive-basis/*.mojj` file with `bin/mojj run` (one fresh session per file), then runs `boolean.py`. The plain task fails when a phrase cannot be evaluated; it does not compare printed values.
 
-To require each trial’s last two printed lines to match (the derived phrase, then the native word it replaces), set `DERIVED_CHECK=1`. Pass trial paths after the task name to run only those files; `boolean.py` runs only when no paths are given:
+Set `DERIVED_CHECK=1` to compare every display in each `source is …` block.
+Unpaired trials use committed reference outputs. Passing explicit files
+skips `boolean.py`. For example
 
 ```sh
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj \
@@ -187,4 +189,8 @@ DERIVED_CHECK=1 pixi run test-primitive-basis-mojj \
   tests/trials/primitive-basis/flipud.mojj
 ```
 
-End derived trials with `derived` followed by its reference word so the final pair is the one under test. Both tasks are included in `pixi run test`.
+The aggregate `pixi run test` includes native indexing and
+`test-primitive-basis-grouped`. The grouped task checks all the same trial
+outputs, combines up to 24 one-line sentences per Mojo REPL cell and stops
+on the first error in each file. The ordinary CLI still submits each
+sentence separately.

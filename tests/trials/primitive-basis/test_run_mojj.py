@@ -51,7 +51,7 @@ class TrialSelection(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()):
             checker.return_value.returncode = 0
             self.assertEqual(runner.main(args), 1)
-            self.assertEqual(run.call_args_list, [call(path, runner.idle_limit()) for path in paths])
+            self.assertEqual(run.call_args_list, [call(path, runner.idle_limit(), None) for path in paths])
             checker.assert_called_once_with(
                 [runner.sys.executable, str(runner.HERE / "boolean.py")], cwd=runner.ROOT
             )

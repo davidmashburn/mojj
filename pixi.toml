@@ -25,13 +25,14 @@ test-tables = "mojo run --fp-mode contract=off -I src tests/test_tables.mojo"
 test-table-prompt = "python3 tests/trials/table_prompt.py"
 test-primitive-basis-indexing = "mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-rank3.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-rank4.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flipud.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/fliplr.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank2-all.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank2-compose.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/shape.mojo"
 test-primitive-basis-mojj = "python3 tests/trials/primitive-basis/run_mojj.py"
+test-primitive-basis-grouped = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py --grouped"
 test-primitive-basis-compiled = "python3 tests/trials/primitive-basis/compiled.py"
 test-primitive-basis-mojj-derived = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py"
 test-scalar-derivative = "mojo run --fp-mode contract=off -I src tests/test_scalar_derivative.mojo"
 test-scalar-rules = "python3 tests/check_scalar_rules.py"
 test-array-grad = "mojo run --fp-mode contract=off -I src tests/test_array_grad.mojo && python3 tests/check_array_grad_rule.py"
 test-xor-network = "mojo run --fp-mode contract=off -I src tests/trials/xor-network/xor.mojo"
-test = { depends-on = ["test-foundations", "test-numpy", "test-numerics", "test-cli", "test-modules", "test-language", "test-parser", "test-primitive-basis-mojj"] }
+test = { depends-on = ["test-foundations", "test-numpy", "test-numerics", "test-cli", "test-modules", "test-language", "test-parser", "test-primitive-basis-grouped"] }
 test-foundations = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-table-prompt"] }
 test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion"] }
 test-language = { depends-on = ["test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-incremental"] }

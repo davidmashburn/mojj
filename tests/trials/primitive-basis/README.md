@@ -24,10 +24,23 @@ for bit patterns, invalid inputs and the explicit-axis boundary.
 
 `pixi run test-primitive-basis-mojj` evaluates every `*.mojj` file here with `bin/mojj run` (one fresh REPL per file), then runs [boolean.py](boolean.py). The script phrases in [boolean.mojj](boolean.mojj) are part of that loop; the Python checker reproduces the exhaustive two-input gate classification from the basis doc (assertions on universal gates and `less` closure). Native gather/index sweeps live under `pixi run test-primitive-basis-indexing`.
 
+The aggregate `pixi run test` and the manual Linux shards use
+`pixi run test-primitive-basis-grouped`. This task checks every display and
+keeps a fresh Mojo REPL per file. It uses the CLI's sentence submission,
+scope, assignment and display code, with up to 24 statements per cell to
+reduce repeated compilation. The runtime parser predicts which assignments
+introduce verbs for expanding later sentences. Each cell checks the order
+and number of statement and verb markers against the compiled assignments.
+
+The grouped driver accepts the same one-line trial subset as [compiled.py](compiled.py).
+It stops at the first error in each file. Use `test-primitive-basis-mojj` to
+exercise the ordinary line reader and command-line entry point or to isolate
+a failing sentence. Neither grouping nor the classifier runs in the regular CLI.
+
 To reproduce one manual Linux CI job, run
 
 ```sh
-DERIVED_CHECK=1 MOJJ_TRIAL_IDLE_SECONDS=600 pixi run --locked test-primitive-basis-mojj --shard 3/8
+MOJJ_TRIAL_IDLE_SECONDS=600 pixi run --locked test-primitive-basis-grouped --shard 3/8
 ```
 
 The optional idle limit bounds silence on the CLI's standard output,

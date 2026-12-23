@@ -30,9 +30,7 @@ def classify(binary, phrase):
     return answer == "True"
 
 
-def trial(path, index, is_verb):
-    verbs = {}
-    lines = [f"def trial_{index}() raises:", "    var env = Session()"]
+def sentences(path):
     for number, raw in enumerate(path.read_text().splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -42,6 +40,13 @@ def trial(path, index, is_verb):
                 or line.split()[0] in {"import", "visit", "modifier"}
                 or line.count("(") != line.count(")") or "=:" in line):
             raise ValueError(f"{path}:{number}: expected a one-line trial sentence")
+        yield number, line
+
+
+def trial(path, index, is_verb):
+    verbs = {}
+    lines = [f"def trial_{index}() raises:", "    var env = Session()"]
+    for number, line in sentences(path):
         binding = ASSIGN.fullmatch(line)
         phrase = expand_verbs(binding[2] if binding else line, verbs).strip()
         literal = json.dumps(phrase)

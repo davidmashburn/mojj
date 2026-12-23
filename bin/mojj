@@ -70,7 +70,7 @@ def parse_prompt_assignment(sentence, scope):
     return assignment
 
 
-def submit(proc, sentence, modules, scope, show=True):
+def submit(proc, sentence, modules, scope, show=True, *, emit=None):
     validate_sentence_text(sentence)
     if sentence.split(maxsplit=1)[:1] == ["import"]:
         words = sentence.split()
@@ -115,6 +115,7 @@ def submit(proc, sentence, modules, scope, show=True):
     sentence = modules.qualify(sentence, scope, frontier=bool(assignment))
     # Keep the submitted Mojo cell on one physical line even for multiline
     # phrases. Quoting also keeps input inside a literal at the REPL boundary.
+    binding_phrase = None
     rule = frontier.parse(sentence) if assignment else None
     if rule is not None:
         action = f'env.forget("{name}")'
@@ -125,15 +126,20 @@ def submit(proc, sentence, modules, scope, show=True):
         if call and assignment:
             action = f'env.assign("{name}", {call})'
         elif assignment:
+            binding_phrase = sentence
             action = (f'if assign_phrase[{literal}](env, "{name}"):\n'
-                      f'        print("{VERB}")')
+                      f'    print("{VERB}")')
         else:
             value = call or f'evaluate[{literal}](env)'
             action = (f'var value = {value}\n'
-                      '    print("result> ", end="")\n    display(value)') if show else f'_ = {value}'
+                      'print("result> ", end="")\ndisplay(value)') if show else f'_ = {value}'
     if assignment:
-        action = f'validate_name({json.dumps(local)})\n    ' + action
-    lines = exchange(proc, f'try:\n    {action}\nexcept e:\n    print("{ERROR}", e, sep="")')
+        action = f'validate_name({json.dumps(local)})\n' + action
+    if emit is not None:
+        lines = emit(action, binding_phrase)
+    else:
+        body = indent(action, "    ")
+        lines = exchange(proc, f'try:\n{body}\nexcept e:\n    print("{ERROR}", e, sep="")')
     if assignment:
         if rule is None:
             frontier.rules.pop(name, None)
@@ -340,7 +346,7 @@ def main():
     return run(sys.stdin, args.source_root or Path.cwd())
 
 
-def run(source, source_root):
+def run(source, source_root, *, driver=interact):
     with subprocess.Popen(
         ["pixi", "run", "mojo", "repl"], cwd=ROOT / "src",
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -348,7 +354,7 @@ def run(source, source_root):
     ) as proc:
         try:
             exchange(proc, "from mojj._session import Session, assign_phrase, evaluate, display, validate_name, validate_modifier\nfrom mojj._site_worklist import SiteWorklist, frontier_choice\nfrom mojj._footprint_flood import footprint_flood, footprint_neighbors\nfrom mojj import Noun\nvar env = Session()")
-            return interact(proc, source, Modules(source_root))
+            return driver(proc, source, Modules(source_root))
         finally:
             if proc.poll() is None:
                 try:
