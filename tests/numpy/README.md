@@ -8,6 +8,12 @@ checked through Mojj's public `Expr` API, including the packaged library.
 The replay also checks its own assertions. Equal element values with the wrong
 dtype, rank, or extents must each trigger the corresponding failure.
 
+The [installed Python tests](../../python/tests/test_api.py) also check
+caller-owned storage at the prepared vector ABI. A square computed into a
+detached copy passes the value check on that copy and fails the check on
+the original buffer. Writing directly to the original passes both checks.
+The public array pipeline still returns newly allocated results.
+
 ## Replay offline
 
 From the repository root, with the pinned Pixi toolchain installed:

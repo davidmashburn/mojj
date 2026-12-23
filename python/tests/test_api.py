@@ -700,6 +700,24 @@ class NativeContractTests(unittest.TestCase):
                                     self.diagnostic, 128), 0)
             self.assertEqual(list(self.output), [123, 456])
 
+        def square_into(target):
+            self.assertEqual(run(valid, len(valid), self.source, 2, target, 2,
+                                 self.diagnostic, 128), _native.Status.OK)
+            self.assertEqual(list(self.source), [2, 3])
+
+        def check_caller_output():
+            self.assertEqual(list(self.output), [4., 9.])
+
+        # A successful call into a detached copy must fail the caller's check.
+        detached = type(self.output).from_buffer_copy(self.output)
+        square_into(detached)
+        self.assertEqual(list(detached), [4., 9.])
+        self.assertEqual(list(self.output), [123, 456])
+        with self.assertRaises(AssertionError):
+            check_caller_output()
+        square_into(self.output)
+        check_caller_output()
+
     def test_macos_minimum(self):
         minimum = (27, 2, 0)
         for release in ("27.2", "27.2.0", "27.10", "28.0"):
@@ -3783,6 +3801,8 @@ class NumpyTests(unittest.TestCase):
                 offset_view = offset[:value.shape[1]][::-1]
                 expected = np.diff(value + offset_view, axis=1).sum(axis=1)
                 actual = pipeline(A=value, offset=offset_view)
+                self.assertEqual(actual.dtype, expected.dtype)
+                self.assertEqual(actual.shape, expected.shape)
                 np.testing.assert_array_equal(actual, expected)
                 self.assertTrue(actual.flags.owndata)
                 self.assertFalse(np.shares_memory(actual, value))
