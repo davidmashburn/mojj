@@ -1,0 +1,17 @@
+--- a/src/mojj/_axis_reductions.mojo
++++ b/src/mojj/_axis_reductions.mojo
+@@ -33,11 +33,11 @@
+ ])
+
+
+ def _runtime_axis(x: Noun) raises -> Int:
+-    if not x.is_scalar() or (not x.is_int() and not x.is_bool()):
+-        raise Error("expected an Int or Bool scalar axis")
++    if not x.is_scalar() or not x.is_int():
++        raise Error("expected an Int scalar axis")
+     _validate_owned(x)
+-    return x.int_value if x.is_int() else Int(x.bool_value)
++    return x.int_value
+
+
+ def reduction_index(name: String) -> Int:
