@@ -33,8 +33,15 @@ def check_int[word: StringLiteral, typed: def(Noun) raises thin -> Noun](
     var composed = Expr[word + " of numpy.argsort"].monad(floats)
     assert_true(composed.is_int() and composed.same_shape(indices))
     assert_equal(composed.int_values, typed(indices).int_values)
+    # These small indices keep the independent integer fold in range.
+    var total = 0
+    for atom in composed.int_values:
+        total += atom
+    var reduced = Expr["numpy.sum of " + word].monad(indices)
+    assert_true(reduced.is_scalar() and reduced.is_int())
+    assert_equal(reduced.as_int(), total)
     with assert_raises(contains="Float64"):
-        _ = Expr["numpy.sum of " + word].monad(indices)
+        _ = Expr["numpy.mean of " + word].monad(indices)
     var copy = typed(source)
     copy.int_values[0] = 42
     assert_equal(source.int_values, values)
