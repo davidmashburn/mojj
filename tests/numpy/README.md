@@ -14,6 +14,9 @@ detached copy passes the value check on that copy and fails the check on
 the original buffer. Writing directly to the original passes both checks.
 The public array pipeline still returns newly allocated results.
 
+The [pilot contract matrix](pilot-contracts.md) distinguishes typed Mojo,
+compiled phrases and prepared Python calls for add, diff and sum.
+
 ## Replay offline
 
 From the repository root, with the pinned Pixi toolchain installed:

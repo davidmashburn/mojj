@@ -194,6 +194,28 @@ def test_special_values_and_ownership() raises:
     assert_equal(source.float_values[0], 1.)
     source.float_values[1] = 17.
     assert_equal(added.float_values[1], 2.)
+    var matrix = _array([1., 2., 4., 3., 5., 8.], [2, 3])
+    var differences = numpy_diff(matrix)
+    var totals = numpy_sum(matrix, 1)
+    differences.float_values[0] = 99.
+    totals.float_values[0] = 101.
+    _assert_array(matrix, [2, 3], [1., 2., 4., 3., 5., 8.])
+    matrix.float_values[4] = 0.
+    _assert_array(differences, [2, 2], [99., 2., 2., 3.])
+    _assert_array(totals, [2], [101., 16.])
+
+
+def test_sum_dtype_boundary() raises:
+    var integers = Noun(List[Int]([1, 2]))
+    var mask = Noun(List[Bool]([True, False]))
+    with assert_raises(contains="require Float64 nouns"):
+        _ = numpy_sum(integers)
+    with assert_raises(contains="require Float64 nouns"):
+        _ = numpy_sum(mask, 0)
+    with assert_raises(contains="require Float64 nouns"):
+        _ = Expr["numpy.sum axis 0"].monad(integers)
+    with assert_raises(contains="require Float64 nouns"):
+        _ = Expr["numpy.sum"].monad(mask)
 
 
 def test_broadcast_expression() raises:
@@ -271,4 +293,5 @@ def main() raises:
     test_huge_empty_shapes()
     test_sum_rounding()
     test_special_values_and_ownership()
+    test_sum_dtype_boundary()
     test_public_field_validation()

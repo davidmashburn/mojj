@@ -4,7 +4,7 @@
   "sources": {
     "bin/mojj_prompt.py": "18f5466c47d48656eed32d54b814a26c36695a5cd105b0384f44d303142da1ef",
     "docs/PRIMITIVE-BASIS-COUNTING.md": "bbdd5b862210de9cabbf097d6b3bec99c058d4b6d1dd9bd211abd0a07508700f",
-    "docs/SYNTAX.md": "56bdb84375a4ad91195de9db3d8d678e20f3792c683a87f6ee4a9627497ddebe",
+    "docs/SYNTAX.md": "6bd26db1b29744f5734ef09c09837507d0f120f5d933d26c08a1807dcb8e1ea3",
     "pixi.lock": "ce36c9bfa6d1b1963630ff166e53e430990b6252e77ba68ce2c7aff6bd3c7c45",
     "pixi.toml": "b2e16912a69109cbdbd9b0e18e27a1bfffe6bb2455f434cef322ce5b561107a4",
     "python/array_runtime.mojo": "e69acd6f724666407871b2d23e2b711289b22af93ef88b4acc19bc220fade225",

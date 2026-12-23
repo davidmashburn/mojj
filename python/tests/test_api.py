@@ -3813,6 +3813,28 @@ class NumpyTests(unittest.TestCase):
             with self.subTest(case=case["name"]), self.assertRaises(ValueError):
                 call(case)
 
+    def test_pilot_options_do_not_mutate_inputs_or_outputs(self):
+        matrix = np.array([[1., 2., 4.], [3., 5., 8.]])
+        offset = np.array([10., 20., 30.])
+        original = matrix.copy()
+        sentinel = np.full_like(matrix, -7.)
+        cases = [
+            ("A numpy.add B", dict(A=matrix, B=offset),
+             dict(out=matrix, where=False, casting="unsafe", dtype=np.float32)),
+            ("numpy.diff A", dict(A=matrix), dict(n=2, prepend=0., append=0., axis=0)),
+            ("numpy.sum A", dict(A=matrix),
+             dict(out=sentinel, axis=(0, 1), keepdims=True, initial=1., where=False, dtype=np.float32)),
+        ]
+        for phrase, bindings, options in cases:
+            evaluate = jj.prepare(phrase)
+            for name, value in options.items():
+                with self.subTest(phrase=phrase, option=name):
+                    with self.assertRaisesRegex(TypeError, "unexpected " + name):
+                        evaluate(**bindings, **{name: value})
+                    np.testing.assert_array_equal(matrix, original)
+                    np.testing.assert_array_equal(offset, [10., 20., 30.])
+                    np.testing.assert_array_equal(sentinel, -7.)
+
     def test_prepared_array_pipeline(self):
         pipeline = jj.prepare("numpy.sum axis 1 numpy.diff axis 1 A numpy.add offset")
         matrix = np.array([[1., 2., 4.], [3., 5., 8.]])

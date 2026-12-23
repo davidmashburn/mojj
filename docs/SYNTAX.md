@@ -264,7 +264,8 @@ file imports, and qualified definitions are reserved for the library. Lookup
 does not import NumPy, SciPy, or any other host package. Existing `i.`, `o.`,
 decimal literals, and the `+/ . *` inner product keep their J meanings.
 
-The `numpy.` phrase words follow NumPy array semantics.
+The `numpy.` words implement selected NumPy array operations. Each word
+has its own dtype and option limits.
 The `axis` conjunction takes a supported array verb on its left and one integer
 literal on its right. In `numpy.sum axis 0`, the noun `0` selects the first
 dimension. In `sum rank 1`, the noun `1` specifies the rank of each cell
@@ -288,7 +289,7 @@ and negative axes count back from the end (`_1` selects the last dimension).
 | <code data-mojj><strong>numpy.transpose</strong> <em>y</em></code> | Reverse the axis order | The result is an owned copy with reversed dimensions. A vector or a scalar keeps its shape. An axes list stays typed. The J verb `transpose` is unchanged. |
 | <code data-mojj><strong>numpy.gradient</strong> <em>y</em></code> | First derivative of a Float64 vector with spacing 1 and edge order 1 | Coordinates and edge order 2 stay typed. Fewer than two samples is an error. |
 | <code data-mojj><strong>numpy.diff</strong> <em>y</em></code> | First differences along the last axis | `numpy.diff axis k` subtracts adjacent values along axis `k`. An axis of length zero or one gives an empty axis. A scalar raises an error. |
-| <code data-mojj><strong>numpy.sum</strong> <em>y</em></code> | Sum all elements into a scalar | `numpy.sum axis k` removes that dimension. An empty reduction yields positive zero. A scalar accepts axis `0` or `_1`. |
+| <code data-mojj><strong>numpy.sum</strong> <em>y</em></code> | Sum a Float64 noun into a scalar | `numpy.sum axis k` removes that dimension. An empty reduction yields positive zero. A scalar accepts axis `0` or `_1`. |
 | <code data-mojj><strong>numpy.cumsum</strong> <em>y</em></code> | Cumulative sums of the flattened values | With `axis k`, preserve the dimensions and accumulate each lane in input order. A scalar becomes a one-element vector. |
 | <code data-mojj><strong>numpy.cumprod</strong> <em>y</em></code> | Cumulative products of the flattened values | The axis, shape and scalar rules are the same as for `numpy.cumsum`. |
 | <code data-mojj><strong>numpy.sort</strong> <em>y</em></code> | Stable ascending sort along the last axis | `numpy.sort axis k` sorts each lane along axis `k`. The result is an owned copy. |
