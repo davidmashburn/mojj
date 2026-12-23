@@ -10,7 +10,13 @@ from mojj.numpy_truth import _Truth
 
 def truth_kind[source: StringLiteral, kind: Int]():
     comptime ast = Expr[source].ast
-    comptime assert _composed_truth_kind[ast, ast.root]().value() == kind
+    comptime assert _composed_truth_kind(ast, ast.root).value() == kind
+
+
+def no_truth_fusion[source: StringLiteral]():
+    comptime ast = Expr[source].ast
+    comptime assert ast.error == "", ast.error
+    comptime assert not _composed_truth_kind(ast, ast.root)
 
 
 def test_axis_registry() raises:
@@ -65,6 +71,10 @@ def test_axis_registry() raises:
     truth_kind["numpy.any axis 0 of numpy.isfinite", _Truth.ANY]()
     truth_kind["numpy.all axis 1 of numpy.isfinite", _Truth.ALL]()
     truth_kind["numpy.count_nonzero of numpy.isfinite", _Truth.COUNT]()
+    no_truth_fusion["numpy.argmax of numpy.isfinite"]()
+    no_truth_fusion["numpy.any atop numpy.isfinite"]()
+    no_truth_fusion["numpy.any of square"]()
+    no_truth_fusion["numpy.any"]()
     var classified = nans.with_shape([2, 2])
     assert_equal(Expr["numpy.any axis 0 of numpy.isfinite"].monad(classified).bool_values, [True, False])
     assert_equal(Expr["numpy.all axis 1 of numpy.isfinite"].monad(classified).bool_values, [False, False])

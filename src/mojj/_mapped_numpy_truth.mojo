@@ -1,7 +1,7 @@
 """Whole-array and contiguous-axis reductions of total NumPy classifiers."""
 
 from std.collections import List
-from ._axis_reductions import REDUCTIONS, reduction_index
+from ._axis_reductions import REDUCTIONS
 from ._scientific_names import scientific_name
 from ._syntax import Kind, Syntax
 from .nouns import Noun
@@ -9,14 +9,19 @@ from .numpy_predicates import _bool_not, _int_not, _negative, _Predicate, _test,
 from .numpy_truth import _bool_truth, _constant_truth, _lane, _reduce, _scalar, _Truth
 
 
-def _composed_truth_kind[ast: Syntax, index: Int]() -> Optional[Int]:
-    comptime node = ast.nodes[index]
-    comptime if node.kind == Kind.COMPOSE:
-        comptime consumer = ast.nodes[node.a]
-        comptime if (consumer.kind == Kind.SCIENTIFIC_REDUCTION
-                     and ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE):
-            comptime entry = REDUCTIONS[reduction_index(scientific_name(ast.name_at(consumer.position)))]
-            return entry.truth_kind
+def _composed_truth_kind(ast: Syntax, index: Int) -> Optional[Int]:
+    # The caller evaluates this at compile time. Pass the tree as data to
+    # avoid specializing a separate function on every complete syntax tree.
+    var node = ast.nodes[index]
+    if node.kind == Kind.COMPOSE:
+        var consumer = ast.nodes[node.a]
+        if (consumer.kind == Kind.SCIENTIFIC_REDUCTION
+            and ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE):
+            var name = scientific_name(ast.name_at(consumer.position))
+            comptime for i in range(len(REDUCTIONS)):
+                comptime entry = REDUCTIONS[i]
+                if name == entry.word:
+                    return entry.truth_kind
     return None
 
 

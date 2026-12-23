@@ -270,8 +270,8 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
                 if sums.length() == 0 or not isnan(sums.float_values[0]):
                     return sums^
                 return Suffix[Insert[Plus]].monad(y)
-        elif _composed_truth_kind[ast, Self.node]():
-            comptime kind = _composed_truth_kind[ast, Self.node]().value()
+        elif _composed_truth_kind(ast, Self.node):
+            comptime kind = _composed_truth_kind(ast, Self.node).value()
             comptime predicate = PREDICATES[_Verb[Self.source, n.b, Self.session].predicate].classifier
             comptime consumer = _Verb[Self.source, n.a, Self.session]
             comptime if consumer.has_axis:
