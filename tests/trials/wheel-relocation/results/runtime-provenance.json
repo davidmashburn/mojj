@@ -1,0 +1,46 @@
+{
+  "linux-64": {
+    "archive_sha256": "1ff52b39a0d2a1bedb8c4705aadc460205ca62fc19f63426bc545e4b60a31aa0",
+    "license": "LicenseRef-Modular-Proprietary",
+    "license_sha256": {
+      "info/licenses/LICENSE": "f35ac2dfeb4a3e9482468874a50ce4dfb16fc11c3aefd2a1b4d51c44515ed02d",
+      "info/licenses/Third-Party-Notices": "3d178e4fc82279b8f943c2e76500fb494eeaabc1fbe66e7f457ed309b2aeba2c"
+    },
+    "runtime": {
+      "libAsyncRTRuntimeGlobals.so": {
+        "sha256": "89e2a0bb0931b33b403259665d2fe952f0c6ab79838e39735615ea289621ff40"
+      },
+      "libKGENCompilerRTShared.so": {
+        "sha256": "1dc17dca7c68449c286814268257d801153c56086f4edd2ba2857dcbf3d867dd"
+      },
+      "libMSupportGlobals.so": {
+        "sha256": "3095c31589c65d166efd0938bf0e06dbe991719714a2d7fadc747f779d0bb4f7"
+      }
+    }
+  },
+  "osx-arm64": {
+    "archive_sha256": "6b0bac64c58040eed477c77a998ee685168b52f34256397867e85e1024d7f0a9",
+    "license": "LicenseRef-Modular-Proprietary",
+    "license_sha256": {
+      "info/licenses/LICENSE": "f35ac2dfeb4a3e9482468874a50ce4dfb16fc11c3aefd2a1b4d51c44515ed02d",
+      "info/licenses/Third-Party-Notices": "3d178e4fc82279b8f943c2e76500fb494eeaabc1fbe66e7f457ed309b2aeba2c"
+    },
+    "runtime": {
+      "libAsyncRTRuntimeGlobals.dylib": {
+        "minos": "11.0",
+        "sha256": "b824969ba785f4fa7901fedc61465a56bf987f87f5202fdc2196dd1ffbe7685c",
+        "signature": "adhoc"
+      },
+      "libKGENCompilerRTShared.dylib": {
+        "minos": "11.0",
+        "sha256": "4168d702daba3fe2146b16de2f32ecdcdb7fd42cd57ea033319d646f7a1f1a00",
+        "signature": "adhoc"
+      },
+      "libMSupportGlobals.dylib": {
+        "minos": "11.0",
+        "sha256": "d540a5235b9b8f4be3f1917580b7812e12ec38cae4836c73f2b421b44e9ed16e",
+        "signature": "adhoc"
+      }
+    }
+  }
+}

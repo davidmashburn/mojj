@@ -220,3 +220,49 @@ The updated builder rejected that link. Both host images declared 27.2.
 An experimental build also targeting 11.0 in Mojo with an Apple M1 CPU
 target linked cleanly and passed the 35 non-NumPy tests on this host.
 No earlier operating system or M1 processor was tested.
+
+## Which binaries and terms did the probes use?
+
+The [December 23 report](results/runtime-provenance.json) matches the three
+libraries on each platform to the actual payload bytes in the two locked
+Mojo 1.1.0 compiler packages. The empty list of license files in the earlier
+macOS manifest described files installed into the prefix. The archives also
+contain package metadata under `info/licenses/`. Both ship identical copies
+of the [MAX Community License](https://github.com/modular/modular/blob/c6fa49f712fe15c99d0461ad2baaf2a15cbc58ce/Licenses/LICENSE)
+and [third-party notices](https://github.com/modular/modular/blob/c6fa49f712fe15c99d0461ad2baaf2a15cbc58ce/Licenses/Third-Party-Notices)
+from the release tag, verified by SHA-256. Both package indexes use
+`LicenseRef-Modular-Proprietary`.
+
+The [source tree license](https://github.com/modular/modular/blob/c6fa49f712fe15c99d0461ad2baaf2a15cbc58ce/LICENSE)
+and [Mojo announcement](https://www.modular.com/blog/mojo-open-source) describe
+Apache 2.0 with LLVM exceptions. The tagged build files name the
+[compiler](https://github.com/modular/modular/blob/c6fa49f712fe15c99d0461ad2baaf2a15cbc58ce/Mojo/BUILD.bazel#L978),
+[async](https://github.com/modular/modular/blob/c6fa49f712fe15c99d0461ad2baaf2a15cbc58ce/AsyncRT/BUILD.bazel#L114)
+and [support](https://github.com/modular/modular/blob/c6fa49f712fe15c99d0461ad2baaf2a15cbc58ce/Support/BUILD.bazel#L1140)
+outputs. Matching output names alone cannot establish the terms for those
+prebuilt bytes. Sections 1.2 and 1.4 of the packaged license distinguish
+redistributable components and separately licensed components. Before shipping,
+identify which grant covers each binary and which notices and distribution
+conditions apply to this library. The probe makes no licensing determination.
+
+All three Mac runtime images declare macOS 11.0. Each passed strict signature
+verification with an ad hoc signature. This leaves the newer bridge as the
+limiting image in the tested build. Distribution signing, notarization and
+execution on an earlier Mac remain untested.
+
+To repeat on a Mac with Python 3.14+ and zstd support, download into a fresh
+scratch directory. The script checks each archive hash against `pixi.lock`
+before reading its contents and compares the library hashes against the
+retained relocation manifests. It writes only metadata to standard output.
+Other hosts skip the Mach-O and signature checks.
+
+```sh
+trial=tests/trials/wheel-relocation
+archives=$(mktemp -d)
+for target in osx-arm64 linux-64; do
+  curl -fsSL "https://conda.modular.com/max/$target/mojo-compiler-1.1.0-release.conda" \
+    -o "$archives/$target.conda"
+done
+python3 -I -B "$trial/runtime_provenance.py" "$archives" > "$archives/report.json"
+diff -u "$trial/results/runtime-provenance.json" "$archives/report.json"
+```
