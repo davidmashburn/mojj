@@ -1,0 +1,27 @@
+source is 2 3 4 reshape iota 24
+axes is _1 0
+
+sourceShape is shape source
+axisCount is head shape sourceShape
+axisRange is iota axisCount
+normalAxes is (ravel axes) gather axisRange
+boundaries is axisRange append axisCount
+positions is numpy.argsort numpy.argsort boundaries append normalAxes
+starts is (boundaries gather positions) minus boundaries
+axisCounts is (behead starts) minus (axisRange gather starts)
+checkedUnit is (plus insert 1 less axisCounts) gather 1
+remaining is axisCount minus head shape normalAxes
+keepOrder is numpy.argsort 0 less axisCounts
+axisOrder is ((iota (remaining times checkedUnit)) gather keepOrder) append normalAxes
+outShape is axisOrder gather sourceShape
+nonempty is times insert 0 less sourceShape
+safeSource is sourceShape times nonempty
+safeOut is outShape times nonempty
+sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+digitSteps is axisOrder gather sourceStrides
+controls is (safeOut stitch digitSteps) append (0 stitch 0)
+sourceIndices is ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls
+derived is outShape reshape sourceIndices gather ravel source
+
+derived
+axes transpose source

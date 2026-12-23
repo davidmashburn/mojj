@@ -132,6 +132,9 @@ The [storage guard](transpose-validate.md) catches malformed nouns but
 rejects some valid empty and high-rank inputs. The dyadic trials compare
 [axis ordering](transpose-axis-order.md) and an [offset fold](transpose-offset-fold.md)
 with native control validation and rank behavior.
+[Stable positions](search-positions.md) derive both insertion bounds from
+argsort. With consecutive boundaries the transpose cell uses 21 leaves,
+plus two for rank.
 
 A separate [segmented copy](copy-segmented.md) trial bounds the position
 vectors used by dyadic copy and documents the remaining allocation limits.

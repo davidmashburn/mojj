@@ -1,0 +1,25 @@
+positions is numpy.argsort of numpy.argsort
+keys is ravel of right
+combined is positions of (keys append left)
+keyPositions is (shape of keys) take combined
+lowerBounds is (shape of right) reshape (keyPositions minus (positions of keys))
+
+source is _2 0 0 0 2 5
+queries is 2 3 reshape 5 0 _3 1 0 9
+source lowerBounds queries
+source numpy.searchsorted queries
+
+source is _1.0 0.0 0.0 3.0
+queries is _0.0
+source lowerBounds queries
+source numpy.searchsorted queries
+
+source is shape 0
+queries is 2 0 3 reshape 4
+source lowerBounds queries
+source numpy.searchsorted queries
+
+source is 0 0 1 3 4 4 6
+queries is iota 8
+source lowerBounds queries
+source numpy.searchsorted queries

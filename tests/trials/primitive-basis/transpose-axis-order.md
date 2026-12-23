@@ -71,17 +71,22 @@ native transpose with the original controls. On the pinned macOS arm64
 toolchain this matched 689 signed control vectors, including 185
 bit-exact accepted results, 16 additional normalization and range
 probes, two huge-empty cases including rank 65, and eight rank-frame
-cases. The composed typed trial and an earlier exact axis-only replay
-reached their compilation time caps before emitting results. Compiling
-the cells emitted by the CLI frontend ahead of time matched both displays
-in the single authored block using the shared one-row accumulator. The
-standard REPL transport and performance remain unmeasured here.
+cases. The complete staged replay now passes the same checks with
+normal optimization, in both default and contraction-disabled modes.
+This exercises the actual offset fold and gather after computing the
+axis order. The unoptimized build was stopped after ten minutes without
+results. Use the optimized commands below. These functional checks do
+not measure execution speed.
+
+The [stable positions trial](search-positions.md) reuses all the same
+fixtures with a shorter list of required words.
 
 ## Reproduce
 
 ```sh
 pixi run python3 -B tests/trials/primitive-basis/transpose-axis-order-check.py
 pixi run python3 -B tests/trials/primitive-basis/transpose-axis-order-check.py --retained-witness
-pixi run mojo run --no-optimization --fp-mode contract=off -j 1 -I src tests/trials/primitive-basis/transpose-axis-order.mojo
+pixi run mojo run -I src tests/trials/primitive-basis/transpose-axis-order.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-axis-order.mojo
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/transpose-axis-order.mojj
 ```
