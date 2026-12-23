@@ -316,8 +316,11 @@ Pixi environment at its build location; moving or deleting it can make import
 fail. Darwin builds use a package-relative library load and an `@rpath` install
 name. The Mojo toolchain supplies the runtime rpath.
 
-On macOS the build reads the deployment versions of the linked bridge and
-prepared extension with `otool -l`. It records the higher minimum in the
+On macOS the bridge build treats linker warnings as errors. Setting
+`MACOSX_DEPLOYMENT_TARGET` alone can otherwise label a bridge built from
+newer Mojo objects as compatible with an older system. The prepared
+extension targets the bridge's linked minimum. The build reads both
+deployment versions with `otool -l` and records the higher minimum in the
 wheel. Python checks it before loading native code. For example, a wheel
 tagged `macosx_27_0_arm64` can contain a bridge requiring 27.2. An installer
 may accept that wheel on 27.0 or 27.1, but import raises `ImportError`.

@@ -204,3 +204,19 @@ This establishes a local loading strategy on one host. The tested wheel
 carried a macOS 27.0 tag while the bridge declared a 27.2 minimum. The test
 does not establish compatibility on earlier systems, distribution signing,
 or permission to ship the runtime. No runtime files are included here.
+
+## Deployment target check
+
+On an arm64 Mac with a default Mojo target newer than 11.0, run
+`pixi run python3 tests/trials/wheel-relocation/deployment.py`. This builds
+two temporary copies. The host wheel must report the same minimum for the
+bridge, prepared extension and Python import check. The second build sets
+only `MACOSX_DEPLOYMENT_TARGET=11.0` and must fail with a newer-object
+diagnostic. Other build failures do not count.
+
+On December 23, with Mojo 1.1.0 on macOS 27.2.1, the old builder emitted
+a wheel reporting 11.0 throughout despite a warning about a 27.2 object.
+The updated builder rejected that link. Both host images declared 27.2.
+An experimental build also targeting 11.0 in Mojo with an Apple M1 CPU
+target linked cleanly and passed the 35 non-NumPy tests on this host.
+No earlier operating system or M1 processor was tested.

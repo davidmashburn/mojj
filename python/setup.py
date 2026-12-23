@@ -42,7 +42,12 @@ class BuildPy(build_py):
             raise RuntimeError(f"Build with Mojo {pinned} from the pinned Pixi environment")
         if sys.platform == "darwin":
             filename = "libmojj_python.dylib"
-            linker = ["-Xlinker", "-install_name", "-Xlinker", f"@rpath/{filename}"]
+            # A lower deployment target can relabel the final image even when
+            # Mojo produced newer objects. Do not lose the linker's diagnostic.
+            linker = [
+                "-Xlinker", "-fatal_warnings",
+                "-Xlinker", "-install_name", "-Xlinker", f"@rpath/{filename}",
+            ]
         elif sys.platform.startswith("linux"):
             filename = "libmojj_python.so"
             linker = []
@@ -62,12 +67,19 @@ class BuildExt(build_ext):
         return str(Path(*fullname.split(".")).with_suffix(".abi3.so"))
 
     def build_extensions(self):
+        package = Path(self.build_lib) / "mojj"
+        if sys.platform == "darwin":
+            bridge = package / "libmojj_python.dylib"
+            version = ".".join(map(str, macos_minimum(bridge)))
+            target = f"-mmacosx-version-min={version}"
         for extension in self.extensions:
-            extension.library_dirs.append(str(Path(self.build_lib) / "mojj"))
+            extension.library_dirs.append(str(package))
+            if sys.platform == "darwin":
+                extension.extra_compile_args.append(target)
+                extension.extra_link_args.append(target)
         super().build_extensions()
         if sys.platform == "darwin":
-            package = Path(self.build_lib) / "mojj"
-            images = [package / "libmojj_python.dylib"]
+            images = [bridge]
             images.extend(Path(self.get_ext_fullpath(ext.name)) for ext in self.extensions)
             minimum = max(map(macos_minimum, images))
             (package / "_deployment.py").write_text(f"MINIMUM_MACOS = {minimum!r}\n")
