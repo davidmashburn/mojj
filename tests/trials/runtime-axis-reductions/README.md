@@ -35,10 +35,13 @@ kernel limitations.
 
 ## Results and boundaries
 
-On macOS arm64 with Mojo 1.1.0, all 18 baseline verbs rejected a left
-axis. With the integral kernels at `ad92d80`, the nine fixtures give 534
-matching results and 438 matching errors across 972 signed integer axis
-calls per policy and compiler mode. They cover
+On macOS arm64 and emulated Linux x86-64 with Mojo 1.1.0, all 18
+baseline verbs rejected a left axis. At `0f5ac0e`, both policies matched
+542 results and 430 errors in each compiler mode on each host. Of the
+972 signed integer axis calls, eight used to fail before `d70de74`.
+Boolean `argmin` and `argmax` now accept four valid axes each.
+
+The nine fixtures cover
 rank zero through three, empty frames and cells, a 129-element lane,
 competing NaN payloads, signed zero, cancellation, an integer above
 2^53 and Boolean data. The checks compare shape, dtype, complete Float64

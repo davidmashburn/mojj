@@ -244,11 +244,11 @@ runtime through `MOJJ_RUNTIME_DIR`. The normal build keeps the host target.
 On the same M4 Mac the filename and wheel metadata agreed on
 `cp311-abi3-macosx_11_0_arm64`. Both images declared 11.0. Both these and
 the host images were arm64 and passed `codesign --verify --strict`. With
-the same experimental wheel, 36 tests ran successfully without optional
-dependencies on each interpreter (130 skipped per run). All 166 passed
-with NumPy and SciPy on 3.13. Compatibility on macOS 11 and Apple M1,
-distribution signing and installation without a separate runtime remain
-unverified.
+the same experimental wheel built from the Python sources at `de190ce`,
+36 tests ran successfully without optional dependencies on each interpreter
+(135 skipped per run). All 171 passed with NumPy and SciPy on 3.13.
+Compatibility on macOS 11 and Apple M1, distribution signing and
+installation without a separate runtime remain unverified.
 
 ## Which binaries and terms did the probes use?
 
