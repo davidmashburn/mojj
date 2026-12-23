@@ -1,7 +1,7 @@
 # P1: installed-wheel relocation outside Pixi
 
-This trial tests the existing builder's standalone-packaging gap. It does not
-change the builder. The package already documents a local Pixi-runtime
+This trial tests the existing builder's standalone-packaging gap. The
+package documents a local Pixi-runtime
 installation in [python/README.md](../../../python/README.md), including the
 warning to check dependency closure, deployment target and redistribution terms
 before bundling runtime files. Earlier installed-wheel checks left the build
@@ -65,6 +65,22 @@ worktree's Pixi/source paths and common user runtime/cache paths, and denies
 network access. Two canaries prove that the runtime and `python/setup.py` are
 unreadable inside the same process before importing Mojj. The developer Pixi
 environment is never renamed, patched or deleted by the runner.
+
+### December 23 configured runtime
+
+On macOS 27.2.1 arm64, `--preload-runtime` also tested the installed package's
+`MOJJ_RUNTIME_DIR` option in a new process. Only this setting was added to the
+isolated environment. The probe made no explicit preload calls. All eight
+answers matched the control and the loaded image paths matched the three
+private copies. An empty setting, a relative path, a missing final dependency
+and a different final file each produced an import error with none of the
+three images loaded. Neither the wheel nor the moved package changed.
+
+The original isolated test still returns 1 when the build environment is
+hidden and no directory is configured. Check `configured_exit` and run
+`audit.py` on the same output directory to verify the explicit option.
+The wheel carries hashes, with no external runtime binaries. This test
+covers a fresh process with a separately supplied matching runtime.
 
 ### December 17 result
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 from enum import Enum, IntEnum
+import os
 from pathlib import Path
 import sys
 
@@ -61,12 +62,37 @@ def _check_macos(release: str, minimum: tuple[int, int, int]) -> None:
         raise ImportError(f"This Mojj build requires macOS {required} or later, found {release}")
 
 
+_RUNTIME_DIR = "MOJJ_RUNTIME_DIR"
+_runtime_handles: list[ctypes.CDLL] = []
+
+
+def _load_runtime(directory: str, expected: dict[str, str]) -> list[ctypes.CDLL]:
+    """Preload a trusted, separately installed macOS runtime in dependency order."""
+    import hashlib
+
+    root = Path(directory)
+    if not root.is_absolute():
+        raise ImportError(f"{_RUNTIME_DIR} must be an absolute path to the Mojo runtime libraries")
+    try:
+        # Verify the whole set before loading even the first dependency.
+        for name, digest in expected.items():
+            with (root / name).open("rb") as image:
+                actual = hashlib.file_digest(image, "sha256").hexdigest()
+            if actual != digest:
+                raise ImportError(f"{_RUNTIME_DIR} contains a different build of {name}")
+        return [ctypes.CDLL(str(root / name)) for name in expected]
+    except OSError as error:
+        raise ImportError(f"Cannot load the Mojo runtime from {_RUNTIME_DIR}: {error}") from error
+
+
 def _load() -> ctypes.PyDLL:
     if sys.platform == "darwin":
         from platform import mac_ver
-        from ._deployment import MINIMUM_MACOS
+        from ._deployment import MINIMUM_MACOS, RUNTIME_SHA256
 
         _check_macos(mac_ver()[0], MINIMUM_MACOS)
+        if _RUNTIME_DIR in os.environ:
+            _runtime_handles.extend(_load_runtime(os.environ[_RUNTIME_DIR], RUNTIME_SHA256))
         filename = "libmojj_python.dylib"
     elif sys.platform.startswith("linux"):
         filename = "libmojj_python.so"
@@ -108,8 +134,9 @@ def _load() -> ctypes.PyDLL:
     except (OSError, AttributeError) as error:
         raise ImportError(
             f"Cannot load Mojj's compiled Python library at {path}: {error}. "
-            "Build and install python/ in the pinned Pixi environment; "
-            "the local installation also needs that environment's Mojo runtime."
+            "Build and install python/ in the pinned Pixi environment and keep its Mojo runtime available."
+            + (f" On macOS, {_RUNTIME_DIR} can point to a matching runtime directory."
+               if sys.platform == "darwin" else "")
         ) from error
 
 

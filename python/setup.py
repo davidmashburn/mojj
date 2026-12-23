@@ -1,6 +1,8 @@
 """Build only: compile the package's private Mojo library in the pinned Pixi env."""
+import hashlib
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -11,6 +13,14 @@ from setuptools.command.build_ext import build_ext
 
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+# Dependency order matters when the build environment no longer exists.
+MACOS_RUNTIME = (
+    "libMSupportGlobals.dylib",
+    "libAsyncRTRuntimeGlobals.dylib",
+    "libKGENCompilerRTShared.dylib",
+)
 
 
 def macos_minimum(binary):
@@ -82,7 +92,14 @@ class BuildExt(build_ext):
             images = [bridge]
             images.extend(Path(self.get_ext_fullpath(ext.name)) for ext in self.extensions)
             minimum = max(map(macos_minimum, images))
-            (package / "_deployment.py").write_text(f"MINIMUM_MACOS = {minimum!r}\n")
+            runtime = Path(shutil.which("mojo")).resolve().parent.parent / "lib"
+            fingerprints = {}
+            for name in MACOS_RUNTIME:
+                with (runtime / name).open("rb") as image:
+                    fingerprints[name] = hashlib.file_digest(image, "sha256").hexdigest()
+            (package / "_deployment.py").write_text(
+                f"MINIMUM_MACOS = {minimum!r}\nRUNTIME_SHA256 = {fingerprints!r}\n"
+            )
 
 
 setup(

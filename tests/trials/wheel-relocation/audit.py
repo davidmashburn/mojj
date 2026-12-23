@@ -34,6 +34,28 @@ def check_preload(directory, manifest, control, isolated):
     return report
 
 
+def check_configured(directory, manifest, control, isolated, preload):
+    names = set(manifest["runtime_private_copies"])
+    reports = []
+    for label in ("configured", "empty", "relative", "missing", "mismatch"):
+        report = json.loads((directory / f"{label}.json").read_text())
+        reports.append(report)
+        assert "preloaded_libraries" not in report
+        assert set(report["environment_keys"]) == set(isolated["environment_keys"]) | {"MOJJ_RUNTIME_DIR"}
+        for field in ("unreadable_checks", "absent_checks", "forbidden_prefixes"):
+            assert report[field] == isolated[field]
+        observed = {path for path in report["loaded_images"] if Path(path).name in names}
+        if label == "configured":
+            assert manifest[label + "_exit"] == 0 and report["outcome"] == "pass"
+            assert report["calls"] == control["calls"]
+            assert observed == {item["path"] for item in preload["preloaded_libraries"]}
+        else:
+            assert manifest[label + "_exit"] != 0 and report["outcome"] == "fail"
+            assert "ImportError:" in report["error"] and "MOJJ_RUNTIME_DIR" in report["error"]
+            assert "calls" not in report and not observed
+    return reports
+
+
 def check_adjacent(directory, manifest, control, isolated):
     adjacent = json.loads((directory / "adjacent.json").read_text())
     local = json.loads((directory / "local.json").read_text())
@@ -95,7 +117,11 @@ def main():
         reports = [control, isolated]
         if manifest.get("preload_runtime"):
             assert manifest["isolated_failure_kind"] == isolated["failure_kind"] == "missing_runtime"
-            reports.append(check_preload(directory, manifest, control, isolated))
+            preload = check_preload(directory, manifest, control, isolated)
+            reports.append(preload)
+            if "configured_exit" in manifest:
+                reports.extend(check_configured(directory, manifest, control, isolated, preload))
+                print("Configured directory passes 8 calls. Four invalid settings load no runtime images.")
         if "adjacent_exit" in manifest:
             reports.extend(check_adjacent(directory, manifest, control, isolated))
             print("Adjacent files alone fail. The local bridge loads all three and passes 8 calls.")

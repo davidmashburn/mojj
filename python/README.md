@@ -322,10 +322,24 @@ the Mojo sources. Building uses the package index for build dependencies unless
 those dependencies are already cached. Import and evaluation use no network.
 
 This is a **local Pixi-runtime installation**, not a standalone wheel release.
-The resulting library depends on the build environment's Mojo runtime. Keep the
-Pixi environment at its build location; moving or deleting it can make import
-fail. Darwin builds use a package-relative library load and an `@rpath` install
+Keep the build environment at its original location by default. Darwin
+builds load the bridge relative to the package and use an `@rpath` install
 name. The Mojo toolchain supplies the runtime rpath.
+
+On macOS you can instead point a fresh process at the `lib` directory of a
+separate, trusted installation of the same Mojo build. Use an absolute path.
+
+```sh
+MOJJ_RUNTIME_DIR=/absolute/path/to/.pixi/envs/default/lib python -c 'import mojj as jj; print(jj.square(3))'
+```
+
+Before loading the bridge, Mojj checks all three runtime images against
+SHA-256 digests recorded at build time and loads them in dependency order.
+An empty, relative, missing or mismatched setting raises `ImportError`.
+Only set this for a directory you control and keep unchanged while in use.
+The check catches installation mismatches. It cannot isolate other native
+code in the process or switch an already loaded runtime. Linux continues to
+use the toolchain's library paths and ignores this setting.
 
 On macOS the bridge build treats linker warnings as errors. Setting
 `MACOSX_DEPLOYMENT_TARGET` alone can otherwise label a bridge built from

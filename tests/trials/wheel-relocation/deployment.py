@@ -41,7 +41,10 @@ def check_host(work):
     wheel, = (work / "dist").glob("*.whl")
     with zipfile.ZipFile(wheel) as archive:
         declaration = archive.read("mojj/_deployment.py").decode()
-        minimum = ast.literal_eval(declaration.removeprefix("MINIMUM_MACOS = "))
+        deployment, runtime = declaration.splitlines()
+        minimum = ast.literal_eval(deployment.removeprefix("MINIMUM_MACOS = "))
+        expected = ast.literal_eval(runtime.removeprefix("RUNTIME_SHA256 = "))
+        assert len(expected) == 3 and all(len(digest) == 64 for digest in expected.values())
         for name in ("libmojj_python.dylib", "_prepared.abi3.so"):
             path = archive.extract(f"mojj/{name}", work)
             output = subprocess.check_output(["otool", "-l", path], text=True)

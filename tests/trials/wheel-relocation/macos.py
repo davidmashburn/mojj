@@ -39,7 +39,7 @@ def main():
     parser.add_argument("--python", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--preload-runtime", action="store_true",
-                        help="Opt-in third probe: sandbox + canaries + ctypes preload of private runtime copies")
+                        help="Test private runtime copies by manual preload and by MOJJ_RUNTIME_DIR")
     parser.add_argument("--adjacent-runtime", action="store_true",
                         help="Try adjacent runtime files in a temporary installation without preloading")
     args = parser.parse_args()
@@ -221,6 +221,40 @@ def main():
             preload_report = json.loads(preload.stdout or "{}")
             manifest["preload_exit"] = preload_exit
 
+            # Use the original command, without a ctypes preload in the probe.
+            def configured_run(label, directory):
+                result = run(isolated_command, cwd=work / "cwd",
+                             env={**environment, "MOJJ_RUNTIME_DIR": str(directory)})
+                save(f"{label}.json", result.stdout)
+                save(f"{label}.stderr", result.stderr)
+                manifest[label + "_exit"] = result.returncode
+                return json.loads(result.stdout)
+
+            configured = configured_run("configured", runtime_private)
+            names = set(private_runtime)
+            actual = {Path(image).resolve() for image in configured["loaded_images"]
+                      if Path(image).name in names}
+            assert manifest["configured_exit"] == 0, configured.get("error")
+            assert actual == {runtime_private / name for name in names}
+            assert configured["calls"] == preload_report["calls"]
+            # Invalid input must be rejected before loading even the first
+            # library. The final dependency is deliberately wrong or absent.
+            last = runtime_private / runtime_preload_order[-1].name
+            last.unlink()
+            for label, directory, reason in (
+                ("empty", "", "absolute path"),
+                ("relative", "../runtime-private", "absolute path"),
+                ("missing", runtime_private, last.name),
+                ("mismatch", runtime_private, "different build of " + last.name),
+            ):
+                if label == "mismatch":
+                    last.write_bytes(b"mismatched fixture")
+                rejected = configured_run(label, directory)
+                assert manifest[label + "_exit"] != 0
+                assert "ImportError:" in rejected["error"] and reason in rejected["error"]
+                assert "calls" not in rejected
+                assert not any(Path(image).name in names for image in rejected["loaded_images"])
+
         if args.adjacent_runtime:
             # Use the unmodified isolated command in fresh processes. Only the
             # disposable install changes. Never put private files in the wheel.
@@ -271,6 +305,7 @@ def main():
                    "wheel_sha256": manifest["wheel"]["sha256"]}
         if preload_exit is not None:
             summary["preload_exit"] = preload_exit
+            summary["configured_exit"] = manifest["configured_exit"]
         if args.adjacent_runtime:
             summary["adjacent_exit"] = manifest["adjacent_exit"]
             summary["local_exit"] = manifest["local_exit"]
