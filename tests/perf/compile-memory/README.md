@@ -57,3 +57,42 @@ pixi run --locked mojo precompile "$dir/src/mojj" -o "$dir/build/mojj.mojoc"
 
 Record the macOS `maximum resident set size` field. Linux uses different
 reporting units. A hosted runner needs its own measurements.
+
+## Linux package jobs under x86-64 emulation
+
+On December 23 the two jobs at `4c67cbd` completed sequentially in the same
+Ubuntu 24.04 container, including the full expression programs and 71 NumPy
+replays. The container had two CPUs under Docker on the M4. Times exclude
+environment installation. Each row uses GNU `time -v` around the Pixi task.
+Peak RSS is the maximum for an individual process, not aggregate memory use.
+
+| Pixi task | Wall time | Peak RSS (KiB) | Exit | Cumulative cgroup OOM kills |
+| --- | ---: | ---: | ---: | ---: |
+| package-library-smoke | 15m52.66s | 1,893,356 | 0 | 0 |
+| package-numpy-smoke | 24m45.05s | 1,979,236 | 0 | 0 |
+
+Earlier in this environment, compiling the whole array gradient rule test
+against the packaged library with `--num-threads 1` ended in signal 9 at
+6,737,048 KiB. Adding `-O0` also ended in signal 9 at 6,552,144 KiB. The
+cgroup's `oom_kill` count increased once per attempt. Both package jobs
+above ran without these flags or any test-file subdivision.
+
+The [hosted run at `b031d04`](https://github.com/davidmashburn/mojj/actions/runs/51236599797)
+hit the package job's 30-minute limit. Its log does not establish an OOM.
+Keep separate library and NumPy jobs. The two local commands together took
+more than 40 minutes, and emulation does not predict hosted elapsed time.
+
+To reproduce the local measurement, unpack a Git archive of `4c67cbd` into
+a new writable directory inside the Linux amd64 image
+`ghcr.io/prefix-dev/pixi:0.81.0` with `--cpus=2`. The observed image digest
+was `sha256:788ae451641666e2d1f79d3dbe35392dfc7e9b394b16a3acb75c347f3badb2ab`.
+Install `gcc libc6-dev python3 time` with apt, then run from the archive root.
+
+```sh
+set -e
+pixi install --locked
+for suite in package-library-smoke package-numpy-smoke; do
+  /usr/bin/time -v pixi run --locked "$suite"
+  cat /sys/fs/cgroup/memory.events
+done
+```
