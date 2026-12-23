@@ -1,6 +1,7 @@
 """Validate the matched density sweep and report paired savings by workload."""
 
 import csv
+import gzip
 import sys
 from collections import defaultdict
 from itertools import product
@@ -10,19 +11,21 @@ from statistics import median
 
 def read(path):
     groups = defaultdict(dict)
-    for row in csv.DictReader(path):
-        trial, n, k, scattered, sample, repeats, retained, owned, delta, setup = (
+    reader = csv.DictReader(path)
+    batch, = set(reader.fieldnames or ()) & {"owned_ns", "borrowed_ns"}
+    for row in reader:
+        trial, n, k, scattered, sample, repeats, retained, elapsed, delta, setup = (
             int(row[key]) for key in (
                 "trial", "n", "k", "scattered", "sample", "repeats",
-                "retained_bytes", "owned_ns", "delta_ns", "setup_ns",
+                "retained_bytes", batch, "delta_ns", "setup_ns",
             )
         )
         blocks = groups[n, scattered, k, trial]
-        if sample in blocks or min(owned, delta, setup, retained) <= 0:
+        if sample in blocks or min(elapsed, delta, setup, retained) <= 0:
             raise ValueError(f"duplicate sample or invalid measurement: {row}")
         if repeats != (16 if n == 4096 else 1):
             raise ValueError(f"unexpected revision count: {row}")
-        blocks[sample] = (owned - delta, setup, repeats, retained)
+        blocks[sample] = (elapsed - delta, setup, repeats, retained)
 
     expected = {
         (n, scattered, n >> power, trial)
@@ -54,5 +57,6 @@ if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name(
         "incremental-density-m4.csv"
     )
-    with path.open(newline="") as stream:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", newline="") as stream:
         report(read(stream))

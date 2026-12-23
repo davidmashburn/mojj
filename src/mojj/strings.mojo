@@ -4,7 +4,7 @@ from std.math import isnan
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _Syntax, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
-    _reduce_map, _sum_pair_means,
+    _reduce_map, _square_reduction, _sum_pair_means,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum, _mapped_producer_index, _supports_mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
@@ -481,6 +481,12 @@ struct Expr[source: StringLiteral]:
 
     @staticmethod
     def reduce(data: List[Float64]) raises -> Float64:
+        """Borrow the list directly for a sum or mean of squares."""
+        comptime if Self.ast.error == "" and Self.ast.part == Part.VERB:
+            comptime n = Self.ast.nodes[Self.ast.root]
+            comptime if n.bad_monad == 0 and _mapped_reduction(Self.ast, Self.ast.root):
+                comptime if Self.ast.nodes[n.b].kind == Kind.SQUARE:
+                    return _square_reduction[_is_mean(Self.ast, n.a)](data)
         return Self.monad(Noun(data)).as_float()
 
     @staticmethod

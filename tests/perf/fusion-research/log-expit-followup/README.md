@@ -124,7 +124,7 @@ inputs but saves no vector storage. Results must still match the eager
 bits in each scope. The probe checks an empty scope, disabled counting,
 and one 512-byte list before accepting measurements.
 
-Run `pixi run --locked python3 tests/perf/fusion-research/log-expit-followup/allocations.py`
+Run `pixi run --locked python3 tests/perf/probe_allocations.py tests/perf/fusion-research/log-expit-followup/allocations.mojo`
 from the repository root. On Darwin the probe uses the existing process-local
 counter. On Linux the linker wraps calls to `KGEN_CompilerRT_AlignedAlloc`
 from the trial executable only. Calls internal to shared libraries can be

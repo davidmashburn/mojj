@@ -1,7 +1,8 @@
 """Time from applying a visible edit through returning the reduction.
 
 Each method owns an independent producer. The producer retains its source
-and sends a fresh vector each revision. Only the delta path collects indices.
+and normally sends a fresh vector each revision. The synchronous trial can
+lend its private source until the reduction returns. Only delta collects indices.
 """
 from std.benchmark import keep
 from std.sys import size_of
@@ -28,7 +29,7 @@ struct Producer:
         self.random = 1221
 
     @no_inline
-    def publish[method: Int](mut self, k: Int, scattered: Bool) raises -> Float64:
+    def publish[method: Int, synchronous: Bool = False](mut self, k: Int, scattered: Bool) raises -> Float64:
         var n = len(self.source)
         var positions = List[Int](capacity=k if method == DELTA else 0)
         self.random = self.random * 48271 % 2147483647
@@ -43,6 +44,14 @@ struct Producer:
             comptime if method == DELTA:
                 positions.append(i)
         self.revision += 1
+        comptime if synchronous:
+            comptime if method == DELTA:
+                return self.state.update_changed(
+                    self.revision - 1, self.revision, self.source, positions
+                )
+            else:
+                comptime assert method == BORROWED
+                return Batch.reduce(self.source)
         var vector = self.source.copy()
         keep(vector.unsafe_ptr())
         comptime if method == DELTA:
@@ -54,12 +63,12 @@ struct Producer:
         else:
             return Batch.reduce(vector)
 
-    def measure[method: Int](
+    def measure[method: Int, synchronous: Bool = False](
         mut self, k: Int, scattered: Bool, mut results: List[Float64]
     ) raises -> Int:
         var start = now()
         for i in range(len(results)):
-            results[i] = self.publish[method](k, scattered)
+            results[i] = self.publish[method, synchronous](k, scattered)
             keep(results[i])
         return now() - start
 

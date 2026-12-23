@@ -138,10 +138,17 @@ def _mapped_sum[origin: Origin[mut=False], //, Op: ScalarOp](
     return total
 
 
+def _square_reduction[mean: Bool](values: List[Float64]) -> Float64:
+    var total = _mapped_sum[Square](values.unsafe_ptr(), len(values))
+    comptime if mean:
+        return total / Float64(len(values))
+    return total
+
+
 def _reduce_map[op: Int, subtract: Bool, mean: Bool](x: Noun, y: Noun) -> Noun:
     var total = Float64(0)
     comptime if op == Kind.SQUARE.code and not subtract:
-        total = _mapped_sum[Square](x.float_values.unsafe_ptr(), x.length())
+        return Noun(_square_reduction[mean](x.float_values))
     else:
         var i = x.length() - 1
         if i >= 0:

@@ -1,6 +1,8 @@
 # Float64 expression input ownership
 
-`Expr.map` and `Expr.reduce` copy a caller's list into a noun on entry.
+`Expr.map` and the general `Expr.reduce` path copy a caller's list into a
+noun on entry. A direct sum or mean of squares borrows the list for the
+duration of `reduce`, using the same right fold as the noun evaluator.
 `Expr.map_owned(data^)` and `Expr.reduce_owned(data^)` transfer its storage
 into the same evaluation path. With Mojo 1.1.0, passing a named list to an
 owned method without `^` fails to compile, even at its last use. A temporary
@@ -50,6 +52,27 @@ a nonempty list, the constructor allocates storage and copies the input
 elements. The owned wrappers place the incoming pointer, length, and
 capacity into the noun before entering the same map or reduction
 implementation. In this assembly probe, each owned path avoids the input payload copy made by its borrowing counterpart.
+
+## Borrowed square reductions
+
+The [allocation probe](borrowed_allocations.mojo) compares `Expr.reduce`
+with explicitly constructing a noun and calling the same expression's
+monad. For `sum of square` and `mean of square` at 5, 4,096 and 1,048,576
+elements, explicit construction made one aligned allocation of 8 bytes
+per element. The borrowed calls made none. All three warmed repetitions
+agreed in each compiler mode on the M4 with Mojo 1.1.0. This measures
+[Mojo aligned allocation requests](convolution/fused/allocation-counts/README.md)
+on the calling thread.
+
+```sh
+pixi run python3 tests/perf/probe_allocations.py tests/perf/borrowed_allocations.mojo
+```
+
+The [optimizer tests](../test_optimizer.mojo) compare borrowed, owned and
+noun results bit for bit, including empty input and 1,000 ordered triples
+drawn from zeros, subnormals, ordinary numbers, infinities and distinct
+NaNs. The general path still checks result rank and verb argument roles.
+The direct path retains no pointer after the call.
 
 ## Direct identity maps
 

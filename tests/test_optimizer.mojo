@@ -234,7 +234,47 @@ def check_window_product() raises:
     same(Conv.dyad(kernel, matrix), EagerConv.dyad(kernel, matrix))
 
 
+def check_borrowed[phrase: StringLiteral](values: List[Float64]) raises:
+    var noun = Noun(values)
+    var before = noun.float_values.copy()
+    var expected = Expr[phrase].monad(noun).as_float()
+    var borrowed = Expr[phrase].reduce(values)
+    var owned = Expr[phrase].reduce_owned(before.copy())
+    assert_equal(bitcast[DType.uint64](borrowed), bitcast[DType.uint64](expected))
+    assert_equal(bitcast[DType.uint64](owned), bitcast[DType.uint64](expected))
+    assert_equal(len(values), len(before))
+    for i in range(len(values)):
+        assert_equal(bitcast[DType.uint64](values[i]), bitcast[DType.uint64](before[i]))
+
+
+def both_reductions(values: List[Float64]) raises:
+    check_borrowed["sum of square"](values)
+    check_borrowed["mean of square"](values)
+
+
+def check_borrowed_reductions() raises:
+    both_reductions(List[Float64]())
+    var special = List[Float64]([
+        -0., 0., 1., 5e-324, 1.e308, -134217727., inf[DType.float64](),
+        -inf[DType.float64](), bitcast[DType.float64](UInt64(0xfff8000000005678)),
+        bitcast[DType.float64](UInt64(0x7ff0000000000021)),
+    ])
+    for a in special:
+        both_reductions(List[Float64]([a]))
+        for b in special:
+            for c in special:
+                both_reductions(List[Float64]([a, b, c]))
+    var ordinary = List[Float64]([2., -3., 4.])
+    check_borrowed["mean of abs"](ordinary)
+    check_borrowed["sum of divide"](ordinary)
+    check_borrowed["sum"](ordinary)
+    check_borrowed["mean of *:"](ordinary)
+    with assert_raises():
+        _ = Expr["square"].reduce(ordinary)
+
+
 def main() raises:
+    check_borrowed_reductions()
     check_authored_modifiers()
     check_window_product()
     check_vector_region()

@@ -4,7 +4,7 @@ from std.memory import bitcast
 from std.testing import assert_equal
 
 from mojj import Noun
-from measure import allocate_and_release, begin, end
+from measure import begin, check_counter, end
 from replay import uncounted
 from timing import eager
 
@@ -40,19 +40,7 @@ def both(y: Noun, scenario: String, scratch: Bool) raises:
 
 
 def main() raises:
-    begin(False)
-    allocate_and_release(64)
-    var disabled = end()
-    assert_equal(disabled[0], UInt64(0))
-    begin(True)
-    var empty = end()
-    assert_equal(empty[0], UInt64(0))
-    begin(True)
-    allocate_and_release(64)
-    var control = end()
-    assert_equal(control[0], UInt64(1))
-    assert_equal(control[1], UInt64(512))
-    assert_equal(control[2], UInt64(0))
+    check_counter()
     print("mean,case,length,block,eager_calls,eager_bytes,replay_calls,replay_bytes")
     for n in [128, 8192, 65536]:
         var x = List[Float64](capacity=n)

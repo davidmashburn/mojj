@@ -30,6 +30,22 @@ def allocate_and_release(length: Int):
     # The list is destroyed at function exit, before end() in the caller.
 
 
+def check_counter() raises:
+    begin(False)
+    allocate_and_release(64)
+    var disabled = end()
+    assert_equal(disabled[0], UInt64(0))
+    begin(True)
+    var empty = end()
+    assert_equal(empty[0], UInt64(0))
+    begin(True)
+    allocate_and_release(64)
+    var control = end()
+    assert_equal(control[0], UInt64(1))
+    assert_equal(control[1], UInt64(512))
+    assert_equal(control[2], UInt64(0))
+
+
 def controls(enabled: Bool):
     # Prime the gate calls and their TLS before any retained scope.
     begin(False)

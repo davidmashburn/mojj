@@ -115,7 +115,7 @@ claimed.
 | 1,048,576 | 64 scattered | 925/1266 | 1500/2189 | 5555/8086 | 2.29/5.46 | 1490/2741 | 1745/2966 |
 | 1,048,576 | all | 907/1147 | 1431/2056 | 5490/6915 | 5080/6788 | 1635/2752 | 1464/2951 |
 
-Kernel reads the vector directly with `Mean[Map[Square]]`. Batch includes
+Kernel reads the vector directly with `Mean[Map[Square]]`. At that revision batch included
 the public Expr input copy. Diff includes detecting changes, validation and
 snapshot maintenance. Known positions includes validation and writes given
 indices from the producer. Input generation and producer-side edits are
@@ -152,7 +152,7 @@ and changed values, then updates the retained snapshot. Stratified random
 positions are unique and ordered by construction. A producer receiving
 unsorted or duplicated indices would also pay to normalize them.
 
-Borrowed batch uses `Expr.reduce`, which copies its argument. Owned batch
+In this December 21 run, `Expr.reduce` copied its argument. Owned batch
 uses `Expr.reduce_owned` to consume the producer's copy. Each method rotates
 through first, second and third place in 41 matched blocks. The benchmark
 checks every result, the final vectors and the number of rebuilds. For
@@ -221,6 +221,43 @@ pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental_density.m
 python3 tests/perf/incremental_density.py density.csv
 ```
 
+## Synchronous producers
+
+When a producer can lend the current vector during a call, pass that
+list directly to `Expr["mean of square"].reduce` or `update_changed`.
+Neither requires a fresh materialization. The [allocation
+probe](../tests/perf/ownership.md#borrowed-square-reductions) checks that
+the public batch call no longer copies its input. The incremental path
+still retains the previous vector and requires all changed positions.
+
+A second sweep on the M4 repeated the [fresh-vector
+comparison](../tests/perf/incremental-materialized-m4.csv.gz) and ran a
+[synchronous version](../tests/perf/incremental-synchronous-m4.csv.gz)
+with the same workload. The synchronous batch path borrowed the producer's
+list. The synchronous delta path received that same kind of borrow plus
+the index list. Each file contains 1,968 paired blocks. The table counts
+how many of the eight workload medians favored delta at each density
+(two lengths, two layouts, two passes). Contraction was off. Other builds
+and a Linux VM were active.
+
+| Delivery | 1/64 | 1/32 | 1/16 | 1/8 | 1/4 | 1/2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh vector, original run | 8 | 8 | 8 | 7 | 0 | 0 |
+| Fresh vector, repeat | 8 | 6 | 6 | 3 | 0 | 0 |
+| Synchronous borrow | 7 | 6 | 6 | 3 | 0 | 0 |
+
+Through 1/16 every loss in the repeat runs was at 1,048,576 values with
+scattered edits. At 1/64 the synchronous path won only 16 of 41 pairs
+in one such pass and 28 in the other. These runs compare delta with batch
+within each producer. They do not isolate the effect of borrowing across
+runs. Measure actual edit locality and host load before choosing a cutoff.
+
+```sh
+pixi run mojo build --fp-mode contract=off -I src tests/perf/incremental_density.mojo -o /tmp/mojj-density
+/tmp/mojj-density --synchronous > synchronous.csv
+python3 tests/perf/incremental_density.py synchronous.csv
+```
+
 ## Choosing a path
 
 The [extrema experiment](EXTREMA.md) compares rescanning with a bounded
@@ -240,8 +277,8 @@ selecting a density threshold.
 Each producer retains its own source. The reducer additionally retains
 88 bytes plus 8 bytes per value on this platform after adding the formula
 version. The December 21 measurements above predate that extra eight bytes.
-All paths allocate a temporary 8n-byte materialization. Owned batch consumes it, borrowed batch
-copies it again, and delta also allocates an 8k-byte index payload per
-revision. These counts describe vector payloads in the benchmark. They
+The fresh-vector trials allocate a temporary 8n-byte materialization.
+Owned batch consumes it. Delta also allocates an 8k-byte index payload
+per revision, including in the synchronous trial. These counts describe vector payloads in the benchmark. They
 exclude test replicas, result sinks, allocator bookkeeping and unrelated
 application state.
