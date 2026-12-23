@@ -20,11 +20,11 @@ git show 3470d06:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json 
 new classification review and pin. The historical snapshot remains the default.
 
 Select `--snapshot current` to use the 31 classified recipes and 221 targets
-at `d47d13102d9c6baba411568444935ff2ac96f811`. This snapshot also uses the working
+at `5fe90e40080993e7dd5fc6c097ee82d19fb913ce`. This snapshot also uses the working
 tree when its bytes match. To reproduce it directly from Git, run the following.
 
 ```sh
-git show d47d131:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
+git show 5fe90e4:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
   python3 -B tests/trials/primitive-basis/phrase-selection/check_selection.py --snapshot current --ledger -
 ```
 
