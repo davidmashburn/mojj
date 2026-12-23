@@ -187,15 +187,58 @@ An empty leading axis also exposes an allocation difference. For shape `0 × Int
 
 The verified domain consists of the 17 extent vectors above. Scalar controls, empty or longer extent lists, float near-integer controls, higher-rank controls, Int64 boundary values, allocation limits, and error equivalence are outside this trial. No performance or optimization claim is made.
 
+### 6. Signed mixed-radix fold
+
+[iota-fold.mojj](iota-fold.mojj) builds one axis at a time from right to left.
+The scalar seed is zero. For a signed nonzero extent `n`, scan `abs n` integer
+ones, add the smaller of `n` and `_1`, then take absolute values. For `3`
+this gives `0 1 2`. For `_3` it gives `2 1 0`.
+
+Suppose the suffix grid already lists its offsets in display order and has
+`m` atoms. Each digit `d` picks the block starting at `d * m`. Adding the
+suffix grid to every block start with `plus table` and ravelling gives the
+extended offsets in row-major order. Taking the product of the suffix shape
+also gives the right stride for the scalar seed, whose shape is empty.
+An empty extent list leaves the seed alone. The final reshape restores the
+absolute dimensions.
+
+The first reshape uses an Int64 unit to recover the validated dimensions
+before computing orientation from the original signs. If any dimension is
+zero, all fold controls become zero. This avoids constructing a huge suffix
+for `0 × Int.MAX`. The final reshape still sees both dimensions. The typed
+[replay](iota-fold.mojo) uses the same vector-rank rule as the native word for
+framed controls. The four CLI examples call the cell phrase directly.
+
+```sh
+B=tests/trials/primitive-basis
+pixi run mojo run --fp-mode contract=off -I src "$B/iota-fold.mojo"
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj "$B/iota-fold.mojj"
+python3 -B "$B/iota-fold-check.py"
+```
+
+The native sweep compares Int64 storage, shape and every atom against
+`Iota.monad` for all 2,801 vectors of length zero through four over −3 through
+3. Additional controls cover scalars, Bool, near-integer floats, empty frames,
+mixed cell shapes, a 65-axis grid and zero next to extreme extents. Both
+routes must reject eight invalid controls, including overflow and nonfinite
+values. The [dependency check](iota-fold-check.py) expands the named verbs
+and checks the staged expressions against the typed replay. It bills 17
+distinct leaves for the cell, 18 with rank, including literals, both uses
+of insert and the inclusive `numpy.cumsum` scan.
+
 ## Verdict
 
-| Question | Answer |
-| --- | --- |
-| Can monadic `iota` on a shape vector be derived **with full native semantics** without the `iota` leaf? | **Not demonstrated.** The phrase passed all 17 two-element extent fixtures. The empty-frame prototype allocation limits its domain. Float near-integer controls, other extent-list lengths, higher-rank controls, boundary values, and errors are not covered by it. The earlier nonnegative spot checks include scalar controls and the empty extent list. |
-| Is there **any** partial phrase without `iota`? | **Yes**, the original nonnegative cumsum witness in [iota-witness.mojj](iota-witness.mojj). [iota-signed-rank2.mojj](iota-signed-rank2.mojj) adds a verified rank-two witness that selects row and column orientations from the extent signs. Both retain a scan leaf. |
-| Can transpose-style trials drop `iota` today? | **Only by billing a scan in its place.** Site-grid extents come from `shape`, so the negative-extent gap does not arise there. `decrement numpy.cumsum outShape reshape increment 0` gives the same Int64 site vector as `iota times insert outShape` on `3 2` and on the empty `0 2` (spot check). In the rank-two phrases the swap trades `iota` and `insert` for `numpy.cumsum`, `increment`, `decrement`, and `0`, so the thirteen-leaf transpose count would rise to fifteen; no trial runs the swap. |
+The signed fold eliminates the `iota` leaf on the tested inputs. It handles
+the empty leading axis that defeated the rank-two phrase. It still allocates
+a full-size array just to obtain the dimensions and constructs intermediate
+tables. Large nonempty grids can exhaust resources earlier than the native
+word. Exact diagnostics, all control representations and substitution inside
+arbitrary source remain open. This experiment does not change the production
+implementation or the phrase-selection totals.
 
-**Suggested next checks**
-
-- Decide which scan the basis bills: the phrases use `numpy.cumsum`; the `prefix` route with `plus insert` remains a spot check.
-- Add a native sweep comparing the cumsum phrase to `Iota.monad` on small extent tuples, akin to [transpose.mojo](transpose.mojo).
+For a transpose site vector, signs are irrelevant. On `3 2` and `0 2`,
+`decrement numpy.cumsum outShape reshape increment 0` matches
+`iota times insert outShape`. Under the original rank-two accounting this
+swap raises the transpose count from thirteen to fifteen. The next question
+is whether the basis can reuse an existing scan cheaply across several
+phrases.

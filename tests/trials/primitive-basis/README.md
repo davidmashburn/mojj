@@ -25,6 +25,11 @@ noncomment line count. Run all eight at the same revision for complete coverage.
 Only shard one runs `boolean.py`. Explicit trial paths and `--shard` are mutually
 exclusive.
 
+The [signed grid fold](iota-open.md#6-signed-mixed-radix-fold) tests a
+replacement for monadic `iota`. Its native sweep checks dtype, shape and
+ordered values. Run its separate dependency check to compare the staged
+phrases with the typed replay and count the leaves.
+
 ### Derived check (`DERIVED_CHECK=1`)
 
 Pass trial paths to evaluate only those files; [boolean.py](boolean.py) is skipped for explicit paths. With `DERIVED_CHECK=1`, the runner compares every display sentence in each `source is …` block: all results in the block must print identically (so a transpose block may check `derived`, `|: source`, and `numpy.transpose source` together). Trials without `source is` blocks still compare only the last two printed lines.

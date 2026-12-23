@@ -1,0 +1,42 @@
+axisDigits is abs of ((min bind _1) plus (numpy.cumsum of increment of (reshape bind 0) of abs))
+extendGrid is ravel of (((axisDigits of left) times ((times insert) of shape of right)) (plus table) right)
+
+source is 2 _3 _4
+mag is shape (abs source) reshape increment 0
+signedExtents is mag times 1 minus (plus reflex) (ravel source) less 0
+safe is signedExtents times times insert 0 less mag
+controls is safe append 0
+offsets is (extendGrid insert) controls
+derived is mag reshape offsets
+derived
+iota source
+
+source is _2 0 3
+mag is shape (abs source) reshape increment 0
+signedExtents is mag times 1 minus (plus reflex) (ravel source) less 0
+safe is signedExtents times times insert 0 less mag
+controls is safe append 0
+offsets is (extendGrid insert) controls
+derived is mag reshape offsets
+derived
+iota source
+
+source is 0 reshape 2
+mag is shape (abs source) reshape increment 0
+signedExtents is mag times 1 minus (plus reflex) (ravel source) less 0
+safe is signedExtents times times insert 0 less mag
+controls is safe append 0
+offsets is (extendGrid insert) controls
+derived is mag reshape offsets
+derived
+iota source
+
+source is _3
+mag is shape (abs source) reshape increment 0
+signedExtents is mag times 1 minus (plus reflex) (ravel source) less 0
+safe is signedExtents times times insert 0 less mag
+controls is safe append 0
+offsets is (extendGrid insert) controls
+derived is mag reshape offsets
+derived
+iota source
