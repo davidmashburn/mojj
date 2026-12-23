@@ -23,3 +23,42 @@ derived is (reverse sourceShape) reshape ravel numpy.transpose packed
 
 derived
 transpose source
+
+source is (2 append 64 reshape 1) reshape 1 0
+
+sourceShape is (shape of numpy.real) source
+nonempty is times insert 0 less sourceShape
+keep is (1 less sourceShape) times nonempty
+picked is (minus plus insert keep) take numpy.argsort keep
+compactShape is (picked gather sourceShape) append nonempty
+packed is compactShape reshape ravel source
+derived is (reverse sourceShape) reshape ravel numpy.transpose packed
+
+derived
+transpose source
+
+source is 0 9223372036854775807 2 reshape 0
+
+sourceShape is (shape of numpy.real) source
+nonempty is times insert 0 less sourceShape
+keep is (1 less sourceShape) times nonempty
+picked is (minus plus insert keep) take numpy.argsort keep
+compactShape is (picked gather sourceShape) append nonempty
+packed is compactShape reshape ravel source
+derived is (reverse sourceShape) reshape ravel numpy.transpose packed
+
+derived
+transpose source
+
+source is 2 3 reshape 1.25
+
+sourceShape is (shape of numpy.real) source
+nonempty is times insert 0 less sourceShape
+keep is (1 less sourceShape) times nonempty
+picked is (minus plus insert keep) take numpy.argsort keep
+compactShape is (picked gather sourceShape) append nonempty
+packed is compactShape reshape ravel source
+derived is (reverse sourceShape) reshape ravel numpy.transpose packed
+
+derived
+transpose source

@@ -128,8 +128,10 @@ NumPy permutation. The resulting 16-leaf monad handles dense ranks above 64
 and huge empty shapes. The [phrase ledger](phrase-ledger/README.md) records
 the rank, parser and storage limits of substitution.
 
-The [storage guard](transpose-validate.md) catches malformed nouns but
-rejects some valid empty and high-rank inputs. The dyadic trials compare
+Both [storage guards](transpose-validate.md) cost one extra leaf. The
+copying guard handles valid empty and high-rank inputs that the empty
+selection rejects. Session lookup can hide malformed storage from both.
+The dyadic trials compare
 [axis ordering](transpose-axis-order.md) and an [offset fold](transpose-offset-fold.md)
 with native control validation and rank behavior.
 [Stable positions](search-positions.md) derive both insertion bounds from

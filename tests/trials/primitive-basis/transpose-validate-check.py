@@ -25,6 +25,15 @@ def main():
         for filename in ("transpose-basis-packed", "transpose-validate")
     ]
     original, checked = cases
+    real_guard = "shape of numpy.real"
+    real = {"id": "real_shape", "arguments": arguments, "steps": trial_steps(
+        {"file": "transpose-validate.mojj", "block": 2}, arguments,
+    )}
+    cases.append(real)
+    assert real["steps"][0] == ["sourceShape", f"({real_guard}) source"]
+    assert original["steps"][1:] == real["steps"][1:]
+    for block in (3, 4):
+        assert trial_steps({"file": "transpose-validate.mojj", "block": block}, arguments) == real["steps"]
     assert original["steps"][0] == ["sourceShape", "shape source"]
     assert checked["steps"][0] == ["sourceShape", f"({guard}) source"]
     assert original["steps"][1:] == checked["steps"][1:]
@@ -35,7 +44,7 @@ def main():
         for item in cases for name, phrase in item["steps"]
     }
     requests["guard"] = ("parse", guard)
-    requests["float_identity"] = ("parse", "numpy.positive")
+    requests["real_guard"] = ("parse", real_guard)
     if options.requests:
         for key, (kind, phrase) in requests.items():
             print(key, kind, phrase, sep="\t")
@@ -48,14 +57,16 @@ def main():
     before = staged_leaves(original, asts, billing)
     after = staged_leaves(checked, asts, billing)
     local = billing.expression(asts["guard"], valence=Valence.MONAD)
-    positive = billing.expression(asts["float_identity"], valence=Valence.MONAD)
+    identity = billing.expression(asts["real_guard"], valence=Valence.MONAD)
+    copied = staged_leaves(real, asts, billing)
     assert len(before) == 16 and len(after) == 17
     assert after - before == {"NUMPY_TAKE/D"} and before <= after
     assert local == {"NUMPY_TAKE/D", "SHAPE_RESHAPE/M", "literal/Bool/scalar/0"}
-    assert positive == {"numpy_positive/M"}
+    assert identity == {"numpy_real/M", "SHAPE_RESHAPE/M"}
+    assert copied == before | {"numpy_real/M"} and len(copied) == 17
     print("Packed", len(before), "guarded", len(after), "added NUMPY_TAKE/D")
     print("Guard", ", ".join(sorted(local)))
-    print("Float64-only identity", ", ".join(sorted(positive)))
+    print("Copying guard", len(copied), "added numpy_real/M")
     print(*sorted(after), sep="\n")
 
 

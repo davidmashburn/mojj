@@ -3,7 +3,7 @@
 from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 
-from mojj import Noun, numpy_positive
+from mojj import Expr, Noun, numpy_positive
 from mojj._numpy_verbs import NumpyVerb
 from mojj._session import Session
 from mojj._syntax import Kind
@@ -24,6 +24,7 @@ struct ShapeZero(NounProvider):
 
 
 comptime Probe = BindRightNoun[NumpyVerb[Kind.NUMPY_TAKE], ShapeZero]
+comptime RealShape = Expr["shape of numpy.real"]
 comptime Guard = Fork[Probe, Right, ShapeReshape]
 
 
@@ -35,9 +36,18 @@ def error_of[Op: Verb](source: Noun) -> String:
     return ""
 
 
+def real_shape_error(source: Noun) -> String:
+    try:
+        _ = RealShape.monad(source)
+    except error:
+        return String(error)
+    return ""
+
+
 def expect_error(source: Noun, message: String) raises:
     assert_equal(error_of[Transpose](source), message)
     assert_equal(error_of[Guard](source), message)
+    assert_equal(real_shape_error(source), message)
 
 
 def check_malformed() raises:
@@ -114,6 +124,17 @@ def check_valid() raises:
     var huge_real = Noun(List[Float64]()).with_shape([0, Int.MAX])
     assert_equal(numpy_positive(huge_real).dims(), [0, Int.MAX])
 
+    for source in [
+        Noun(True), Noun(Int.MIN), Noun(-0.0), array.copy(), high.copy(),
+        Noun(List[Int]([Int.MIN, Int.MAX])).with_shape(dims), real.copy(),
+        huge_bool.copy(), huge_int.copy(), huge_real.copy(),
+    ]:
+        var shape = RealShape.monad(source)
+        assert_true(shape.is_int() and shape.is_vector())
+        assert_equal(shape.as_ints(), source.dims())
+    assert_equal(numpy_positive(huge_int).dims(), huge_int.dims())
+    assert_equal(real_shape_error(high), "")
+
 
 def axis_error(axes: Noun, source: Noun) -> String:
     try:
@@ -132,9 +153,12 @@ def check_boundaries() raises:
     assert_equal(len(env.values[0].bool_values), 1)
     assert_equal(Guard.monad(env.lookup("source")).as_ints(), [2])
 
+    assert_equal(RealShape.monad(env.lookup("source")).as_ints(), [2])
+
     var controls = Noun(List[Int]([0])).with_shape([1, 1])
     controls.float_values.append(1.25)
     assert_equal(error_of[Guard](controls), "malformed Int64 noun storage")
+    assert_equal(real_shape_error(controls), "malformed Int64 noun storage")
     var source = Noun(List[Int]([3, 4]))
     assert_equal(Transpose.dyad(controls, source).dims(), [1, 2])
 
