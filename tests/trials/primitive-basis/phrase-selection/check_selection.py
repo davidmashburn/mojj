@@ -17,8 +17,8 @@ import sys
 LEDGER_REVISION = "3470d06606b6db0fc209a8fca6ff8854611cad33"
 LEDGER_PATH = Path("tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json")
 SOURCE_SHA256 = "7e863dfc847ae0979cc793d3a04a1930cd4fb3c621f3c35f1bac162bc25c7b60"
-CURRENT_REVISION = "5fe90e40080993e7dd5fc6c097ee82d19fb913ce"
-CURRENT_SHA256 = "02b63700c12cb85ce14c6c75c1ae10c1da7246d4bdc29c6d6a45a8fd39f72045"
+CURRENT_REVISION = "e00e0fe0ab28fbb2ce1cdec898892c73a5ba468c"
+CURRENT_SHA256 = "9d3471de7d822e2f9f730053f705e784db271e081511d4502cf61aada3316470"
 HISTORICAL_SNAPSHOT = "historical"
 CURRENT_SNAPSHOT = "current"
 
@@ -60,7 +60,9 @@ DIRECT_REFLECTIONS = {
     "greater-equal-named-reflection": "greater-equal-via-reflected-less-equal",
 }
 CERTIFIED_MONADS = DENSE_MONADIC | ATOMIC_MONADS | {"transpose-packed-callable"}
-CURRENT_REGULAR = CERTIFIED_MONADS | HISTORICAL_REGULAR | GUARDED_MEANS | set(DIRECT_REFLECTIONS.values()) | {
+OFFSET_TRANSPOSES = {"transpose-axis-order", "transpose-positions"}
+CURRENT_STAGED = HISTORICAL_STAGED | OFFSET_TRANSPOSES
+CURRENT_REGULAR = CERTIFIED_MONADS | HISTORICAL_REGULAR | OFFSET_TRANSPOSES | GUARDED_MEANS | set(DIRECT_REFLECTIONS.values()) | {
     CONSTRUCTED_COPY, CONSTRUCTED_MEAN, "copy-uniform-assembly",
 }
 MATCHED_DENOMINATORS = {"mean-from-checked-copy": "checked-copy", CONSTRUCTED_MEAN: CONSTRUCTED_COPY}
@@ -91,8 +93,8 @@ PROFILES = {
 DELEGATIONS = {"off": set(), "flips": FLIPS, "all": NAMED}
 CURRENT_PROFILES = {
     "recorded": Profile(CURRENT_REGULAR, withhold=True),
-    "staged-literal": PROFILES["historical-staged"],
-    "staged-matched": Profile(HISTORICAL_STAGED | {CONSTRUCTED_COPY, CONSTRUCTED_MEAN}, withhold=True),
+    "staged-literal": Profile(CURRENT_STAGED, withhold=True, required=tuple(SHARED_TALLY_PAIRS.items())),
+    "staged-matched": Profile(CURRENT_STAGED | {CONSTRUCTED_COPY, CONSTRUCTED_MEAN}, withhold=True),
     "checked-with-fallbacks": Profile(DENSE_MONADIC | set(MATCHED_DENOMINATORS)
                                       | set(MATCHED_DENOMINATORS.values())),
     "direct-with-fallbacks": Profile(CERTIFIED_MONADS | DIRECT_DYADS

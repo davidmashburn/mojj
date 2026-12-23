@@ -19,12 +19,12 @@ git show 3470d06:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json 
 `--ledger PATH` accepts the same pinned bytes from a file. Changed bytes need a
 new classification review and pin. The historical snapshot remains the default.
 
-Select `--snapshot current` to use the 31 classified recipes and 221 targets
-at `5fe90e40080993e7dd5fc6c097ee82d19fb913ce`. This snapshot also uses the working
+Select `--snapshot current` to use the 33 classified recipes and 221 targets
+at `e00e0fe0ab28fbb2ce1cdec898892c73a5ba468c`. This snapshot also uses the working
 tree when its bytes match. To reproduce it directly from Git, run the following.
 
 ```sh
-git show 5fe90e4:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
+git show e00e0fe:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
   python3 -B tests/trials/primitive-basis/phrase-selection/check_selection.py --snapshot current --ledger -
 ```
 
@@ -73,9 +73,9 @@ two shell-preserving dyadic reflections. `all` adds both flips and conjugate.
 
 | Profile | `off` | `flips-and-conjugate` | `comparisons` | `all` |
 | --- | ---: | ---: | ---: | ---: |
-| `recorded` | 198 / 144 | 195 / 144 | 198 / 576 | 195 / 576 |
-| `staged-literal` | 201 / 2 | 198 / 2 | 199 / 2 | 196 / 2 |
-| `staged-matched` | 200 / 2 | 197 / 2 | 198 / 2 | 195 / 2 |
+| `recorded` | 198 / 432 | 195 / 432 | 198 / 1728 | 195 / 1728 |
+| `staged-literal` | 201 / 6 | 198 / 6 | 199 / 6 | 196 / 6 |
+| `staged-matched` | 200 / 6 | 197 / 6 | 198 / 6 | 195 / 6 |
 | `checked-with-fallbacks` | 205 / 1 | 203 / 3 | 203 / 1 | 201 / 3 |
 | `direct-with-fallbacks` | 199 / 2 | 196 / 1 | 199 / 8 | 196 / 4 |
 | `monadic-rank-with-fallbacks` | 203 / 2 | 200 / 1 | 201 / 2 | 198 / 1 |
@@ -92,6 +92,12 @@ two shell-preserving dyadic reflections. `all` adds both flips and conjugate.
   above. The uniform-count rank-assembly copy is an eligible distinct recipe
   within its recorded domain and appears in no optimum.
   [Rank assembly domain](../copy-assembly-rank.md)
+- In all three menus that admit staged transpose, each minimum ties the
+  grid, axis-order, and inverse-position dyads. Their ranked bills shrink
+  from 26 to 25 to 23 leaves in isolation. The other targets still require
+  the saved leaves, including the literal `2` used by cosine. The extra
+  choices triple the number of tied assignments without lowering any minimum.
+  [Transpose bills](../transpose-axis-order.md)
 - `staged-literal` retains the original checked denominator and copy's shared
   Bool vector `[0,0]`. `staged-matched` adds the compact zero-shape construction
   to both. Each checked mean recipe requires its exact standalone checked copy

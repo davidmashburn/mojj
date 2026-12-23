@@ -37,15 +37,22 @@ class SelectionTests(unittest.TestCase):
 
     def test_staged_minimum_preserves_exact_checked_pairs(self):
         literal = self.solve("staged-literal")
-        self.assertEqual((literal["minimum"], len(literal["optima"])), (201, 2))
+        self.assertEqual((literal["minimum"], len(literal["optima"])), (201, 6))
         for assignment in self.assignments(literal):
             self.assertEqual((assignment["TALLY/D"], assignment["mean/D"]),
                              ("checked-copy", "mean-from-checked-copy"))
         matched = self.solve("staged-matched")
         self.assertEqual((matched["assignments"], matched["eligible"],
-                          matched["denominator_pair_rejected"], matched["minimum"]), (24, 4, 4, 200))
-        self.assertEqual({a["TRANSPOSE/M"] for a in self.assignments(matched)},
-                         {"transpose-packed", "transpose-gather-monad"})
+                          matched["denominator_pair_rejected"], matched["minimum"]), (72, 12, 12, 200))
+        pairs = {(m, d) for m in ("transpose-packed", "transpose-gather-monad")
+                 for d in ("transpose-gather-dyad", "transpose-axis-order", "transpose-positions")}
+        for result in (literal, matched):
+            self.assertEqual({(a["TRANSPOSE/M"], a["TRANSPOSE/D"])
+                              for a in self.assignments(result)}, pairs)
+            for item in result["optima"]:
+                users = item["literal_users"]["literal/Int64/scalar/2"]
+                positions = item["variable_choices"]["TRANSPOSE/D"] == "transpose-positions"
+                self.assertEqual(users, ["cos/M"] if positions else ["TRANSPOSE/D", "cos/M"])
         for assignment in self.assignments(matched):
             self.assertEqual((assignment["TALLY/D"], assignment["mean/D"]),
                              ("checked-copy-constructed-zero", "mean-from-checked-copy-constructed-zero"))
@@ -56,7 +63,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_guarded_denominator_and_copy_have_distinct_drivers(self):
         result = self.solve("recorded")
-        self.assertEqual((result["eligible"], result["minimum"], len(result["optima"])), (1920, 198, 144))
+        self.assertEqual((result["eligible"], result["minimum"], len(result["optima"])), (5760, 198, 432))
         self.assertEqual({(a["TALLY/D"], a["mean/D"]) for a in self.assignments(result)}, {
             ("checked-copy-constructed-zero", "mean-from-checked-copy-constructed-zero"),
             ("checked-copy-constructed-zero", "mean-from-bounded-denominator-constructed-zero"),
