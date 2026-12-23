@@ -404,6 +404,20 @@ read-only, empty and unaligned native Float64 arrays. Other buffer exporters
 such as `array('d')`, `memoryview` and ctypes double arrays produce lists for
 rank-one input. Passing a `memoryview` of an ndarray also produces a list.
 
+Mojj uses ndarray storage directly. For example, an ndarray subclass can
+override `np.square` with `__array_ufunc__` or `np.mean` with
+`__array_function__`. The direct, prepared and named Mojj versions
+of these operations bypass those overrides. Their vector results are
+ordinary ndarrays. Resolve units, labels or other subclass semantics
+before passing the underlying values. Masked arrays are rejected, as
+described above. Object arrays are also rejected, even when their
+elements implement Python arithmetic or numeric conversions.
+
+For a [scalar root search](../tests/trials/root-callback/README.md),
+SciPy owns the solver and its result. A Python callback can evaluate a
+prepared Mojj derivative, propagate a Python exception to the caller and
+reuse that same derivative on a new bracket.
+
 Prepared calls pin borrowed buffers until the synchronous native call
 returns. Named operations and copy-based inputs use aligned storage in logical
 element order, following signed and zero byte strides. Results are independently

@@ -825,6 +825,97 @@ class NumpyTests(unittest.TestCase):
                     with self.assertRaisesRegex(TypeError, "unexpected where"):
                         evaluate(**cases[0], where=False)
 
+    def test_ndarray_subclass_inputs_supply_storage_only(self):
+        calls = []
+
+        class Tagged(np.ndarray):
+            def __array_ufunc__(self, ufunc, method, *args, **kwargs):
+                calls.append((ufunc, method))
+                return "tagged ufunc"
+
+            def __array_function__(self, func, types, args, kwargs):
+                calls.append(func)
+                return "tagged function"
+
+        data = np.array([2., -3., 4.])
+        tagged = data.view(Tagged)
+        self.assertEqual(np.square(tagged), "tagged ufunc")
+        self.assertEqual(np.mean(tagged), "tagged function")
+        self.assertEqual(calls, [(np.square, "__call__"), np.mean])
+        calls.clear()
+
+        square = jj.prepare("square")
+        named = jj.prepare("numpy.square A")
+        for a in (tagged, tagged[::-1]):
+            a.flags.writeable = False
+            raw = np.asarray(a)
+            for result in (jj.square(a), square(a), named(A=a)):
+                self.assertIs(type(result), np.ndarray)
+                self.assertTrue(result.flags.owndata)
+                self.assertFalse(np.shares_memory(result, raw))
+                np.testing.assert_array_equal(result, np.square(raw))
+            self.assertEqual(jj.mean(a), 1.)
+            self.assertEqual(jj.prepare("mean")(a), 1.)
+            self.assertEqual(jj.prepare("numpy.mean A")(A=a).item(), 1.)
+        self.assertEqual(calls, [])
+        np.testing.assert_array_equal(data, [2., -3., 4.])
+
+    def test_object_elements_are_never_coerced_or_evaluated(self):
+        calls = []
+
+        class Element:
+            def __float__(self):
+                calls.append("float")
+                return 3.
+
+            def __index__(self):
+                calls.append("index")
+                return 0
+
+            def __mul__(self, other):
+                calls.append("multiply")
+                return 9.
+
+        objects = np.array([Element()], dtype=object)
+        self.assertEqual(np.square(objects).item(), 9.)
+        self.assertEqual(float(objects[0]), 3.)
+        self.assertEqual([3.][objects[0]], 3.)
+        self.assertEqual(calls, ["multiply", "float", "index"])
+        calls.clear()
+        for fn in (jj.square, jj.mean, jj.prepare("square"), jj.prepare("mean")):
+            with self.subTest(fn=fn), self.assertRaises(TypeError):
+                fn(objects)
+        for phrase in ("numpy.square A", "numpy.mean A"):
+            with self.subTest(phrase=phrase), self.assertRaises(TypeError):
+                jj.prepare(phrase)(A=objects)
+        with self.assertRaises(TypeError):
+            jj.prepare("A numpy.take B")(A=np.array([3.]), B=objects)
+        self.assertEqual(calls, [])
+
+    @requires_scipy
+    def test_scipy_solver_can_reuse_prepared_derivative_after_callback_error(self):
+        from scipy.optimize import root_scalar
+
+        slope = jj.prepare("sin derivative")
+        outside = ValueError("outside the calibrated interval")
+        evaluated = []
+
+        def residual(x):
+            if x > 5.:
+                raise outside
+            value = slope(x)
+            evaluated.append(x)
+            return value
+
+        with self.assertRaises(ValueError) as caught:
+            root_scalar(residual, bracket=(4., 6.))
+        self.assertIs(caught.exception, outside)
+        self.assertEqual(evaluated, [4.])
+        solution = root_scalar(residual, bracket=(4., 5.))
+        self.assertTrue(solution.converged)
+        self.assertAlmostEqual(solution.root, 1.5 * math.pi, delta=2e-12)
+        self.assertLess(abs(slope(solution.root)), 2e-12)
+
     def test_masked_inputs_do_not_lose_missing_values(self):
         a = np.ma.array([1., 999., 3.], mask=[False, True, False])
         self.assertEqual(np.sum(a), 4.)
