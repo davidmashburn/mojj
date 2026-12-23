@@ -16,6 +16,8 @@ tail, a correction for rounding the argument `-x/sqrt(2)` improves accuracy.
 Both `erfc` and `ndtr` follow SciPy's early underflow cutoff. For example,
 `erfc(27)` and `ndtr(-38)` return positive zero even though the true values
 round to positive Float64 subnormals.
+The [normal log-CDF trial](../../trials/normal-log-cdf/README.md)
+compares this convention with retaining subnormal tails.
 [SciPy ndtr](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.ndtr.html)
 and [SciPy 1.18.0 tail logic](https://github.com/scipy/xsf/blob/f7b85f505a94fd398024478d2e747b01dd2d7a6d/include/xsf/cephes/ndtr.h).
 
