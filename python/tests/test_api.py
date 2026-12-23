@@ -1295,6 +1295,27 @@ class NumpyTests(unittest.TestCase):
         with self.subTest(case="two-argument phrase"), self.assertRaises(ValueError):
             jj.prepare("A numpy.reciprocal B")
 
+    def test_integral_rounding_preserves_computed_dtype(self):
+        matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
+        for name in ("floor", "ceil", "trunc"):
+            for producer in ("signbit", "argsort"):
+                evaluate = jj.prepare(f"numpy.{name} numpy.{producer} A")
+                direct = jj.prepare(f"numpy.{name} A")
+                for array in (matrix, matrix.T, matrix[:, :0], np.array(-0.)):
+                    with self.subTest(word=name, producer=producer, shape=array.shape):
+                        intermediate = getattr(np, producer)(array)
+                        expected = getattr(np, name)(intermediate)
+                        actual = evaluate(A=array)
+                        self.assertEqual(actual.shape, expected.shape)
+                        self.assertEqual(actual.dtype, expected.dtype)
+                        np.testing.assert_array_equal(actual, expected)
+                        self.assertTrue(actual.flags.owndata)
+                        with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
+                            direct(A=np.asarray(intermediate))
+        for source in ("numpy.rint numpy.argsort A", "numpy.sum numpy.ceil numpy.signbit A"):
+            with self.assertRaisesRegex(ValueError, "Float64"):
+                jj.prepare(source)(A=matrix)
+
     def test_prepared_numpy_floor(self):
         evaluate = jj.prepare("numpy.floor A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5], dtype=np.float64)

@@ -1,15 +1,20 @@
 """Lift a scalar Float64 kernel into a shape-preserving Mojj verb."""
 
 from ._numpy_layout import _validate_float64
+from ._noun_storage import _validate_owned
 from ._verb_base import ATOM_RANK, Verb
 from .core import ScalarOp
 from .nouns import Noun
 from .verbs import _map_float64_vector
 
 
-struct _UnaryWord[word: StringLiteral, Op: ScalarOp](Verb):
+struct _UnaryWord[word: StringLiteral, Op: ScalarOp, integral_identity: Bool = False](Verb):
     @staticmethod
     def monad(y: Noun) raises -> Noun:
+        comptime if Self.integral_identity:
+            if not y.is_float64():
+                _validate_owned(y)
+                return y.copy()
         _validate_float64(y)
         if y.is_scalar():
             return Noun(Self.Op.apply(y.float_value))

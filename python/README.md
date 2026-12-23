@@ -114,6 +114,10 @@ Bool × Bool, Bool × Float64 and Int64 × Float64 raise dtype errors. Named dat
 bindings still require Float64 ndarrays; Bool or Int64 multiplication inputs
 cannot be bound directly. Native Mojo and compiled `Expr` callers can supply
 Bool/Int64 nouns directly.
+`numpy.floor`, `numpy.ceil` and `numpy.trunc` also preserve computed
+Bool and Int64 values, shapes and dtypes. For example,
+`numpy.floor numpy.argsort A` returns the integer indices unchanged.
+`numpy.rint` still requires Float64.
 `numpy.diff` takes first differences along the last axis by default.
 `numpy.sort` and `numpy.argsort` stable-sort along the last axis by default.
 Each accepts one signed axis from −2 through 1. `numpy.sort` returns Float64.

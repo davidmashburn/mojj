@@ -1,4 +1,4 @@
-"""Shape-preserving ceiling of Float64 values, including signed zeros and non-finite values."""
+"""Shape-preserving ceiling of Bool, Int64 and Float64 values."""
 
 from std.collections import List
 from std.math import isnan
@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun, numpy_ceil
+from rounding_checks import check_integral
 
 
 def check_float(actual: Noun, expected: Noun) raises:
@@ -46,5 +47,4 @@ def main() raises:
     with assert_raises(contains="numpy_ceil requires one argument"):
         _ = Expr["numpy.ceil"].dyad(matrix, matrix)
     comptime assert Expr["numpy.ceil axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.ceil"].monad(Noun(List[Int]([1, 2])))
+    check_integral["numpy.ceil", numpy_ceil]()

@@ -335,7 +335,10 @@ The shape-preserving unary words are `numpy.absolute`, `numpy.acosh`, `numpy.ang
 `numpy.i0`, `scipy.special.i0`, `scipy.special.i0e`, `scipy.special.i1`, `scipy.special.i1e`, `scipy.special.cbrt`, `scipy.special.log1p`, `scipy.special.erf`, `scipy.special.erfc`, `scipy.special.exprel`, `scipy.special.ndtr`, `scipy.special.softplus`,
 `scipy.special.entr`, `numpy.sign`, `numpy.ceil`, `numpy.conjugate`, `numpy.floor`, `numpy.imag`, `numpy.nan_to_num`, `numpy.trunc`, `numpy.negative`, `numpy.positive`, `numpy.rad2deg`, `numpy.real`, `numpy.reciprocal`, `numpy.rint`, and `numpy.cbrt`. The broadcasting dyadic words are
 `scipy.special.rel_entr`, `scipy.special.xlogy`, `scipy.special.xlog1py`, `numpy.maximum`, `numpy.minimum`, `numpy.copysign`, `numpy.arctan2`, `numpy.hypot`, `numpy.logaddexp`, `numpy.nextafter`, `numpy.fmod`, `numpy.heaviside`, and `numpy.power`.
-`numpy.rint` rounds halfway values to the nearest even integer and preserves
+`numpy.floor`, `numpy.ceil` and `numpy.trunc` accept Bool and Int64 as well
+as Float64. For integral inputs they return an independent copy with the
+same shape, dtype and values, including integers beyond Float64 precision.
+`numpy.rint` requires Float64, rounds halfway values to the nearest even integer and preserves
 signed zero, independent of the caller's floating-point rounding mode.
 `numpy.power` returns one when the base is one or the exponent is zero, including
 when the other operand is NaN.

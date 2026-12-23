@@ -1,4 +1,4 @@
-"""Shape-preserving truncation of Float64 values, including signed zeros and non-finite values."""
+"""Shape-preserving truncation of Bool, Int64 and Float64 values."""
 
 from std.collections import List
 from std.math import isnan
@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun, numpy_trunc
+from rounding_checks import check_integral
 
 
 def check_float(actual: Noun, expected: Noun) raises:
@@ -46,5 +47,4 @@ def main() raises:
     with assert_raises(contains="numpy_trunc requires one argument"):
         _ = Expr["numpy.trunc"].dyad(matrix, matrix)
     comptime assert Expr["numpy.trunc axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.trunc"].monad(Noun(List[Int]([1, 2])))
+    check_integral["numpy.trunc", numpy_trunc]()
