@@ -28,7 +28,7 @@ def run(command, work, label, cwd=None):
     return perf_counter_ns() - start
 
 
-def inside(work, check_only):
+def build_binding(work):
     # Wheel tools may create build/ and egg-info beside their input. Give them a
     # copy so neither this checkout nor any shared checkout is a build target.
     source = work / "source"
@@ -52,6 +52,11 @@ def inside(work, check_only):
               "-I", str(ROOT / "python")]
     build_ns["fixture_shared_library"] = run(
         [*common, "--emit", "shared-lib", str(HERE / "bridge.mojo"), "-o", str(library)], work, "bridge")
+    return install, library, wheel, build_ns, common
+
+
+def inside(work, check_only):
+    install, library, wheel, build_ns, common = build_binding(work)
     direct = work / "direct"
     build_ns["direct_executable"] = run(
         [*common, str(HERE / "direct.mojo"), "-o", str(direct)], work, "direct")

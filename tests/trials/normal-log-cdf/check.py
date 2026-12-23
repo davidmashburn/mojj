@@ -111,6 +111,12 @@ def references(x):
     return answers[0], pinned
 
 
+def class_disagreements(mathematical_values, pinned):
+    return ((mathematical_values == 0) != (pinned == 0)) | (
+        np.isinf(mathematical_values) != np.isinf(pinned)
+    )
+
+
 def verify_tail(x, expected):
     """Independent Decimal bounds near the normal/subnormal and zero edges."""
     mask = (x >= 37.5) & (x < 40)
@@ -196,9 +202,7 @@ def main():
     x = corpus()
     mathematical_values, pinned = references(x)
     verify_tail(x, mathematical_values)
-    disagreement = ((mathematical_values == 0) != (pinned == 0)) | (
-        np.isinf(mathematical_values) != np.isinf(pinned)
-    )
+    disagreement = class_disagreements(mathematical_values, pinned)
     print(len(x), "input words,", disagreement.sum(), "class disagreements")
     assert np.count_nonzero((mathematical_values == 0) != (pinned == 0)) == 661
     assert np.count_nonzero(np.isinf(mathematical_values) != np.isinf(pinned)) == 1
