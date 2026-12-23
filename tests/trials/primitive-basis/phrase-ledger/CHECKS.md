@@ -4,10 +4,8 @@ The December 23 replay uses the English argument restrictions. The
 [generated ledger](outputs/ledger.md) covers 221 targets and 206 baseline
 leaves. The 33 Python tests reconcile all 132 monadic and 59 dyadic primitive
 arms. The [selection audit](../phrase-selection/README.md) checks a separate
-pin for each menu. The tables below record earlier observations.
+pin for each menu.
 
-The December 21, 2026 update uses the pinned arm64 macOS toolchain.
-Earlier trial results below come from the December 13 review.
 The [reproduction commands](README.md#reproduction) use the generated
 manifest to identify the exact sources.
 
@@ -18,13 +16,19 @@ manifest to identify the exact sources.
 | 33 recipes and 33 standalone expression controls | [recipes.json](recipes.json) |
 | Census and native replay controls | `test_ledger.py`, `controls.mojo` |
 | Complete target census and recipe bills | [ledger.json](outputs/ledger.json), [ledger.md](outputs/ledger.md) |
-| 962 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |
+| 1,007 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |
 | Replay source generated from the billed recipes | `outputs/replay.mojo` |
-| Reproduction manifest (95 source and five output hashes) | [manifest.json](outputs/manifest.json) |
+| Reproduction manifest (107 source and five output hashes) | [manifest.json](outputs/manifest.json) |
+
+## Historical observations
+
+The following checks and census refer to December 21, 2026 on the pinned
+arm64 macOS toolchain or to the December 13 review. Use the manifest above
+for the current artifact counts.
 
 | Check | Observed result | Evidence |
 | --- | --- | --- |
-| Generate, rerun the parser and compare outputs | All six current generated files reproduced byte-for-byte | [Manifest](outputs/manifest.json) |
+| Generate, rerun the parser and compare outputs | All six generated files reproduced byte-for-byte | [Manifest](outputs/manifest.json) |
 | Independently recompute manifest hashes | All 95 source and five output hashes matched | [Manifest](outputs/manifest.json) |
 | Python census, leaf and dependency checks | 25 tests passed, including primitive arm coverage, callable transpose spelling, certificate eligibility, counterexample coverage and cycle rejections | [Python checks](test_ledger.py) |
 | Fixed inline substitution | Parser boundary, 131 monadic and 59 dyadic primitive arms, plus both orientations of the empty-frame contradiction for the Boolean dyads | [Native census](../primitive-obstructions.mojo) and [argument](README.md#fixed-inline-substitution) |
@@ -61,7 +65,7 @@ intentionally unequal pairs under the last-two-results fallback. The
 take-versus-gather fixture displayed indices before its equal transpose
 results. The current reproduction commands select comparable fixtures.
 
-The census has 220 public targets and 205 baseline leaves. Withholding the
+The December 21 census had 220 public targets and 205 baseline leaves. Withholding the
 eight experimental arms leaves 197 before recipe literals, or 201 with the
 recorded all-witness and adapter union. Five certified monadic values leave five
 scoped evaluation gaps, all dyads. Ten whole-substitution gaps remain. Conditional

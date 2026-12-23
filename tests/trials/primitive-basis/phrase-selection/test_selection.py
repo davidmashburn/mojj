@@ -27,6 +27,21 @@ class SelectionTests(unittest.TestCase):
     def assignments(self, result):
         return [result["fixed_choices"] | entry["variable_choices"] for entry in result["optima"]]
 
+    def test_solver_bills_unreferenced_terminals_and_fixed_recipes(self):
+        # graph_only isolates the bill from the tally/mean compatibility rules.
+        profile = audit.Profile(graph_only=True)
+        targets = {key: {"baseline": audit.RETAINED, "recipes": []}
+                   for key in ("mean/D", "isolated/M")}
+        baseline = set(targets)
+        result = audit.solve(targets, {}, baseline, set(), profile, set())
+        self.assertEqual((result["minimum"], result["optima"][0]["removed"]), (2, []))
+        literal = "literal/Bool/scalar/1"
+        for row in targets.values():
+            row.update(baseline=audit.SYNTAX_EXPANDED, leaves=[literal])
+        result = audit.solve(targets, {}, {literal}, set(), profile, set())
+        self.assertEqual(result["minimum"], 1)
+        self.assertEqual(result["optima"][0]["literal_users"], {literal: sorted(targets)})
+
     def test_fixed_recipe_follows_variable_edges_and_detects_cycles(self):
         native = audit.Choice(audit.NATIVE, frozenset({"N/M"}))
         free = audit.Choice(audit.FREE_WIRING, frozenset())
