@@ -90,3 +90,57 @@ sign and finiteness checks on 514,797 neighborhood inputs. The
 [adjacent-pair check](adjacent.mojo) separately checks the unclipped
 ordering on eight million signed pairs. These extra order checks have
 no high-precision accuracy assertion. Native Linux remains unverified.
+
+## Should the order check use a prepared gather?
+
+Keep ordinary indexing here. To check that the log CDF never decreases,
+sort the inputs, discard the NaN inputs and compare the outputs at
+neighboring positions. This gives a real mixed-dtype use of
+`A numpy.take B`. A holds 28,623 Float64 results from the clipped Mojo
+probe. B holds 28,424 Int64 positions for each side of the comparison.
+The probe passed. For comparison, the pinned SciPy build had six local
+decreases near ±1 on this Mac. At consecutive inputs
+`-0x1.fffffffffffd7p-1` and `-0x1.fffffffffffd6p-1` its result fell
+three Float64 steps. Tail classification and monotonicity are separate
+checks.
+
+[The timing trial](take_order.py) builds and installs two wheels in
+temporary directories. The second skips just the five-byte flat-take
+shortcut. The ordinary interpreter then materializes both input nouns
+before gathering. The harness verifies distinct native function
+addresses, exact output bits, independent ownership and unchanged
+inputs. Both routes detect an injected reversal. Run this from the root.
+
+```sh
+pixi run --locked uv run --no-project --python 3.13 --with numpy==2.5.5 \
+  --with scipy==1.18.0 --with mpmath==1.3.0 python -B tests/trials/normal-log-cdf/take_order.py
+```
+
+[Two runs](take-order.jsonl) on an M4 with CPython 3.13.11, Mojo 1.1.0
+and macOS 27.2.1 used fresh wheels each time. Each row contains 24 blocks.
+Each block times 64 checks per route, rotating through all six orders
+four times. The file stores block nanoseconds in borrowing, copying and
+ordinary NumPy indexing order. Below are median microseconds per check.
+
+| Run | Indices | Borrow | Copy | Index | Borrow faster than copy |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | Contiguous | 293.5 | 319.5 | 40.6 | 23/24 |
+| 1 | Negative stride | 297.1 | 342.8 | 40.7 | 24/24 |
+| 2 | Contiguous | 320.6 | 371.1 | 47.4 | 23/24 |
+| 2 | Negative stride | 346.9 | 379.8 | 47.9 | 20/24 |
+
+The timed operation includes two gathers, comparison and finding any
+violations. Sorting, compilation, preparation and constructing the
+negative-stride view happen outside timing. The two Mojj routes also
+differ in interpreter dispatch and validation. The paired median
+copy/borrow ratios ranged from 1.13 to 1.15 under concurrent load.
+Ordinary indexing won every block. These observations cover this caller
+and do not isolate copy time.
+
+Across both calls per check, borrowing avoids 912,752 input payload bytes
+in native nouns. The Python adapter copies zero bytes for contiguous
+indices and 454,784 for reversed storage holding the same logical order.
+Each Mojj path still produces 454,784 bytes of native gather output and
+copies those into 454,784 bytes of owned NumPy results. These totals
+follow from sizes and adapter pointer checks. They exclude metadata,
+comparison masks and allocator overhead and do not measure peak memory.

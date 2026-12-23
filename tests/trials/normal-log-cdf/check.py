@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal, localcontext
 import hashlib
 import math
+import operator
 from pathlib import Path
 import platform
 import random
@@ -149,7 +150,11 @@ def run(binary, x):
 def check_order(x, actual):
     order = np.argsort(x)
     order = order[~np.isnan(x[order])]
-    bad = np.flatnonzero(actual[order[:-1]] > actual[order[1:]])
+    check_neighbors(x, actual, order)
+
+
+def check_neighbors(x, actual, order, take=operator.getitem):
+    bad = np.flatnonzero(take(actual, order[:-1]) > take(actual, order[1:]))
     assert not bad.size, (len(bad), x[order[bad[0]]].hex())
 
 
@@ -171,6 +176,14 @@ def compare(x, actual, expected, *, scipy_tails):
     assert np.all(good), (x[ordinary][~good][:5], steps[~good][:5])
     print("SciPy" if scipy_tails else "mathematical", "max steps", steps.max(),
           "max relative error", relative.max())
+
+
+def build_probe(tmp, flags):
+    binary = Path(tmp) / "probe"
+    subprocess.run(["pixi", "run", "--locked", "mojo", "build", *flags,
+                    "-I", "src", "-I", tmp, HERE / "probe.mojo", "-o", binary],
+                   cwd=ROOT, check=True)
+    return binary
 
 
 def main():
@@ -198,10 +211,7 @@ def main():
     with TemporaryDirectory() as tmp:
         (Path(tmp) / "central.mojo").write_text(generate())
         for mode, flags in (("default", []), ("off", ["--fp-mode", "contract=off"])):
-            binary = Path(tmp) / "probe"
-            subprocess.run(["pixi", "run", "--locked", "mojo", "build", *flags,
-                            "-I", "src", "-I", tmp, HERE / "probe.mojo", "-o", binary],
-                           cwd=ROOT, check=True)
+            binary = build_probe(tmp, flags)
             print(mode, hashlib.sha256(binary.read_bytes()).hexdigest())
             raw, clipped = run(binary, x)
             compare(x, raw, mathematical_values, scipy_tails=False)
