@@ -56,6 +56,8 @@ witnesses and their rank adapters, including alternative recipes for the same ta
 | transpose-packed | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 16 | 0 | 16 |
 | transpose-gather-monad | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 21 | 0 | 21 |
 | transpose-gather-dyad | TRANSPOSE/D | staged | staged-cell | source-argument-and-fixtures | 24 | 2 | 26 |
+| transpose-axis-order | TRANSPOSE/D | staged | staged-cell | source-argument-and-fixtures | 23 | 2 | 25 |
+| transpose-positions | TRANSPOSE/D | staged | staged-cell | source-argument-and-fixtures | 21 | 2 | 23 |
 | fixed-axis-flipud | NUMPY_FLIPUD/M | callable | monadic-contexts | source-argument-and-fixtures | 3 | 0 | 3 |
 | fixed-axis-fliplr | NUMPY_FLIPLR/M | callable | monadic-contexts | source-argument-and-fixtures | 3 | 0 | 3 |
 | conjugate-via-real | numpy_conjugate/M | callable | monadic-contexts | source-argument-and-fixtures | 1 | 0 | 1 |
@@ -217,7 +219,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | TIMES/D | `*`, `times` | retained | retained | retained |  |
 | TIMES/M | `times` | retained | retained | retained |  |
 | TRANSPOSE/M | `transpose`, `&#124;:` | retained | bounded-substitution | certified-monadic-value | transpose-gather, transpose-take, transpose-numpy-alias, transpose-packed-callable, transpose-packed, transpose-gather-monad |
-| TRANSPOSE/D | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather-dyad |
+| TRANSPOSE/D | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather-dyad, transpose-axis-order, transpose-positions |
 | UNEQUAL/D | `ne`, `unequal`, `~:` | retained | retained | retained |  |
 | numpy_absolute/M | `numpy.absolute` | retained | retained | retained |  |
 | numpy_acosh/M | `numpy.acosh` | retained | retained | retained |  |

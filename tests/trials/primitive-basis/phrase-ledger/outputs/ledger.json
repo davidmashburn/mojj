@@ -1405,7 +1405,9 @@
       "baseline": "retained",
       "proposal": "bounded-substitution",
       "recipes": [
-        "transpose-gather-dyad"
+        "transpose-gather-dyad",
+        "transpose-axis-order",
+        "transpose-positions"
       ],
       "value_proposal": "bounded-substitution"
     },
@@ -5024,6 +5026,344 @@
         "modifier/RANK/D"
       ],
       "count": 26,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-axis-order",
+      "target": "TRANSPOSE/D",
+      "arguments": [
+        "axes",
+        "source"
+      ],
+      "trial": {
+        "file": "transpose-axis-order.mojj",
+        "block": 0
+      },
+      "typed_replay": {
+        "file": "../transpose-axis-order.mojo",
+        "driver": "check[dyad]()",
+        "entry": "def dyad(axes: Noun, source: Noun) raises -> Noun:"
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Signed scalar and vector axis controls with native gather conversion. Sort normalized controls and search for each axis boundary. Use stable partition for unlisted axes, then fold integer offsets. The shared typed replay includes empty axes, rank frames and nonfinite payloads.",
+      "evidence": [
+        "../transpose-axis-order.mojj",
+        "../transpose-axis-order.mojo",
+        "../transpose_axis_checks.mojo",
+        "../transpose-axis-order-check.py"
+      ],
+      "limitations": "The sorted vector, boundaries and fold buffers must fit. A typed wrapper supplies rank. Malformed storage and diagnostics can differ.",
+      "steps": [
+        [
+          "sourceShape",
+          "shape source"
+        ],
+        [
+          "axisCount",
+          "head shape sourceShape"
+        ],
+        [
+          "axisRange",
+          "iota axisCount"
+        ],
+        [
+          "normalAxes",
+          "(ravel axes) gather axisRange"
+        ],
+        [
+          "sortedAxes",
+          "(numpy.argsort normalAxes) gather normalAxes"
+        ],
+        [
+          "starts",
+          "sortedAxes numpy.searchsorted (axisRange append axisCount)"
+        ],
+        [
+          "axisCounts",
+          "(behead starts) minus (axisRange gather starts)"
+        ],
+        [
+          "checkedUnit",
+          "(1 minus times insert axisCounts less 2) gather 1"
+        ],
+        [
+          "remaining",
+          "axisCount minus head shape normalAxes"
+        ],
+        [
+          "keepOrder",
+          "numpy.argsort 0 less axisCounts"
+        ],
+        [
+          "axisOrder",
+          "((iota (remaining times checkedUnit)) gather keepOrder) append normalAxes"
+        ],
+        [
+          "outShape",
+          "axisOrder gather sourceShape"
+        ],
+        [
+          "nonempty",
+          "times insert 0 less sourceShape"
+        ],
+        [
+          "safeSource",
+          "sourceShape times nonempty"
+        ],
+        [
+          "safeOut",
+          "outShape times nonempty"
+        ],
+        [
+          "sourceStrides",
+          "behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"
+        ],
+        [
+          "digitSteps",
+          "axisOrder gather sourceStrides"
+        ],
+        [
+          "controls",
+          "(safeOut stitch digitSteps) append (0 stitch 0)"
+        ],
+        [
+          "sourceIndices",
+          "ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls"
+        ],
+        [
+          "derived",
+          "outShape reshape sourceIndices gather ravel source"
+        ]
+      ],
+      "form": "staged",
+      "body_leaves": [
+        "DROP/M",
+        "GATHER/D",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "MINUS/D",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_CUMPROD/M",
+        "NUMPY_SEARCHSORTED/D",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "STITCH/D",
+        "TAIL/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Int64/scalar/2",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/RANK/D"
+      ],
+      "leaves": [
+        "DROP/M",
+        "GATHER/D",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "MINUS/D",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_CUMPROD/M",
+        "NUMPY_SEARCHSORTED/D",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "STITCH/D",
+        "TAIL/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "literal/Int64/scalar/2",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "count": 25,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-positions",
+      "target": "TRANSPOSE/D",
+      "arguments": [
+        "axes",
+        "source"
+      ],
+      "trial": {
+        "file": "transpose-positions.mojj",
+        "block": 0
+      },
+      "typed_replay": {
+        "file": "../transpose-positions.mojo",
+        "driver": "check[dyad]()",
+        "entry": "def dyad(axes: Noun, source: Noun) raises -> Noun:"
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Signed scalar and vector axis controls with native gather conversion. Invert the stable ordering of boundaries followed by normalized controls. Reject any duplicate axis, then fold integer offsets. The shared typed replay includes empty axes, rank frames and nonfinite payloads.",
+      "evidence": [
+        "../transpose-positions.mojj",
+        "../transpose-positions.mojo",
+        "../transpose_axis_checks.mojo",
+        "../search-positions-check.py"
+      ],
+      "limitations": "The combined boundary and control vector, its inverse ordering and the fold buffers must fit. A typed wrapper supplies rank. Malformed storage and diagnostics can differ.",
+      "steps": [
+        [
+          "sourceShape",
+          "shape source"
+        ],
+        [
+          "axisCount",
+          "head shape sourceShape"
+        ],
+        [
+          "axisRange",
+          "iota axisCount"
+        ],
+        [
+          "normalAxes",
+          "(ravel axes) gather axisRange"
+        ],
+        [
+          "boundaries",
+          "axisRange append axisCount"
+        ],
+        [
+          "positions",
+          "numpy.argsort numpy.argsort boundaries append normalAxes"
+        ],
+        [
+          "starts",
+          "(boundaries gather positions) minus boundaries"
+        ],
+        [
+          "axisCounts",
+          "(behead starts) minus (axisRange gather starts)"
+        ],
+        [
+          "checkedUnit",
+          "(plus insert 1 less axisCounts) gather 1"
+        ],
+        [
+          "remaining",
+          "axisCount minus head shape normalAxes"
+        ],
+        [
+          "keepOrder",
+          "numpy.argsort 0 less axisCounts"
+        ],
+        [
+          "axisOrder",
+          "((iota (remaining times checkedUnit)) gather keepOrder) append normalAxes"
+        ],
+        [
+          "outShape",
+          "axisOrder gather sourceShape"
+        ],
+        [
+          "nonempty",
+          "times insert 0 less sourceShape"
+        ],
+        [
+          "safeSource",
+          "sourceShape times nonempty"
+        ],
+        [
+          "safeOut",
+          "outShape times nonempty"
+        ],
+        [
+          "sourceStrides",
+          "behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"
+        ],
+        [
+          "digitSteps",
+          "axisOrder gather sourceStrides"
+        ],
+        [
+          "controls",
+          "(safeOut stitch digitSteps) append (0 stitch 0)"
+        ],
+        [
+          "sourceIndices",
+          "ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls"
+        ],
+        [
+          "derived",
+          "outShape reshape sourceIndices gather ravel source"
+        ]
+      ],
+      "form": "staged",
+      "body_leaves": [
+        "DROP/M",
+        "GATHER/D",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "MINUS/D",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_CUMPROD/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "STITCH/D",
+        "TAIL/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/RANK/D"
+      ],
+      "leaves": [
+        "DROP/M",
+        "GATHER/D",
+        "HEAD/M",
+        "IOTA/M",
+        "LESS/D",
+        "MINUS/D",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_CUMPROD/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "STITCH/D",
+        "TAIL/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000",
+        "modifier/INSERT/D",
+        "modifier/INSERT/M",
+        "modifier/RANK/D"
+      ],
+      "count": 23,
       "status": "bounded-substitution"
     },
     {

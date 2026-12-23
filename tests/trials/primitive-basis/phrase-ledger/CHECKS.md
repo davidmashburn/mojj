@@ -2,7 +2,7 @@
 
 The December 23 replay uses the English argument restrictions. The
 [generated ledger](outputs/ledger.md) covers 221 targets and 206 baseline
-leaves. The 26 Python tests reconcile all 132 monadic and 59 dyadic primitive
+leaves. The 33 Python tests reconcile all 132 monadic and 59 dyadic primitive
 arms. The [selection audit](../phrase-selection/README.md) checks a separate
 pin for each menu. The tables below record earlier observations.
 
@@ -15,7 +15,7 @@ manifest to identify the exact sources.
 | --- | --- |
 | Counting rules, reproduction and limitations | [README.md](README.md) and this file |
 | Runtime parser census and leaf accounting | `ledger.py`, `probe.mojo` |
-| 31 recipes and 33 standalone expression controls | [recipes.json](recipes.json) |
+| 33 recipes and 33 standalone expression controls | [recipes.json](recipes.json) |
 | Census and native replay controls | `test_ledger.py`, `controls.mojo` |
 | Complete target census and recipe bills | [ledger.json](outputs/ledger.json), [ledger.md](outputs/ledger.md) |
 | 962 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |

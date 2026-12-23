@@ -114,7 +114,10 @@ SIGNATURE_SOURCES = [
     "src/mojj/_axis_reductions.mojo", "src/mojj/_predicate_words.mojo",
     "src/mojj/_scientific_dyad_words.mojo",
 ]
-REQUIRED_TYPED_REPLAYS = frozenset({"transpose-packed", "transpose-gather-monad", "transpose-gather-dyad"})
+REQUIRED_TYPED_REPLAYS = frozenset({
+    "transpose-packed", "transpose-gather-monad", "transpose-gather-dyad",
+    "transpose-axis-order", "transpose-positions",
+})
 
 
 @dataclass
@@ -260,6 +263,8 @@ def verify_typed_replay(recipe, source):
         expected[typed["tail"]] = stage_assignments(steps[split:]) + [result]
     else:
         expected[typed["entry"]] = preparation + stage_assignments(steps) + [result]
+    if "driver" in typed:
+        expected["def main() raises:"] = [typed["driver"]]
     for declaration, body in expected.items():
         if typed_body(source, declaration) != body:
             raise ValueError(f"Typed replay differs from billed stages for {recipe['id']}: {declaration}")

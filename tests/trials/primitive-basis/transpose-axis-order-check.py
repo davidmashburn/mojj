@@ -26,24 +26,24 @@ def offset_stages(recipe):
 
 
 def replay_axis_boundary(typed, direct):
-    first_line = "        var env = Session()" if direct else '        env.assign("outShape"'
+    first_line = "    var env = Session()" if direct else '    env.assign("outShape"'
     start = typed.index(first_line)
-    end_line = '        return env.lookup("derived")'
+    end_line = '    return env.lookup("derived")'
     end = typed.index(end_line, start) + len(end_line)
     order = "retained_order(axes, source)" if direct else 'env.lookup("axisOrder")'
     boundary = (
-        f"        var order = {order}\n"
-        '        assert_true(order.is_int() and order.is_vector())\n'
-        '        assert_equal(order.length(), source.rank)\n'
-        '        return Transpose.dyad(order, source)'
+        f"    var order = {order}\n"
+        '    assert_true(order.is_int() and order.is_vector())\n'
+        '    assert_equal(order.length(), source.rank)\n'
+        '    return Transpose.dyad(order, source)'
     )
     body = typed[:start] + boundary + typed[end:]
     with TemporaryDirectory(prefix="mojj-transpose-axis-order-") as directory:
         source = Path(directory) / "axis_order_probe.mojo"
         source.write_text(body)
         subprocess.run(
-            ["mojo", "run", "--no-optimization", "--fp-mode", "contract=off",
-             "-j", "1", "-I", "src", str(source)],
+            ["mojo", "run", "--fp-mode", "contract=off",
+             "-j", "1", "-I", "src", "-I", str(HERE), str(source)],
             check=True,
             cwd=ROOT,
         )

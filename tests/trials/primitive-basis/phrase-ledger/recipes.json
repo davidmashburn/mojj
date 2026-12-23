@@ -306,6 +306,40 @@
       "limitations": "Stages require dense rank-by-atom and axis-by-control tables. Unequal same-sign Float64 controls require min(abs(value), abs(nearest)) > (1 - 2^-44) * max(abs(value), abs(nearest)); both signed zeros pass by equality and nonzero controls rounded to zero fail. The signed range still applies. The billed rank runs in a typed wrapper. Accepts a malformed scalar native transpose rejects. Diagnostics can differ."
     },
     {
+      "id": "transpose-axis-order",
+      "target": "TRANSPOSE/D",
+      "arguments": ["axes", "source"],
+      "trial": {"file": "transpose-axis-order.mojj", "block": 0},
+      "typed_replay": {
+        "file": "../transpose-axis-order.mojo",
+        "driver": "check[dyad]()",
+        "entry": "def dyad(axes: Noun, source: Noun) raises -> Noun:"
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Signed scalar and vector axis controls with native gather conversion. Sort normalized controls and search for each axis boundary. Use stable partition for unlisted axes, then fold integer offsets. The shared typed replay includes empty axes, rank frames and nonfinite payloads.",
+      "evidence": ["../transpose-axis-order.mojj", "../transpose-axis-order.mojo", "../transpose_axis_checks.mojo", "../transpose-axis-order-check.py"],
+      "limitations": "The sorted vector, boundaries and fold buffers must fit. A typed wrapper supplies rank. Malformed storage and diagnostics can differ."
+    },
+    {
+      "id": "transpose-positions",
+      "target": "TRANSPOSE/D",
+      "arguments": ["axes", "source"],
+      "trial": {"file": "transpose-positions.mojj", "block": 0},
+      "typed_replay": {
+        "file": "../transpose-positions.mojo",
+        "driver": "check[dyad]()",
+        "entry": "def dyad(axes: Noun, source: Noun) raises -> Noun:"
+      },
+      "rank_adapter": "right rank _ 1 _",
+      "claim": "source-argument-and-fixtures",
+      "reach": "staged-cell",
+      "domain": "Signed scalar and vector axis controls with native gather conversion. Invert the stable ordering of boundaries followed by normalized controls. Reject any duplicate axis, then fold integer offsets. The shared typed replay includes empty axes, rank frames and nonfinite payloads.",
+      "evidence": ["../transpose-positions.mojj", "../transpose-positions.mojo", "../transpose_axis_checks.mojo", "../search-positions-check.py"],
+      "limitations": "The combined boundary and control vector, its inverse ordering and the fold buffers must fit. A typed wrapper supplies rank. Malformed storage and diagnostics can differ."
+    },
+    {
       "id": "fixed-axis-flipud",
       "target": "NUMPY_FLIPUD/M",
       "phrase": "numpy.flip axis 0",

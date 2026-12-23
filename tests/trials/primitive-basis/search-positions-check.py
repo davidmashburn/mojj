@@ -4,7 +4,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "phrase-ledger"))
@@ -29,21 +28,9 @@ def transpose_replay():
         "id": "positions", "arguments": args, "steps": steps,
         "typed_replay": {"entry": "def dyad(axes: Noun, source: Noun) raises -> Noun:"},
     }
-    # Reuse the exact frame, error and payload probes from the previous trial.
-    template = (HERE / "transpose-axis-order.mojo").read_text()
-    template = template.replace(
-        '        env.assign("axes", axes.copy())\n        env.assign("source", source.copy())',
-        '        env.assign("source", source.copy())\n        env.assign("axes", axes.copy())',
-    )
-    start = template.index('        env.assign("sortedAxes"')
-    end = template.index('        env.assign("remaining"', start)
-    assignments = "".join(
-        f'        env.assign("{name}", evaluate["{body}"](env))\n'
-        for name, body in steps[4:9]
-    )
-    typed = template[:start] + assignments + template[end:]
+    typed = (HERE / "transpose-positions.mojo").read_text()
     verify_typed_replay(recipe, typed)
-    return recipe, typed
+    return recipe
 
 
 def main():
@@ -52,7 +39,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--transpose", action="store_true", help="run the fully composed replay")
     options = parser.parse_args()
-    recipe, transpose_source = transpose_replay()
+    recipe = transpose_replay()
     aliases, blocks, expand = trial_source("search-positions.mojj")
     assert len(blocks) == 4
     for block in blocks:
@@ -84,21 +71,19 @@ def main():
     assert not any("TRANSPOSE" in x or "SEARCHSORTED" in x for x in cell)
     print("Transpose", len(cell), "cell leaves,", len(cell | rank), "with rank", sorted(cell))
     if options.transpose:
-        with TemporaryDirectory() as tmp:
-            trial = Path(tmp) / "positions.mojo"
-            trial.write_text(transpose_source)
-            for flags in ([], ["--fp-mode", "contract=off"]):
-                result = subprocess.run(
-                    ["mojo", "run", *flags, "-I", "src", str(trial)],
-                    cwd=HERE.parents[2], check=True, stdout=subprocess.PIPE, text=True,
-                )
-                print(result.stdout, end="")
-                assert result.stdout.splitlines() == [
-                    "689 signed control vectors; 185 bit-exact accepted results",
-                    "5 accepted and 11 rejected scalar, range and normalization probes",
-                    "2 huge-empty comparisons, including every axis at rank 65",
-                    "8 rank-frame comparisons, including 2 matching rejections",
-                ]
+        trial = HERE / "transpose-positions.mojo"
+        for flags in ([], ["--fp-mode", "contract=off"]):
+            result = subprocess.run(
+                ["mojo", "run", *flags, "-I", "src", str(trial)],
+                cwd=HERE.parents[2], check=True, stdout=subprocess.PIPE, text=True,
+            )
+            print(result.stdout, end="")
+            assert result.stdout.splitlines() == [
+                "689 signed control vectors; 185 bit-exact accepted results",
+                "5 accepted and 11 rejected scalar, range and normalization probes",
+                "2 huge-empty comparisons, including every axis at rank 65",
+                "8 rank-frame comparisons, including 2 matching rejections",
+            ]
 
 
 if __name__ == "__main__":

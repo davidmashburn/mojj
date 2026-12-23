@@ -15,7 +15,7 @@ from replay import (
     replay_checked_copy, replay_mean_from_checked_copy,
     replay_copy_uniform_assembly, replay_mean_from_bounded_denominator,
     replay_transpose_numpy_alias, replay_transpose_packed, replay_transpose_gather_monad,
-    replay_transpose_gather_dyad,
+    replay_transpose_gather_dyad, replay_transpose_axis_order, replay_transpose_positions,
 )
 
 
@@ -77,9 +77,11 @@ def extended_recipes() raises:
     assert_true(same(replay_transpose_packed(source), native))
     assert_true(same(replay_transpose_gather_monad(source), native))
     var axes = Noun(List[Int]([-1, 0]))
-    assert_true(same(replay_transpose_gather_dyad(axes, source),
-                     Expr["transpose"].dyad(axes, source)))
-    print("expanded ledger: 14 exact comparisons across the added recipe bodies")
+    var moved = Expr["transpose"].dyad(axes, source)
+    assert_true(same(replay_transpose_gather_dyad(axes, source), moved))
+    assert_true(same(replay_transpose_axis_order(axes, source), moved))
+    assert_true(same(replay_transpose_positions(axes, source), moved))
+    print("expanded ledger: 16 exact comparisons across the added recipe bodies")
 
 
 def main() raises:

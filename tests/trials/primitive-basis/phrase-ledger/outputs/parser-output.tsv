@@ -7959,6 +7959,743 @@ N	adapter:transpose-gather-dyad	3	53	1	2	0	rank	0
 L	adapter:transpose-gather-dyad	0	2	0	9218868437227405312
 L	adapter:transpose-gather-dyad	1	0	1	4607182418800017408
 L	adapter:transpose-gather-dyad	2	2	0	9218868437227405312
+P	recipe:transpose-axis-order:sourceShape	3	2	
+T	recipe:transpose-axis-order:sourceShape	1	41	1	0
+T	recipe:transpose-axis-order:sourceShape	2	0	2	6
+N	recipe:transpose-axis-order:sourceShape	1	41	0	0	0	shape	1
+N	recipe:transpose-axis-order:sourceShape	2	58	0	0	0	source	0
+N	recipe:transpose-axis-order:sourceShape	3	21	1	2	0	shape	0
+P	recipe:transpose-axis-order:axisCount	5	2	
+T	recipe:transpose-axis-order:axisCount	1	47	1	0
+T	recipe:transpose-axis-order:axisCount	1	41	2	5
+T	recipe:transpose-axis-order:axisCount	2	0	3	11
+N	recipe:transpose-axis-order:axisCount	1	47	0	0	0	head	1
+N	recipe:transpose-axis-order:axisCount	2	41	0	0	0	shape	1
+N	recipe:transpose-axis-order:axisCount	3	58	0	0	0	sourceShape	0
+N	recipe:transpose-axis-order:axisCount	4	21	2	3	0	shape	0
+N	recipe:transpose-axis-order:axisCount	5	21	1	4	0	head	0
+P	recipe:transpose-axis-order:axisRange	3	2	
+T	recipe:transpose-axis-order:axisRange	1	42	1	0
+T	recipe:transpose-axis-order:axisRange	2	0	2	5
+N	recipe:transpose-axis-order:axisRange	1	42	0	0	0	iota	0
+N	recipe:transpose-axis-order:axisRange	2	58	0	0	0	axisCount	0
+N	recipe:transpose-axis-order:axisRange	3	21	1	2	0	iota	0
+P	recipe:transpose-axis-order:normalAxes	6	2	
+T	recipe:transpose-axis-order:normalAxes	5	0	0	0
+T	recipe:transpose-axis-order:normalAxes	1	43	1	1
+T	recipe:transpose-axis-order:normalAxes	2	0	2	7
+T	recipe:transpose-axis-order:normalAxes	6	0	0	11
+T	recipe:transpose-axis-order:normalAxes	1	46	3	13
+T	recipe:transpose-axis-order:normalAxes	2	0	4	20
+N	recipe:transpose-axis-order:normalAxes	1	43	0	0	0	ravel	1
+N	recipe:transpose-axis-order:normalAxes	2	58	0	0	0	axes	0
+N	recipe:transpose-axis-order:normalAxes	3	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:normalAxes	4	58	0	0	0	axisRange	0
+N	recipe:transpose-axis-order:normalAxes	5	21	1	2	0	ravel	0
+N	recipe:transpose-axis-order:normalAxes	6	22	3	5	4	gather	0
+P	recipe:transpose-axis-order:sortedAxes	6	2	
+T	recipe:transpose-axis-order:sortedAxes	5	0	0	0
+T	recipe:transpose-axis-order:sortedAxes	1	82	1	1
+T	recipe:transpose-axis-order:sortedAxes	2	0	2	15
+T	recipe:transpose-axis-order:sortedAxes	6	0	0	25
+T	recipe:transpose-axis-order:sortedAxes	1	46	3	27
+T	recipe:transpose-axis-order:sortedAxes	2	0	4	34
+N	recipe:transpose-axis-order:sortedAxes	1	82	0	0	0	numpy.argsort	0
+N	recipe:transpose-axis-order:sortedAxes	2	58	0	0	0	normalAxes	0
+N	recipe:transpose-axis-order:sortedAxes	3	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:sortedAxes	4	58	0	0	0	normalAxes	0
+N	recipe:transpose-axis-order:sortedAxes	5	21	1	2	0	numpy.argsort	0
+N	recipe:transpose-axis-order:sortedAxes	6	22	3	5	4	gather	0
+P	recipe:transpose-axis-order:starts	7	2	
+T	recipe:transpose-axis-order:starts	2	0	1	0
+T	recipe:transpose-axis-order:starts	1	90	2	11
+T	recipe:transpose-axis-order:starts	5	0	0	30
+T	recipe:transpose-axis-order:starts	2	0	3	31
+T	recipe:transpose-axis-order:starts	1	43	4	41
+T	recipe:transpose-axis-order:starts	2	0	5	48
+T	recipe:transpose-axis-order:starts	6	0	0	57
+N	recipe:transpose-axis-order:starts	1	58	0	0	0	sortedAxes	0
+N	recipe:transpose-axis-order:starts	2	90	0	0	0	numpy.searchsorted	0
+N	recipe:transpose-axis-order:starts	3	58	0	0	0	axisRange	0
+N	recipe:transpose-axis-order:starts	4	43	0	0	0	append	2
+N	recipe:transpose-axis-order:starts	5	58	0	0	0	axisCount	0
+N	recipe:transpose-axis-order:starts	6	22	4	3	5	append	0
+N	recipe:transpose-axis-order:starts	7	22	2	1	6	numpy.searchsorted	0
+P	recipe:transpose-axis-order:axisCounts	9	2	
+T	recipe:transpose-axis-order:axisCounts	5	0	0	0
+T	recipe:transpose-axis-order:axisCounts	1	49	1	1
+T	recipe:transpose-axis-order:axisCounts	2	0	2	8
+T	recipe:transpose-axis-order:axisCounts	6	0	0	14
+T	recipe:transpose-axis-order:axisCounts	1	3	3	16
+T	recipe:transpose-axis-order:axisCounts	5	0	0	22
+T	recipe:transpose-axis-order:axisCounts	2	0	4	23
+T	recipe:transpose-axis-order:axisCounts	1	46	5	33
+T	recipe:transpose-axis-order:axisCounts	2	0	6	40
+T	recipe:transpose-axis-order:axisCounts	6	0	0	46
+N	recipe:transpose-axis-order:axisCounts	1	49	0	0	0	behead	1
+N	recipe:transpose-axis-order:axisCounts	2	58	0	0	0	starts	0
+N	recipe:transpose-axis-order:axisCounts	3	3	0	0	0	minus	0
+N	recipe:transpose-axis-order:axisCounts	4	58	0	0	0	axisRange	0
+N	recipe:transpose-axis-order:axisCounts	5	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:axisCounts	6	58	0	0	0	starts	0
+N	recipe:transpose-axis-order:axisCounts	7	22	5	4	6	gather	0
+N	recipe:transpose-axis-order:axisCounts	8	21	1	2	0	behead	0
+N	recipe:transpose-axis-order:axisCounts	9	22	3	8	7	minus	0
+P	recipe:transpose-axis-order:checkedUnit	13	2	
+T	recipe:transpose-axis-order:checkedUnit	5	0	0	0
+T	recipe:transpose-axis-order:checkedUnit	2	0	1	1
+T	recipe:transpose-axis-order:checkedUnit	1	3	2	3
+T	recipe:transpose-axis-order:checkedUnit	1	4	3	9
+T	recipe:transpose-axis-order:checkedUnit	3	12	0	15
+T	recipe:transpose-axis-order:checkedUnit	2	0	4	22
+T	recipe:transpose-axis-order:checkedUnit	1	25	5	33
+T	recipe:transpose-axis-order:checkedUnit	2	0	6	38
+T	recipe:transpose-axis-order:checkedUnit	6	0	0	39
+T	recipe:transpose-axis-order:checkedUnit	1	46	7	41
+T	recipe:transpose-axis-order:checkedUnit	2	0	8	48
+N	recipe:transpose-axis-order:checkedUnit	1	11	0	1	0	1	0
+N	recipe:transpose-axis-order:checkedUnit	2	3	0	0	0	minus	0
+N	recipe:transpose-axis-order:checkedUnit	3	4	0	0	0	times	3
+N	recipe:transpose-axis-order:checkedUnit	4	58	0	0	0	axisCounts	0
+N	recipe:transpose-axis-order:checkedUnit	5	25	0	0	0	less	0
+N	recipe:transpose-axis-order:checkedUnit	6	11	1	1	0	2	0
+N	recipe:transpose-axis-order:checkedUnit	7	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:checkedUnit	8	11	2	1	0	1	0
+N	recipe:transpose-axis-order:checkedUnit	9	22	5	4	6	less	0
+N	recipe:transpose-axis-order:checkedUnit	10	12	3	0	0	insert	0
+N	recipe:transpose-axis-order:checkedUnit	11	21	10	9	0	insert	0
+N	recipe:transpose-axis-order:checkedUnit	12	22	2	1	11	minus	0
+N	recipe:transpose-axis-order:checkedUnit	13	22	7	12	8	gather	0
+L	recipe:transpose-axis-order:checkedUnit	0	0	1	4607182418800017408
+L	recipe:transpose-axis-order:checkedUnit	1	1	2	4611686018427387904
+L	recipe:transpose-axis-order:checkedUnit	2	0	1	4607182418800017408
+P	recipe:transpose-axis-order:remaining	8	2	
+T	recipe:transpose-axis-order:remaining	2	0	1	0
+T	recipe:transpose-axis-order:remaining	1	3	2	10
+T	recipe:transpose-axis-order:remaining	1	47	3	16
+T	recipe:transpose-axis-order:remaining	1	41	4	21
+T	recipe:transpose-axis-order:remaining	2	0	5	27
+N	recipe:transpose-axis-order:remaining	1	58	0	0	0	axisCount	0
+N	recipe:transpose-axis-order:remaining	2	3	0	0	0	minus	0
+N	recipe:transpose-axis-order:remaining	3	47	0	0	0	head	1
+N	recipe:transpose-axis-order:remaining	4	41	0	0	0	shape	1
+N	recipe:transpose-axis-order:remaining	5	58	0	0	0	normalAxes	0
+N	recipe:transpose-axis-order:remaining	6	21	4	5	0	shape	0
+N	recipe:transpose-axis-order:remaining	7	21	3	6	0	head	0
+N	recipe:transpose-axis-order:remaining	8	22	2	1	7	minus	0
+P	recipe:transpose-axis-order:keepOrder	6	2	
+T	recipe:transpose-axis-order:keepOrder	1	82	1	0
+T	recipe:transpose-axis-order:keepOrder	2	0	2	14
+T	recipe:transpose-axis-order:keepOrder	1	25	3	16
+T	recipe:transpose-axis-order:keepOrder	2	0	4	21
+N	recipe:transpose-axis-order:keepOrder	1	82	0	0	0	numpy.argsort	0
+N	recipe:transpose-axis-order:keepOrder	2	11	0	1	0	0	0
+N	recipe:transpose-axis-order:keepOrder	3	25	0	0	0	less	0
+N	recipe:transpose-axis-order:keepOrder	4	58	0	0	0	axisCounts	0
+N	recipe:transpose-axis-order:keepOrder	5	22	3	2	4	less	0
+N	recipe:transpose-axis-order:keepOrder	6	21	1	5	0	numpy.argsort	0
+L	recipe:transpose-axis-order:keepOrder	0	0	0	0
+P	recipe:transpose-axis-order:axisOrder	12	2	
+T	recipe:transpose-axis-order:axisOrder	5	0	0	0
+T	recipe:transpose-axis-order:axisOrder	5	0	0	1
+T	recipe:transpose-axis-order:axisOrder	1	42	1	2
+T	recipe:transpose-axis-order:axisOrder	5	0	0	7
+T	recipe:transpose-axis-order:axisOrder	2	0	2	8
+T	recipe:transpose-axis-order:axisOrder	1	4	3	18
+T	recipe:transpose-axis-order:axisOrder	2	0	4	24
+T	recipe:transpose-axis-order:axisOrder	6	0	0	35
+T	recipe:transpose-axis-order:axisOrder	6	0	0	36
+T	recipe:transpose-axis-order:axisOrder	1	46	5	38
+T	recipe:transpose-axis-order:axisOrder	2	0	6	45
+T	recipe:transpose-axis-order:axisOrder	6	0	0	54
+T	recipe:transpose-axis-order:axisOrder	1	43	7	56
+T	recipe:transpose-axis-order:axisOrder	2	0	8	63
+N	recipe:transpose-axis-order:axisOrder	1	42	0	0	0	iota	0
+N	recipe:transpose-axis-order:axisOrder	2	58	0	0	0	remaining	0
+N	recipe:transpose-axis-order:axisOrder	3	4	0	0	0	times	3
+N	recipe:transpose-axis-order:axisOrder	4	58	0	0	0	checkedUnit	0
+N	recipe:transpose-axis-order:axisOrder	5	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:axisOrder	6	58	0	0	0	keepOrder	0
+N	recipe:transpose-axis-order:axisOrder	7	43	0	0	0	append	2
+N	recipe:transpose-axis-order:axisOrder	8	58	0	0	0	normalAxes	0
+N	recipe:transpose-axis-order:axisOrder	9	22	3	2	4	times	0
+N	recipe:transpose-axis-order:axisOrder	10	21	1	9	0	iota	0
+N	recipe:transpose-axis-order:axisOrder	11	22	5	10	6	gather	0
+N	recipe:transpose-axis-order:axisOrder	12	22	7	11	8	append	0
+P	recipe:transpose-axis-order:outShape	4	2	
+T	recipe:transpose-axis-order:outShape	2	0	1	0
+T	recipe:transpose-axis-order:outShape	1	46	2	10
+T	recipe:transpose-axis-order:outShape	2	0	3	17
+N	recipe:transpose-axis-order:outShape	1	58	0	0	0	axisOrder	0
+N	recipe:transpose-axis-order:outShape	2	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:outShape	3	58	0	0	0	sourceShape	0
+N	recipe:transpose-axis-order:outShape	4	22	2	1	3	gather	0
+P	recipe:transpose-axis-order:nonempty	7	2	
+T	recipe:transpose-axis-order:nonempty	1	4	1	0
+T	recipe:transpose-axis-order:nonempty	3	12	0	6
+T	recipe:transpose-axis-order:nonempty	2	0	2	13
+T	recipe:transpose-axis-order:nonempty	1	25	3	15
+T	recipe:transpose-axis-order:nonempty	2	0	4	20
+N	recipe:transpose-axis-order:nonempty	1	4	0	0	0	times	3
+N	recipe:transpose-axis-order:nonempty	2	11	0	1	0	0	0
+N	recipe:transpose-axis-order:nonempty	3	25	0	0	0	less	0
+N	recipe:transpose-axis-order:nonempty	4	58	0	0	0	sourceShape	0
+N	recipe:transpose-axis-order:nonempty	5	22	3	2	4	less	0
+N	recipe:transpose-axis-order:nonempty	6	12	1	0	0	insert	0
+N	recipe:transpose-axis-order:nonempty	7	21	6	5	0	insert	0
+L	recipe:transpose-axis-order:nonempty	0	0	0	0
+P	recipe:transpose-axis-order:safeSource	4	2	
+T	recipe:transpose-axis-order:safeSource	2	0	1	0
+T	recipe:transpose-axis-order:safeSource	1	4	2	12
+T	recipe:transpose-axis-order:safeSource	2	0	3	18
+N	recipe:transpose-axis-order:safeSource	1	58	0	0	0	sourceShape	0
+N	recipe:transpose-axis-order:safeSource	2	4	0	0	0	times	3
+N	recipe:transpose-axis-order:safeSource	3	58	0	0	0	nonempty	0
+N	recipe:transpose-axis-order:safeSource	4	22	2	1	3	times	0
+P	recipe:transpose-axis-order:safeOut	4	2	
+T	recipe:transpose-axis-order:safeOut	2	0	1	0
+T	recipe:transpose-axis-order:safeOut	1	4	2	9
+T	recipe:transpose-axis-order:safeOut	2	0	3	15
+N	recipe:transpose-axis-order:safeOut	1	58	0	0	0	outShape	0
+N	recipe:transpose-axis-order:safeOut	2	4	0	0	0	times	3
+N	recipe:transpose-axis-order:safeOut	3	58	0	0	0	nonempty	0
+N	recipe:transpose-axis-order:safeOut	4	22	2	1	3	times	0
+P	recipe:transpose-axis-order:sourceStrides	12	2	
+T	recipe:transpose-axis-order:sourceStrides	1	49	1	0
+T	recipe:transpose-axis-order:sourceStrides	1	51	2	7
+T	recipe:transpose-axis-order:sourceStrides	1	69	3	15
+T	recipe:transpose-axis-order:sourceStrides	1	51	4	29
+T	recipe:transpose-axis-order:sourceStrides	5	0	0	37
+T	recipe:transpose-axis-order:sourceStrides	2	0	5	38
+T	recipe:transpose-axis-order:sourceStrides	1	43	6	49
+T	recipe:transpose-axis-order:sourceStrides	2	0	7	56
+T	recipe:transpose-axis-order:sourceStrides	6	0	0	67
+N	recipe:transpose-axis-order:sourceStrides	1	49	0	0	0	behead	1
+N	recipe:transpose-axis-order:sourceStrides	2	51	0	0	0	reverse	1
+N	recipe:transpose-axis-order:sourceStrides	3	69	0	0	0	numpy.cumprod	0
+N	recipe:transpose-axis-order:sourceStrides	4	51	0	0	0	reverse	1
+N	recipe:transpose-axis-order:sourceStrides	5	58	0	0	0	safeSource	0
+N	recipe:transpose-axis-order:sourceStrides	6	43	0	0	0	append	2
+N	recipe:transpose-axis-order:sourceStrides	7	58	0	0	0	checkedUnit	0
+N	recipe:transpose-axis-order:sourceStrides	8	22	6	5	7	append	0
+N	recipe:transpose-axis-order:sourceStrides	9	21	4	8	0	reverse	0
+N	recipe:transpose-axis-order:sourceStrides	10	21	3	9	0	numpy.cumprod	0
+N	recipe:transpose-axis-order:sourceStrides	11	21	2	10	0	reverse	0
+N	recipe:transpose-axis-order:sourceStrides	12	21	1	11	0	behead	0
+P	recipe:transpose-axis-order:digitSteps	4	2	
+T	recipe:transpose-axis-order:digitSteps	2	0	1	0
+T	recipe:transpose-axis-order:digitSteps	1	46	2	10
+T	recipe:transpose-axis-order:digitSteps	2	0	3	17
+N	recipe:transpose-axis-order:digitSteps	1	58	0	0	0	axisOrder	0
+N	recipe:transpose-axis-order:digitSteps	2	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:digitSteps	3	58	0	0	0	sourceStrides	0
+N	recipe:transpose-axis-order:digitSteps	4	22	2	1	3	gather	0
+P	recipe:transpose-axis-order:controls	10	2	
+T	recipe:transpose-axis-order:controls	5	0	0	0
+T	recipe:transpose-axis-order:controls	2	0	1	1
+T	recipe:transpose-axis-order:controls	1	44	2	9
+T	recipe:transpose-axis-order:controls	2	0	3	16
+T	recipe:transpose-axis-order:controls	6	0	0	26
+T	recipe:transpose-axis-order:controls	1	43	4	28
+T	recipe:transpose-axis-order:controls	5	0	0	35
+T	recipe:transpose-axis-order:controls	2	0	5	36
+T	recipe:transpose-axis-order:controls	1	44	6	38
+T	recipe:transpose-axis-order:controls	2	0	7	45
+T	recipe:transpose-axis-order:controls	6	0	0	46
+N	recipe:transpose-axis-order:controls	1	58	0	0	0	safeOut	0
+N	recipe:transpose-axis-order:controls	2	44	0	0	0	stitch	0
+N	recipe:transpose-axis-order:controls	3	58	0	0	0	digitSteps	0
+N	recipe:transpose-axis-order:controls	4	43	0	0	0	append	2
+N	recipe:transpose-axis-order:controls	5	11	0	1	0	0	0
+N	recipe:transpose-axis-order:controls	6	44	0	0	0	stitch	0
+N	recipe:transpose-axis-order:controls	7	11	1	1	0	0	0
+N	recipe:transpose-axis-order:controls	8	22	6	5	7	stitch	0
+N	recipe:transpose-axis-order:controls	9	22	2	1	3	stitch	0
+N	recipe:transpose-axis-order:controls	10	22	4	9	8	append	0
+L	recipe:transpose-axis-order:controls	0	0	0	0
+L	recipe:transpose-axis-order:controls	1	0	0	0
+P	recipe:transpose-axis-order:sourceIndices	34	2	
+T	recipe:transpose-axis-order:sourceIndices	1	43	1	0
+T	recipe:transpose-axis-order:sourceIndices	1	47	2	6
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	11
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	12
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	13
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	14
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	15
+T	recipe:transpose-axis-order:sourceIndices	2	0	3	16
+T	recipe:transpose-axis-order:sourceIndices	4	15	0	18
+T	recipe:transpose-axis-order:sourceIndices	1	43	4	23
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	29
+T	recipe:transpose-axis-order:sourceIndices	4	13	0	31
+T	recipe:transpose-axis-order:sourceIndices	1	41	5	34
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	39
+T	recipe:transpose-axis-order:sourceIndices	1	41	6	41
+T	recipe:transpose-axis-order:sourceIndices	1	0	7	49
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	54
+T	recipe:transpose-axis-order:sourceIndices	4	13	0	56
+T	recipe:transpose-axis-order:sourceIndices	1	43	8	59
+T	recipe:transpose-axis-order:sourceIndices	4	13	0	65
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	68
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	69
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	70
+T	recipe:transpose-axis-order:sourceIndices	1	42	9	71
+T	recipe:transpose-axis-order:sourceIndices	4	13	0	76
+T	recipe:transpose-axis-order:sourceIndices	1	47	10	79
+T	recipe:transpose-axis-order:sourceIndices	4	13	0	84
+T	recipe:transpose-axis-order:sourceIndices	1	1	11	87
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	91
+T	recipe:transpose-axis-order:sourceIndices	1	4	12	93
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	99
+T	recipe:transpose-axis-order:sourceIndices	1	48	13	100
+T	recipe:transpose-axis-order:sourceIndices	4	13	0	105
+T	recipe:transpose-axis-order:sourceIndices	1	1	14	108
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	112
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	113
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	115
+T	recipe:transpose-axis-order:sourceIndices	1	2	15	116
+T	recipe:transpose-axis-order:sourceIndices	3	12	0	121
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	126
+T	recipe:transpose-axis-order:sourceIndices	5	0	0	128
+T	recipe:transpose-axis-order:sourceIndices	1	47	16	129
+T	recipe:transpose-axis-order:sourceIndices	4	13	0	134
+T	recipe:transpose-axis-order:sourceIndices	1	0	17	137
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	142
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	143
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	144
+T	recipe:transpose-axis-order:sourceIndices	3	12	0	146
+T	recipe:transpose-axis-order:sourceIndices	6	0	0	152
+T	recipe:transpose-axis-order:sourceIndices	2	0	18	154
+N	recipe:transpose-axis-order:sourceIndices	1	43	0	0	0	ravel	1
+N	recipe:transpose-axis-order:sourceIndices	2	47	0	0	0	head	1
+N	recipe:transpose-axis-order:sourceIndices	3	11	0	1	0	1	0
+N	recipe:transpose-axis-order:sourceIndices	4	43	0	0	0	append	2
+N	recipe:transpose-axis-order:sourceIndices	5	41	0	0	0	shape	1
+N	recipe:transpose-axis-order:sourceIndices	6	41	0	0	0	reshape	2
+N	recipe:transpose-axis-order:sourceIndices	7	0	0	0	0	right	0
+N	recipe:transpose-axis-order:sourceIndices	8	43	0	0	0	ravel	1
+N	recipe:transpose-axis-order:sourceIndices	9	42	0	0	0	iota	0
+N	recipe:transpose-axis-order:sourceIndices	10	47	0	0	0	head	1
+N	recipe:transpose-axis-order:sourceIndices	11	1	0	0	0	left	0
+N	recipe:transpose-axis-order:sourceIndices	12	4	0	0	0	times	3
+N	recipe:transpose-axis-order:sourceIndices	13	48	0	0	0	tail	0
+N	recipe:transpose-axis-order:sourceIndices	14	1	0	0	0	left	0
+N	recipe:transpose-axis-order:sourceIndices	15	2	0	0	0	plus	0
+N	recipe:transpose-axis-order:sourceIndices	16	47	0	0	0	head	1
+N	recipe:transpose-axis-order:sourceIndices	17	0	0	0	0	right	0
+N	recipe:transpose-axis-order:sourceIndices	18	58	0	0	0	controls	0
+N	recipe:transpose-axis-order:sourceIndices	19	13	16	17	0	of	0
+N	recipe:transpose-axis-order:sourceIndices	20	12	15	0	0	table	0
+N	recipe:transpose-axis-order:sourceIndices	21	13	13	14	0	of	0
+N	recipe:transpose-axis-order:sourceIndices	22	13	9	10	0	of	0
+N	recipe:transpose-axis-order:sourceIndices	23	13	22	11	0	of	0
+N	recipe:transpose-axis-order:sourceIndices	24	17	23	12	21	of	0
+N	recipe:transpose-axis-order:sourceIndices	25	17	24	20	19	of	0
+N	recipe:transpose-axis-order:sourceIndices	26	18	3	4	0	bind	0
+N	recipe:transpose-axis-order:sourceIndices	27	13	26	5	0	of	0
+N	recipe:transpose-axis-order:sourceIndices	28	17	27	6	7	of	0
+N	recipe:transpose-axis-order:sourceIndices	29	13	28	8	0	of	0
+N	recipe:transpose-axis-order:sourceIndices	30	13	29	25	0	of	0
+N	recipe:transpose-axis-order:sourceIndices	31	12	30	0	0	insert	0
+N	recipe:transpose-axis-order:sourceIndices	32	21	31	18	0	insert	0
+N	recipe:transpose-axis-order:sourceIndices	33	21	2	32	0	head	0
+N	recipe:transpose-axis-order:sourceIndices	34	21	1	33	0	ravel	0
+L	recipe:transpose-axis-order:sourceIndices	0	0	1	4607182418800017408
+P	recipe:transpose-axis-order:derived	9	2	
+T	recipe:transpose-axis-order:derived	2	0	1	0
+T	recipe:transpose-axis-order:derived	1	41	2	9
+T	recipe:transpose-axis-order:derived	2	0	3	17
+T	recipe:transpose-axis-order:derived	1	46	4	31
+T	recipe:transpose-axis-order:derived	1	43	5	38
+T	recipe:transpose-axis-order:derived	2	0	6	44
+N	recipe:transpose-axis-order:derived	1	58	0	0	0	outShape	0
+N	recipe:transpose-axis-order:derived	2	41	0	0	0	reshape	2
+N	recipe:transpose-axis-order:derived	3	58	0	0	0	sourceIndices	0
+N	recipe:transpose-axis-order:derived	4	46	0	0	0	gather	0
+N	recipe:transpose-axis-order:derived	5	43	0	0	0	ravel	1
+N	recipe:transpose-axis-order:derived	6	58	0	0	0	source	0
+N	recipe:transpose-axis-order:derived	7	21	5	6	0	ravel	0
+N	recipe:transpose-axis-order:derived	8	22	4	3	7	gather	0
+N	recipe:transpose-axis-order:derived	9	22	2	1	8	reshape	0
+P	adapter:transpose-axis-order	3	1	
+T	adapter:transpose-axis-order	1	0	1	0
+T	adapter:transpose-axis-order	4	53	0	6
+T	adapter:transpose-axis-order	2	0	2	11
+N	adapter:transpose-axis-order	1	0	0	0	0	right	0
+N	adapter:transpose-axis-order	2	11	0	3	0	_	0
+N	adapter:transpose-axis-order	3	53	1	2	0	rank	0
+L	adapter:transpose-axis-order	0	2	0	9218868437227405312
+L	adapter:transpose-axis-order	1	0	1	4607182418800017408
+L	adapter:transpose-axis-order	2	2	0	9218868437227405312
+P	recipe:transpose-positions:sourceShape	3	2	
+T	recipe:transpose-positions:sourceShape	1	41	1	0
+T	recipe:transpose-positions:sourceShape	2	0	2	6
+N	recipe:transpose-positions:sourceShape	1	41	0	0	0	shape	1
+N	recipe:transpose-positions:sourceShape	2	58	0	0	0	source	0
+N	recipe:transpose-positions:sourceShape	3	21	1	2	0	shape	0
+P	recipe:transpose-positions:axisCount	5	2	
+T	recipe:transpose-positions:axisCount	1	47	1	0
+T	recipe:transpose-positions:axisCount	1	41	2	5
+T	recipe:transpose-positions:axisCount	2	0	3	11
+N	recipe:transpose-positions:axisCount	1	47	0	0	0	head	1
+N	recipe:transpose-positions:axisCount	2	41	0	0	0	shape	1
+N	recipe:transpose-positions:axisCount	3	58	0	0	0	sourceShape	0
+N	recipe:transpose-positions:axisCount	4	21	2	3	0	shape	0
+N	recipe:transpose-positions:axisCount	5	21	1	4	0	head	0
+P	recipe:transpose-positions:axisRange	3	2	
+T	recipe:transpose-positions:axisRange	1	42	1	0
+T	recipe:transpose-positions:axisRange	2	0	2	5
+N	recipe:transpose-positions:axisRange	1	42	0	0	0	iota	0
+N	recipe:transpose-positions:axisRange	2	58	0	0	0	axisCount	0
+N	recipe:transpose-positions:axisRange	3	21	1	2	0	iota	0
+P	recipe:transpose-positions:normalAxes	6	2	
+T	recipe:transpose-positions:normalAxes	5	0	0	0
+T	recipe:transpose-positions:normalAxes	1	43	1	1
+T	recipe:transpose-positions:normalAxes	2	0	2	7
+T	recipe:transpose-positions:normalAxes	6	0	0	11
+T	recipe:transpose-positions:normalAxes	1	46	3	13
+T	recipe:transpose-positions:normalAxes	2	0	4	20
+N	recipe:transpose-positions:normalAxes	1	43	0	0	0	ravel	1
+N	recipe:transpose-positions:normalAxes	2	58	0	0	0	axes	0
+N	recipe:transpose-positions:normalAxes	3	46	0	0	0	gather	0
+N	recipe:transpose-positions:normalAxes	4	58	0	0	0	axisRange	0
+N	recipe:transpose-positions:normalAxes	5	21	1	2	0	ravel	0
+N	recipe:transpose-positions:normalAxes	6	22	3	5	4	gather	0
+P	recipe:transpose-positions:boundaries	4	2	
+T	recipe:transpose-positions:boundaries	2	0	1	0
+T	recipe:transpose-positions:boundaries	1	43	2	10
+T	recipe:transpose-positions:boundaries	2	0	3	17
+N	recipe:transpose-positions:boundaries	1	58	0	0	0	axisRange	0
+N	recipe:transpose-positions:boundaries	2	43	0	0	0	append	2
+N	recipe:transpose-positions:boundaries	3	58	0	0	0	axisCount	0
+N	recipe:transpose-positions:boundaries	4	22	2	1	3	append	0
+P	recipe:transpose-positions:positions	8	2	
+T	recipe:transpose-positions:positions	1	82	1	0
+T	recipe:transpose-positions:positions	1	82	2	14
+T	recipe:transpose-positions:positions	2	0	3	28
+T	recipe:transpose-positions:positions	1	43	4	39
+T	recipe:transpose-positions:positions	2	0	5	46
+N	recipe:transpose-positions:positions	1	82	0	0	0	numpy.argsort	0
+N	recipe:transpose-positions:positions	2	82	0	0	0	numpy.argsort	0
+N	recipe:transpose-positions:positions	3	58	0	0	0	boundaries	0
+N	recipe:transpose-positions:positions	4	43	0	0	0	append	2
+N	recipe:transpose-positions:positions	5	58	0	0	0	normalAxes	0
+N	recipe:transpose-positions:positions	6	22	4	3	5	append	0
+N	recipe:transpose-positions:positions	7	21	2	6	0	numpy.argsort	0
+N	recipe:transpose-positions:positions	8	21	1	7	0	numpy.argsort	0
+P	recipe:transpose-positions:starts	7	2	
+T	recipe:transpose-positions:starts	5	0	0	0
+T	recipe:transpose-positions:starts	2	0	1	1
+T	recipe:transpose-positions:starts	1	46	2	12
+T	recipe:transpose-positions:starts	2	0	3	19
+T	recipe:transpose-positions:starts	6	0	0	28
+T	recipe:transpose-positions:starts	1	3	4	30
+T	recipe:transpose-positions:starts	2	0	5	36
+N	recipe:transpose-positions:starts	1	58	0	0	0	boundaries	0
+N	recipe:transpose-positions:starts	2	46	0	0	0	gather	0
+N	recipe:transpose-positions:starts	3	58	0	0	0	positions	0
+N	recipe:transpose-positions:starts	4	3	0	0	0	minus	0
+N	recipe:transpose-positions:starts	5	58	0	0	0	boundaries	0
+N	recipe:transpose-positions:starts	6	22	2	1	3	gather	0
+N	recipe:transpose-positions:starts	7	22	4	6	5	minus	0
+P	recipe:transpose-positions:axisCounts	9	2	
+T	recipe:transpose-positions:axisCounts	5	0	0	0
+T	recipe:transpose-positions:axisCounts	1	49	1	1
+T	recipe:transpose-positions:axisCounts	2	0	2	8
+T	recipe:transpose-positions:axisCounts	6	0	0	14
+T	recipe:transpose-positions:axisCounts	1	3	3	16
+T	recipe:transpose-positions:axisCounts	5	0	0	22
+T	recipe:transpose-positions:axisCounts	2	0	4	23
+T	recipe:transpose-positions:axisCounts	1	46	5	33
+T	recipe:transpose-positions:axisCounts	2	0	6	40
+T	recipe:transpose-positions:axisCounts	6	0	0	46
+N	recipe:transpose-positions:axisCounts	1	49	0	0	0	behead	1
+N	recipe:transpose-positions:axisCounts	2	58	0	0	0	starts	0
+N	recipe:transpose-positions:axisCounts	3	3	0	0	0	minus	0
+N	recipe:transpose-positions:axisCounts	4	58	0	0	0	axisRange	0
+N	recipe:transpose-positions:axisCounts	5	46	0	0	0	gather	0
+N	recipe:transpose-positions:axisCounts	6	58	0	0	0	starts	0
+N	recipe:transpose-positions:axisCounts	7	22	5	4	6	gather	0
+N	recipe:transpose-positions:axisCounts	8	21	1	2	0	behead	0
+N	recipe:transpose-positions:axisCounts	9	22	3	8	7	minus	0
+P	recipe:transpose-positions:checkedUnit	10	2	
+T	recipe:transpose-positions:checkedUnit	5	0	0	0
+T	recipe:transpose-positions:checkedUnit	1	2	1	1
+T	recipe:transpose-positions:checkedUnit	3	12	0	6
+T	recipe:transpose-positions:checkedUnit	2	0	2	13
+T	recipe:transpose-positions:checkedUnit	1	25	3	15
+T	recipe:transpose-positions:checkedUnit	2	0	4	20
+T	recipe:transpose-positions:checkedUnit	6	0	0	30
+T	recipe:transpose-positions:checkedUnit	1	46	5	32
+T	recipe:transpose-positions:checkedUnit	2	0	6	39
+N	recipe:transpose-positions:checkedUnit	1	2	0	0	0	plus	0
+N	recipe:transpose-positions:checkedUnit	2	11	0	1	0	1	0
+N	recipe:transpose-positions:checkedUnit	3	25	0	0	0	less	0
+N	recipe:transpose-positions:checkedUnit	4	58	0	0	0	axisCounts	0
+N	recipe:transpose-positions:checkedUnit	5	46	0	0	0	gather	0
+N	recipe:transpose-positions:checkedUnit	6	11	1	1	0	1	0
+N	recipe:transpose-positions:checkedUnit	7	22	3	2	4	less	0
+N	recipe:transpose-positions:checkedUnit	8	12	1	0	0	insert	0
+N	recipe:transpose-positions:checkedUnit	9	21	8	7	0	insert	0
+N	recipe:transpose-positions:checkedUnit	10	22	5	9	6	gather	0
+L	recipe:transpose-positions:checkedUnit	0	0	1	4607182418800017408
+L	recipe:transpose-positions:checkedUnit	1	0	1	4607182418800017408
+P	recipe:transpose-positions:remaining	8	2	
+T	recipe:transpose-positions:remaining	2	0	1	0
+T	recipe:transpose-positions:remaining	1	3	2	10
+T	recipe:transpose-positions:remaining	1	47	3	16
+T	recipe:transpose-positions:remaining	1	41	4	21
+T	recipe:transpose-positions:remaining	2	0	5	27
+N	recipe:transpose-positions:remaining	1	58	0	0	0	axisCount	0
+N	recipe:transpose-positions:remaining	2	3	0	0	0	minus	0
+N	recipe:transpose-positions:remaining	3	47	0	0	0	head	1
+N	recipe:transpose-positions:remaining	4	41	0	0	0	shape	1
+N	recipe:transpose-positions:remaining	5	58	0	0	0	normalAxes	0
+N	recipe:transpose-positions:remaining	6	21	4	5	0	shape	0
+N	recipe:transpose-positions:remaining	7	21	3	6	0	head	0
+N	recipe:transpose-positions:remaining	8	22	2	1	7	minus	0
+P	recipe:transpose-positions:keepOrder	6	2	
+T	recipe:transpose-positions:keepOrder	1	82	1	0
+T	recipe:transpose-positions:keepOrder	2	0	2	14
+T	recipe:transpose-positions:keepOrder	1	25	3	16
+T	recipe:transpose-positions:keepOrder	2	0	4	21
+N	recipe:transpose-positions:keepOrder	1	82	0	0	0	numpy.argsort	0
+N	recipe:transpose-positions:keepOrder	2	11	0	1	0	0	0
+N	recipe:transpose-positions:keepOrder	3	25	0	0	0	less	0
+N	recipe:transpose-positions:keepOrder	4	58	0	0	0	axisCounts	0
+N	recipe:transpose-positions:keepOrder	5	22	3	2	4	less	0
+N	recipe:transpose-positions:keepOrder	6	21	1	5	0	numpy.argsort	0
+L	recipe:transpose-positions:keepOrder	0	0	0	0
+P	recipe:transpose-positions:axisOrder	12	2	
+T	recipe:transpose-positions:axisOrder	5	0	0	0
+T	recipe:transpose-positions:axisOrder	5	0	0	1
+T	recipe:transpose-positions:axisOrder	1	42	1	2
+T	recipe:transpose-positions:axisOrder	5	0	0	7
+T	recipe:transpose-positions:axisOrder	2	0	2	8
+T	recipe:transpose-positions:axisOrder	1	4	3	18
+T	recipe:transpose-positions:axisOrder	2	0	4	24
+T	recipe:transpose-positions:axisOrder	6	0	0	35
+T	recipe:transpose-positions:axisOrder	6	0	0	36
+T	recipe:transpose-positions:axisOrder	1	46	5	38
+T	recipe:transpose-positions:axisOrder	2	0	6	45
+T	recipe:transpose-positions:axisOrder	6	0	0	54
+T	recipe:transpose-positions:axisOrder	1	43	7	56
+T	recipe:transpose-positions:axisOrder	2	0	8	63
+N	recipe:transpose-positions:axisOrder	1	42	0	0	0	iota	0
+N	recipe:transpose-positions:axisOrder	2	58	0	0	0	remaining	0
+N	recipe:transpose-positions:axisOrder	3	4	0	0	0	times	3
+N	recipe:transpose-positions:axisOrder	4	58	0	0	0	checkedUnit	0
+N	recipe:transpose-positions:axisOrder	5	46	0	0	0	gather	0
+N	recipe:transpose-positions:axisOrder	6	58	0	0	0	keepOrder	0
+N	recipe:transpose-positions:axisOrder	7	43	0	0	0	append	2
+N	recipe:transpose-positions:axisOrder	8	58	0	0	0	normalAxes	0
+N	recipe:transpose-positions:axisOrder	9	22	3	2	4	times	0
+N	recipe:transpose-positions:axisOrder	10	21	1	9	0	iota	0
+N	recipe:transpose-positions:axisOrder	11	22	5	10	6	gather	0
+N	recipe:transpose-positions:axisOrder	12	22	7	11	8	append	0
+P	recipe:transpose-positions:outShape	4	2	
+T	recipe:transpose-positions:outShape	2	0	1	0
+T	recipe:transpose-positions:outShape	1	46	2	10
+T	recipe:transpose-positions:outShape	2	0	3	17
+N	recipe:transpose-positions:outShape	1	58	0	0	0	axisOrder	0
+N	recipe:transpose-positions:outShape	2	46	0	0	0	gather	0
+N	recipe:transpose-positions:outShape	3	58	0	0	0	sourceShape	0
+N	recipe:transpose-positions:outShape	4	22	2	1	3	gather	0
+P	recipe:transpose-positions:nonempty	7	2	
+T	recipe:transpose-positions:nonempty	1	4	1	0
+T	recipe:transpose-positions:nonempty	3	12	0	6
+T	recipe:transpose-positions:nonempty	2	0	2	13
+T	recipe:transpose-positions:nonempty	1	25	3	15
+T	recipe:transpose-positions:nonempty	2	0	4	20
+N	recipe:transpose-positions:nonempty	1	4	0	0	0	times	3
+N	recipe:transpose-positions:nonempty	2	11	0	1	0	0	0
+N	recipe:transpose-positions:nonempty	3	25	0	0	0	less	0
+N	recipe:transpose-positions:nonempty	4	58	0	0	0	sourceShape	0
+N	recipe:transpose-positions:nonempty	5	22	3	2	4	less	0
+N	recipe:transpose-positions:nonempty	6	12	1	0	0	insert	0
+N	recipe:transpose-positions:nonempty	7	21	6	5	0	insert	0
+L	recipe:transpose-positions:nonempty	0	0	0	0
+P	recipe:transpose-positions:safeSource	4	2	
+T	recipe:transpose-positions:safeSource	2	0	1	0
+T	recipe:transpose-positions:safeSource	1	4	2	12
+T	recipe:transpose-positions:safeSource	2	0	3	18
+N	recipe:transpose-positions:safeSource	1	58	0	0	0	sourceShape	0
+N	recipe:transpose-positions:safeSource	2	4	0	0	0	times	3
+N	recipe:transpose-positions:safeSource	3	58	0	0	0	nonempty	0
+N	recipe:transpose-positions:safeSource	4	22	2	1	3	times	0
+P	recipe:transpose-positions:safeOut	4	2	
+T	recipe:transpose-positions:safeOut	2	0	1	0
+T	recipe:transpose-positions:safeOut	1	4	2	9
+T	recipe:transpose-positions:safeOut	2	0	3	15
+N	recipe:transpose-positions:safeOut	1	58	0	0	0	outShape	0
+N	recipe:transpose-positions:safeOut	2	4	0	0	0	times	3
+N	recipe:transpose-positions:safeOut	3	58	0	0	0	nonempty	0
+N	recipe:transpose-positions:safeOut	4	22	2	1	3	times	0
+P	recipe:transpose-positions:sourceStrides	12	2	
+T	recipe:transpose-positions:sourceStrides	1	49	1	0
+T	recipe:transpose-positions:sourceStrides	1	51	2	7
+T	recipe:transpose-positions:sourceStrides	1	69	3	15
+T	recipe:transpose-positions:sourceStrides	1	51	4	29
+T	recipe:transpose-positions:sourceStrides	5	0	0	37
+T	recipe:transpose-positions:sourceStrides	2	0	5	38
+T	recipe:transpose-positions:sourceStrides	1	43	6	49
+T	recipe:transpose-positions:sourceStrides	2	0	7	56
+T	recipe:transpose-positions:sourceStrides	6	0	0	67
+N	recipe:transpose-positions:sourceStrides	1	49	0	0	0	behead	1
+N	recipe:transpose-positions:sourceStrides	2	51	0	0	0	reverse	1
+N	recipe:transpose-positions:sourceStrides	3	69	0	0	0	numpy.cumprod	0
+N	recipe:transpose-positions:sourceStrides	4	51	0	0	0	reverse	1
+N	recipe:transpose-positions:sourceStrides	5	58	0	0	0	safeSource	0
+N	recipe:transpose-positions:sourceStrides	6	43	0	0	0	append	2
+N	recipe:transpose-positions:sourceStrides	7	58	0	0	0	checkedUnit	0
+N	recipe:transpose-positions:sourceStrides	8	22	6	5	7	append	0
+N	recipe:transpose-positions:sourceStrides	9	21	4	8	0	reverse	0
+N	recipe:transpose-positions:sourceStrides	10	21	3	9	0	numpy.cumprod	0
+N	recipe:transpose-positions:sourceStrides	11	21	2	10	0	reverse	0
+N	recipe:transpose-positions:sourceStrides	12	21	1	11	0	behead	0
+P	recipe:transpose-positions:digitSteps	4	2	
+T	recipe:transpose-positions:digitSteps	2	0	1	0
+T	recipe:transpose-positions:digitSteps	1	46	2	10
+T	recipe:transpose-positions:digitSteps	2	0	3	17
+N	recipe:transpose-positions:digitSteps	1	58	0	0	0	axisOrder	0
+N	recipe:transpose-positions:digitSteps	2	46	0	0	0	gather	0
+N	recipe:transpose-positions:digitSteps	3	58	0	0	0	sourceStrides	0
+N	recipe:transpose-positions:digitSteps	4	22	2	1	3	gather	0
+P	recipe:transpose-positions:controls	10	2	
+T	recipe:transpose-positions:controls	5	0	0	0
+T	recipe:transpose-positions:controls	2	0	1	1
+T	recipe:transpose-positions:controls	1	44	2	9
+T	recipe:transpose-positions:controls	2	0	3	16
+T	recipe:transpose-positions:controls	6	0	0	26
+T	recipe:transpose-positions:controls	1	43	4	28
+T	recipe:transpose-positions:controls	5	0	0	35
+T	recipe:transpose-positions:controls	2	0	5	36
+T	recipe:transpose-positions:controls	1	44	6	38
+T	recipe:transpose-positions:controls	2	0	7	45
+T	recipe:transpose-positions:controls	6	0	0	46
+N	recipe:transpose-positions:controls	1	58	0	0	0	safeOut	0
+N	recipe:transpose-positions:controls	2	44	0	0	0	stitch	0
+N	recipe:transpose-positions:controls	3	58	0	0	0	digitSteps	0
+N	recipe:transpose-positions:controls	4	43	0	0	0	append	2
+N	recipe:transpose-positions:controls	5	11	0	1	0	0	0
+N	recipe:transpose-positions:controls	6	44	0	0	0	stitch	0
+N	recipe:transpose-positions:controls	7	11	1	1	0	0	0
+N	recipe:transpose-positions:controls	8	22	6	5	7	stitch	0
+N	recipe:transpose-positions:controls	9	22	2	1	3	stitch	0
+N	recipe:transpose-positions:controls	10	22	4	9	8	append	0
+L	recipe:transpose-positions:controls	0	0	0	0
+L	recipe:transpose-positions:controls	1	0	0	0
+P	recipe:transpose-positions:sourceIndices	34	2	
+T	recipe:transpose-positions:sourceIndices	1	43	1	0
+T	recipe:transpose-positions:sourceIndices	1	47	2	6
+T	recipe:transpose-positions:sourceIndices	5	0	0	11
+T	recipe:transpose-positions:sourceIndices	5	0	0	12
+T	recipe:transpose-positions:sourceIndices	5	0	0	13
+T	recipe:transpose-positions:sourceIndices	5	0	0	14
+T	recipe:transpose-positions:sourceIndices	5	0	0	15
+T	recipe:transpose-positions:sourceIndices	2	0	3	16
+T	recipe:transpose-positions:sourceIndices	4	15	0	18
+T	recipe:transpose-positions:sourceIndices	1	43	4	23
+T	recipe:transpose-positions:sourceIndices	6	0	0	29
+T	recipe:transpose-positions:sourceIndices	4	13	0	31
+T	recipe:transpose-positions:sourceIndices	1	41	5	34
+T	recipe:transpose-positions:sourceIndices	6	0	0	39
+T	recipe:transpose-positions:sourceIndices	1	41	6	41
+T	recipe:transpose-positions:sourceIndices	1	0	7	49
+T	recipe:transpose-positions:sourceIndices	6	0	0	54
+T	recipe:transpose-positions:sourceIndices	4	13	0	56
+T	recipe:transpose-positions:sourceIndices	1	43	8	59
+T	recipe:transpose-positions:sourceIndices	4	13	0	65
+T	recipe:transpose-positions:sourceIndices	5	0	0	68
+T	recipe:transpose-positions:sourceIndices	5	0	0	69
+T	recipe:transpose-positions:sourceIndices	5	0	0	70
+T	recipe:transpose-positions:sourceIndices	1	42	9	71
+T	recipe:transpose-positions:sourceIndices	4	13	0	76
+T	recipe:transpose-positions:sourceIndices	1	47	10	79
+T	recipe:transpose-positions:sourceIndices	4	13	0	84
+T	recipe:transpose-positions:sourceIndices	1	1	11	87
+T	recipe:transpose-positions:sourceIndices	6	0	0	91
+T	recipe:transpose-positions:sourceIndices	1	4	12	93
+T	recipe:transpose-positions:sourceIndices	5	0	0	99
+T	recipe:transpose-positions:sourceIndices	1	48	13	100
+T	recipe:transpose-positions:sourceIndices	4	13	0	105
+T	recipe:transpose-positions:sourceIndices	1	1	14	108
+T	recipe:transpose-positions:sourceIndices	6	0	0	112
+T	recipe:transpose-positions:sourceIndices	6	0	0	113
+T	recipe:transpose-positions:sourceIndices	5	0	0	115
+T	recipe:transpose-positions:sourceIndices	1	2	15	116
+T	recipe:transpose-positions:sourceIndices	3	12	0	121
+T	recipe:transpose-positions:sourceIndices	6	0	0	126
+T	recipe:transpose-positions:sourceIndices	5	0	0	128
+T	recipe:transpose-positions:sourceIndices	1	47	16	129
+T	recipe:transpose-positions:sourceIndices	4	13	0	134
+T	recipe:transpose-positions:sourceIndices	1	0	17	137
+T	recipe:transpose-positions:sourceIndices	6	0	0	142
+T	recipe:transpose-positions:sourceIndices	6	0	0	143
+T	recipe:transpose-positions:sourceIndices	6	0	0	144
+T	recipe:transpose-positions:sourceIndices	3	12	0	146
+T	recipe:transpose-positions:sourceIndices	6	0	0	152
+T	recipe:transpose-positions:sourceIndices	2	0	18	154
+N	recipe:transpose-positions:sourceIndices	1	43	0	0	0	ravel	1
+N	recipe:transpose-positions:sourceIndices	2	47	0	0	0	head	1
+N	recipe:transpose-positions:sourceIndices	3	11	0	1	0	1	0
+N	recipe:transpose-positions:sourceIndices	4	43	0	0	0	append	2
+N	recipe:transpose-positions:sourceIndices	5	41	0	0	0	shape	1
+N	recipe:transpose-positions:sourceIndices	6	41	0	0	0	reshape	2
+N	recipe:transpose-positions:sourceIndices	7	0	0	0	0	right	0
+N	recipe:transpose-positions:sourceIndices	8	43	0	0	0	ravel	1
+N	recipe:transpose-positions:sourceIndices	9	42	0	0	0	iota	0
+N	recipe:transpose-positions:sourceIndices	10	47	0	0	0	head	1
+N	recipe:transpose-positions:sourceIndices	11	1	0	0	0	left	0
+N	recipe:transpose-positions:sourceIndices	12	4	0	0	0	times	3
+N	recipe:transpose-positions:sourceIndices	13	48	0	0	0	tail	0
+N	recipe:transpose-positions:sourceIndices	14	1	0	0	0	left	0
+N	recipe:transpose-positions:sourceIndices	15	2	0	0	0	plus	0
+N	recipe:transpose-positions:sourceIndices	16	47	0	0	0	head	1
+N	recipe:transpose-positions:sourceIndices	17	0	0	0	0	right	0
+N	recipe:transpose-positions:sourceIndices	18	58	0	0	0	controls	0
+N	recipe:transpose-positions:sourceIndices	19	13	16	17	0	of	0
+N	recipe:transpose-positions:sourceIndices	20	12	15	0	0	table	0
+N	recipe:transpose-positions:sourceIndices	21	13	13	14	0	of	0
+N	recipe:transpose-positions:sourceIndices	22	13	9	10	0	of	0
+N	recipe:transpose-positions:sourceIndices	23	13	22	11	0	of	0
+N	recipe:transpose-positions:sourceIndices	24	17	23	12	21	of	0
+N	recipe:transpose-positions:sourceIndices	25	17	24	20	19	of	0
+N	recipe:transpose-positions:sourceIndices	26	18	3	4	0	bind	0
+N	recipe:transpose-positions:sourceIndices	27	13	26	5	0	of	0
+N	recipe:transpose-positions:sourceIndices	28	17	27	6	7	of	0
+N	recipe:transpose-positions:sourceIndices	29	13	28	8	0	of	0
+N	recipe:transpose-positions:sourceIndices	30	13	29	25	0	of	0
+N	recipe:transpose-positions:sourceIndices	31	12	30	0	0	insert	0
+N	recipe:transpose-positions:sourceIndices	32	21	31	18	0	insert	0
+N	recipe:transpose-positions:sourceIndices	33	21	2	32	0	head	0
+N	recipe:transpose-positions:sourceIndices	34	21	1	33	0	ravel	0
+L	recipe:transpose-positions:sourceIndices	0	0	1	4607182418800017408
+P	recipe:transpose-positions:derived	9	2	
+T	recipe:transpose-positions:derived	2	0	1	0
+T	recipe:transpose-positions:derived	1	41	2	9
+T	recipe:transpose-positions:derived	2	0	3	17
+T	recipe:transpose-positions:derived	1	46	4	31
+T	recipe:transpose-positions:derived	1	43	5	38
+T	recipe:transpose-positions:derived	2	0	6	44
+N	recipe:transpose-positions:derived	1	58	0	0	0	outShape	0
+N	recipe:transpose-positions:derived	2	41	0	0	0	reshape	2
+N	recipe:transpose-positions:derived	3	58	0	0	0	sourceIndices	0
+N	recipe:transpose-positions:derived	4	46	0	0	0	gather	0
+N	recipe:transpose-positions:derived	5	43	0	0	0	ravel	1
+N	recipe:transpose-positions:derived	6	58	0	0	0	source	0
+N	recipe:transpose-positions:derived	7	21	5	6	0	ravel	0
+N	recipe:transpose-positions:derived	8	22	4	3	7	gather	0
+N	recipe:transpose-positions:derived	9	22	2	1	8	reshape	0
+P	adapter:transpose-positions	3	1	
+T	adapter:transpose-positions	1	0	1	0
+T	adapter:transpose-positions	4	53	0	6
+T	adapter:transpose-positions	2	0	2	11
+N	adapter:transpose-positions	1	0	0	0	0	right	0
+N	adapter:transpose-positions	2	11	0	3	0	_	0
+N	adapter:transpose-positions	3	53	1	2	0	rank	0
+L	adapter:transpose-positions	0	2	0	9218868437227405312
+L	adapter:transpose-positions	1	0	1	4607182418800017408
+L	adapter:transpose-positions	2	2	0	9218868437227405312
 P	recipe:fixed-axis-flipud	2	1	
 T	recipe:fixed-axis-flipud	1	79	2	0
 N	recipe:fixed-axis-flipud	1	11	0	1	0	0	0

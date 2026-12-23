@@ -70,13 +70,15 @@ and the literal 2, going from 23 leaves to **21**, or **23** including
 rank. The axis calculation now sorts two vectors of length
 `rank + 1 + number of controls`. It still takes linear auxiliary space,
 but the combined vector and the offset fold impose size limits.
-This staged trial does not change the pinned selection menu.
+The [ledger](phrase-ledger/README.md) counts all three staged cells.
+The full set of retained leaves already includes both removed leaves.
 
 ## Reproduce
 
 Run from the repository root. The checker verifies that CLI expansion
-agrees with the callable source, bills the stages and uses the existing
-transpose fixtures with the new axis expressions inserted verbatim.
+agrees with the callable source, bills the stages and compares the [typed
+cell](transpose-positions.mojo) with the authored stages. Both axis trials
+run the [same payload and frame checks](transpose_axis_checks.mojo).
 
 ```sh
 B=tests/trials/primitive-basis

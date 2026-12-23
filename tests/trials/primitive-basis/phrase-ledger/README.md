@@ -108,7 +108,7 @@ The older stages remain in the menu and still bill the Bool vector.
 | Mean D | The [mean-specific denominator](../mean-dyad-bounded.md) uses 23 leaves with either zero shape. The complete staged body uses 25 and the denominator rank adds two. The ranked checked-copy mean uses 29 or 28 with constructed zero. | The Float64 result bounds the logical Int64 scan and position sizes on successful native calls. List capacity doubling can exceed signed byte arithmetic. The [split trial](../mean-dyad-bounded.md#splitting-count-conversion-and-skipping-uniform-indices) outside the menu bounds these buffers with 31 ranked leaves. The typed fork applies rank only to the denominator. A single callable source substitution remains open. |
 | Greater D and greater-equal D | `less reflex` and `less_equal reflex` each bill one retained dyadic leaf. The [comparison trial](../comparison-reflect.md) covers direct agreement and shape rejection. | Inline reflection reverses shape diagnostics, changes monadic admission or behavior, and loses the empty-insert identities. Both public dyads remain retained. |
 | Transpose M | One retained NumPy alias on restricted inputs. [Callable packing](../transpose-packed-callable.md) certifies dense monadic evaluation and rank with the same 16 leaves as the staged form. Independent staged gather uses 21. | The unwrapped NumPy alias rejects rank 65 and some huge empty shapes. Packing adds allocations and can bypass validation of malformed typed storage. |
-| Transpose D | 24 leaves for a staged cell with signed partial-axis controls, plus two for the rank specification. | Materialized rank-by-atom and axis-by-control grids impose representation bounds. The typed wrapper supplies rank lifting. Malformed-storage rejection can differ. |
+| Transpose D | Signed partial-axis controls cost 24 leaves for the grid, 23 for [sorted boundaries](../transpose-axis-order.md) or 21 for [stable positions](../search-positions.md). Rank adds two to each. | The last two replace the grid with linear storage and an offset fold. Intermediate vectors and frame padding still have to fit. The typed wrapper supplies rank lifting. Malformed storage and diagnostics can differ. |
 
 The four direct arithmetic recipes share five leaves. The two rank-aware
 monads share three under the current free-wiring rule for verb–verb `bind`.
@@ -131,8 +131,8 @@ remaining searches concern copy, transpose and dyadic mean.
 The raw `mean` expansions retain both tally dependencies. Only the monadic
 one resolves in the value ledger.
 
-All **10 whole-substitution gaps** remain. Of the 24 recipes for these
-targets, 11 are staged noun programs that cannot be supplied directly as
+All **10 whole-substitution gaps** remain. Of the 26 recipes for these
+targets, 13 are staged noun programs that cannot be supplied directly as
 verb operands. Each of the 13 callable candidates has a counterexample.
 The [parser capture](outputs/parser-output.tsv) contains 12 native/expanded
 pairs where the original verb fits and its expansion exceeds the nesting
@@ -355,6 +355,9 @@ pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/tal
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/square-double.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/primitive-obstructions.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose_basis_cells.mojo
+pixi run python3 -B tests/trials/primitive-basis/transpose-axis-order-check.py
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-axis-order.mojo
+pixi run python3 -B tests/trials/primitive-basis/search-positions-check.py --transpose
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-packed-callable.mojo
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/transpose-packed-callable.mojj
 pixi run python3 -B tests/trials/primitive-basis/copy-checked.py --audit
@@ -368,8 +371,8 @@ pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/rea
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/{transpose,copy-gather,tally,mean-tally,copy-checked,square-double,flip-fixed-axis,real-conjugate}.mojj
 ```
 
-`take-vs-gather.mojj` and `arithmetic.mojj` also serve as display witnesses
-with the strict comparison gate disabled.
+The strict runner compares equivalent pairs in `take-vs-gather.mojj` and
+checks `arithmetic.mojj` against its saved display witness.
 
 `--write` saves every probe request and raw token/AST/literal record, JSON and
 Markdown ledgers, generated recipe replay, and a source/output SHA-256 manifest.

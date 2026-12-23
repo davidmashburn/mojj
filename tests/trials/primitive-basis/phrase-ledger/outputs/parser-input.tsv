@@ -922,6 +922,49 @@ recipe:transpose-gather-dyad:coordinates	parse	outShape residue (counts minus 1)
 recipe:transpose-gather-dyad:sourceIndices	parse	plus insert sourceSteps times coordinates
 recipe:transpose-gather-dyad:derived	parse	outShape reshape sourceIndices gather ravel source
 adapter:transpose-gather-dyad	parse	right rank _ 1 _
+recipe:transpose-axis-order:sourceShape	parse	shape source
+recipe:transpose-axis-order:axisCount	parse	head shape sourceShape
+recipe:transpose-axis-order:axisRange	parse	iota axisCount
+recipe:transpose-axis-order:normalAxes	parse	(ravel axes) gather axisRange
+recipe:transpose-axis-order:sortedAxes	parse	(numpy.argsort normalAxes) gather normalAxes
+recipe:transpose-axis-order:starts	parse	sortedAxes numpy.searchsorted (axisRange append axisCount)
+recipe:transpose-axis-order:axisCounts	parse	(behead starts) minus (axisRange gather starts)
+recipe:transpose-axis-order:checkedUnit	parse	(1 minus times insert axisCounts less 2) gather 1
+recipe:transpose-axis-order:remaining	parse	axisCount minus head shape normalAxes
+recipe:transpose-axis-order:keepOrder	parse	numpy.argsort 0 less axisCounts
+recipe:transpose-axis-order:axisOrder	parse	((iota (remaining times checkedUnit)) gather keepOrder) append normalAxes
+recipe:transpose-axis-order:outShape	parse	axisOrder gather sourceShape
+recipe:transpose-axis-order:nonempty	parse	times insert 0 less sourceShape
+recipe:transpose-axis-order:safeSource	parse	sourceShape times nonempty
+recipe:transpose-axis-order:safeOut	parse	outShape times nonempty
+recipe:transpose-axis-order:sourceStrides	parse	behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+recipe:transpose-axis-order:digitSteps	parse	axisOrder gather sourceStrides
+recipe:transpose-axis-order:controls	parse	(safeOut stitch digitSteps) append (0 stitch 0)
+recipe:transpose-axis-order:sourceIndices	parse	ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls
+recipe:transpose-axis-order:derived	parse	outShape reshape sourceIndices gather ravel source
+adapter:transpose-axis-order	parse	right rank _ 1 _
+recipe:transpose-positions:sourceShape	parse	shape source
+recipe:transpose-positions:axisCount	parse	head shape sourceShape
+recipe:transpose-positions:axisRange	parse	iota axisCount
+recipe:transpose-positions:normalAxes	parse	(ravel axes) gather axisRange
+recipe:transpose-positions:boundaries	parse	axisRange append axisCount
+recipe:transpose-positions:positions	parse	numpy.argsort numpy.argsort boundaries append normalAxes
+recipe:transpose-positions:starts	parse	(boundaries gather positions) minus boundaries
+recipe:transpose-positions:axisCounts	parse	(behead starts) minus (axisRange gather starts)
+recipe:transpose-positions:checkedUnit	parse	(plus insert 1 less axisCounts) gather 1
+recipe:transpose-positions:remaining	parse	axisCount minus head shape normalAxes
+recipe:transpose-positions:keepOrder	parse	numpy.argsort 0 less axisCounts
+recipe:transpose-positions:axisOrder	parse	((iota (remaining times checkedUnit)) gather keepOrder) append normalAxes
+recipe:transpose-positions:outShape	parse	axisOrder gather sourceShape
+recipe:transpose-positions:nonempty	parse	times insert 0 less sourceShape
+recipe:transpose-positions:safeSource	parse	sourceShape times nonempty
+recipe:transpose-positions:safeOut	parse	outShape times nonempty
+recipe:transpose-positions:sourceStrides	parse	behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
+recipe:transpose-positions:digitSteps	parse	axisOrder gather sourceStrides
+recipe:transpose-positions:controls	parse	(safeOut stitch digitSteps) append (0 stitch 0)
+recipe:transpose-positions:sourceIndices	parse	ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls
+recipe:transpose-positions:derived	parse	outShape reshape sourceIndices gather ravel source
+adapter:transpose-positions	parse	right rank _ 1 _
 recipe:fixed-axis-flipud	parse	numpy.flip axis 0
 recipe:fixed-axis-fliplr	parse	numpy.flip axis 1
 recipe:conjugate-via-real	parse	numpy.real

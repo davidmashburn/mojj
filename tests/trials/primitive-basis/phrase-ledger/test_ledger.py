@@ -97,6 +97,7 @@ class LedgerControls(unittest.TestCase):
                     "mean-from-bounded-denominator-constructed-zero": 27,
                     "transpose-packed": 16, "transpose-packed-callable": 16,
                     "transpose-gather-monad": 21, "transpose-gather-dyad": 26,
+                    "transpose-axis-order": 25, "transpose-positions": 23,
                     "fixed-axis-flipud": 3, "fixed-axis-fliplr": 3, "conjugate-via-real": 1,
                     "greater-via-reflected-less": 1, "greater-equal-via-reflected-less-equal": 1,
                     "greater-named-reflection": 1, "greater-equal-named-reflection": 1}
@@ -210,7 +211,8 @@ class LedgerControls(unittest.TestCase):
                 "literal/Float64/vector[3]/0x7ff0000000000000,0x3ff0000000000000,0x7ff0000000000000"}
         for name, body_count in {"checked-copy": 25, "mean-from-checked-copy": 27,
                                  "mean-from-bounded-denominator": 25,
-                                 "transpose-gather-dyad": 24}.items():
+                                 "transpose-gather-dyad": 24, "transpose-axis-order": 23,
+                                 "transpose-positions": 21}.items():
             recipe = self.recipes[name]
             self.assertEqual(recipe["form"], "staged")
             self.assertEqual(recipe["reach"], ledger.Reach.CELL.value)
@@ -459,9 +461,26 @@ class LedgerControls(unittest.TestCase):
             ):
                 ledger.verify_typed_replay(recipe, changed)
 
+    def test_offset_transposes_bill_the_executed_axis_order(self):
+        for name in ("transpose-axis-order", "transpose-positions"):
+            recipe = self.recipes[name]
+            self.assertIn(name, ledger.REQUIRED_TYPED_REPLAYS)
+            native = (self.directory / recipe["typed_replay"]["file"]).read_text()
+            ledger.verify_typed_replay(recipe, native)
+            for before, after in (("keepOrder) append normalAxes", "keepOrder) append axisRange"),
+                                  ("check[dyad]()", "check[other]()")):
+                changed = native.replace(before, after)
+                self.assertNotEqual(changed, native)
+                with self.assertRaisesRegex(ValueError, "Typed replay differs"):
+                    ledger.verify_typed_replay(recipe, changed)
+        previous = set(self.recipes["transpose-axis-order"]["leaves"])
+        current = set(self.recipes["transpose-positions"]["leaves"])
+        self.assertEqual(previous - current, {"NUMPY_SEARCHSORTED/D", "literal/Int64/scalar/2"})
+        self.assertFalse(current - previous)
+
     def test_typed_transpose_proof_cannot_be_omitted(self):
         recipe_sources = json.loads((self.directory / "recipes.json").read_bytes())["recipes"]
-        for name in ("transpose-packed", "transpose-gather-monad", "transpose-gather-dyad"):
+        for name in sorted(ledger.REQUIRED_TYPED_REPLAYS):
             recipes = [recipe.copy() for recipe in recipe_sources]
             recipe = next(recipe for recipe in recipes if recipe["id"] == name)
             del recipe["typed_replay"]
