@@ -20,11 +20,11 @@ git show 3470d06:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json 
 new classification review and pin. The historical snapshot remains the default.
 
 Select `--snapshot current` to use the 33 classified recipes and 221 targets
-at `e00e0fe0ab28fbb2ce1cdec898892c73a5ba468c`. This snapshot also uses the working
+at `0061bcdd008bcfa2248fab369daad2b9119d251c`. This snapshot also uses the working
 tree when its bytes match. To reproduce it directly from Git, run the following.
 
 ```sh
-git show e00e0fe:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
+git show 0061bcd:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
   python3 -B tests/trials/primitive-basis/phrase-selection/check_selection.py --snapshot current --ledger -
 ```
 
@@ -115,7 +115,8 @@ two shell-preserving dyadic reflections. `all` adds both flips and conjugate.
   described below. The whole-contract menu admits only native arms, baseline
   sugar, and explicitly enabled named delegations. Its 202-leaf minimum thus
   depends on the recorded shell assumptions for the chosen delegations, which
-  reuse the retained axis-flip kernels and Float64 real-identity behavior.
+  reuse the retained axis-flip kernels and the Int64 and Float64 identity
+  behavior of `numpy.real`. The named conjugate wrapper still rejects Bool.
   [Reflected comparisons](../comparison-reflect.md) · [Named identity scope](../phrase-ledger/README.md)
 
 The current `--lock-valences` sensitivity retains the inclusive dyad in
