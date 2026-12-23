@@ -25,6 +25,25 @@ struct Last(StreamingFold):
         return "last"
 
 
+struct _AddOne(StreamingFold):
+    # Independent of SumFold's rounding boundary. The shared transform must
+    # complete before this addition, even when both methods are inlined.
+    var value: Float64
+
+    def __init__(out self):
+        self.value = 0.
+
+    def update(mut self, value: Float64):
+        self.value = value + 1.
+
+    def finish(self, count: Int) -> Float64:
+        return self.value
+
+    @staticmethod
+    def describe() -> String:
+        return "add_one"
+
+
 struct _Draw(ScalarOp):
     @staticmethod
     def apply(x: Float64) -> Float64:
@@ -101,7 +120,15 @@ def check_square_rounding(values: List[Float64]) raises:
     assert_equal(folded[1], expected / 3.)
 
 
+@no_inline
+def check_custom(large: List[Float64]) raises:
+    var custom = SharedReduce[_AddOne, _AddOne, Square].evaluate(large)
+    assert_equal(custom[0], Float64(18014398241046528))
+    assert_equal(custom[1], Float64(18014398241046528))
+
+
 def main() raises:
+    check_custom([134217727.])
     check_square_rounding([-0., 134217727., -1.])
     check_square_rounding([-0., -1., 134217727.])
     comptime Pair = SharedReduce[SumFold[Negate], MeanFold[Square], Add[1]]
