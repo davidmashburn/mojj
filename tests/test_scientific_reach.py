@@ -8,7 +8,7 @@ import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from inventory_scientific import discover, np, read_inventory
-from scientific_reach import bindings, indexed, reconcile, Route
+from scientific_reach import bindings, indexed, phrase_aliases, reconcile, Route
 
 
 class ReachTests(unittest.TestCase):
@@ -37,6 +37,16 @@ scipy.wrong py:function 1 x -
         self.assertEqual([r["same_object"] for r in rows], ["b", "a", "", ""])
         self.assertEqual([r["fit"] for r in rows], ["", "great", "", ""])
         self.assertEqual([r["mojo"] for r in rows], ["host_a", "", "host_c", ""])
+
+        self.assertEqual(list(phrase_aliases(rows)), [("b", "a")])
+
+    def test_alias_needs_an_unambiguous_phrase(self):
+        obj = object()
+        rows = list(reconcile({}, {}, dict.fromkeys("abcd", obj), {"a": "x"}, {"b": "y"}))
+        self.assertEqual(list(phrase_aliases(rows)), [("c", "a"), ("d", "a")])
+        rows = list(reconcile({}, {}, dict.fromkeys("abc", obj), {"a": "x", "b": "y"}, {}))
+        with self.assertRaisesRegex(ValueError, "ambiguous phrase aliases for c"):
+            list(phrase_aliases(rows))
 
     def test_lost_census_or_binding_fails(self):
         for fit, phrases, typed in (({"x": {}}, {}, {}), ({}, {"x": "x"}, {}), ({}, {}, {"x": "x"})):

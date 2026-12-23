@@ -206,6 +206,7 @@ With the same `api_dir` and wheels, generate a separate spelling report.
 ```sh
 uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0 \
   python tools/scientific_reach.py "$api_dir" "$api_dir/report"
+cmp docs/inventory/reach-dec23/phrase-aliases.csv "$api_dir/report/phrase-aliases.csv"
 uv run --python 3.13 --with numpy==2.5.5 --with scipy==1.18.0 \
   python tests/test_scientific_reach.py
 ```
@@ -230,6 +231,31 @@ even though NumPy exposes the same object as `numpy.abs`. The
 `same_object` column records identity within one Python process. It
 cannot establish equivalence between distinct implementations. Unlisted
 instance members remain outside this report.
+
+### Which aliases have a numeric route?
+
+The [124 alias pairs](reach-dec23/phrase-aliases.csv) were identical across
+the two reports on each platform. All 124 alternate spellings are rejected
+by `mojj.prepare`. Use the exact name in the second column only when its
+input and result contract fits.
+
+| Alternate spelling | What the installed Python test checks |
+| --- | --- |
+| 109 re-exports under `numpy.matlib` | Unknown qualified word. Matrix subclass behavior is outside this check. |
+| `numpy.char.add` and `numpy.strings.add` | Both share the `numpy.add` object. NumPy concatenates string arrays, which Mojj rejects. |
+| 12 top-level NumPy aliases and `scipy.special.sinc` | The registered phrase matches a 2×3 Float64 example for each alias, including shape, dtype, values and signs. The output shares no storage with the first input. |
+
+Run `pixi run test-python-reference` for these checks. For example,
+`numpy.permute_dims` and `numpy.transpose` agree on the default permutation.
+Mojj returns independent storage. The example does not test custom axes,
+subclass dispatch, warnings or the full upstream option set.
+
+All ten census sentinels were unmapped on both targets. They include
+`numpy.ndarray`, its `shape`, `dtype` and `sum` members, `numpy.ufunc.reduce`,
+`numpy.random.Generator.uniform`, `scipy.sparse.csr_matrix`,
+`scipy.linalg.blas.dgemm`, `scipy.linalg.lapack.dgesv` and `scipy.stats.norm`.
+The phrase `numpy.sum` does not register the array method. Similarly, the
+CSR product below does not expose a sparse matrix constructor.
 
 ### Where do the targets differ?
 

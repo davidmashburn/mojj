@@ -100,6 +100,19 @@ def reconcile(fit, roles, exports, phrases, typed):
         }
 
 
+def phrase_aliases(rows):
+    """Record every unmapped name that shares one specific phrase object."""
+    phrases = {row["api"] for row in rows if row["route"] == Route.PHRASE}
+    for row in rows:
+        if row["route"] != Route.ABSENT:
+            continue
+        matches = phrases.intersection(row["same_object"].split())
+        if len(matches) > 1:
+            raise ValueError(f"ambiguous phrase aliases for {row['api']}: {sorted(matches)}")
+        if matches:
+            yield row["api"], matches.pop()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inventory_dir", type=Path)
@@ -130,15 +143,18 @@ def main():
         writer = csv.DictWriter(stream, rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    aliases = list(phrase_aliases(rows))
+    with (args.output_dir / "phrase-aliases.csv").open("w", newline="") as stream:
+        table = csv.writer(stream, lineterminator="\n")
+        table.writerow(("api", "phrase"))
+        table.writerows(aliases)
     summary = {
         "python": platform.python_version(), "system": platform.system(),
         "machine": platform.machine(), "packages": packages,
         "inputs": {str(p.relative_to(ROOT)): digest(p) for p in (FIT, MAPPING, REGISTRY, PUBLIC)},
         "reach_sha256": digest(report), "names": len(rows), "fit_names": len(fit),
         "routes": Counter(r["route"] for r in rows),
-        "unmapped_with_phrase_alias": sum(
-            r["route"] == Route.ABSENT and any(a in phrases for a in r["same_object"].split())
-            for r in rows),
+        "unmapped_with_phrase_alias": len(aliases),
         "adapters_without_exact_name": adapters,
     }
     (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")

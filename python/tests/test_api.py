@@ -1,6 +1,7 @@
 """Tests are launched against an installed package from a temporary directory."""
 from array import array
 import ast
+import csv
 import ctypes
 import gc
 from importlib.util import find_spec
@@ -21,6 +22,16 @@ import weakref
 INSTALL = Path(sys.argv.pop(1)).resolve()
 REFERENCE = Path(sys.argv.pop(1))
 sys.path.insert(0, str(INSTALL))
+
+
+def phrase_aliases():
+    inventory = Path(__file__).resolve().parents[2] / "docs/inventory/reach-dec23"
+    with (inventory / "phrase-aliases.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    aliases = {row["api"]: row["phrase"] for row in rows}
+    if len(aliases) != len(rows):
+        raise ValueError("duplicate upstream phrase alias")
+    return aliases
 
 
 def _forbidden(*args, **kwargs):
@@ -147,6 +158,14 @@ class PlainPythonTests(unittest.TestCase):
 
 
 class PreparedTests(unittest.TestCase):
+    def test_upstream_identity_does_not_register_a_spelling(self):
+        aliases = phrase_aliases()
+        self.assertEqual(len(aliases), 124)
+        for name in aliases:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unknown qualified word") as failure:
+                jj.prepare(name + " A")
+            self.assertIn("'" + name + "'", str(failure.exception))
+
     def test_qualified_lookup_diagnostics(self):
         for name in ("numpy.missing", "numpy.sum.extra", "scipy.special.entr.extra",
                      "scipy.special.log.expit", "numpy.abs", "scipy.sparse.csr.matvec"):
@@ -747,6 +766,44 @@ class NativeContractTests(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional and absent from this interpreter")
 class NumpyTests(unittest.TestCase):
+    @requires_scipy
+    def test_numeric_routes_for_shared_upstream_objects(self):
+        from scipy import special
+
+        aliases = {key: value for key, value in phrase_aliases().items()
+                   if not key.startswith("numpy.matlib.")}
+        self.assertEqual(len(aliases), 15)
+        # These names dispatch to string concatenation for string arguments.
+        for name, operation in (("numpy.char.add", np.char.add),
+                                ("numpy.strings.add", np.strings.add)):
+            self.assertEqual(aliases.pop(name), "numpy.add")
+            self.assertIs(operation, np.add)
+            a, b = np.array(["a"]), np.array(["b"])
+            np.testing.assert_array_equal(operation(a, b), ["ab"])
+            with self.assertRaises(TypeError):
+                jj.prepare("A numpy.add B")(A=a, B=b)
+
+        for name, phrase in aliases.items():
+            with self.subTest(name=name, phrase=phrase):
+                operation = (special.sinc if name == "scipy.special.sinc"
+                             else getattr(np, name.removeprefix("numpy.")))
+                self.assertIs(operation, getattr(np, phrase.removeprefix("numpy.")))
+                a = np.array([[-.75, -.5, -0.], [.125, .25, .5]])
+                if phrase == "numpy.acosh":
+                    a += 2
+                if phrase in ("numpy.power", "numpy.arctan2", "numpy.divide"):
+                    b = np.array([[2., 3., 2.], [3., 2., 3.]])
+                    expected = operation(a, b)
+                    actual = jj.prepare(f"A {phrase} B")(A=a, B=b)
+                else:
+                    expected = operation(a)
+                    actual = jj.prepare(f"{phrase} A")(A=a)
+                self.assertEqual(actual.shape, expected.shape)
+                self.assertEqual(actual.dtype, expected.dtype)
+                np.testing.assert_allclose(actual, expected, rtol=2e-15, atol=0.)
+                np.testing.assert_array_equal(np.signbit(actual), np.signbit(expected))
+                self.assertFalse(np.shares_memory(actual, a))
+
     def test_masked_inputs_do_not_lose_missing_values(self):
         a = np.ma.array([1., 999., 3.], mask=[False, True, False])
         self.assertEqual(np.sum(a), 4.)
