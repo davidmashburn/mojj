@@ -36,3 +36,37 @@ pixi run mojo build --fp-mode contract=off -I src tests/perf/fusion-research/sci
 python3 tests/perf/fusion-research/scientific/run.py /tmp/mojj-scientific /tmp/holdout.csv.gz 13 31 47
 python3 tests/perf/fusion-research/scientific/run.py /tmp/mojj-scientific /tmp/producers.csv.gz 1 7 23 --sweep
 ```
+
+## Paired NumPy and SciPy spellings
+
+The two spellings of each of `log1p`, `cbrt` and `i0` share a scalar kernel.
+At `d098f28` only `numpy.log1p` selected rolling reuse. The [baseline
+run](paired-baseline.csv.gz) used seeds 23, 137 and 351. The [holdout
+run](paired-rolling.csv.gz) used 17, 223 and 473 with reuse enabled for
+all six spellings. Both runs used the M4 and Mojo build settings above.
+Each run checked 1,152 blocks with four matching sinks per block.
+
+Each range covers eight holdout medians, one for each spelling and length
+combination, with 24 paired blocks per median. The lengths were 31, 257,
+4,096 and 32,768. The last column counts wins for rolling against pull in
+the least favorable group of 24.
+
+| Kernel | Differences | Pull / rolling | Separate words / public phrase | Fewest wins |
+| --- | ---: | ---: | ---: | ---: |
+| log1p | 1 | 1.324–1.569 | 1.126–1.609 | 21 |
+| log1p | 2 | 2.078–2.771 | 1.299–2.201 | 24 |
+| cbrt | 1 | 1.120–1.541 | 1.233–1.513 | 22 |
+| cbrt | 2 | 1.299–2.062 | 1.491–2.052 | 23 |
+| i0 | 1 | 1.854–2.182 | 1.001–1.141 | 22 |
+| i0 | 2 | 3.315–3.945 | 0.985–1.273 | 24 |
+
+Both sets of medians favor rolling over pull throughout. For `i0`, public
+evaluation can still cost slightly more than separate array operations.
+These timings support reusing a producer before a difference. A producer
+that runs only after the last difference gets no such benefit.
+
+```sh
+trial=tests/perf/fusion-research/scientific
+pixi run mojo build --fp-mode contract=off -I src "$trial/paired.mojo" -o /tmp/mojj-paired
+python3 "$trial/run.py" /tmp/mojj-paired /tmp/mojj-paired.csv.gz 17 223 473 --paired
+```

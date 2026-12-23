@@ -5,6 +5,7 @@ import subprocess
 # Each word specializes multiple Expr trees. Keep the groups small enough
 # for the compiler to build on memory-constrained hosts.
 TESTS = (
+    "tests/test_scientific_fusion_paired.mojo",
     "tests/test_scientific_fusion_numpy_exp_log.mojo",
     "tests/test_scientific_fusion_numpy_trig_abs.mojo",
     "tests/test_scientific_fusion_scipy_distributions.mojo",

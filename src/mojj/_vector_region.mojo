@@ -7,8 +7,9 @@ from ._numpy_layout import _validate_float64
 from .nouns import Noun
 from .numpy_unary import (
     UnaryRegistry, _Registry, _WordCos, _WordExp, _WordExpit, _WordExpm1, _WordLog,
-    _WordLog1p, _WordSin, _WordTanh,
+    _WordLog1p, _WordSin, _WordTanh, _WordCbrt, _WordNumpyI0,
 )
+from .scipy_special import _WordScipyCbrt, _WordScipyI0, _WordScipyLog1p
 from .verbs import Divide, Minus, Plus
 
 
@@ -54,7 +55,8 @@ def _stages(ast: Syntax, index: Int) -> List[Int]:
 # Scalar kernels for which repeated evaluation lost to rolling reuse in the
 # public phrase trials. Newly registered unary words keep the pull schedule.
 comptime _RollingWords = _Registry[
-    _WordCos, _WordExp, _WordExpit, _WordExpm1, _WordLog, _WordLog1p, _WordSin, _WordTanh
+    _WordCos, _WordExp, _WordExpit, _WordExpm1, _WordLog, _WordLog1p, _WordSin, _WordTanh,
+    _WordCbrt, _WordScipyCbrt, _WordNumpyI0, _WordScipyI0, _WordScipyLog1p,
 ]
 
 
