@@ -42,8 +42,9 @@ repeat the same assignments and offset guards.
   count list can grow to `2^59` Int64 entries. The staged reshape for
   conversion appends a trailing zero axis to the count-derived shape. The
   next capacity is `2^60` entries, even though the final data has zero atoms.
-  A small pinned-toolchain capacity probe confirmed this doubling for fresh
-  copied power-of-two lists with one appended entry through 512 entries.
+  The typed replay's `check_count_capacity` confirms this doubling for
+  freshly copied power-of-two lists of length 1 through 512 when one
+  element is appended. It does not allocate the large example.
 - A joined prefix cannot exceed the native result extent. For same-dtype
   cells with equal trailing shapes, append builds the prefix with the same
   fresh-list, per-atom growth used by native copy. It therefore adds no

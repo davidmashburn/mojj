@@ -89,7 +89,19 @@ def maximum_offset() raises:
     same(env.lookup("joined"), Noun(List[Bool]([False, True, True])))
 
 
+def check_count_capacity() raises:
+    # The conversion appends an axis to a copied vector of control extents.
+    for exponent in range(10):
+        var n = 1 << exponent
+        var original = List[Int](length=n, fill=0)
+        var shape = original.copy()
+        assert_equal(shape.capacity(), n)
+        shape.append(0)
+        assert_equal(shape.capacity(), 2 * n)
+
+
 def main() raises:
+    check_count_capacity()
     var pairs = Noun(List[Int]([10, 11, 20, 21, 30, 31, 40, 41])).with_shape([4, 2])
     var bits = Noun(List[Float64]([bitcast[DType.float64](UInt64(0x8000000000000000)),
                                   bitcast[DType.float64](UInt64(0x7ff8000000001234)),

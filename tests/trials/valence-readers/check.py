@@ -44,6 +44,7 @@ SCRIPT_ROLES = {
     "copy-fold-vector": (1, Parent.FORK, ("counts", "weights", "moduli", "remainders")),
     "copy-gather": (1, Parent.INSERT, ("ends", "sites")),
     "copy-scalar": (1, Parent.INSERT, ("ends", "sites")),
+    "copy-segmented": (1, Parent.MONAD, ()),
     "iota-signed-rank2": (22, Parent.MONAD, ()),
     "iota-witness": (2, Parent.MONAD, ()),
     "mean-dyad-bounded": (1, Parent.MONAD, ()),
