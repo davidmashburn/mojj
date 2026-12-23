@@ -5,6 +5,7 @@ from std.math import isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_false, assert_raises, assert_true
 
+from integer_unary_checks import check_int, reject_bool
 from mojj import Expr, Noun, numpy_square
 
 
@@ -49,5 +50,7 @@ def main() raises:
     with assert_raises(contains="numpy_square requires one argument"):
         _ = Expr["numpy.square"].dyad(matrix, matrix)
     comptime assert Expr["numpy.square axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.square"].monad(Noun(List[Int]([1, 2])))
+    check_int["numpy.square", numpy_square](
+        [0, 18014398509481985, -9223372036709301616, 9, 0, 4, 18014398509481985, 1]
+    )
+    reject_bool["numpy.square", numpy_square]()

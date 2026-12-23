@@ -5,6 +5,7 @@ from std.math import isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
+from integer_unary_checks import check_int, reject_bool
 from mojj import Expr, Noun, numpy_negative
 
 
@@ -57,5 +58,7 @@ def main() raises:
     with assert_raises(contains="numpy_negative requires one argument"):
         _ = Expr["numpy.negative"].dyad(matrix, matrix)
     comptime assert Expr["numpy.negative axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.negative"].monad(Noun(List[Int]([1, 2])))
+    check_int["numpy.negative", numpy_negative](
+        [Int.MIN, 9007199254740993, 3037000500, 3, 0, -2, -9007199254740993, -Int.MAX]
+    )
+    reject_bool["numpy.negative", numpy_negative]()

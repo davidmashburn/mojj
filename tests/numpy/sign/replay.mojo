@@ -5,6 +5,7 @@ from std.math import isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
+from integer_unary_checks import check_int, reject_bool
 from mojj import Expr, Noun, numpy_sign
 
 
@@ -45,5 +46,10 @@ def main() raises:
     with assert_raises(contains="numpy_sign requires one argument"):
         _ = Expr["numpy.sign"].dyad(matrix, matrix)
     comptime assert Expr["numpy.sign axis 0"].ast.error != ""
-    with assert_raises(contains="Float64"):
-        _ = Expr["numpy.sign"].monad(Noun(List[Int]([1, 2])))
+    check_int["numpy.sign", numpy_sign](
+        [-1, -1, -1, -1, 0, 1, 1, 1]
+    )
+    reject_bool["numpy.sign", numpy_sign]()
+    # Absolute wraps on the minimum. The next word must see an Int64.
+    var wrapped = Expr["numpy.sign of numpy.absolute"].monad(Noun(Int.MIN))
+    assert_equal(wrapped.as_int(), -1)

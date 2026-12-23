@@ -208,10 +208,12 @@ use a deeper body only when there is spare room.
 Group arms by their reported ranks and direct outcomes. A failure is one
 outcome regardless of diagnostic. Successful results must agree in dtype,
 shape and all ordered atoms. Ignore NaN payloads and signs of zero. Compare
-other Float64 values exactly. Each monad receives 13 inputs and each dyad
-18 input pairs. The 2,778 calls include empty arrays, a rank-65 singleton,
-unequal weights, Boolean masks, asymmetric matrices and nonfinite values.
-Every arm has at least one successful call.
+other Float64 values exactly. Each monad receives 14 inputs and each dyad
+18 input pairs. The 2,910 calls include the Int64 minimum, empty arrays,
+a rank-65 singleton, unequal weights, Boolean masks, asymmetric matrices
+and nonfinite values. Every arm has at least one successful call. The
+minimum distinguishes `numpy.absolute` (wraps in Int64) from `|` (promotes
+to Float64), even when zero signs are ignored.
 
 On macOS arm64 with Mojo 1.1.0 and contraction disabled, the 132 monadic
 arms formed 124 classes. All 59 dyadic arms separated. Three classes

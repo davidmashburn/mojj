@@ -1,11 +1,11 @@
-"""Shape-preserving Float64 unary words with statically selected scalar kernels."""
+"""Shape-preserving unary words with statically selected scalar kernels."""
 
 from std.ffi import external_call
 from std.math import isinf, isnan, nan
 from std.memory import bitcast
 from std.sys import llvm_intrinsic
 
-from ._unary_word import _UnaryWord
+from ._unary_word import _Integral, _UnaryWord
 from ._scientific_names import scientific_name
 from ._verb_base import Verb
 from .core import ScalarOp, Sqrt
@@ -226,23 +226,23 @@ comptime _WordLog1p = _UnaryWord["numpy_log1p", Log1p]
 comptime _WordExp = _UnaryWord["numpy_exp", _Libm["exp"]]
 comptime _WordLog = _UnaryWord["numpy_log", _Libm["log"]]
 comptime _WordSqrt = _UnaryWord["numpy_sqrt", Sqrt]
-comptime _WordAbsolute = _UnaryWord["numpy_absolute", _Absolute]
+comptime _WordAbsolute = _UnaryWord["numpy_absolute", _Absolute, integral=_Integral.ABSOLUTE]
 comptime _WordSin = _UnaryWord["numpy_sin", _Libm["sin"]]
 comptime _WordCos = _UnaryWord["numpy_cos", _Libm["cos"]]
 comptime _WordTanh = _UnaryWord["numpy_tanh", _Libm["tanh"]]
 comptime _WordExpit = _UnaryWord["scipy_special_expit", _ScipyExpit]
-comptime _WordSign = _UnaryWord["numpy_sign", _Sign]
-comptime _WordFloor = _UnaryWord["numpy_floor", _Libm["floor"], integral_identity=True]
-comptime _WordCeil = _UnaryWord["numpy_ceil", _Libm["ceil"], integral_identity=True]
-comptime _WordTrunc = _UnaryWord["numpy_trunc", _Libm["trunc"], integral_identity=True]
+comptime _WordSign = _UnaryWord["numpy_sign", _Sign, integral=_Integral.SIGN]
+comptime _WordFloor = _UnaryWord["numpy_floor", _Libm["floor"], integral=_Integral.IDENTITY]
+comptime _WordCeil = _UnaryWord["numpy_ceil", _Libm["ceil"], integral=_Integral.IDENTITY]
+comptime _WordTrunc = _UnaryWord["numpy_trunc", _Libm["trunc"], integral=_Integral.IDENTITY]
 comptime _WordRint = _UnaryWord["numpy_rint", _RoundEven]
 comptime _WordCbrt = _UnaryWord["numpy_cbrt", _Libm["cbrt"]]
 comptime _WordLog2 = _UnaryWord["numpy_log2", _Libm["log2"]]
 comptime _WordLog10 = _UnaryWord["numpy_log10", _Libm["log10"]]
 comptime _WordExp2 = _UnaryWord["numpy_exp2", _Libm["exp2"]]
-comptime _WordSquare = _UnaryWord["numpy_square", _Square]
+comptime _WordSquare = _UnaryWord["numpy_square", _Square, integral=_Integral.SQUARE]
 comptime _WordReciprocal = _UnaryWord["numpy_reciprocal", _Reciprocal]
-comptime _WordNegative = _UnaryWord["numpy_negative", _Negative]
+comptime _WordNegative = _UnaryWord["numpy_negative", _Negative, integral=_Integral.NEGATIVE]
 comptime _WordPositive = _UnaryWord["numpy_positive", _Positive]
 comptime _WordSinh = _UnaryWord["numpy_sinh", _Libm["sinh"]]
 comptime _WordCosh = _UnaryWord["numpy_cosh", _Libm["cosh"]]

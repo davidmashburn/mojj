@@ -117,6 +117,10 @@ Bool/Int64 nouns directly.
 `numpy.floor`, `numpy.ceil` and `numpy.trunc` also preserve computed
 Bool and Int64 values, shapes and dtypes. For example,
 `numpy.floor numpy.argsort A` returns the integer indices unchanged.
+`numpy.negative`, `numpy.square`, `numpy.sign` and `numpy.absolute` accept
+computed Int64 nouns. They preserve shape and dtype and wrap on overflow.
+For example, `numpy.negative numpy.argsort A` negates the integer indices.
+Only `numpy.absolute` among these four also accepts Bool. It copies the values.
 `numpy.rint` still requires Float64.
 `numpy.diff` takes first differences along the last axis by default.
 `numpy.sort` and `numpy.argsort` stable-sort along the last axis by default.

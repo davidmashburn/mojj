@@ -106,7 +106,7 @@ def main() raises:
     var weights = Noun(List[Float64]([3., 0.5, 2.]))
     var square = Noun(List[Float64]([2., 1., 0., 3.])).with_shape([2, 2])
     var monads: List[Noun] = [
-        Noun(0), Noun(2), Noun(-1), Noun(0.25), Noun(True),
+        Noun(0), Noun(2), Noun(-1), Noun(Int.MIN), Noun(0.25), Noun(True),
         vector.copy(), matrix.copy(), floats.copy(), bits.copy(), empty.copy(), missing.copy(),
         Noun(List[Float64]([-inf[DType.float64](), inf[DType.float64](), 1.75])),
         Noun(3).with_shape(List[Int](length=65, fill=1)),

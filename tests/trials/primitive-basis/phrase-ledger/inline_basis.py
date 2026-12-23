@@ -8,7 +8,7 @@ import tempfile
 
 from ledger import HERE, ROOT, Valence
 
-CASES = {Valence.MONAD: 13, Valence.DYAD: 18}
+CASES = {Valence.MONAD: 14, Valence.DYAD: 18}
 COUNTS = {Valence.MONAD: 132, Valence.DYAD: 59}
 FREE = "free-wiring"
 

@@ -4,6 +4,8 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 import mojj as jj
+from integer_unary_checks import check_int
+from rounding_checks import check_copy
 from mojj._session import Session, evaluate
 from mojj._syntax import parse
 from mojj.numpy_unary import UnaryRegistry
@@ -62,8 +64,20 @@ def check_contract() raises:
     assert_equal(expm1(Float64(0.125)), jj.numpy_expm1(jj.Noun(0.125)).as_float())
     with assert_raises(contains="Float64"):
         _ = jj.numpy_exp(jj.Noun(1))
-    with assert_raises(contains="Float64"):
-        _ = jj.Expr["numpy.absolute"].monad(jj.Noun(False))
+    check_int["numpy.absolute", jj.numpy_absolute](
+        [Int.MIN, 9007199254740993, 3037000500, 3, 0, 2, 9007199254740993, Int.MAX]
+    )
+    var flags = jj.Noun(List[Bool]([True, False, True, True]))
+    for y in [
+        jj.Noun(False), jj.Noun(True), flags.copy(), flags.with_shape([2, 2]),
+        jj.Noun(List[Bool]()).with_shape([2, 0, 3]),
+    ]:
+        check_copy(jj.numpy_absolute(y), y)
+        check_copy(jj.Expr["numpy.absolute"].monad(y), y)
+        check_copy(UnaryRegistry.run(UnaryRegistry.index("numpy.absolute"), y), y)
+    flags.rank = 2
+    with assert_raises(contains="malformed Bool"):
+        _ = jj.numpy_absolute(flags)
     var malformed = vector([0])
     malformed.rank = 2
     with assert_raises(contains="malformed"):

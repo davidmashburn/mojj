@@ -1316,6 +1316,32 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Float64"):
                 jj.prepare(source)(A=matrix)
 
+    def test_integral_unary_arithmetic_on_computed_nouns(self):
+        matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
+        for name in ("square", "negative", "sign", "absolute"):
+            integers = jj.prepare(f"numpy.{name} numpy.negative numpy.argsort A")
+            flags = jj.prepare(f"numpy.{name} numpy.signbit A")
+            for array in (matrix, matrix.T, matrix[:, :0], np.array(-0.)):
+                with self.subTest(word=name, shape=array.shape):
+                    expected = getattr(np, name)(-np.argsort(array))
+                    actual = integers(A=array)
+                    self.assertEqual(actual.shape, expected.shape)
+                    self.assertEqual(actual.dtype, np.dtype(np.int64))
+                    np.testing.assert_array_equal(actual, expected)
+                    self.assertTrue(actual.flags.owndata)
+                    if name == "absolute":
+                        actual = flags(A=array)
+                        self.assertEqual(actual.dtype, np.dtype(np.bool_))
+                        np.testing.assert_array_equal(actual, np.absolute(np.signbit(array)))
+                        self.assertTrue(actual.flags.owndata)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "Int64 or Float64"):
+                            flags(A=array)
+            with self.assertRaisesRegex(ValueError, "Float64"):
+                jj.prepare(f"numpy.sum numpy.{name} numpy.argsort A")(A=matrix)
+            with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
+                jj.prepare(f"numpy.{name} A")(A=np.argsort(matrix))
+
     def test_prepared_numpy_floor(self):
         evaluate = jj.prepare("numpy.floor A")
         vector = np.array([-1.5, -1.0, -0.0, 0.0, 1.5], dtype=np.float64)

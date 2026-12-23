@@ -93,7 +93,7 @@ On successful scalar inputs, the native square and double monads use the same ar
 Suppose a single replacement has to fit wherever a primitive fits. Put
 the original verb under 16 compositions. A deeper replacement now exceeds
 the parser limit, so only a depth-zero verb can work. Compare those verbs
-on rank, errors, shape, dtype and numeric results. Across 2,778 calls,
+on rank, errors, shape, dtype and numeric results. Across 2,910 calls,
 all 59 dyadic arms separated and the 132 monadic arms formed 124 groups.
 Three groups contain free projections. That requires 180 paid arms.
 Keeping surrounding bytes and modifiers fixed raises the lower bound

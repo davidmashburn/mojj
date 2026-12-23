@@ -338,6 +338,11 @@ The shape-preserving unary words are `numpy.absolute`, `numpy.acosh`, `numpy.ang
 `numpy.floor`, `numpy.ceil` and `numpy.trunc` accept Bool and Int64 as well
 as Float64. For integral inputs they return an independent copy with the
 same shape, dtype and values, including integers beyond Float64 precision.
+`numpy.negative`, `numpy.square`, `numpy.sign` and `numpy.absolute` preserve
+Int64 shapes and dtype without a Float64 conversion. Arithmetic wraps modulo
+2⁶⁴, so negating or taking the absolute value of −2⁶³ returns −2⁶³.
+Of these four words only `numpy.absolute` accepts Bool, returning a copy.
+NumPy squares Bool into Int8, a dtype Mojj does not represent.
 `numpy.rint` requires Float64, rounds halfway values to the nearest even integer and preserves
 signed zero, independent of the caller's floating-point rounding mode.
 `numpy.power` returns one when the base is one or the exponent is zero, including
