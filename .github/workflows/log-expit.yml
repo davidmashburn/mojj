@@ -29,3 +29,10 @@ jobs:
       - name: Check without contraction
         if: ${{ !cancelled() && steps.target.outcome == 'success' }}
         run: pixi run --locked mojo run --fp-mode contract=off -I src tests/perf/fusion-research/log-expit-followup/replay.mojo
+      - name: Compare finite and conflicting inputs
+        run: |
+          trial=tests/perf/fusion-research/log-expit-followup
+          pixi run --locked mojo run -I src "$trial/timing.mojo" > "$RUNNER_TEMP/default.csv"
+          pixi run --locked mojo run --fp-mode contract=off -I src "$trial/timing.mojo" > "$RUNNER_TEMP/off.csv"
+          python3 "$trial/timing.py" "$RUNNER_TEMP/default.csv" "$RUNNER_TEMP/off.csv"
+          cat "$RUNNER_TEMP/default.csv" "$RUNNER_TEMP/off.csv"
