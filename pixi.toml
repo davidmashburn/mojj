@@ -48,7 +48,7 @@ test-dot-float64 = "mojo run --fp-mode contract=off -I src tests/test_dot_float6
 test-p3-expr = "mojo run --fp-mode contract=off -I src tests/test_p3_expr.mojo"
 test-verbs = "mojo run --fp-mode contract=off -I src tests/test_verbs.mojo"
 test-moments = "mojo run --fp-mode contract=off -I src tests/test_moments.mojo"
-test-shared-reduce = "mojo run --fp-mode contract=off -I src tests/test_shared_reduce.mojo"
+test-shared-reduce = "mojo run -I src tests/test_shared_reduce.mojo && mojo run --fp-mode contract=off -I src tests/test_shared_reduce.mojo"
 test-views = "mojo run --fp-mode contract=off -I src tests/test_views.mojo"
 test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_diagonal_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_matmul_backend.mojo && mojo run --fp-mode contract=off -I src tests/test_solve_backend.mojo && sh tests/openblas/run-fixtures.sh build/openblas-source"
 test-numpy = "mojo run --fp-mode contract=off -I src tests/test_numpy_kernels.mojo && python3 tests/numpy/run_replays.py --mojj-root src"

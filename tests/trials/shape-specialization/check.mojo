@@ -3,7 +3,7 @@
 from std.math import inf, isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
-from mojj import Expr
+from mojj import Expr, MeanFold, SharedReduce, Square, SumFold
 from fixed import Generic, SquareMean
 
 
@@ -13,7 +13,18 @@ def check[n: Int](values: List[Float64]) raises:
     comptime assert Known.output_rank == 0 and Known.mapped_rank == 1
     comptime assert Known.element == DType.float64
     var expected = Expr["mean of square"].reduce(values)
-    for result in [Known.evaluate(values), Dynamic.evaluate(values), Generic.evaluate(values)]:
+    var stream = MeanFold[Square]()
+    comptime if n <= 5:
+        comptime for i in range(n):
+            stream.update(values[n - 1 - i])
+    else:
+        for i in reversed(range(n)):
+            stream.update(values[i])
+    var shared = SharedReduce[SumFold[], MeanFold[], Square].evaluate(values)
+    for result in [
+        Known.evaluate(values), Dynamic.evaluate(values), Generic.evaluate(values),
+        stream.finish(n), shared[1],
+    ]:
         if n == 0:
             assert_true(isnan(result) and isnan(expected))
         else:

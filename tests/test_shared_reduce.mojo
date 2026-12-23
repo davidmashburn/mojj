@@ -81,7 +81,29 @@ def test_error_order() raises:
         _ = SharedReduce[SumFold[], Right].evaluate(empty)
 
 
+@no_inline
+def check_square_rounding(values: List[Float64]) raises:
+    # Each square rounds before addition, including when the caller unrolls
+    # the fold. Contracting either order can change the sum by two.
+    var expected = Float64(18014398241046528)
+    var total = SumFold[Square]()
+    var mean = MeanFold[Square]()
+    comptime for i in range(3):
+        total.update(values[2 - i])
+        mean.update(values[2 - i])
+    assert_equal(total.finish(3), expected)
+    assert_equal(mean.finish(3), expected / 3.)
+    var mapped = SharedReduce[SumFold[], MeanFold[], Square].evaluate(values)
+    var folded = SharedReduce[SumFold[Square], MeanFold[Square]].evaluate(values)
+    assert_equal(mapped[0], expected)
+    assert_equal(mapped[1], expected / 3.)
+    assert_equal(folded[0], expected)
+    assert_equal(folded[1], expected / 3.)
+
+
 def main() raises:
+    check_square_rounding([-0., 134217727., -1.])
+    check_square_rounding([-0., -1., 134217727.])
     comptime Pair = SharedReduce[SumFold[Negate], MeanFold[Square], Add[1]]
     var values: List[Float64] = [1., -3., 5.]
     var pair = Pair.evaluate(values)

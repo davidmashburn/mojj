@@ -219,7 +219,10 @@ print(pair[0], pair[1])  # 8.0, 17.0
 ```
 
 `SharedReduce` visits inputs from last to first in logical view order. For each
-input it applies the shared transform once and updates the left fold before the right. Each evaluation starts with fresh state.
+input it applies the shared transform once and updates the left fold before the right. The shared
+transform rounds to Float64 before either fold receives it. `SumFold` and
+`MeanFold` likewise round each mapped item before adding it to the total.
+Each evaluation starts with fresh state.
 Implement `StreamingFold` to supply a custom accumulator. Errors propagate
 from the first failing update or finish. J expression forks continue to use
 their ordinary branch evaluation rules.

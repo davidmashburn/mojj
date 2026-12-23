@@ -1,6 +1,7 @@
 """Explicit streaming reductions over one shared Float64 input."""
 
 from std.collections import List
+from ._float64 import _rounded_intermediate
 from .core import Identity, ScalarOp
 from .views import StridedView
 
@@ -33,7 +34,7 @@ struct SumFold[Op: ScalarOp = Identity](StreamingFold):
         self._total = 0.0
 
     def update(mut self, value: Float64):
-        var item = Self.Op.apply(value)
+        var item = _rounded_intermediate(Self.Op.apply(value))
         if self._started:
             self._total = item + self._total
         else:
@@ -81,7 +82,7 @@ struct SharedReduce[Left: StreamingFold, Right: StreamingFold, Op: ScalarOp = Id
         var left = Self.Left()
         var right = Self.Right()
         for index in reversed(range(len(view))):
-            var value = Self.Op.apply(view[index])
+            var value = _rounded_intermediate(Self.Op.apply(view[index]))
             left.update(value)
             right.update(value)
         var first = left.finish(len(view))
