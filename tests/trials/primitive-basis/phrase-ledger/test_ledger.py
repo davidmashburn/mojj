@@ -486,11 +486,24 @@ class LedgerControls(unittest.TestCase):
 
     def test_inventory_reconciliation(self):
         inventory = self.data["inventory"]
-        self.assertEqual(len(inventory["rows"]), 217)  # excludes four legend rows and topic rows
+        self.assertEqual(len(inventory["rows"]), 219)  # excludes four legend rows and topic rows
         self.assertEqual(inventory["disposition_counts"],
-                         {"host-only": 21, "matched": 193, "signature-differs": 2, "syntax-only": 1})
+                         {"host-only": 21, "matched": 197, "syntax-only": 1})
+        self.assertEqual(inventory["parser_targets_absent_from_inventory"], [])
+
+    def test_inventory_reports_incorrect_signatures_and_missing_forms(self):
+        verbs, modifiers, sugar, *_ = ledger.census(
+            self.asts, self.kinds, self.scientific, self.ordinary, self.symbols, self.leaves)
+        text = (self.directory.parent / "inventory.md").read_text()
+        old = text.replace("| `curtail` | M |", "| `curtail` | D |").replace(
+            "| `numpy.average` | MD |", "| `numpy.average` | M |")
+        old = "\n".join(line for line in old.splitlines()
+                        if not line.startswith(("| `derivative` |", "| `.` |", "| `mean` |")))
+        inventory = ledger.inventory_reconciliation(verbs, sugar, modifiers, old)
+        self.assertEqual(inventory["disposition_counts"]["signature-differs"], 2)
         self.assertEqual(set(inventory["parser_targets_absent_from_inventory"]),
-                         {"CURTAIL/M", "NUMPY_AVERAGE/D", "modifier/DERIVATIVE/M", "modifier/DOT/D"})
+                         {"CURTAIL/M", "NUMPY_AVERAGE/D", "modifier/DERIVATIVE/M", "modifier/DOT/D",
+                          "mean/M", "mean/D"})
 
     def test_fail_closed_for_unhandled_syntax_and_host_nouns(self):
         with self.assertRaisesRegex(ValueError, "Unreviewed verb kind"):

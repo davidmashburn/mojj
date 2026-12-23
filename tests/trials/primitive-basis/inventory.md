@@ -1,6 +1,6 @@
 # Public Mojj meanings — primitive-basis inventory
 
-Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3. SPUC / tally lower bound: [shape-lower-bound.md](shape-lower-bound.md) (native check: [shape.mojo](shape.mojo)). Sources: [SYNTAX](../../../docs/SYNTAX.md), [docs/inventory](../../../docs/inventory/README.md), and `import mojj` exports in [`__init__.mojo`](../../src/mojj/__init__.mojo). Aliases (e.g. `negate` → `minus`) are omitted; one canonical name per meaning.
+Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3. SPUC / tally lower bound: [shape-lower-bound.md](shape-lower-bound.md) (native check: [shape.mojo](shape.mojo)). Sources: [SYNTAX](../../../docs/SYNTAX.md), [docs/inventory](../../../docs/inventory/README.md), and `import mojj` exports in [`__init__.mojo`](../../../src/mojj/__init__.mojo). Aliases (e.g. `negate` → `minus`) are omitted; one canonical name per meaning.
 
 **Status** (exactly one per row):
 
@@ -95,6 +95,8 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `reflex` | — | trial-linked | `~` — [arithmetic.mojj](arithmetic.mojj). |
 | `repeat` | — | native-only | `^:` fixed repeat count. |
 | `rank` | — | native-only | `"` cell ranks. |
+| `derivative` | — | native-only | Differentiate a supported scalar phrase, as in `square derivative`. |
+| `.` | — | native-only | Combine two verbs in a contraction, as in `+/ . *`. |
 | `axis` | — | native-only | Dimension selector for supported array verbs. |
 | `flood` | — | native-only | Priority region growth conjunction. |
 | `prefix` | — | native-only | `\` prefixes / windows. |
@@ -122,7 +124,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `tail` | M | trial-linked | Tail item — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
 | `drop` | D | native-only | Drop leading items. |
 | `behead` | M | native-only | Remove the first item. |
-| `curtail` | D | native-only | Drop trailing. |
+| `curtail` | M | native-only | Drop the last leading item. |
 | `reverse` | M | trial-linked | Reverse — [transpose.mojj](transpose.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
 | `rotate` | D | trial-linked | Rotate items — [flip-single-axis.mojj](flip-single-axis.mojj). |
 | `transpose` | MD | trial-linked | J `|:` — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj); separate from `numpy.transpose`. |
@@ -245,7 +247,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.any` | M | native-only | Logical any reduction. |
 | `numpy.all` | M | native-only | Logical all reduction. |
 | `numpy.count_nonzero` | M | native-only | Count of nonzero atoms. |
-| `numpy.average` | M | native-only | Weighted/unweighted mean. |
+| `numpy.average` | MD | native-only | Unweighted mean with one argument, weighted mean with two. |
 
 ## Boolean predicates (elementwise)
 

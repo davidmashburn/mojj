@@ -42,13 +42,12 @@ while `reshape` and dyadic `$` share another. Unary `*` and `sign` select
 `TIMES/M`. Both multiplication spellings select `TIMES/D` with two arguments.
 The count is syntactic and makes no claim of semantic independence.
 
-The 217 inventory **word** rows reconcile to 193 matching signatures, 2
-signature differences, 21 host-only rows and 1 syntax-only `cap` row. Four
-legend rows and the basis-wide topic rows are outside that population.
-The differences are `curtail` (inventory D, implementation M) and
-`numpy.average` (inventory M, implementation MD). The inventory omits four
-actual targets: `CURTAIL/M`, `NUMPY_AVERAGE/D`, `modifier/DERIVATIVE/M`, and
-`modifier/DOT/D`.
+The 219 inventory **word** rows reconcile to 197 matching signatures, 21
+host-only rows and one syntax-only `cap` row. Four legend rows and the
+basis-wide topic rows are outside that population. All 221 parser targets
+are represented, including both arms of `numpy.average`, monadic `curtail`,
+the `derivative` and `.` modifiers and the seven sugar arms. The tests
+also remove entries and change signatures to verify that gaps surface.
 
 ## Leaf rules and expansion
 

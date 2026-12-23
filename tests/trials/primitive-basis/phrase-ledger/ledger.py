@@ -578,6 +578,8 @@ def inventory_reconciliation(verbs, sugar, modifiers, text=None):
     for identity, _, arm in verbs:
         if (identity, arm) not in covered:
             missing.append(identity + "/" + arm)
+    missing += [name + "/" + arm for name, arms in sugar.items() for arm in arms
+                if (name, arm) not in covered]
     missing += ["modifier/" + k + "/" + arm for k in modifiers
                 for arm in MODIFIER_SIGNATURES[k] if ("modifier/" + k, arm) not in covered]
     return dict(rows=rows, parser_targets_absent_from_inventory=sorted(missing),
@@ -831,8 +833,9 @@ def markdown(data):
     for row in data["inventory"]["rows"]:
         if row["disposition"] not in {"matched", "host-only"}:
             lines.append(f"| {row['word']} | {row['declared']} | {row.get('actual', 'absent')} | {row['disposition']} |")
-    lines += ["", "Parser targets absent from inventory: " + ", ".join(
-        f"`{t}`" for t in data["inventory"]["parser_targets_absent_from_inventory"]) + ".", ""]
+    absent = data["inventory"]["parser_targets_absent_from_inventory"]
+    names = ", ".join(f"`{t}`" for t in absent) or "none"
+    lines += ["", f"Parser targets absent from inventory: {names}.", ""]
     return "\n".join(lines)
 
 
