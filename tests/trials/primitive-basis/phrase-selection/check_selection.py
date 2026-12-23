@@ -17,8 +17,8 @@ import sys
 LEDGER_REVISION = "3470d06606b6db0fc209a8fca6ff8854611cad33"
 LEDGER_PATH = Path("tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json")
 SOURCE_SHA256 = "7e863dfc847ae0979cc793d3a04a1930cd4fb3c621f3c35f1bac162bc25c7b60"
-CURRENT_REVISION = "0061bcdd008bcfa2248fab369daad2b9119d251c"
-CURRENT_SHA256 = "ae88b513aa9d7ce80c38952a8d69fce2309792fe31bf67e43dd73e3996232fec"
+CURRENT_REVISION = "66fe1a3e91362feed1906a93aeb648c24b8a6261"
+CURRENT_SHA256 = "bf5e7120bfbbc39a9e0eed8875a833b0a922e32cb1a9f6f327b9ee02483fcabf"
 HISTORICAL_SNAPSHOT = "historical"
 CURRENT_SNAPSHOT = "current"
 
@@ -59,7 +59,7 @@ DIRECT_REFLECTIONS = {
     "greater-named-reflection": "greater-via-reflected-less",
     "greater-equal-named-reflection": "greater-equal-via-reflected-less-equal",
 }
-CERTIFIED_MONADS = DENSE_MONADIC | ATOMIC_MONADS | {"transpose-packed-callable"}
+CERTIFIED_MONADS = DENSE_MONADIC | ATOMIC_MONADS | {"transpose-packed-callable", "average-via-transpose"}
 OFFSET_TRANSPOSES = {"transpose-axis-order", "transpose-positions"}
 CURRENT_STAGED = HISTORICAL_STAGED | OFFSET_TRANSPOSES
 CURRENT_REGULAR = CERTIFIED_MONADS | HISTORICAL_REGULAR | OFFSET_TRANSPOSES | GUARDED_MEANS | set(DIRECT_REFLECTIONS.values()) | {

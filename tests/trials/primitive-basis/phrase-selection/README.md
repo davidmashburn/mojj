@@ -19,12 +19,12 @@ git show 3470d06:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json 
 `--ledger PATH` accepts the same pinned bytes from a file. Changed bytes need a
 new classification review and pin. The historical snapshot remains the default.
 
-Select `--snapshot current` to use the 33 classified recipes and 221 targets
-at `0061bcdd008bcfa2248fab369daad2b9119d251c`. This snapshot also uses the working
+Select `--snapshot current` to use the 34 classified recipes and 221 targets
+at `66fe1a3e91362feed1906a93aeb648c24b8a6261`. This snapshot also uses the working
 tree when its bytes match. To reproduce it directly from Git, run the following.
 
 ```sh
-git show 0061bcd:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
+git show 66fe1a3:tests/trials/primitive-basis/phrase-ledger/outputs/ledger.json |
   python3 -B tests/trials/primitive-basis/phrase-selection/check_selection.py --snapshot current --ledger -
 ```
 
@@ -73,15 +73,22 @@ two shell-preserving dyadic reflections. `all` adds both flips and conjugate.
 
 | Profile | `off` | `flips-and-conjugate` | `comparisons` | `all` |
 | --- | ---: | ---: | ---: | ---: |
-| `recorded` | 198 / 432 | 195 / 432 | 198 / 1728 | 195 / 1728 |
+| `recorded` | 197 / 432 | 194 / 432 | 197 / 1728 | 194 / 1728 |
 | `staged-literal` | 201 / 6 | 198 / 6 | 199 / 6 | 196 / 6 |
 | `staged-matched` | 200 / 6 | 197 / 6 | 198 / 6 | 195 / 6 |
 | `checked-with-fallbacks` | 205 / 1 | 203 / 3 | 203 / 1 | 201 / 3 |
-| `direct-with-fallbacks` | 199 / 2 | 196 / 1 | 199 / 8 | 196 / 4 |
-| `monadic-rank-with-fallbacks` | 203 / 2 | 200 / 1 | 201 / 2 | 198 / 1 |
-| `certified-with-fallbacks` | 203 / 2 | 200 / 1 | 201 / 2 | 198 / 1 |
+| `direct-with-fallbacks` | 198 / 2 | 195 / 1 | 198 / 8 | 195 / 4 |
+| `monadic-rank-with-fallbacks` | 202 / 2 | 199 / 1 | 200 / 2 | 197 / 1 |
+| `certified-with-fallbacks` | 202 / 2 | 199 / 1 | 200 / 2 | 197 / 1 |
 | `whole-with-fallbacks` | 206 / 1 | 204 / 2 | 204 / 1 | 202 / 2 |
 
+- [Guarded average](../numpy-average-mean.md) saves one leaf in `recorded`,
+  `direct-with-fallbacks`, `monadic-rank-with-fallbacks` and
+  `certified-with-fallbacks` across all four named-choice settings. Both
+  dependencies are already present. All previous optima extend with the
+  guarded monad, preserving tie counts. With `--lock-valences` the native
+  weighted dyad forces the native monad, so every locked minimum stays
+  unchanged. Whole-phrase and staged menus exclude this fork.
 - `recorded` withholds the same eight arms as the historical experiment. It
   admits direct, staged, and narrowly scoped recipes across the recorded
   domains. Both inline comparison recipes save a leaf each, so the named
@@ -153,7 +160,7 @@ and the count rejected by each compatibility check.
   [Checked copy](../copy-checked.md) · [Guarded mean replay](../mean-dyad-bounded.mojo) ·
   [Transpose](../transpose-gather-generic.md)
 - The current certified and monadic-rank menus admit square, double, tally,
-  mean and callable packed transpose for the recorded
+  mean, callable packed transpose and bare NumPy average for the recorded
   dense numeric monadic evaluation with representable intermediates and the
   pinned optimizer evidence. The historical certified menu admits only tally
   and mean. Whole-contract fallback keeps all eight native

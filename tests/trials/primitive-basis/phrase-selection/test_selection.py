@@ -60,9 +60,20 @@ class SelectionTests(unittest.TestCase):
         certified = {r["id"] for r in self.data["recipes"] if r.get("value_certified")}
         self.assertEqual(self.snapshot.profiles["certified-with-fallbacks"].recipes, certified)
         result = self.solve("certified-with-fallbacks")
-        self.assertEqual((result["minimum"], len(result["optima"])), (203, 2))
+        self.assertEqual((result["minimum"], len(result["optima"])), (202, 2))
         self.assertEqual({a["TRANSPOSE/M"] for a in self.assignments(result)},
                          {"native", "transpose-packed-callable"})
+
+    def test_bare_average_saves_one_leaf_only_with_independent_valences(self):
+        for lock, expected, minimum in ((False, "average-via-transpose", 202),
+                                        (True, "native", 206)):
+            result = self.solve("certified-with-fallbacks", lock=lock)
+            self.assertEqual(result["minimum"], minimum)
+            for assignment in self.assignments(result):
+                self.assertEqual(assignment["NUMPY_AVERAGE/M"], expected)
+                self.assertEqual(assignment["NUMPY_AVERAGE/D"], "native")
+        for assignment in self.assignments(self.solve("whole-with-fallbacks")):
+            self.assertEqual(assignment["NUMPY_AVERAGE/M"], "native")
 
     def test_staged_minimum_preserves_exact_checked_pairs(self):
         literal = self.solve("staged-literal")
@@ -92,7 +103,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_guarded_denominator_and_copy_have_distinct_drivers(self):
         result = self.solve("recorded")
-        self.assertEqual((result["eligible"], result["minimum"], len(result["optima"])), (5760, 198, 432))
+        self.assertEqual((result["eligible"], result["minimum"], len(result["optima"])), (11520, 197, 432))
         self.assertEqual({(a["TALLY/D"], a["mean/D"]) for a in self.assignments(result)}, {
             ("checked-copy-constructed-zero", "mean-from-checked-copy-constructed-zero"),
             ("checked-copy-constructed-zero", "mean-from-bounded-denominator-constructed-zero"),
@@ -101,7 +112,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_named_and_inline_reflection_have_separate_choices(self):
         direct = self.solve("direct-with-fallbacks", "comparisons")
-        self.assertEqual((direct["minimum"], len(direct["optima"])), (199, 8))
+        self.assertEqual((direct["minimum"], len(direct["optima"])), (198, 8))
         self.assertEqual({a["GREATER/D"] for a in self.assignments(direct)},
                          {"greater-via-reflected-less", "greater-named-reflection"})
         whole = self.solve("whole-with-fallbacks", "comparisons")
