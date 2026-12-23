@@ -229,7 +229,33 @@ with a registered word. For example, use `numpy.absolute` in a phrase
 even though NumPy exposes the same object as `numpy.abs`. The
 `same_object` column records identity within one Python process. It
 cannot establish equivalence between distinct implementations. Unlisted
-instance members and target-specific differences remain outside this run.
+instance members remain outside this report.
+
+### Where do the targets differ?
+
+On December 23 the same commands reproduced all 6,977 fit rows byte for
+byte on both targets. The expanded report reproduced twice on each
+target, using the same two Sphinx inventories.
+
+| Target and Python | Spellings | Phrase | Typed only | Unmapped | Unmapped with a phrase alias |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [macOS arm64, 3.13.11](reach-dec23/macos-arm64.json) | 8,289 | 121 | 15 | 8,153 | 124 |
+| [Linux x86-64, 3.13.18](reach-dec23/linux-x86_64.json) | 8,291 | 121 | 15 | 8,155 | 124 |
+
+The [eight differing names](reach-dec23/differences.csv) are all unmapped.
+The NumPy documentation lists the same extended-precision attributes on
+both targets. The Linux wheel also exports
+`numpy.float128` and `numpy.complex256` as classes. They share identity
+with `numpy.longdouble` and `numpy.clongdouble`, respectively. The
+`numpy.matlib` re-exports add two names to the Linux union and change
+the alias lists. There were no SciPy differences.
+
+Linux ran under x86-64 emulation on the same Mac with the official
+`python:3.13-slim` image and binary wheels. The reports record wheel
+tags, versions and hashes. This comparison does not isolate CPU effects
+from the OS, wheel or Python patch release. It does not test the actual
+precision of any dtype. To compare fresh reports, run `diff -U0` on the
+two sorted `reach.csv` files and inspect the `api` column of changed rows.
 
 ## Sparse matrix–vector products
 

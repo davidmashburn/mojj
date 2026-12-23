@@ -1,0 +1,15 @@
+api,system,sphinx,export,fit,route,mojo,same_object
+numpy.clongdouble,Darwin,class,class,,unmapped,,numpy.matlib.clongdouble
+numpy.clongdouble,Linux,class,class,,unmapped,,numpy.complex256 numpy.matlib.clongdouble numpy.matlib.complex256
+numpy.complex256,Darwin,attribute,,,unmapped,,
+numpy.complex256,Linux,attribute,class,,unmapped,,numpy.clongdouble numpy.matlib.clongdouble numpy.matlib.complex256
+numpy.float128,Darwin,attribute,,,unmapped,,
+numpy.float128,Linux,attribute,class,,unmapped,,numpy.longdouble numpy.matlib.float128 numpy.matlib.longdouble
+numpy.longdouble,Darwin,class,class,,unmapped,,numpy.matlib.longdouble
+numpy.longdouble,Linux,class,class,,unmapped,,numpy.float128 numpy.matlib.float128 numpy.matlib.longdouble
+numpy.matlib.clongdouble,Darwin,,class,,unmapped,,numpy.clongdouble
+numpy.matlib.clongdouble,Linux,,class,,unmapped,,numpy.clongdouble numpy.complex256 numpy.matlib.complex256
+numpy.matlib.complex256,Linux,,class,,unmapped,,numpy.clongdouble numpy.complex256 numpy.matlib.clongdouble
+numpy.matlib.float128,Linux,,class,,unmapped,,numpy.float128 numpy.longdouble numpy.matlib.longdouble
+numpy.matlib.longdouble,Darwin,,class,,unmapped,,numpy.longdouble
+numpy.matlib.longdouble,Linux,,class,,unmapped,,numpy.float128 numpy.longdouble numpy.matlib.float128

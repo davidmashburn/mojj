@@ -1,0 +1,39 @@
+{
+  "adapters_without_exact_name": [
+    "scipy_sparse_csr_matvec"
+  ],
+  "fit_names": 6977,
+  "inputs": {
+    "docs/inventory/qualified-words.csv": "44b3b8fb0f5290268c62ce86327e37f619a4f441bdaea51a142ed7bb80f988c2",
+    "docs/inventory/scientific.csv": "0116787336ccb79d7f4c12fd06b486322e53c1057d14504c4412bff65c963d87",
+    "src/mojj/__init__.mojo": "ff7b5c36e0599046aaae70aa5059823d1f9ca581a7f58a74fe1b5c01820a4fc1",
+    "src/mojj/_scientific_names.mojo": "d318fdcb1cfb79dd90e4025c96260763e2f61eefe967dfc56a0f243c53d22c32"
+  },
+  "machine": "arm64",
+  "names": 8289,
+  "packages": {
+    "numpy": {
+      "inventory_sha256": "d16572c0fac3f941a5eb831f393a18418e90429a7f9e439976f2f01a6b3ee877",
+      "version": "2.5.5",
+      "wheel_tags": [
+        "cp313-cp313-macosx_14_0_arm64"
+      ]
+    },
+    "scipy": {
+      "inventory_sha256": "892a718c58cb33ce4a716ac06bd6d80c2c4c184c795159feb68213a57acb7840",
+      "version": "1.18.0",
+      "wheel_tags": [
+        "cp313-cp313-macosx_14_0_arm64"
+      ]
+    }
+  },
+  "python": "3.13.11",
+  "reach_sha256": "f54591d3b22c4733d3db9a2ac3ae47da62952820872ff59c0e4a19e255b23492",
+  "routes": {
+    "phrase": 121,
+    "typed-only": 15,
+    "unmapped": 8153
+  },
+  "system": "Darwin",
+  "unmapped_with_phrase_alias": 124
+}
