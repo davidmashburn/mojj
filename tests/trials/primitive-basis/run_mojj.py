@@ -122,8 +122,8 @@ def partition(paths: list[Path], count: int) -> list[list[Path]]:
     return [sorted(group) for group in groups]
 
 
-def select(argv: list[str]) -> tuple[list[Path], bool]:
-    parser = argparse.ArgumentParser(description=__doc__)
+def select(argv: list[str], *, description=__doc__) -> tuple[list[Path], bool]:
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--shard", metavar="I/N", help="Run part I of N, numbered from one")
     parser.add_argument("paths", nargs="*", type=Path)
     args = parser.parse_args(argv)
