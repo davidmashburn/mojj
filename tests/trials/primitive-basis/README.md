@@ -113,6 +113,8 @@ with native control validation and rank behavior.
 
 A separate [segmented copy](copy-segmented.md) trial bounds the position
 vectors used by dyadic copy and documents the remaining allocation limits.
+The [split mean trial](mean-dyad-bounded.md#splitting-count-conversion-and-skipping-uniform-indices)
+avoids the uniform index vector and bounds each half of count conversion.
 
 ### Rank-3 full axis reversal (`numpy.transpose` / monadic `|:`)
 

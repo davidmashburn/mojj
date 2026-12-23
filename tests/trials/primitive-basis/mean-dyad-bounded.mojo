@@ -155,9 +155,71 @@ def order_and_extent() raises:
              "shape agreement failed", "gather index out of range")
 
 
+def compare(x: Noun, y: Noun) raises -> Int:
+    var expected: Noun
+    try:
+        expected = Expr["mean"].dyad(x, y)
+    except:
+        with assert_raises():
+            _ = Bounded.dyad(x, y)
+        return 0
+    same(Bounded.dyad(x, y), expected)
+    return 1
+
+
+def sweep() raises:
+    var accepted = 0
+    var cases = 0
+    for n in range(6):
+        var values = List[Float64]()
+        var flags = List[Bool]()
+        for i in range(n):
+            values.append(Float64(i) if i else -0.0)
+            flags.append(i % 2 == 0)
+        var sources = List[Noun]()
+        sources.append(Noun(-0.0))
+        sources.append(Noun(values^))
+        sources.append(Noun(flags^))
+        sources.append(Noun(List[Int]()).with_shape([n, 0]))
+        for index in range(len(sources)):
+            ref y = sources[index]
+            for q in range(-1, 4):
+                accepted += compare(Noun(q), y)
+                cases += 1
+            for code in range(3 ** n):
+                var digits = code
+                var controls = List[Int]()
+                for _ in range(n):
+                    controls.append(digits % 3)
+                    digits //= 3
+                accepted += compare(Noun(controls^), y)
+                cases += 1
+    assert_equal(cases, 1576)
+    assert_equal(accepted, 298)
+    print("Mean sweep:", accepted, "accepted,", cases - accepted, "rejected")
+
+
+def split_bounds() raises:
+    # Exercise the same rounded cut without constructing an enormous vector.
+    var odd = Noun((1 << 45) + 1)
+    assert_equal(Int(Expr["floor of halve"].monad(odd).as_float()), (1 << 44) + 1)
+    comptime limit = 1 << 58
+    for shift in range(60):
+        var base = 1 << shift
+        for delta in range(-128, 129):
+            var n = base + delta
+            if n < 0 or n > 2 * limit:
+                continue
+            var cut = Int(Expr["floor of halve"].monad(Noun(n)).as_float())
+            assert_true(0 <= cut and cut <= n and cut <= limit and n - cut <= limit)
+    print("Split widths fit through 2^59 counts near each power of two")
+
+
 def main() raises:
     assert_equal(Bounded.left_rank(), WHOLE_NOUN_RANK)
     assert_equal(Bounded.right_rank(), WHOLE_NOUN_RANK)
+    split_bounds()
+    sweep()
     rank_and_values()
     print("Rank placement, padded values, square/cube agreement, and scalar bits passed")
     empty_and_tolerant()

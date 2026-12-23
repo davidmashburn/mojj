@@ -63,9 +63,9 @@ counts, including both supported glyph calls. English leaf descriptions retain
 their spelling. Binding validation and the missing-right parse check remain.
 `at_most` is still a legal binding, checked by assigning and reading noun 17.
 
-The December 23 run covered 90 tracked scripts and found 33 target lines
-in 11 files. The new `copy-segmented.mojj` uses `decrement sourceItems`
-as a monad. All 142 reference cases retained their expected roles, including
+The December 23 run covered 92 tracked scripts and found 34 target lines
+in 12 files. Both `copy-segmented.mojj` and `mean-dyad-split.mojj` use
+`decrement sourceItems` as a monad. All 142 reference cases retained their expected roles, including
 both uses of the J glyph below.
 
 ## Historical evidence and corpus observations

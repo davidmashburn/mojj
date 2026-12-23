@@ -1,5 +1,6 @@
 """Audit actual parser leaves, then replay the staged mean denominator at copy's ranks."""
 
+from argparse import ArgumentParser
 import json
 from pathlib import Path
 import subprocess
@@ -27,8 +28,8 @@ def steps(filename, body_index):
             for name, phrase in assignments(blocks[body_index])]
 
 
-def audit(bounded):
-    trial = (HERE / "mean-dyad-bounded.mojj").read_text().strip().split("\n\n")
+def audit(bounded, filename, size):
+    trial = (HERE / filename).read_text().strip().split("\n\n")
     requests = dict(bounded)
     requests.update(assignments(trial[2]))
     requests.update(
@@ -45,7 +46,7 @@ def audit(bounded):
     native = leaves.expression(asts["native"], "D")
     rank = leaves.expression(asts["rank_adapter"], "D")
     assert native == {"modifier/INSERT/D", "PLUS/D", "DIVIDE/D", "TALLY/D"}
-    assert len(env["denominator"]) == 23, sorted(env["denominator"])
+    assert len(env["denominator"]) == size, sorted(env["denominator"])
     assert env["quotient"] - env["denominator"] == {"modifier/INSERT/D", "DIVIDE/D"}
     assert rank == {
         "modifier/RANK/D",
@@ -87,7 +88,12 @@ def replay(bounded):
 
 
 if __name__ == "__main__":
-    bounded = steps("mean-dyad-bounded.mojj", 3)
-    audit(bounded)
-    if sys.argv[1:] != ["--audit"]:
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--split", action="store_true", help="Exercise the split conversion and direct copy")
+    parser.add_argument("--audit", action="store_true", help="Check parser leaf costs only")
+    args = parser.parse_args()
+    filename = "mean-dyad-split.mojj" if args.split else "mean-dyad-bounded.mojj"
+    bounded = steps(filename, 3)
+    audit(bounded, filename, 27 if args.split else 23)
+    if not args.audit:
         replay(bounded)

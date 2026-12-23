@@ -1,0 +1,36 @@
+isAtom is (0 bind equal) of head of shape of shape
+items is (head of shape) plus isAtom
+hasAtoms is (0 bind less) of (min insert) of shape
+
+source is 2 2 reshape 3 5 7 11
+controls is 2 0
+
+numerator is controls (plus insert) source
+
+raw is ravel controls
+cut is floor halve items controls
+seed is (0 append 0) reshape controls
+front is curtail shape ((cut take raw) reshape seed)
+back is curtail shape ((cut drop raw) reshape seed)
+counts is front append back
+scalarSource is isAtom source
+scalarControls is isAtom controls
+sourceItems is items source
+scalarFactor is increment (scalarControls times decrement sourceItems)
+bothArrays is complement (scalarSource or scalarControls)
+lengthGuard is (bothArrays and (sourceItems unequal items controls)) gather 0
+total is lengthGuard plus scalarFactor times plus insert counts
+meanLimit is (sourceItems times scalarControls) plus (items controls) times complement scalarControls
+meanGuard is ((complement (scalarSource and scalarControls)) and (meanLimit less total)) gather 0
+checkedTotal is meanGuard plus total
+arrayHasAtoms is (complement scalarSource) and hasAtoms source
+useScan is bothArrays and arrayHasAtoms
+scanLength is sourceItems times useScan and 0 less checkedTotal
+ends is numpy.cumsum scanLength reshape counts
+sites is increment iota scalarSource plus checkedTotal times useScan
+indices is ends numpy.searchsorted sites
+direct is (checkedTotal times scalarControls and arrayHasAtoms) take source
+denominator is checkedTotal reshape direct append indices gather source
+
+numerator divide denominator
+controls mean source

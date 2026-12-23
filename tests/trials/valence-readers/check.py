@@ -48,6 +48,7 @@ SCRIPT_ROLES = {
     "iota-signed-rank2": (22, Parent.MONAD, ()),
     "iota-witness": (2, Parent.MONAD, ()),
     "mean-dyad-bounded": (1, Parent.MONAD, ()),
+    "mean-dyad-split": (1, Parent.MONAD, ()),
     "moveaxis-list": (1, Parent.DYAD, ()),
     "scalar-derivations": (1, Parent.MONAD, ()),
 }

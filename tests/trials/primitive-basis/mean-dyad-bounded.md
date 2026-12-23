@@ -61,17 +61,66 @@ and an empty frame `[0,n]` can allocate a length-`n` prototype before rejecting.
 The typed wrapper exercises rank behavior. A single callable source dyad and
 whole-context substitution remain open.
 
+## Splitting count conversion and skipping uniform indices
+
+The [split trial](mean-dyad-split.mojj) removes two specific capacity
+obstructions. It spends four more leaves, counting 27 for the denominator,
+29 through the quotient and 31 with rank. Append also constructs the empty
+seed shape from scalar zero, so the Bool vector literal drops out. The
+ledger's original menu and its minima are unchanged.
+
+**Scalar control, array source.** For a source with atoms and leading
+extent m, the existing guard requires the nonnegative converted count
+times m to be at most m. Thus the total is zero or m. Take that many
+source items directly. The scan and site lists are empty. With zero total
+the ordinary quotient still checks prefix agreement. With count one,
+a Bool source of length `2^59 + 1` now needs no equally long Int64 index
+buffer. The direct take, append and final reshape preserve the source
+dtype. They still make extra copies. On a zero-volume source, take zero
+and restore the checked leading extent by reshaping the empty result.
+
+**Vector control.** The native integer-control list grows by appending.
+Under the pinned [capacity model](copy-segmented.md), when its signed
+byte capacity fits, n is at most `2^59`. The original conversion appends
+a zero extent to an n-entry shape. At the limit that can double capacity
+to `2^60` Int64 entries. Instead split the raveled controls, convert
+each part with the same empty reshape and join the two integer lists.
+Each shape now has at most `2^58` entries before its trailing zero.
+The combined list grows to at most `2^59` entries. On accepted array
+cells, the scan and position lengths are each at most n. A scalar source
+still uses a single lookup regardless of the total.
+
+The cut uses Mojj’s tolerant floor of half the Float64 conversion of n.
+For example, at n = `2^45 + 1` the cut is `2^44 + 1`, one above the
+mathematical floor. Put L = `2^58`. Rounding n to nearest cannot
+move it farther than the distance to either exactly representable
+endpoint 0 or 2L. Consequently the rounded value lies between
+max(0, 2n − 2L) and min(2n, 2L). Halving gives integer bounds
+max(0, n − L) and min(n, L), so both floor and ceiling lie inside
+them. The typed check probes offsets −128 through 128 around every
+power of two up to the limit.
+
+These are individual-buffer bounds for these stages. They do not bound
+peak live memory, eliminate the other rank costs, match error messages
+or express the whole fork as one parsed dyad. No huge arrays were allocated.
+
 ## Reproduction
 
 ```sh
 pixi run python3 -B tests/trials/primitive-basis/mean-dyad-bounded.py
+pixi run python3 -B tests/trials/primitive-basis/mean-dyad-bounded.py --split
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/mean-dyad-split.mojj
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/mean-dyad-bounded.mojj
 ```
 
 The Python entry point audits the actual parser and builds the typed replay
-from the authored denominator stages with contraction disabled. Independent
-review compared those typed candidates against native over 3,944 input
+from the authored denominator stages with contraction disabled. Earlier independent
+review compared the original bounded and legacy candidates against native over 3,944 input
 pairs, yielding 366 exact successes and 3,578 common rejections, plus 12
 focused cases. Sixteen enumerated large nonempty cases were skipped for
 allocation feasibility. These counts report finite review on the pinned
-arm64 macOS build. The tracked entry point runs the supplied focused fixtures.
+arm64 macOS build. Each tracked run also compares its chosen candidate to native mean on
+1,576 pairs. These combine scalar counts from −1 to 3 and every ternary
+count vector through length five with a scalar, Float64 and Bool vectors
+and an empty matrix. Each matched 298 results by shape and Float64 bits
+and rejected the remaining 1,278 calls in common with native mean.
