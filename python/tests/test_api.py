@@ -783,8 +783,16 @@ class NumpyTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 jj.prepare("A numpy.add B")(A=a, B=b)
 
+        tiny = np.nextafter(0., 1.)
+        limits = np.finfo(np.float64)
+        positive = np.array([
+            0., tiny, limits.tiny, 1e-100, 1e-20, .25, .5,
+            np.nextafter(1., 0.), 1., np.nextafter(1., 2.),
+            1.5, 2., 3., 30., 700., 1e100, limits.max, np.inf, np.nan,
+        ])
+        edges = np.concatenate((positive, -positive))[::-1]
         for name, phrase in aliases.items():
-            with self.subTest(name=name, phrase=phrase):
+            with self.subTest(name=name, phrase=phrase), np.errstate(all="ignore"):
                 operation = (special.sinc if name == "scipy.special.sinc"
                              else getattr(np, name.removeprefix("numpy.")))
                 self.assertIs(operation, getattr(np, phrase.removeprefix("numpy.")))
@@ -792,17 +800,30 @@ class NumpyTests(unittest.TestCase):
                 if phrase == "numpy.acosh":
                     a += 2
                 if phrase in ("numpy.power", "numpy.arctan2", "numpy.divide"):
+                    evaluate = jj.prepare(f"A {phrase} B")
                     b = np.array([[2., 3., 2.], [3., 2., 3.]])
-                    expected = operation(a, b)
-                    actual = jj.prepare(f"A {phrase} B")(A=a, B=b)
+                    cases = (dict(A=a, B=b), dict(A=edges[None, :], B=edges[:, None]))
                 else:
-                    expected = operation(a)
-                    actual = jj.prepare(f"{phrase} A")(A=a)
-                self.assertEqual(actual.shape, expected.shape)
-                self.assertEqual(actual.dtype, expected.dtype)
-                np.testing.assert_allclose(actual, expected, rtol=2e-15, atol=0.)
-                np.testing.assert_array_equal(np.signbit(actual), np.signbit(expected))
-                self.assertFalse(np.shares_memory(actual, a))
+                    evaluate = jj.prepare(f"{phrase} A")
+                    cases = (dict(A=a), dict(A=edges))
+                for bindings in cases:
+                    expected = operation(*bindings.values())
+                    actual = evaluate(**bindings)
+                    self.assertEqual(actual.shape, expected.shape)
+                    self.assertEqual(actual.dtype, expected.dtype)
+                    np.testing.assert_allclose(actual, expected, rtol=2e-15, atol=0.)
+                    # Preserve zero, infinity and finite signs. NaN signs are unspecified.
+                    defined = ~np.isnan(expected)
+                    np.testing.assert_array_equal(np.signbit(actual[defined]), np.signbit(expected[defined]))
+                    self.assertTrue(actual.flags.owndata)
+                    for value in bindings.values():
+                        self.assertFalse(np.shares_memory(actual, value))
+                if phrase == "numpy.transpose":
+                    with self.assertRaisesRegex(TypeError, "unexpected axes"):
+                        evaluate(A=a, axes=(0, 1))
+                elif isinstance(operation, np.ufunc):
+                    with self.assertRaisesRegex(TypeError, "unexpected where"):
+                        evaluate(**cases[0], where=False)
 
     def test_masked_inputs_do_not_lose_missing_values(self):
         a = np.ma.array([1., 999., 3.], mask=[False, True, False])

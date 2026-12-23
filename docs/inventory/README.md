@@ -244,12 +244,17 @@ input and result contract fits.
 | --- | --- |
 | 109 re-exports under `numpy.matlib` | Unknown qualified word. Matrix subclass behavior is outside this check. |
 | `numpy.char.add` and `numpy.strings.add` | Both share the `numpy.add` object. NumPy concatenates string arrays, which Mojj rejects. |
-| 12 top-level NumPy aliases and `scipy.special.sinc` | The registered phrase matches a 2×3 Float64 example for each alias, including shape, dtype, values and signs. The output shares no storage with the first input. |
+| 12 top-level NumPy aliases and `scipy.special.sinc` | Each registered phrase matches a 2×3 Float64 example and the boundary samples below. Results own their storage. |
 
-Run `pixi run test-python-reference` for these checks. For example,
-`numpy.permute_dims` and `numpy.transpose` agree on the default permutation.
-Mojj returns independent storage. The example does not test custom axes,
-subclass dispatch, warnings or the full upstream option set.
+Run `pixi run test-python-reference` for these checks. The boundary vector
+has 38 entries, including signed zeros, subnormals, the neighbors of ±1,
+infinities and NaNs. Ten unary calls read it in reverse stride order.
+Three binary calls broadcast a row against a column to check every ordered
+pair. The 4,712 results must match shape, dtype, non-NaN signs and values
+within relative tolerance 2e-15 with no absolute slack. The test also
+checks that the named bindings reject a `where` option for ufuncs and
+an `axes` option for `numpy.transpose`. Warnings, NaN signs, subclass
+dispatch and the full option set are outside this check.
 
 All ten census sentinels were unmapped on both targets. They include
 `numpy.ndarray`, its `shape`, `dtype` and `sum` members, `numpy.ufunc.reduce`,
