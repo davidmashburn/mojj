@@ -20,6 +20,10 @@ DIRECT = {
     "scipy_special_log1p/M": "numpy_log1p/M",
     "SCIPY_INTEGRATE_TRAPEZOID/M": "NUMPY_TRAPEZOID/M",
 }
+# These two substitutions admit derivatives rejected by the source.
+DERIVATIVE_SPLITS = {"numpy_real/M", "numpy_conjugate/M"}
+STRICT = {k: v for k, v in DIRECT.items() if k not in DERIVATIVE_SPLITS}
+AXES = ("0", "1", "_1", "_2", "2")
 
 
 def arms():
@@ -68,16 +72,33 @@ def compare(menu, text, *, exact=False):
     return groups
 
 
-def check_direct(menu, groups, free):
+def check_direct(menu, groups, free, replacements=DIRECT):
     """Check the proposed substitutions on raw bits before coarsening."""
     words = {key: word for (arm, word), key in menu.items() if arm == Valence.MONAD}
     classes = {key: items for items in groups.values() for key in items}
-    kept = set(menu.values()) - DIRECT.keys() - free
-    for source, target in DIRECT.items():
+    kept = set(menu.values()) - replacements.keys() - free
+    for source, target in replacements.items():
         assert target in kept and source not in free
         assert len(words[target]) <= len(words[source])
         assert target in classes[source], (source, target)
     return len(kept)
+
+
+def context_checks(menu):
+    """Generate the same modifier probes for both sides of each substitution."""
+    words = {key: word for (arm, word), key in menu.items() if arm == Valence.MONAD}
+    for source, target in DIRECT.items():
+        pair = words[source], words[target]
+        if source in STRICT:
+            for word in pair:
+                yield f'    reject_derivative({json.dumps(word)})'
+        for axis in AXES:
+            left, right = (json.dumps(f"{word} axis {axis}") for word in pair)
+            if source == "SCIPY_INTEGRATE_TRAPEZOID/M":
+                yield f"    check_axis[{left}, {right}](monads)"
+            else:
+                yield f"    reject_axis({left})"
+                yield f"    reject_axis({right})"
 
 
 def report(groups, free):
@@ -131,6 +152,8 @@ def main():
         raise SystemExit("Run without -O so the census checks execute")
     menu, free = arms()
     source = (HERE / "inline_basis.mojo.in").read_text()
+    for line in context_checks(menu):
+        source += line + "\n"
     descriptions = described_arms(menu)
     for word in descriptions.values():
         literal = json.dumps(word)
@@ -144,7 +167,8 @@ def main():
         result = subprocess.run(["pixi", "run", "--locked", "mojo", "run", "--fp-mode",
                                  "contract=off", "-I", "src", str(trial)], cwd=ROOT,
                                 check=True, stdout=subprocess.PIPE, text=True)
-    kept = check_direct(menu, compare(menu, result.stdout, exact=True), free)
+    exact = compare(menu, result.stdout, exact=True)
+    kept = check_direct(menu, exact, free)
     groups = compare(menu, result.stdout)
     direct = report(groups, free)
     assert direct == kept == 181
@@ -153,7 +177,8 @@ def main():
     assert minimum == direct
     print(minimum, "paid arms required with fixed axis contexts")
     strict = with_contexts(groups, free, preserve_rejections=True)
-    assert strict >= 183
+    assert strict == check_direct(menu, exact, free, STRICT) == 183
+    print(len(STRICT), "substitutions preserve the tested axis and derivative contexts")
     print(strict, "paid arms required when derivative rejections must also match")
     paid = with_descriptions(groups, free, descriptions)
     assert paid == len(menu) - len(free) == 187

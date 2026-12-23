@@ -42,18 +42,42 @@ def observe(result: Noun) raises -> String:
     return text^
 
 
+def monad_outcome[word: StringLiteral](y: Noun) raises -> String:
+    var result: Noun
+    try:
+        result = Expr[word].monad(y)
+    except:
+        return "error"
+    return observe(result)
+
+
+def check_axis[left: StringLiteral, right: StringLiteral](cases: List[Noun]) raises:
+    comptime L = _Verb[left, Expr[left].ast.root]
+    comptime R = _Verb[right, Expr[right].ast.root]
+    assert_equal(L.monad_rank(), R.monad_rank())
+    # Every axis must also succeed, including axis 2.
+    var cube = Noun(List[Float64]([1., 2., 4., 8., -1., 0., 3., 5.])).with_shape([2, 2, 2])
+    var result = monad_outcome[left](cube)
+    assert_true(result != "error")
+    assert_equal(result, monad_outcome[right](cube))
+    for i in range(len(cases)):
+        assert_equal(monad_outcome[left](cases[i]), monad_outcome[right](cases[i]))
+
+
+def reject_axis(phrase: String) raises:
+    assert_true("unknown word 'axis'" in parse(phrase).error)
+
+
+def reject_derivative(word: String) raises:
+    assert_true("derivative does not support" in parse(word + " derivative").error)
+
+
 def check_M[word: StringLiteral](cases: List[Noun]) raises:
     depth[True](String(word))
     comptime Op = _Verb[word, Expr[word].ast.root]
     var line = String("M\t") + String(word) + "\t" + String(Op.monad_rank())
     for i in range(len(cases)):
-        var result: Noun
-        try:
-            result = Expr[word].monad(cases[i])
-        except:
-            line += "\terror"
-            continue
-        line += "\t" + observe(result)
+        line += "\t" + monad_outcome[word](cases[i])
     print(line)
 
 
@@ -92,7 +116,7 @@ def check_contexts() raises:
     assert_equal(Expr["plus"].describe(), "+")
     assert_equal(Expr["+"].describe(), "+")
     for word in ["numpy.real", "numpy.conjugate"]:
-        assert_true("derivative does not support" in parse(word + " derivative").error)
+        reject_derivative(word)
 
 
 def main() raises:

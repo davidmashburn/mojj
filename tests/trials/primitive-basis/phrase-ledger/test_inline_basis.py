@@ -5,7 +5,8 @@ import unittest
 
 from obstructions import HERE, split
 from inline_basis import (
-    CASES, DIRECT, Valence, arms, check_direct, compare, described_arms, report, with_contexts, with_descriptions,
+    AXES, CASES, DIRECT, STRICT, Valence, arms, check_direct, compare, context_checks,
+    described_arms, report, with_contexts, with_descriptions,
 )
 
 
@@ -50,7 +51,18 @@ class InlineChecks(unittest.TestCase):
         subset = {key: val for key, val in menu.items() if val in DIRECT or val in DIRECT.values()}
         def observed(lines, exact=True):
             return compare(subset, "\n".join(lines), exact=exact)
-        self.assertEqual(check_direct(menu, observed(rows), free), 181)
+        exact = observed(rows)
+        self.assertEqual(check_direct(menu, exact, free), 181)
+        self.assertEqual(check_direct(menu, exact, free, STRICT), 183)
+        self.assertEqual(DIRECT.keys() - STRICT.keys(), {"numpy_real/M", "numpy_conjugate/M"})
+        checks = list(context_checks(menu))
+        self.assertEqual(len(set(checks)), 8 + 11 * len(AXES))
+        for axis in AXES:
+            self.assertIn(f'    check_axis["scipy.integrate.trapezoid axis {axis}", '
+                          f'"numpy.trapezoid axis {axis}"](monads)', checks)
+        for (arm, word), key in menu.items():
+            if key in STRICT or key in STRICT.values():
+                self.assertIn(f'    reject_derivative("{word}")', checks)
         for old, new in (("zero:0", "zero:9223372036854775808"), ("0561", "0562")):
             changed = [rows[0].replace(old, new), *rows[1:]]
             self.assertEqual(observed(rows, False), observed(changed, False))

@@ -280,8 +280,16 @@ a monad by an ambivalent verb can change which dyads are accepted.
 * To preserve parser rejection as well, `plus`, `+` and `numpy.positive`
   each admit `derivative` and return one at 2. Both `numpy.real` and
   `numpy.conjugate` reject that suffix. The driver checks all spellings.
-  This splits the two identity pairs, requiring **at least 183 of 187
-  paid primitive arms**. Preserving only admitted expressions would
+  This splits the two identity pairs, requiring **183 of 187 paid
+  primitive arms** on these fixtures. Keep both identities in each pair
+  and use the four SciPy replacements in the table. Both spellings of
+  each remaining pair reject differentiation. For axes `0`, `1`, `_1`,
+  `_2` and `2`, the driver checks rejection on the five unary pairs
+  and compares the two trapezoid spellings on all 15 monadic inputs.
+  A Float64 cube of shape [2, 2, 2] must also succeed on every axis.
+  These 80 comparisons include ranks, errors versus successes and
+  exact result bits. Error text and source offsets may differ.
+  Preserving only admitted expressions would
   allow a replacement to admit additional sources, so that weaker rule
   alone does not justify these two extra arms.
 

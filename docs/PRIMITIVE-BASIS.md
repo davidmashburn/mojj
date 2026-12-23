@@ -102,7 +102,9 @@ from `numpy.mean` even without an axis. Requiring rejected
 derivatives to stay rejected raises it to **183 of 187 paid primitive
 arms**. Among two pairs of identity verbs, `plus` and `numpy.positive`
 support differentiation while `numpy.real` and `numpy.conjugate` do not.
-Preserving public descriptions requires all 187. Named implementations
+The four SciPy substitutions still match on the fixtures, including
+five axis suffixes and the rejected derivatives. Preserving public
+descriptions requires all 187. Named implementations
 and rewrites of a surrounding phrase have different constraints.
 See the [witnesses and counting
 rules](../tests/trials/primitive-basis/phrase-ledger/README.md#a-lower-bound-for-all-primitive-arms).

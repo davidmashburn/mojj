@@ -6,6 +6,13 @@ leaves. The 35 Python tests reconcile all 132 monadic and 59 dyadic primitive
 arms. The [selection audit](../phrase-selection/README.md) checks a separate
 pin for each menu.
 
+The [inline replay](inline_basis.py) checks 3,042 direct calls. Six
+shorter substitutions attain 181 paid arms on that menu. Keeping both
+identity pairs preserves derivative rejections and gives 183 paid arms.
+The four remaining substitutions pass eight derivative rejections,
+30 unary axis rejections and 80 trapezoid comparisons. The two retained
+identity pairs contribute another 20 axis rejections as controls.
+
 The [reproduction commands](README.md#reproduction) use the generated
 manifest to identify the exact sources.
 
