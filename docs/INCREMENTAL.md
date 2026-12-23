@@ -183,6 +183,44 @@ across 1,048,576 elements versus 1485 µs with owned batch. Both runs recovered
 setup costs after two such revisions. Two earlier runs with concurrent
 compilation needed three. Tail latency varies with other work on the host.
 
+## Intermediate edit densities
+
+The [density sweep](../tests/perf/incremental_density.mojo) compares the same
+owned and delta producers directly. Each pair includes generating and
+applying the edits, copying the vector and reducing it. The two passes reverse
+density order, clustered versus scattered order and which path runs first
+in each matched block. Each pass checks every result, compares the two final
+vectors and requires only the initial rebuild. The setup measurement uses
+a fresh reducer after each pair.
+
+On December 23, 2026, the same M4 and compiler at implementation `ce856ab`
+ran the sweep with contraction off while other compilation was active.
+The [1,968 paired blocks](../tests/perf/incremental-density-m4.csv) cover two
+lengths, two layouts, six densities and two passes of 41 blocks each. Each
+entry below counts delta wins out of 41 in the first and second passes.
+The two passes reuse the same edit stream.
+
+| Length | Layout | 1/64 | 1/32 | 1/16 | 1/8 | 1/4 | 1/2 |
+| ---: | --- | --- | --- | --- | --- | --- | --- |
+| 4,096 | Clustered | 41/41 | 41/41 | 41/41 | 22/20 | 0/0 | 0/0 |
+| 4,096 | Scattered | 41/41 | 41/41 | 41/41 | 23/38 | 1/0 | 0/1 |
+| 1,048,576 | Clustered | 41/41 | 41/41 | 41/41 | 37/40 | 0/0 | 0/0 |
+| 1,048,576 | Scattered | 41/40 | 31/39 | 28/41 | 32/41 | 1/0 | 0/0 |
+
+At the sampled densities through 1/16, the median paired saving recovered
+cold setup in two to five revisions. At 1/8 the small clustered case changed
+winner between passes. At 1/4 and 1/2 owned batch won the median in every
+case. The sweep brackets a transition for these producers. Host load, layout
+and the cost of collecting positions limit how far it generalizes.
+
+Run the [report](../tests/perf/incremental_density.py) without arguments for
+the recorded data. To collect and summarize a fresh run, use
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental_density.mojo > density.csv
+python3 tests/perf/incremental_density.py density.csv
+```
+
 ## Choosing a path
 
 The [extrema experiment](EXTREMA.md) compares rescanning with a bounded
@@ -196,12 +234,13 @@ off its copy. The same choice is appropriate for broad replacement. Consider
 the reducer for repeated small updates when the materializer already knows
 the edited positions, can emit them in order, and can afford one additional
 retained Float64 vector. Without reliable indices, snapshot detection alone
-can exceed the cost of a full reduction. These data do not identify an exact
-crossover for intermediate edit densities.
+can exceed the cost of a full reduction. Measure the actual edit stream before
+selecting a density threshold.
 
 Each producer retains its own source. The reducer additionally retains
-80 bytes plus 8 bytes per value on this platform. All paths allocate a
-temporary 8n-byte materialization. Owned batch consumes it, borrowed batch
+88 bytes plus 8 bytes per value on this platform after adding the formula
+version. The December 21 measurements above predate that extra eight bytes.
+All paths allocate a temporary 8n-byte materialization. Owned batch consumes it, borrowed batch
 copies it again, and delta also allocates an 8k-byte index payload per
 revision. These counts describe vector payloads in the benchmark. They
 exclude test replicas, result sinks, allocator bookkeeping and unrelated
