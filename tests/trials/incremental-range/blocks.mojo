@@ -86,6 +86,12 @@ struct BlockRange[width: Int](Movable):
         self.rebuilds += 1
         return self._publish(revision, len(values))
 
+    def _adjacent(self, base: Int, revision: Int, count: Int) -> Bool:
+        return (
+            self.result.revision >= 0 and self.result.revision == base
+            and revision - 1 == base and count == self.result.count
+        )
+
     def update_changed(
         mut self, base: Int, revision: Int, values: List[Int], indices: List[Int]
     ) raises -> Completion:
@@ -94,10 +100,7 @@ struct BlockRange[width: Int](Movable):
             raise Error("negative input revision")
         if revision <= self.result.revision:
             return self.result
-        if (
-            self.result.revision < 0 or self.result.revision != base
-            or revision - 1 != base or len(values) != self.result.count
-        ):
+        if not self._adjacent(base, revision, len(values)):
             return self.update(revision, values)
         var previous = -1
         for i in indices:
@@ -110,4 +113,45 @@ struct BlockRange[width: Int](Movable):
             if block != last:
                 self._blocks[block] = Self._scan_block(values, block)
                 last = block
+        return self._publish(revision, len(values))
+
+    def update_touched(
+        mut self, base: Int, revision: Int, values: List[Int], indices: List[Int]
+    ) raises -> Completion:
+        """All writes to the final vector, in any order, including repeats."""
+        if revision < 0:
+            raise Error("negative input revision")
+        if revision <= self.result.revision:
+            return self.result
+        if not self._adjacent(base, revision, len(values)):
+            return self.update(revision, values)
+        for i in indices:
+            if i < 0 or i >= len(values):
+                return self.update(revision, values)
+
+        # Every stored block is nonempty. Mark dirty blocks with the empty
+        # interval so repeated writes need neither sorting nor a second list.
+        for i in indices:
+            self._blocks[i // Self.width] = Bounds()
+        for block in range(len(self._blocks)):
+            if self._blocks[block].low > self._blocks[block].high:
+                self._blocks[block] = Self._scan_block(values, block)
+        return self._publish(revision, len(values))
+
+    def update_between(
+        mut self, base: Int, revision: Int, before: List[Int], values: List[Int]
+    ) raises -> Completion:
+        """Compare with the exact prior materialization when no edits are supplied."""
+        if revision < 0:
+            raise Error("negative input revision")
+        if revision <= self.result.revision:
+            return self.result
+        if not self._adjacent(base, revision, len(values)) or len(before) != len(values):
+            return self.update(revision, values)
+        for block in range(len(self._blocks)):
+            var first = block * Self.width
+            for i in range(first, first + min(Self.width, len(values) - first)):
+                if before[i] != values[i]:
+                    self._blocks[block] = Self._scan_block(values, block)
+                    break
         return self._publish(revision, len(values))

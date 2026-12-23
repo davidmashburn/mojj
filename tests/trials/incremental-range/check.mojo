@@ -67,13 +67,44 @@ def transitions[width: Int]() raises:
     check(state.update_changed(14, 15, [Int.MAX], [0]), 15, [Int.MAX])
 
 
+def event_controls[width: Int]() raises:
+    var state = BlockRange[width](dataset_version=4, formula_version=6)
+    var before: List[Int] = [Int.MIN, Int.MAX, Int.MIN, 8]
+    var after: List[Int] = [1, -3, 1, 8]
+    check(state.update_touched(-1, 0, before, []), 0, before)
+    check(state.update_touched(0, 1, after, [2, 1, 2, 0, 0, 1, 3]), 1, after)
+    check(state.update_touched(0, 1, [], [-1]), 1, after)
+    check(state.update_between(1, 2, after, before), 2, before)
+    check(state.update_between(0, 0, [], []), 2, before)
+    assert_equal(state.rebuilds, 1)
+    check(state.update_touched(2, 3, after, [0, 4]), 3, after)
+    check(state.update_touched(3, 4, before, [2, -1]), 4, before)
+    check(state.update_between(4, 5, [], after), 5, after)
+    check(state.update_between(5, 7, after, before), 7, before)
+    check(state.update_touched(5, 8, after, []), 8, after)
+    check(state.update_between(8, 9, after, []), 9, [])
+    check(state.update_between(9, 10, [], []), 10, [])
+    check(state.update_touched(10, 11, [], []), 11, [])
+    assert_equal(state.rebuilds, 7)
+    with assert_raises(contains="negative input revision"):
+        _ = state.update_touched(11, -1, before, [])
+    with assert_raises(contains="negative input revision"):
+        _ = state.update_between(11, -1, [], before)
+    check(state.result, 11, [])
+
+
 def traces[width: Int]() raises:
     var state = BlockRange[width](dataset_version=4, formula_version=6)
+    var touched = BlockRange[width](dataset_version=4, formula_version=6)
+    var compared = BlockRange[width](dataset_version=4, formula_version=6)
     var revision = 0
     for n in List[Int]([1, 2, 7, 63, 64, 65, 255, 256, 257, 4099]):
         var values = List[Int](length=n, fill=0)
         check(state.update(revision, values), revision, values)
+        check(touched.update(revision, values), revision, values)
+        check(compared.update(revision, values), revision, values)
         for step in range(128):
+            var before = values.copy()
             var indices = List[Int]()
             var stride = 1 + (step * 19) % (n + 1)
             for i in range(step % stride, n, stride):
@@ -81,12 +112,22 @@ def traces[width: Int]() raises:
                 values[i] = ((i + step * 43) % 203) - 101
             revision += 1
             check(state.update_changed(revision - 1, revision, values, indices), revision, values)
+            var events = List[Int]()
+            for j in range(len(indices) - 1, -1, -1):
+                events.append(indices[j])
+                if j % 3 == 0:
+                    events.append(indices[j])
+            check(touched.update_touched(revision - 1, revision, values, events), revision, values)
+            check(compared.update_between(revision - 1, revision, before, values), revision, values)
         revision += 1
     assert_equal(state.rebuilds, 10)
+    assert_equal(touched.rebuilds, 10)
+    assert_equal(compared.rebuilds, 10)
 
 
 def verify[width: Int]() raises:
     transitions[width]()
+    event_controls[width]()
     traces[width]()
 
 
@@ -96,4 +137,4 @@ def main() raises:
     verify[64]()
     verify[256]()
     verify[1024]()
-    print("Five widths, stale and malformed revisions, 6400 sparse and dense updates passed")
+    print("Five widths, stale and malformed revisions, 6400 updates per method passed")

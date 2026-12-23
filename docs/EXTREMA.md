@@ -26,7 +26,14 @@ covers the full native integer range and tags each completion with the active
 dataset, revision and formula. At 1,048,576 values it retained 16,464 bytes
 with blocks of 1,024. For a smaller example with 4,096 values and width 64,
 changing 64 adjacent positions favored the index. Spacing those edits one
-per block favored a scan. Neither experiment changes the public API.
+per block favored a scan.
+
+The same trial measures complete publication including a vector copy.
+An unordered log of 16,384 writes into a window of 8,192 positions in a
+million values beat a scan in 81 of 82 paired samples. Spreading the same
+number of random draws over the full vector cut that to 14. Comparing
+snapshots to find the changes gave no meaningful advantage over scanning
+in this sweep. Both approaches remain experimental.
 
 ## Maximum measurements
 

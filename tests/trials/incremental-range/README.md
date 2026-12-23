@@ -23,9 +23,18 @@ completeness is uncertain. Negative revisions raise. Redelivery and older
 revisions return the latest result. An initial call, gap, wrong base,
 length change or malformed list rebuilds from the supplied vector.
 The check covers removal of the first and last tied endpoints, empty
-transitions, invalidations and 6,400 updates across five widths.
+transitions, invalidations and 6,400 updates per method across five widths.
 
-For n values, k indices, block width w and b touched blocks, the update
+`update_touched` accepts a complete write log in any order, including repeated
+positions. It marks a block dirty with an inverted interval and rereads the
+final block once. It has the same fallback rules and completeness requirement.
+`update_between` takes the **exact** previous vector and the new vector.
+A missing or incorrect base revision or size forces a rebuild. Providing the
+wrong contents for a valid base can leave stale results. Comparison stops
+at the first difference in each block and then rescans that block. This
+method is linear even if the two snapshots are identical.
+
+For n values, k indices, block width w and b touched blocks, each indexed update
 validates the indices, rescans each affected block once and merges all
 summaries. Work is O(k + b × w + ceil(n/w)), with O(ceil(n/w)) retained
 pairs. A full rebuild reads all n values. No source pointer survives a call.
@@ -69,6 +78,40 @@ Use a scan for five values. Measure the actual edit pattern and extraction
 cost before adopting a block width. The separate frequency trial measures
 one extremum and a bounded domain, so its timings are not a direct comparison.
 
+## When a producer publishes a fresh vector
+
+[events.mojo](events.mojo) charges all three paths for copying the entire
+previous vector, applying writes and producing both endpoints. Only the
+write-log path pays for allocating and filling a list of positions. The
+comparison path reads both snapshots. Each producer starts with zeros and
+uses the same draws with replacement within a moving window of the given
+span. A write need not change a value. The generator derives both position
+and value from the same draw. The three methods rotate order across samples.
+The harness checks each pair of endpoints and the final vectors.
+
+[Publication samples](events-m4.csv.gz) cover two seeds on the same shared
+M4 with the default release build. Each method completed 93,726 revisions in
+1,312 paired samples using the repeat counts above. Each entry below gives
+both seeds' medians of the paired scan time divided by the alternative time.
+Above one favors the alternative. Initial setup is timed separately. The
+report estimates revisions to recover setup by dividing median setup by
+median paired savings per revision and rounding up when savings are positive.
+
+| Values | Width | Writes | Span | Compare snapshots | Write log | Log wins of 41 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 64 | 1 | 5 | 0.75, 0.76 | 0.49, 0.49 | 0, 0 |
+| 4,096 | 64 | 64 | 4,096 | 0.80, 0.80 | 1.27, 1.27 | 41, 41 |
+| 4,096 | 64 | 64 | 32 | 0.97, 0.97 | 3.70, 3.31 | 41, 41 |
+| 1,048,576 | 1,024 | 1 | 1,048,576 | 1.00, 1.00 | 5.08, 5.54 | 41, 41 |
+| 1,048,576 | 1,024 | 16,384 | 1,048,576 | 0.88, 0.89 | 0.88, 0.89 | 5, 9 |
+| 1,048,576 | 1,024 | 16,384 | 8,192 | 1.00, 0.98 | 3.56, 3.20 | 41, 40 |
+
+Use a scan when only snapshots are available. The largest median advantage
+for comparison was below 0.1%. For one write to a million values the log
+recovered setup in one or two revisions. At 16,384 writes, locality reversed
+the conclusion. A producer that already knows the positions has the best
+case for testing an index. No automatic threshold follows from these runs.
+
 ## Reproduce
 
 From the repository root, using a temporary directory for the executable.
@@ -81,4 +124,8 @@ pixi run --locked mojo build -I tests/perf "$trial/timing.mojo" -o "$work/range"
 "$work/range" > "$work/samples.csv"
 python3 "$trial/report.py" "$work/samples.csv"
 python3 "$trial/report.py" "$trial/m4.csv.gz"
+pixi run --locked mojo build -I tests/perf "$trial/events.mojo" -o "$work/events"
+"$work/events" > "$work/events.csv"
+python3 "$trial/events.py" "$work/events.csv"
+python3 "$trial/events.py" "$trial/events-m4.csv.gz"
 ```
