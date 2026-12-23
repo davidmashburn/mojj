@@ -1,0 +1,39 @@
+"""Audit the observation table independently of the native replay."""
+from contextlib import redirect_stdout
+from io import StringIO
+import unittest
+
+from inline_basis import CASES, Valence, arms, compare, report
+
+
+class InlineChecks(unittest.TestCase):
+    def test_inventory(self):
+        menu, free = arms()
+        self.assertEqual(len(menu), 191)
+        self.assertEqual(free, {"LEFT/M", "RIGHT/M", "LEFT/D", "RIGHT/D"})
+
+    @staticmethod
+    def row(word, rank="0", outcome="Int[] 1"):
+        values = [outcome] + ["error"] * (CASES[Valence.MONAD] - 1)
+        return "\t".join(["M", word, rank, *values])
+
+    def test_ties_and_separations(self):
+        menu = {(Valence.MONAD, name): name for name in ("free", "tied", "type", "rank", "admit")}
+        rows = [self.row("free"), self.row("tied"), self.row("type", outcome="Bool[] True"),
+                self.row("rank", rank="-1"), self.row("admit").replace("error", "Int[] 1", 1)]
+        groups = compare(menu, "\n".join(rows))
+        self.assertEqual(len(groups), 4)
+        with redirect_stdout(StringIO()):
+            self.assertEqual(report(groups, {"free"}), 3)
+
+    def test_incomplete_or_duplicate_output_fails(self):
+        menu = {(Valence.MONAD, "safe"): "SAFE/M"}
+        row = self.row("safe")
+        for bad in ("", row + "\n" + row, row.rsplit("\t", 1)[0],
+                    self.row("other"), self.row("safe", outcome="error")):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                compare(menu, bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

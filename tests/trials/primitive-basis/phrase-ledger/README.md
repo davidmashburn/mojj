@@ -195,6 +195,42 @@ No retained primitive survives. The depth-zero argument does not apply
 to either arm of `mean`, whose native spelling already expands to a fork.
 The following check uses a different admission boundary for that word.
 
+#### A lower bound for all primitive arms
+
+The same depth argument applies to every one of the 191 primitive arms.
+[The driver](inline_basis.py) takes one spelling per arm from the checked
+census. [The native replay](inline_basis.mojo.in) checks each spelling
+under 16 compositions, including the requested argument role. Separately
+it evaluates the unwrapped verb on the same inputs as every other verb of
+that valence. A valid fixed replacement must pass **both** tests. It cannot
+use a deeper body only when there is spare room.
+
+Group arms by their reported ranks and direct outcomes. A failure is one
+outcome regardless of diagnostic. Successful results must agree in dtype,
+shape and all ordered atoms. Ignore NaN payloads and signs of zero. Compare
+other Float64 values exactly. Each monad receives 13 inputs and each dyad
+18 input pairs. The 2,778 calls include empty arrays, a rank-65 singleton,
+unequal weights, Boolean masks, asymmetric matrices and nonfinite values.
+Every arm has at least one successful call.
+
+On macOS arm64 with Mojo 1.1.0 and contraction disabled, the 132 monadic
+arms formed 124 classes. All 59 dyadic arms separated. Three classes
+contain free wiring (the two monadic projections together and each dyadic
+projection separately). That leaves **at least 180 paid primitive arms**
+out of 187 in this fixed inline model. A retained arm can cover only one
+class. The seven tied monadic groups were:
+
+- `left` and `right`
+- `numpy.average` and `numpy.mean`
+- `numpy.conjugate`, `numpy.positive` and `numpy.real`
+- NumPy and SciPy counterparts of `cbrt`, `i0`, `log1p` and `trapezoid`
+  (one group per function)
+
+A tie leaves the pair unresolved. It does not grant permission to remove
+either arm. This bound counts existing primitive arms only. It excludes
+modifier and literal costs. It does not constrain a new primitive, an
+alternative parser, named delegation or a rewrite of an enclosing tree.
+
 #### Fixed text in the argument position of `mean`
 
 For this check, replace exactly the four bytes of `mean` with a closed verb.
@@ -276,6 +312,7 @@ python3 -B tests/trials/primitive-basis/phrase-ledger/ledger.py --check
 python3 -B tests/trials/primitive-basis/phrase-ledger/test_ledger.py
 pixi run mojo run --fp-mode contract=off -I src -I tests/trials/primitive-basis/phrase-ledger/outputs tests/trials/primitive-basis/phrase-ledger/controls.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/copy-gather.mojo
+python3 -B tests/trials/primitive-basis/phrase-ledger/inline_basis.py
 python3 -B tests/trials/primitive-basis/phrase-ledger/mean_inline.py
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/tally-mean.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/square-double.mojo

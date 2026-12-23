@@ -88,6 +88,19 @@ A valid dense noun can be unpacked into its dtype, dimensions, and row-major ato
 
 On successful scalar inputs, the native square and double monads use the same arithmetic as `times reflex` and `plus reflex`. With two arguments, the corresponding glyphs `*:` and `+:` implement `nand` and `nor` respectively. On integer overflow the implementations report the operation name, so substituting the phrases directly changes an observable diagnostic. Monadic `increment` matches `plus bind 1` on successful scalar and vector inputs, but its integer overflow diagnostic names `increment`, whereas the phrase reports `addition`. [Increment example](../tests/trials/primitive-basis/increment.mojj) Halving coerces to Float64 and multiplies by 0.5. Dyadic minimum and maximum also have dtype and comparison rules: in the Float64 case a strict comparison selects the left value, otherwise the right value wins, including ties and unordered comparisons. The familiar min/max formula using the sum and absolute difference can overflow even for two equal maximum integers. [Arithmetic examples](../tests/trials/primitive-basis/arithmetic.mojj) · [Native extrema](../src/mojj/real_verbs.mojo)
 
+## How much can fixed inline substitution remove?
+
+Suppose a single replacement has to fit wherever a primitive fits. Put
+the original verb under 16 compositions. A deeper replacement now exceeds
+the parser limit, so only a depth-zero verb can work. Compare those verbs
+on rank, errors, shape, dtype and numeric results. Across 2,778 calls,
+all 59 dyadic arms separated and the 132 monadic arms formed 124 groups.
+Three groups contain free projections. Under these rules **at least 180
+of 187 paid primitive arms** are needed. A tie on the inputs leaves a
+question open. Named implementations and rewrites of a surrounding
+phrase have different constraints. See the [witnesses and counting
+rules](../tests/trials/primitive-basis/phrase-ledger/README.md#a-lower-bound-for-all-primitive-arms).
+
 ## Trial corpus
 
 The [primitive-basis trials](../tests/trials/primitive-basis/README.md) hold runnable Mojj phrases, native index sweeps, and census data for the array side of this study.

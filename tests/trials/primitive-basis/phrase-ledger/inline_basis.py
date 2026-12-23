@@ -1,0 +1,86 @@
+"""Separate primitive arms by observation under fixed inline substitution."""
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+from ledger import HERE, ROOT, Valence
+
+CASES = {Valence.MONAD: 13, Valence.DYAD: 18}
+COUNTS = {Valence.MONAD: 132, Valence.DYAD: 59}
+FREE = "free-wiring"
+
+
+def arms():
+    """Use exactly the same representative spellings as the obstruction checks."""
+    data = json.loads((HERE / "outputs/ledger.json").read_text())
+    source = (HERE.parent / "primitive-obstructions.mojo").read_text()
+    menu = {}
+    free = set()
+    for arm in Valence:
+        name = arm.name.lower()
+        spellings = re.findall(rf'^    {name}\["([^"]+)"\]\(matrix\)$', source, re.MULTILINE)
+        targets = {row["id"]: row for row in data["targets"]
+                   if row["valence"] == arm.value and row["kind"] != "sugar"
+                   and not row["id"].startswith("modifier/")}
+        aliases = {word: key for key, row in targets.items() for word in row["spellings"]}
+        assert len(targets) == COUNTS[arm]
+        assert Counter(aliases[word] for word in spellings) == Counter(targets.keys())
+        menu.update({(arm, word): aliases[word] for word in spellings})
+        free.update(key for key, row in targets.items() if row["baseline"] == FREE)
+    return menu, free
+
+
+def compare(menu, text):
+    """One differing observation rules out a pair. A tie gives no proof."""
+    groups = defaultdict(list)
+    seen = set()
+    for line in text.splitlines():
+        label, word, rank, *values = line.split("\t")
+        arm = Valence(label)
+        key = arm, word
+        assert key not in seen and key in menu, key
+        seen.add(key)
+        assert len(rank.split(",")) == (1 if arm == Valence.MONAD else 2)
+        ranks = tuple(map(int, rank.split(",")))
+        assert len(values) == CASES[arm] and all(values), key
+        assert any(value != "error" for value in values), key
+        groups[arm, ranks, tuple(values)].append(menu[key])
+    assert seen == menu.keys(), menu.keys() - seen
+    return groups
+
+
+def report(groups, free):
+    for arm in Valence:
+        buckets = [rows for key, rows in groups.items() if key[0] == arm]
+        print(arm.value, sum(map(len, buckets)), "arms,", len(buckets), "distinct observations")
+        for rows in buckets:
+            if len(rows) > 1:
+                print("unresolved:", ", ".join(sorted(rows)))
+    paid = sum(free.isdisjoint(rows) for rows in groups.values())
+    print(len(groups), "classes,", paid, "require a paid primitive arm")
+    return paid
+
+
+def main():
+    if not __debug__:
+        raise SystemExit("Run without -O so the census checks execute")
+    menu, free = arms()
+    source = (HERE / "inline_basis.mojo.in").read_text()
+    for arm, word in menu:
+        cases = arm.name.lower() + "s"
+        source += f"    check_{arm.value}[{json.dumps(word)}]({cases})\n"
+    with tempfile.TemporaryDirectory() as directory:
+        trial = Path(directory) / "inline_basis.mojo"
+        trial.write_text(source)
+        result = subprocess.run(["pixi", "run", "--locked", "mojo", "run", "--fp-mode",
+                                 "contract=off", "-I", "src", str(trial)], cwd=ROOT,
+                                check=True, stdout=subprocess.PIPE, text=True)
+    groups = compare(menu, result.stdout)
+    assert report(groups, free) >= 180
+
+
+if __name__ == "__main__":
+    main()
