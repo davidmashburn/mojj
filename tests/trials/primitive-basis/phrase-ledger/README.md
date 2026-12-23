@@ -247,6 +247,25 @@ This bound counts existing primitive arms only. It excludes
 modifier and literal costs. It does not constrain a new primitive, an
 alternative parser, named delegation or a rewrite of an enclosing tree.
 
+#### Preserving public descriptions
+
+If a fixed inline replacement must also preserve `Expr.describe()`, all
+**187 paid primitive arms** are necessary. The direct observations already
+separate every paid dyad. For each remaining paid monadic tie the driver
+checks that each member has just one spelling in the census and that
+the spellings differ. In the same native replay it checks that each such
+spelling describes itself exactly. The replay checks 99 singly spelled
+qualified monads in all. A member cannot supply its peer's description,
+even when both call the same scalar kernel. Free projections cost nothing
+under this convention.
+
+For example, `scipy.special.i0` and `numpy.i0` both use `I0`, yet each
+describes the name written by the caller. The same distinction holds for
+`cbrt`, `log1p` and the two trapezoid names. This result concerns replacing
+the source text with an existing primitive. Sharing an implementation
+behind two names can preserve both descriptions. The numeric bounds above
+do not depend on description equality.
+
 #### Fixed text in the argument position of `mean`
 
 For this check, replace exactly the four bytes of `mean` with a closed verb.

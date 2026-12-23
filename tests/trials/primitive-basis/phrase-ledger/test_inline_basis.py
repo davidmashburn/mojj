@@ -3,7 +3,9 @@ from contextlib import redirect_stdout
 from io import StringIO
 import unittest
 
-from inline_basis import CASES, Valence, arms, compare, report, with_contexts
+from inline_basis import (
+    CASES, Valence, arms, compare, described_arms, report, with_contexts, with_descriptions,
+)
 
 
 class InlineChecks(unittest.TestCase):
@@ -33,6 +35,20 @@ class InlineChecks(unittest.TestCase):
                     self.row("other"), self.row("safe", outcome="error")):
             with self.subTest(bad=bad), self.assertRaises(AssertionError):
                 compare(menu, bad)
+
+    def test_descriptions_require_distinct_witnesses(self):
+        menu, free = arms()
+        words = described_arms(menu)
+        self.assertEqual(words["numpy_real/M"], "numpy.real")
+        self.assertNotIn("LEFT/M", words)
+        groups = {0: ["numpy_real/M", "numpy_conjugate/M"], 1: ["LEFT/M", "RIGHT/M"]}
+        self.assertEqual(with_descriptions(groups, free, words), 2)
+        for broken in ({}, {key: "same" for key in groups[0]}):
+            with self.assertRaises(AssertionError):
+                with_descriptions(groups, free, broken)
+        groups[1].append("OTHER/M")
+        with self.assertRaises(AssertionError):
+            with_descriptions(groups, free, words)
 
     def test_contexts_require_exact_paid_ties(self):
         groups = {

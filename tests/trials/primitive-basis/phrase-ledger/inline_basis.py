@@ -76,11 +76,37 @@ def with_contexts(groups, free):
     return len(paid) + 2
 
 
+def described_arms(menu):
+    """Include only monads with a unique qualified spelling in the census."""
+    targets = {row["id"]: row["spellings"] for row in
+               json.loads((HERE / "outputs/ledger.json").read_text())["targets"]}
+    return {key: word for (arm, word), key in menu.items()
+            if arm == Valence.MONAD and "." in word and targets[key] == [word]}
+
+
+def with_descriptions(groups, free, descriptions):
+    """Every paid tie must consist of distinct, singly spelled descriptions."""
+    paid = 0
+    for rows in groups.values():
+        if not free.isdisjoint(rows):
+            assert set(rows) <= free
+            continue
+        if len(rows) > 1:
+            assert all(key in descriptions for key in rows)
+            assert len({descriptions[key] for key in rows}) == len(rows)
+        paid += len(rows)
+    return paid
+
+
 def main():
     if not __debug__:
         raise SystemExit("Run without -O so the census checks execute")
     menu, free = arms()
     source = (HERE / "inline_basis.mojo.in").read_text()
+    descriptions = described_arms(menu)
+    for word in descriptions.values():
+        literal = json.dumps(word)
+        source += f"    assert_equal(Expr[{literal}].describe(), String({literal}))\n"
     for arm, word in menu:
         cases = arm.name.lower() + "s"
         source += f"    check_{arm.value}[{json.dumps(word)}]({cases})\n"
@@ -95,6 +121,10 @@ def main():
     minimum = with_contexts(groups, free)
     assert minimum >= 182
     print(minimum, "paid arms required with fixed axis, derivative and byte contexts")
+    paid = with_descriptions(groups, free, descriptions)
+    assert paid == len(menu) - len(free) == 187
+    print(len(descriptions), "qualified descriptions checked,", paid,
+          "paid arms required when descriptions must also match")
 
 
 if __name__ == "__main__":
