@@ -40,6 +40,12 @@ results across builds.
   It validates order and bounds and rebuilds on malformed indices or length
   changes. **Omitted changes are undetectable without scanning.** Use
   `update` whenever the producer cannot guarantee completeness.
+- `update_touched` accepts a complete list in any order, including repeated
+  positions and edits that canceled out. Supply the **final vector** and
+  every touched position from one visible revision. For example, after
+  replacing slots 2, 0 and 2 again, call
+  `state.update_touched(0, 1, values, [2, 0, 2])`. Raw messages that
+  have yet to be applied do not identify a materialized revision.
 - `describe()` reports the phrase and current eligibility. When `exact` is
   true, inspect `sum_squares` and `count` before division. When false the
   numerator is unavailable and the answer comes from the real batch phrase.
@@ -149,8 +155,8 @@ method independently generates the same positions, applies each replacement,
 copies the current vector and computes a result. The delta producer allocates
 and fills a list of positions while editing. Its consumer validates indices
 and changed values, then updates the retained snapshot. Stratified random
-positions are unique and ordered by construction. A producer receiving
-unsorted or duplicated indices would also pay to normalize them.
+positions are unique and ordered by construction. The [unordered
+trial](#unordered-edits) below includes the cost of preparing such lists.
 
 In this December 21 run, `Expr.reduce` copied its argument. Owned batch
 uses `Expr.reduce_owned` to consume the producer's copy. Each method rotates
@@ -258,6 +264,61 @@ pixi run mojo build --fp-mode contract=off -I src tests/perf/incremental_density
 python3 tests/perf/incremental_density.py synchronous.csv
 ```
 
+## Unordered edits
+
+`update_touched` checks bounds and eligibility before changing the snapshot.
+For each visit it subtracts the saved square, adds the final square and
+stores the final value. On any later visit the two squares are identical.
+This takes two passes over the list, even when it is longer than the vector.
+Invalid positions, structural edits and uncertain bases use the same rebuild
+rules as `update_changed`. The stricter entry point keeps its order check.
+With input and positions already supplied, the [allocation
+probe](../tests/perf/incremental_allocations.mojo) saw zero calls to the
+aligned Mojo allocator in 18 updates on the same Mac. It visited every
+position in reverse plus two repeats, three times per length in both
+compiler modes. The producer's list still costs eight bytes per visit.
+
+The [producer trial](../tests/perf/incremental_touched.mojo) draws positions
+with replacement from either the whole vector or a moving window half as
+wide as the write count. Each write increments the selected value. Counts
+below measure writes, including duplicates. Three synchronous producers
+start with the same seed. Batch just edits and reduces. The other two also
+allocate and record the positions. One sorts and removes duplicates before
+`update_changed`. The other passes the list directly to `update_touched`.
+Timings include generation, writes and evaluation. They exclude comparison
+and the separate cold build. Every result matched batch and all three producers
+finished with identical vectors and neither reducer rebuilt after setup.
+
+On a shared Apple M4, macOS 27.2.1, Mojo 1.1.0 with contraction disabled,
+two seeds and reversed method rotation gave 1,312 matched blocks and
+26,158 revisions per method. Each cell below gives first and second run
+medians in microseconds per revision. Each run has 41 blocks, grouping
+128, eight and one revisions at the three increasing lengths. Wins count
+blocks where direct touches beat batch.
+
+| Length | Writes | Span | Batch | Sort then update | Direct touches | Wins |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 1 | 5 | 0.027 / 0.033 | 0.157 / 0.188 | 0.143 / 0.185 | 0 / 0 |
+| 4,096 | 64 | 4,096 | 5.27 / 5.26 | 2.61 / 2.63 | 0.86 / 0.86 | 41 / 41 |
+| 1,048,576 | 16,384 | 8,192 | 1,385 / 1,337 | 1,197 / 1,095 | 236 / 253 | 41 / 41 |
+| 1,048,576 | 16,384 | 1,048,576 | 1,409 / 1,503 | 1,620 / 1,929 | 419 / 685 | 41 / 32 |
+| 1,048,576 | 262,144 | 1,048,576 | 3,955 / 3,879 | 24,572 / 23,602 | 13,946 / 7,981 | 2 / 1 |
+
+At the two larger lengths, one write through 1/64 of the length recovered
+cold setup in two or three revisions on the sampled workloads. This divides
+median setup by median paired saving and rounds up. At 1/4 the smaller
+vector had mixed outcomes and the larger one favored batch. At length five
+batch won all blocks. Single writes need no sorting if already identified.
+The [raw blocks](../tests/perf/incremental-touched-m4.csv.gz) include all
+cases. The [report](../tests/perf/incremental_touched.py) also gives the
+95th percentile of block averages for direct touches.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental_touched.mojo > touched.csv
+python3 tests/perf/incremental_touched.py touched.csv
+pixi run python3 tests/perf/probe_allocations.py tests/perf/incremental_allocations.mojo
+```
+
 ## Choosing a path
 
 The [extrema experiment](EXTREMA.md) compares rescanning with a bounded
@@ -269,7 +330,7 @@ roughly one additional MiB per vector.
 For the five-value scratchpad, use owned batch when the producer can hand
 off its copy. The same choice is appropriate for broad replacement. Consider
 the reducer for repeated small updates when the materializer already knows
-the edited positions, can emit them in order, and can afford one additional
+the edited positions and can afford one additional
 retained Float64 vector. Without reliable indices, snapshot detection alone
 can exceed the cost of a full reduction. Measure the actual edit stream before
 selecting a density threshold.

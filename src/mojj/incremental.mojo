@@ -159,6 +159,21 @@ struct SquareMean(Movable):
         Completeness cannot be checked in O(k). Use update for untrusted input.
         A structural edit, invalid index list or uncertain base forces a rebuild.
         """
+        return self._replace[True](base_revision, revision, values, indices)
+
+    def update_touched(
+        mut self, base_revision: Int, revision: Int, values: List[Float64], indices: List[Int]
+    ) raises -> Float64:
+        """Use every position touched by a trusted producer, in any order.
+
+        Repeated positions read the same final value from this materialization.
+        Cover ALL changed positions. Use update when completeness is uncertain.
+        """
+        return self._replace[False](base_revision, revision, values, indices)
+
+    def _replace[ordered: Bool](
+        mut self, base_revision: Int, revision: Int, values: List[Float64], indices: List[Int]
+    ) raises -> Float64:
         if revision < 0:
             raise Error("negative input revision")
         if revision <= self.revision:
@@ -169,17 +184,22 @@ struct SquareMean(Movable):
         ):
             return self._rebuild(revision, values)
         var previous_index = -1
-        var total = self.sum_squares
         for i in indices:
-            if i <= previous_index or i >= self.count:
+            if i < 0 or i >= self.count:
                 return self._rebuild(revision, values)
+            comptime if ordered:
+                if i <= previous_index:
+                    return self._rebuild(revision, values)
+                previous_index = i
             if not _eligible(values[i]):
                 return self._batch(revision, values)
-            # Each position is replaced once. Each intermediate is the
-            # total for a vector of at most count eligible elements.
+
+        # Validate the entire list before the first write. Repeated visits
+        # subtract and add the same final square. Each partial total is the
+        # sum of at most count eligible squares, even for a longer edit log.
+        var total = self.sum_squares
+        for i in indices:
             total -= _square(self._previous[i])
             total += _square(values[i])
-            previous_index = i
-        for i in indices:
             self._previous[i] = values[i]
         return self._publish(revision, total)

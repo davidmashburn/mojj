@@ -46,6 +46,7 @@ def main() raises:
     test_completions()
     test_revisions()
     test_limits()
+    test_touched()
     test_floats()
     test_trace()
     test_snapshot_pairs()
@@ -137,6 +138,59 @@ def check_rebuild(
     assert_equal(state.rebuilds, rebuilds + 1)
 
 
+def test_touched() raises:
+    # Exhaust every edit log of length zero through five over three slots.
+    # Repeated writes may restore the original value.
+    var logs = 1
+    for length in range(6):
+        for code in range(logs):
+            var state = SquareMean()
+            var values: List[Float64] = [3, 5, -8]
+            _ = state.update(0, values)
+            var edits = List[Int](capacity=length)
+            var digits = code
+            for j in range(length):
+                var i = digits % 3
+                digits //= 3
+                edits.append(i)
+                values[i] = 1 - values[i]
+            var expected = Int64(0)
+            for value in values:
+                expected += Int64(value * value)
+            _ = state.update_touched(0, 1, values, edits)
+            check(state, values, expected)
+            assert_equal(state._previous, values)
+            _ = state.update_changed(1, 2, [1, 2, 3], [0, 1, 2])
+            check(state, [1, 2, 3], 14)
+            assert_equal(state.rebuilds, 1)
+        logs *= 3
+
+    var state = SquareMean()
+    _ = state.update_touched(0, 1, [1, 2], [1, 0, 1])
+    check(state, [1, 2], 5)
+    _ = state.update_touched(1, 2, [4, 3], [1, 1, -1])
+    check(state, [4, 3], 25)
+    _ = state.update_touched(2, 3, [7, 8], [1, 2])
+    check(state, [7, 8], 113)
+    _ = state.update_touched(1, 4, [2, 1], [])
+    check(state, [2, 1], 5)
+    _ = state.update_touched(4, 6, [2, 4], [])
+    check(state, [2, 4], 20)
+    _ = state.update_touched(6, 7, [2, 4, 1], [])
+    check(state, [2, 4, 1], 21)
+    assert_equal(state.rebuilds, 6)
+    _ = state.update_touched(6, 7, [9], [0])
+    _ = state.update_touched(4, 5, [9], [0])
+    check(state, [2, 4, 1], 21)
+    with assert_raises():
+        _ = state.update_touched(7, -1, [], [])
+    _ = state.update_touched(7, 8, [4, 0.5, 3], [2, 0, 2, 1])
+    assert_true(not state.exact)
+    assert_equal(state.value, Batch.reduce([4, 0.5, 3]))
+    _ = state.update_touched(8, 9, [4, 0, 3], [1, 1])
+    check(state, [4, 0, 3], 25)
+
+
 def test_limits() raises:
     var state = SquareMean()
     var limit = Float64(MAX_MAGNITUDE)
@@ -146,8 +200,14 @@ def test_limits() raises:
     values[0] = -limit
     _ = state.update_changed(0, 1, values, [0])
     check(state, values, Int64(1) << 53)
+    values[MAX_COUNT - 1] = 0
+    _ = state.update_touched(1, 2, values, [MAX_COUNT - 1, 0, MAX_COUNT - 1])
+    check(state, values, (Int64(1) << 53) - (Int64(1) << 32))
+    values[MAX_COUNT - 1] = limit
+    _ = state.update_touched(2, 3, values, [MAX_COUNT - 1, MAX_COUNT - 1])
+    check(state, values, Int64(1) << 53)
     values.append(limit)
-    assert_equal(state.update(2, values), Batch.reduce(values))
+    assert_equal(state.update(4, values), Batch.reduce(values))
     assert_true(not state.exact)
     assert_equal(state.describe(), Batch.describe() + " (batch, length exceeds 2097152)")
     for x in List[Float64]([limit + 1, -limit - 1, 1.0e300]):
