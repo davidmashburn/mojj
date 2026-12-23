@@ -8,6 +8,7 @@ last two printed results.
 """
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 import sys
@@ -145,13 +146,49 @@ def run_mojj(path: Path) -> int:
     return result.returncode or check_derived_file(path, result.stdout)
 
 
+def partition(paths: list[Path], count: int) -> list[list[Path]]:
+    """Balance by submitted lines, keeping every file in its own REPL."""
+    def weight(path):
+        return sum(1 for line in path.read_text().splitlines()
+                   if line.strip() and not line.lstrip().startswith("#"))
+
+    groups = [[] for _ in range(count)]
+    loads = [0] * count
+    for size, path in sorted(((weight(p), p) for p in paths), reverse=True):
+        index = min(range(count), key=lambda i: (loads[i], len(groups[i])))
+        groups[index].append(path)
+        loads[index] += size
+    return [sorted(group) for group in groups]
+
+
+def select(argv: list[str]) -> tuple[list[Path], bool]:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--shard", metavar="I/N", help="Run part I of N, numbered from one")
+    parser.add_argument("paths", nargs="*", type=Path)
+    args = parser.parse_args(argv)
+    if args.paths:
+        if args.shard is not None:
+            parser.error("--shard cannot be combined with explicit paths")
+        return [path.resolve() for path in args.paths], False
+    paths = sorted(HERE.glob("*.mojj"))
+    if args.shard is None:
+        return paths, True
+    try:
+        index, count = map(int, args.shard.split("/"))
+    except ValueError:
+        parser.error("expected --shard I/N")
+    if not 1 <= index <= count <= len(paths):
+        parser.error(f"expected 1 <= I <= N <= {len(paths)}")
+    return partition(paths, count)[index - 1], index == 1
+
+
 def main(argv: list[str]) -> int:
-    paths = [Path(arg).resolve() for arg in argv] or sorted(HERE.glob("*.mojj"))
+    paths, check_boolean = select(argv)
     failed = False
     for path in paths:
         if run_mojj(path):
             failed = True
-    if not argv:
+    if check_boolean:
         checker = HERE / "boolean.py"
         print(checker.relative_to(ROOT), flush=True)
         if subprocess.run([sys.executable, str(checker)], cwd=ROOT).returncode:

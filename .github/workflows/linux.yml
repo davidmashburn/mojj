@@ -34,8 +34,6 @@ jobs:
         if: matrix.suite == 'python'
       - run: pixi run test-python-reference
         if: matrix.suite == 'python'
-      - run: pixi run test
-        if: matrix.suite == 'source' && github.event_name == 'workflow_dispatch'
       - run: pixi run demo
         if: matrix.suite == 'source'
       - run: pixi run package-numpy-smoke
@@ -50,3 +48,39 @@ jobs:
           name: j-conformance-linux-x86-64
           path: build/reference/results.json
           if-no-files-found: error
+
+  full-source:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        task:
+          - test-foundations
+          - test-numpy
+          - test-numerics
+          - test-cli
+          - test-modules
+          - test-language
+          - test-parser
+          - test-primitive-basis-mojj --shard 1/8
+          - test-primitive-basis-mojj --shard 2/8
+          - test-primitive-basis-mojj --shard 3/8
+          - test-primitive-basis-mojj --shard 4/8
+          - test-primitive-basis-mojj --shard 5/8
+          - test-primitive-basis-mojj --shard 6/8
+          - test-primitive-basis-mojj --shard 7/8
+          - test-primitive-basis-mojj --shard 8/8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.81.0
+          locked: true
+      - run: python3 -m unittest discover -s tests/trials/primitive-basis -p 'test_run_mojj.py'
+        if: matrix.task == 'test-parser'
+      - run: pixi run --locked ${{ matrix.task }}

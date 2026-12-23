@@ -30,7 +30,11 @@ test-scalar-derivative = "mojo run --fp-mode contract=off -I src tests/test_scal
 test-scalar-rules = "python3 tests/check_scalar_rules.py"
 test-array-grad = "mojo run --fp-mode contract=off -I src tests/test_array_grad.mojo && python3 tests/check_array_grad_rule.py"
 test-xor-network = "mojo run --fp-mode contract=off -I src tests/trials/xor-network/xor.mojo"
-test = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-table-prompt", "test-numpy", "test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-cli", "test-modules", "test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-incremental", "test-syntax", "test-reference-harness", "test-primitive-basis-indexing", "test-primitive-basis-mojj"] }
+test = { depends-on = ["test-foundations", "test-numpy", "test-numerics", "test-cli", "test-modules", "test-language", "test-parser", "test-primitive-basis-mojj"] }
+test-foundations = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-table-prompt"] }
+test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion"] }
+test-language = { depends-on = ["test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-incremental"] }
+test-parser = { depends-on = ["test-syntax", "test-reference-harness", "test-primitive-basis-indexing"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
 test-circle = "mojo run --fp-mode contract=off -I src tests/test_circle.mojo"
 test-predicates = "mojo run --fp-mode contract=off -I src tests/test_predicates.mojo"

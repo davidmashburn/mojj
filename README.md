@@ -164,6 +164,11 @@ compile small shared libraries with `cc` (or `CC`). Each syntax compiler invocat
 a 30-second timeout. On a heavily loaded host, use
 `pixi run test-syntax --timeout-seconds 180` to allow more time per fixture.
 
+The manual Linux workflow splits the full source test suite across jobs with
+independent timeouts. Run `pixi run test` locally for the same coverage. The
+[primitive trials](tests/trials/primitive-basis/README.md#runnable-mojj-checks)
+also support running a single shard.
+
 The toolchain is pinned to Mojo 1.1.0. `package-smoke` precompiles
 `src/mojj` into `build/mojj.mojoc` and runs the example using that compiled
 package, then runs the expression tests against that package. Python is installed

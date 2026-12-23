@@ -19,9 +19,15 @@ Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/
 
 `pixi run test-primitive-basis-mojj` evaluates every `*.mojj` file here with `bin/mojj run` (one fresh REPL per file), then runs [boolean.py](boolean.py). The script phrases in [boolean.mojj](boolean.mojj) are part of that loop; the Python checker reproduces the exhaustive two-input gate classification from the basis doc (assertions on universal gates and `less` closure). Native gather/index sweeps live under `pixi run test-primitive-basis-indexing`.
 
+Use `pixi run test-primitive-basis-mojj --shard 3/8` to reproduce one manual
+Linux CI job. Shards are numbered from one and balanced by nonblank,
+noncomment line count. Run all eight at the same revision for complete coverage.
+Only shard one runs `boolean.py`. Explicit trial paths and `--shard` are mutually
+exclusive.
+
 ### Derived check (`DERIVED_CHECK=1`)
 
-Pass trial paths to evaluate only those files; [boolean.py](boolean.py) runs only when no paths are given. With `DERIVED_CHECK=1`, the runner compares every display sentence in each `source is …` block: all results in the block must print identically (so a transpose block may check `derived`, `|: source`, and `numpy.transpose source` together). Trials without `source is` blocks still compare only the last two printed lines.
+Pass trial paths to evaluate only those files; [boolean.py](boolean.py) is skipped for explicit paths. With `DERIVED_CHECK=1`, the runner compares every display sentence in each `source is …` block: all results in the block must print identically (so a transpose block may check `derived`, `|: source`, and `numpy.transpose source` together). Trials without `source is` blocks still compare only the last two printed lines.
 
 ```sh
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/fliplr.mojj tests/trials/primitive-basis/flipud.mojj
