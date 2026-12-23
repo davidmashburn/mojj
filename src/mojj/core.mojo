@@ -8,6 +8,8 @@ not allocate mapped temporaries.
 from std.collections import List
 from std.math import isfinite, sqrt
 
+from ._float64 import _rounded_intermediate
+
 
 trait ScalarOp:
     """A compile-time scalar operation over Float64 values."""
@@ -161,9 +163,11 @@ struct Sum[Source: SeriesExpr = Input](ReductionExpr):
     def evaluate(data: List[Float64]) raises -> Float64:
         if len(data) == 0:
             return 0.0
-        var total = Self.Source.read(data, len(data) - 1)
+        # Preserve the source's Float64 boundary even when a lazy map is
+        # inlined into the fold. A product must round before the addition.
+        var total = _rounded_intermediate(Self.Source.read(data, len(data) - 1))
         for index in reversed(range(len(data) - 1)):
-            total = Self.Source.read(data, index) + total
+            total = _rounded_intermediate(Self.Source.read(data, index)) + total
         return total
 
     @staticmethod

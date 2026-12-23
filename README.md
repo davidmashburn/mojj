@@ -184,6 +184,9 @@ repository's `src` or precompiled `build` directory to Mojo's import path with `
   `After[Operation, Reduction]`.
 - `evaluate[Reduction](data)` returns a scalar;
   `materialize[Series](data)` returns a new list.
+- `Sum` and `Mean` fold from right to left. Each source value rounds to
+  Float64 before addition, even when a lazy map computes it inside the loop.
+  For example, summing a map of squares adds the rounded squares.
 - An empty map produces an empty list. An empty sum returns zero. An empty mean returns NaN.
 - Descriptions retain the authored tree. They do not reflect arbitrary Mojo
   function bodies or represent a runtime-editable graph.

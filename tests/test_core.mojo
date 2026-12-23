@@ -146,7 +146,22 @@ def test_negation_and_default_reductions() raises:
     assert_equal(jj.Scale[-3].apply(0.5), -1.5)
 
 
+@no_inline
+def check_square_rounding(data: List[Float64]) raises:
+    comptime Squares = jj.Map[jj.Square]
+    var materialized = jj.materialize[Squares](data)
+    # Rounding the large square first loses 1. Adding the other 1 then
+    # rounds to the even neighbour. A fused multiply-add retains both.
+    var expected = Float64(18014398241046528)
+    assert_equal(jj.evaluate[jj.Sum[]](materialized), expected)
+    assert_equal(jj.evaluate[jj.Sum[Squares]](data), expected)
+    assert_equal(jj.evaluate[jj.Mean[Squares]](data), expected / 3.)
+    assert_equal(jj.Expr["mean of square"].reduce(data), expected / 3.)
+
+
 def test_right_fold_accumulation() raises:
+    check_square_rounding([-0., 134217727., -1.])
+    check_square_rounding([-0., -1., 134217727.])
     comptime PlainSum = jj.Sum[jj.Input]
     # (a + b) + c gives one, while a + (b + c) gives zero.
     var data: List[Float64] = [1.0e16, -1.0e16, 1.0]

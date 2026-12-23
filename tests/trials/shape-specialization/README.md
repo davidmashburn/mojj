@@ -22,7 +22,26 @@ The tests compare nonempty results bitwise and require NaN on empty input.
 They also check a mismatched runtime length and require the rank-two
 fixture to fail compilation with the vector diagnostic.
 
-The generic path has no explicit rounding fence. Agreement on these inputs
-and this compiler does not establish contraction behavior on other targets.
-No derivative rule, parallel reduction or general type inference follows
-from this one specialization.
+## Extending the check
+
+The next sweep takes every ordered pair and triple from eleven values,
+including both signs, subnormals and values whose squares overflow.
+Before the fix, on macOS arm64 at `8df14eb`, the generic and dynamic
+paths each disagreed with the compiled phrase on the same four pairs
+and 53 triples in default mode. The fixed path agreed throughout. With
+contraction disabled all three agreed.
+
+For example, the right fold on `[-0., 134217727., -1.]` starts at 1.
+The exact middle square is 18,014,398,241,046,529. It rounds down by
+one, then adding 1 rounds back to 18,014,398,241,046,528. Contracting
+that square and addition instead gives 18,014,398,241,046,530.
+
+The generic `Sum` now rounds each completed source read before adding
+it. This also applies to `Mean`. It does not force a rounding boundary
+inside a custom operation. The eleven original cases and 1,452 new
+vectors passed in both modes on macOS arm64. The runner also checks
+two runtime extent errors and requires specific compiler diagnostics
+for invalid rank, element type and extent.
+
+These checks establish neither a speedup nor a general shape inference
+rule. No derivative or parallel reduction is involved.

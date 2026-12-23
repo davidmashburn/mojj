@@ -37,4 +37,21 @@ def main() raises:
     check[4096](List[Float64](length=4096, fill=0.375))
     with assert_raises(contains="declared vector extent"):
         _ = SquareMean[DType.float64, 1, 3].evaluate([1., 2.])
-    print("11 shape cases and mismatched extent passed")
+    with assert_raises(contains="declared vector extent"):
+        _ = SquareMean[DType.float64, 1, 0].evaluate([1.])
+    # Vary the order and neighbours of the rounding witness. Cover both
+    # signs, loss of subnormal squares, underflow and finite overflow.
+    var atoms: List[Float64] = [
+        -0., 5.e-324, 1.e-160, -1., 1.25, 134217727., 134217728.,
+        134217729., -134217729., 1.e154, 1.e308,
+    ]
+    var cases = 0
+    for a in atoms:
+        for b in atoms:
+            check[2]([a, b])
+            cases += 1
+            for c in atoms:
+                check[3]([a, b, c])
+                cases += 1
+    assert_equal(cases, 1452)
+    print("11 shape cases,", cases, "ordered vectors and two length errors passed")
