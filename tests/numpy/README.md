@@ -99,6 +99,24 @@ messages. Other dtypes, optional NumPy arguments,
 random/exhaustive testing, NaN payloads, performance, and other toolchains or
 platforms are outside this corpus.
 
+## Integral sums
+
+`numpy.sum` counts true atoms on Bool inputs and wraps Int64 sums modulo
+2⁶⁴. Both return Int64. The [kernel checks](../test_numpy_kernels.mojo)
+cover extrema, invalid storage, empty lanes, the composed absolute value
+path and typed `keepdims`. The [holdout](int_accumulation/holdout.py)
+compares scans, differences and sums against NumPy 2.5.5 for 900 seeded
+arrays and all shapes of rank zero through four with extents zero through
+three. Each structured shape checks the default axis, both spellings of
+every axis and, for nonscalars, the two adjacent out-of-range axes. Both settings of
+`keepdims` are tested for sums, including sums of negative-value masks.
+
+```sh
+pixi run --locked mojo build -I src tests/numpy/int_accumulation/differential.mojo -o build/integer-default
+pixi run --locked mojo build --fp-mode contract=off -I src tests/numpy/int_accumulation/differential.mojo -o build/integer-off
+uv run --no-project --python 3.13 --with numpy==2.5.5 python tests/numpy/int_accumulation/holdout.py build/integer-default build/integer-off
+```
+
 ## Bool × Int64 arithmetic
 
 [`bool_int_multiply/replay.mojo`](bool_int_multiply/replay.mojo) pins

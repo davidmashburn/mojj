@@ -73,7 +73,8 @@ def _single_nan_payload[S: _Float64Source](source: S, count: Int, value: Float64
 
 
 def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Optional[Float64]:
-    if y.is_scalar():
+    # Integral absolute values reduce in their own dtype through the ordinary verb.
+    if y.is_scalar() or not y.is_float64():
         return None
     _validate_float64(y)
     var source = _MappedValues[Op, origin_of(y.float_values)](

@@ -611,6 +611,10 @@ def _try_axis_region(
     var matrix = top - Int(region.add)
     if matrix < 0:
         raise Error("missing scientific operand")
+    # Only the Float64 reduction can consume these buffers directly. Run
+    # the original instructions for computed Int64 or Bool operands.
+    if not stack[matrix].is_float64() or not stack[top].is_float64():
+        return
     if stack[matrix].rank != 2:
         return
     var width = stack[matrix]._axis_length(1)

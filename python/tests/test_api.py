@@ -1312,9 +1312,11 @@ class NumpyTests(unittest.TestCase):
                         self.assertTrue(actual.flags.owndata)
                         with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
                             direct(A=np.asarray(intermediate))
-        for source in ("numpy.rint numpy.argsort A", "numpy.sum numpy.ceil numpy.signbit A"):
-            with self.assertRaisesRegex(ValueError, "Float64"):
-                jj.prepare(source)(A=matrix)
+        with self.assertRaisesRegex(ValueError, "Float64"):
+            jj.prepare("numpy.rint numpy.argsort A")(A=matrix)
+        total = jj.prepare("numpy.sum numpy.ceil numpy.signbit A")(A=matrix)
+        self.assertEqual(total.dtype, np.dtype(np.int64))
+        self.assertEqual(total.item(), np.signbit(matrix).sum())
 
     def test_integral_unary_words_on_computed_nouns(self):
         matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
@@ -1338,10 +1340,58 @@ class NumpyTests(unittest.TestCase):
                     else:
                         with self.assertRaisesRegex(ValueError, "Int64 or Float64"):
                             flags(A=array)
-            with self.assertRaisesRegex(ValueError, "Float64"):
-                jj.prepare(f"numpy.sum numpy.{name} numpy.argsort A")(A=matrix)
+            total = jj.prepare(f"numpy.sum numpy.{name} numpy.argsort A")(A=matrix)
+            self.assertEqual(total.dtype, np.dtype(np.int64))
+            self.assertEqual(total.item(), getattr(np, name)(np.argsort(matrix)).sum())
             with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
                 jj.prepare(f"numpy.{name} A")(A=np.argsort(matrix))
+
+    def test_integral_sum_on_computed_nouns(self):
+        matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
+        for name in ("signbit", "argsort"):
+            for suffix, axis in (("", None), (" axis 0", 0), (" axis _1", -1)):
+                evaluate = jj.prepare(f"numpy.sum{suffix} numpy.{name} A")
+                for array in (matrix, matrix.T, matrix[:, :0], matrix[:0], np.array(-0.)):
+                    with self.subTest(word=name, shape=array.shape, axis=axis):
+                        values = getattr(np, name)(array)
+                        expected = np.sum(values, axis=axis)
+                        actual = evaluate(A=array)
+                        self.assertEqual(actual.shape, expected.shape)
+                        self.assertEqual(actual.dtype, np.dtype(np.int64))
+                        self.assertTrue(actual.flags.owndata)
+                        np.testing.assert_array_equal(actual, expected)
+                        with self.assertRaisesRegex(TypeError, "Float64 ndarray"):
+                            jj.prepare("numpy.sum A")(A=np.asarray(values))
+        pipeline = jj.prepare(
+            "numpy.sum axis 1 numpy.diff axis 1 (numpy.argsort A) numpy.add numpy.signbit A"
+        )
+        expected = np.diff(np.argsort(matrix) + np.signbit(matrix), axis=1).sum(axis=1)
+        np.testing.assert_array_equal(pipeline(A=matrix), expected)
+
+    def test_computed_integral_axis_pipeline_falls_back(self):
+        matrix = np.array([[3., -1., -0.], [4., 0., -8.]])
+        offset = matrix[0]
+        integers = np.argsort(matrix)
+        for axis in (0, 1):
+            evaluate = jj.prepare(f"numpy.sum axis {axis} numpy.diff axis {axis} numpy.argsort A")
+            actual = evaluate(A=matrix)
+            self.assertEqual(actual.dtype, np.dtype(np.int64))
+            np.testing.assert_array_equal(actual, np.diff(integers, axis=axis).sum(axis=axis))
+        pipeline = jj.prepare(
+            "numpy.sum axis _1 numpy.diff (numpy.argsort A) numpy.add numpy.signbit offset"
+        )
+        actual = pipeline(A=matrix, offset=offset)
+        self.assertEqual(actual.dtype, np.dtype(np.int64))
+        expected = np.diff(integers + np.signbit(offset)).sum(axis=-1)
+        np.testing.assert_array_equal(actual, expected)
+        for source in ("numpy.mean axis 1 numpy.diff numpy.argsort A",
+                       "numpy.prod axis 1 numpy.diff numpy.argsort A",
+                       "numpy.sum axis 1 A numpy.add numpy.signbit offset"):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "Float64"):
+                arguments = {"A": matrix}
+                if "offset" in source:
+                    arguments["offset"] = offset
+                jj.prepare(source)(**arguments)
 
     def test_prepared_numpy_floor(self):
         evaluate = jj.prepare("numpy.floor A")

@@ -1,8 +1,8 @@
-"""Read one shaped Int64 noun and compare scans and differences by axis."""
+"""Read one shaped Int64 noun and check scans, differences and sums by axis."""
 
 from std.collections import List
 
-from mojj import Noun, numpy_cumprod, numpy_cumsum, numpy_diff
+from mojj import Noun, numpy_cumprod, numpy_cumsum, numpy_diff, numpy_sum
 
 
 def parse(field: StringSlice) raises -> List[Int]:
@@ -20,7 +20,10 @@ def field(values: List[Int]) -> String:
     return " ".join(text)
 
 
-def emit(value: Noun) raises:
+def emit(value: Noun, *, allow_scalar: Bool = False) raises:
+    if allow_scalar and value.is_scalar():
+        print("|", value.as_int(), sep="")
+        return
     if not value.is_int() or value.is_scalar():
         raise Error("expected an Int64 array")
     print(field(value.dims()), field(value.int_values), sep="|")
@@ -32,7 +35,9 @@ def main() raises:
         source = stream.read()
     for line in source.splitlines():
         var parts = line.split("|")
-        var x = Noun(parse(parts[1])).with_shape(parse(parts[0]))
+        var values = parse(parts[1])
+        var dims = parse(parts[0])
+        var x = Noun(values).with_shape(dims)
         var axis = Int(parts[2])
         try:
             emit(numpy_cumsum(x) if axis == 99 else numpy_cumsum(x, axis))
@@ -46,3 +51,19 @@ def main() raises:
             emit(numpy_diff(x) if axis == 99 else numpy_diff(x, axis))
         except:
             print("error")
+        var flags = List[Bool]()
+        for value in values:
+            flags.append(value < 0)
+        var mask = Noun(flags).with_shape(dims)
+        var selected = Optional[Int]()
+        if axis != 99:
+            selected = axis
+        for keep in range(2):
+            try:
+                emit(numpy_sum(x, selected, keepdims=Bool(keep)), allow_scalar=True)
+            except:
+                print("error")
+            try:
+                emit(numpy_sum(mask, selected, keepdims=Bool(keep)), allow_scalar=True)
+            except:
+                print("error")

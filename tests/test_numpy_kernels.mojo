@@ -205,17 +205,64 @@ def test_special_values_and_ownership() raises:
     _assert_array(totals, [2], [101., 16.])
 
 
-def test_sum_dtype_boundary() raises:
-    var integers = Noun(List[Int]([1, 2]))
-    var mask = Noun(List[Bool]([True, False]))
-    with assert_raises(contains="require Float64 nouns"):
+def _check_int_sum(result: Noun, dims: List[Int], values: List[Int]) raises:
+    assert_true(result.is_int())
+    assert_equal(result.dims(), dims)
+    if len(dims):
+        assert_equal(result.int_values, values)
+    else:
+        assert_equal(result.as_int(), values[0])
+
+
+def test_sum_integral() raises:
+    var hi = Int.MAX
+    var lo = Int.MIN
+    var integers = Noun(List[Int]([hi, 1, lo, -1])).with_shape([2, 2])
+    var mask = Noun(List[Bool]([True, True, False, True])).with_shape([2, 2])
+    _check_int_sum(numpy_sum(integers), [], [-1])
+    _check_int_sum(numpy_sum(mask), [], [3])
+    _check_int_sum(numpy_sum(integers, keepdims=True), [1, 1], [-1])
+    _check_int_sum(numpy_sum(mask, keepdims=True), [1, 1], [3])
+    _check_int_sum(Expr["numpy.sum axis 0"].monad(integers), [2], [-1, 0])
+    _check_int_sum(Expr["numpy.sum axis _1"].monad(integers), [2], [lo, hi])
+    _check_int_sum(numpy_sum(mask, -2, keepdims=True), [1, 2], [1, 2])
+    _check_int_sum(numpy_sum(integers, 1, keepdims=True), [2, 1], [lo, hi])
+    _check_int_sum(Expr["numpy.sum axis 1"].monad(mask), [2], [2, 1])
+    _check_int_sum(Expr["numpy.sum of numpy.absolute"].monad(integers), [], [1])
+    _check_int_sum(Expr["numpy.sum of numpy.absolute"].monad(mask), [], [3])
+    _check_int_sum(Expr["numpy.sum of numpy.signbit"].monad(
+        Noun(List[Float64]([-0., 1., -1.]))), [], [2])
+    var cube = Noun(List[Int]([1, 2, 3, 4, 5, 6, 7, 8])).with_shape([2, 2, 2])
+    _check_int_sum(numpy_sum(cube, 1), [2, 2], [4, 6, 12, 14])
+    var empty = Noun(List[Bool]()).with_shape([2, 0, 3])
+    _check_int_sum(numpy_sum(empty, 1), [2, 3], [0, 0, 0, 0, 0, 0])
+    _check_int_sum(numpy_sum(empty, 0), [0, 3], [])
+    _check_int_sum(numpy_sum(Noun(List[Int]()), -1), [], [0])
+    _check_int_sum(numpy_sum(Noun(List[Bool]())), [], [0])
+    _check_int_sum(numpy_sum(Noun(True), 0, keepdims=True), [], [1])
+    _check_int_sum(numpy_sum(Noun(False), -1), [], [0])
+    _check_int_sum(numpy_sum(Noun(lo), -1, keepdims=True), [], [lo])
+    with assert_raises():
+        _ = numpy_sum(mask, -3)
+    with assert_raises():
+        _ = numpy_sum(Noun(lo), 1)
+    with assert_raises():
+        _ = numpy_sum(Noun(True), -2)
+    var huge = Noun(List[Int]()).with_shape([0, Int.MAX, Int.MAX])
+    _check_int_sum(numpy_sum(huge, 1), [0, Int.MAX], [])
+    with assert_raises():
+        _ = numpy_sum(huge, 0)
+    var totals = numpy_sum(integers, 1)
+    totals.int_values[0] = 0
+    assert_equal(integers.int_values[0], hi)
+    integers.bool_values.append(True)
+    mask.int_values.append(2)
+    with assert_raises():
         _ = numpy_sum(integers)
-    with assert_raises(contains="require Float64 nouns"):
+    with assert_raises():
         _ = numpy_sum(mask, 0)
-    with assert_raises(contains="require Float64 nouns"):
-        _ = Expr["numpy.sum axis 0"].monad(integers)
-    with assert_raises(contains="require Float64 nouns"):
-        _ = Expr["numpy.sum"].monad(mask)
+    with assert_raises():
+        _ = Expr["numpy.sum of numpy.absolute"].monad(integers)
 
 
 def test_broadcast_expression() raises:
@@ -232,7 +279,7 @@ def test_broadcast_expression() raises:
         _ = Expr["numpy.divide"].monad(matrix)
 
 
-def _assert_invalid(y: Noun) raises:
+def _assert_invalid_float_pair_or_diff(y: Noun) raises:
     with assert_raises():
         _ = numpy_subtract(y, Noun(1.))
     with assert_raises():
@@ -245,6 +292,10 @@ def _assert_invalid(y: Noun) raises:
         _ = numpy_add(Noun(1.), y)
     with assert_raises():
         _ = numpy_diff(y)
+
+
+def _assert_invalid(y: Noun) raises:
+    _assert_invalid_float_pair_or_diff(y)
     with assert_raises():
         _ = numpy_sum(y)
     with assert_raises():
@@ -252,8 +303,10 @@ def _assert_invalid(y: Noun) raises:
 
 
 def test_public_field_validation() raises:
-    _assert_invalid(Noun(1))
-    _assert_invalid(Noun(True))
+    # These valid scalar inputs support sum, but cannot broadcast with
+    # Float64 or produce first differences.
+    _assert_invalid_float_pair_or_diff(Noun(1))
+    _assert_invalid_float_pair_or_diff(Noun(True))
     var invalid = Noun(1.)
     invalid.rank = -1
     _assert_invalid(invalid)
@@ -293,5 +346,5 @@ def main() raises:
     test_huge_empty_shapes()
     test_sum_rounding()
     test_special_values_and_ownership()
-    test_sum_dtype_boundary()
+    test_sum_integral()
     test_public_field_validation()

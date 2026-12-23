@@ -210,6 +210,10 @@ input names, for example `numpy.sum numpy_sum`.
 
 `numpy.sum`, `numpy.mean`, and `numpy.prod` reduce all elements by default.
 An empty sum is zero, an empty mean is NaN, and an empty product is one.
+Sum also accepts computed Bool and Int64 arrays. For example,
+`jj.prepare("numpy.sum axis 1 numpy.signbit A")(A=A)` returns Int64 counts
+of set sign bits per row of a Float64 matrix. Int64 sums wrap modulo 2⁶⁴.
+Named input arrays still require Float64.
 `numpy.cumsum` and `numpy.cumprod` accumulate in flattened C order by default.
 Each of these operations accepts one integer axis, including a negative axis
 spelled with J's underscore (for example `axis _1`). On scalar inputs, an

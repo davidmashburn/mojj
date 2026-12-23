@@ -1,8 +1,10 @@
-"""Float64 reductions over all atoms or a single signed axis in C order."""
+"""NumPy reductions over all atoms or a single signed axis in C order."""
 
 from std.collections import List
 from std.math import isnan, nan
+from std.memory import bitcast
 
+from ._noun_storage import _validate_bool, _validate_int64
 from ._numpy_layout import _axis, _output_size, _owned_array, _validate_float64
 from ._pairwise_sum import _Float64Source, _ListSource, _pairwise_sum
 from .nouns import Noun
@@ -82,42 +84,90 @@ def _reduce[Op: _Reduction](op: Op, y: Noun, axis: Optional[Int], keepdims: Bool
             result.set_shape(List[Int](length=y.rank, fill=1))
         return result^
 
-    var selected = _axis(y.rank, axis.value())
-    var input_dims = y.dims()
-    var dims = List[Int](capacity=y.rank)
-    for i in range(y.rank):
-        if i != selected:
-            dims.append(input_dims[i])
-        elif keepdims:
-            dims.append(1)
-    var extent = input_dims[selected]
-    if len(dims) == 0:
-        return Noun(op.lane(y.float_values, 0, extent, 1))
-    var count = _output_size(dims)
-    var data = List[Float64](capacity=count)
-    if count == 0:
-        return _owned_array(data^, dims)
-    var inner = 1
-    for i in range(selected + 1, y.rank):
-        inner *= input_dims[i]
-    for flat in range(count):
-        var start = (flat // inner) * extent * inner + flat % inner
-        data.append(op.lane(y.float_values, start, extent, inner))
-    return _owned_array(data^, dims)
+    var lanes = _AxisLanes(y, axis.value(), keepdims)
+    if not len(lanes.dims):
+        return Noun(op.lane(y.float_values, 0, lanes.extent, 1))
+    var data = List[Float64](capacity=lanes.count)
+    for flat in range(lanes.count):
+        data.append(op.lane(y.float_values, lanes.start(flat), lanes.extent, lanes.inner))
+    return _owned_array(data^, lanes.dims)
+
+
+struct _AxisLanes:
+    var dims: List[Int]
+    var extent: Int
+    var count: Int
+    var inner: Int
+
+    def __init__(out self, y: Noun, axis: Int, keepdims: Bool) raises:
+        var selected = _axis(y.rank, axis)
+        self.dims = List[Int](capacity=y.rank)
+        for i in range(y.rank):
+            if i != selected:
+                self.dims.append(y._axis_length(i))
+            elif keepdims:
+                self.dims.append(1)
+        self.extent = y._axis_length(selected)
+        self.count = _output_size(self.dims)
+        self.inner = 1
+        # Empty outputs may have trailing dimensions whose product overflows.
+        if self.count:
+            for i in range(selected + 1, y.rank):
+                self.inner *= y._axis_length(i)
+
+    @always_inline
+    def start(self, flat: Int) -> Int:
+        return (flat // self.inner) * self.extent * self.inner + flat % self.inner
+
+
+def _integer_lane[T: Intable & ImplicitlyCopyable & Deinitable](
+    data: List[T], start: Int, extent: Int, inner: Int,
+) -> Int:
+    var total = UInt64(0)
+    for i in range(extent):
+        total += UInt64(Int(data[start + i * inner]))
+    return Int(bitcast[DType.int64](total))
+
+
+def _integer_sum[T: Intable & ImplicitlyCopyable & Deinitable](
+    y: Noun, scalar: T, data: List[T], axis: Optional[Int], keepdims: Bool,
+) raises -> Noun:
+    if y.is_scalar():
+        if axis:
+            _ = _axis(1, axis.value())
+        return Noun(Int(scalar))
+    if not axis:
+        var result = Noun(_integer_lane(data, 0, len(data), 1))
+        if keepdims:
+            result.set_shape(List[Int](length=y.rank, fill=1))
+        return result^
+    var lanes = _AxisLanes(y, axis.value(), keepdims)
+    if not len(lanes.dims):
+        return Noun(_integer_lane(data, 0, lanes.extent, 1))
+    var out_data = List[Int](capacity=lanes.count)
+    for flat in range(lanes.count):
+        out_data.append(_integer_lane(data, lanes.start(flat), lanes.extent, lanes.inner))
+    return _owned_array(out_data^, lanes.dims)
 
 
 def numpy_sum(y: Noun) raises -> Noun:
-    """Sum all atoms, returning a scalar. The empty sum is positive zero."""
-    return _reduce(_Sum[False](), y, None, False)
+    """Sum all atoms. Bool counts and wrapping Int64 sums return Int64."""
+    return numpy_sum(y, None, keepdims=False)
 
 
 def numpy_sum(y: Noun, axis: Int) raises -> Noun:
     """Sum one signed axis. Scalars accept axes 0 and -1."""
-    return _reduce(_Sum[False](), y, axis, False)
+    return numpy_sum(y, axis, keepdims=False)
 
 
 def numpy_sum(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool) raises -> Noun:
     """Optionally retain reduced axes at length one."""
+    if y.is_int():
+        _validate_int64(y)
+        return _integer_sum(y, y.int_value, y.int_values, axis, keepdims)
+    if y.is_bool():
+        _validate_bool(y)
+        return _integer_sum(y, y.bool_value, y.bool_values, axis, keepdims)
     return _reduce(_Sum[False](), y, axis, keepdims)
 
 

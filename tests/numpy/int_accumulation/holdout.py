@@ -1,5 +1,6 @@
-"""Check Int64 scans and differences against pinned NumPy and modular scalar arithmetic."""
+"""Check Int64 scans, differences and integral sums against pinned NumPy and modular scalar arithmetic."""
 import argparse
+import itertools
 import math
 import operator
 import random
@@ -37,12 +38,9 @@ def verify_lane(source, result, axis, operation):
         assert list(actual[index]) == expected
 
 
-def main(runners):
-    assert np.__version__ == "2.5.5"
+def cases():
     rng = random.Random(91074)
     boundary = [0, 1, -1, -2**63, 2**63-1, 2**32, -2**32]
-    operations = [(operator.add, np.cumsum), (operator.mul, np.cumprod), (operator.sub, np.diff)]
-    expected, requests = [], []
     for _ in range(900):
         shape = tuple(rng.randrange(5) for _ in range(rng.randrange(6)))
         values = [rng.choice(boundary) if rng.random() < .65 else rng.randrange(-2**63, 2**63)
@@ -50,23 +48,47 @@ def main(runners):
         x = np.array(values, dtype=np.int64).reshape(shape)
         rank = len(shape)
         for option in {99, -rank-1, rank, rng.randrange(-max(rank, 1), max(rank, 1))}:
-            requests.append("|".join((field(shape), field(values), str(option))))
-            for operation, api in operations:
-                axis = (-1 if operation is operator.sub else None) if option == 99 else option
+            yield x, option
+    for rank in range(5):
+        for shape in itertools.product(range(4), repeat=rank):
+            x = np.resize(np.array([2**63-1, 1, -2, -2**63, 0, -1, 5], np.int64), shape)
+            for option in (99, *range(-rank-1, rank+1)):
+                yield x, option
+
+
+def main(runners):
+    assert np.__version__ == "2.5.5"
+    operations = [(operator.add, np.cumsum), (operator.mul, np.cumprod), (operator.sub, np.diff)]
+    expected, requests = [], []
+    for x, option in cases():
+        requests.append("|".join((field(x.shape), field(x.flat), str(option))))
+        for operation, api in operations:
+            axis = (-1 if operation is operator.sub else None) if option == 99 else option
+            try:
+                result = api(x, axis=axis)
+            except (ValueError, IndexError):
+                expected.append("error")
+                continue
+            verify_lane(x, result, axis, operation)
+            assert result.dtype == np.int64
+            expected.append(field(result.shape) + "|" + field(result.flat))
+        for keep in (False, True):
+            for values in (x, x < 0):
                 try:
-                    result = api(x, axis=axis)
-                except (ValueError, IndexError):
+                    total = values.sum(axis=None if option == 99 else option, keepdims=keep)
+                except np.exceptions.AxisError:
                     expected.append("error")
                     continue
-                verify_lane(x, result, axis, operation)
-                assert result.dtype == np.int64
-                expected.append(field(result.shape) + "|" + field(result.flat))
+                assert total.dtype == np.int64
+                expected.append(field(total.shape) + "|" + field(total.flat))
+    per_request = len(operations) + 4
+    assert len(expected) == len(requests) * per_request
     for runner in runners:
         output = subprocess.run([str(runner.resolve())], input="\n".join(requests) + "\n",
                                 text=True, capture_output=True, check=True).stdout.splitlines()
         assert len(output) == len(expected)
         for i, (a, b) in enumerate(zip(output, expected)):
-            assert a == b, (requests[i // 3], i % 3, a, b)
+            assert a == b, (requests[i // per_request], i % per_request, a, b)
         print(f"{runner.name}: {len(expected)} results including {expected.count('error')} errors")
 
 
