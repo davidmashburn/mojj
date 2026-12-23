@@ -6,23 +6,33 @@ replacements with trustworthy changed positions, import the opt-in experiment.
 ```mojo
 from mojj.incremental import SquareMean
 
-var state = SquareMean(dataset_version=7)
+var state = SquareMean(dataset_version=7, formula_version=3)
 var values: List[Float64] = [1, 2, 3, 4, 5]
 _ = state.update(0, values)                       # 11
 values[2] = 7
 _ = state.update_changed(0, 1, values, [2])       # 19
 var completion = state.result()
+# Compare with the active request when the completion arrives.
+if completion.matches(dataset_version=7, revision=1, formula_version=3):
+    print(completion.value)
 _ = values.pop(2)
 _ = state.update(2, values)                       # 11.5
 ```
 
-Create a fresh instance on restart or dataset change. Feed nonnegative,
-monotonic local revisions of the *visible vector*. A revision names one
+Create a fresh instance on restart, dataset change or formula edit. Assign a
+new dataset version when restarting a revision counter. Advance the formula
+version on every edit, even when returning to the original expression. Both
+versions default to zero for a single calculation without competing requests.
+Keep them fixed for the lifetime of the instance.
+
+Feed nonnegative, monotonic local revisions of the *visible vector*.
+A revision names one
 immutable materialization. Duplicate and late revisions return the current
 answer. A skipped revision or wrong base rebuilds from the supplied values.
-A snapshot from `result()` includes revision, dataset version and value.
-Its type carries the evaluator version and numerical settings. Compare these
-with the active request before displaying a late completion.
+For local requests, `matches` checks all three identifiers and rejects a
+snapshot taken before the first update. The evaluator version and numerical
+settings belong to the result type. Check those separately when exchanging
+results across builds.
 
 - `update` scans matching ends and replaces the changed interval atomically.
   Insertions and deletions copy the new snapshot. A no-op still scans.
@@ -55,8 +65,9 @@ pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/perf/incremental_materialization.mojo
 ```
 
-The test checks the phrase description against `(+/ % #) @: *:`, compares
-the integer numerator and count with expectations, then checks batch results.
+The test checks that `square` and `*:` retain their distinct descriptions,
+compares both reductions on the example above and checks the integer
+numerator and count before comparing results with batch evaluation.
 The generated 1,000-edit trace prints the seed, first divergent revision,
 input and replacement on failure. A separate exhaustive check compares all
 7,225 ordered pairs of vectors up to length three over `[-1, 0, 2, 0.5]`.

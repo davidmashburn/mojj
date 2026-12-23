@@ -23,20 +23,37 @@ def _square(x: Float64) -> Int64:
     return wide * wide
 
 
-@fieldwise_init
 struct SquareMeanResult(ImplicitlyCopyable):
     """Copy this snapshot when handing a completion to another consumer."""
     var revision: Int
     var dataset_version: Int
     var value: Float64
+    var formula_version: Int
     comptime evaluator_version = 1
     comptime numerical_settings = "Float64 mean of square, exact bounded integers or Expr"
 
+    def __init__(
+        out self, revision: Int, dataset_version: Int, value: Float64, formula_version: Int = 0
+    ):
+        self.revision = revision
+        self.dataset_version = dataset_version
+        self.value = value
+        self.formula_version = formula_version
+
+    def matches(self, *, dataset_version: Int, revision: Int, formula_version: Int) -> Bool:
+        """Compare a local completion with the active materialization and formula."""
+        return (
+            self.revision >= 0 and self.revision == revision
+            and self.dataset_version == dataset_version
+            and self.formula_version == formula_version
+        )
+
 
 struct SquareMean(Movable):
-    """One instance per dataset. Revisions start at any nonnegative integer."""
+    """One instance per dataset and formula. Revisions start at any nonnegative integer."""
     var revision: Int
     var dataset_version: Int
+    var formula_version: Int
     var count: Int
     var sum_squares: Int64
     var value: Float64
@@ -44,8 +61,9 @@ struct SquareMean(Movable):
     var rebuilds: Int
     var _previous: List[Float64]
 
-    def __init__(out self, dataset_version: Int = 0):
+    def __init__(out self, dataset_version: Int = 0, formula_version: Int = 0):
         self.dataset_version = dataset_version
+        self.formula_version = formula_version
         self.revision = -1
         self.count = 0
         self.sum_squares = 0
@@ -55,7 +73,7 @@ struct SquareMean(Movable):
         self._previous = List[Float64]()
 
     def result(self) -> SquareMeanResult:
-        return SquareMeanResult(self.revision, self.dataset_version, self.value)
+        return SquareMeanResult(self.revision, self.dataset_version, self.value, self.formula_version)
 
     def describe(self) -> String:
         """Inspect the expression and the current materialization's eligibility."""

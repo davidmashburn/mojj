@@ -21,9 +21,12 @@ def check(state: SquareMean, values: List[Float64], expected: Int64) raises:
 
 
 def main() raises:
-    assert_equal(Batch.describe(), Expr["(+/ % #) @: *:"].describe())
+    assert_equal(Batch.describe(), "compose_all(fork(insert(+), %, #), square)")
+    comptime Symbolic = Expr["(+/ % #) @: *:"]
+    assert_equal(Symbolic.describe(), "compose_all(fork(insert(+), %, #), *:)")
     var state = SquareMean()
     var values: List[Float64] = [1, 2, 3, 4, 5]
+    assert_equal(Symbolic.reduce(values), Batch.reduce(values))
     _ = state.update(0, values)
     check(state, values, 55)
     assert_equal(state.value, 11.0)
@@ -40,6 +43,7 @@ def main() raises:
     assert_equal(state.update(3, values), 11.0)
     check(state, values, 55)
     assert_equal(state.rebuilds, 1)
+    test_completions()
     test_revisions()
     test_limits()
     test_floats()
@@ -48,12 +52,33 @@ def main() raises:
     print("incremental mean of square passed")
 
 
+def test_completions() raises:
+    var first = SquareMean(dataset_version=7, formula_version=1)
+    assert_true(not first.result().matches(dataset_version=7, revision=-1, formula_version=1))
+    _ = first.update(3, [1, 2])
+    var old = first.result()
+    assert_true(old.matches(dataset_version=7, revision=3, formula_version=1))
+    _ = first.update(4, [1, 3])
+    assert_true(not old.matches(dataset_version=7, revision=4, formula_version=1))
+    assert_true(not old.matches(dataset_version=8, revision=3, formula_version=1))
+    # Returning to this formula after an edit can reuse the very same vector.
+    var again = SquareMean(dataset_version=7, formula_version=3)
+    _ = again.update(3, [1, 2])
+    assert_equal(again.result().value, old.value)
+    assert_true(not old.matches(dataset_version=7, revision=3, formula_version=3))
+    assert_true(again.result().matches(dataset_version=7, revision=3, formula_version=3))
+    _ = again.update(4, [1.5, 2])
+    assert_true(not again.exact)
+    assert_true(again.result().matches(dataset_version=7, revision=4, formula_version=3))
+
+
 def test_revisions() raises:
     var state = SquareMean(dataset_version=37)
     var values: List[Float64] = [-3, 3, -3]
     _ = state.update(12, values)
     var snapshot = state.result()
     assert_equal(snapshot.dataset_version, 37)
+    assert_equal(snapshot.formula_version, 0)
     assert_equal(snapshot.revision, 12)
     assert_equal(snapshot.value, 9.0)
     assert_equal(type_of(snapshot).evaluator_version, 1)
