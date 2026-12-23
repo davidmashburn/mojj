@@ -55,7 +55,7 @@ struct AxisOrderCell(Verb):
         env.assign("sourceStrides", evaluate["behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"](env))
         env.assign("digitSteps", evaluate["axisOrder gather sourceStrides"](env))
         env.assign("controls", evaluate["(safeOut stitch digitSteps) append (0 stitch 0)"](env))
-        env.assign("sourceIndices", evaluate["behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls"](env))
+        env.assign("sourceIndices", evaluate["ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls"](env))
         env.assign("derived", evaluate["outShape reshape sourceIndices gather ravel source"](env))
         return env.lookup("derived")
 

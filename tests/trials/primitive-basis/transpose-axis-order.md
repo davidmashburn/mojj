@@ -37,8 +37,9 @@ searching the bounds uses O(r log(k + 1) + r + 1) work. The retained
 Boolean argsort partitions the moved mask in linear time. Both NumPy
 words take vector inputs regardless of the source rank. The operations
 use Int64 and Bool throughout the axis stage. The offset stage retains
-its O(N) peak Int64 offsets for N atoms, its potential O(rN) work, and
-its intermediate storage limits. No performance benchmark was run.
+its O(N) peak Int64 offsets per nonempty source cell of N atoms, its
+potential O(rN) work, and its intermediate storage limits. No performance
+benchmark was run.
 
 ## Billing and scope
 
@@ -56,9 +57,10 @@ default as native transpose. The explicit right-rank-two tests also
 cover frame agreement, padding and empty prototypes. No source atom
 passes through an arithmetic operation. The body relies on the offset
 fold's empty-shape masking for extents that overflow intermediate
-stride products in a nonzero layout. It inherits the offset sentinel's
-storage bound. Allocation, diagnostic order and malformed typed noun
-admission can differ from native transpose.
+stride products in a nonzero layout. The shared one-row accumulator needs
+dense Int64 offsets, and frame padding can expand the output even when
+the source cell is empty. Allocation, diagnostic order and malformed
+typed noun admission can differ from native transpose.
 
 ## Verification
 
@@ -70,8 +72,10 @@ toolchain this matched 689 signed control vectors, including 185
 bit-exact accepted results, 16 additional normalization and range
 probes, two huge-empty cases including rank 65, and eight rank-frame
 cases. The composed typed trial and an earlier exact axis-only replay
-reached their compilation time caps before emitting results. The
-standard CLI replay and performance remain unmeasured here.
+reached their compilation time caps before emitting results. Compiling
+the cells emitted by the CLI frontend ahead of time matched both displays
+in the single authored block using the shared one-row accumulator. The
+standard REPL transport and performance remain unmeasured here.
 
 ## Reproduce
 

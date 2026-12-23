@@ -69,6 +69,12 @@ infinities, subnormals and Float64 values at a tolerance boundary.
   `INCREMENT` and `DECREMENT` instructions still execute the named monads
   in differentiated compositions.
 
+The direct scalar kernel also reads its arguments in call order. Passing
+two nonscalar inputs to that entry point distinguishes the first failing
+accessor. The typed replay checks both orders and a raw unknown dtype for
+each public comparator. Swapping operands before reading them can change
+the first error even if the numeric result on valid scalars agrees.
+
 ## Conditional shared bill
 
 The trial-local `ReflectedArm` keeps the original atomic agreement order,

@@ -143,6 +143,25 @@ def numeric_controls() raises:
     same(GreaterEqual.dyad(Noun(Int.MAX), rounded), Noun(True))
 
 
+def typed_access_controls[Target: AtomicKernel]() raises:
+    var ints = Noun(List[Int]([1]))
+    var bools = Noun(List[Bool]([True]))
+    with assert_raises(contains="as_int requires a scalar noun"):
+        _ = Target.scalar_dyad(ints, bools)
+    with assert_raises(contains="as_bool requires a scalar noun"):
+        _ = Target.scalar_dyad(bools, ints)
+
+    # Float comparison reads the Bool fallback for a raw, unknown dtype.
+    var unknown = Noun(True)
+    unknown.dtype = NounDType(-1)
+    same(Target.dyad(unknown, Noun(0.0)), Noun(True))
+    same(Target.dyad(Noun(0.0), unknown), Noun(False))
+    with assert_raises(contains="exact integer access requires an Int or Bool noun"):
+        _ = Target.dyad(unknown, Noun(0))
+    with assert_raises(contains="exact integer access requires an Int or Bool noun"):
+        _ = Target.dyad(Noun(0), unknown)
+
+
 def boundary_controls() raises:
     var x = Noun(List[Int]([1, 2]))
     var y = Noun(List[Int]([1, 2, 3]))
@@ -273,8 +292,10 @@ def main() raises:
             assert_equal(gt, ge)
             successes += Int(gt)
     numeric_controls()
+    typed_access_controls[Greater]()
+    typed_access_controls[GreaterEqual]()
     boundary_controls()
     structure_and_ad()
     print("Each pair:", successes, "exact successes and",
           len(inputs) * len(inputs) - successes, "matching error domains")
-    print("PASS numeric, modifier, optimizer, AD and prepared admission controls")
+    print("PASS numeric, typed access, modifier, optimizer, AD and prepared admission controls")

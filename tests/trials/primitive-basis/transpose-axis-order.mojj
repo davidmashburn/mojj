@@ -19,7 +19,7 @@ safeOut is outShape times nonempty
 sourceStrides is behead reverse numpy.cumprod reverse (safeSource append checkedUnit)
 digitSteps is axisOrder gather sourceStrides
 controls is (safeOut stitch digitSteps) append (0 stitch 0)
-sourceIndices is behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls
+sourceIndices is ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls
 derived is outShape reshape sourceIndices gather ravel source
 
 derived

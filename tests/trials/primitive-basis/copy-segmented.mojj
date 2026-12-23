@@ -1,0 +1,54 @@
+isAtom is (0 bind equal) of head of shape of shape
+items is head of (append bind 1) of shape
+hasAtoms is (0 bind less) of (min insert) of shape
+
+source is 4 2 reshape 10 11 20 21 30 31 40 41
+controls is 5 0 1 4
+
+zeroShape is 0 append 0
+emptySeed is zeroShape reshape controls
+counts is curtail shape ((ravel controls) reshape emptySeed)
+scalarSource is isAtom source
+scalarControl is isAtom controls
+sourceItems is items source
+scalarFactor is increment scalarControl times decrement sourceItems
+bothArrays is complement scalarSource or scalarControl
+lengthGuard is (bothArrays and (sourceItems unequal items controls)) gather 0
+total is lengthGuard plus scalarFactor times plus insert counts
+arrayHasAtoms is (complement scalarSource) and hasAtoms source
+scanLength is sourceItems times arrayHasAtoms and 0 less total
+ends is numpy.cumsum scanLength reshape counts
+demand is total times arrayHasAtoms
+bandWidth is 3
+offset is 0
+joined is (iota scalarSource) gather source
+
+width is bandWidth min (demand minus offset)
+sites is offset plus increment iota width
+block is (ends numpy.searchsorted sites) gather source
+joined is joined append block
+offset is offset plus width
+
+width is bandWidth min (demand minus offset)
+sites is offset plus increment iota width
+block is (ends numpy.searchsorted sites) gather source
+joined is joined append block
+offset is offset plus width
+
+width is bandWidth min (demand minus offset)
+sites is offset plus increment iota width
+block is (ends numpy.searchsorted sites) gather source
+joined is joined append block
+offset is offset plus width
+
+width is bandWidth min (demand minus offset)
+sites is offset plus increment iota width
+block is (ends numpy.searchsorted sites) gather source
+joined is joined append block
+offset is offset plus width
+
+coverage is (offset unequal demand) gather 0
+result is (total plus coverage) reshape joined
+
+result
+controls copy source

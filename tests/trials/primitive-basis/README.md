@@ -95,6 +95,14 @@ NumPy permutation. The resulting 16-leaf monad handles dense ranks above 64
 and huge empty shapes. The [phrase ledger](phrase-ledger/README.md) records
 the rank, parser and storage limits of substitution.
 
+The [storage guard](transpose-validate.md) catches malformed nouns but
+rejects some valid empty and high-rank inputs. The dyadic trials compare
+[axis ordering](transpose-axis-order.md) and an [offset fold](transpose-offset-fold.md)
+with native control validation and rank behavior.
+
+A separate [segmented copy](copy-segmented.md) trial bounds the position
+vectors used by dyadic copy and documents the remaining allocation limits.
+
 ### Rank-3 full axis reversal (`numpy.transpose` / monadic `|:`)
 
 [transpose-rank3.mojj](transpose-rank3.mojj) extends the rank-2 watershed split to three axes: peel the trailing output width, then split the remaining sites into middle and leading coordinates. Row-major indices use `outCol * srcLead + outRow * srcMid + zCoord` with `srcLead is times insert behead shape source` and `srcMid is tail shape source`. The 2-by-2-by-2 sample matches `numpy.transpose` and `|:`.

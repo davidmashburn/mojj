@@ -3,7 +3,7 @@
 from std.collections import List
 from std.math import inf
 from std.memory import bitcast
-from std.testing import assert_equal, assert_true
+from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun
 from mojj._session import Session, evaluate
@@ -52,7 +52,7 @@ struct OffsetTransposeCell(Verb):
         env.assign("sourceStrides", evaluate["behead reverse numpy.cumprod reverse (safeSource append checkedUnit)"](env))
         env.assign("digitSteps", evaluate["axisOrder gather sourceStrides"](env))
         env.assign("controls", evaluate["(safeOut stitch digitSteps) append (0 stitch 0)"](env))
-        env.assign("sourceIndices", evaluate["behead (((0 bind append) of ravel of (((iota of head of left) times (tail of left)) (plus table) (behead of right))) insert) controls"](env))
+        env.assign("sourceIndices", evaluate["ravel head (((((1 bind append) of shape) reshape right) of ravel of (((iota of head of left) times (tail of left)) (plus table) (head of right))) insert) controls"](env))
         env.assign("derived", evaluate["outShape reshape sourceIndices gather ravel source"](env))
         return env.lookup("derived")
 
@@ -115,6 +115,29 @@ def check_accept(axes: Noun, source: Noun) raises:
 def check_reject(axes: Noun, source: Noun) raises:
     assert_true(fails_dyad[Transpose](axes, source))
     assert_true(fails_dyad[OffsetTranspose](axes, source))
+
+
+def check_framed_empty_and_malformed_control() raises:
+    var axes = Noun(List[Int]([-2, -1])).with_shape([2, 1])
+    var empty_source = Noun(List[Bool]()).with_shape([0, 2])
+    var padded = Noun(List[Bool](length=8, fill=False)).with_shape([2, 2, 2])
+    assert_same(Transpose.dyad(axes, empty_source), padded)
+    assert_same(OffsetTranspose.dyad(axes, empty_source), padded)
+
+    var huge_empty = Noun(List[Float64]()).with_shape([0, Int.MAX, 2])
+    var split_order = Noun(List[Int]([0, 1])).with_shape([2, 1])
+    with assert_raises(contains="shape atom count overflows Int"):
+        _ = Transpose.dyad(split_order, huge_empty)
+    with assert_raises(contains="shape atom count overflows Int"):
+        _ = OffsetTranspose.dyad(split_order, huge_empty)
+
+    var matrix = Expr["2 3 reshape iota 6"].value()
+    var malformed_control = Noun(0)
+    malformed_control.float_values.append(0.0)
+    assert_true(fails_dyad[Transpose](malformed_control, matrix))
+    assert_same(OffsetTranspose.dyad(malformed_control, matrix),
+                Expr["3 2 reshape 0 3 1 4 2 5"].value())
+    print("Empty cells pad to eight Bool atoms, framed extents can overflow, and malformed controls differ")
 
 
 def main() raises:
@@ -198,3 +221,4 @@ def main() raises:
     assert_same(Expr["0 3 (plus table) 0 1 2"].value(),
                 Noun(List[Int]([0, 1, 2, 3, 4, 5])).with_shape([2, 3]))
     print("Plain plus rejects unequal vector lengths. Plus table assembles the offsets")
+    check_framed_empty_and_malformed_control()
