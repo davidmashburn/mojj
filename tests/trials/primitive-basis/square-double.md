@@ -87,21 +87,47 @@ prototype. Swapping both arguments gives the same contradiction.
 
 ## Why the two Boolean dyads cannot both be removed
 
-With both dyads withheld, no single callable built from the retained
-[phrase grammar](phrase-ledger/README.md) can replace either dyad while
-preserving its reported left and right ranks, dense numeric results and
-success versus failure. This claim assumes deterministic evaluation and
-available storage. It needs only scalar and vector arguments. Classify the
-root of the expanded, lowered verb tree by its actual
+Even if only one of the two is withheld, the other cannot take its place.
+The same argument works for six more dyads. For **each** target below,
+remove that dyadic arm alone, including its other spellings. No single
+callable in the remaining [phrase grammar](phrase-ledger/README.md)
+preserves both reported operand ranks, dense numeric results and success
+versus failure. Assume deterministic evaluation and sufficient storage.
+The proof needs no bound on source length or depth.
+
+All eight have two atomic ranks. For each row, the scalar call fails.
+Replacing the marked zero by an empty vector of the same dtype gives a
+successful empty vector. The fixed argument stays scalar. Integers in
+the examples are Int64, including 0 and 1.
+
+| Target | Rejected scalar pair | Replace | Empty result dtype |
+| --- | --- | --- | --- |
+| `and`, `or`, `nand`, `nor` | (3, 0.0) | Right | Bool |
+| `circle` | (42, 0.0) | Right | Float64 |
+| `logarithm` | (−1, 0.0) | Right | Float64 |
+| `root` | (0.0, −1) | Left | Float64 |
+| `minus` | (0, Int.MIN) | Left | Int64 |
+
+No selector, domain or overflow check runs for an atom that does not
+exist. By contrast, the prototype of each empty vector is the very zero
+that makes the scalar call fail. Reversing both calls reverses the pair
+seen by a candidate but leaves the contradiction intact.
+
+Classify the root of the expanded, lowered verb tree by its actual
 [dispatch](../../../src/mojj/strings.mojo).
 
-1. **Primitive dyad.** Both target ranks are zero. On the Int64 pairs
-   `(0, 0)` and `(1, 1)`, both targets return scalar Bool true then false.
-   The [native replay](primitive-obstructions.mojo) checks every primitive
-   dyad for both ranks and, when both are zero, that ordered pair of
-   outcomes. Only the two withheld operations pass. The [ledger test](phrase-ledger/test_ledger.py)
-   reconciles all 59 spellings against distinct dyadic identities, including
-   projections. These two inputs are unchanged by swapping arguments.
+1. **Primitive dyad.** The [native replay](primitive-obstructions.mojo)
+   checks all 59 primitive dyads for the required ranks. Among those with
+   both ranks zero, each of the following signatures isolates its target
+   even when the candidate can swap arguments. For the four Boolean
+   operations use the complete truth table on Int64 inputs and require
+   scalar Bool outputs. For subtraction, the pairs (1, 0) and (0, 1)
+   must give Int64 1 and −1. For circle, (0, 0), (2, 0) and (1, 0) must
+   give Float64 1, 1 and 0. Both logarithm and root give Float64 2
+   on (2, 4). Additionally require Float64 0 on (2, 1) for logarithm
+   and Float64 0.5 on (−1, 2) for root. The [ledger test](phrase-ledger/test_ledger.py)
+   reconciles the spellings with distinct dyadic identities including
+   projections.
 2. **Forwarding.** Remove `repeat 1` and peel each dyadic `reflex`,
    swapping the arguments and the two ranks. This shortens a finite tree.
    Both orientations of the prototype contradiction apply.
@@ -114,7 +140,7 @@ root of the expanded, lowered verb tree by its actual
    and [verb wrappers](../../../src/mojj/verbs.mojo) forward the reported
    and resolved ranks together. All three atomic lifts invoke `rank_dyad`.
    Its scalar call passes the original arguments. For an empty frame it
-   reads the unframed scalar and fills the missing Float64 atom with zero.
+   reads the unframed scalar and fills the missing atom with a zero of its dtype.
    The same body sees the same scalar pair, as above.
 4. **Other roots.** A noun bond rejects the dyad. Constants, hooks, forks,
    `of`, insertion/table, dot, flood, other repeat counts and axis-qualified

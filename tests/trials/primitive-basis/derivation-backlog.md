@@ -68,11 +68,13 @@ compares the historical and current menus. Ten whole-substitution gaps remain in
 experiment. All five monads now have certified values and rank on canonical
 dense nouns with representable intermediates. Five dyads lack replacements.
 For two of them the [rank obstruction](square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
-rules out a single retained verb in the current grammar.
+rules out a single retained verb in the current grammar even when the
+other dyad is available. The proof also covers six additional dyads.
 The [ledger](phrase-ledger/README.md#fixed-inline-substitution) rules out
 fixed inline replacements for all eight withheld primitive arms if every
-enclosing source tree must still fit. The argument leaves the two `mean`
-arms and less restrictive definitions of substitution open.
+enclosing source tree must still fit. The separate 512-byte argument
+also excludes both `mean` arms for fixed text in unchanged contexts.
+Less restrictive definitions of substitution remain open.
 
 The [take-versus-gather witness](take-vs-gather.mojj) uses twelve leaves, and
 the generated replay checks the complete rank-two 0–3 extent grid across all

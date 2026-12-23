@@ -124,8 +124,8 @@ public retained meanings in the experiment.
 All **five monads** in the experiment have certified numeric outcomes
 and monadic rank on canonical dense nouns with representable intermediate
 storage and successful allocations. The **five dyads** lack replacements
-at that standard. With NAND and NOR both withheld, no retained callable
-can supply either dyad's rank and numeric behavior in this grammar. The
+at that standard. Even with the other retained, neither NAND nor NOR has
+a replacement with the same ranks and numeric behavior in this grammar. The
 direct witnesses preserve outcomes while changing operand ranks. The
 remaining searches concern copy, transpose and dyadic mean.
 The raw `mean` expansions retain both tally dependencies. Only the monadic
@@ -181,12 +181,15 @@ and eliminate the depth-zero candidates. [The census check](test_ledger.py)
 matches the tested spellings to all 132 monadic and 59 dyadic primitive
 arms, once each. Let `A` be a 2-by-3 Int64 matrix filled with 3.
 
-* Only square and double respectively return matrices of nines and sixes
-  of the original shape. Only tally returns the Int64 scalar 2. Transpose
+* Square and `numpy.square` return matrices of nines of the original
+  shape. On Int64 minimum, square rejects overflow while `numpy.square`
+  wraps to zero. Only double returns the original shape filled with
+  Int64 sixes. Only tally returns the Int64 scalar 2. Transpose
   and `numpy.transpose` both return a 3-by-2 matrix of threes, but the
   latter rejects a rank-65 singleton accepted by transpose.
-* Among dyads with two atomic ranks, only NAND and NOR return scalar
-  Bool true on the Int64 pair (0, 0) and false on (1, 1). Both are withheld.
+* Among dyads with two atomic ranks, only NAND and NOR match their
+  respective four-entry Bool truth tables on Int64 inputs. The two
+  off-diagonal entries distinguish them from each other.
 * Among dyads of left rank one and whole right rank, only copy returns a
   4-by-3 matrix of threes given the Int64 scalar 2 and `A`. Only transpose returns
   a 3-by-2 matrix of threes given the Int64 vector [1, 0] and `A`.
@@ -307,7 +310,8 @@ operand requirement. Reformatting, rewriting the enclosing expression,
 named delegation, and value equality where both expressions fit remain
 separate questions.
 The [Boolean rank argument](../square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
-gives a separate obstruction for the last question.
+excludes single rank-preserving replacements for eight dyads even
+when each is removed individually and source limits are set aside.
 
 ### Conditional named delegation
 

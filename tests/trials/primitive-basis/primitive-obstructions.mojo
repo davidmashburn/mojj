@@ -33,14 +33,24 @@ def filled(result: Noun, rows: Int, columns: Int, atom: Int) raises -> Bool:
 
 
 def monad[phrase: StringLiteral](matrix: Noun) raises:
+    comptime squares = phrase == "square" or phrase == "numpy.square"
     comptime transposes = phrase == "transpose" or phrase == "numpy.transpose"
-    var result = Noun(0)
+    var result: Noun
     try:
         result = Expr[phrase].monad(matrix)
     except:
-        assert_true(not (transposes or phrase == "square" or phrase == "double" or phrase == "tally"))
+        assert_true(not (transposes or squares or phrase == "double" or phrase == "tally"))
         return
-    assert_equal(filled(result, 2, 3, 9), phrase == "square")
+    assert_equal(filled(result, 2, 3, 9), squares)
+    comptime if squares:
+        var rejected = False
+        try:
+            result = Expr[phrase].monad(Noun(Int.MIN))
+        except:
+            rejected = True
+        assert_equal(rejected, phrase == "square")
+        if not rejected:
+            assert_equal(result.as_int(), 0)
     assert_equal(filled(result, 2, 3, 6), phrase == "double")
     assert_equal(result.is_int() and result.is_scalar() and result.as_int() == 2, phrase == "tally")
     assert_equal(filled(result, 3, 2, 3), transposes)
@@ -54,21 +64,56 @@ def shape_dyad[phrase: StringLiteral](control: Noun, matrix: Noun, rows: Int, co
         return False
 
 
-def diagonal[phrase: StringLiteral](value: Int, expected: Bool) -> Bool:
+def scalar[phrase: StringLiteral](x: Int, y: Int, expected: Noun, swapped: Bool = False) -> Bool:
+    # Expected integers are tiny and uniquely represented in Float64.
     try:
-        var result = Expr[phrase].dyad(Noun(value), Noun(value))
-        return result.is_scalar() and result.is_bool() and result.as_bool() == expected
+        var result = Expr[phrase].dyad(Noun(y if swapped else x), Noun(x if swapped else y))
+        return result.is_scalar() and result.dtype == expected.dtype and result.as_float() == expected.as_float()
     except:
         return False
 
 
+def truth_table[phrase: StringLiteral](both_zero: Bool, mixed: Bool, both_one: Bool) -> Bool:
+    return (
+        scalar[phrase](0, 0, Noun(both_zero))
+        and scalar[phrase](0, 1, Noun(mixed))
+        and scalar[phrase](1, 0, Noun(mixed))
+        and scalar[phrase](1, 1, Noun(both_one))
+    )
+
+
+def signatures[phrase: StringLiteral]() raises:
+    # Each Boolean signature already contains its own reversal.
+    assert_equal(truth_table[phrase](False, False, True), phrase == "and")
+    assert_equal(truth_table[phrase](False, True, True), phrase == "or")
+    assert_equal(truth_table[phrase](True, True, False), phrase == "nand")
+    assert_equal(truth_table[phrase](True, False, False), phrase == "nor")
+    for swapped in [False, True]:
+        assert_equal(
+            scalar[phrase](1, 0, Noun(1), swapped) and scalar[phrase](0, 1, Noun(-1), swapped),
+            phrase == "minus" and not swapped,
+        )
+        assert_equal(
+            scalar[phrase](0, 0, Noun(1.0))
+            and scalar[phrase](2, 0, Noun(1.0), swapped)
+            and scalar[phrase](1, 0, Noun(0.0), swapped),
+            phrase == "circle" and not swapped,
+        )
+        var two_four = scalar[phrase](2, 4, Noun(2.0), swapped)
+        assert_equal(
+            two_four and scalar[phrase](2, 1, Noun(0.0), swapped),
+            phrase == "logarithm" and not swapped,
+        )
+        assert_equal(
+            two_four and scalar[phrase](-1, 2, Noun(0.5), swapped),
+            phrase == "root" and not swapped,
+        )
+
+
 def dyad[phrase: StringLiteral](matrix: Noun) raises:
     comptime Op = _Verb[phrase, Expr[phrase].ast.root]
-    comptime target = phrase == "nand" or phrase == "nor"
     comptime if Op.left_rank() == 0 and Op.right_rank() == 0:
-        assert_equal(diagonal[phrase](0, True) and diagonal[phrase](1, False), target)
-    else:
-        assert_true(not target)
+        signatures[phrase]()
 
     comptime if Op.left_rank() == 1 and Op.right_rank() == WHOLE_NOUN_RANK:
         assert_equal(shape_dyad[phrase](Noun(2), matrix, 4, 3), phrase == "copy")
@@ -100,6 +145,23 @@ def prototype[phrase: StringLiteral, native: Bool]() raises:
         for result in [Expr[phrase].dyad(invalid, empty), Expr[phrase].dyad(empty, invalid)]:
             assert_true(result.is_bool())
             assert_equal(result.dims(), List[Int]([0]))
+
+
+def missing_atom[phrase: StringLiteral, left: Bool](fixed: Noun, zero: Noun, empty: Noun) raises:
+    comptime Op = _Verb[phrase, Expr[phrase].ast.root]
+    assert_equal(Op.left_rank(), 0)
+    assert_equal(Op.right_rank(), 0)
+    var result: Noun
+    comptime if left:
+        assert_true(not accepts[phrase](zero, fixed))
+        assert_true(not accepts[phrase + " rank 0"](empty, fixed))
+        result = Expr[phrase].dyad(empty, fixed)
+    else:
+        assert_true(not accepts[phrase](fixed, zero))
+        assert_true(not accepts[phrase + " rank 0"](fixed, empty))
+        result = Expr[phrase].dyad(fixed, empty)
+    assert_equal(result.dims(), List[Int]([0]))
+    assert_true(result.dtype == empty.dtype)
 
 
 def main() raises:
@@ -306,10 +368,17 @@ def main() raises:
     assert_equal(Expr["transpose"].monad(singleton).dims(), singleton.dims())
     print("Parser depth and primitive monad and dyad checks passed")
 
+    prototype["and", True]()
+    prototype["or", True]()
     prototype["nand", True]()
     prototype["nor", True]()
     prototype["(complement of and) rank 0", False]()
     prototype["complement atop or", False]()
     prototype["and bind plus", False]()
     prototype["(or bind plus) reflex", False]()
-    print("Boolean rank obstruction: primitive diagonal and two-sided empty frames passed")
+    var empty = Noun(List[Float64]())
+    missing_atom["circle", False](Noun(42), Noun(0.0), empty)
+    missing_atom["logarithm", False](Noun(-1), Noun(0.0), empty)
+    missing_atom["root", True](Noun(-1), Noun(0.0), empty)
+    missing_atom["minus", True](Noun(Int.MIN), Noun(0), Noun(List[Int]()))
+    print("Eight atomic rank obstructions passed, including reversed primitives and empty frames")

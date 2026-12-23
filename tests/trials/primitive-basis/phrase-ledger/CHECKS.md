@@ -20,6 +20,11 @@ manifest to identify the exact sources.
 | Replay source generated from the billed recipes | `outputs/replay.mojo` |
 | Reproduction manifest (107 source and five output hashes) | [manifest.json](outputs/manifest.json) |
 
+The current [native census](../primitive-obstructions.mojo) covers 132
+monadic and 59 dyadic primitive arms. It includes integer overflow for
+square and [individual rank obstructions](../square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
+for eight dyads.
+
 ## Historical observations
 
 The following checks and census refer to December 21, 2026 on the pinned
