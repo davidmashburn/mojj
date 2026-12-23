@@ -27,6 +27,20 @@ class SelectionTests(unittest.TestCase):
     def assignments(self, result):
         return [result["fixed_choices"] | entry["variable_choices"] for entry in result["optima"]]
 
+    def test_fixed_recipe_follows_variable_edges_and_detects_cycles(self):
+        native = audit.Choice(audit.NATIVE, frozenset({"N/M"}))
+        free = audit.Choice(audit.FREE_WIRING, frozenset())
+        terminals = {"N/M": native.leaves, "F/M": free.leaves}
+        fixed = audit.Choice("fixed", frozenset({"V/M", "N/M", "F/M"}))
+        literal = "literal/Bool/scalar/1"
+        varying = audit.Choice("variable", frozenset({literal}))
+        choices = {"A/M": fixed, "V/M": varying}
+        bills = audit.expand(choices, terminals)
+        self.assertEqual(bills, {"A/M": {"N/M", literal}, "V/M": {literal}})
+        choices["V/M"] = audit.Choice("back edge", frozenset({"A/M"}))
+        with self.assertRaisesRegex(audit.Cycle, "A/M -> V/M -> A/M"):
+            audit.expand(choices, terminals)
+
     def test_certified_menu_matches_ledger(self):
         certified = {r["id"] for r in self.data["recipes"] if r.get("value_certified")}
         self.assertEqual(self.snapshot.profiles["certified-with-fallbacks"].recipes, certified)

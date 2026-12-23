@@ -232,12 +232,16 @@ class Cycle(ValueError):
     pass
 
 
-def expand(selection):
-    """A native arm is terminal. Every other target edge must reach terminals."""
+def expand(selection, terminals=None):
+    """Expand the remaining choices, resolving edges to pre-billed fixed terminals."""
+    if terminals is None:
+        terminals = {}
     expanded = {}
     active = []
 
     def visit(target):
+        if target in terminals:
+            return terminals[target]
         if target in active:
             loop = active[active.index(target):] + [target]
             raise Cycle(" -> ".join(loop))
@@ -259,15 +263,16 @@ def expand(selection):
     return expanded
 
 
-def tied_native_arms(selection, targets):
-    """Optional implementation sensitivity for valence-inseparable operation identities."""
-    activity = defaultdict(set)
-    for target, choice in selection.items():
-        if targets[target]["baseline"] == RETAINED:
-            # Group the canonical identity, even when separate identities share a parser Kind.
+def valence_pairs(targets):
+    """Pair retained arms by canonical identity, even if two identities share a parser Kind."""
+    first = {}
+    for target, row in targets.items():
+        if row["baseline"] == RETAINED:
             identity = target.rsplit("/", 1)[0]
-            activity[identity].add(choice.name == NATIVE)
-    return all(len(values) == 1 for values in activity.values())
+            if identity in first:
+                yield first[identity], target
+            else:
+                first[identity] = target
 
 
 def solve(targets, recipes, baseline, historical, profile, named, lock_valences=False,
@@ -287,6 +292,14 @@ def solve(targets, recipes, baseline, historical, profile, named, lock_valences=
 
     fixed = {target: options[0] for target, options in choices.items() if len(options) == 1}
     variable = sorted(set(choices) - fixed.keys())
+    # A fixed native or free arm contributes no literals and has no outgoing
+    # edges. Bill it once, even if no other target refers to it. Fixed recipes
+    # still need expansion because their dependencies may vary per assignment.
+    terminals = {key: choice.leaves for key, choice in fixed.items()
+                 if choice.name in (NATIVE, FREE_WIRING)}
+    terminal_bill = set().union(*terminals.values())
+    derived = {key: choice for key, choice in fixed.items() if key not in terminals}
+    locks = tuple(valence_pairs(targets)) if lock_valences else ()
     stats = dict.fromkeys(("assignments", "raw_mean_rejected", "valence_lock_rejected",
                            "cycles", "eligible"), 0)
     if matched_denominators:
@@ -295,7 +308,8 @@ def solve(targets, recipes, baseline, historical, profile, named, lock_valences=
     minimum = float("inf")
     for picked in product(*(choices[target] for target in variable)):
         stats["assignments"] += 1
-        selection = fixed | dict(zip(variable, picked))
+        varying = dict(zip(variable, picked))
+        selection = fixed | varying
         if not profile.graph_only and any(
             selection[mean].name == RAW_SUGAR and selection[tally].name != NATIVE
             for mean, tally in MEAN_TALLY.items()
@@ -306,16 +320,17 @@ def solve(targets, recipes, baseline, historical, profile, named, lock_valences=
         if required_copy and selection["TALLY/D"].name != required_copy:
             stats["denominator_pair_rejected"] += 1
             continue
-        if lock_valences and not tied_native_arms(selection, targets):
+        if any((selection[left].name == NATIVE) != (selection[right].name == NATIVE)
+               for left, right in locks):
             stats["valence_lock_rejected"] += 1
             continue
         try:
-            expanded = expand(selection)
+            expanded = expand(derived | varying, terminals)
         except Cycle:
             stats["cycles"] += 1
             continue
         stats["eligible"] += 1
-        union = set().union(*expanded.values())
+        union = terminal_bill.union(*expanded.values())
         if len(union) > minimum:
             continue
         if len(union) < minimum:
