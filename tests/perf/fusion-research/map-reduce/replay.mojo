@@ -22,25 +22,35 @@ def check[phrase: StringLiteral](y: Noun) raises:
     assert_equal(bitcast[DType.uint64](compiled), bitcast[DType.uint64](eager), String(phrase))
 
 
+def check_rejection[phrase: StringLiteral](invalid: Noun) raises:
+    var rejected = String()
+    try:
+        _ = evaluate[phrase, False](invalid)
+    except err:
+        rejected = String(err)
+    assert_true(rejected != "")
+    try:
+        _ = evaluate[phrase, True](invalid)
+    except err:
+        assert_equal(rejected, String(err))
+        return
+    raise Error("expected rejection")
+
+
+def check_integral(y: Noun, expected: Int) raises:
+    comptime phrase = "numpy.sum of numpy.absolute"
+    comptime ast = Expr[phrase].ast
+    # as_float would hide an unintended conversion or rounding above 2**53.
+    assert_equal(_Verb[phrase, ast.root].Implementation.monad(y).as_int(), expected)
+    assert_equal(Expr[phrase].monad(y).as_int(), expected)
+    check_rejection["numpy.mean of numpy.absolute"](y)
+
+
 def replay[phrase: StringLiteral](seed: Int) raises:
     var bad_floats: List[Float64] = [1., 2.]
-    var ints: List[Int] = [1, 2, 3]
-    var bools: List[Bool] = [True, False]
     var broken = Noun(bad_floats^)
     broken.rank = -1
-    for invalid in [Noun(Int(1)), Noun(ints^), Noun(bools^), broken^]:
-        var rejected = String()
-        try:
-            _ = evaluate[phrase, False](invalid)
-        except err:
-            rejected = String(err)
-        assert_true(rejected != "")
-        try:
-            _ = evaluate[phrase, True](invalid)
-        except err:
-            assert_equal(rejected, String(err))
-            continue
-        raise Error("expected dtype rejection")
+    check_rejection[phrase](broken)
     var a = bitcast[DType.float64](UInt64(0xfff8000000001234))
     var b = bitcast[DType.float64](UInt64(0x7ff0000000009876))
     var special: List[Float64] = [
@@ -98,6 +108,13 @@ def main() raises:
     assert_true(not selected["numpy.absolute"]())
     assert_equal(Expr["(numpy.sum of numpy.absolute) _3.0 0.0 2.0"].value().as_float(), 5.)
     assert_equal(Expr["(numpy.mean of numpy.absolute) _3.0 1.0"].value().as_float(), 2.)
+    var ints: List[Int] = [-9007199254740993, 2, -4]
+    var bools: List[Bool] = [True, False]
+    check_integral(Noun(Int(-1)), 1)
+    check_integral(Noun(ints^), 9007199254740999)
+    check_integral(Noun(bools^), 1)
+    check_integral(Noun(List[Int]()), 0)
+    check_integral(Noun(List[Bool]()).with_shape([2, 0, 3]), 0)
     for seed in [117, 261, 501]:
         replay["numpy.sum of numpy.absolute"](seed)
         replay["numpy.mean of numpy.absolute"](seed)
