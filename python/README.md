@@ -314,11 +314,17 @@ This is a **local Pixi-runtime installation**, not a standalone wheel release.
 The resulting library depends on the build environment's Mojo runtime. Keep the
 Pixi environment at its build location; moving or deleting it can make import
 fail. Darwin builds use a package-relative library load and an `@rpath` install
-name; the Mojo toolchain supplies the runtime rpath. The current Darwin linker
-warns that a runtime object targets macOS 27.2 while linking for 27.0. Platform
-wheel tags describe the local build, not a tested deployment baseline. Do not
-publish these wheels as portable distributions or bundle runtime files without
-checking the dependency closure, deployment target and redistribution terms.
+name. The Mojo toolchain supplies the runtime rpath.
+
+On macOS the build reads the deployment versions of the linked bridge and
+prepared extension with `otool -l`. It records the higher minimum in the
+wheel. Python checks it before loading native code. For example, a wheel
+tagged `macosx_27_0_arm64` can contain a bridge requiring 27.2. An installer
+may accept that wheel on 27.0 or 27.1, but import raises `ImportError`.
+The check covers these two images only. The external runtime and earlier
+macOS releases still need separate validation. Do not publish these wheels
+as portable distributions or bundle runtime files without checking the
+dependency closure, deployment target and redistribution terms.
 
 Direct source imports are unsupported: `python/src/mojj` does not contain the
 compiled library. A missing library, missing runtime, missing ABI symbol or

@@ -1,5 +1,6 @@
 """Build only: compile the package's private Mojo library in the pinned Pixi env."""
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tomllib
@@ -10,6 +11,20 @@ from setuptools.command.build_ext import build_ext
 
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def macos_minimum(binary):
+    """Read the linked image's minimum, which can exceed the compiler target."""
+    commands = subprocess.check_output(["otool", "-l", str(binary)], text=True)
+    versions = re.findall(
+        r"^\s*cmd LC_(?:BUILD_VERSION|VERSION_MIN_MACOSX)\n"
+        r"\s*cmdsize \d+\n(?:\s*platform \S+\n)?"
+        r"\s*(?:minos|version) (\d+(?:\.\d+){0,2})\s*$",
+        commands, re.MULTILINE,
+    )
+    if not versions:
+        raise RuntimeError(f"Cannot determine the minimum macOS version for {binary}")
+    return max(tuple(map(int, (version.split(".") + ["0", "0"])[:3])) for version in versions)
 
 
 class BuildPy(build_py):
@@ -50,6 +65,12 @@ class BuildExt(build_ext):
         for extension in self.extensions:
             extension.library_dirs.append(str(Path(self.build_lib) / "mojj"))
         super().build_extensions()
+        if sys.platform == "darwin":
+            package = Path(self.build_lib) / "mojj"
+            images = [package / "libmojj_python.dylib"]
+            images.extend(Path(self.get_ext_fullpath(ext.name)) for ext in self.extensions)
+            minimum = max(map(macos_minimum, images))
+            (package / "_deployment.py").write_text(f"MINIMUM_MACOS = {minimum!r}\n")
 
 
 setup(

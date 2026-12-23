@@ -700,6 +700,23 @@ class NativeContractTests(unittest.TestCase):
                                     self.diagnostic, 128), 0)
             self.assertEqual(list(self.output), [123, 456])
 
+    def test_macos_minimum(self):
+        minimum = (27, 2, 0)
+        for release in ("27.2", "27.2.0", "27.10", "28.0"):
+            _native._check_macos(release, minimum)
+        for release in ("27.1.9", "27.0", "26.10"):
+            with self.assertRaisesRegex(ImportError, "requires macOS 27.2.0"):
+                _native._check_macos(release, minimum)
+        with self.assertRaisesRegex(ImportError, "Cannot determine macOS version"):
+            _native._check_macos("", minimum)
+
+    @unittest.skipUnless(sys.platform == "darwin", "Darwin wheel only")
+    def test_macos_floor_precedes_native_load(self):
+        with patch("platform.mac_ver", return_value=("1.0", (), "")), patch.object(ctypes, "PyDLL") as load:
+            with self.assertRaisesRegex(ImportError, "requires macOS"):
+                _native._load()
+            load.assert_not_called()
+
     def test_loader_diagnostics(self):
         with patch.object(ctypes, "PyDLL", side_effect=OSError("synthetic runtime missing")):
             with self.assertRaisesRegex(ImportError, "synthetic runtime missing"):

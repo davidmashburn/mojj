@@ -51,8 +51,22 @@ class ArrayResult(ctypes.Structure):
     ]
 
 
+def _check_macos(release: str, minimum: tuple[int, int, int]) -> None:
+    try:
+        parts = tuple(map(int, release.split(".")))
+    except ValueError as error:
+        raise ImportError(f"Cannot determine macOS version from {release!r}") from error
+    if (parts + (0, 0))[:3] < minimum:
+        required = ".".join(map(str, minimum))
+        raise ImportError(f"This Mojj build requires macOS {required} or later, found {release}")
+
+
 def _load() -> ctypes.PyDLL:
     if sys.platform == "darwin":
+        from platform import mac_ver
+        from ._deployment import MINIMUM_MACOS
+
+        _check_macos(mac_ver()[0], MINIMUM_MACOS)
         filename = "libmojj_python.dylib"
     elif sys.platform.startswith("linux"):
         filename = "libmojj_python.so"
