@@ -203,6 +203,9 @@ def replay_mean_from_bounded_denominator_constructed_zero(controls: Noun, source
 def replay_transpose_numpy_alias(source: Noun) raises -> Noun:
     return Expr["numpy.transpose"].monad(source)
 
+def replay_transpose_packed_callable(source: Noun) raises -> Noun:
+    return Expr["(reverse of shape) reshape ((ravel of numpy.transpose) of (((((((minus of (plus insert)) take numpy.argsort) of ((1 bind less) times ((times insert) of (0 bind less)))) gather right) append ((times insert) of (0 bind less))) of shape) reshape ravel))"].monad(source)
+
 def replay_transpose_packed(source: Noun) raises -> Noun:
     var env = Session()
     env.assign("source", source.copy())

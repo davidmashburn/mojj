@@ -726,7 +726,11 @@ recipe:double-atomic	parse	(plus reflex) bind plus
 context:double-atomic:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (double)))))))))))))))
 context:double-atomic:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of ((plus reflex) bind plus)))))))))))))))
 recipe:leading-count	parse	head of (append bind 1) of shape
+context:leading-count:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (tally))))))))))))))
+context:leading-count:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (head of (append bind 1) of shape))))))))))))))
 recipe:count-vector-copy	parse	((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right
+context:count-vector-copy:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (copy)))))))))))
+context:count-vector-copy:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right)))))))))))
 recipe:transpose-gather:outShape	parse	(reverse of shape) source
 recipe:transpose-gather:outWidth	parse	tail outShape
 recipe:transpose-gather:sites	parse	iota times insert outShape
@@ -822,6 +826,8 @@ recipe:mean-from-checked-copy-constructed-zero:result	parse	total reshape indice
 recipe:mean-from-checked-copy-constructed-zero:quotient	parse	numerator divide result
 adapter:mean-from-checked-copy-constructed-zero	parse	right rank _ 1 _
 recipe:copy-uniform-assembly	parse	((((times insert) of (2 bind take) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1)
+context:copy-uniform-assembly:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (copy)))))))))))
+context:copy-uniform-assembly:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (plus of (((((times insert) of (2 bind take) of shape) append ((2 bind drop) of shape)) reshape ravel) of (((left reshape (laminate of right))) rank 0 _1))))))))))))
 recipe:mean-from-bounded-denominator:numerator	parse	controls (plus insert) source
 recipe:mean-from-bounded-denominator:counts	parse	(curtail of shape of (ravel reshape (0 0 bind reshape))) controls
 recipe:mean-from-bounded-denominator:scalarSource	parse	((0 bind equal) of head of shape of shape) source
@@ -865,6 +871,9 @@ recipe:mean-from-bounded-denominator-constructed-zero:denominator	parse	checkedT
 recipe:mean-from-bounded-denominator-constructed-zero:quotient	parse	numerator divide denominator
 adapter:mean-from-bounded-denominator-constructed-zero	parse	right rank _ 1 _
 recipe:transpose-numpy-alias	parse	numpy.transpose
+recipe:transpose-packed-callable	parse	(reverse of shape) reshape ((ravel of numpy.transpose) of (((((((minus of (plus insert)) take numpy.argsort) of ((1 bind less) times ((times insert) of (0 bind less)))) gather right) append ((times insert) of (0 bind less))) of shape) reshape ravel))
+context:transpose-packed-callable:native	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of (transpose)))))))
+context:transpose-packed-callable:expanded	parse	plus of (plus of (plus of (plus of (plus of (plus of (plus of ((reverse of shape) reshape ((ravel of numpy.transpose) of (((((((minus of (plus insert)) take numpy.argsort) of ((1 bind less) times ((times insert) of (0 bind less)))) gather right) append ((times insert) of (0 bind less))) of shape) reshape ravel)))))))))
 recipe:transpose-packed:sourceShape	parse	shape source
 recipe:transpose-packed:nonempty	parse	times insert 0 less sourceShape
 recipe:transpose-packed:keep	parse	(1 less sourceShape) times nonempty

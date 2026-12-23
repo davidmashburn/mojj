@@ -17,10 +17,11 @@
       "phrase": "(times reflex) bind plus",
       "claim": "source-argument-and-fixtures",
       "reach": "monadic-contexts",
-      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb–verb bond and atomic identity plus.",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns with representable intermediates. The verb–verb bond with atomic identity plus preserves monadic rank. Float64 bit checks use the pinned arm64 macOS build.",
       "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
-      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
-      "parser_context": {"outer": "plus", "native": "square", "depth": 15}
+      "limitations": "Arithmetic overflow diagnostics differ. Rank assembly adds a cell descriptor per atom. Optimizer and typed-consumer dispatch can change. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {"outer": "plus", "native": "square", "depth": 15},
+      "value_certified": true
     },
     {
       "id": "double-reflex",
@@ -38,14 +39,16 @@
       "phrase": "(plus reflex) bind plus",
       "claim": "source-argument-and-fixtures",
       "reach": "monadic-contexts",
-      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb–verb bond and atomic identity plus.",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns with representable intermediates. The verb–verb bond with atomic identity plus preserves monadic rank. Float64 bit checks use the pinned arm64 macOS build.",
       "evidence": ["../square-double.md", "../square-double.mojo", "../square-double.mojj"],
-      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
-      "parser_context": {"outer": "plus", "native": "double", "depth": 15}
+      "limitations": "Arithmetic overflow diagnostics differ. Rank assembly adds a cell descriptor per atom. Optimizer and typed-consumer dispatch can change. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "parser_context": {"outer": "plus", "native": "double", "depth": 15},
+      "value_certified": true
     },
     {
       "id": "leading-count",
       "target": "TALLY/M",
+      "parser_context": {"outer": "plus", "native": "tally", "depth": 14},
       "phrase": "head of (append bind 1) of shape",
       "domain": "Finite scalar, vector, matrix and empty-shape fixtures in controls.mojo, all three numeric dtypes.",
       "evidence": ["controls.mojo"],
@@ -54,6 +57,7 @@
     {
       "id": "count-vector-copy",
       "target": "TALLY/D",
+      "parser_context": {"outer": "plus", "native": "copy", "depth": 11},
       "phrase": "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right",
       "domain": "Existing copy-gather.mojo assertions: 121 count vectors (length 0-4, entries 0-2), matrix widths 0-2, Bool/Int64/Float64; 1,089 cases.",
       "evidence": ["../copy-gather.mojo", "../copy-gather.mojj"],
@@ -198,6 +202,7 @@
     {
       "id": "copy-uniform-assembly",
       "target": "TALLY/D",
+      "parser_context": {"outer": "plus", "native": "copy", "depth": 11},
       "arguments": ["controls", "source"],
       "trial": {"file": "copy-assembly-rank.mojj", "verb": "direct"},
       "claim": "source-argument-and-fixtures",
@@ -237,6 +242,18 @@
       "domain": "Restricted native NumPy reversal witness on tested rank and shape inputs. Shares the underlying permutation routine.",
       "evidence": ["../transpose_basis_cells.mojo"],
       "limitations": "Rejects rank 65 and the huge empty [0, Int.MAX, 2] native transpose accepts. A rank-64 wrapper preserves a leading axis that native transpose moves."
+    },
+    {
+      "id": "transpose-packed-callable",
+      "target": "TRANSPOSE/M",
+      "trial": {"file": "transpose-packed-callable.mojj", "verb": "packedTranspose"},
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Canonical owned dense Bool, Int64 and Float64 nouns with representable intermediates. Packs empties as [0] and bounds nonempty packed rank by 63. Preserves whole-noun monadic rank.",
+      "evidence": ["../transpose-packed-callable.md", "../transpose-packed-callable.mojo", "../transpose_basis_cells.mojo"],
+      "limitations": "Uses the retained NumPy transpose kernel. Extra copies and rank metadata, different description, and different malformed-storage admission. Nested inline expansion can exceed the parser limit.",
+      "parser_context": {"outer": "plus", "native": "transpose", "depth": 7},
+      "value_certified": true
     },
     {
       "id": "transpose-packed",
@@ -404,6 +421,7 @@
     {"id": "average-mean-ranked-dyad", "phrase": "(numpy.mean axis _1) rank 2", "valence": "D", "comparison": true, "expected_leaf_error": "Unsupported valence NUMPY_MEAN/D"}
   ],
   "control_evidence": [
+    "../primitive-obstructions.mojo", "../../../../src/mojj/_window_product.mojo",
     "../numpy-average-mean.md", "../numpy-average-mean.mojj", "../numpy-average-mean.mojo",
     "../../../../src/mojj/numpy_average.mojo", "../../../../src/mojj/numpy_reductions.mojo",
     "../../../../src/mojj/_numpy_verbs.mojo", "../../../../src/mojj/_mapped_numpy_sum.mojo",

@@ -1,0 +1,18 @@
+nonempty is (times insert) of (0 bind less)
+keep is (1 bind less) times nonempty
+selected is ((minus of (plus insert)) take numpy.argsort) of keep
+packedShape is (selected gather right) append nonempty
+pack is (packedShape of shape) reshape ravel
+packedTranspose is (reverse of shape) reshape ((ravel of numpy.transpose) of pack)
+
+source is 1 2 1 3 reshape iota 6
+packedTranspose source
+transpose source
+
+source is 0 9223372036854775807 2 reshape 0
+packedTranspose source
+transpose source
+
+source is _0.0
+packedTranspose source
+transpose source

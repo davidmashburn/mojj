@@ -1,6 +1,7 @@
 """Focused census/leaf controls; ledger.py --check separately reruns Mojo."""
 import json
 from pathlib import Path
+import re
 import runpy
 from tempfile import TemporaryDirectory
 import unittest
@@ -33,7 +34,7 @@ class LedgerControls(unittest.TestCase):
                         primitive_verb_spellings=231, modifier_spellings=26,
                         sugar_spellings=5, sugar_targets=7, target_rows=221,
                         baseline_leaves=206, withheld_targets=8, retained_without_recipe_literals=198,
-                        proposal_leaves=202, unresolved_value_targets=8, unresolved_proposal_targets=10)
+                        proposal_leaves=202, unresolved_value_targets=5, unresolved_proposal_targets=10)
         for key, count in expected.items():
             self.assertEqual(self.data["counts"][key], count, key)
         self.assertEqual(len(self.targets), len(self.data["targets"]))
@@ -94,7 +95,8 @@ class LedgerControls(unittest.TestCase):
                     "transpose-gather": 13, "transpose-take": 12, "transpose-numpy-alias": 1,
                     "copy-uniform-assembly": 12, "mean-from-bounded-denominator": 27,
                     "mean-from-bounded-denominator-constructed-zero": 27,
-                    "transpose-packed": 16, "transpose-gather-monad": 21, "transpose-gather-dyad": 26,
+                    "transpose-packed": 16, "transpose-packed-callable": 16,
+                    "transpose-gather-monad": 21, "transpose-gather-dyad": 26,
                     "fixed-axis-flipud": 3, "fixed-axis-fliplr": 3, "conjugate-via-real": 1,
                     "greater-via-reflected-less": 1, "greater-equal-via-reflected-less-equal": 1,
                     "greater-named-reflection": 1, "greater-equal-named-reflection": 1}
@@ -118,9 +120,24 @@ class LedgerControls(unittest.TestCase):
         self.assertEqual(set(self.data["unresolved_proposal_targets"]),
                          set(self.config["withheld"]) | {"mean/M", "mean/D"})
         self.assertEqual(set(self.data["unresolved_value_targets"]),
-                         set(self.data["unresolved_proposal_targets"]) - {"TALLY/M", "mean/M"})
+                         {"SQUARE/D", "DOUBLE/D", "TALLY/D", "TRANSPOSE/D", "mean/D"})
         self.assertFalse(self.data["scope"]["candidate_is_sufficient"])
         self.assertFalse(self.data["scope"]["minimality_proven"])
+
+    def test_obstructions_cover_every_primitive_arm_once(self):
+        source = (self.directory.parent / "primitive-obstructions.mojo").read_text()
+        for arm, name, count in (("M", "monad", 132), ("D", "dyad", 59)):
+            spellings = re.findall(rf'^    {name}\["([^"]+)"\]\(matrix\)$', source, re.MULTILINE)
+            targets = {key: target for key, target in self.targets.items()
+                       if target["valence"] == arm and target["kind"] != "sugar"
+                       and not key.startswith("modifier/")}
+            aliases = {word: key for key, target in targets.items() for word in target["spellings"]}
+            self.assertEqual(len(targets), count)
+            self.assertCountEqual([aliases[word] for word in spellings], list(targets))
+        self.assertEqual({key for key in self.targets if key.startswith("modifier/") and
+                          key.endswith("/D")}, {f"modifier/{name}/D" for name in (
+                              "ATOP", "AXIS", "BIND", "COMPOSE", "DOT", "FLOOD", "INSERT",
+                              "PREFIX", "RANK", "REFLEX", "REPEAT", "SUFFIX")})
 
     def test_conditional_fixed_axis_flip_union(self):
         result = self.data["conditional_fixed_axis"]
@@ -330,7 +347,13 @@ class LedgerControls(unittest.TestCase):
         self.assertEqual(set(self.recipes["mean-from-leading-count"]["leaves"]) - set(tally["leaves"]),
                          {"DIVIDE/D", "modifier/INSERT/M"})
         self.assertEqual(self.recipes["transpose-gather"]["claim"], ledger.Evidence.FIXTURE.value)
-        for name, recipe in (("TALLY/M", tally), ("mean/M", self.recipes["mean-from-leading-count"])):
+        certified = {"TALLY/M": "leading-count-no-append", "mean/M": "mean-from-leading-count",
+                     "SQUARE/M": "square-atomic", "DOUBLE/M": "double-atomic",
+                     "TRANSPOSE/M": "transpose-packed-callable"}
+        self.assertEqual({r["id"] for r in self.recipes.values() if r.get("value_certified")},
+                         set(certified.values()))
+        for name, recipe_id in certified.items():
+            recipe = self.recipes[recipe_id]
             target = self.targets[name]
             self.assertEqual(target["proposal"], ledger.Status.BOUNDED.value)
             self.assertEqual(target["value_proposal"], ledger.Status.CERTIFIED_VALUE.value)
@@ -338,6 +361,36 @@ class LedgerControls(unittest.TestCase):
         self.assertIn("TALLY/M", self.targets["mean/M"]["leaves"])
         self.assertEqual(self.targets["mean/M"]["unresolved_value_dependencies"], [])
         self.assertEqual(self.targets["mean/D"]["unresolved_value_dependencies"], ["TALLY/D"])
+
+    def test_only_rank_preserving_monadic_recipes_can_be_certified(self):
+        for bad_id in ("square-reflex", "nand-via-and", "transpose-packed", "fixed-axis-flipud"):
+            recipes = [{**r, "value_certified": r["id"] == bad_id}
+                       for r in self.config["recipes"]]
+            with self.subTest(recipe=bad_id), self.assertRaisesRegex(
+                ValueError, "Invalid monadic value certificate: " + bad_id
+            ):
+                ledger.build(self.asts, self.kinds, self.scientific, self.ordinary,
+                             self.symbols, {**self.config, "recipes": recipes})
+
+    def test_packed_transpose_uses_the_billed_callable(self):
+        recipe = self.recipes["transpose-packed-callable"]
+        self.assertEqual(recipe["leaves"], self.recipes["transpose-packed"]["leaves"])
+        self.assertEqual(len(self.asts["recipe:" + recipe["id"]].nodes), 44)
+        source = (self.directory.parent / "transpose-packed-callable.mojo").read_text()
+        self.assertIn("comptime PACKED = " + json.dumps(recipe["phrase"]), source.splitlines())
+        self.assertIn("assert_same(Expr[PACKED].monad(source), Transpose.monad(source))", source)
+
+    def test_all_inline_candidates_have_a_substitution_counterexample(self):
+        candidates = [r for r in self.recipes.values()
+                      if r["target"] in self.data["unresolved_proposal_targets"]
+                      and r["form"] == "callable"]
+        # The remaining one-node alias fails on rank 65 in the native replay.
+        self.assertEqual({r["id"] for r in candidates if "parser_context" not in r},
+                         {"transpose-numpy-alias"})
+        for recipe in candidates:
+            if "parser_context" in recipe:
+                self.assertIn(recipe["parser_context"]["native"],
+                              self.targets[recipe["target"]]["spellings"])
 
     def test_fail_closed_for_recipe_cycles(self):
         with self.assertRaisesRegex(ValueError, "Cyclic recipe reference: a -> b -> a"):

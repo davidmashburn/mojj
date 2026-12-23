@@ -102,30 +102,45 @@ The older stages remain in the menu and still bill the Bool vector.
 
 | Target | Recorded evidence | Outstanding boundary |
 | --- | --- | --- |
-| Square and double M | One billed leaf each for reflex direct calls. Two each with atomic monadic rank via `bind plus`. | Overflow diagnostics, parser depth, and typed `ArrayGrad` for square. |
-| NAND and NOR | Two billed leaves each for direct Boolean outcomes. | Composition changes operand rank. Atomic rank lift can validate a prototype even where the native dyad has no pairs. |
+| Square and double M | One billed leaf each for reflex direct calls. Two each for [certified monadic evaluation and rank](../square-double.md) via `bind plus`. | Overflow diagnostics, parser depth, and typed `ArrayGrad` for square. |
+| NAND and NOR | Two billed leaves each for direct Boolean outcomes. | The [rank obstruction](../square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed) excludes every retained callable with both operand ranks zero in the current grammar. |
 | Tally M and mean M | Five and seven leaves, certified for canonical dense monadic numeric evaluation and monadic rank. The mean certificate resolves the tally dependency in that scope. | Parser depth, expression descriptions and extra rank allocations still distinguish substitution. Exceptional optimizer-path checks use the pinned arm64 macOS build. |
 | Copy D | Checked copy uses 25 staged leaves or 24 with constructed zero, plus two rank leaves. A callable 12-leaf [uniform-copy phrase](../copy-assembly-rank.md) uses ranked assembly. | Checked copy can exceed the logical Int64 position byte bound for a Bool result. Uniform copy relies on equal converted counts, representable sizes and rank allocation. Padding, empty prototypes and cell descriptors limit its use. |
 | Mean D | The [mean-specific denominator](../mean-dyad-bounded.md) uses 23 leaves with either zero shape. The complete staged body uses 25 and the denominator rank adds two. The ranked checked-copy mean uses 29 or 28 with constructed zero. | The Float64 result bounds the logical Int64 scan and position sizes on successful native calls. List capacity doubling can exceed signed byte arithmetic. The typed fork applies rank only to the denominator. A single callable source substitution remains open. |
 | Greater D and greater-equal D | `less reflex` and `less_equal reflex` each bill one retained dyadic leaf. The [comparison trial](../comparison-reflect.md) covers direct agreement and shape rejection. | Inline reflection reverses shape diagnostics, changes monadic admission or behavior, and loses the empty-insert identities. Both public dyads remain retained. |
-| Transpose M | One retained NumPy alias on restricted inputs, 16 leaves for staged packing around that alias, and 21 for independent staged gather. | The unwrapped NumPy alias rejects rank 65 and some huge empty shapes. Staged forms add allocations and bypass validation of malformed typed storage. |
+| Transpose M | One retained NumPy alias on restricted inputs. [Callable packing](../transpose-packed-callable.md) certifies dense monadic evaluation and rank with the same 16 leaves as the staged form. Independent staged gather uses 21. | The unwrapped NumPy alias rejects rank 65 and some huge empty shapes. Packing adds allocations and can bypass validation of malformed typed storage. |
 | Transpose D | 24 leaves for a staged cell with signed partial-axis controls, plus two for the rank specification. | Materialized rank-by-atom and axis-by-control grids impose representation bounds. The typed wrapper supplies rank lifting. Malformed-storage rejection can differ. |
 
 The four direct arithmetic recipes share five leaves. The two rank-aware
 monads share three under the current free-wiring rule for verb–verb `bind`.
-Six parser controls reproduce the admission difference under 15 or 16 nested
-compositions. Float64 bit checks were on the pinned arm64 macOS toolchain.
+All six arithmetic recipes fail admission under 15 or 16 nested compositions
+that admit the original verb. Float64 bit checks used the pinned arm64 macOS
+toolchain. The atomic arithmetic replacements build a list of scalar cells, so
+they require more intermediate storage than their native counterparts.
 
 The older fixture-bounded rank-two gather or take transpose with append-based
 tally has a union of 16 or 15 leaves respectively. Both `GATHER/D` and `RAVEL_APPEND/M` remain
 public retained meanings in the experiment.
 
-All **10** whole-substitution gaps have bounded witnesses. Within the scoped
-value-evaluation claim, **8** remain open after certifying monadic tally and
-mean. The raw `mean` expansions record both tally dependencies. Only the
-monadic one is resolved by a certified value substitution. The parser admits
-native tally and mean inside 12 and 11 enclosing compositions respectively
-where their inline recipes exceed its AST depth limit.
+All **five monads** in the experiment have certified numeric outcomes
+and monadic rank on canonical dense nouns with representable intermediate
+storage and successful allocations. The **five dyads** lack replacements
+at that standard. With NAND and NOR both withheld, no retained callable
+can supply either dyad's rank and numeric behavior in this grammar. The
+direct witnesses preserve outcomes while changing operand ranks. The
+remaining searches concern copy, transpose and dyadic mean.
+The raw `mean` expansions retain both tally dependencies. Only the monadic
+one resolves in the value ledger.
+
+All **10 whole-substitution gaps** remain. Of the 24 recipes for these
+targets, 11 are staged noun programs that cannot be supplied directly as
+verb operands. Each of the 13 callable candidates has a counterexample.
+The [parser capture](outputs/parser-output.tsv) contains 12 native/expanded
+pairs where the original verb fits and its expansion exceeds the nesting
+limit. This includes seven enclosing compositions for packed transpose,
+11 for each callable copy candidate and monadic mean, and 12 or 14 for
+the two tally candidates. The remaining one-node `numpy.transpose` alias
+rejects rank 65 and the huge empty shape `0 Int.MAX 2`.
 
 `numpy.average` M, weighted `numpy.average` D, and `numpy.mean` M remain
 separate retained leaves. The [negative controls](../numpy-average-mean.md)
@@ -142,6 +157,47 @@ enumerates minima on its `3470d06` pin. On that historical staged menu the
 if both chosen bodies switch, for delegations off, flips, and flips plus
 conjugation respectively. The current all-witness union and its conditional
 profiles are unions over a different menu.
+
+### Fixed inline substitution
+
+For the eight withheld primitive arms there is a stronger negative result.
+Suppose a **single fixed verb** must occupy the same operand position in
+every admitted source tree, preserve admission and reported ranks, and
+agree on numeric outcomes and success or failure. Keep the surrounding
+operators and operand boundaries intact. This is a constraint on in-place
+source expansion. It is stricter than asking for the same evaluation
+wherever both phrases fit.
+
+Wrap the operand in 16 nested `plus of (…)` compositions. Each native
+primitive fits. [`Syntax.add`](../../../../src/mojj/_syntax.mojo) gives
+each composition one more level than its deepest child, and refuses depth
+above 16. Any replacement with positive depth therefore fails admission.
+After parser expansion, a depth-zero callable must be a primitive. A
+literal is a noun, a constant verb has a noun child, and `cap` alone has
+no callable arm. Sugar or authored syntax that reduces to a primitive
+still selects that primitive's operation.
+
+[Native checks](../primitive-obstructions.mojo) exercise the depth boundary
+and eliminate the depth-zero candidates. [The census check](test_ledger.py)
+matches the tested spellings to all 132 monadic and 59 dyadic primitive
+arms, once each. Let `A` be a 2-by-3 Int64 matrix filled with 3.
+
+* Only square and double respectively return matrices of nines and sixes
+  of the original shape. Only tally returns the Int64 scalar 2. Transpose
+  and `numpy.transpose` both return a 3-by-2 matrix of threes, but the
+  latter rejects a rank-65 singleton accepted by transpose.
+* Among dyads with two atomic ranks, only NAND and NOR return scalar
+  Bool true on the Int64 pair (0, 0) and false on (1, 1). Both are withheld.
+* Among dyads of left rank one and whole right rank, only copy returns a
+  4-by-3 matrix of threes given the Int64 scalar 2 and `A`. Only transpose returns
+  a 3-by-2 matrix of threes given the Int64 vector [1, 0] and `A`.
+
+No retained primitive survives. The depth-zero argument does not apply
+to either arm of `mean`, whose native spelling already expands to a fork.
+It also leaves open rewrites of enclosing trees, named delegation, and
+semantic substitutions that need only work where both expressions fit.
+The [Boolean rank argument](../square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
+gives a separate obstruction for the last question.
 
 ### Conditional named delegation
 
@@ -185,7 +241,10 @@ pixi run mojo run --fp-mode contract=off -I src -I tests/trials/primitive-basis/
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/copy-gather.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/tally-mean.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/square-double.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/primitive-obstructions.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose_basis_cells.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-packed-callable.mojo
+DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/transpose-packed-callable.mojj
 pixi run python3 -B tests/trials/primitive-basis/copy-checked.py --audit
 pixi run python3 -B tests/trials/primitive-basis/copy-checked.py
 pixi run python3 -B tests/trials/primitive-basis/mean-dyad-bounded.py
@@ -206,7 +265,7 @@ Markdown ledgers, generated recipe replay, and a source/output SHA-256 manifest.
 them byte-for-byte, including the manifest. The source hashes also use raw
 bytes, so a line-ending change makes the prior manifest stale. Recipe evidence
 paths resolve relative to this directory and enter the source manifest.
-All three packed and gather transpose recipes require typed replay evidence.
+All three staged packed and gather transpose recipes require typed replay evidence.
 Generation checks the evaluator bodies against the ordered billed stages,
 including the shared gather body. The native driver supplies the typed
 rank adapter around the dyadic cell.

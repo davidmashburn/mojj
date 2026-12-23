@@ -25,7 +25,7 @@ witnesses and their rank adapters, including alternative recipes for the same ta
 | withheld_targets | 8 |
 | retained_without_recipe_literals | 198 |
 | proposal_leaves | 202 |
-| unresolved_value_targets | 8 |
+| unresolved_value_targets | 5 |
 | unresolved_proposal_targets | 10 |
 
 ## Recorded recipes
@@ -52,6 +52,7 @@ witnesses and their rank adapters, including alternative recipes for the same ta
 | mean-from-bounded-denominator | mean/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
 | mean-from-bounded-denominator-constructed-zero | mean/D | staged | staged-cell | source-argument-and-fixtures | 25 | 2 | 27 |
 | transpose-numpy-alias | TRANSPOSE/M | callable | direct-call | fixture-only | 1 | 0 | 1 |
+| transpose-packed-callable | TRANSPOSE/M | callable | monadic-contexts | source-argument-and-fixtures | 16 | 0 | 16 |
 | transpose-packed | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 16 | 0 | 16 |
 | transpose-gather-monad | TRANSPOSE/M | staged | staged-direct | source-argument-and-fixtures | 21 | 0 | 21 |
 | transpose-gather-dyad | TRANSPOSE/D | staged | staged-cell | source-argument-and-fixtures | 24 | 2 | 26 |
@@ -124,7 +125,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | DIAGONAL/M | `diagonal` | retained | retained | retained |  |
 | DIVIDE/M | `%`, `divide` | retained | retained | retained |  |
 | DIVIDE/D | `%`, `divide` | retained | retained | retained |  |
-| DOUBLE/M | `+:`, `double` | retained | bounded-substitution | bounded-substitution | double-reflex, double-atomic |
+| DOUBLE/M | `+:`, `double` | retained | bounded-substitution | certified-monadic-value | double-reflex, double-atomic |
 | DOUBLE/D | `+:`, `nor` | retained | bounded-substitution | bounded-substitution | nor-via-or |
 | DROP/M | `behead`, `}.` | retained | retained | retained |  |
 | DROP/D | `drop`, `}.` | retained | retained | retained |  |
@@ -206,7 +207,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | SOLVE/D | `solve` | retained | retained | retained |  |
 | SQRT/M | `%:`, `root`, `sqrt` | retained | retained | retained |  |
 | SQRT/D | `%:`, `root` | retained | retained | retained |  |
-| SQUARE/M | `*:`, `square` | retained | bounded-substitution | bounded-substitution | square-reflex, square-atomic |
+| SQUARE/M | `*:`, `square` | retained | bounded-substitution | certified-monadic-value | square-reflex, square-atomic |
 | SQUARE/D | `*:`, `nand` | retained | bounded-substitution | bounded-substitution | nand-via-and |
 | STITCH/M | `,.`, `stitch` | retained | retained | retained |  |
 | STITCH/D | `,.`, `stitch` | retained | retained | retained |  |
@@ -215,7 +216,7 @@ and operand-parameterized modifier schemas are not finite enumerations of phrase
 | TALLY/D | `#`, `copy`, `filter` | retained | bounded-substitution | bounded-substitution | count-vector-copy, checked-copy, checked-copy-constructed-zero, copy-uniform-assembly |
 | TIMES/D | `*`, `times` | retained | retained | retained |  |
 | TIMES/M | `times` | retained | retained | retained |  |
-| TRANSPOSE/M | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather, transpose-take, transpose-numpy-alias, transpose-packed, transpose-gather-monad |
+| TRANSPOSE/M | `transpose`, `&#124;:` | retained | bounded-substitution | certified-monadic-value | transpose-gather, transpose-take, transpose-numpy-alias, transpose-packed-callable, transpose-packed, transpose-gather-monad |
 | TRANSPOSE/D | `transpose`, `&#124;:` | retained | bounded-substitution | bounded-substitution | transpose-gather-dyad |
 | UNEQUAL/D | `ne`, `unequal`, `~:` | retained | retained | retained |  |
 | numpy_absolute/M | `numpy.absolute` | retained | retained | retained |  |

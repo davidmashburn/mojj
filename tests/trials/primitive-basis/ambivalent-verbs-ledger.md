@@ -4,16 +4,16 @@ The table groups operations that share a J glyph. Each English spelling is liste
 
 | Word | Valence | Trial evidence | Full-word gap |
 | --- | --- | --- | --- |
-| `square` | monad | [arithmetic.mojj](arithmetic.mojj) — `times reflex` on success | Overflow diagnostic says `multiplication` not `square` |
-| `nand` | dyad | [boolean.mojj](boolean.mojj) — NAND on bits via order | `1 nand 2` raises; needs bit validation outside SPUC fragment ([boolean ledger](derivation-backlog.md#ambivalent-public-verbs)) |
-| `double` | monad | [arithmetic.mojj](arithmetic.mojj) — `plus reflex` | Same overflow naming gap |
-| `nor` | dyad | [boolean.mojj](boolean.mojj) — NOR on bits | Dyadic NOR semantics on non-bits |
-| `tally` | monad | [tally.mojj](tally.mojj), [shape-lower-bound.md](shape-lower-bound.md) | — |
-| `copy` | dyad | [Checked counts](copy-checked.md) | General replication, resource bounds and diagnostics |
-| `halve` | monad | [arithmetic.mojj](arithmetic.mojj) — division by two | — |
+| `square` | monad | [Atomic self-product](square-double.md) preserves dense values and monadic rank | Overflow naming, reverse-mode behavior and parser depth |
+| `nand` | dyad | [Guarded NAND](square-double.md#boolean-dyads) preserves direct dense outcomes | The [rank obstruction](square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed) excludes a retained callable with atomic ranks |
+| `double` | monad | [Atomic self-sum](square-double.md) preserves dense values and monadic rank | Overflow naming and parser depth |
+| `nor` | dyad | [Guarded NOR](square-double.md#boolean-dyads) preserves direct dense outcomes | The same rank obstruction applies |
+| `tally` | monad | [Leading count](tally-mean.md) preserves dense values and monadic rank | Descriptions, intermediate storage and parser depth |
+| `copy` | dyad | [Checked copy](copy-checked.md) and [uniform copy](copy-assembly-rank.md) | Staged rank and index storage for checked copy, unequal counts and prototype admission for uniform copy |
+| `halve` | monad | [scalar-derivations.mojj](scalar-derivations.mojj) — `halve` alias path | — |
 | `match` | dyad | [scalar-derivations.mojj](scalar-derivations.mojj) — scalar `equal` only | Vector `match` vs `equal` shape behavior |
-| `transpose` | monad | [transpose.mojj](transpose.mojj) … [transpose-rank3.mojj](transpose-rank3.mojj) | Fixed-rank gather phrases only |
-| `transpose` | dyad | [swapaxes-rank2.mojj](swapaxes-rank2.mojj) — single permutation encodings | Arbitrary axis lists, signed axes, errors |
+| `transpose` | monad | [Packed transpose](transpose-packed-callable.md) handles arbitrary dense rank | Extra storage, parser depth and malformed storage admission |
+| `transpose` | dyad | [Staged gather](transpose-basis-cells.mojj) handles signed partial-axis permutations | Rank wrapper supplied by [typed replay](transpose_basis_cells.mojo), with additional index storage |
 | `reverse` | monad | [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj) | Leading-axis 2-D only in phrase form |
 | `rotate` | dyad | — | Rotation / partial reverse controls |
 

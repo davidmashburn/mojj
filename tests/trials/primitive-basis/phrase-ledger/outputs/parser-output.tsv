@@ -2892,6 +2892,194 @@ N	recipe:leading-count	5	19	2	3	0	bind	0
 N	recipe:leading-count	6	13	1	5	0	of	0
 N	recipe:leading-count	7	13	6	4	0	of	0
 L	recipe:leading-count	0	0	1	4607182418800017408
+P	context:leading-count:native	29	1	
+T	context:leading-count:native	1	2	1	0
+T	context:leading-count:native	4	13	0	5
+T	context:leading-count:native	5	0	0	8
+T	context:leading-count:native	1	2	2	9
+T	context:leading-count:native	4	13	0	14
+T	context:leading-count:native	5	0	0	17
+T	context:leading-count:native	1	2	3	18
+T	context:leading-count:native	4	13	0	23
+T	context:leading-count:native	5	0	0	26
+T	context:leading-count:native	1	2	4	27
+T	context:leading-count:native	4	13	0	32
+T	context:leading-count:native	5	0	0	35
+T	context:leading-count:native	1	2	5	36
+T	context:leading-count:native	4	13	0	41
+T	context:leading-count:native	5	0	0	44
+T	context:leading-count:native	1	2	6	45
+T	context:leading-count:native	4	13	0	50
+T	context:leading-count:native	5	0	0	53
+T	context:leading-count:native	1	2	7	54
+T	context:leading-count:native	4	13	0	59
+T	context:leading-count:native	5	0	0	62
+T	context:leading-count:native	1	2	8	63
+T	context:leading-count:native	4	13	0	68
+T	context:leading-count:native	5	0	0	71
+T	context:leading-count:native	1	2	9	72
+T	context:leading-count:native	4	13	0	77
+T	context:leading-count:native	5	0	0	80
+T	context:leading-count:native	1	2	10	81
+T	context:leading-count:native	4	13	0	86
+T	context:leading-count:native	5	0	0	89
+T	context:leading-count:native	1	2	11	90
+T	context:leading-count:native	4	13	0	95
+T	context:leading-count:native	5	0	0	98
+T	context:leading-count:native	1	2	12	99
+T	context:leading-count:native	4	13	0	104
+T	context:leading-count:native	5	0	0	107
+T	context:leading-count:native	1	2	13	108
+T	context:leading-count:native	4	13	0	113
+T	context:leading-count:native	5	0	0	116
+T	context:leading-count:native	1	2	14	117
+T	context:leading-count:native	4	13	0	122
+T	context:leading-count:native	5	0	0	125
+T	context:leading-count:native	1	9	15	126
+T	context:leading-count:native	6	0	0	131
+T	context:leading-count:native	6	0	0	132
+T	context:leading-count:native	6	0	0	133
+T	context:leading-count:native	6	0	0	134
+T	context:leading-count:native	6	0	0	135
+T	context:leading-count:native	6	0	0	136
+T	context:leading-count:native	6	0	0	137
+T	context:leading-count:native	6	0	0	138
+T	context:leading-count:native	6	0	0	139
+T	context:leading-count:native	6	0	0	140
+T	context:leading-count:native	6	0	0	141
+T	context:leading-count:native	6	0	0	142
+T	context:leading-count:native	6	0	0	143
+T	context:leading-count:native	6	0	0	144
+N	context:leading-count:native	1	2	0	0	0	plus	0
+N	context:leading-count:native	2	2	0	0	0	plus	0
+N	context:leading-count:native	3	2	0	0	0	plus	0
+N	context:leading-count:native	4	2	0	0	0	plus	0
+N	context:leading-count:native	5	2	0	0	0	plus	0
+N	context:leading-count:native	6	2	0	0	0	plus	0
+N	context:leading-count:native	7	2	0	0	0	plus	0
+N	context:leading-count:native	8	2	0	0	0	plus	0
+N	context:leading-count:native	9	2	0	0	0	plus	0
+N	context:leading-count:native	10	2	0	0	0	plus	0
+N	context:leading-count:native	11	2	0	0	0	plus	0
+N	context:leading-count:native	12	2	0	0	0	plus	0
+N	context:leading-count:native	13	2	0	0	0	plus	0
+N	context:leading-count:native	14	2	0	0	0	plus	0
+N	context:leading-count:native	15	9	0	0	0	tally	1
+N	context:leading-count:native	16	13	14	15	0	of	0
+N	context:leading-count:native	17	13	13	16	0	of	0
+N	context:leading-count:native	18	13	12	17	0	of	0
+N	context:leading-count:native	19	13	11	18	0	of	0
+N	context:leading-count:native	20	13	10	19	0	of	0
+N	context:leading-count:native	21	13	9	20	0	of	0
+N	context:leading-count:native	22	13	8	21	0	of	0
+N	context:leading-count:native	23	13	7	22	0	of	0
+N	context:leading-count:native	24	13	6	23	0	of	0
+N	context:leading-count:native	25	13	5	24	0	of	0
+N	context:leading-count:native	26	13	4	25	0	of	0
+N	context:leading-count:native	27	13	3	26	0	of	0
+N	context:leading-count:native	28	13	2	27	0	of	0
+N	context:leading-count:native	29	13	1	28	0	of	0
+P	context:leading-count:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:leading-count:expanded	1	2	1	0
+T	context:leading-count:expanded	4	13	0	5
+T	context:leading-count:expanded	5	0	0	8
+T	context:leading-count:expanded	1	2	2	9
+T	context:leading-count:expanded	4	13	0	14
+T	context:leading-count:expanded	5	0	0	17
+T	context:leading-count:expanded	1	2	3	18
+T	context:leading-count:expanded	4	13	0	23
+T	context:leading-count:expanded	5	0	0	26
+T	context:leading-count:expanded	1	2	4	27
+T	context:leading-count:expanded	4	13	0	32
+T	context:leading-count:expanded	5	0	0	35
+T	context:leading-count:expanded	1	2	5	36
+T	context:leading-count:expanded	4	13	0	41
+T	context:leading-count:expanded	5	0	0	44
+T	context:leading-count:expanded	1	2	6	45
+T	context:leading-count:expanded	4	13	0	50
+T	context:leading-count:expanded	5	0	0	53
+T	context:leading-count:expanded	1	2	7	54
+T	context:leading-count:expanded	4	13	0	59
+T	context:leading-count:expanded	5	0	0	62
+T	context:leading-count:expanded	1	2	8	63
+T	context:leading-count:expanded	4	13	0	68
+T	context:leading-count:expanded	5	0	0	71
+T	context:leading-count:expanded	1	2	9	72
+T	context:leading-count:expanded	4	13	0	77
+T	context:leading-count:expanded	5	0	0	80
+T	context:leading-count:expanded	1	2	10	81
+T	context:leading-count:expanded	4	13	0	86
+T	context:leading-count:expanded	5	0	0	89
+T	context:leading-count:expanded	1	2	11	90
+T	context:leading-count:expanded	4	13	0	95
+T	context:leading-count:expanded	5	0	0	98
+T	context:leading-count:expanded	1	2	12	99
+T	context:leading-count:expanded	4	13	0	104
+T	context:leading-count:expanded	5	0	0	107
+T	context:leading-count:expanded	1	2	13	108
+T	context:leading-count:expanded	4	13	0	113
+T	context:leading-count:expanded	5	0	0	116
+T	context:leading-count:expanded	1	2	14	117
+T	context:leading-count:expanded	4	13	0	122
+T	context:leading-count:expanded	5	0	0	125
+T	context:leading-count:expanded	1	47	15	126
+T	context:leading-count:expanded	4	13	0	131
+T	context:leading-count:expanded	5	0	0	134
+T	context:leading-count:expanded	1	43	16	135
+T	context:leading-count:expanded	4	15	0	142
+T	context:leading-count:expanded	2	0	17	147
+T	context:leading-count:expanded	6	0	0	148
+T	context:leading-count:expanded	4	13	0	150
+T	context:leading-count:expanded	1	41	18	153
+T	context:leading-count:expanded	6	0	0	158
+T	context:leading-count:expanded	6	0	0	159
+T	context:leading-count:expanded	6	0	0	160
+T	context:leading-count:expanded	6	0	0	161
+T	context:leading-count:expanded	6	0	0	162
+T	context:leading-count:expanded	6	0	0	163
+T	context:leading-count:expanded	6	0	0	164
+T	context:leading-count:expanded	6	0	0	165
+T	context:leading-count:expanded	6	0	0	166
+T	context:leading-count:expanded	6	0	0	167
+T	context:leading-count:expanded	6	0	0	168
+T	context:leading-count:expanded	6	0	0	169
+T	context:leading-count:expanded	6	0	0	170
+T	context:leading-count:expanded	6	0	0	171
+N	context:leading-count:expanded	1	2	0	0	0	plus	0
+N	context:leading-count:expanded	2	2	0	0	0	plus	0
+N	context:leading-count:expanded	3	2	0	0	0	plus	0
+N	context:leading-count:expanded	4	2	0	0	0	plus	0
+N	context:leading-count:expanded	5	2	0	0	0	plus	0
+N	context:leading-count:expanded	6	2	0	0	0	plus	0
+N	context:leading-count:expanded	7	2	0	0	0	plus	0
+N	context:leading-count:expanded	8	2	0	0	0	plus	0
+N	context:leading-count:expanded	9	2	0	0	0	plus	0
+N	context:leading-count:expanded	10	2	0	0	0	plus	0
+N	context:leading-count:expanded	11	2	0	0	0	plus	0
+N	context:leading-count:expanded	12	2	0	0	0	plus	0
+N	context:leading-count:expanded	13	2	0	0	0	plus	0
+N	context:leading-count:expanded	14	2	0	0	0	plus	0
+N	context:leading-count:expanded	15	47	0	0	0	head	1
+N	context:leading-count:expanded	16	43	0	0	0	append	2
+N	context:leading-count:expanded	17	11	0	1	0	1	0
+N	context:leading-count:expanded	18	41	0	0	0	shape	1
+N	context:leading-count:expanded	19	19	16	17	0	bind	0
+N	context:leading-count:expanded	20	13	15	19	0	of	0
+N	context:leading-count:expanded	21	13	20	18	0	of	0
+N	context:leading-count:expanded	22	13	14	21	0	of	0
+N	context:leading-count:expanded	23	13	13	22	0	of	0
+N	context:leading-count:expanded	24	13	12	23	0	of	0
+N	context:leading-count:expanded	25	13	11	24	0	of	0
+N	context:leading-count:expanded	26	13	10	25	0	of	0
+N	context:leading-count:expanded	27	13	9	26	0	of	0
+N	context:leading-count:expanded	28	13	8	27	0	of	0
+N	context:leading-count:expanded	29	13	7	28	0	of	0
+N	context:leading-count:expanded	30	13	6	29	0	of	0
+N	context:leading-count:expanded	31	13	5	30	0	of	0
+N	context:leading-count:expanded	32	13	4	31	0	of	0
+N	context:leading-count:expanded	33	13	3	32	0	of	0
+N	context:leading-count:expanded	34	13	2	33	0	of	0
+L	context:leading-count:expanded	0	0	1	4607182418800017408
 P	recipe:count-vector-copy	18	1	
 T	recipe:count-vector-copy	5	0	0	0
 T	recipe:count-vector-copy	5	0	0	1
@@ -2941,6 +3129,189 @@ N	recipe:count-vector-copy	15	12	1	0	0	insert	0
 N	recipe:count-vector-copy	16	13	15	14	0	of	0
 N	recipe:count-vector-copy	17	13	16	6	0	of	0
 N	recipe:count-vector-copy	18	17	17	7	8	of	0
+P	context:count-vector-copy:native	23	1	
+T	context:count-vector-copy:native	1	2	1	0
+T	context:count-vector-copy:native	4	13	0	5
+T	context:count-vector-copy:native	5	0	0	8
+T	context:count-vector-copy:native	1	2	2	9
+T	context:count-vector-copy:native	4	13	0	14
+T	context:count-vector-copy:native	5	0	0	17
+T	context:count-vector-copy:native	1	2	3	18
+T	context:count-vector-copy:native	4	13	0	23
+T	context:count-vector-copy:native	5	0	0	26
+T	context:count-vector-copy:native	1	2	4	27
+T	context:count-vector-copy:native	4	13	0	32
+T	context:count-vector-copy:native	5	0	0	35
+T	context:count-vector-copy:native	1	2	5	36
+T	context:count-vector-copy:native	4	13	0	41
+T	context:count-vector-copy:native	5	0	0	44
+T	context:count-vector-copy:native	1	2	6	45
+T	context:count-vector-copy:native	4	13	0	50
+T	context:count-vector-copy:native	5	0	0	53
+T	context:count-vector-copy:native	1	2	7	54
+T	context:count-vector-copy:native	4	13	0	59
+T	context:count-vector-copy:native	5	0	0	62
+T	context:count-vector-copy:native	1	2	8	63
+T	context:count-vector-copy:native	4	13	0	68
+T	context:count-vector-copy:native	5	0	0	71
+T	context:count-vector-copy:native	1	2	9	72
+T	context:count-vector-copy:native	4	13	0	77
+T	context:count-vector-copy:native	5	0	0	80
+T	context:count-vector-copy:native	1	2	10	81
+T	context:count-vector-copy:native	4	13	0	86
+T	context:count-vector-copy:native	5	0	0	89
+T	context:count-vector-copy:native	1	2	11	90
+T	context:count-vector-copy:native	4	13	0	95
+T	context:count-vector-copy:native	5	0	0	98
+T	context:count-vector-copy:native	1	9	12	99
+T	context:count-vector-copy:native	6	0	0	103
+T	context:count-vector-copy:native	6	0	0	104
+T	context:count-vector-copy:native	6	0	0	105
+T	context:count-vector-copy:native	6	0	0	106
+T	context:count-vector-copy:native	6	0	0	107
+T	context:count-vector-copy:native	6	0	0	108
+T	context:count-vector-copy:native	6	0	0	109
+T	context:count-vector-copy:native	6	0	0	110
+T	context:count-vector-copy:native	6	0	0	111
+T	context:count-vector-copy:native	6	0	0	112
+T	context:count-vector-copy:native	6	0	0	113
+N	context:count-vector-copy:native	1	2	0	0	0	plus	0
+N	context:count-vector-copy:native	2	2	0	0	0	plus	0
+N	context:count-vector-copy:native	3	2	0	0	0	plus	0
+N	context:count-vector-copy:native	4	2	0	0	0	plus	0
+N	context:count-vector-copy:native	5	2	0	0	0	plus	0
+N	context:count-vector-copy:native	6	2	0	0	0	plus	0
+N	context:count-vector-copy:native	7	2	0	0	0	plus	0
+N	context:count-vector-copy:native	8	2	0	0	0	plus	0
+N	context:count-vector-copy:native	9	2	0	0	0	plus	0
+N	context:count-vector-copy:native	10	2	0	0	0	plus	0
+N	context:count-vector-copy:native	11	2	0	0	0	plus	0
+N	context:count-vector-copy:native	12	9	0	0	0	copy	2
+N	context:count-vector-copy:native	13	13	11	12	0	of	0
+N	context:count-vector-copy:native	14	13	10	13	0	of	0
+N	context:count-vector-copy:native	15	13	9	14	0	of	0
+N	context:count-vector-copy:native	16	13	8	15	0	of	0
+N	context:count-vector-copy:native	17	13	7	16	0	of	0
+N	context:count-vector-copy:native	18	13	6	17	0	of	0
+N	context:count-vector-copy:native	19	13	5	18	0	of	0
+N	context:count-vector-copy:native	20	13	4	19	0	of	0
+N	context:count-vector-copy:native	21	13	3	20	0	of	0
+N	context:count-vector-copy:native	22	13	2	21	0	of	0
+N	context:count-vector-copy:native	23	13	1	22	0	of	0
+P	context:count-vector-copy:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:count-vector-copy:expanded	1	2	1	0
+T	context:count-vector-copy:expanded	4	13	0	5
+T	context:count-vector-copy:expanded	5	0	0	8
+T	context:count-vector-copy:expanded	1	2	2	9
+T	context:count-vector-copy:expanded	4	13	0	14
+T	context:count-vector-copy:expanded	5	0	0	17
+T	context:count-vector-copy:expanded	1	2	3	18
+T	context:count-vector-copy:expanded	4	13	0	23
+T	context:count-vector-copy:expanded	5	0	0	26
+T	context:count-vector-copy:expanded	1	2	4	27
+T	context:count-vector-copy:expanded	4	13	0	32
+T	context:count-vector-copy:expanded	5	0	0	35
+T	context:count-vector-copy:expanded	1	2	5	36
+T	context:count-vector-copy:expanded	4	13	0	41
+T	context:count-vector-copy:expanded	5	0	0	44
+T	context:count-vector-copy:expanded	1	2	6	45
+T	context:count-vector-copy:expanded	4	13	0	50
+T	context:count-vector-copy:expanded	5	0	0	53
+T	context:count-vector-copy:expanded	1	2	7	54
+T	context:count-vector-copy:expanded	4	13	0	59
+T	context:count-vector-copy:expanded	5	0	0	62
+T	context:count-vector-copy:expanded	1	2	8	63
+T	context:count-vector-copy:expanded	4	13	0	68
+T	context:count-vector-copy:expanded	5	0	0	71
+T	context:count-vector-copy:expanded	1	2	9	72
+T	context:count-vector-copy:expanded	4	13	0	77
+T	context:count-vector-copy:expanded	5	0	0	80
+T	context:count-vector-copy:expanded	1	2	10	81
+T	context:count-vector-copy:expanded	4	13	0	86
+T	context:count-vector-copy:expanded	5	0	0	89
+T	context:count-vector-copy:expanded	1	2	11	90
+T	context:count-vector-copy:expanded	4	13	0	95
+T	context:count-vector-copy:expanded	5	0	0	98
+T	context:count-vector-copy:expanded	5	0	0	99
+T	context:count-vector-copy:expanded	5	0	0	100
+T	context:count-vector-copy:expanded	1	2	12	101
+T	context:count-vector-copy:expanded	3	12	0	106
+T	context:count-vector-copy:expanded	4	13	0	113
+T	context:count-vector-copy:expanded	5	0	0	116
+T	context:count-vector-copy:expanded	5	0	0	117
+T	context:count-vector-copy:expanded	1	2	13	118
+T	context:count-vector-copy:expanded	3	12	0	123
+T	context:count-vector-copy:expanded	3	54	0	130
+T	context:count-vector-copy:expanded	6	0	0	136
+T	context:count-vector-copy:expanded	5	0	0	138
+T	context:count-vector-copy:expanded	1	27	14	139
+T	context:count-vector-copy:expanded	3	12	0	150
+T	context:count-vector-copy:expanded	6	0	0	155
+T	context:count-vector-copy:expanded	5	0	0	157
+T	context:count-vector-copy:expanded	1	42	15	158
+T	context:count-vector-copy:expanded	4	13	0	163
+T	context:count-vector-copy:expanded	5	0	0	166
+T	context:count-vector-copy:expanded	1	2	16	167
+T	context:count-vector-copy:expanded	3	12	0	172
+T	context:count-vector-copy:expanded	6	0	0	178
+T	context:count-vector-copy:expanded	6	0	0	179
+T	context:count-vector-copy:expanded	6	0	0	180
+T	context:count-vector-copy:expanded	6	0	0	181
+T	context:count-vector-copy:expanded	4	13	0	183
+T	context:count-vector-copy:expanded	1	1	17	186
+T	context:count-vector-copy:expanded	6	0	0	190
+T	context:count-vector-copy:expanded	1	46	18	192
+T	context:count-vector-copy:expanded	1	0	19	199
+T	context:count-vector-copy:expanded	6	0	0	204
+T	context:count-vector-copy:expanded	6	0	0	205
+T	context:count-vector-copy:expanded	6	0	0	206
+T	context:count-vector-copy:expanded	6	0	0	207
+T	context:count-vector-copy:expanded	6	0	0	208
+T	context:count-vector-copy:expanded	6	0	0	209
+T	context:count-vector-copy:expanded	6	0	0	210
+T	context:count-vector-copy:expanded	6	0	0	211
+T	context:count-vector-copy:expanded	6	0	0	212
+T	context:count-vector-copy:expanded	6	0	0	213
+T	context:count-vector-copy:expanded	6	0	0	214
+N	context:count-vector-copy:expanded	1	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	2	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	3	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	4	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	5	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	6	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	7	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	8	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	9	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	10	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	11	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	12	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	13	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	14	27	0	0	0	less_equal	2
+N	context:count-vector-copy:expanded	15	42	0	0	0	iota	0
+N	context:count-vector-copy:expanded	16	2	0	0	0	plus	0
+N	context:count-vector-copy:expanded	17	1	0	0	0	left	0
+N	context:count-vector-copy:expanded	18	46	0	0	0	gather	0
+N	context:count-vector-copy:expanded	19	0	0	0	0	right	0
+N	context:count-vector-copy:expanded	20	12	16	0	0	insert	0
+N	context:count-vector-copy:expanded	21	13	15	20	0	of	0
+N	context:count-vector-copy:expanded	22	12	14	0	0	table	0
+N	context:count-vector-copy:expanded	23	12	13	0	0	insert	0
+N	context:count-vector-copy:expanded	24	54	23	0	0	prefix	0
+N	context:count-vector-copy:expanded	25	17	24	22	21	prefix	0
+N	context:count-vector-copy:expanded	26	12	12	0	0	insert	0
+N	context:count-vector-copy:expanded	27	13	26	25	0	of	0
+N	context:count-vector-copy:expanded	28	13	27	17	0	of	0
+N	context:count-vector-copy:expanded	29	17	28	18	19	of	0
+N	context:count-vector-copy:expanded	30	13	11	29	0	of	0
+N	context:count-vector-copy:expanded	31	13	10	30	0	of	0
+N	context:count-vector-copy:expanded	32	13	9	31	0	of	0
+N	context:count-vector-copy:expanded	33	13	8	32	0	of	0
+N	context:count-vector-copy:expanded	34	13	7	33	0	of	0
+N	context:count-vector-copy:expanded	35	13	6	34	0	of	0
+N	context:count-vector-copy:expanded	36	13	5	35	0	of	0
+N	context:count-vector-copy:expanded	37	13	4	36	0	of	0
+N	context:count-vector-copy:expanded	38	13	3	37	0	of	0
+N	context:count-vector-copy:expanded	39	13	2	38	0	of	0
 P	recipe:transpose-gather:outShape	5	2	
 T	recipe:transpose-gather:outShape	5	0	0	0
 T	recipe:transpose-gather:outShape	1	51	1	1
@@ -5444,6 +5815,218 @@ L	recipe:copy-uniform-assembly	0	1	2	4611686018427387904
 L	recipe:copy-uniform-assembly	1	1	2	4611686018427387904
 L	recipe:copy-uniform-assembly	2	0	0	0
 L	recipe:copy-uniform-assembly	3	1	-1	13830554455654793216
+P	context:copy-uniform-assembly:native	23	1	
+T	context:copy-uniform-assembly:native	1	2	1	0
+T	context:copy-uniform-assembly:native	4	13	0	5
+T	context:copy-uniform-assembly:native	5	0	0	8
+T	context:copy-uniform-assembly:native	1	2	2	9
+T	context:copy-uniform-assembly:native	4	13	0	14
+T	context:copy-uniform-assembly:native	5	0	0	17
+T	context:copy-uniform-assembly:native	1	2	3	18
+T	context:copy-uniform-assembly:native	4	13	0	23
+T	context:copy-uniform-assembly:native	5	0	0	26
+T	context:copy-uniform-assembly:native	1	2	4	27
+T	context:copy-uniform-assembly:native	4	13	0	32
+T	context:copy-uniform-assembly:native	5	0	0	35
+T	context:copy-uniform-assembly:native	1	2	5	36
+T	context:copy-uniform-assembly:native	4	13	0	41
+T	context:copy-uniform-assembly:native	5	0	0	44
+T	context:copy-uniform-assembly:native	1	2	6	45
+T	context:copy-uniform-assembly:native	4	13	0	50
+T	context:copy-uniform-assembly:native	5	0	0	53
+T	context:copy-uniform-assembly:native	1	2	7	54
+T	context:copy-uniform-assembly:native	4	13	0	59
+T	context:copy-uniform-assembly:native	5	0	0	62
+T	context:copy-uniform-assembly:native	1	2	8	63
+T	context:copy-uniform-assembly:native	4	13	0	68
+T	context:copy-uniform-assembly:native	5	0	0	71
+T	context:copy-uniform-assembly:native	1	2	9	72
+T	context:copy-uniform-assembly:native	4	13	0	77
+T	context:copy-uniform-assembly:native	5	0	0	80
+T	context:copy-uniform-assembly:native	1	2	10	81
+T	context:copy-uniform-assembly:native	4	13	0	86
+T	context:copy-uniform-assembly:native	5	0	0	89
+T	context:copy-uniform-assembly:native	1	2	11	90
+T	context:copy-uniform-assembly:native	4	13	0	95
+T	context:copy-uniform-assembly:native	5	0	0	98
+T	context:copy-uniform-assembly:native	1	9	12	99
+T	context:copy-uniform-assembly:native	6	0	0	103
+T	context:copy-uniform-assembly:native	6	0	0	104
+T	context:copy-uniform-assembly:native	6	0	0	105
+T	context:copy-uniform-assembly:native	6	0	0	106
+T	context:copy-uniform-assembly:native	6	0	0	107
+T	context:copy-uniform-assembly:native	6	0	0	108
+T	context:copy-uniform-assembly:native	6	0	0	109
+T	context:copy-uniform-assembly:native	6	0	0	110
+T	context:copy-uniform-assembly:native	6	0	0	111
+T	context:copy-uniform-assembly:native	6	0	0	112
+T	context:copy-uniform-assembly:native	6	0	0	113
+N	context:copy-uniform-assembly:native	1	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	2	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	3	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	4	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	5	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	6	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	7	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	8	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	9	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	10	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	11	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:native	12	9	0	0	0	copy	2
+N	context:copy-uniform-assembly:native	13	13	11	12	0	of	0
+N	context:copy-uniform-assembly:native	14	13	10	13	0	of	0
+N	context:copy-uniform-assembly:native	15	13	9	14	0	of	0
+N	context:copy-uniform-assembly:native	16	13	8	15	0	of	0
+N	context:copy-uniform-assembly:native	17	13	7	16	0	of	0
+N	context:copy-uniform-assembly:native	18	13	6	17	0	of	0
+N	context:copy-uniform-assembly:native	19	13	5	18	0	of	0
+N	context:copy-uniform-assembly:native	20	13	4	19	0	of	0
+N	context:copy-uniform-assembly:native	21	13	3	20	0	of	0
+N	context:copy-uniform-assembly:native	22	13	2	21	0	of	0
+N	context:copy-uniform-assembly:native	23	13	1	22	0	of	0
+P	context:copy-uniform-assembly:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:copy-uniform-assembly:expanded	1	2	1	0
+T	context:copy-uniform-assembly:expanded	4	13	0	5
+T	context:copy-uniform-assembly:expanded	5	0	0	8
+T	context:copy-uniform-assembly:expanded	1	2	2	9
+T	context:copy-uniform-assembly:expanded	4	13	0	14
+T	context:copy-uniform-assembly:expanded	5	0	0	17
+T	context:copy-uniform-assembly:expanded	1	2	3	18
+T	context:copy-uniform-assembly:expanded	4	13	0	23
+T	context:copy-uniform-assembly:expanded	5	0	0	26
+T	context:copy-uniform-assembly:expanded	1	2	4	27
+T	context:copy-uniform-assembly:expanded	4	13	0	32
+T	context:copy-uniform-assembly:expanded	5	0	0	35
+T	context:copy-uniform-assembly:expanded	1	2	5	36
+T	context:copy-uniform-assembly:expanded	4	13	0	41
+T	context:copy-uniform-assembly:expanded	5	0	0	44
+T	context:copy-uniform-assembly:expanded	1	2	6	45
+T	context:copy-uniform-assembly:expanded	4	13	0	50
+T	context:copy-uniform-assembly:expanded	5	0	0	53
+T	context:copy-uniform-assembly:expanded	1	2	7	54
+T	context:copy-uniform-assembly:expanded	4	13	0	59
+T	context:copy-uniform-assembly:expanded	5	0	0	62
+T	context:copy-uniform-assembly:expanded	1	2	8	63
+T	context:copy-uniform-assembly:expanded	4	13	0	68
+T	context:copy-uniform-assembly:expanded	5	0	0	71
+T	context:copy-uniform-assembly:expanded	1	2	9	72
+T	context:copy-uniform-assembly:expanded	4	13	0	77
+T	context:copy-uniform-assembly:expanded	5	0	0	80
+T	context:copy-uniform-assembly:expanded	1	2	10	81
+T	context:copy-uniform-assembly:expanded	4	13	0	86
+T	context:copy-uniform-assembly:expanded	5	0	0	89
+T	context:copy-uniform-assembly:expanded	1	2	11	90
+T	context:copy-uniform-assembly:expanded	4	13	0	95
+T	context:copy-uniform-assembly:expanded	5	0	0	98
+T	context:copy-uniform-assembly:expanded	5	0	0	99
+T	context:copy-uniform-assembly:expanded	5	0	0	100
+T	context:copy-uniform-assembly:expanded	5	0	0	101
+T	context:copy-uniform-assembly:expanded	5	0	0	102
+T	context:copy-uniform-assembly:expanded	1	4	12	103
+T	context:copy-uniform-assembly:expanded	3	12	0	109
+T	context:copy-uniform-assembly:expanded	6	0	0	115
+T	context:copy-uniform-assembly:expanded	4	13	0	117
+T	context:copy-uniform-assembly:expanded	5	0	0	120
+T	context:copy-uniform-assembly:expanded	2	0	13	121
+T	context:copy-uniform-assembly:expanded	4	15	0	123
+T	context:copy-uniform-assembly:expanded	1	47	14	128
+T	context:copy-uniform-assembly:expanded	6	0	0	132
+T	context:copy-uniform-assembly:expanded	4	13	0	134
+T	context:copy-uniform-assembly:expanded	1	41	15	137
+T	context:copy-uniform-assembly:expanded	6	0	0	142
+T	context:copy-uniform-assembly:expanded	1	43	16	144
+T	context:copy-uniform-assembly:expanded	5	0	0	151
+T	context:copy-uniform-assembly:expanded	5	0	0	152
+T	context:copy-uniform-assembly:expanded	2	0	17	153
+T	context:copy-uniform-assembly:expanded	4	15	0	155
+T	context:copy-uniform-assembly:expanded	1	49	18	160
+T	context:copy-uniform-assembly:expanded	6	0	0	164
+T	context:copy-uniform-assembly:expanded	4	13	0	166
+T	context:copy-uniform-assembly:expanded	1	41	19	169
+T	context:copy-uniform-assembly:expanded	6	0	0	174
+T	context:copy-uniform-assembly:expanded	6	0	0	175
+T	context:copy-uniform-assembly:expanded	1	41	20	177
+T	context:copy-uniform-assembly:expanded	1	43	21	185
+T	context:copy-uniform-assembly:expanded	6	0	0	190
+T	context:copy-uniform-assembly:expanded	4	13	0	192
+T	context:copy-uniform-assembly:expanded	5	0	0	195
+T	context:copy-uniform-assembly:expanded	5	0	0	196
+T	context:copy-uniform-assembly:expanded	5	0	0	197
+T	context:copy-uniform-assembly:expanded	1	1	22	198
+T	context:copy-uniform-assembly:expanded	1	41	23	203
+T	context:copy-uniform-assembly:expanded	5	0	0	211
+T	context:copy-uniform-assembly:expanded	1	45	24	212
+T	context:copy-uniform-assembly:expanded	4	13	0	221
+T	context:copy-uniform-assembly:expanded	1	0	25	224
+T	context:copy-uniform-assembly:expanded	6	0	0	229
+T	context:copy-uniform-assembly:expanded	6	0	0	230
+T	context:copy-uniform-assembly:expanded	6	0	0	231
+T	context:copy-uniform-assembly:expanded	4	53	0	233
+T	context:copy-uniform-assembly:expanded	2	0	26	238
+T	context:copy-uniform-assembly:expanded	6	0	0	242
+T	context:copy-uniform-assembly:expanded	6	0	0	243
+T	context:copy-uniform-assembly:expanded	6	0	0	244
+T	context:copy-uniform-assembly:expanded	6	0	0	245
+T	context:copy-uniform-assembly:expanded	6	0	0	246
+T	context:copy-uniform-assembly:expanded	6	0	0	247
+T	context:copy-uniform-assembly:expanded	6	0	0	248
+T	context:copy-uniform-assembly:expanded	6	0	0	249
+T	context:copy-uniform-assembly:expanded	6	0	0	250
+T	context:copy-uniform-assembly:expanded	6	0	0	251
+T	context:copy-uniform-assembly:expanded	6	0	0	252
+T	context:copy-uniform-assembly:expanded	6	0	0	253
+N	context:copy-uniform-assembly:expanded	1	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	2	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	3	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	4	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	5	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	6	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	7	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	8	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	9	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	10	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	11	2	0	0	0	plus	0
+N	context:copy-uniform-assembly:expanded	12	4	0	0	0	times	3
+N	context:copy-uniform-assembly:expanded	13	11	0	1	0	2	0
+N	context:copy-uniform-assembly:expanded	14	47	0	0	0	take	2
+N	context:copy-uniform-assembly:expanded	15	41	0	0	0	shape	1
+N	context:copy-uniform-assembly:expanded	16	43	0	0	0	append	2
+N	context:copy-uniform-assembly:expanded	17	11	1	1	0	2	0
+N	context:copy-uniform-assembly:expanded	18	49	0	0	0	drop	2
+N	context:copy-uniform-assembly:expanded	19	41	0	0	0	shape	1
+N	context:copy-uniform-assembly:expanded	20	41	0	0	0	reshape	2
+N	context:copy-uniform-assembly:expanded	21	43	0	0	0	ravel	1
+N	context:copy-uniform-assembly:expanded	22	1	0	0	0	left	0
+N	context:copy-uniform-assembly:expanded	23	41	0	0	0	reshape	2
+N	context:copy-uniform-assembly:expanded	24	45	0	0	0	laminate	0
+N	context:copy-uniform-assembly:expanded	25	0	0	0	0	right	0
+N	context:copy-uniform-assembly:expanded	26	11	2	2	0	0	0
+N	context:copy-uniform-assembly:expanded	27	13	24	25	0	of	0
+N	context:copy-uniform-assembly:expanded	28	17	22	23	27	left	0
+N	context:copy-uniform-assembly:expanded	29	53	28	26	0	rank	0
+N	context:copy-uniform-assembly:expanded	30	18	17	18	0	bind	0
+N	context:copy-uniform-assembly:expanded	31	13	30	19	0	of	0
+N	context:copy-uniform-assembly:expanded	32	18	13	14	0	bind	0
+N	context:copy-uniform-assembly:expanded	33	12	12	0	0	insert	0
+N	context:copy-uniform-assembly:expanded	34	13	33	32	0	of	0
+N	context:copy-uniform-assembly:expanded	35	13	34	15	0	of	0
+N	context:copy-uniform-assembly:expanded	36	17	35	16	31	of	0
+N	context:copy-uniform-assembly:expanded	37	17	36	20	21	of	0
+N	context:copy-uniform-assembly:expanded	38	13	37	29	0	of	0
+N	context:copy-uniform-assembly:expanded	39	13	11	38	0	of	0
+N	context:copy-uniform-assembly:expanded	40	13	10	39	0	of	0
+N	context:copy-uniform-assembly:expanded	41	13	9	40	0	of	0
+N	context:copy-uniform-assembly:expanded	42	13	8	41	0	of	0
+N	context:copy-uniform-assembly:expanded	43	13	7	42	0	of	0
+N	context:copy-uniform-assembly:expanded	44	13	6	43	0	of	0
+N	context:copy-uniform-assembly:expanded	45	13	5	44	0	of	0
+N	context:copy-uniform-assembly:expanded	46	13	4	45	0	of	0
+N	context:copy-uniform-assembly:expanded	47	13	3	46	0	of	0
+N	context:copy-uniform-assembly:expanded	48	13	2	47	0	of	0
+L	context:copy-uniform-assembly:expanded	0	1	2	4611686018427387904
+L	context:copy-uniform-assembly:expanded	1	1	2	4611686018427387904
+L	context:copy-uniform-assembly:expanded	2	0	0	0
+L	context:copy-uniform-assembly:expanded	3	1	-1	13830554455654793216
 P	recipe:mean-from-bounded-denominator:numerator	5	2	
 T	recipe:mean-from-bounded-denominator:numerator	2	0	1	0
 T	recipe:mean-from-bounded-denominator:numerator	5	0	0	9
@@ -6403,6 +6986,340 @@ L	adapter:mean-from-bounded-denominator-constructed-zero	2	2	0	92188684372274053
 P	recipe:transpose-numpy-alias	1	1	
 T	recipe:transpose-numpy-alias	1	93	1	0
 N	recipe:transpose-numpy-alias	1	93	0	0	0	numpy.transpose	0
+P	recipe:transpose-packed-callable	44	1	
+T	recipe:transpose-packed-callable	5	0	0	0
+T	recipe:transpose-packed-callable	1	51	1	1
+T	recipe:transpose-packed-callable	4	13	0	9
+T	recipe:transpose-packed-callable	1	41	2	12
+T	recipe:transpose-packed-callable	6	0	0	17
+T	recipe:transpose-packed-callable	1	41	3	19
+T	recipe:transpose-packed-callable	5	0	0	27
+T	recipe:transpose-packed-callable	5	0	0	28
+T	recipe:transpose-packed-callable	1	43	4	29
+T	recipe:transpose-packed-callable	4	13	0	35
+T	recipe:transpose-packed-callable	1	93	5	38
+T	recipe:transpose-packed-callable	6	0	0	53
+T	recipe:transpose-packed-callable	4	13	0	55
+T	recipe:transpose-packed-callable	5	0	0	58
+T	recipe:transpose-packed-callable	5	0	0	59
+T	recipe:transpose-packed-callable	5	0	0	60
+T	recipe:transpose-packed-callable	5	0	0	61
+T	recipe:transpose-packed-callable	5	0	0	62
+T	recipe:transpose-packed-callable	5	0	0	63
+T	recipe:transpose-packed-callable	5	0	0	64
+T	recipe:transpose-packed-callable	1	3	6	65
+T	recipe:transpose-packed-callable	4	13	0	71
+T	recipe:transpose-packed-callable	5	0	0	74
+T	recipe:transpose-packed-callable	1	2	7	75
+T	recipe:transpose-packed-callable	3	12	0	80
+T	recipe:transpose-packed-callable	6	0	0	86
+T	recipe:transpose-packed-callable	6	0	0	87
+T	recipe:transpose-packed-callable	1	47	8	89
+T	recipe:transpose-packed-callable	1	82	9	94
+T	recipe:transpose-packed-callable	6	0	0	107
+T	recipe:transpose-packed-callable	4	13	0	109
+T	recipe:transpose-packed-callable	5	0	0	112
+T	recipe:transpose-packed-callable	5	0	0	113
+T	recipe:transpose-packed-callable	2	0	10	114
+T	recipe:transpose-packed-callable	4	15	0	116
+T	recipe:transpose-packed-callable	1	25	11	121
+T	recipe:transpose-packed-callable	6	0	0	125
+T	recipe:transpose-packed-callable	1	4	12	127
+T	recipe:transpose-packed-callable	5	0	0	133
+T	recipe:transpose-packed-callable	5	0	0	134
+T	recipe:transpose-packed-callable	1	4	13	135
+T	recipe:transpose-packed-callable	3	12	0	141
+T	recipe:transpose-packed-callable	6	0	0	147
+T	recipe:transpose-packed-callable	4	13	0	149
+T	recipe:transpose-packed-callable	5	0	0	152
+T	recipe:transpose-packed-callable	2	0	14	153
+T	recipe:transpose-packed-callable	4	15	0	155
+T	recipe:transpose-packed-callable	1	25	15	160
+T	recipe:transpose-packed-callable	6	0	0	164
+T	recipe:transpose-packed-callable	6	0	0	165
+T	recipe:transpose-packed-callable	6	0	0	166
+T	recipe:transpose-packed-callable	6	0	0	167
+T	recipe:transpose-packed-callable	1	46	16	169
+T	recipe:transpose-packed-callable	1	0	17	176
+T	recipe:transpose-packed-callable	6	0	0	181
+T	recipe:transpose-packed-callable	1	43	18	183
+T	recipe:transpose-packed-callable	5	0	0	190
+T	recipe:transpose-packed-callable	5	0	0	191
+T	recipe:transpose-packed-callable	1	4	19	192
+T	recipe:transpose-packed-callable	3	12	0	198
+T	recipe:transpose-packed-callable	6	0	0	204
+T	recipe:transpose-packed-callable	4	13	0	206
+T	recipe:transpose-packed-callable	5	0	0	209
+T	recipe:transpose-packed-callable	2	0	20	210
+T	recipe:transpose-packed-callable	4	15	0	212
+T	recipe:transpose-packed-callable	1	25	21	217
+T	recipe:transpose-packed-callable	6	0	0	221
+T	recipe:transpose-packed-callable	6	0	0	222
+T	recipe:transpose-packed-callable	6	0	0	223
+T	recipe:transpose-packed-callable	4	13	0	225
+T	recipe:transpose-packed-callable	1	41	22	228
+T	recipe:transpose-packed-callable	6	0	0	233
+T	recipe:transpose-packed-callable	1	41	23	235
+T	recipe:transpose-packed-callable	1	43	24	243
+T	recipe:transpose-packed-callable	6	0	0	248
+T	recipe:transpose-packed-callable	6	0	0	249
+N	recipe:transpose-packed-callable	1	51	0	0	0	reverse	1
+N	recipe:transpose-packed-callable	2	41	0	0	0	shape	1
+N	recipe:transpose-packed-callable	3	41	0	0	0	reshape	2
+N	recipe:transpose-packed-callable	4	43	0	0	0	ravel	1
+N	recipe:transpose-packed-callable	5	93	0	0	0	numpy.transpose	0
+N	recipe:transpose-packed-callable	6	3	0	0	0	minus	0
+N	recipe:transpose-packed-callable	7	2	0	0	0	plus	0
+N	recipe:transpose-packed-callable	8	47	0	0	0	take	2
+N	recipe:transpose-packed-callable	9	82	0	0	0	numpy.argsort	0
+N	recipe:transpose-packed-callable	10	11	0	1	0	1	0
+N	recipe:transpose-packed-callable	11	25	0	0	0	less	0
+N	recipe:transpose-packed-callable	12	4	0	0	0	times	3
+N	recipe:transpose-packed-callable	13	4	0	0	0	times	3
+N	recipe:transpose-packed-callable	14	11	1	1	0	0	0
+N	recipe:transpose-packed-callable	15	25	0	0	0	less	0
+N	recipe:transpose-packed-callable	16	46	0	0	0	gather	0
+N	recipe:transpose-packed-callable	17	0	0	0	0	right	0
+N	recipe:transpose-packed-callable	18	43	0	0	0	append	2
+N	recipe:transpose-packed-callable	19	4	0	0	0	times	3
+N	recipe:transpose-packed-callable	20	11	2	1	0	0	0
+N	recipe:transpose-packed-callable	21	25	0	0	0	less	0
+N	recipe:transpose-packed-callable	22	41	0	0	0	shape	1
+N	recipe:transpose-packed-callable	23	41	0	0	0	reshape	2
+N	recipe:transpose-packed-callable	24	43	0	0	0	ravel	1
+N	recipe:transpose-packed-callable	25	18	20	21	0	bind	0
+N	recipe:transpose-packed-callable	26	12	19	0	0	insert	0
+N	recipe:transpose-packed-callable	27	13	26	25	0	of	0
+N	recipe:transpose-packed-callable	28	18	14	15	0	bind	0
+N	recipe:transpose-packed-callable	29	12	13	0	0	insert	0
+N	recipe:transpose-packed-callable	30	13	29	28	0	of	0
+N	recipe:transpose-packed-callable	31	18	10	11	0	bind	0
+N	recipe:transpose-packed-callable	32	17	31	12	30	bind	0
+N	recipe:transpose-packed-callable	33	12	7	0	0	insert	0
+N	recipe:transpose-packed-callable	34	13	6	33	0	of	0
+N	recipe:transpose-packed-callable	35	17	34	8	9	of	0
+N	recipe:transpose-packed-callable	36	13	35	32	0	of	0
+N	recipe:transpose-packed-callable	37	17	36	16	17	of	0
+N	recipe:transpose-packed-callable	38	17	37	18	27	of	0
+N	recipe:transpose-packed-callable	39	13	38	22	0	of	0
+N	recipe:transpose-packed-callable	40	17	39	23	24	of	0
+N	recipe:transpose-packed-callable	41	13	4	5	0	of	0
+N	recipe:transpose-packed-callable	42	13	41	40	0	of	0
+N	recipe:transpose-packed-callable	43	13	1	2	0	of	0
+N	recipe:transpose-packed-callable	44	17	43	3	42	of	0
+L	recipe:transpose-packed-callable	0	0	1	4607182418800017408
+L	recipe:transpose-packed-callable	1	0	0	0
+L	recipe:transpose-packed-callable	2	0	0	0
+P	context:transpose-packed-callable:native	15	1	
+T	context:transpose-packed-callable:native	1	2	1	0
+T	context:transpose-packed-callable:native	4	13	0	5
+T	context:transpose-packed-callable:native	5	0	0	8
+T	context:transpose-packed-callable:native	1	2	2	9
+T	context:transpose-packed-callable:native	4	13	0	14
+T	context:transpose-packed-callable:native	5	0	0	17
+T	context:transpose-packed-callable:native	1	2	3	18
+T	context:transpose-packed-callable:native	4	13	0	23
+T	context:transpose-packed-callable:native	5	0	0	26
+T	context:transpose-packed-callable:native	1	2	4	27
+T	context:transpose-packed-callable:native	4	13	0	32
+T	context:transpose-packed-callable:native	5	0	0	35
+T	context:transpose-packed-callable:native	1	2	5	36
+T	context:transpose-packed-callable:native	4	13	0	41
+T	context:transpose-packed-callable:native	5	0	0	44
+T	context:transpose-packed-callable:native	1	2	6	45
+T	context:transpose-packed-callable:native	4	13	0	50
+T	context:transpose-packed-callable:native	5	0	0	53
+T	context:transpose-packed-callable:native	1	2	7	54
+T	context:transpose-packed-callable:native	4	13	0	59
+T	context:transpose-packed-callable:native	5	0	0	62
+T	context:transpose-packed-callable:native	1	52	8	63
+T	context:transpose-packed-callable:native	6	0	0	72
+T	context:transpose-packed-callable:native	6	0	0	73
+T	context:transpose-packed-callable:native	6	0	0	74
+T	context:transpose-packed-callable:native	6	0	0	75
+T	context:transpose-packed-callable:native	6	0	0	76
+T	context:transpose-packed-callable:native	6	0	0	77
+T	context:transpose-packed-callable:native	6	0	0	78
+N	context:transpose-packed-callable:native	1	2	0	0	0	plus	0
+N	context:transpose-packed-callable:native	2	2	0	0	0	plus	0
+N	context:transpose-packed-callable:native	3	2	0	0	0	plus	0
+N	context:transpose-packed-callable:native	4	2	0	0	0	plus	0
+N	context:transpose-packed-callable:native	5	2	0	0	0	plus	0
+N	context:transpose-packed-callable:native	6	2	0	0	0	plus	0
+N	context:transpose-packed-callable:native	7	2	0	0	0	plus	0
+N	context:transpose-packed-callable:native	8	52	0	0	0	transpose	0
+N	context:transpose-packed-callable:native	9	13	7	8	0	of	0
+N	context:transpose-packed-callable:native	10	13	6	9	0	of	0
+N	context:transpose-packed-callable:native	11	13	5	10	0	of	0
+N	context:transpose-packed-callable:native	12	13	4	11	0	of	0
+N	context:transpose-packed-callable:native	13	13	3	12	0	of	0
+N	context:transpose-packed-callable:native	14	13	2	13	0	of	0
+N	context:transpose-packed-callable:native	15	13	1	14	0	of	0
+P	context:transpose-packed-callable:expanded	0	1	Mojj syntax at byte 5: expression nesting exceeds 16 levels
+T	context:transpose-packed-callable:expanded	1	2	1	0
+T	context:transpose-packed-callable:expanded	4	13	0	5
+T	context:transpose-packed-callable:expanded	5	0	0	8
+T	context:transpose-packed-callable:expanded	1	2	2	9
+T	context:transpose-packed-callable:expanded	4	13	0	14
+T	context:transpose-packed-callable:expanded	5	0	0	17
+T	context:transpose-packed-callable:expanded	1	2	3	18
+T	context:transpose-packed-callable:expanded	4	13	0	23
+T	context:transpose-packed-callable:expanded	5	0	0	26
+T	context:transpose-packed-callable:expanded	1	2	4	27
+T	context:transpose-packed-callable:expanded	4	13	0	32
+T	context:transpose-packed-callable:expanded	5	0	0	35
+T	context:transpose-packed-callable:expanded	1	2	5	36
+T	context:transpose-packed-callable:expanded	4	13	0	41
+T	context:transpose-packed-callable:expanded	5	0	0	44
+T	context:transpose-packed-callable:expanded	1	2	6	45
+T	context:transpose-packed-callable:expanded	4	13	0	50
+T	context:transpose-packed-callable:expanded	5	0	0	53
+T	context:transpose-packed-callable:expanded	1	2	7	54
+T	context:transpose-packed-callable:expanded	4	13	0	59
+T	context:transpose-packed-callable:expanded	5	0	0	62
+T	context:transpose-packed-callable:expanded	5	0	0	63
+T	context:transpose-packed-callable:expanded	1	51	8	64
+T	context:transpose-packed-callable:expanded	4	13	0	72
+T	context:transpose-packed-callable:expanded	1	41	9	75
+T	context:transpose-packed-callable:expanded	6	0	0	80
+T	context:transpose-packed-callable:expanded	1	41	10	82
+T	context:transpose-packed-callable:expanded	5	0	0	90
+T	context:transpose-packed-callable:expanded	5	0	0	91
+T	context:transpose-packed-callable:expanded	1	43	11	92
+T	context:transpose-packed-callable:expanded	4	13	0	98
+T	context:transpose-packed-callable:expanded	1	93	12	101
+T	context:transpose-packed-callable:expanded	6	0	0	116
+T	context:transpose-packed-callable:expanded	4	13	0	118
+T	context:transpose-packed-callable:expanded	5	0	0	121
+T	context:transpose-packed-callable:expanded	5	0	0	122
+T	context:transpose-packed-callable:expanded	5	0	0	123
+T	context:transpose-packed-callable:expanded	5	0	0	124
+T	context:transpose-packed-callable:expanded	5	0	0	125
+T	context:transpose-packed-callable:expanded	5	0	0	126
+T	context:transpose-packed-callable:expanded	5	0	0	127
+T	context:transpose-packed-callable:expanded	1	3	13	128
+T	context:transpose-packed-callable:expanded	4	13	0	134
+T	context:transpose-packed-callable:expanded	5	0	0	137
+T	context:transpose-packed-callable:expanded	1	2	14	138
+T	context:transpose-packed-callable:expanded	3	12	0	143
+T	context:transpose-packed-callable:expanded	6	0	0	149
+T	context:transpose-packed-callable:expanded	6	0	0	150
+T	context:transpose-packed-callable:expanded	1	47	15	152
+T	context:transpose-packed-callable:expanded	1	82	16	157
+T	context:transpose-packed-callable:expanded	6	0	0	170
+T	context:transpose-packed-callable:expanded	4	13	0	172
+T	context:transpose-packed-callable:expanded	5	0	0	175
+T	context:transpose-packed-callable:expanded	5	0	0	176
+T	context:transpose-packed-callable:expanded	2	0	17	177
+T	context:transpose-packed-callable:expanded	4	15	0	179
+T	context:transpose-packed-callable:expanded	1	25	18	184
+T	context:transpose-packed-callable:expanded	6	0	0	188
+T	context:transpose-packed-callable:expanded	1	4	19	190
+T	context:transpose-packed-callable:expanded	5	0	0	196
+T	context:transpose-packed-callable:expanded	5	0	0	197
+T	context:transpose-packed-callable:expanded	1	4	20	198
+T	context:transpose-packed-callable:expanded	3	12	0	204
+T	context:transpose-packed-callable:expanded	6	0	0	210
+T	context:transpose-packed-callable:expanded	4	13	0	212
+T	context:transpose-packed-callable:expanded	5	0	0	215
+T	context:transpose-packed-callable:expanded	2	0	21	216
+T	context:transpose-packed-callable:expanded	4	15	0	218
+T	context:transpose-packed-callable:expanded	1	25	22	223
+T	context:transpose-packed-callable:expanded	6	0	0	227
+T	context:transpose-packed-callable:expanded	6	0	0	228
+T	context:transpose-packed-callable:expanded	6	0	0	229
+T	context:transpose-packed-callable:expanded	6	0	0	230
+T	context:transpose-packed-callable:expanded	1	46	23	232
+T	context:transpose-packed-callable:expanded	1	0	24	239
+T	context:transpose-packed-callable:expanded	6	0	0	244
+T	context:transpose-packed-callable:expanded	1	43	25	246
+T	context:transpose-packed-callable:expanded	5	0	0	253
+T	context:transpose-packed-callable:expanded	5	0	0	254
+T	context:transpose-packed-callable:expanded	1	4	26	255
+T	context:transpose-packed-callable:expanded	3	12	0	261
+T	context:transpose-packed-callable:expanded	6	0	0	267
+T	context:transpose-packed-callable:expanded	4	13	0	269
+T	context:transpose-packed-callable:expanded	5	0	0	272
+T	context:transpose-packed-callable:expanded	2	0	27	273
+T	context:transpose-packed-callable:expanded	4	15	0	275
+T	context:transpose-packed-callable:expanded	1	25	28	280
+T	context:transpose-packed-callable:expanded	6	0	0	284
+T	context:transpose-packed-callable:expanded	6	0	0	285
+T	context:transpose-packed-callable:expanded	6	0	0	286
+T	context:transpose-packed-callable:expanded	4	13	0	288
+T	context:transpose-packed-callable:expanded	1	41	29	291
+T	context:transpose-packed-callable:expanded	6	0	0	296
+T	context:transpose-packed-callable:expanded	1	41	30	298
+T	context:transpose-packed-callable:expanded	1	43	31	306
+T	context:transpose-packed-callable:expanded	6	0	0	311
+T	context:transpose-packed-callable:expanded	6	0	0	312
+T	context:transpose-packed-callable:expanded	6	0	0	313
+T	context:transpose-packed-callable:expanded	6	0	0	314
+T	context:transpose-packed-callable:expanded	6	0	0	315
+T	context:transpose-packed-callable:expanded	6	0	0	316
+T	context:transpose-packed-callable:expanded	6	0	0	317
+T	context:transpose-packed-callable:expanded	6	0	0	318
+T	context:transpose-packed-callable:expanded	6	0	0	319
+N	context:transpose-packed-callable:expanded	1	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	2	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	3	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	4	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	5	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	6	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	7	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	8	51	0	0	0	reverse	1
+N	context:transpose-packed-callable:expanded	9	41	0	0	0	shape	1
+N	context:transpose-packed-callable:expanded	10	41	0	0	0	reshape	2
+N	context:transpose-packed-callable:expanded	11	43	0	0	0	ravel	1
+N	context:transpose-packed-callable:expanded	12	93	0	0	0	numpy.transpose	0
+N	context:transpose-packed-callable:expanded	13	3	0	0	0	minus	0
+N	context:transpose-packed-callable:expanded	14	2	0	0	0	plus	0
+N	context:transpose-packed-callable:expanded	15	47	0	0	0	take	2
+N	context:transpose-packed-callable:expanded	16	82	0	0	0	numpy.argsort	0
+N	context:transpose-packed-callable:expanded	17	11	0	1	0	1	0
+N	context:transpose-packed-callable:expanded	18	25	0	0	0	less	0
+N	context:transpose-packed-callable:expanded	19	4	0	0	0	times	3
+N	context:transpose-packed-callable:expanded	20	4	0	0	0	times	3
+N	context:transpose-packed-callable:expanded	21	11	1	1	0	0	0
+N	context:transpose-packed-callable:expanded	22	25	0	0	0	less	0
+N	context:transpose-packed-callable:expanded	23	46	0	0	0	gather	0
+N	context:transpose-packed-callable:expanded	24	0	0	0	0	right	0
+N	context:transpose-packed-callable:expanded	25	43	0	0	0	append	2
+N	context:transpose-packed-callable:expanded	26	4	0	0	0	times	3
+N	context:transpose-packed-callable:expanded	27	11	2	1	0	0	0
+N	context:transpose-packed-callable:expanded	28	25	0	0	0	less	0
+N	context:transpose-packed-callable:expanded	29	41	0	0	0	shape	1
+N	context:transpose-packed-callable:expanded	30	41	0	0	0	reshape	2
+N	context:transpose-packed-callable:expanded	31	43	0	0	0	ravel	1
+N	context:transpose-packed-callable:expanded	32	18	27	28	0	bind	0
+N	context:transpose-packed-callable:expanded	33	12	26	0	0	insert	0
+N	context:transpose-packed-callable:expanded	34	13	33	32	0	of	0
+N	context:transpose-packed-callable:expanded	35	18	21	22	0	bind	0
+N	context:transpose-packed-callable:expanded	36	12	20	0	0	insert	0
+N	context:transpose-packed-callable:expanded	37	13	36	35	0	of	0
+N	context:transpose-packed-callable:expanded	38	18	17	18	0	bind	0
+N	context:transpose-packed-callable:expanded	39	17	38	19	37	bind	0
+N	context:transpose-packed-callable:expanded	40	12	14	0	0	insert	0
+N	context:transpose-packed-callable:expanded	41	13	13	40	0	of	0
+N	context:transpose-packed-callable:expanded	42	17	41	15	16	of	0
+N	context:transpose-packed-callable:expanded	43	13	42	39	0	of	0
+N	context:transpose-packed-callable:expanded	44	17	43	23	24	of	0
+N	context:transpose-packed-callable:expanded	45	17	44	25	34	of	0
+N	context:transpose-packed-callable:expanded	46	13	45	29	0	of	0
+N	context:transpose-packed-callable:expanded	47	17	46	30	31	of	0
+N	context:transpose-packed-callable:expanded	48	13	11	12	0	of	0
+N	context:transpose-packed-callable:expanded	49	13	48	47	0	of	0
+N	context:transpose-packed-callable:expanded	50	13	8	9	0	of	0
+N	context:transpose-packed-callable:expanded	51	17	50	10	49	of	0
+N	context:transpose-packed-callable:expanded	52	13	7	51	0	of	0
+N	context:transpose-packed-callable:expanded	53	13	6	52	0	of	0
+N	context:transpose-packed-callable:expanded	54	13	5	53	0	of	0
+N	context:transpose-packed-callable:expanded	55	13	4	54	0	of	0
+N	context:transpose-packed-callable:expanded	56	13	3	55	0	of	0
+N	context:transpose-packed-callable:expanded	57	13	2	56	0	of	0
+L	context:transpose-packed-callable:expanded	0	0	1	4607182418800017408
+L	context:transpose-packed-callable:expanded	1	0	0	0
+L	context:transpose-packed-callable:expanded	2	0	0	0
 P	recipe:transpose-packed:sourceShape	3	2	
 T	recipe:transpose-packed:sourceShape	1	41	1	0
 T	recipe:transpose-packed:sourceShape	2	0	2	6

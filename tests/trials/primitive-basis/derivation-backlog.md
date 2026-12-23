@@ -65,8 +65,14 @@ Float64 conjugation, or 202 baseline and 197 expanded with both named
 reflected comparisons also enabled. These figures assume that each named
 operation preserves its public behavior. The [selection audit](phrase-selection/README.md)
 still computes minima on its own historical pin. Ten whole-substitution gaps remain in the
-experiment. Monadic tally and mean have certified numeric replacements on
-canonical dense nouns, leaving eight gaps within the scoped value evaluation.
+experiment. All five monads now have certified values and rank on canonical
+dense nouns with representable intermediates. Five dyads lack replacements.
+For two of them the [rank obstruction](square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed)
+rules out a single retained verb in the current grammar.
+The [ledger](phrase-ledger/README.md#fixed-inline-substitution) rules out
+fixed inline replacements for all eight withheld primitive arms if every
+enclosing source tree must still fit. The argument leaves the two `mean`
+arms and less restrictive definitions of substitution open.
 
 The [take-versus-gather witness](take-vs-gather.mojj) uses twelve leaves, and
 the generated replay checks the complete rank-two 0–3 extent grid across all
@@ -87,7 +93,7 @@ for their own public targets. [Exact leaf unions](phrase-ledger/outputs/ledger.m
 | `copy` (`TALLY/D`) | A 25-leaf staged cell validates and broadcasts counts, searches cumulative ends, and gathers source cells. Two more leaves supply the rank specification. A 12-leaf callable phrase assembles repeated rows for uniform counts. [Checked copy](copy-checked.md) · [Uniform copy](copy-assembly-rank.md) | Checked copy's dense Int64 positions impose a byte bound that native Bool results can avoid. Uniform copy has the native logical data width on its domain. Unequal counts can collide after padding, and rank may reject empty prototypes or retain a cell descriptor per source item even at zero volume. |
 | `mean` D | The mean-specific denominator bills 23 leaves. The addition table and division bring the staged body to 25, and rank on the denominator brings it to 27. [Staged dyadic mean](mean-dyad-bounded.md) | Logical Int64 scan and position lengths fit within the successful Float64 result byte count. The pinned List can double scan capacity beyond signed bytes. Source sequencing, typed rank, allocation and error diagnostics bound the witness. |
 | `numpy.average` | The unweighted monad uses the same kernel as `numpy.mean` on their common accepted domain. The weighted dyad has its own contract. [Counterexamples and bills](numpy-average-mean.md) | Empty explicit-axis outputs and bare rank or byte admission differ. Both monads and weighted average D stay in the retained basis. |
-| `transpose` | The packed monad uses 16 staged leaves and a retained NumPy permutation. Independent gather uses 21 for M and 24 for D, plus two for the dyadic rank specification. The dyad handles signed partial-axis controls and duplicates. [Packed trial](transpose-basis-packed.mojj) · [Gather trials](transpose-basis-cells.mojj) · [Typed replay](transpose_basis_cells.mojo) | The NumPy alias alone rejects rank 65 and some legal empty shapes. Staged forms need temporaries and can accept malformed typed storage rejected natively. Rank lifting around the dyadic stages is demonstrated in a typed wrapper. |
+| `transpose` | The [callable packed monad](transpose-packed-callable.md) uses the same 16 leaves as the staged form, including a retained NumPy permutation. Independent gather uses 21 for M and 24 for D, plus two for the dyadic rank specification. The dyad handles signed partial-axis controls and duplicates. [Packed trial](transpose-basis-packed.mojj) · [Gather trials](transpose-basis-cells.mojj) · [Typed replay](transpose_basis_cells.mojo) | The NumPy alias alone rejects rank 65 and some legal empty shapes. Staged forms need temporaries and can accept malformed typed storage rejected natively. Rank lifting around the dyadic stages is demonstrated in a typed wrapper. |
 | `reverse` / `rotate` | [Leading-axis mirror](reverse-2d.mojj) and [rank-two axis swap](swapaxes-rank2.mojj) are fixed-control witnesses. | General cyclic rotation requires arbitrary signed controls. |
 
 **Why more truth-table cases will not close the Boolean dyads:** On scalar numeric nouns, dyadic `less` always returns a Bool, including when a Float64 comparison is unordered ([comparison kernel](../../../src/mojj/predicates.mojo)). In the Boolean fragment's grammar of scalar literals, projections, and composition with `less`, every subexpression therefore succeeds on scalar numeric inputs. By induction the result cannot raise for `1 nand 2`. Matching public NAND or NOR needs a validation or failure capability outside that fragment. This does not show which leaf must provide it.

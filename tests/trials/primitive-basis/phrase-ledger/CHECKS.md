@@ -2,7 +2,8 @@
 
 These historical results predate the English argument restrictions. For current counts see the [generated ledger](outputs/ledger.md).
 
-Checked on 2026-12-13 using pinned Mojo 1.1.0 (8189361e) on arm64 macOS.
+The December 21, 2026 update uses the pinned arm64 macOS toolchain.
+Earlier trial results below come from the December 13 review.
 The [reproduction commands](README.md#reproduction) use the generated
 manifest to identify the exact sources.
 
@@ -10,24 +11,28 @@ manifest to identify the exact sources.
 | --- | --- |
 | Counting rules, reproduction and limitations | [README.md](README.md) and this file |
 | Runtime parser census and leaf accounting | `ledger.py`, `probe.mojo` |
-| 30 recipes and 33 standalone expression controls | [recipes.json](recipes.json) |
+| 31 recipes and 33 standalone expression controls | [recipes.json](recipes.json) |
 | Census and native replay controls | `test_ledger.py`, `controls.mojo` |
 | Complete target census and recipe bills | [ledger.json](outputs/ledger.json), [ledger.md](outputs/ledger.md) |
-| 953 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |
+| 962 requests and raw parser responses | `outputs/parser-input.tsv`, `outputs/parser-output.tsv` |
 | Compiled phrase replay generated from the billed recipes | `outputs/replay.mojo` |
-| Reproduction manifest (90 source and five output hashes) | [manifest.json](outputs/manifest.json) |
+| Reproduction manifest (95 source and five output hashes) | [manifest.json](outputs/manifest.json) |
 
 | Check | Observed result | Evidence |
 | --- | --- | --- |
 | Generate, rerun the parser and compare outputs | All six current generated files reproduced byte-for-byte | [Manifest](outputs/manifest.json) |
-| Independently recompute manifest hashes | All 90 source and five output hashes matched | [Manifest](outputs/manifest.json) |
-| Python census, leaf and dependency checks | 21 tests passed, including the transformed fixtures, reflected dyad bills, conditional profiles and cycle rejections | [Python checks](test_ledger.py) |
+| Independently recompute manifest hashes | All 95 source and five output hashes matched | [Manifest](outputs/manifest.json) |
+| Python census, leaf and dependency checks | 25 tests passed, including primitive arm coverage, callable transpose spelling, certificate eligibility, counterexample coverage and cycle rejections | [Python checks](test_ledger.py) |
+| Fixed inline substitution | Parser boundary, 131 monadic and 59 dyadic primitive arms, plus both orientations of the empty-frame contradiction for the Boolean dyads | [Native census](../primitive-obstructions.mojo) and [argument](README.md#fixed-inline-substitution) |
+| Callable packed transpose | 1,065 exact direct comparisons across three dtypes through rank 4,096. Rank and `atop` matched on two frames. Descriptions and malformed-storage handling differed. | [Typed replay](../transpose-packed-callable.mojo) |
+| Strict packed transpose CLI | All six displays matched across three source blocks, including a huge empty shape and negative zero. | [CLI trial](../transpose-packed-callable.mojj) |
+| Square and double | 2,106 exact square and 2,114 exact double monadic successes per expression, with 16 and eight overflow inputs respectively. Each Boolean dyad had 1,040 exact successes and 1,076 matching errors. | [Typed replay](../square-double.mojo) and [rank argument](../square-double.md#why-the-two-boolean-dyads-cannot-both-be-removed) |
 | Historical selection checker | Automatic Git pin and explicit pinned bytes gave the same profile counts, ties and witnesses | [Selection audit](../phrase-selection/README.md) |
 | Earlier native ledger replay | 14 added exact comparisons. The prior controls cover 24 exact arithmetic cases and four overflow rejections, 63 dense leading-count cases, and 48 cases each for rank-two gather and take transpose. | [Native controls](controls.log) |
 | Historical short copy sweep | 1,089 count-vector cases and two invalid-count counterexamples | [Copy control log](copy-controls.log) |
 
-Independent reviews reran the companion trials and traced their native
-dispatch. These executions complement the ledger replay.
+The following companion results are historical evidence. The December 21
+change did not rerun this entire set.
 
 | Unit | Observed evidence | Scope |
 | --- | --- | --- |
@@ -39,7 +44,6 @@ dispatch. These executions complement the ledger replay.
 | Uniform copy | 249 exact or shape-metadata cases, plus padding, prototype and extent counterexamples. | The logical allocation bound is uniform-only. Rank still allocates cell descriptors and assembles dense output. |
 | NumPy average and mean | Native negative controls for empty output, bare rank and byte admission, plus weighted, numeric and optimizer fixtures. | Shared arithmetic preserves the bills and distinct admission of all three retained valences. |
 | Bounded mean, uniform copy and NumPy average CLI fixtures | CLI frontend batch compilation matched 16 displays across eight blocks. | The standard runner was stopped before its first mean fixture returned. The batch harness supplied the known verb-declaration replies and checked that the compiled sessions returned them. |
-| Square and double | 2,106 exact square and 2,114 exact double monadic successes per expression; 1,040 exact successes and 1,076 matching errors for each Boolean dyad | Overflow rejections, rank, empty-frame prototypes, insertion diagnostics and reverse-mode witnesses bound the claims. The parser probe records nesting limits. |
 | Packed and gather transpose | Native sweep of 9,904 signed controls with 188 accepted, plus focused comparator and admission checks. The CLI frontend batch run matched 14 displays across seven blocks. | Standard CLI REPL run was stopped before the first fixture returned. The batch replay used the CLI frontend with ahead-of-time Mojo compilation in place of REPL transport. |
 | Fixed-axis flips | 2,046 paired native outcomes across 1,023 fixtures and 12 CLI displays across six blocks | Shared-kernel delegation assumes original public identities. Balanced inline expansion can exceed the parser node budget. |
 | Float64 conjugation | Native bit, rank and composition controls and eight CLI displays across four blocks | One retained identity leaf. The witness also checks the unequal symbolic-derivative admission of `numpy.positive` and `numpy.real`. |
@@ -52,8 +56,8 @@ results. The current reproduction commands select comparable fixtures.
 
 The census has 220 public targets and 205 baseline leaves. Withholding the
 eight experimental arms leaves 197 before recipe literals, or 201 with the
-recorded all-witness and adapter union. Two certified monadic values leave eight
-scoped evaluation gaps. Ten whole-substitution gaps remain. Conditional
+recorded all-witness and adapter union. Five certified monadic values leave five
+scoped evaluation gaps, all dyads. Ten whole-substitution gaps remain. Conditional
 named delegation brings the expanded union to 199 with the two fixed-axis
 verbs, 198 with those flips and conjugation, 199 with the reflected pair
 alone, or 196 with all five delegations. Each conditional count
@@ -64,5 +68,5 @@ dispatch signatures. Changing the scanner, registry, signature
 classification or an expansion can change the counts. The suite leaves
 whole-language sufficiency and minimality open. Arbitrary modifier contexts,
 allocation exhaustion and cross-platform optimizer outcomes remain outside
-the demonstrated domains. The full core test, demo, package smoke, native
-indexing and all-trials runs were skipped for this evidence-only change.
+the demonstrated domains. Full core tests, demo, package smoke, native
+indexing and the complete trial corpus are outside this focused ledger replay.

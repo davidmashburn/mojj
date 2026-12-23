@@ -69,8 +69,8 @@ validation, which is exactly the NAND/NOR truth function and preserves
 the result shape and dtype. Shape and admission errors have identical text.
 [Atomic lifting](../../../src/mojj/_atomic.mojo) · [Boolean conversion](../../../src/mojj/predicates.mojo)
 
-With `x = 1 0` and `y = 1 0`, `x (shape atop square) y` and
-`x (shape atop double) y` give shape `[2, 0]`. Substitution of either
+With `x = 1 0` and `y = 1 0`, `x (shape atop nand) y` and
+`x (shape atop nor) y` give shape `[2, 0]`. Substitution of either
 `complement of …` phrase gives `[2]` because `of` reports whole-noun
 ranks. Native empty insertion and insertion over the `of` phrases both
 raise, with verb-specific and generic diagnostics respectively.
@@ -82,15 +82,61 @@ Float64 vector for the right argument, they return an empty Bool vector.
 `rank_dyad` at two atomic ranks calls its body on `(3, 0.0)` for the actual
 scalar pair and uses the same pair as the prototype on the empty frame.
 One cell body cannot raise for the scalar call and succeed for the
-prototype. This rules out the class of repairs that use that rank lifting
-directly at two atomic ranks. Contextual elimination stays open.
+prototype. Swapping both arguments gives the same contradiction.
 [Rank lifting](../../../src/mojj/array_modifiers.mojo)
+
+## Why the two Boolean dyads cannot both be removed
+
+With both dyads withheld, no single callable built from the retained
+[phrase grammar](phrase-ledger/README.md) can replace either dyad while
+preserving its reported left and right ranks, dense numeric results and
+success versus failure. This claim assumes deterministic evaluation and
+available storage. It needs only scalar and vector arguments. Classify the
+root of the expanded, lowered verb tree by its actual
+[dispatch](../../../src/mojj/strings.mojo).
+
+1. **Primitive dyad.** Both target ranks are zero. On the Int64 pairs
+   `(0, 0)` and `(1, 1)`, both targets return scalar Bool true then false.
+   The [native replay](primitive-obstructions.mojo) checks every primitive
+   dyad for both ranks and, when both are zero, that ordered pair of
+   outcomes. Only the two withheld operations pass. The [ledger test](phrase-ledger/test_ledger.py)
+   reconciles all 59 spellings against distinct dyadic identities, including
+   projections. These two inputs are unchanged by swapping arguments.
+2. **Forwarding.** Remove `repeat 1` and peel each dyadic `reflex`,
+   swapping the arguments and the two ranks. This shortens a finite tree.
+   Both orientations of the prototype contradiction apply.
+3. **Atomic lift.** Explicit `rank` can report two zeros only with two
+   zero dyadic controls. Relative ranks report whole-noun rank. Verb–verb
+   `bind` inherits the inner monadic cell rank for each argument, and
+   `atop` inherits the inner dyadic cell ranks. In this grammar a reported
+   zero resolves to a zero cell rank. The [default](../../../src/mojj/_verb_base.mojo)
+   clamps zero to zero, and the [forwarding implementations](../../../src/mojj/modifiers.mojo)
+   and [verb wrappers](../../../src/mojj/verbs.mojo) forward the reported
+   and resolved ranks together. All three atomic lifts invoke `rank_dyad`.
+   Its scalar call passes the original arguments. For an empty frame it
+   reads the unframed scalar and fills the missing Float64 atom with zero.
+   The same body sees the same scalar pair, as above.
+4. **Other roots.** A noun bond rejects the dyad. Constants, hooks, forks,
+   `of`, insertion/table, dot, flood, other repeat counts and axis-qualified
+   NumPy operations report whole-noun rank on at least one argument.
+   Prefix and suffix report whole right rank. A monad-only word or scalar
+   derivative cannot supply the required successful dyadic calls.
+   Authored modifiers and sugar expand to these cases. The current
+   [lowering pass](../../../src/mojj/_optimizer.mojo) introduces ordinary
+   forks and compositions. Specialized dyadic dispatch in `_Verb` also
+   requires a fork or a composition at its root.
+
+A different primitive, a named evaluator retaining the original atomic
+agreement, or a translation chosen separately for each surrounding
+expression would change the question. The direct Boolean witnesses still
+work when ranks are outside the contract.
 
 ## Reproduction
 
 ```sh
 DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/square-double.mojj
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/square-double.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/primitive-obstructions.mojo
 ```
 
 The typed replay checked 2,106 successful square inputs and 16 overflow

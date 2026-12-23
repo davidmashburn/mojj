@@ -17,7 +17,7 @@
     "withheld_targets": 8,
     "retained_without_recipe_literals": 198,
     "proposal_leaves": 202,
-    "unresolved_value_targets": 8,
+    "unresolved_value_targets": 5,
     "unresolved_proposal_targets": 10
   },
   "targets": [
@@ -167,7 +167,11 @@
         "double-reflex",
         "double-atomic"
       ],
-      "value_proposal": "bounded-substitution"
+      "value_proposal": "certified-monadic-value",
+      "value_leaves": [
+        "PLUS/D",
+        "PLUS/M"
+      ]
     },
     {
       "id": "DOUBLE/D",
@@ -1225,7 +1229,11 @@
         "square-reflex",
         "square-atomic"
       ],
-      "value_proposal": "bounded-substitution"
+      "value_proposal": "certified-monadic-value",
+      "value_leaves": [
+        "PLUS/M",
+        "TIMES/D"
+      ]
     },
     {
       "id": "SQUARE/D",
@@ -1362,10 +1370,29 @@
         "transpose-gather",
         "transpose-take",
         "transpose-numpy-alias",
+        "transpose-packed-callable",
         "transpose-packed",
         "transpose-gather-monad"
       ],
-      "value_proposal": "bounded-substitution"
+      "value_proposal": "certified-monadic-value",
+      "value_leaves": [
+        "GATHER/D",
+        "HEAD/D",
+        "LESS/D",
+        "MINUS/M",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_TRANSPOSE/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ]
     },
     {
       "id": "TRANSPOSE/D",
@@ -2931,7 +2958,7 @@
     "literal_family": "All parser-admitted literal nouns and constant verbs remain allowed; only concrete literals introduced by named sugar or recipes enter finite leaf lists.",
     "modifier_targets": "Valence-specific schemas parameterized by their admitted verb/noun operands, not an enumeration of every derived verb.",
     "excluded": "Host APIs, CLI statement/control language, parser error text and resource exhaustion equivalence.",
-    "monadic_value_certificates": "Numeric outcomes and monadic rank on canonical dense nouns with representable intermediates. Mean optimizer bit checks use the pinned arm64 macOS build.",
+    "monadic_value_certificates": "Numeric outcomes and monadic rank on canonical dense nouns with representable intermediates. Arithmetic and mean optimizer bit checks use the pinned arm64 macOS build.",
     "candidate_is_sufficient": false,
     "minimality_proven": false
   },
@@ -3025,18 +3052,19 @@
       "phrase": "(times reflex) bind plus",
       "claim": "source-argument-and-fixtures",
       "reach": "monadic-contexts",
-      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb\u2013verb bond and atomic identity plus.",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns with representable intermediates. The verb\u2013verb bond with atomic identity plus preserves monadic rank. Float64 bit checks use the pinned arm64 macOS build.",
       "evidence": [
         "../square-double.md",
         "../square-double.mojo",
         "../square-double.mojj"
       ],
-      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "limitations": "Arithmetic overflow diagnostics differ. Rank assembly adds a cell descriptor per atom. Optimizer and typed-consumer dispatch can change. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
       "parser_context": {
         "outer": "plus",
         "native": "square",
         "depth": 15
       },
+      "value_certified": true,
       "form": "callable",
       "body_leaves": [
         "PLUS/M",
@@ -3085,18 +3113,19 @@
       "phrase": "(plus reflex) bind plus",
       "claim": "source-argument-and-fixtures",
       "reach": "monadic-contexts",
-      "domain": "Direct dense-noun outcomes with atomic monadic rank via the verb\u2013verb bond and atomic identity plus.",
+      "domain": "Canonical dense Bool, Int64 and Float64 nouns with representable intermediates. The verb\u2013verb bond with atomic identity plus preserves monadic rank. Float64 bit checks use the pinned arm64 macOS build.",
       "evidence": [
         "../square-double.md",
         "../square-double.mojo",
         "../square-double.mojj"
       ],
-      "limitations": "Arithmetic overflow diagnostics differ. Exact drop-in modifier and typed-consumer equivalence is open. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
+      "limitations": "Arithmetic overflow diagnostics differ. Rank assembly adds a cell descriptor per atom. Optimizer and typed-consumer dispatch can change. The parser admits the native spelling under 15 nested compositions and rejects this inline expansion at the AST depth limit.",
       "parser_context": {
         "outer": "plus",
         "native": "double",
         "depth": 15
       },
+      "value_certified": true,
       "form": "callable",
       "body_leaves": [
         "PLUS/D",
@@ -3113,6 +3142,11 @@
     {
       "id": "leading-count",
       "target": "TALLY/M",
+      "parser_context": {
+        "outer": "plus",
+        "native": "tally",
+        "depth": 14
+      },
       "phrase": "head of (append bind 1) of shape",
       "domain": "Finite scalar, vector, matrix and empty-shape fixtures in controls.mojo, all three numeric dtypes.",
       "evidence": [
@@ -3141,6 +3175,11 @@
     {
       "id": "count-vector-copy",
       "target": "TALLY/D",
+      "parser_context": {
+        "outer": "plus",
+        "native": "copy",
+        "depth": 11
+      },
       "phrase": "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right",
       "domain": "Existing copy-gather.mojo assertions: 121 count vectors (length 0-4, entries 0-2), matrix widths 0-2, Bool/Int64/Float64; 1,089 cases.",
       "evidence": [
@@ -4083,6 +4122,11 @@
     {
       "id": "copy-uniform-assembly",
       "target": "TALLY/D",
+      "parser_context": {
+        "outer": "plus",
+        "native": "copy",
+        "depth": 11
+      },
       "arguments": [
         "controls",
         "source"
@@ -4496,6 +4540,70 @@
         "NUMPY_TRANSPOSE/M"
       ],
       "count": 1,
+      "status": "bounded-substitution"
+    },
+    {
+      "id": "transpose-packed-callable",
+      "target": "TRANSPOSE/M",
+      "trial": {
+        "file": "transpose-packed-callable.mojj",
+        "verb": "packedTranspose"
+      },
+      "claim": "source-argument-and-fixtures",
+      "reach": "monadic-contexts",
+      "domain": "Canonical owned dense Bool, Int64 and Float64 nouns with representable intermediates. Packs empties as [0] and bounds nonempty packed rank by 63. Preserves whole-noun monadic rank.",
+      "evidence": [
+        "../transpose-packed-callable.md",
+        "../transpose-packed-callable.mojo",
+        "../transpose_basis_cells.mojo"
+      ],
+      "limitations": "Uses the retained NumPy transpose kernel. Extra copies and rank metadata, different description, and different malformed-storage admission. Nested inline expansion can exceed the parser limit.",
+      "parser_context": {
+        "outer": "plus",
+        "native": "transpose",
+        "depth": 7
+      },
+      "value_certified": true,
+      "phrase": "(reverse of shape) reshape ((ravel of numpy.transpose) of (((((((minus of (plus insert)) take numpy.argsort) of ((1 bind less) times ((times insert) of (0 bind less)))) gather right) append ((times insert) of (0 bind less))) of shape) reshape ravel))",
+      "form": "callable",
+      "body_leaves": [
+        "GATHER/D",
+        "HEAD/D",
+        "LESS/D",
+        "MINUS/M",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_TRANSPOSE/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ],
+      "adapter_leaves": [],
+      "leaves": [
+        "GATHER/D",
+        "HEAD/D",
+        "LESS/D",
+        "MINUS/M",
+        "NUMPY_ARGSORT/M",
+        "NUMPY_TRANSPOSE/M",
+        "PLUS/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "REVERSE_ROTATE/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TIMES/D",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "modifier/INSERT/M"
+      ],
+      "count": 16,
       "status": "bounded-substitution"
     },
     {
@@ -6032,12 +6140,9 @@
   ],
   "unresolved_value_targets": [
     "DOUBLE/D",
-    "DOUBLE/M",
     "SQUARE/D",
-    "SQUARE/M",
     "TALLY/D",
     "TRANSPOSE/D",
-    "TRANSPOSE/M",
     "mean/D"
   ],
   "inventory": {

@@ -686,7 +686,8 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
         if recipe.get("value_certified"):
             name = recipe["target"]
             if (name in value_certificates or not name.endswith("/M")
-                    or recipe["form"] != "callable" or recipe["claim"] != Evidence.SOURCE.value):
+                    or recipe["form"] != "callable" or recipe["claim"] != Evidence.SOURCE.value
+                    or recipe["reach"] != Reach.MONADIC.value or recipe.get("conditional")):
                 raise ValueError(f"Invalid monadic value certificate: {recipe['id']}")
             value_certificates[name] = set(recipe["leaves"])
     for target in targets:
@@ -749,7 +750,7 @@ def build(asts, kinds, scientific, ordinary, symbols, config):
                     "literal_family": "All parser-admitted literal nouns and constant verbs remain allowed; only concrete literals introduced by named sugar or recipes enter finite leaf lists.",
                     "modifier_targets": "Valence-specific schemas parameterized by their admitted verb/noun operands, not an enumeration of every derived verb.",
                     "excluded": "Host APIs, CLI statement/control language, parser error text and resource exhaustion equivalence.",
-                    "monadic_value_certificates": "Numeric outcomes and monadic rank on canonical dense nouns with representable intermediates. Mean optimizer bit checks use the pinned arm64 macOS build.",
+                    "monadic_value_certificates": "Numeric outcomes and monadic rank on canonical dense nouns with representable intermediates. Arithmetic and mean optimizer bit checks use the pinned arm64 macOS build.",
                     "candidate_is_sufficient": False,
                     "minimality_proven": False,
                 },
