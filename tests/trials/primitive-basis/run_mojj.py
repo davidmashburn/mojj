@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import os
+import selectors
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 MOJJ = ROOT / "bin" / "mojj"
+IDLE_SETTING = "MOJJ_TRIAL_IDLE_SECONDS"
 DERIVED_CHECK = os.environ.get("DERIVED_CHECK") == "1"
 
 
@@ -93,18 +96,64 @@ def check_derived_file(path: Path, stdout: str) -> int:
     return 0
 
 
-def run_mojj(path: Path) -> int:
-    print(os.path.relpath(path, ROOT), flush=True)
-    result = subprocess.run(
-        [sys.executable, str(MOJJ), "run", str(path)],
-        cwd=ROOT,
-        stdout=subprocess.PIPE if DERIVED_CHECK else None,
-        text=True,
-    )
-    if not DERIVED_CHECK:
+def idle_limit() -> int | None:
+    value = os.environ.get(IDLE_SETTING)
+    if value is None:
+        return None
+    if not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= 86400:
+        raise ValueError(f"{IDLE_SETTING} must be a whole number of seconds from 1 to 86400")
+    return int(value)
+
+
+def run_bounded(command: list[str], seconds: float) -> subprocess.CompletedProcess:
+    """Bound silence between displays, including startup and REPL shutdown."""
+    output = bytearray()
+    with selectors.DefaultSelector() as ready, subprocess.Popen(
+        command, cwd=ROOT, start_new_session=True, stdout=subprocess.PIPE,
+    ) as proc:
+        try:
+            ready.register(proc.stdout, selectors.EVENT_READ)
+            while True:
+                if not ready.select(seconds):
+                    raise subprocess.TimeoutExpired(command, seconds)
+                block = os.read(proc.stdout.fileno(), 65536)
+                if not block:
+                    break
+                output.extend(block)
+            code = proc.wait(timeout=seconds)
+        except BaseException as error:
+            # The CLI owns Pixi, Mojo and the debugger. Killing just the CLI
+            # can leave a descendant holding stdout and the CI job open.
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            if isinstance(error, subprocess.TimeoutExpired):
+                error.output = bytes(output)
+            raise
+    return subprocess.CompletedProcess(command, code, stdout=output.decode())
+
+
+def run_mojj(path: Path, seconds: int | None) -> int:
+    label = os.path.relpath(path, ROOT)
+    print(label, flush=True)
+    command = [sys.executable, str(MOJJ), "run", str(path)]
+    if seconds is None:
+        result = subprocess.run(
+            command, cwd=ROOT, stdout=subprocess.PIPE if DERIVED_CHECK else None, text=True,
+        )
+    else:
+        try:
+            result = run_bounded(command, seconds)
+        except subprocess.TimeoutExpired as error:
+            print(error.output.decode(errors="replace"), end="", flush=True)
+            print(f"{label}: no CLI output for {seconds}s", file=sys.stderr, flush=True)
+            return 1
+    if result.stdout is not None:
+        print(result.stdout, end="", flush=True)
+    if result.returncode or not DERIVED_CHECK:
         return result.returncode
-    print(result.stdout, end="", flush=True)
-    return result.returncode or check_derived_file(path, result.stdout)
+    return check_derived_file(path, result.stdout)
 
 
 def partition(paths: list[Path], count: int) -> list[list[Path]]:
@@ -145,9 +194,14 @@ def select(argv: list[str], *, description=__doc__) -> tuple[list[Path], bool]:
 
 def main(argv: list[str]) -> int:
     paths, check_boolean = select(argv)
+    try:
+        seconds = idle_limit()
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
     failed = False
     for path in paths:
-        if run_mojj(path):
+        if run_mojj(path, seconds):
             failed = True
     if check_boolean:
         checker = HERE / "boolean.py"

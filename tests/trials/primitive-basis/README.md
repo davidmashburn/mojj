@@ -19,8 +19,19 @@ Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/
 
 `pixi run test-primitive-basis-mojj` evaluates every `*.mojj` file here with `bin/mojj run` (one fresh REPL per file), then runs [boolean.py](boolean.py). The script phrases in [boolean.mojj](boolean.mojj) are part of that loop; the Python checker reproduces the exhaustive two-input gate classification from the basis doc (assertions on universal gates and `less` closure). Native gather/index sweeps live under `pixi run test-primitive-basis-indexing`.
 
-Use `pixi run test-primitive-basis-mojj --shard 3/8` to reproduce one manual
-Linux CI job. Shards are numbered from one and balanced by nonblank,
+To reproduce one manual Linux CI job, run
+
+```sh
+DERIVED_CHECK=1 MOJJ_TRIAL_IDLE_SECONDS=600 pixi run --locked test-primitive-basis-mojj --shard 3/8
+```
+
+The optional idle limit bounds silence on the CLI's standard output,
+including startup and shutdown. Each display restarts the timer. A timeout
+stops that trial's process group, prints its partial output, fails the run
+and allows the other trials to continue. Set a whole number of seconds
+from 1 to 86400 or omit the setting for no limit.
+
+Shards are numbered from one and balanced by nonblank,
 noncomment line count. Run all eight at the same revision for complete coverage.
 Only shard one runs `boolean.py`. Explicit trial paths and `--shard` are mutually
 exclusive.

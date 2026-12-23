@@ -1,6 +1,9 @@
 """Check CI coverage without starting the Mojo compiler."""
 import contextlib
 import io
+import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -48,10 +51,60 @@ class TrialSelection(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()):
             checker.return_value.returncode = 0
             self.assertEqual(runner.main(args), 1)
-            self.assertEqual(run.call_args_list, [call(path) for path in paths])
+            self.assertEqual(run.call_args_list, [call(path, runner.idle_limit()) for path in paths])
             checker.assert_called_once_with(
                 [runner.sys.executable, str(runner.HERE / "boolean.py")], cwd=runner.ROOT
             )
+
+
+class IdleLimit(unittest.TestCase):
+    def test_configuration(self):
+        with patch.dict(os.environ):
+            os.environ.pop(runner.IDLE_SETTING, None)
+            self.assertIsNone(runner.idle_limit())
+            os.environ[runner.IDLE_SETTING] = "600"
+            self.assertEqual(runner.idle_limit(), 600)
+            for invalid in ("", "0", "-1", "0.5", "nan", "86401"):
+                os.environ[runner.IDLE_SETTING] = invalid
+                with contextlib.redirect_stderr(io.StringIO()), patch.object(runner, "run_mojj") as run:
+                    self.assertEqual(runner.main(["example.mojj"]), 2)
+                    run.assert_not_called()
+
+    def test_status_and_full_output(self):
+        result = runner.run_bounded([sys.executable, "-c", "print('z' * 100000); exit(7)"], 5)
+        self.assertEqual(result.returncode, 7)
+        self.assertEqual(result.stdout, "z" * 100000 + "\n")
+
+    def test_displays_reset_the_limit(self):
+        code = "import time\nfor i in range(4):\n print(i, flush=True)\n time.sleep(0.35)"
+        result = runner.run_bounded([sys.executable, "-c", code], 1)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.splitlines(), ["0", "1", "2", "3"])
+
+    def test_descendant_holds_pipe_after_parent_exits(self):
+        child = "import time; time.sleep(15)"
+        code = (f"import subprocess, sys; subprocess.Popen([sys.executable, '-c', {child!r}]); "
+                "print('partial', flush=True)")
+        with patch.object(os, "killpg", wraps=os.killpg) as kill, self.assertRaises(
+            subprocess.TimeoutExpired
+        ) as caught:
+            runner.run_bounded([sys.executable, "-c", code], 1)
+        self.assertEqual(caught.exception.output, b"partial\n")
+        kill.assert_called_once()
+        self.assertNotEqual(kill.call_args.args[0], os.getpgrp())
+
+    def test_shutdown_without_stdout(self):
+        code = "import os, time; os.close(1); time.sleep(15)"
+        with self.assertRaises(subprocess.TimeoutExpired):
+            runner.run_bounded([sys.executable, "-c", code], 1)
+
+    def test_partial_answers_cannot_pass(self):
+        error = subprocess.TimeoutExpired(["cli"], 10, output=b"3\n3\n")
+        with patch.object(runner, "run_bounded", side_effect=error), \
+             contextlib.redirect_stderr(io.StringIO()) as err, contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(runner.run_mojj(runner.HERE / "example.mojj", 10), 1)
+        self.assertIn("3\n3\n", out.getvalue())
+        self.assertIn("example.mojj: no CLI output for 10s", err.getvalue())
 
 
 class DerivedChecks(unittest.TestCase):

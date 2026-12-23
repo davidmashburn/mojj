@@ -81,6 +81,9 @@ jobs:
         with:
           pixi-version: v0.81.0
           locked: true
-      - run: python3 -m unittest discover -s tests/trials/primitive-basis -p 'test_run_mojj.py'
+      - run: python3 -m unittest discover -s tests/trials/primitive-basis -p 'test_*.py'
         if: matrix.task == 'test-parser'
       - run: pixi run --locked ${{ matrix.task }}
+        env:
+          DERIVED_CHECK: "1"
+          MOJJ_TRIAL_IDLE_SECONDS: "600"
