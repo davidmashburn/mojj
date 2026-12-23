@@ -144,3 +144,38 @@ Parquet file was 150,885 bytes. File generation is excluded. Repeated reads
 favor the filesystem cache, and mapped pages can fault during computation.
 Borrowing saved a copy, but some paired times favored copying. These figures
 describe one warm-cache workload and cannot predict cold-file performance.
+
+## Reading the whole sliced column
+
+The `ARROW_FILES=1` run also executes [column_trial.py](column_trial.py)
+before measuring the individual chunks. In this check the consumer sees
+one vector, regardless of how the producer split it. The host skips empty
+chunks, validates every nonempty export, and keeps every handle live for
+one synchronous call. The call checks addresses and lengths against the
+logical row count before accessing any values. It still requires the
+trusted backing allocations and exclusion of concurrent writes described
+above. A column with no values is outside this trial.
+
+A single `MeanFold[Square]` traverses chunks and rows in reverse, dividing
+once. Even for nonnegative squares, changing the traversal can change the
+answer. For `[134217728., 1., 1., 1.]` the three ones add up before the
+large square. Adding each one after the large square would lose all three.
+The pixel calculation traverses forward and keeps one-based positions
+across chunk boundaries. The contiguous control concatenates the visible
+values into one buffer, releases the exports and calls the original readers.
+An independent Python calculation supplies both expected answers.
+
+On macOS arm64 with Mojo 1.1.0, Moxi `0cf725bd`, Python 3.13, PyArrow
+24.0.0 and CFFI 2.1.1, default and contraction-disabled builds each passed
+all 43 partitions of seven small vectors. Every nonempty chunk starts at
+offset one with null padding outside the slice. Controls reject a null
+in any chunk, a nonfinite pixel, a wrong address, invalid lengths or count,
+an empty column and a wrong dtype. A failed second reader publishes neither
+answer. Export release counts are checked on success and failure.
+
+IPC and Parquet each returned 9.45554676751159 and 5,746,535,345,580
+for 393,211 values. The borrowed consumer allocated no extra values buffer.
+Concatenation allocated one and copied 3,145,688 bytes. Both paths still
+use chunk descriptors, and the independent reference materializes Python
+values. These are checks of results and explicit copies. The earlier paired
+timings describe only the separate per-chunk calculations.

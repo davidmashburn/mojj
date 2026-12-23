@@ -15,6 +15,7 @@ mojo build -O3 -I src -I "${MOXI_SRC:-../moxi/src}" --emit shared-lib \
 if [ -n "${ARROW_PYTHON:-}" ]; then
     "$ARROW_PYTHON" -B experiments/arrow/pyarrow_trial.py "$lib"
     if [ "${ARROW_FILES:-0}" = 1 ]; then
+        "$ARROW_PYTHON" -B experiments/arrow/column_trial.py "$lib" "$work"
         "$ARROW_PYTHON" -B experiments/arrow/file_trial.py "$lib" "$work"
     fi
 elif [ "${ARROW_FILES:-0}" = 1 ]; then
