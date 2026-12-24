@@ -23,7 +23,9 @@ def check_value(got: Float64, expected: UInt64, max_steps: UInt64) raises:
         assert_true(abs(got - want) <= 2.0e-15 * abs(want) + bitcast[DType.float64](UInt64(1)))
 
 
-def check_point(x: UInt64, scipy: UInt64) raises:
+def check_point(
+    x: UInt64, scipy: UInt64, mathematical: Optional[UInt64] = None
+) raises:
     var value = bitcast[DType.float64](x)
     for got in [
         I1.apply(value),
@@ -31,6 +33,15 @@ def check_point(x: UInt64, scipy: UInt64) raises:
         Expr["scipy.special.i1"].monad(Noun(value)).as_float(),
     ]:
         check_value(got, scipy, 8)
+        # SciPy defines the contract even where it overflows before I1 does.
+        if mathematical:
+            var ref_bits = mathematical.value()
+            if (
+                isfinite(bitcast[DType.float64](ref_bits))
+                and isfinite(bitcast[DType.float64](scipy))
+                and max(ref_bits, scipy) - min(ref_bits, scipy) <= 8
+            ):
+                check_value(got, ref_bits, 8)
 
 
 def same(actual: Noun, expected: Noun) raises:
@@ -130,31 +141,31 @@ def check_registry() raises:
 def main() raises:
     check_registry()
     check_shapes()
-    check_point(0x0000000000000000, 0x0000000000000000)
-    check_point(0x8000000000000000, 0x0000000000000000)
-    check_point(0x0000000000000001, 0x0000000000000001)
-    check_point(0x8000000000000001, 0x8000000000000001)
-    check_point(0x0000000000000003, 0x0000000000000002)
-    check_point(0x0000000000000005, 0x0000000000000003)
-    check_point(0x001fffffffffffff, 0x0010000000000000)
-    check_point(0x0020000000000000, 0x0010000000000001)
-    check_point(0x401d54f1efe3cb77, 0x406aa97e6f59db01)
-    check_point(0x401fa86000000000, 0x40770d7966fe85de)
-    check_point(0x4020000000000000, 0x4078fdf85e466079)
-    check_point(0x4020000000000038, 0x4078fdf85e466312)
-    check_point(0x40862e42fefa39ee, 0x7f8ea6b608fac639)
-    check_point(0x40862e42fefa39ef, 0x7f8ea6b608faca0d)
-    check_point(0x40862e42fefa39f0, 0x7ff0000000000000)
-    check_point(0x4086300000000000, 0x7ff0000000000000)
-    check_point(0x40864fe69ff9fec7, 0x7ff0000000000000)
-    check_point(0x40864fe69ff9fec8, 0x7ff0000000000000)
-    check_point(0x40864fe69ff9fec9, 0x7ff0000000000000)
-    check_point(0x4086500000000000, 0x7ff0000000000000)
-    check_point(0x7fefffffffffffff, 0x7ff0000000000000)
-    check_point(0xffefffffffffffff, 0xfff0000000000000)
-    check_point(0x7ff0000000000000, 0x7ff8000000000000)
-    check_point(0xfff0000000000000, 0xfff8000000000000)
-    check_point(0x7ff800000000002a, 0x7ff800000000002a)
+    check_point(0x0000000000000000, 0x0000000000000000, UInt64(0x0000000000000000))
+    check_point(0x8000000000000000, 0x0000000000000000, UInt64(0x0000000000000000))
+    check_point(0x0000000000000001, 0x0000000000000001, UInt64(0x0000000000000001))
+    check_point(0x8000000000000001, 0x8000000000000001, UInt64(0x8000000000000001))
+    check_point(0x0000000000000003, 0x0000000000000002, UInt64(0x0000000000000002))
+    check_point(0x0000000000000005, 0x0000000000000003, UInt64(0x0000000000000003))
+    check_point(0x001fffffffffffff, 0x0010000000000000, UInt64(0x0010000000000000))
+    check_point(0x0020000000000000, 0x0010000000000001, UInt64(0x0010000000000000))
+    check_point(0x401d54f1efe3cb77, 0x406aa97e6f59db01, UInt64(0x406aa97e6f59db0b))
+    check_point(0x401fa86000000000, 0x40770d7966fe85de, UInt64(0x40770d7966fe85e8))
+    check_point(0x4020000000000000, 0x4078fdf85e466079, UInt64(0x4078fdf85e46607c))
+    check_point(0x4020000000000038, 0x4078fdf85e466312, UInt64(0x4078fdf85e466311))
+    check_point(0x40862e42fefa39ee, 0x7f8ea6b608fac639, UInt64(0x7f8ea6b608fac639))
+    check_point(0x40862e42fefa39ef, 0x7f8ea6b608faca0d, UInt64(0x7f8ea6b608faca0d))
+    check_point(0x40862e42fefa39f0, 0x7ff0000000000000, UInt64(0x7f8ea6b608facde1))
+    check_point(0x4086300000000000, 0x7ff0000000000000, UInt64(0x7f930acfd85a04ef))
+    check_point(0x40864fe69ff9fec7, 0x7ff0000000000000, UInt64(0x7feffffffffffc38))
+    check_point(0x40864fe69ff9fec8, 0x7ff0000000000000, UInt64(0x7ff0000000000000))
+    check_point(0x40864fe69ff9fec9, 0x7ff0000000000000, UInt64(0x7ff0000000000000))
+    check_point(0x4086500000000000, 0x7ff0000000000000, UInt64(0x7ff0000000000000))
+    check_point(0x7fefffffffffffff, 0x7ff0000000000000, UInt64(0x7ff0000000000000))
+    check_point(0xffefffffffffffff, 0xfff0000000000000, UInt64(0xfff0000000000000))
+    check_point(0x7ff0000000000000, 0x7ff8000000000000, UInt64(0x7ff0000000000000))
+    check_point(0xfff0000000000000, 0xfff8000000000000, UInt64(0xfff0000000000000))
+    check_point(0x7ff800000000002a, 0x7ff800000000002a, UInt64(0x7ff8000000000000))
     check_point(0x8000000000000003, 0x8000000000000002)
     check_point(0xc020000000000000, 0xc078fdf85e466079)
     check_point(0xc086300000000000, 0xfff0000000000000)

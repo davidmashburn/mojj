@@ -24,7 +24,11 @@ The offline replay freezes 30 input/output pairs from SciPy 1.18.0. It checks
 zero and infinity signs and quiet NaN classification. Finite results must be
 within eight ULP and an absolute error of `2e-15 * abs(reference) + 2^-1074`.
 Cases cover subnormal ties, the interval around eight, and the overflow edge.
-The installed Python tests use the same pairs and exercise strided and empty
+For 25 inputs the third column also records the rounded mathematical result.
+The replay checks this second reference when both references are finite and
+within eight ULP of each other. All 30 cases still check the SciPy result.
+
+The installed Python tests use the same SciPy pairs and exercise strided and empty
 inputs. On 14,698 M4 inputs in both compiler modes the kernel stayed within
 two ULP of SciPy. Around 7.33 the mathematical error reached ten ULP.
 
