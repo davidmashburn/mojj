@@ -27,7 +27,7 @@ A verb definition keeps the meanings of earlier verbs it uses. Reassigning one o
 For a definition such as `energy is sum of square`, the CLI can check the
 phrase with the same cached native parser used by `explain`. It saves the
 expanded source and skips compiling a REPL cell for the definition. A call
-such as `energy readings` still compiles against the current noun. Changing
+such as `energy readings` always uses the current noun. Changing
 the grammar or pinned environment invalidates the parser cache. If the
 parser cannot confirm a definition, the REPL handles the assignment as
 usual. Replacing a noun also goes through the REPL to clear its value.
@@ -195,7 +195,28 @@ Indent each body statement by four spaces. Assignments and enqueues run in writt
 
 ## How execution works
 
-The `mojj` launcher starts one `pixi run mojo repl` process with Mojj on its import path. For each command the launcher sends a Mojo cell containing the quoted phrase. Mojo compiles the phrase with Mojj’s parser and runs the same verbs used by `jj`. The running Mojo process owns the session’s noun values. Starting a new session starts with an empty set of names.
+The `mojj` launcher starts one `pixi run mojo repl` process with Mojj on
+its import path. The running Mojo process owns the noun values.
+
+When you evaluate a phrase, the launcher keeps the compiled function for
+the rest of that session. The key is the exact source after resolving
+module names, expanding verbs and including the modifier definitions.
+Whitespace differences can produce separate entries. Assignments and
+worklist commands follow their own paths.
+
+```mojj
+energy is sum of square
+data is 3 4
+energy data
+data is 5 12
+energy data
+```
+
+The second call uses the same function with the current `data`, so it
+prints `169` after the first call printed `25`. Changing `energy` to a
+different phrase changes the key. A syntax error creates no entry. A
+compiled phrase that fails on one input can run again on a new input.
+Starting a new session clears both the names and the compiled functions.
 
 Here is the batch example directly in the **Mojo REPL**. Start it with `cd src && pixi run mojo repl` from the repository root. Submit the block with a blank line.
 

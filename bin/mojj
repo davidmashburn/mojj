@@ -26,7 +26,7 @@ ERROR = "__MOJJ_REPL_ERROR__"
 VERB = "__MOJJ_VERB__"
 
 
-def exchange(proc, code):
+def exchange(proc, code, *, on_compiled=None):
     """A separate fence cell also runs when the submitted cell fails to compile."""
     proc.stdin.write(f'{code}\nprint("{OK}")\n\nprint("{DONE}")\n\n')
     proc.stdin.flush()
@@ -38,6 +38,9 @@ def exchange(proc, code):
         lines.append(line)
     else:
         raise RuntimeError("Mojo REPL exited unexpectedly\n" + "\n".join(lines[-8:]))
+    # A caught evaluation error still leaves a usable compiled function.
+    if on_compiled is not None and OK in lines:
+        on_compiled()
     for line in lines:
         if line.startswith(ERROR):
             raise ValueError(line[len(ERROR):])
@@ -169,6 +172,9 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
             action = (f'if assign_phrase[{literal}](env, "{name}"):\n'
                       f'    print("{VERB}")')
         else:
+            if emit is None and call is None:
+                prepared_evaluation(proc, source, modules.evaluations, show)
+                return
             value = call or f'evaluate[{literal}](env)'
             action = (f'var value = {value}\n'
                       'print("result> ", end="")\ndisplay(value)') if show else f'_ = {value}'
@@ -189,6 +195,28 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
                          definition=Definition(authored, source))
         else:
             modules.bind(scope, local, BindingKind.FRONTIER if rule else BindingKind.NOUN)
+
+
+def prepared_evaluation(proc, source, evaluations, show):
+    """Reuse a runtime callable only for the fully resolved source."""
+    # A runtime function value avoids specializing evaluate again in each cell.
+    callable_name = evaluations.get(source)
+    if callable_name is not None:
+        exchange(proc, f"{callable_name}(env, {show})")
+        return
+    function = f"MojjPrepared{len(evaluations)}"
+    callable_name = function + "Call"
+    action = (f'var value = evaluate[{json.dumps(source)}](env)\n'
+              'if show:\n    print("result> ", end="")\n    display(value)')
+    body = ('try:\n' + indent(action, "    ") +
+            f'\nexcept e:\n    print("{ERROR}", e, sep="")')
+    declaration = f"def {function}(env: Session, show: Bool):\n" + indent(body, "    ")
+    code = declaration + f"\nvar {callable_name} = {function}\n{callable_name}(env, {show})"
+
+    def remember():
+        evaluations[source] = callable_name
+
+    exchange(proc, code, on_compiled=remember)
 
 
 def discard_namespace(proc, modules, scope):

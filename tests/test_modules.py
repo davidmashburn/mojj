@@ -89,6 +89,35 @@ class ModuleStateTest(unittest.TestCase):
                 self.assertIn("assign_phrase", exchange.call_args.args[1])
                 self.assertEqual(scope.verbs["v"], "plus")
 
+    def test_compiled_evaluation_uses_resolved_source_and_current_visibility(self):
+        cli = runpy.run_path(str(CLI))
+        modules = Modules(ROOT)
+        submit = cli["submit"]
+        proc = Mock()
+
+        def send(sentence, *lines, show=True):
+            proc.stdin = io.StringIO()
+            proc.stdout = iter([*lines, cli["DONE"]])
+            submit(proc, sentence, modules, modules.main, show=show)
+            return proc.stdin.getvalue()
+
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            send("sum plus", "constraint failed: invalid")
+        self.assertEqual(modules.evaluations, {})
+        with self.assertRaisesRegex(ValueError, "missing"):
+            send("square data", cli["ERROR"] + "missing", cli["OK"], show=False)
+        self.assertEqual(set(modules.evaluations), {"square data"})
+        cached = modules.evaluations["square data"]
+        self.assertIn(cached + "(env, True)", send("square data", cli["OK"]))
+        self.assertNotIn("evaluate[", send("square data", cli["OK"], show=False))
+        with patch.dict(submit.__globals__, checked_verb=Mock(return_value=True)):
+            send("f is double")
+            send("f data", cli["OK"])
+            send("f is square")
+            send("f data", cli["OK"])
+        self.assertEqual(set(modules.evaluations), {"square data", "(double) data", "(square) data"})
+        self.assertEqual(Modules(ROOT).evaluations, {})
+
     def test_noun_replacement_and_grouped_emission_keep_the_original_cell(self):
         cli = runpy.run_path(str(CLI))
         submit = cli["submit"]
@@ -156,6 +185,24 @@ class ModuleTest(unittest.TestCase):
         path.write_text(program)
         return subprocess.run([CLI, "run", path, *options], cwd=ROOT,
                               text=True, capture_output=True, timeout=timeout)
+
+    def test_compiled_evaluation_recovers_and_reads_current_bindings(self):
+        program = """energy is sum of square
+energy data
+data is 3 4
+energy data
+saved is energy
+data is 5 12
+energy data
+energy is sum of double
+energy data
+saved data
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_program(directory, program)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.splitlines(), ["25", "169", "34", "169"])
+        self.assertIn("undefined name: data", result.stderr)
 
     def test_declarative_measures(self):
         result = subprocess.run(

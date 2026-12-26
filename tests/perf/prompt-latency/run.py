@@ -89,19 +89,19 @@ def worker(args):
             "run_start_ns": run_start, "ready_ns": ready_ns,
             "events": events, "pending": pending, "completed": False}, indent=2) + "\n")
 
-    def timed_exchange(proc, code):
+    def timed_exchange(proc, code, **options):
         nonlocal ready_ns
-        result = exchange(proc, code)
+        result = exchange(proc, code, **options)
         if ready_ns is None:
             ready_ns = time.perf_counter_ns()
             checkpoint()
         return result
 
-    def timed_submit(proc, sentence, verbs, frontier, modifiers):
+    def timed_submit(proc, sentence, modules, scope, **options):
         nonlocal pending
         index = len(events)
         assignment = cli.ASSIGN.fullmatch(sentence)
-        expanded = cli.expand_verbs(assignment.group(2) if assignment else sentence, verbs)
+        expanded = cli.expand_verbs(assignment.group(2) if assignment else sentence, modules.verbs).strip()
         phase = Phase.DEFINITION if assignment else (
             Phase.REUSE if expanded in seen else Phase.FIRST_APPLICATION)
         if not assignment:
@@ -110,7 +110,7 @@ def worker(args):
                    "phase": phase.value, "sentence": sentence, "expanded": expanded}
         checkpoint()
         start = time.perf_counter_ns()
-        submit(proc, sentence, verbs, frontier, modifiers)
+        submit(proc, sentence, modules, scope, **options)
         end = time.perf_counter_ns()
         events.append({"pass": index // len(lines), "line": index % len(lines) + 1,
                        "phase": phase.value, "sentence": sentence, "expanded": expanded,
@@ -122,7 +122,7 @@ def worker(args):
     cli.submit = timed_submit
     run_start = time.perf_counter_ns()
     checkpoint()
-    status = cli.run(iter(lines * (args.replays + 1)))
+    status = cli.run(iter(lines * (args.replays + 1)), SESSION.parent)
     run_end = time.perf_counter_ns()
     usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     result = {"worker_entry_ns": ENTRY_NS, "run_start_ns": run_start,

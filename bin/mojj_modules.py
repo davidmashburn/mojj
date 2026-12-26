@@ -74,6 +74,7 @@ class Modules:
         self.loading = []
         self.verbs = {}
         self.modifiers = {}
+        self.evaluations = {}
         self.frontier = FrontierRules()
         self.next_id = 1
         self.used_names = set()
