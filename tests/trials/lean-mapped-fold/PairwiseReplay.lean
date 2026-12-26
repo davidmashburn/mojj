@@ -2,7 +2,7 @@ import Init
 
 /-! A fixed reduction tree with backend freedom only at NaN/NaN merges.
 `N` represents non-NaN values closed under `roundedAdd`; for squared Float64
-inputs these are nonnegative finite values, both zeros, and positive infinity.
+inputs and zero seeds these are nonnegative finite values, both zeros, and +inf.
 `P` is the FULL quieted NaN bit pattern, including sign and payload.
 This is an abstract arithmetic model, not a formalization of IEEE binary64.
 -/
@@ -84,6 +84,32 @@ def PayloadOK (expected : P) : Value N P → Prop
   | .number _ => True
   | .nan p => p = expected
 
+-- Literal UInt64 mirror of `_conflicting_nan`, before any IEEE arithmetic.
+def rawIsNaN (bits : UInt64) : Bool :=
+  decide ((bits &&& 0x7fffffffffffffff) > 0x7ff0000000000000)
+
+def quietBits (bits : UInt64) : UInt64 := bits ||| 0x0008000000000000
+
+def conflictingRaw (bits result : UInt64) : Bool :=
+  rawIsNaN bits && decide (quietBits bits ≠ result)
+
+def decodeBits (bits : UInt64) : Value UInt64 UInt64 :=
+  if rawIsNaN bits then .nan (quietBits bits) else .number bits
+
+theorem conflictingRaw_false_iff (bits result : UInt64) :
+    conflictingRaw bits result = false ↔ PayloadOK result (decodeBits bits) := by
+  unfold conflictingRaw decodeBits
+  cases rawIsNaN bits <;> simp [PayloadOK]
+
+def singlePayloadRaw (sourceBits : List UInt64) (result : UInt64) : Bool :=
+  sourceBits.all (fun bits => !conflictingRaw bits result)
+
+theorem singlePayloadRaw_true_iff (sourceBits : List UInt64) (result : UInt64) :
+    singlePayloadRaw sourceBits result = true ↔
+      ∀ bits ∈ sourceBits, PayloadOK result (decodeBits bits) := by
+  simp only [singlePayloadRaw, List.all_eq_true, Bool.not_eq_true',
+    conflictingRaw_false_iff]
+
 def NoConflict (source : I → Value N P) : Tree I N → P → Prop
   | .input i, expected => PayloadOK expected (source i)
   | .seed _, _ => True
@@ -100,6 +126,18 @@ theorem noConflict_iff_scan (source : I → Value N P) (tree : Tree I N) (expect
   | add left right ihLeft ihRight =>
       simp [NoConflict, Tree.inputs, ihLeft, ihRight, List.mem_append, or_imp,
         forall_and]
+
+-- A scan may include more indices than the reduction tree. Requiring every
+-- referenced index to be covered is enough. Scan order and duplicates do not matter.
+theorem noConflict_of_raw_scan (sourceBits : I → UInt64) (tree : Tree I UInt64)
+    (scanned : List I) (expected : UInt64)
+    (covers : ∀ i ∈ tree.inputs, i ∈ scanned)
+    (guard : singlePayloadRaw (scanned.map sourceBits) expected = true) :
+    NoConflict (fun i => decodeBits (sourceBits i)) tree expected := by
+  apply (noConflict_iff_scan _ tree expected).mpr
+  intro i hi
+  apply (singlePayloadRaw_true_iff _ expected).mp guard (sourceBits i)
+  exact List.mem_map.mpr ⟨i, covers i hi, rfl⟩
 
 theorem Adds.payload_ok {roundedAdd : N → N → N} {a b result : Value N P} {p : P}
     (h : Adds roundedAdd a b result) (ha : PayloadOK p a) (hb : PayloadOK p b) :
@@ -223,35 +261,42 @@ theorem replay_eq_reference {roundedAdd : N → N → N} (source : I → Value N
     exact eager_lazy_guarded source tree mode count divide emptyNaN hf hr guard
   · rfl
 
--- Two legal executions choose quiet NaNs differing only in sign. Ignoring
--- the sign is unsound even for just two mapped values.
+-- Two legal executions choose different quiet NaNs. Dropping the guard is
+-- unsound for the count=2 kernel shape: +0 + ((-0 + first) + second).
+-- Numeric labels 0/1 stand for the distinct +0/-0 seed bit patterns here;
+-- numeric arithmetic is never needed along these NaN-only derivations.
 private def payloadA : Nat := 0x7ff8000000001111
 private def payloadB : Nat := 0xfff8000000001111
 private def twoNaNs : Tree (Value Nat Nat) Nat :=
-  .add (.input (.nan payloadA)) (.input (.nan payloadB))
+  .add (.seed 0) (.add (.add (.seed 1) (.input (.nan payloadA))) (.input (.nan payloadB)))
 
 example : Eval Nat.add id twoNaNs (.nan payloadA) :=
-  .add (.input _) (.input _) (.nanLeft _ _)
+  .add (.seed _)
+    (.add (.add (.seed _) (.input _) (.nanRight _ _)) (.input _) (.nanLeft _ _))
+    (.nanRight _ _)
 
 example : Eval Nat.add id twoNaNs (.nan payloadB) :=
-  .add (.input _) (.input _) (.nanRight _ _)
+  .add (.seed _)
+    (.add (.add (.seed _) (.input _) (.nanRight _ _)) (.input _) (.nanRight _ _))
+    (.nanRight _ _)
 
 example : (Value.nan payloadA : Value Nat Nat) ≠ .nan payloadB := by decide
 
 example : ¬ Accepted id twoNaNs (.nan payloadA) := by
   simp [Accepted, twoNaNs, NoConflict, PayloadOK, payloadA, payloadB]
 
--- Equal signs with differing payloads also require replay.
-example : ¬ Accepted id
-    (Tree.add (.input (Value.nan payloadA : Value Nat Nat)) (.input (.nan 0x7ff8000000002222)))
-    (.nan payloadA) := by
-  simp [Accepted, NoConflict, PayloadOK, payloadA]
-
 -- Repeated identical NaNs can pass the scan.
 example : Accepted id
     (Tree.add (.seed 0) (.add (.input (Value.nan payloadA : Value Nat Nat)) (.input (.nan payloadA))))
     (.nan payloadA) := by
   simp [Accepted, NoConflict, PayloadOK]
+
+-- A payload change alone triggers replay. Quieting preserves the sign.
+example : conflictingRaw 0xfff8000000001235 0xfff8000000001234 = true := by decide
+example : decodeBits 0xfff0000000001234 = .nan 0xfff8000000001234 := by decide
+example : conflictingRaw 0xfff0000000001234 0x7ff8000000001234 = true := by decide
+example : singlePayloadRaw [0x3ff0000000000000, 0xfff0000000001234]
+    0xfff8000000001234 = true := by decide
 
 -- Empty mean bypasses the total and uses the same explicit NaN identity.
 example (a b : Value Nat Nat) : finish .mean 0 Nat.div 99 a = finish .mean 0 Nat.div 99 b := rfl
@@ -260,7 +305,10 @@ end PairwiseReplay
 
 #print axioms PairwiseReplay.Adds.numeric_eq
 #print axioms PairwiseReplay.Eval.numeric_eq
+#print axioms PairwiseReplay.conflictingRaw_false_iff
+#print axioms PairwiseReplay.singlePayloadRaw_true_iff
 #print axioms PairwiseReplay.noConflict_iff_scan
+#print axioms PairwiseReplay.noConflict_of_raw_scan
 #print axioms PairwiseReplay.Adds.payload_ok
 #print axioms PairwiseReplay.Eval.payload_ok
 #print axioms PairwiseReplay.guarded_agreement

@@ -100,13 +100,15 @@ Two executions agree on every numeric result and on whether the result
 is a NaN. If the sum is a NaN, its bits come from a mapped input.
 So it suffices to scan the mapped inputs and check that every NaN agrees
 with the observed result after quieting, including the sign. With two
-different identities, even a two-leaf tree permits unequal answers.
+different identities, even a two-input sum permits unequal answers.
 The file checks examples where only the sign or only the payload differs.
 
 `eager_lazy_guarded` proves agreement whenever that check passes, including
 after a mean's final division. `replay_eq_reference` adds the fallback for
-a failed check. The ten axiom reports show six axiom-free results, including
-`guarded_agreement`. The others use only `propext` and `Quot.sound`.
+a failed check. The proof uses the same UInt64 masks as the Mojo guard. It shows that
+a scan covering every input suffices, even if the scan and the tree visit
+inputs in different orders. The thirteen axiom reports show six axiom-free
+results, including `guarded_agreement`. The others use only `propext` and `Quot.sound`.
 
 For [squared values](../../../src/mojj/_mapped_numpy_sum.mojo), adding
 non-NaNs cannot create a NaN because all squares are nonnegative.
