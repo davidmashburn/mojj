@@ -12,11 +12,15 @@ struct Session:
         self.names = List[String]()
         self.values = List[Noun]()
 
-    def lookup(self, name: String) raises -> Noun:
+    def borrow(self, name: String) raises -> ref[self.values[0]] Noun:
+        """Lend an input until the current application returns."""
         for i in range(len(self.names)):
             if self.names[i] == name:
-                return self.values[i].copy()
+                return self.values[i]
         raise Error("undefined name: " + name)
+
+    def lookup(self, name: String) raises -> Noun:
+        return self.borrow(name).copy()
 
     def assign(mut self, name: String, var value: Noun) raises:
         validate_name(name)
@@ -68,19 +72,37 @@ def assign_phrase[source: StringLiteral](mut env: Session, name: String) raises 
 
 
 struct _Read[source: StringLiteral, node: Int]:
+    comptime ast = _Syntax[Self.source, True].lowered
+    comptime current = Self.ast.nodes[Self.node]
+
     @staticmethod
     def value(env: Session) raises -> Noun:
-        comptime ast = _Syntax[Self.source, True].lowered
-        comptime n = ast.nodes[Self.node]
+        comptime n = Self.current
         comptime if n.kind == Kind.NAME:
-            comptime name = ast.name_at(n.position)
-            return env.lookup(name)
-        elif n.kind == Kind.MONAD:
-            return _Verb[Self.source, n.a, True].monad(_Read[Self.source, n.b].value(env))
-        elif n.kind == Kind.DYAD:
-            return _Verb[Self.source, n.a, True].dyad(_Read[Self.source, n.b].value(env), _Read[Self.source, n.c].value(env))
+            # The result escapes this read and must survive reassignment.
+            return env.lookup(comptime (Self.ast.name_at(n.position)))
+        elif n.kind == Kind.MONAD or n.kind == Kind.DYAD:
+            # Resolve the first operand before the second, even on lookup failure.
+            comptime first = Self.ast.nodes[n.b]
+            comptime if first.kind == Kind.NAME:
+                return Self._apply(env, env.borrow(comptime (Self.ast.name_at(first.position))))
+            else:
+                return Self._apply(env, _Read[Self.source, n.b].value(env))
         else:
             return _Value[Self.source, Self.node, True].value()
+
+    @staticmethod
+    def _apply(env: Session, first: Noun) raises -> Noun:
+        comptime n = Self.current
+        comptime V = _Verb[Self.source, n.a, True]
+        comptime if n.kind == Kind.MONAD:
+            return V.monad(first)
+        else:
+            comptime second = Self.ast.nodes[n.c]
+            comptime if second.kind == Kind.NAME:
+                return V.dyad(first, env.borrow(comptime (Self.ast.name_at(second.position))))
+            else:
+                return V.dyad(first, _Read[Self.source, n.c].value(env))
 
 
 def evaluate[source: StringLiteral](env: Session) raises -> Noun:
