@@ -39,6 +39,31 @@ def _is_map(kind: Kind) -> Bool:
     return kind == Kind.SQUARE or kind == Kind.MAGNITUDE_RESIDUE or kind == Kind.DIVIDE
 
 
+struct _SquareFold:
+    """Precompiled vector kernels shared by equivalent monadic phrases."""
+    comptime NONE = 0
+    comptime SUM = 1
+    comptime MEAN = 2
+
+
+def _reflex_product(ast: Syntax, index: Int) -> Bool:
+    var n = ast.nodes[index]
+    return n.kind == Kind.REFLEX and n.bad_monad == 0 and ast.nodes[n.a].kind == Kind.TIMES
+
+
+def _square_fold(ast: Syntax, index: Int) -> Int:
+    # Match resolved children, never their spelling. Keep the syntax intact:
+    # reflex multiplication has its own dyad, errors and derivative rules.
+    var n = ast.nodes[index]
+    if n.kind == Kind.COMPOSE and n.bad_monad == 0:
+        if ast.nodes[n.b].kind == Kind.SQUARE or _reflex_product(ast, n.b):
+            if _is_sum(ast, n.a):
+                return _SquareFold.SUM
+            if _is_mean(ast, n.a):
+                return _SquareFold.MEAN
+    return _SquareFold.NONE
+
+
 def _mapped_reduction(ast: Syntax, index: Int) -> Bool:
     var n = ast.nodes[index]
     return (
@@ -90,7 +115,9 @@ def _lower(var ast: Syntax) -> Syntax:
                 ast.nodes[i] = Node(Kind.DYAD, n.position, composition, inner.b, inner.c)
         elif n.kind == Kind.MONAD and (_is_sum(ast, n.a) or _is_mean(ast, n.a)):
             var inner = ast.nodes[n.b]
-            if inner.kind == Kind.MONAD and _is_map(ast.nodes[inner.a].kind):
+            if inner.kind == Kind.MONAD and (
+                _is_map(ast.nodes[inner.a].kind) or _reflex_product(ast, inner.a)
+            ):
                 var mapped = _composed(ast, n.a, inner.a)
                 var input = ast.nodes[inner.b]
                 if input.kind == Kind.DYAD and ast.nodes[input.a].kind == Kind.MINUS:

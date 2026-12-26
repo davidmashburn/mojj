@@ -5,6 +5,7 @@ from std.testing import assert_equal, assert_true, assert_raises
 
 from mojj import Expr, Noun
 from mojj.strings import _Verb
+from mojj._optimizer import _SquareFold, _Syntax, _square_fold
 from mojj.numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from mojj._session import Session, evaluate
 from mojj.array_modifiers import Dot, Prefix, Suffix
@@ -44,6 +45,10 @@ def check(x: Noun) raises:
     same(Expr["sum of (abs of (behead plus curtail))"].monad(x), Sum.monad(MagnitudeResidue.monad(pairs)))
     same(Expr["sum of (halve of (behead minus curtail))"].monad(x), Sum.monad(MatchHalve.monad(diffs)))
     same(evaluate["sum square x"](env), Sum.monad(Squared.monad(x)))
+    var products = Times.dyad(x, x)
+    same(evaluate["sum (times reflex) x"](env), Sum.monad(products))
+    same(Expr["sum of (times reflex)"].monad(x), Sum.monad(products))
+    same(Expr["mean of (times reflex)"].monad(x), Mean.monad(products))
     same(Expr["sum of abs"].monad(x), Sum.monad(MagnitudeResidue.monad(x)))
     same(evaluate["mean square x - mean x"](env), Mean.monad(Squared.monad(Minus.dyad(x, Mean.monad(x)))))
     same(evaluate["mean divide x"](env), Mean.monad(Divide.monad(x)))
@@ -81,7 +86,11 @@ def check_intermediate_rounding() raises:
     for values in [List[Float64]([tenth, three_tenths]), List[Float64]([three_tenths, tenth])]:
         env.assign("x", Noun(values.copy()))
         same(evaluate["sum square x"](env), Noun(0.1))
+        same(evaluate["sum (times reflex) x"](env), Noun(0.1))
         same(evaluate["sum square x - y"](env), Noun(0.1))
+    # At 2^54, a left fold loses all three units. A right fold adds them first.
+    env.assign("x", Noun(List[Float64]([134217728., 1., 1., 1.])))
+    same(evaluate["sum (times reflex) x"](env), Noun(18014398509481988.))
     # The first pair mean is exactly half the smallest subnormal and rounds to zero.
     env.assign("x", Noun(List[Float64]([0., 5e-324, 5e-324])))
     same(evaluate["sum 2 mean prefix x"](env), Noun(5e-324))
@@ -247,9 +256,46 @@ def check_borrowed[phrase: StringLiteral](values: List[Float64]) raises:
         assert_equal(bitcast[DType.uint64](values[i]), bitcast[DType.uint64](before[i]))
 
 
+def expect_plan[phrase: StringLiteral, plan: Int]():
+    comptime assert Expr[phrase].ast.error == ""
+    comptime assert _Verb[phrase, Expr[phrase].ast.root].square_fold == plan
+
+
+def check_square_plans() raises:
+    comptime nested = "double of (sum of (times reflex))"
+    comptime tree = Expr[nested].ast
+    comptime assert _Verb[nested, tree.root].square_fold == _SquareFold.NONE
+    comptime assert _Verb[nested, tree.nodes[tree.root].b].square_fold == _SquareFold.SUM
+    comptime sentence = _Syntax["sum (times reflex) x", True].lowered
+    comptime assert _square_fold(sentence, sentence.nodes[sentence.root].a) == _SquareFold.SUM
+    expect_plan["sum of square", _SquareFold.SUM]()
+    expect_plan["mean of square", _SquareFold.MEAN]()
+    expect_plan["mean of (times reflex)", _SquareFold.MEAN]()
+    expect_plan["sum of (plus reflex)", _SquareFold.NONE]()
+    expect_plan["sum of times", _SquareFold.NONE]()
+    expect_plan["sum atop square", _SquareFold.NONE]()
+    assert_equal(Expr["sum of (times reflex)"].describe(), "compose_all(insert(+), reflex(times))")
+    var x = Noun(List[Float64]([2., -3.]))
+    same(Expr[nested].monad(x), Noun(26.))
+    same(Expr["sum of (times reflex)"].dyad(x, Noun(2.)), Noun(-2.))
+    same(Expr["sum of (plus reflex)"].monad(x), Noun(-2.))
+    var flags = Noun(List[Bool]([True, False, True]))
+    same(Expr["sum of (times reflex)"].monad(flags), Sum.monad(Times.dyad(flags, flags)))
+    with assert_raises(contains="overflow in multiplication"):
+        _ = Expr["sum of (times reflex)"].monad(Noun(List[Int]([Int.MAX])))
+    with assert_raises(contains="overflow in square"):
+        _ = Expr["sum of square"].monad(Noun(List[Int]([Int.MAX])))
+
+
 def both_reductions(values: List[Float64]) raises:
     check_borrowed["sum of square"](values)
     check_borrowed["mean of square"](values)
+    check_borrowed["sum of (times reflex)"](values)
+    check_borrowed["mean of (times reflex)"](values)
+    var x = Noun(values)
+    var products = Times.dyad(x, x)
+    same(Noun(Expr["sum of (times reflex)"].reduce(values)), Sum.monad(products))
+    same(Noun(Expr["mean of (times reflex)"].reduce(values)), Mean.monad(products))
 
 
 def check_borrowed_reductions() raises:
@@ -274,6 +320,7 @@ def check_borrowed_reductions() raises:
 
 
 def main() raises:
+    check_square_plans()
     check_borrowed_reductions()
     check_authored_modifiers()
     check_window_product()

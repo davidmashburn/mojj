@@ -40,3 +40,35 @@ python3 tests/perf/phrase-optimizer/run.py \
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/suffix.mojo
 ```
+
+## Square fold benchmark
+
+The [harness](square-fold.mojo) evaluates `double of (sum of (times reflex))`.
+It also multiplies the input by itself, sums the resulting vector and doubles
+the scalar using the individual verbs. Before timing, it checks that the
+two results have identical Float64 bits for all 17 first-element values
+used by the input generator at each length.
+
+On an Apple M4 with Mojo 1.1.0 and contraction disabled, the median time for
+1,024 elements fell from **22.06 µs** at `8b631bb` to **0.60 µs** with the
+square fold rule, a **36.9×** speedup for this phrase. The individual verbs
+took **22.22 µs** in the new build. Each median pools nine blocks from each
+of two runs. Blocks alternate which method goes first. The [raw samples](square-fold.csv)
+record nanoseconds per call, including input perturbation and result
+consumption. Compilation and input construction are outside the timer.
+These finite inputs exercise the fast path. The NaN fallback can do extra work.
+
+Run from the repository root. The second build corresponds to `candidate`
+in the samples.
+
+```sh
+work="$(mktemp -d)"
+git archive 8b631bb src | tar -x -C "$work"
+bench=tests/perf/phrase-optimizer/square-fold.mojo
+pixi run mojo build --fp-mode contract=off -I "$work/src" "$bench" -o "$work/before"
+pixi run mojo build --fp-mode contract=off -I src "$bench" -o "$work/candidate"
+"$work/before" > "$work/before-1.csv"
+"$work/candidate" > "$work/candidate-1.csv"
+"$work/candidate" > "$work/candidate-2.csv"
+"$work/before" > "$work/before-2.csv"
+```

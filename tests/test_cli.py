@@ -494,6 +494,19 @@ nand 5
         self.assertEqual(result.stdout.splitlines(), ["-5", "-1", "-1", "False", "27", "54"],
                          result.stderr)
 
+    def test_named_square_fold(self):
+        commands = """energy is sum of (times reflex)
+twiceEnergy is double of energy
+twiceEnergy 2.0 _3.0
+energy is sum of (plus reflex)
+energy 2.0 _3.0
+twiceEnergy 1.0 4.0
+"""
+        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
+                                capture_output=True, timeout=180)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["26.0", "-2.0", "34.0"])
+
     def test_named_verbs(self):
         commands = """avg =: sum divide tally
 avg 1 2 3 4 5

@@ -4,7 +4,7 @@ from std.math import isnan
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _Syntax, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
-    _reduce_map, _square_reduction, _sum_pair_means,
+    _reduce_map, _SquareFold, _square_fold, _square_reduction, _sum_pair_means,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum, _mapped_producer_index, _supports_mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
@@ -121,6 +121,7 @@ struct _VerbAt[index: Int, *candidates: Verb]:
 struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime ast = _Syntax[Self.source, Self.session].lowered
     comptime current = Self.ast.nodes[Self.node]
+    comptime square_fold = _square_fold(Self.ast, Self.node)
     comptime adjacent_terms = _adjacent_terms(Self.ast, Self.node)
     comptime Region = _VectorRegion[Self.source, Self.node, Self.session]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
@@ -247,6 +248,16 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     ].Type
 
     @staticmethod
+    def fold_squares(values: List[Float64]) raises -> Float64:
+        comptime assert Self.square_fold != _SquareFold.NONE
+        var total = _square_reduction[Self.square_fold == _SquareFold.MEAN](values)
+        comptime if Self.ast.nodes[Self.current.b].kind == Kind.REFLEX:
+            # Replay the original product and fold for observable NaN payloads.
+            if isnan(total):
+                return Self.Implementation.monad(Noun(values)).as_float()
+        return total
+
+    @staticmethod
     def monad(y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
@@ -285,6 +296,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
             var value = _mapped_numpy_sum[mean, producer_index](y)
             if value:
                 return Noun(value.value())
+        elif Self.square_fold != _SquareFold.NONE:
+            if y.is_vector() and y.is_float64():
+                return Noun(Self.fold_squares(y.float_values))
         elif _mapped_reduction(ast, Self.node):
             if y.is_vector() and y.is_float64():
                 return _reduce_map[ast.nodes[n.b].kind.code, False, _is_mean(ast, n.a)](y, y)
@@ -483,10 +497,9 @@ struct Expr[source: StringLiteral]:
     def reduce(data: List[Float64]) raises -> Float64:
         """Borrow the list directly for a sum or mean of squares."""
         comptime if Self.ast.error == "" and Self.ast.part == Part.VERB:
-            comptime n = Self.ast.nodes[Self.ast.root]
-            comptime if n.bad_monad == 0 and _mapped_reduction(Self.ast, Self.ast.root):
-                comptime if Self.ast.nodes[n.b].kind == Kind.SQUARE:
-                    return _square_reduction[_is_mean(Self.ast, n.a)](data)
+            comptime V = _Verb[Self.source, Self.ast.root]
+            comptime if V.square_fold != _SquareFold.NONE:
+                return V.fold_squares(data)
         return Self.monad(Noun(data)).as_float()
 
     @staticmethod

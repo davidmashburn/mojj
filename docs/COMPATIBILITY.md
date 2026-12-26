@@ -57,6 +57,28 @@ Descriptions retain the source expression.
 The [phrase benchmark](../tests/perf/phrase-optimizer/README.md) measures these
 rules against both the earlier evaluator and handwritten Mojo.
 
+For example, these definitions reuse the square reduction inside a larger phrase.
+
+```mojj
+energy is sum of (times reflex)
+twiceEnergy is double of energy
+```
+
+At compile time, each resolved verb can select the same vector loop for
+`sum of (times reflex)` and `sum of square`. The same holds for `mean`.
+The compiler reuses code across inputs. It does not cache answers. The loop
+applies to one Float64 vector. Other inputs and two-argument calls keep their
+original verbs, including their overflow errors. Descriptions and derivatives
+still follow the written expression.
+
+To see why this works, start at the last element. Both evaluations round
+the same product to Float64. If the totals for a suffix agree, adding the
+same rounded product on the left gives the same next total. Both start
+an empty sum at positive zero and divide by the length only for a mean.
+If the result is NaN, the reflex form replays the original verbs to preserve
+the NaN payload. The [square fold benchmark](../tests/perf/phrase-optimizer/README.md#square-fold-benchmark)
+compares the nested phrase with explicit multiplication and reduction.
+
 A sum can also consume adjacent pairs directly. In
 `sum of halve of (behead plus curtail)`, each pair contributes half its sum.
 In `sum of abs of (behead minus curtail)`, each pair contributes the magnitude
