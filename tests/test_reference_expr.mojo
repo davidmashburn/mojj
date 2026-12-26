@@ -6,7 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 import mojj as jj
-from mojj._optimizer import _SquareFold, _Syntax
+from mojj._optimizer import _FoldPlan, _Syntax
 from mojj._syntax import Kind
 from mojj.strings import _Verb
 
@@ -37,11 +37,11 @@ def check_recursive_mode():
     comptime Reference = _Verb[phrase, root, False, False]
     # Inspect the child aliases used by ComposeAll and Reflex, not separately
     # constructed reference nodes. The nested optimization is absent there.
-    comptime assert Optimized.B.square_fold == _SquareFold.SUM
+    comptime assert Optimized.B.fold.input == _FoldPlan.VALUES
     comptime assert not Reference.optimize
     comptime assert not Reference.A.optimize
     comptime assert not Reference.B.optimize
-    comptime assert Reference.B.square_fold == _SquareFold.NONE
+    comptime assert Reference.B.fold.input == _FoldPlan.NONE
     comptime assert not Reference.B.B.optimize
     comptime assert not Reference.B.B.A.optimize
 

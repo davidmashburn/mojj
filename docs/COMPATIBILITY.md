@@ -56,39 +56,54 @@ The first differences phrase `(behead x) - curtail x` reads adjacent elements
 directly when both slices refer to the same session name. Its verb form
 `behead minus curtail` also accepts a runtime noun.
 
-A sum or mean of square, magnitude, or reciprocal can run the scalar operation
-inside the right fold. The same path handles a preceding subtraction of a
-Float64 scalar or an equal-length Float64 vector. A sum of two-sample window
-means, as in `sum 2 mean prefix x`, reads each pair directly. Other shapes
-and dtypes use the existing verbs, as do pair means whose sum is NaN.
-Descriptions retain the source expression.
-The [phrase benchmark](../tests/perf/phrase-optimizer/README.md) measures these
-rules against both the earlier evaluator and handwritten Mojo.
+### Mapped sums and means
 
-For example, these definitions reuse the square reduction inside a larger phrase.
+Mojj recognizes a map followed by a sum or mean inside a chain of `of`
+compositions. For example, these definitions can use the same loop.
 
 ```mojj
 energy is sum of (times reflex)
-twiceEnergy is double of energy
+meanSquare is mean of square
+rootMeanSquare is sqrt of mean of (times reflex)
 ```
 
-At compile time, each resolved verb can select the same vector loop for
-`sum of (times reflex)` and `sum of square`. The same holds for `mean`.
-The compiler reuses code across inputs. It does not cache answers. The loop
-applies to one Float64 vector. Other inputs and two-argument calls keep their
-original verbs, including their overflow errors. Descriptions and derivatives
-still follow the written expression.
+Read the last definition from right to left. Multiply each value by itself,
+average the products, then take the square root. The compiler sees that
+sequence whether the parentheses group `sqrt of mean` or
+`mean of (times reflex)`. It preserves the written grouping for descriptions
+and derivatives. It never moves a reduction across `atop` or `rank`.
 
-To see why this works, start at the last element. Both evaluations round
-the same product to Float64. If the totals for a suffix agree, adding the
-same rounded product on the left gives the same next total. Both start
-an empty sum at positive zero and divide by the length only for a mean.
-If the result is NaN, the reflex form replays the original verbs to preserve
-the NaN payload. The [square fold benchmark](../tests/perf/phrase-optimizer/README.md#square-fold-benchmark)
-compares the nested phrase with explicit multiplication and reduction.
+The loop accepts a Float64 vector. Its map can square, double, halve, take
+the magnitude or take the reciprocal. `times reflex` and `plus reflex`
+select the square and double maps in this one-argument position. Other
+uses retain their own meanings, including their two-argument behavior
+and integer overflow messages.
+
+Two preparations can feed the map directly. In
+`mean of square of (identity minus mean)`, the ordinary mean is computed
+first, then subtracted from each item as the loop reads it. In a two-argument
+call to `sum of square of minus`, the right input can be a Float64 scalar
+or a Float64 vector of the same length. Other inputs use the written verbs.
+
+The loop rounds each operation as it would when writing an intermediate
+array. The last mapped item starts a nonempty sum. Each earlier item is
+added on the left, preserving right grouping. Empty sums start at positive
+zero. Only a mean divides by the length. A NaN result triggers replay
+before any outer verb to preserve the original payload selection.
 The [Lean proof](../tests/trials/lean-mapped-fold/README.md) establishes
-the traversal equivalence for pure, total maps with the same rounded
-results. It leaves the Mojo implementation and machine arithmetic to tests.
+the traversal equivalence for pure, total maps with identical rounded
+results. Native tests check concrete arithmetic and error behavior.
+
+The [square fold benchmark](../tests/perf/phrase-optimizer/README.md#square-fold-benchmark)
+compares nested energy with explicit multiplication and reduction.
+Compilation reuses the selected code across inputs. Each call still reads
+its current data.
+
+### Adjacent pairs
+
+A sum of two-sample window means, as in `sum 2 mean prefix x`, reads
+each pair directly. Other shapes and dtypes use the existing verbs, as do
+pair means whose sum is NaN. See the [phrase benchmark](../tests/perf/phrase-optimizer/README.md).
 
 A sum can also consume adjacent pairs directly. In
 `sum of halve of (behead plus curtail)`, each pair contributes half its sum.

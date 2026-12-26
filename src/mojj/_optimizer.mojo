@@ -4,7 +4,7 @@ from std.collections import List
 
 from ._float64 import _rounded_intermediate, _rounded_product
 from ._syntax import Kind, Node, Syntax, parse
-from .core import ScalarOp, Square
+from .core import ScalarOp
 from .nouns import Noun
 from ._verb_base import _float_divide
 
@@ -36,32 +36,103 @@ def _is_pair_mean(ast: Syntax, index: Int) -> Bool:
 def _is_map(kind: Kind) -> Bool:
     # Total Float64 maps. A throwing map could change which error is seen
     # when a fused right fold traverses the input in reverse.
-    return kind == Kind.SQUARE or kind == Kind.MAGNITUDE_RESIDUE or kind == Kind.DIVIDE
+    return kind in (
+        Kind.SQUARE, Kind.DOUBLE, Kind.MATCH_HALVE, Kind.MAGNITUDE_RESIDUE, Kind.DIVIDE,
+    )
 
 
-struct _SquareFold:
-    """Precompiled vector kernels shared by equivalent monadic phrases."""
+struct _FoldPlan(Copyable, Movable):
+    """A map/reduce segment and the monads executed after its scalar result."""
     comptime NONE = 0
-    comptime SUM = 1
-    comptime MEAN = 2
+    comptime VALUES = 1
+    comptime CENTERED = 2
+    comptime DIFFERENCE = 3
+
+    var input: Int
+    var op: Kind
+    var mean: Bool
+    var after: List[Int]
+
+    def __init__(out self):
+        self.input = Self.NONE
+        self.op = Kind.RIGHT
+        self.mean = False
+        self.after = List[Int]()
 
 
-def _reflex_product(ast: Syntax, index: Int) -> Bool:
+def _fold_map(ast: Syntax, index: Int) -> Optional[Kind]:
+    # Word roles matter: nand, nor and match share primitive kinds with
+    # square, double and halve, but cannot be called as monads.
     var n = ast.nodes[index]
-    return n.kind == Kind.REFLEX and n.bad_monad == 0 and ast.nodes[n.a].kind == Kind.TIMES
+    if n.bad_monad != 0:
+        return None
+    if _is_map(n.kind):
+        return n.kind
+    if n.kind == Kind.REFLEX:
+        var inner = ast.nodes[n.a].kind
+        if inner == Kind.TIMES:
+            return Kind.SQUARE
+        if inner == Kind.PLUS:
+            return Kind.DOUBLE
+    return None
 
 
-def _square_fold(ast: Syntax, index: Int) -> Int:
-    # Match resolved children, never their spelling. Keep the syntax intact:
-    # reflex multiplication has its own dyad, errors and derivative rules.
+def _fold_stages(ast: Syntax, index: Int, mut stages: List[Int]):
+    # Only whole-result composition is associative here. Rank, atop and all
+    # other nodes stay intact; their inner expressions are not traversed.
     var n = ast.nodes[index]
-    if n.kind == Kind.COMPOSE and n.bad_monad == 0:
-        if ast.nodes[n.b].kind == Kind.SQUARE or _reflex_product(ast, n.b):
-            if _is_sum(ast, n.a):
-                return _SquareFold.SUM
-            if _is_mean(ast, n.a):
-                return _SquareFold.MEAN
-    return _SquareFold.NONE
+    if n.kind == Kind.COMPOSE:
+        _fold_stages(ast, n.b, stages)
+        _fold_stages(ast, n.a, stages)
+    else:
+        stages.append(index)
+
+
+def _fold_plan(ast: Syntax, index: Int) -> _FoldPlan:
+    var none = _FoldPlan()
+    if ast.error != "" or ast.nodes[index].kind != Kind.COMPOSE:
+        return none^
+    var stages = List[Int]()
+    _fold_stages(ast, index, stages)
+
+    var input = _FoldPlan.VALUES
+    var first = 0
+    var prepare = ast.nodes[stages[0]]
+    if prepare.kind == Kind.MINUS and prepare.bad_dyad == 0:
+        input = _FoldPlan.DIFFERENCE
+        first = 1
+    elif (
+        prepare.kind == Kind.FORK and prepare.bad_monad == 0
+        and ast.nodes[prepare.a].kind == Kind.RIGHT
+        and ast.nodes[prepare.b].kind == Kind.MINUS
+        and _is_mean(ast, prepare.c)
+    ):
+        input = _FoldPlan.CENTERED
+        first = 1
+    if len(stages) < first + 2:
+        return none^
+
+    var op = _fold_map(ast, stages[first])
+    var reduce = stages[first + 1]
+    if not op or not (_is_sum(ast, reduce) or _is_mean(ast, reduce)):
+        return none^
+    # Input categories also state the call for which the plan is valid.
+    # In particular, a leading minus is a dyadic difference, not negation.
+    if input == _FoldPlan.DIFFERENCE:
+        if ast.nodes[index].bad_dyad != 0:
+            return none^
+    elif ast.nodes[index].bad_monad != 0:
+        return none^
+
+    var plan = _FoldPlan()
+    plan.input = input
+    plan.op = op.value()
+    plan.mean = _is_mean(ast, reduce)
+    for i in range(first + 2, len(stages)):
+        if ast.nodes[stages[i]].bad_monad != 0:
+            return none^
+        plan.after.append(stages[i])
+    return plan^
 
 
 def _mapped_reduction(ast: Syntax, index: Int) -> Bool:
@@ -115,9 +186,7 @@ def _lower(var ast: Syntax) -> Syntax:
                 ast.nodes[i] = Node(Kind.DYAD, n.position, composition, inner.b, inner.c)
         elif n.kind == Kind.MONAD and (_is_sum(ast, n.a) or _is_mean(ast, n.a)):
             var inner = ast.nodes[n.b]
-            if inner.kind == Kind.MONAD and (
-                _is_map(ast.nodes[inner.a].kind) or _reflex_product(ast, inner.a)
-            ):
+            if inner.kind == Kind.MONAD and _fold_map(ast, inner.a):
                 var mapped = _composed(ast, n.a, inner.a)
                 var input = ast.nodes[inner.b]
                 if input.kind == Kind.DYAD and ast.nodes[input.a].kind == Kind.MINUS:
@@ -141,17 +210,56 @@ def _suffix_sum(y: Noun) -> Noun:
     return Noun.from_owned_float64(result^)
 
 
-def _mapped[op: Int, subtract: Bool](x: Noun, y: Noun, i: Int) -> Float64:
-    var value = x.float_values[i]
-    comptime if subtract:
-        value -= y.float_value if y.is_scalar() else y.float_values[i]
+@always_inline
+def _mapped_value[op: Int](value: Float64) -> Float64:
+    # Each result rounds as it would in a materialized vector.
     comptime if op == Kind.SQUARE.code:
         return _rounded_product(value, value)
-    elif op == Kind.DIVIDE.code:
-        return _float_divide(1.0, value)
+    elif op == Kind.DOUBLE.code:
+        return _rounded_intermediate(value + value)
+    elif op == Kind.MATCH_HALVE.code:
+        return _rounded_product(value, 0.5)
+    elif op == Kind.MAGNITUDE_RESIDUE.code:
+        # MagnitudeResidue deliberately retains negative zero and NaN bits.
+        return _rounded_intermediate(-value if value < 0.0 else value)
     else:
-        # Match MagnitudeResidue, including its handling of negative zero.
-        return -value if value < 0.0 else value
+        comptime assert op == Kind.DIVIDE.code
+        return _rounded_intermediate(_float_divide(1.0, value))
+
+
+@always_inline
+def _fold_atom[op: Int, subtract: Bool, scalar_rhs: Bool](
+    values: List[Float64], rhs: List[Float64], scalar: Float64, index: Int,
+) -> Float64:
+    var value = values.unsafe_ptr()[unsafe_offset=index]
+    comptime if subtract:
+        comptime if scalar_rhs:
+            value = _rounded_intermediate(value - scalar)
+        else:
+            value = _rounded_intermediate(
+                value - rhs.unsafe_ptr()[unsafe_offset=index]
+            )
+    return _mapped_value[op](value)
+
+
+def _fold_mapped_values[op: Int, subtract: Bool, scalar_rhs: Bool, mean: Bool](
+    values: List[Float64], rhs: List[Float64], scalar: Float64,
+) -> Float64:
+    # Caller has checked vector shape/dtype and, for a vector RHS, equal length.
+    # A nonempty right fold starts with the last mapped value, without + 0.
+    var count = len(values)
+    var total = Float64(0)
+    if count:
+        total = _fold_atom[op, subtract, scalar_rhs](values, rhs, scalar, count - 1)
+        for i in range(count - 2, -1, -1):
+            total = _fold_atom[op, subtract, scalar_rhs](values, rhs, scalar, i) + total
+    comptime if mean:
+        return _float_divide(total, Float64(count))
+    return total
+
+
+def _fold_values[op: Int, mean: Bool](values: List[Float64]) -> Float64:
+    return _fold_mapped_values[op, False, False, mean](values, values, 0.0)
 
 
 def _mapped_sum[origin: Origin[mut=False], //, Op: ScalarOp](
@@ -165,26 +273,17 @@ def _mapped_sum[origin: Origin[mut=False], //, Op: ScalarOp](
     return total
 
 
-def _square_reduction[mean: Bool](values: List[Float64]) -> Float64:
-    var total = _mapped_sum[Square](values.unsafe_ptr(), len(values))
-    comptime if mean:
-        return total / Float64(len(values))
-    return total
-
-
 def _reduce_map[op: Int, subtract: Bool, mean: Bool](x: Noun, y: Noun) -> Noun:
-    var total = Float64(0)
-    comptime if op == Kind.SQUARE.code and not subtract:
-        return Noun(_square_reduction[mean](x.float_values))
+    comptime if not subtract:
+        return Noun(_fold_values[op, mean](x.float_values))
     else:
-        var i = x.length() - 1
-        if i >= 0:
-            total = _mapped[op, subtract](x, y, i)
-            for j in range(i - 1, -1, -1):
-                total = _mapped[op, subtract](x, y, j) + total
-    comptime if mean:
-        return Noun(total / Float64(x.length()))
-    return Noun(total)
+        if y.is_scalar():
+            return Noun(_fold_mapped_values[op, True, True, mean](
+                x.float_values, x.float_values, y.float_value
+            ))
+        return Noun(_fold_mapped_values[op, True, False, mean](
+            x.float_values, y.float_values, 0.0
+        ))
 
 
 def _sum_pair_means(y: Noun) -> Noun:

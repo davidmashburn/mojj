@@ -3,8 +3,8 @@ from std.collections import List
 from std.math import isnan
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
-    _Syntax, _is_sum_product, _is_sum, _is_mean, _is_pair_mean, _mapped_reduction, _suffix_sum,
-    _reduce_map, _SquareFold, _square_fold, _square_reduction, _sum_pair_means,
+    _Syntax, _is_sum_product, _is_sum, _is_pair_mean, _suffix_sum,
+    _reduce_map, _FoldPlan, _fold_plan, _fold_values, _sum_pair_means,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum, _mapped_producer_index, _supports_mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
@@ -135,7 +135,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
     comptime ast = (_Syntax[Self.source, Self.session].lowered if Self.optimize
                     else _Syntax[Self.source, Self.session].ast)
     comptime current = Self.ast.nodes[Self.node]
-    comptime square_fold = _square_fold(Self.ast, Self.node) if Self.optimize else _SquareFold.NONE
+    comptime fold = _fold_plan(Self.ast, Self.node) if Self.optimize else _FoldPlan()
     comptime adjacent_terms = _adjacent_terms(Self.ast, Self.node)
     comptime Region = _VectorRegion[Self.source, Self.node, Self.session]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
@@ -268,14 +268,22 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
     ].Type
 
     @staticmethod
-    def fold_squares(values: List[Float64]) raises -> Float64:
-        comptime assert Self.square_fold != _SquareFold.NONE
-        var total = _square_reduction[Self.square_fold == _SquareFold.MEAN](values)
-        comptime if Self.ast.nodes[Self.current.b].kind == Kind.REFLEX:
-            # Replay the original product and fold for observable NaN payloads.
-            if isnan(total):
-                return Self.Implementation.monad(Noun(values)).as_float()
-        return total
+    def _finish_fold(var result: Noun) raises -> Noun:
+        # Keep the original monads outside the matched segment, in execution
+        # order. Their result may itself be a vector or a different dtype.
+        comptime for i in range(len(Self.fold.after)):
+            comptime Next = _Verb[Self.source, Self.fold.after[i], Self.session]
+            result = Next.monad(result)
+        return result^
+
+    @staticmethod
+    def _fold_vector(values: List[Float64]) raises -> Noun:
+        comptime assert Self.fold.input == _FoldPlan.VALUES
+        var total = _fold_values[Self.fold.op.code, Self.fold.mean](values)
+        if isnan(total):
+            # Replay before applying outer verbs, which could hide a NaN.
+            return Self.Implementation.monad(Noun(values))
+        return Self._finish_fold(Noun(total))
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:
@@ -318,12 +326,16 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             var value = _mapped_numpy_sum[mean, producer_index](y)
             if value:
                 return Noun(value.value())
-        elif Self.square_fold != _SquareFold.NONE:
+        elif Self.fold.input == _FoldPlan.VALUES:
             if y.is_vector() and y.is_float64():
-                return Noun(Self.fold_squares(y.float_values))
-        elif _mapped_reduction(ast, Self.node):
+                return Self._fold_vector(y.float_values)
+        elif Self.fold.input == _FoldPlan.CENTERED:
             if y.is_vector() and y.is_float64():
-                return _reduce_map[ast.nodes[n.b].kind.code, False, _is_mean(ast, n.a)](y, y)
+                comptime Mean = Fork[Insert[Plus], Divide, Tally]
+                var average = Mean.monad(y)
+                var total = _reduce_map[Self.fold.op.code, True, Self.fold.mean](y, average)
+                if not isnan(total.float_value):
+                    return Self._finish_fold(total^)
         return Self._generic_monad(y)
 
     @staticmethod
@@ -342,14 +354,14 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             return _window_product[Self.Implementation, ast.nodes[n.c].kind != Kind.LEFT](x, y)
         elif n.kind == Kind.COMPOSE and ast.nodes[n.a].kind == Kind.DIAGONAL and _is_sum_product(ast, n.b):
             return diagonal_dot(x, y)
-        elif n.kind == Kind.COMPOSE and _mapped_reduction(ast, n.a) and ast.nodes[n.b].kind == Kind.MINUS:
+        elif Self.fold.input == _FoldPlan.DIFFERENCE:
             if (
                 x.is_vector() and x.is_float64() and y.is_float64()
                 and (y.is_scalar() or (y.is_vector() and x.length() == y.length()))
             ):
-                comptime op = ast.nodes[ast.nodes[n.a].b].kind
-                comptime mean = _is_mean(ast, ast.nodes[n.a].a)
-                return _reduce_map[op.code, True, mean](x, y)
+                var total = _reduce_map[Self.fold.op.code, True, Self.fold.mean](x, y)
+                if not isnan(total.float_value):
+                    return Self._finish_fold(total^)
         elif n.kind == Kind.COMPOSE and _is_sum(ast, n.a) and _is_pair_mean(ast, n.b):
             if x.is_scalar() and x.is_int() and x.as_int() == 2 and y.is_float64() and y.is_vector():
                 var total = _sum_pair_means(y)
@@ -525,11 +537,11 @@ struct Expr[source: StringLiteral, optimize: Bool = True]:
 
     @staticmethod
     def reduce(data: List[Float64]) raises -> Float64:
-        """Borrow the list directly for a sum or mean of squares."""
+        """Borrow the list directly for a recognized mapped reduction."""
         comptime if Self.optimize and Self.ast.error == "" and Self.ast.part == Part.VERB:
             comptime V = _Verb[Self.source, Self.ast.root, False, Self.optimize]
-            comptime if V.square_fold != _SquareFold.NONE:
-                return V.fold_squares(data)
+            comptime if V.fold.input == _FoldPlan.VALUES:
+                return V._fold_vector(data).as_float()
         return Self.monad(Noun(data)).as_float()
 
     @staticmethod

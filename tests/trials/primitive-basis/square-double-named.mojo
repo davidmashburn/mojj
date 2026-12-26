@@ -5,7 +5,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import ArrayGrad, Bindings, Expr, Noun
-from mojj._optimizer import _SquareFold, _Syntax, _mapped_reduction, _square_fold
+from mojj._optimizer import _FoldPlan, _Syntax, _mapped_reduction, _fold_plan
 from mojj._syntax import Kind
 from mojj._verb_base import ATOM_RANK, Verb
 from mojj.arrays import ShapeReshape
@@ -182,8 +182,8 @@ def syntax_and_rules() raises:
     comptime expanded_sum = _Syntax["sum of (times reflex)", False].lowered
     comptime assert _mapped_reduction(named_sum, named_sum.root)
     comptime assert not _mapped_reduction(expanded_sum, expanded_sum.root)
-    comptime assert _square_fold(named_sum, named_sum.root) == _SquareFold.SUM
-    comptime assert _square_fold(expanded_sum, expanded_sum.root) == _SquareFold.SUM
+    comptime assert _fold_plan(named_sum, named_sum.root).input == _FoldPlan.VALUES
+    comptime assert _fold_plan(expanded_sum, expanded_sum.root).input == _FoldPlan.VALUES
     var input = Noun(List[Float64]([1.0e-160, 1.000000000000001, -0.0]))
     same(Expr["sum of square"].monad(input), Expr["sum"].monad(NamedSquare.monad(input)))
 

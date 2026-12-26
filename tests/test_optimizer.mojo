@@ -5,7 +5,8 @@ from std.testing import assert_equal, assert_true, assert_raises
 
 from mojj import Expr, Noun
 from mojj.strings import _Verb
-from mojj._optimizer import _SquareFold, _Syntax, _square_fold
+from mojj._optimizer import _FoldPlan, _Syntax, _fold_plan
+from mojj._syntax import Kind
 from mojj.numpy_arrays import numpy_add, numpy_diff, numpy_divide, numpy_multiply, numpy_subtract
 from mojj._session import Session, evaluate
 from mojj.array_modifiers import Dot, Prefix, Suffix
@@ -256,24 +257,47 @@ def check_borrowed[phrase: StringLiteral](values: List[Float64]) raises:
         assert_equal(bitcast[DType.uint64](values[i]), bitcast[DType.uint64](before[i]))
 
 
-def expect_plan[phrase: StringLiteral, plan: Int]():
+def expect_plan[
+    phrase: StringLiteral, input: Int, op: Int = Kind.RIGHT.code, mean: Bool = False,
+]():
     comptime assert Expr[phrase].ast.error == ""
-    comptime assert _Verb[phrase, Expr[phrase].ast.root].square_fold == plan
+    comptime plan = _Verb[phrase, Expr[phrase].ast.root].fold
+    comptime assert plan.input == input
+    comptime if input != _FoldPlan.NONE:
+        comptime assert plan.op.code == op and plan.mean == mean
 
 
-def check_square_plans() raises:
+def check_fold_plans() raises:
     comptime nested = "double of (sum of (times reflex))"
-    comptime tree = Expr[nested].ast
-    comptime assert _Verb[nested, tree.root].square_fold == _SquareFold.NONE
-    comptime assert _Verb[nested, tree.nodes[tree.root].b].square_fold == _SquareFold.SUM
     comptime sentence = _Syntax["sum (times reflex) x", True].lowered
-    comptime assert _square_fold(sentence, sentence.nodes[sentence.root].a) == _SquareFold.SUM
-    expect_plan["sum of square", _SquareFold.SUM]()
-    expect_plan["mean of square", _SquareFold.MEAN]()
-    expect_plan["mean of (times reflex)", _SquareFold.MEAN]()
-    expect_plan["sum of (plus reflex)", _SquareFold.NONE]()
-    expect_plan["sum of times", _SquareFold.NONE]()
-    expect_plan["sum atop square", _SquareFold.NONE]()
+    comptime assert _fold_plan(sentence, sentence.nodes[sentence.root].a).input == _FoldPlan.VALUES
+    expect_plan["sum of square", _FoldPlan.VALUES, Kind.SQUARE.code]()
+    expect_plan["mean of square", _FoldPlan.VALUES, Kind.SQUARE.code, True]()
+    expect_plan["mean of (times reflex)", _FoldPlan.VALUES, Kind.SQUARE.code, True]()
+    expect_plan["sum of (plus reflex)", _FoldPlan.VALUES, Kind.DOUBLE.code]()
+    expect_plan["sum of halve", _FoldPlan.VALUES, Kind.MATCH_HALVE.code]()
+    expect_plan["+/ @: *:", _FoldPlan.VALUES, Kind.SQUARE.code]()
+    expect_plan["mean of square of (identity minus mean)", _FoldPlan.CENTERED, Kind.SQUARE.code, True]()
+    expect_plan["sum of (times reflex) of minus", _FoldPlan.DIFFERENCE, Kind.SQUARE.code]()
+    expect_plan["sum of ((times reflex) of minus)", _FoldPlan.DIFFERENCE, Kind.SQUARE.code]()
+    expect_plan["sum of times", _FoldPlan.NONE]()
+    expect_plan["sum atop square", _FoldPlan.NONE]()
+    expect_plan["sum of (square rank 0)", _FoldPlan.NONE]()
+    expect_plan["sum of square of negate", _FoldPlan.NONE]()
+    expect_plan["sum of nand", _FoldPlan.NONE]()
+    expect_plan["sum of nor", _FoldPlan.NONE]()
+    expect_plan["sum of match", _FoldPlan.NONE]()
+    expect_plan["sum of (sign reflex)", _FoldPlan.NONE]()
+    expect_plan["sum of square of (identity minus tally)", _FoldPlan.NONE]()
+
+    comptime pipeline = "double of sqrt of mean of (times reflex)"
+    comptime ast = Expr[pipeline].ast
+    comptime plan = _Verb[pipeline, ast.root].fold
+    comptime assert plan.input == _FoldPlan.VALUES and plan.mean
+    comptime assert len(plan.after) == 2
+    comptime assert ast.nodes[plan.after[0]].kind == Kind.SQRT
+    comptime assert ast.nodes[plan.after[1]].kind == Kind.DOUBLE
+    assert_equal(Expr[pipeline].reduce([3., 3.]), 6.)
     assert_equal(Expr["sum of (times reflex)"].describe(), "compose_all(insert(+), reflex(times))")
     var x = Noun(List[Float64]([2., -3.]))
     same(Expr[nested].monad(x), Noun(26.))
@@ -320,7 +344,7 @@ def check_borrowed_reductions() raises:
 
 
 def main() raises:
-    check_square_plans()
+    check_fold_plans()
     check_borrowed_reductions()
     check_authored_modifiers()
     check_window_product()
