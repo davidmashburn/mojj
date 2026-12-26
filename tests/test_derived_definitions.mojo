@@ -111,7 +111,7 @@ def main() raises:
             assert_true(word != String(other.word))
     assert_equal(derived_definition("square"), "")
     assert_equal(derived_definition("missing"), "")
-    # These tempting all-English substitutions alter the argument contract.
+    # tally restricts valence. times changes the one-input meaning of *.
     var mean = parse(derived_definition("mean"))
     var tally_mean = parse("sum divide tally")
     assert_equal(mean.error, "")

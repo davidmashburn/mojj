@@ -141,10 +141,11 @@ sum is plus insert
 
 For one input, `mean` divides the sum by the number of items. `sum`
 inserts addition between the items. The same command shows `dot`, `sin`
-and `cos`. The symbols `#` in `mean` and `*` in `dot` can each take one or
-two arguments. Their English counterparts `tally` and `times` each name
-just one of those roles. For example, replacing `#` with `tally` would
-lose the two-argument form of `mean`.
+and `cos`. Two symbols keep their original roles in these definitions.
+Replacing `#` with `tally` would lose the two-argument form of `mean`.
+The `*` in `dot` multiplies two inputs just like `times`, but their
+[one-input meanings differ](WORDS.md). On its own, `* _5` gives −1
+and `times _5` gives −5.
 
 The parser builds these expressions directly. The syntax tests compare
 each displayed phrase with that tree, including argument roles and error
