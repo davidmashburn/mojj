@@ -149,6 +149,69 @@ class ExplainTest(unittest.TestCase):
                 self.assertIn("No mapped sum or mean at the phrase root", output)
                 self.assertNotIn("Possible implementation for a mapped", output)
 
+    def test_numpy_fold_candidate_uses_existing_pairwise_kernel(self):
+        for consumer in ("numpy.sum", "numpy.mean"):
+            for producer, label in (
+                ("square", "square"),
+                ("(times reflex)", "times reflex"),
+                ("numpy.square", "numpy.square"),
+                ("numpy.absolute", "numpy.absolute"),
+                ("scipy.special.entr", "scipy.special.entr"),
+            ):
+                with self.subTest(consumer=consumer, producer=producer):
+                    output = self.folds(f"{consumer} of {producer}")
+                    self.assertIn("Possible implementation for a NumPy mapped " +
+                                  ("mean" if consumer == "numpy.mean" else "sum"), output)
+                    self.assertEqual(self.folds(f"{consumer} {producer} A"), output)
+                    self.assertIn("Map each value with `" + label + "`", output)
+                    self.assertIn("Requires one non-scalar Float64 array with valid storage", output)
+                    self.assertIn("NumPy's pairwise grouping", output)
+                    self.assertIn("If quieted NaN signs or payloads disagree, replay the written expression", output)
+                    self.assertIn("No input was evaluated", output)
+                    self.assertNotIn("right to left", output)
+                    self.assertEqual("Divide by the element count. An empty mean gives NaN" in output,
+                                     consumer == "numpy.mean")
+
+    def test_numpy_fold_monadic_application_and_nested_noun_branches(self):
+        expected = self.folds("numpy.sum of square")
+        for source in ("(numpy.sum of square) A", "numpy.sum of square A",
+                       "numpy.sum of (square)", "(numpy.sum) of square"):
+            with self.subTest(source=source):
+                self.assertEqual(self.folds(source), expected)
+        self.assertEqual(self.folds("sqrt (numpy.sum of square) A"),
+                         "Nested application 1 at `numpy.sum`\n" + expected)
+        self.assertEqual(self.folds("(numpy.mean of square A) plus (numpy.sum of scipy.special.entr B)"),
+                         "Nested application 1 at `numpy.mean`\n" + self.folds("numpy.mean of square") +
+                         "Nested application 2 at `numpy.sum`\n" + self.folds("numpy.sum of scipy.special.entr"))
+        self.assertEqual(self.folds("(identity rank 0) (numpy.sum of square A)"),
+                         "Nested application 1 at `numpy.sum`\n" + expected)
+        self.assertEqual(self.folds("(numpy.sum of square) (iota (mean square A))"), expected)
+
+    def test_numpy_fold_requires_exact_selector_shape_and_monadic_valence(self):
+        for source in (
+            "numpy.sum axis 0 of square", "numpy.mean axis _1 of numpy.absolute",
+            "numpy.sum of (square rank 0)", "(numpy.sum of square) rank 0",
+            "numpy.sum atop square", "numpy.sum of abs", "numpy.sum of double",
+            "numpy.sum of numpy.negative", "numpy.average of square", "numpy.sum of nand",
+            "A (numpy.sum of (times reflex)) B", "sqrt (A (numpy.sum of (times reflex)) B)",
+            "numpy.sum of (square of halve)", "(numpy.sum of square) of halve",
+            "numpy.sum of square of halve", "sqrt of numpy.sum of square",
+        ):
+            with self.subTest(source=source):
+                output = self.folds(source)
+                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertNotIn("Possible implementation", output)
+
+    def test_numpy_fold_invalid_phrase_has_no_output(self):
+        for source in ("(numpy.sum of square", "(numpy.sum of square) A B",
+                       "numpy.sum of numpy_square"):
+            with self.subTest(source=source):
+                result = subprocess.run([CLI, "explain", "--folds", source],
+                                        capture_output=True, timeout=60)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"Mojj syntax at byte", result.stderr)
+
     def test_fold_bad_phrase_has_no_output(self):
         result = subprocess.run([CLI, "explain", "--folds", "(A"], capture_output=True, timeout=60)
         self.assertNotEqual(result.returncode, 0)

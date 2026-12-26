@@ -185,6 +185,19 @@ computes the mean. The separate `sqrt` call stays outside that plan.
 The inspector stops at the first match on each branch and doesn't search
 inside verb combinators such as `rank`. Use plain `:explain` for source ranges.
 
+To compare the two addition orders, try
+
+```sh
+bin/mojj explain --folds 'sum square A'
+bin/mojj explain --folds 'numpy.sum square A'
+```
+
+The first groups additions from the right. The second uses NumPy's
+[pairwise grouping](COMPATIBILITY.md#squaring-before-a-numpy-reduction).
+A NumPy plan requires one supported map directly under a whole-array
+sum or mean. Both commands describe a possible implementation. They
+leave the value of `A` unknown.
+
 ## Continue a sentence on the next line
 
 An open parenthesis gives you a continuation prompt. Close the group and press Enter to evaluate the whole sentence. The same rule works with piped input.
