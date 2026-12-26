@@ -6,6 +6,7 @@ from ._float64 import _rounded_intermediate, _rounded_product
 from ._syntax import Kind, Node, Syntax, parse
 from .core import ScalarOp
 from .nouns import Noun
+from .numpy_unary import _MappedUnaryRegistry, _WordSquare
 from ._verb_base import _float_divide
 
 
@@ -75,6 +76,20 @@ def _fold_map(ast: Syntax, index: Int) -> Optional[Kind]:
         if inner == Kind.PLUS:
             return Kind.DOUBLE
     return None
+
+
+def _mapped_numpy_producer(ast: Syntax, index: Int) -> Int:
+    var producer = ast.nodes[index]
+    if _fold_map(ast, index) == Kind.SQUARE:
+        return _MappedUnaryRegistry.index(_WordSquare.describe())
+    if producer.kind == Kind.SCIENTIFIC_UNARY:
+        return _MappedUnaryRegistry.index(ast.name_at(producer.position))
+    return -1
+
+
+def _mapped_numpy_consumer(ast: Syntax, index: Int) -> Bool:
+    var consumer = ast.nodes[index]
+    return consumer.kind in (Kind.NUMPY_SUM, Kind.NUMPY_MEAN) and consumer.a == 0
 
 
 def _fold_stages(ast: Syntax, index: Int, mut stages: List[Int]):
@@ -206,6 +221,11 @@ def _lower(var ast: Syntax) -> Syntax:
             if inner.kind == Kind.DYAD and _is_sum_product(ast, inner.a):
                 var composition = _composed(ast, n.a, inner.a)
                 ast.nodes[i] = Node(Kind.DYAD, n.position, composition, inner.b, inner.c)
+        elif n.kind == Kind.MONAD and _mapped_numpy_consumer(ast, n.a):
+            var inner = ast.nodes[n.b]
+            if inner.kind == Kind.MONAD and _mapped_numpy_producer(ast, inner.a) >= 0:
+                var mapped = _composed(ast, n.a, inner.a)
+                ast.nodes[i] = Node(Kind.MONAD, n.position, mapped, inner.b)
         elif n.kind == Kind.MONAD and (
             map_heads[n.a] or ast.nodes[n.a].kind == Kind.COMPOSE
             or _is_sum(ast, n.a) or _is_mean(ast, n.a)

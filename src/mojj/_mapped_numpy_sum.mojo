@@ -5,13 +5,13 @@ from std.memory import bitcast
 
 from ._float64 import _rounded_intermediate
 from ._numpy_layout import _validate_float64
-from ._optimizer import _fold_map
+from ._optimizer import _mapped_numpy_consumer, _mapped_numpy_producer
 from ._pairwise_sum import _Float64Source
 from ._syntax import Kind, Syntax
 from .core import ScalarOp
 from .nouns import Noun
 from .numpy_reductions import _Sum
-from .numpy_unary import _Registry, _WordAbsolute, _WordSquare
+from .numpy_unary import _MappedUnaryRegistry, _WordAbsolute, _WordSquare
 from .scipy_entropy import _WordEntr
 
 
@@ -23,25 +23,15 @@ struct _MappedValues[Op: ScalarOp, origin: Origin[mut=False]](_Float64Source):
         return _rounded_intermediate(Self.Op.apply(self.values[unsafe_offset=index]))
 
 
-comptime _MappedUnaryRegistry = _Registry[_WordAbsolute, _WordEntr, _WordSquare]
-
-
 def _mapped_producer_index(ast: Syntax, index: Int) -> Int:
-    var n = ast.nodes[index]
-    var producer = ast.nodes[n.b]
-    if _fold_map(ast, n.b) == Kind.SQUARE:
-        return _MappedUnaryRegistry.index(_WordSquare.describe())
-    if producer.kind == Kind.SCIENTIFIC_UNARY:
-        return _MappedUnaryRegistry.index(ast.name_at(producer.position))
-    return -1
+    return _mapped_numpy_producer(ast, ast.nodes[index].b)
 
 
 def _supports_mapped_numpy_sum(ast: Syntax, index: Int) -> Bool:
     var n = ast.nodes[index]
     if n.kind != Kind.COMPOSE:
         return False
-    var consumer = ast.nodes[n.a]
-    if consumer.kind not in (Kind.NUMPY_SUM, Kind.NUMPY_MEAN) or consumer.a != 0:
+    if not _mapped_numpy_consumer(ast, n.a):
         return False
     return _mapped_producer_index(ast, index) >= 0
 

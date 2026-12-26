@@ -8,6 +8,9 @@ from std.testing import assert_equal, assert_true
 import mojj as jj
 from mojj._mapped_numpy_sum import _single_nan_payload, _supports_mapped_numpy_sum
 from mojj._pairwise_sum import _ListSource
+from mojj._optimizer import _Syntax
+from mojj._session import Session, evaluate
+from mojj._syntax import Kind
 from test_reference_expr import compare, same
 
 
@@ -163,6 +166,35 @@ def check_replay_guard() raises:
             compare["numpy.mean of (times reflex)"](jj.Noun(data))
 
 
+def selects_numpy_application[source: StringLiteral]() -> Bool:
+    comptime ast = _Syntax[source, True].lowered
+    comptime assert ast.error == "" and ast.nodes[ast.root].kind == Kind.MONAD
+    return comptime(_supports_mapped_numpy_sum(ast, ast.nodes[ast.root].a))
+
+
+def compare_numpy_application[source: StringLiteral, reference: StringLiteral](
+    env: Session, y: jj.Noun,
+) raises:
+    var actual = jj.Noun(0)
+    var message = String()
+    try:
+        actual = evaluate[source](env)
+    except error:
+        message = String(error)
+    assert_equal(message, diagnostic[reference, False, False](y, y), String(source))
+    if message == "":
+        same(actual, jj.Expr[reference, optimize=False].monad(y))
+
+
+def compare_numpy_applications(y: jj.Noun) raises:
+    var env = Session()
+    env.assign("x", y.copy())
+    compare_numpy_application["numpy.sum square x", "numpy.sum of square"](env, y)
+    compare_numpy_application["numpy.mean (times reflex) x", "numpy.mean of (times reflex)"](env, y)
+    compare_numpy_application["numpy.sum numpy.square x", "numpy.sum of numpy.square"](env, y)
+    compare_numpy_application["double numpy.sum square x", "double of (numpy.sum of square)"](env, y)
+
+
 def check_numpy_squares() raises:
     assert_true(selects_numpy_sum["numpy.sum of square"]())
     assert_true(selects_numpy_sum["numpy.mean of (times reflex)"]())
@@ -170,12 +202,26 @@ def check_numpy_squares() raises:
     assert_true(not selects_numpy_sum["numpy.sum axis 0 of square"]())
     assert_true(not selects_numpy_sum["numpy.sum of (square rank 0)"]())
     assert_true(not selects_numpy_sum["numpy.sum of nand"]())
+    assert_true(selects_numpy_application["numpy.sum square x"]())
+    assert_true(selects_numpy_application["numpy.mean (times reflex) x"]())
+    assert_true(selects_numpy_application["numpy.sum numpy.square x"]())
+    assert_true(selects_numpy_application["numpy.sum numpy.absolute x"]())
+    assert_true(selects_numpy_application["numpy.sum scipy.special.entr x"]())
+    assert_true(not selects_numpy_application["numpy.sum axis 0 square x"]())
+    assert_true(not selects_numpy_application["numpy.sum (square rank 0) x"]())
+    assert_true(not selects_numpy_application["numpy.sum square halve x"]())
+    comptime delta = _Syntax["numpy.sum square x - y", True].lowered
+    comptime assert delta.nodes[delta.root].kind == Kind.MONAD
+    comptime assert delta.nodes[delta.nodes[delta.root].b].kind == Kind.DYAD
+    comptime nested = _Syntax["double numpy.sum square x", True].lowered
+    comptime child = nested.nodes[nested.nodes[nested.root].b]
+    comptime assert _supports_mapped_numpy_sum(nested, child.a)
     # At this size NumPy adds from the left, while ordinary sum groups
     # from the right. Adding three ones together first changes the bits.
     var witness = jj.Noun(List[Float64]([134217728., 1., 1., 1.]))
     assert_equal(jj.Expr["numpy.sum of square"].monad(witness).as_float(), 18014398509481984.)
     assert_equal(jj.Expr["sum of square"].monad(witness).as_float(), 18014398509481988.)
-    for n in [0, 1, 7, 8, 9, 127, 128, 129]:
+    for n in [0, 1, 2, 7, 8, 9, 15, 16, 17, 127, 128, 129, 255, 256, 257]:
         var data = List[Float64]()
         for i in range(n):
             data.append(Float64(i - 10) / 7.)
@@ -184,17 +230,31 @@ def check_numpy_squares() raises:
         compare["numpy.sum of (times reflex)"](y)
         compare["numpy.mean of numpy.square"](y)
         compare["numpy.sum axis 0 of square"](y)
+        compare_numpy_applications(y)
     var mixed = jj.Noun(List[Float64]([
         bitcast[DType.float64](UInt64(0x7ff8000000000001)),
         bitcast[DType.float64](UInt64(0xfff0000000000042)),
     ]))
     compare["numpy.mean of (times reflex)"](mixed)
+    compare_numpy_applications(mixed)
     mixed.bool_values.append(True)
     compare["numpy.sum of square"](mixed)
+    compare_numpy_applications(jj.Noun(2.))
+    compare_numpy_applications(jj.Noun(List[Int]([2, -3, 4])))
+    compare_numpy_applications(jj.Noun(List[Bool]([True, False])))
     var maximum = jj.Noun(List[Int]([Int.MAX]))
     compare_error["numpy.sum of square", False](maximum, maximum)
     compare_error["numpy.sum of (times reflex)", False](maximum, maximum)
     compare["numpy.sum of numpy.square"](maximum)
+    compare_numpy_applications(maximum)
+    var malformed = jj.Noun(List[Float64]([1., 2.]))
+    malformed._dimensions.append(2)
+    compare_numpy_applications(malformed)
+    same(jj.Expr["numpy.sum square 2.0 3.0"].value(),
+         jj.Expr["numpy.sum square 2.0 3.0", False].value())
+    comptime bound = "(numpy.sum square 2.0 3.0) bind plus"
+    same(jj.Expr[bound].monad(jj.Noun(1.)), jj.Expr[bound, False].monad(jj.Noun(1.)))
+    assert_equal(jj.Expr[bound].describe(), jj.Expr[bound, False].describe())
 
 
 def main() raises:

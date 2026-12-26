@@ -112,6 +112,9 @@ its current data.
 `numpy.sum of square`, `numpy.sum of (times reflex)` and
 `numpy.sum of numpy.square` can feed each rounded square directly to
 the NumPy-compatible pairwise sum. The same applies to `numpy.mean`.
+Applying the words directly, as in `numpy.sum square x`, can use the
+same loop. Only a single supported map joins the reduction. For example,
+in `numpy.sum square x - y`, subtraction still builds its own result.
 These whole-array reductions accept Float64 arrays of any positive rank.
 They keep NumPy's grouping, which can give different low bits from Mojj's
 right-grouped `sum`. Conflicting NaN signs or payloads trigger the original

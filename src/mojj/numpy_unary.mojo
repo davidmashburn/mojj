@@ -283,6 +283,10 @@ struct _Registry[*words: Verb]:
         raise Error("unknown scientific unary operation")
 
 
+# The checked pairwise sum can read these maps without a temporary noun.
+comptime _MappedUnaryRegistry = _Registry[_WordAbsolute, _WordEntr, _WordSquare]
+
+
 comptime UnaryRegistry = _Registry[
     _WordExpm1,
     _WordLog1p,
