@@ -5,7 +5,9 @@ through the actual prompt implementation. Its five definitions bind four names
 and redefine `journey`; its six applications produce `9`, `9`, the steps
 `3 -2 4`, `9`, `9`, and `5`. The earlier study reported 46.83 seconds for one
 first run. That observation did not isolate cache state or provide repeated
-samples, so it is context rather than a paired baseline.
+samples, so it is context rather than a paired baseline. A separate
+[function reuse measurement](#function-reuse-in-one-session) compares two
+ways to submit the same phrase after changing its input.
 
 ## Recorded observations
 
@@ -132,6 +134,36 @@ Unrelated process names and machine-specific home paths are omitted. The
 machine is shared with other agents and applications;
 these observations are not quiet-host measurements.
 
-No source, package, backend, or prompt optimization is evaluated here. The
-measurement driver changes no product code. Core tests and demos are outside
-this benchmark's scope; expected transcript outputs are checked on every run.
+The original 11-line benchmark checks the transcript on every run. It does
+not isolate the effect of any one optimization.
+
+## Function reuse in one session
+
+On 2026-12-26, [reusing a compiled function](../../../docs/CLI.md#how-execution-works)
+cut median repeat time from **6.473 to 2.679 seconds** (2.42×) in six pairs.
+Both paths printed the expected sum of squares each time. The first call on
+`data is 2.0 _3.0` took 7.680 seconds uncached and 8.432 seconds with
+preparation, in that order. Both printed `13.0`.
+
+| New `data` | Result | Uncached (s) | Reused (s) | Print only (s) |
+| --- | ---: | ---: | ---: | ---: |
+| 1.0 2.0 | 5.0 | 5.6823 | 2.8460 | 3.0226 |
+| 2.0 3.0 | 13.0 | 8.3275 | 4.0032 | 3.9707 |
+| 3.0 4.0 | 25.0 | 5.6382 | 3.1555 | 2.1820 |
+| 4.0 5.0 | 41.0 | 7.5007 | 2.5114 | 1.8066 |
+| 5.0 6.0 | 61.0 | 7.2633 | 1.8849 | 2.4211 |
+| 6.0 7.0 | 85.0 | 5.2295 | 1.7913 | 3.1040 |
+
+This separate probe shared one Mojo 1.1.0 REPL, one `Session`, and the
+`f74ef4a` library and Python helpers. Define `energy is sum of (times reflex)`
+once. Time `submit` for `energy data` with the `40c13da` launcher (sends
+`evaluate` each time) and the `f74ef4a` launcher (saves one function for
+`(sum of (times reflex)) data`). For the control, time `exchange` with
+`print("result> raw")`. All three timings include output and the completion
+fence. Exclude noun assignments.
+
+After the first calls, warm up each column once. Rebind `data` before each
+row and rotate the three timing columns left one position per row, starting
+in table order. The control median was 2.722 seconds. These observations
+cover one shared Apple M4 running other tests concurrently. They include
+REPL overhead and do not predict kernel speed or startup time.
