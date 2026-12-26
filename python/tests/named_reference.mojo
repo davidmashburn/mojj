@@ -49,6 +49,8 @@ def extra_cases() raises:
     monad["numpy.sum axis _1"](matrix)
     monad["numpy.sum axis 2"](matrix)
     monad["numpy.sum of scipy.special.entr"](matrix)
+    monad["numpy.mean of numpy.square"](matrix)
+    monad["numpy.mean axis _1 of numpy.square"](matrix)
     monad["numpy.all axis _1 of numpy.isfinite"](matrix)
     dyad["numpy.add"](matrix, Noun(List[Float64]([2., -3., 4.])))
     dyad["numpy.take_along_axis axis 0"](matrix, Noun(List[Int]([1, 0, 1])).with_shape([1, 3]))

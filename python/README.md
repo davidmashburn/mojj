@@ -197,12 +197,18 @@ For example:
 ```python
 columns = jj.prepare("numpy.sum axis 0 A")
 entropy = jj.prepare("(numpy.sum of scipy.special.entr) A")
+rms = jj.prepare("(numpy.sqrt of numpy.mean of numpy.square) A")
 columns(A=np.array([[1., 2., 3.], [4., 5., 6.]]))  # array([5., 7., 9.])
 entropy(A=np.array([0.125, 0.25, 0.625]))
+rms(A=np.array([3., 4.]))  # array(3.53553391)
 ```
 
-Composition of scientific elementwise words and sum applies the inner operation
-before the outer operation.
+Read `of` from right to left. For root mean square, square the values,
+take their mean, then take the square root. Composing elementwise words
+with `numpy.sum` or `numpy.mean` preserves the reduction order and axis
+rules of the nested calls. For example, `(numpy.mean of numpy.square) A`
+and `numpy.mean numpy.square A` give the same mean square.
+
 These phrases use named Float64 NumPy inputs. All 121 scientific phrase words
 use their [mapped public paths](../docs/inventory/qualified-words.csv), with
 underscores retained inside identifiers such as `numpy.count_nonzero`.
@@ -256,8 +262,8 @@ Use `of` to reduce any of those seven predicate masks with `numpy.all`,
 contains no NaNs. In `numpy.argmax axis 0 of numpy.signbit A`, an all-false
 column returns index zero. Reducing an empty axis with either index word
 raises. A single axis from −2 through 1 may be specified, subject to input
-rank. `numpy.any of numpy.sqrt` and `numpy.nanmean of numpy.signbit` are
-outside the supported compositions.
+rank. `numpy.any of numpy.sqrt`, `numpy.mean of numpy.isnan`, and
+`numpy.nanmean of numpy.signbit` are outside the supported compositions.
 
 The elementwise words `numpy.expm1`, `numpy.log1p`, `numpy.log10`, `numpy.log2`, `numpy.exp`, `numpy.exp2`, `numpy.log`,
 `numpy.sqrt`, `numpy.square`, `numpy.absolute`, `numpy.acosh`, `numpy.angle`, `numpy.arccos`, `numpy.arcsin`, `numpy.arctan`, `numpy.asinh`, `numpy.atanh`, `numpy.sin`, `numpy.sinc`, `numpy.sinh`, `numpy.spacing`, `numpy.cos`, `numpy.cosh`, `numpy.deg2rad`, `numpy.tan`, `numpy.tanh`,
@@ -484,10 +490,11 @@ the compiled result's dtype.
 - `pixi run test-python` compares 34 phrases on eight vectors and six
   derivatives on four scalars, for 296 cases. These include `times`, `sign`,
   `*`, hooks, forks, reductions and chains of square and negation.
-- `pixi run test-python-reference` adds 454 named-array cases in each NumPy
+- `pixi run test-python-reference` adds 456 named-array cases in each NumPy
   environment. They cover all 121 shared qualified words, including both
   forms of `numpy.average`, plus `diagonal`, `matmul` and `solve`. Cases
-  include scalar and empty arrays, axes, broadcasting and invalid indices.
+  include scalar and empty arrays, axes, broadcasting, mean compositions and
+  invalid indices.
 
 The runner checks the [word inventory](../docs/inventory/qualified-words.csv)
 against the scientific phrase registry and requires a successful example

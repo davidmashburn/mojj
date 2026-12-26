@@ -214,11 +214,15 @@ def emit_array(
 
 
 def _float_composition(tree: Syntax, index: Int) -> Bool:
-    """The pilot composes Float64 elementwise words and sum only."""
+    """Each word must take and return Float64 values."""
     var op = tree.nodes[index]
     if op.kind == Kind.COMPOSE:
         return _float_composition(tree, op.a) and _float_composition(tree, op.b)
-    return op.kind == Kind.SCIENTIFIC_UNARY or op.kind == Kind.NUMPY_SUM
+    return (
+        op.kind == Kind.SCIENTIFIC_UNARY
+        or op.kind == Kind.NUMPY_SUM
+        or op.kind == Kind.NUMPY_MEAN
+    )
 
 
 def emit_array_monad(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:

@@ -1015,6 +1015,48 @@ class NumpyTests(unittest.TestCase):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, "unsupported scientific operation"):
                 jj.prepare(source)
 
+    def test_named_mean_composition(self):
+        special = np.array([0x8000000000000000, 0, 0x7ff0000000000000,
+                            0xfff8000000000042, 0x7ff0000000001234, 1],
+                           dtype=np.uint64).view(np.float64)
+        matrix = special.reshape(2, 3)
+        for axis in ("", " axis _1", " axis 0", " axis 2"):
+            noun = jj.prepare(f"numpy.mean{axis} numpy.square A")
+            composed = jj.prepare(f"(numpy.mean{axis} of numpy.square) A")
+            for values in (np.array(-0.), special, matrix.T, matrix[:, :0]):
+                with self.subTest(axis=axis, shape=values.shape):
+                    try:
+                        expected = noun(A=values)
+                    except ValueError as error:
+                        with self.assertRaises(ValueError) as caught:
+                            composed(A=values)
+                        self.assertEqual(str(caught.exception), str(error))
+                        continue
+                    actual = composed(A=values)
+                    self.assertEqual(actual.shape, expected.shape)
+                    self.assertEqual(actual.dtype, expected.dtype)
+                    self.assertEqual(actual.tobytes(), expected.tobytes())
+
+        # Pairwise and right-to-left means round differently on this vector.
+        lane = np.ones(129)
+        lane[0], lane[-1] = 1e16, -1e16
+        paired = jj.prepare("(numpy.mean of numpy.positive) A")(A=lane)
+        self.assertEqual(paired.item(), np.mean(lane))
+        self.assertNotEqual(paired.item(), jj.mean(lane))
+
+    def test_named_root_mean_square(self):
+        matrix = np.array([[1., -2., 3.], [4., -5., 6.]])
+        expected = jj.prepare("numpy.sqrt numpy.mean numpy.square A")(A=matrix)
+        for source in (
+            "(numpy.sqrt of numpy.mean of numpy.square) A",
+            "(numpy.sqrt of (numpy.mean of numpy.square)) A",
+            "((numpy.sqrt of numpy.mean) of numpy.square) A",
+            "(numpy.sqrt @: numpy.mean @: numpy.square) A",
+        ):
+            with self.subTest(source=source):
+                actual = jj.prepare(source)(A=matrix)
+                np.testing.assert_array_equal(actual.view(np.uint64), expected.view(np.uint64))
+
     def test_prepared_integral_reductions(self):
         matrix = np.array([[3., -1., -2.], [-5., 4., -0.]])
         producers = (
