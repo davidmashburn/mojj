@@ -279,7 +279,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
     @staticmethod
     def _fold_vector(values: List[Float64]) raises -> Noun:
         comptime assert Self.fold.input == _FoldPlan.VALUES
-        var total = _fold_values[Self.fold.op.code, Self.fold.mean](values)
+        var total = _fold_values[Self.fold.maps, Self.fold.mean](values)
         if isnan(total):
             # Replay before applying outer verbs, which could hide a NaN.
             return Self.Implementation.monad(Noun(values))
@@ -333,7 +333,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             if y.is_vector() and y.is_float64():
                 comptime Mean = Fork[Insert[Plus], Divide, Tally]
                 var average = Mean.monad(y)
-                var total = _reduce_map[Self.fold.op.code, True, Self.fold.mean](y, average)
+                var total = _reduce_map[Self.fold.maps, True, Self.fold.mean](y, average)
                 if not isnan(total.float_value):
                     return Self._finish_fold(total^)
         return Self._generic_monad(y)
@@ -359,7 +359,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                 x.is_vector() and x.is_float64() and y.is_float64()
                 and (y.is_scalar() or (y.is_vector() and x.length() == y.length()))
             ):
-                var total = _reduce_map[Self.fold.op.code, True, Self.fold.mean](x, y)
+                var total = _reduce_map[Self.fold.maps, True, Self.fold.mean](x, y)
                 if not isnan(total.float_value):
                     return Self._finish_fold(total^)
         elif n.kind == Kind.COMPOSE and _is_sum(ast, n.a) and _is_pair_mean(ast, n.b):

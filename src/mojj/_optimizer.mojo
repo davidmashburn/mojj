@@ -42,20 +42,20 @@ def _is_map(kind: Kind) -> Bool:
 
 
 struct _FoldPlan(Copyable, Movable):
-    """A map/reduce segment and the monads executed after its scalar result."""
+    """Ordered elementwise maps, one reduction and any remaining outer verbs."""
     comptime NONE = 0
     comptime VALUES = 1
     comptime CENTERED = 2
     comptime DIFFERENCE = 3
 
     var input: Int
-    var op: Kind
+    var maps: List[Kind]
     var mean: Bool
     var after: List[Int]
 
     def __init__(out self):
         self.input = Self.NONE
-        self.op = Kind.RIGHT
+        self.maps = List[Kind]()
         self.mean = False
         self.after = List[Int]()
 
@@ -112,9 +112,19 @@ def _fold_plan(ast: Syntax, index: Int) -> _FoldPlan:
     if len(stages) < first + 2:
         return none^
 
-    var op = _fold_map(ast, stages[first])
-    var reduce = stages[first + 1]
-    if not op or not (_is_sum(ast, reduce) or _is_mean(ast, reduce)):
+    # Stages are in execution order, from the innermost map out.
+    var maps = List[Kind]()
+    var next = first
+    while next < len(stages):
+        var op = _fold_map(ast, stages[next])
+        if not op:
+            break
+        maps.append(op.value())
+        next += 1
+    if len(maps) == 0 or next == len(stages):
+        return none^
+    var reduce = stages[next]
+    if not (_is_sum(ast, reduce) or _is_mean(ast, reduce)):
         return none^
     # Input categories also state the call for which the plan is valid.
     # In particular, a leading minus is a dyadic difference, not negation.
@@ -126,9 +136,9 @@ def _fold_plan(ast: Syntax, index: Int) -> _FoldPlan:
 
     var plan = _FoldPlan()
     plan.input = input
-    plan.op = op.value()
+    plan.maps = maps^
     plan.mean = _is_mean(ast, reduce)
-    for i in range(first + 2, len(stages)):
+    for i in range(next + 1, len(stages)):
         if ast.nodes[stages[i]].bad_monad != 0:
             return none^
         plan.after.append(stages[i])
@@ -228,7 +238,7 @@ def _mapped_value[op: Int](value: Float64) -> Float64:
 
 
 @always_inline
-def _fold_atom[op: Int, subtract: Bool, scalar_rhs: Bool](
+def _fold_atom[maps: List[Kind], subtract: Bool, scalar_rhs: Bool](
     values: List[Float64], rhs: List[Float64], scalar: Float64, index: Int,
 ) -> Float64:
     var value = values.unsafe_ptr()[unsafe_offset=index]
@@ -239,10 +249,12 @@ def _fold_atom[op: Int, subtract: Bool, scalar_rhs: Bool](
             value = _rounded_intermediate(
                 value - rhs.unsafe_ptr()[unsafe_offset=index]
             )
-    return _mapped_value[op](value)
+    comptime for i in range(len(maps)):
+        value = _mapped_value[maps[i].code](value)
+    return value
 
 
-def _fold_mapped_values[op: Int, subtract: Bool, scalar_rhs: Bool, mean: Bool](
+def _fold_mapped_values[maps: List[Kind], subtract: Bool, scalar_rhs: Bool, mean: Bool](
     values: List[Float64], rhs: List[Float64], scalar: Float64,
 ) -> Float64:
     # Caller has checked vector shape/dtype and, for a vector RHS, equal length.
@@ -250,16 +262,16 @@ def _fold_mapped_values[op: Int, subtract: Bool, scalar_rhs: Bool, mean: Bool](
     var count = len(values)
     var total = Float64(0)
     if count:
-        total = _fold_atom[op, subtract, scalar_rhs](values, rhs, scalar, count - 1)
+        total = _fold_atom[maps, subtract, scalar_rhs](values, rhs, scalar, count - 1)
         for i in range(count - 2, -1, -1):
-            total = _fold_atom[op, subtract, scalar_rhs](values, rhs, scalar, i) + total
+            total = _fold_atom[maps, subtract, scalar_rhs](values, rhs, scalar, i) + total
     comptime if mean:
         return _float_divide(total, Float64(count))
     return total
 
 
-def _fold_values[op: Int, mean: Bool](values: List[Float64]) -> Float64:
-    return _fold_mapped_values[op, False, False, mean](values, values, 0.0)
+def _fold_values[maps: List[Kind], mean: Bool](values: List[Float64]) -> Float64:
+    return _fold_mapped_values[maps, False, False, mean](values, values, 0.0)
 
 
 def _mapped_sum[origin: Origin[mut=False], //, Op: ScalarOp](
@@ -273,15 +285,15 @@ def _mapped_sum[origin: Origin[mut=False], //, Op: ScalarOp](
     return total
 
 
-def _reduce_map[op: Int, subtract: Bool, mean: Bool](x: Noun, y: Noun) -> Noun:
+def _reduce_map[maps: List[Kind], subtract: Bool, mean: Bool](x: Noun, y: Noun) -> Noun:
     comptime if not subtract:
-        return Noun(_fold_values[op, mean](x.float_values))
+        return Noun(_fold_values[maps, mean](x.float_values))
     else:
         if y.is_scalar():
-            return Noun(_fold_mapped_values[op, True, True, mean](
+            return Noun(_fold_mapped_values[maps, True, True, mean](
                 x.float_values, x.float_values, y.float_value
             ))
-        return Noun(_fold_mapped_values[op, True, False, mean](
+        return Noun(_fold_mapped_values[maps, True, False, mean](
             x.float_values, y.float_values, 0.0
         ))
 

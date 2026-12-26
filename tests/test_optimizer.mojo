@@ -264,7 +264,7 @@ def expect_plan[
     comptime plan = _Verb[phrase, Expr[phrase].ast.root].fold
     comptime assert plan.input == input
     comptime if input != _FoldPlan.NONE:
-        comptime assert plan.op.code == op and plan.mean == mean
+        comptime assert len(plan.maps) == 1 and plan.maps[0].code == op and plan.mean == mean
 
 
 def check_fold_plans() raises:
@@ -289,6 +289,16 @@ def check_fold_plans() raises:
     expect_plan["sum of match", _FoldPlan.NONE]()
     expect_plan["sum of (sign reflex)", _FoldPlan.NONE]()
     expect_plan["sum of square of (identity minus tally)", _FoldPlan.NONE]()
+
+    expect_plan["sum of square of (halve rank 0)", _FoldPlan.NONE]()
+    expect_plan["sum atop (square of halve)", _FoldPlan.NONE]()
+    expect_plan["sum of square of match", _FoldPlan.NONE]()
+    expect_plan["sum of square of sqrt", _FoldPlan.NONE]()
+    comptime multiple = "sqrt of mean of square of halve"
+    comptime stages = _Verb[multiple, Expr[multiple].ast.root].fold
+    comptime assert stages.input == _FoldPlan.VALUES and stages.mean
+    comptime assert len(stages.maps) == 2 and len(stages.after) == 1
+    comptime assert stages.maps[0] == Kind.MATCH_HALVE and stages.maps[1] == Kind.SQUARE
 
     comptime pipeline = "double of sqrt of mean of (times reflex)"
     comptime ast = Expr[pipeline].ast

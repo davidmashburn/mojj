@@ -22,11 +22,11 @@ def evaluate[typed: Bool](ast: Syntax, nodes: List[TypedNode], data: Noun) raise
         if mapped(nodes, i):
             ref op = nodes[i].payload[Composition]
             if nodes[op.outer].payload.isa[Train]() and primitive(nodes[op.inner], Kind.SQUARE):
-                return _reduce_map[Kind.SQUARE.code, False, True](data, data).as_float()
+                return _reduce_map[List[Kind]([Kind.SQUARE]), False, True](data, data).as_float()
     else:
         ref n = ast.nodes[i]
         if _mapped_reduction(ast, i) and _is_mean(ast, n.a) and ast.nodes[n.b].kind == Kind.SQUARE:
-            return _reduce_map[Kind.SQUARE.code, False, True](data, data).as_float()
+            return _reduce_map[List[Kind]([Kind.SQUARE]), False, True](data, data).as_float()
     raise Error("expected mean of square")
 
 

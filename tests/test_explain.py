@@ -51,6 +51,8 @@ class ExplainTest(unittest.TestCase):
         ):
             with self.subTest(source=source):
                 self.assertIn("Map each value with " + label, self.folds(source))
+        output = self.folds("mean of square of halve")
+        self.assertLess(output.index("halve ("), output.index("square ("))
         output = self.folds("abs of sqrt of mean of square")
         self.assertIn("Apply the outer verb at `sqrt`.\n  Apply the outer verb at `abs`", output)
 

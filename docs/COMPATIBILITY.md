@@ -58,7 +58,7 @@ directly when both slices refer to the same session name. Its verb form
 
 ### Mapped sums and means
 
-Mojj recognizes a map followed by a sum or mean inside a chain of `of`
+Mojj recognizes one or more maps followed by a sum or mean in a chain of `of`
 compositions. For example, these definitions can use the same loop.
 
 ```mojj
@@ -73,8 +73,10 @@ sequence whether the parentheses group `sqrt of mean` or
 `mean of (times reflex)`. It preserves the written grouping for descriptions
 and derivatives. It never moves a reduction across `atop` or `rank`.
 
-The loop accepts a Float64 vector. Its map can square, double, halve, take
-the magnitude or take the reciprocal. `times reflex` and `plus reflex`
+The loop accepts a Float64 vector. Each map can square, double, halve, take
+the magnitude or take the reciprocal. For example, `mean of square of halve`
+halves each value and rounds it before squaring. The loop needs no temporary
+vector for either map. `times reflex` and `plus reflex`
 select the square and double maps in this one-argument position. Other
 uses retain their own meanings, including their two-argument behavior
 and integer overflow messages.

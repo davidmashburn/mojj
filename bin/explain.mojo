@@ -75,7 +75,8 @@ def explain_folds(var syntax: Syntax) raises:
         print("  Requires one Float64 vector.")
         if plan.input == _FoldPlan.CENTERED:
             print("  Compute the input mean, then subtract it from each value.")
-    print("  Map each value with " + fold_map_name(plan.op) + ".")
+    for op in plan.maps:
+        print("  Map each value with " + fold_map_name(op) + ".")
     print("  Add from right to left" + (", then divide by the input length." if plan.mean else "."))
     print("  If the total is NaN, replay the written expression before any outer steps.")
     # A derived verb can span several tokens. Identify its operator rather

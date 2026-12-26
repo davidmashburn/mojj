@@ -48,12 +48,23 @@ def composed_monads(y: jj.Noun) raises:
     compare["mean of halve"](y)
     compare["sum of abs of divide"](y)
     compare["mean of divide of abs"](y)
+    compare["mean of square of halve"](y)
+    compare["mean of (square of halve)"](y)
+    compare["(mean of square) of halve"](y)
+    compare["sqrt of sum of abs of divide"](y)
+    compare["sqrt of (sum of (abs of divide))"](y)
+    compare["sum of abs of halve of double"](y)
+    compare["mean of square of halve of (identity minus mean)"](y)
+    compare["sum of square of halve of minus"](y)
 
 
 def composed_dyads(x: jj.Noun, y: jj.Noun) raises:
     compare_dyad["sum of (times reflex) of minus"](x, y)
     compare_dyad["(sum of (times reflex)) of minus"](x, y)
     compare_dyad["sum of ((times reflex) of minus)"](x, y)
+    compare_dyad["sum of square of halve of minus"](x, y)
+    compare_dyad["sum of (square of (halve of minus))"](x, y)
+    compare_dyad["sqrt of sum of abs of divide"](x, y)
 
 
 def check_float_bits() raises:
@@ -66,6 +77,8 @@ def check_float_bits() raises:
         inf[DType.float64](), -inf[DType.float64](),
         bitcast[DType.float64](UInt64(0x7ff8000000000001)),
         bitcast[DType.float64](UInt64(0xfff8000000000042)),
+        bitcast[DType.float64](UInt64(0x7ff0000000000001)),
+        bitcast[DType.float64](UInt64(0xfff0000000000042)),
     ])
     for a in special:
         var singleton = jj.Noun(List[Float64]([a]))
@@ -98,6 +111,9 @@ def check_fallbacks() raises:
     compare["(sum of double) rank 1"](matrix)
     compare["sum of (double rank 0)"](matrix)
     compare["sum atop double"](matrix)
+    compare["sum of square of (halve rank 0)"](matrix)
+    compare["sum atop (square of halve)"](matrix)
+    compare["mean of square of halve"](jj.Noun(List[Bool]([True, False])))
     compare["sum atop (plus reflex)"](vector)
 
 
@@ -111,6 +127,9 @@ def check_errors() raises:
     compare_error["sqrt of mean of (times reflex)", False](maximum, maximum)
     compare_error["mean of (plus reflex)", False](maximum, maximum)
     compare_error["sum of double", False](maximum, maximum)
+    compare_error["mean of square of double", False](two, maximum)
+    compare_error["sum of square of halve of minus", True](two, three)
+    compare_error["mean of square of halve", True](two, three)
     var overflowing_total = jj.Noun(List[Int]([Int.MAX, 1]))
     compare_error["mean of square of (identity minus mean)", False](
         maximum, overflowing_total)
