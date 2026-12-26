@@ -76,10 +76,12 @@ and derivatives. It never moves a reduction across `atop` or `rank`.
 The loop accepts a Float64 vector. Each map can square, double, halve, take
 the magnitude or take the reciprocal. For example, `mean of square of halve`
 halves each value and rounds it before squaring. The loop needs no temporary
-vector for either map. `times reflex` and `plus reflex`
-select the square and double maps in this one-argument position. Other
-uses retain their own meanings, including their two-argument behavior
-and integer overflow messages.
+vector for either map.
+
+On a single Float64 input, `times reflex` and `plus reflex` also select the
+square and double implementations outside a reduction. This works for a
+scalar or an array of any rank. Two-argument calls retain their usual
+behavior. Integer overflow still names the written dyad.
 
 Two preparations can feed the map directly. In
 `mean of square of (identity minus mean)`, the ordinary mean is computed

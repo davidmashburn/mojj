@@ -121,7 +121,33 @@ def check_inputs() raises:
          jj.Expr["sum of (times reflex)", False].dyad(left, right))
 
 
+def check_reflex_maps() raises:
+    var values = List[Float64]([
+        -0., inf[DType.float64](), bitcast[DType.float64](UInt64(0x7ff8000000000011)),
+        5e-324, bitcast[DType.float64](UInt64(0xfff0000000000022)), -2.5,
+    ])
+    for y in [
+        jj.Noun(-0.), jj.Noun(List[Float64]()), jj.Noun(values),
+        jj.Noun(values).with_shape([2, 3]), jj.Noun(List[Float64]()).with_shape([2, 0]),
+        jj.Noun(List[Int]([1, 2])), jj.Noun(True),
+    ]:
+        compare["times reflex"](y)
+        compare["plus reflex"](y)
+        compare["*~"](y)
+        compare["+~"](y)
+        compare["minus of (times reflex)"](y)
+        compare["square of (plus reflex)"](y)
+    var left = jj.Noun(3.)
+    var right = jj.Noun(values)
+    same(jj.Expr["times reflex"].dyad(left, right), jj.Expr["times reflex", False].dyad(left, right))
+    same(jj.Expr["plus reflex"].dyad(left, right), jj.Expr["plus reflex", False].dyad(left, right))
+
+
 def check_errors() raises:
+    with assert_raises(contains="overflow in multiplication"):
+        _ = jj.Expr["times reflex"].monad(jj.Noun(Int.MAX))
+    with assert_raises(contains="overflow in addition"):
+        _ = jj.Expr["plus reflex"].monad(jj.Noun(Int.MAX))
     with assert_raises(contains="overflow in square"):
         _ = jj.Expr["double of (sum of square)", False].monad(jj.Noun(List[Int]([Int.MAX])))
     with assert_raises(contains="overflow in multiplication"):
@@ -137,5 +163,6 @@ def main() raises:
     check_recursive_mode()
     check_consumers()
     check_inputs()
+    check_reflex_maps()
     check_errors()
     print("Reference expressions preserve source trees, recursive mode, consumers, atom bits and errors.")

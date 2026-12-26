@@ -4,7 +4,7 @@ from std.math import isnan
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _Syntax, _is_sum_product, _is_sum, _is_pair_mean, _suffix_sum,
-    _reduce_map, _FoldPlan, _fold_plan, _fold_values, _sum_pair_means,
+    _reduce_map, _FoldPlan, _fold_plan, _fold_values, _sum_pair_means, _fold_map,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum, _mapped_producer_index, _supports_mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
@@ -291,6 +291,15 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
         comptime ast = Self.ast
         comptime if not Self.optimize:
             return Self._generic_monad(y)
+        elif n.kind == Kind.REFLEX and _fold_map(ast, Self.node):
+            # Checked integers must keep the dyad's overflow diagnostic.
+            # Leave incomplete shape metadata to the original agreement check.
+            if y.is_float64() and (y.is_scalar() or y.is_vector() or len(y._dimensions) == y.rank):
+                comptime mapped = _fold_map(ast, Self.node).value()
+                comptime if mapped == Kind.SQUARE:
+                    return Squared.monad(y)
+                elif mapped == Kind.DOUBLE:
+                    return Doubled.monad(y)
         elif len(Self.adjacent_terms) > 0:
             if (y.is_vector() and y.is_float64() and y.length() >= 2
                 and len(y._dimensions) == 0 and len(y.int_values) == 0 and len(y.bool_values) == 0):
