@@ -46,6 +46,11 @@ def check(x: Noun) raises:
     same(Expr["sum of (abs of (behead plus curtail))"].monad(x), Sum.monad(MagnitudeResidue.monad(pairs)))
     same(Expr["sum of (halve of (behead minus curtail))"].monad(x), Sum.monad(MatchHalve.monad(diffs)))
     same(evaluate["sum square x"](env), Sum.monad(Squared.monad(x)))
+    var half = MatchHalve.monad(x)
+    var energy = Sum.monad(Squared.monad(half))
+    same(evaluate["sum square halve x"](env), energy)
+    same(evaluate["(sum of square) (halve x)"](env), energy)
+    same(evaluate["sum (square of halve) x"](env), energy)
     var products = Times.dyad(x, x)
     same(evaluate["sum (times reflex) x"](env), Sum.monad(products))
     same(Expr["sum of (times reflex)"].monad(x), Sum.monad(products))
@@ -74,6 +79,8 @@ def check_exceptional_triples() raises:
                 env.assign("x", x.copy())
                 env.assign("y", y.copy())
                 var delta = Minus.dyad(x, y)
+                same(evaluate["mean square halve (x - y)"](env),
+                     Mean.monad(Squared.monad(MatchHalve.monad(delta))))
                 same(evaluate["sum square x - y"](env), Sum.monad(Squared.monad(delta)))
                 same(evaluate["sum abs x - y"](env), Sum.monad(MagnitudeResidue.monad(delta)))
 
@@ -267,7 +274,20 @@ def expect_plan[
         comptime assert len(plan.maps) == 1 and plan.maps[0].code == op and plan.mean == mean
 
 
+def expect_half_square[source: StringLiteral, input: Int = _FoldPlan.VALUES]():
+    comptime ast = _Syntax[source, True].lowered
+    comptime assert ast.error == ""
+    comptime plan = _fold_plan(ast, ast.nodes[ast.root].a)
+    comptime assert plan.input == input and len(plan.maps) == 2
+    comptime assert plan.maps[0] == Kind.MATCH_HALVE and plan.maps[1] == Kind.SQUARE
+
+
 def check_fold_plans() raises:
+    expect_half_square["sum square halve x"]()
+    expect_half_square["(sum of square) (halve x)"]()
+    expect_half_square["sum (square of halve) x"]()
+    expect_half_square["mean square halve (x - y)", _FoldPlan.DIFFERENCE]()
+    expect_half_square["sum square halve (reverse x)"]()
     comptime nested = "double of (sum of (times reflex))"
     comptime sentence = _Syntax["sum (times reflex) x", True].lowered
     comptime assert _fold_plan(sentence, sentence.nodes[sentence.root].a).input == _FoldPlan.VALUES

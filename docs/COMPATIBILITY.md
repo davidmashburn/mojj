@@ -76,7 +76,9 @@ and derivatives. It never moves a reduction across `atop` or `rank`.
 The loop accepts a Float64 vector. Each map can square, double, halve, take
 the magnitude or take the reciprocal. For example, `mean of square of halve`
 halves each value and rounds it before squaring. The loop needs no temporary
-vector for either map.
+vector for either map. Applying the maps one at a time can select the same
+loop. For a vector `x`, `sum square halve x`, `(sum of square) (halve x)`
+and `sum (square of halve) x` all halve, square and sum in that order.
 
 On a single Float64 input, `times reflex` and `plus reflex` also select the
 square and double implementations outside a reduction. This works for a

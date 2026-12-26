@@ -42,6 +42,14 @@ class ExplainTest(unittest.TestCase):
         self.assertNotIn("Apply the outer verb", output)
         self.assertIn("Possible implementation for a mapped mean", self.folds("mean (square A)"))
 
+    def test_fold_nested_applications(self):
+        expected = self.folds("sum of square of halve")
+        for source in ("sum square halve A", "(sum of square) (halve A)", "sum (square of halve) A"):
+            with self.subTest(source=source):
+                self.assertEqual(self.folds(source), expected)
+        self.assertEqual(self.folds("mean square halve (A - B)"),
+                         self.folds("mean of square of halve of minus"))
+
     def test_fold_map_labels_and_outer_execution_order(self):
         for source, label in (
             ("sum of (plus reflex)", "double (value + value)"),

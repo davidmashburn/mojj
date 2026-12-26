@@ -165,7 +165,10 @@ def _same_input(ast: Syntax, left: Int, right: Int) -> Bool:
 
 def _composed(mut ast: Syntax, outer: Int, inner: Int) -> Int:
     var index = len(ast.nodes)
-    ast.nodes.append(Node(Kind.COMPOSE, ast.nodes[outer].position, outer, inner))
+    var node = Node(Kind.COMPOSE, ast.nodes[outer].position, outer, inner)
+    node.bad_monad = max(ast.nodes[outer].bad_monad, ast.nodes[inner].bad_monad)
+    node.bad_dyad = max(ast.nodes[outer].bad_monad, ast.nodes[inner].bad_dyad)
+    ast.nodes.append(node)
     return index
 
 
@@ -175,8 +178,17 @@ def _lower(var ast: Syntax) -> Syntax:
     # execute the same generic verbs. Parsing limits apply to the source AST.
     if ast.error != "":
         return ast^
+    # Cache supported-map heads for source verbs and noun applications.
+    # Each application joins its already-lowered child once, including DAGs.
+    var map_heads = List[Bool](length=len(ast.nodes), fill=False)
     for i in range(len(ast.nodes)):
         var n = ast.nodes[i]
+        if n.kind == Kind.COMPOSE:
+            map_heads[i] = map_heads[n.a] and map_heads[n.b]
+        elif n.kind == Kind.MONAD:
+            map_heads[i] = map_heads[n.a]
+        else:
+            map_heads[i] = Bool(_fold_map(ast, i))
         if n.kind == Kind.DYAD and ast.nodes[n.a].kind == Kind.MINUS:
             var left = ast.nodes[n.b]
             var right = ast.nodes[n.c]
@@ -194,12 +206,16 @@ def _lower(var ast: Syntax) -> Syntax:
             if inner.kind == Kind.DYAD and _is_sum_product(ast, inner.a):
                 var composition = _composed(ast, n.a, inner.a)
                 ast.nodes[i] = Node(Kind.DYAD, n.position, composition, inner.b, inner.c)
-        elif n.kind == Kind.MONAD and (_is_sum(ast, n.a) or _is_mean(ast, n.a)):
+        elif n.kind == Kind.MONAD and (
+            map_heads[n.a] or ast.nodes[n.a].kind == Kind.COMPOSE
+            or _is_sum(ast, n.a) or _is_mean(ast, n.a)
+        ):
             var inner = ast.nodes[n.b]
-            if inner.kind == Kind.MONAD and _fold_map(ast, inner.a):
+            if inner.kind == Kind.MONAD and map_heads[n.b]:
                 var mapped = _composed(ast, n.a, inner.a)
                 var input = ast.nodes[inner.b]
-                if input.kind == Kind.DYAD and ast.nodes[input.a].kind == Kind.MINUS:
+                # Leave map-only prefixes monadic so a later reduction can join.
+                if not map_heads[n.a] and input.kind == Kind.DYAD and ast.nodes[input.a].kind == Kind.MINUS:
                     var pipeline = _composed(ast, mapped, input.a)
                     ast.nodes[i] = Node(Kind.DYAD, n.position, pipeline, input.b, input.c)
                 else:
