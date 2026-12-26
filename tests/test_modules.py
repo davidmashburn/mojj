@@ -1,11 +1,13 @@
 """File modules through the shipped CLI and its persistent Mojo session."""
 import json
+import runpy
 import select
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,55 @@ from mojj_modules import BindingKind, Modules
 
 
 class ModuleStateTest(unittest.TestCase):
+    def test_parser_can_confirm_a_definition_without_a_repl_cell(self):
+        submit = runpy.run_path(str(CLI))["submit"]
+        modules = Modules(ROOT)
+        scope = modules.main
+        exchange = Mock(side_effect=AssertionError("unexpected REPL cell"))
+        with patch.dict(submit.__globals__, exchange=exchange):
+            submit(None, "helper is times reflex", modules, scope)
+            submit(None, "energy is sum of helper", modules, scope)
+            submit(None, "helper is plus reflex", modules, scope)
+        self.assertEqual(scope.verbs, {"helper": "plus reflex", "energy": "sum of (times reflex)"})
+        self.assertEqual(scope.bindings["energy"].kind, BindingKind.VERB)
+
+    def test_unconfirmed_assignments_still_use_the_repl(self):
+        cli = runpy.run_path(str(CLI))
+        submit = cli["submit"]
+        modules = Modules(ROOT)
+        scope = modules.main
+        exchange = Mock(side_effect=ValueError("original diagnostic"))
+        with patch.dict(submit.__globals__, exchange=exchange):
+            for sentence in ("sum is plus", "v is plus of", "v is plus bind offset"):
+                with self.subTest(sentence=sentence), self.assertRaisesRegex(ValueError, "original diagnostic"):
+                    submit(None, sentence, modules, scope)
+                self.assertIn("assign_phrase", exchange.call_args.args[1])
+            self.assertEqual(scope.bindings, {})
+            with patch.dict(submit.__globals__, run_explanation=Mock(side_effect=OSError)):
+                exchange.side_effect = None
+                exchange.return_value = [cli["VERB"]]
+                submit(None, "v is plus", modules, scope)
+                self.assertIn("assign_phrase", exchange.call_args.args[1])
+                self.assertEqual(scope.verbs["v"], "plus")
+
+    def test_noun_replacement_and_grouped_emission_keep_the_original_cell(self):
+        cli = runpy.run_path(str(CLI))
+        submit = cli["submit"]
+        modules = Modules(ROOT)
+        scope = modules.main
+        exchange = Mock(side_effect=[[], [cli["VERB"]]])
+        emit = Mock(return_value=[cli["VERB"]])
+        checker = Mock(side_effect=AssertionError("unexpected parser process"))
+        with patch.dict(submit.__globals__, exchange=exchange, run_explanation=checker):
+            submit(None, "v is 2 3", modules, scope)
+            self.assertEqual(scope.bindings["v"].kind, BindingKind.NOUN)
+            submit(None, "v is square", modules, scope)
+            self.assertIn("assign_phrase", exchange.call_args.args[1])
+            submit(None, "u is double", modules, scope, emit=emit)
+        self.assertEqual(scope.verbs, {"v": "square", "u": "double"})
+        self.assertIn("assign_phrase", emit.call_args.args[0])
+        self.assertEqual(emit.call_args.args[1], "double")
+
     def test_failed_scope_cleanup_preserves_initialized_dependencies(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

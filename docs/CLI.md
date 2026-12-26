@@ -24,6 +24,14 @@ mojj> avg 1 2 3 4 5
 
 A verb definition keeps the meanings of earlier verbs it uses. Reassigning one of those names later leaves the saved definition intact. The usual phrase limits apply after expanding named verbs.
 
+For a definition such as `energy is sum of square`, the CLI can check the
+phrase with the same cached native parser used by `explain`. It saves the
+expanded source and skips compiling a REPL cell for the definition. A call
+such as `energy readings` still compiles against the current noun. Changing
+the grammar or pinned environment invalidates the parser cache. If the
+parser cannot confirm a definition, the REPL handles the assignment as
+usual. Replacing a noun also goes through the REPL to clear its value.
+
 To reuse definitions from another file, put them in `stats.mojj`:
 
 ```text

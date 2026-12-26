@@ -1,5 +1,5 @@
 """Noun bindings for the CLI's persistent Mojo REPL."""
-from ._syntax import Kind, Part, parse
+from ._syntax import Kind, Part, Syntax, parse
 from .strings import _Syntax, _Value, _Verb
 from .nouns import Noun, NounDType
 
@@ -55,14 +55,21 @@ def validate_modifier[source: StringLiteral](env: Session, name: String) raises:
             raise Error("name already bound: " + name)
 
 
+def captures_noun(ast: Syntax) -> Bool:
+    """Derived verbs may bind literals but cannot close over a session noun."""
+    for node in ast.nodes:
+        if node.kind == Kind.NAME:
+            return True
+    return False
+
+
 def assign_phrase[source: StringLiteral](mut env: Session, name: String) raises -> Bool:
     comptime ast = _Syntax[source, True].ast
     comptime assert ast.error == "", ast.error
     comptime if ast.part == Part.VERB:
         validate_name(name)
-        comptime for i in range(len(ast.nodes)):
-            comptime if ast.nodes[i].kind == Kind.NAME:
-                raise Error("session names in a derived verb require a literal operand")
+        comptime if captures_noun(ast):
+            raise Error("session names in a derived verb require a literal operand")
         env.forget(name)
         return True
     else:

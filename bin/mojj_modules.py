@@ -21,6 +21,16 @@ _STATEMENTS = tuple(re.compile(pattern, re.DOTALL) for pattern in (
 ))
 
 
+def may_be_verb(sentence, modifiers):
+    """Skip the extra parser process for literal nouns and noun references."""
+    for token in _TOKEN.finditer(sentence):
+        if token.lastgroup == "number" and not token[0].endswith(":"):
+            return False
+        if token.lastgroup == "word" and token[0] not in _NATIVE_WORDS and token[0] not in modifiers:
+            return False
+    return bool(sentence)
+
+
 class BindingKind(Enum):
     NOUN = "noun"
     VERB = "verb"

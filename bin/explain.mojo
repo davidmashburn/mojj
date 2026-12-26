@@ -2,6 +2,7 @@
 from std.collections import List
 from std.sys import argv, exit, stderr
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
+from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, parse
 
 
@@ -97,11 +98,20 @@ def main() raises:
     var source: String
     with open("/dev/stdin", "r") as stream:
         source = stream.read()
-    var syntax = parse(source^, session=True, trace=True)
+    var args = argv()
+    var checking = len(args) == 4 and args[1] == "--check-binding"
+    var syntax = parse(source^, session=True, trace=not checking)
     if syntax.error:
         print(syntax.error, file=stderr)
         exit(1)
-    var args = argv()
+    if checking:
+        # The CLI falls back to assign_phrase for any other outcome.
+        if syntax.part == Part.VERB and not captures_noun(syntax):
+            validate_name(args[2])
+            if args[2] != args[3]:
+                validate_name(args[3])
+            print("verb")
+        return
     if len(args) > 1 and args[1] == "--folds":
         explain_folds(syntax^)
         return

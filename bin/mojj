@@ -13,7 +13,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from textwrap import indent
 
-from mojj_modules import Binding, BindingKind, Modules
+from mojj_modules import Binding, BindingKind, Modules, may_be_verb
 from mojj_prompt import expand_verbs, with_modifiers
 from mojj_worklist import ASSIGN, REFERENCE, VISIT, lower_visit
 
@@ -69,6 +69,17 @@ def parse_prompt_assignment(sentence, scope):
         if binding and binding.kind is BindingKind.MODIFIER:
             raise ValueError("name already bound as modifier: " + local)
     return assignment
+
+
+def checked_verb(source, local, name):
+    """Use the cached native parser only when it can confirm a valid definition."""
+    try:
+        result = run_explanation(source, "--check-binding", local, name)
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        # Let the original assignment surface parser errors. A missing cache
+        # or compiler for this helper must not prevent a REPL assignment.
+        return False
+    return result.strip() == BindingKind.VERB.value
 
 
 def submit(proc, sentence, modules, scope, show=True, *, emit=None):
@@ -133,11 +144,19 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
         action = f'env.forget("{name}")'
     else:
         sentence = expand_verbs(sentence, verbs).strip()
-        literal = json.dumps(with_modifiers(sentence, modifiers))
+        source = with_modifiers(sentence, modifiers)
+        literal = json.dumps(source)
         call = frontier.call(sentence, modifiers)
         if call and assignment:
             action = f'env.assign("{name}", {call})'
         elif assignment:
+            previous = scope.bindings.get(local)
+            # New and redefined verbs live entirely in the source registry.
+            # Replacing a noun still needs env.forget in the original cell.
+            if (emit is None and (previous is None or previous.kind is BindingKind.VERB)
+                    and may_be_verb(sentence, modifiers) and checked_verb(source, local, name)):
+                modules.bind(scope, local, BindingKind.VERB, sentence)
+                return
             binding_phrase = sentence
             action = (f'if assign_phrase[{literal}](env, "{name}"):\n'
                       f'    print("{VERB}")')
