@@ -1,0 +1,16 @@
+import measures
+
+readings is 1.0 2.0 3.0
+measures.total readings
+measures.average readings
+measures.squared readings
+measures.doubled readings
+measures.energy readings
+measures.rootMeanSquare readings
+measures.centered readings
+measures.centeredEnergy readings
+measures.populationVariance readings
+
+shiftedReadings is 99.0 100.0 101.0
+measures.centeredEnergy shiftedReadings
+measures.populationVariance shiftedReadings

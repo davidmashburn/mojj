@@ -63,6 +63,18 @@ class ModuleTest(unittest.TestCase):
         return subprocess.run([CLI, "run", path, *options], cwd=ROOT,
                               text=True, capture_output=True, timeout=timeout)
 
+    def test_declarative_measures(self):
+        result = subprocess.run(
+            [CLI, "run", ROOT / "examples/declarative/readings.mojj"],
+            cwd=ROOT, text=True, capture_output=True, timeout=240,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "6.0", "2.0", "[1.0, 4.0, 9.0]", "[2.0, 4.0, 6.0]",
+            "14.0", "2.160246899469287", "[-1.0, 0.0, 1.0]",
+            "2.0", "0.6666666666666666", "2.0", "0.6666666666666666",
+        ])
+
     def test_scientific_words_in_main_imported_modules_and_stdin(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

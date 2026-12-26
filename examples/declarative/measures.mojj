@@ -1,0 +1,10 @@
+total is plus insert
+average is total divide tally
+squared is times reflex
+doubled is plus reflex
+
+energy is total of squared
+rootMeanSquare is root of average of squared
+centered is identity minus average
+centeredEnergy is energy of centered
+populationVariance is centeredEnergy divide tally
