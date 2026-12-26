@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
+from mojj._mapped_numpy_sum import _supports_mapped_numpy_sum
 from test_reference_expr import compare, same
 
 
@@ -139,8 +140,48 @@ def check_errors() raises:
     compare_error["mean of (double reflex)", False](two, three)
 
 
+def selects_numpy_sum[source: StringLiteral]() -> Bool:
+    comptime ast = jj.Expr[source].ast
+    return comptime(_supports_mapped_numpy_sum(ast, ast.root))
+
+
+def check_numpy_squares() raises:
+    assert_true(selects_numpy_sum["numpy.sum of square"]())
+    assert_true(selects_numpy_sum["numpy.mean of (times reflex)"]())
+    assert_true(selects_numpy_sum["numpy.sum of numpy.square"]())
+    assert_true(not selects_numpy_sum["numpy.sum axis 0 of square"]())
+    assert_true(not selects_numpy_sum["numpy.sum of (square rank 0)"]())
+    assert_true(not selects_numpy_sum["numpy.sum of nand"]())
+    # At this size NumPy adds from the left, while ordinary sum groups
+    # from the right. Adding three ones together first changes the bits.
+    var witness = jj.Noun(List[Float64]([134217728., 1., 1., 1.]))
+    assert_equal(jj.Expr["numpy.sum of square"].monad(witness).as_float(), 18014398509481984.)
+    assert_equal(jj.Expr["sum of square"].monad(witness).as_float(), 18014398509481988.)
+    for n in [0, 1, 7, 8, 9, 127, 128, 129]:
+        var data = List[Float64]()
+        for i in range(n):
+            data.append(Float64(i - 10) / 7.)
+        var y = jj.Noun(data^).with_shape([1, n])
+        compare["numpy.mean of square"](y)
+        compare["numpy.sum of (times reflex)"](y)
+        compare["numpy.mean of numpy.square"](y)
+        compare["numpy.sum axis 0 of square"](y)
+    var mixed = jj.Noun(List[Float64]([
+        bitcast[DType.float64](UInt64(0x7ff8000000000001)),
+        bitcast[DType.float64](UInt64(0xfff0000000000042)),
+    ]))
+    compare["numpy.mean of (times reflex)"](mixed)
+    mixed.bool_values.append(True)
+    compare["numpy.sum of square"](mixed)
+    var maximum = jj.Noun(List[Int]([Int.MAX]))
+    compare_error["numpy.sum of square", False](maximum, maximum)
+    compare_error["numpy.sum of (times reflex)", False](maximum, maximum)
+    compare["numpy.sum of numpy.square"](maximum)
+
+
 def main() raises:
     check_float_bits()
     check_fallbacks()
     check_errors()
+    check_numpy_squares()
     print("PASS test_composed_folds: recursive reference, exact atom bits, fallbacks and errors")

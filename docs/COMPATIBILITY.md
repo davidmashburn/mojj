@@ -107,6 +107,19 @@ measures six phrases before and after matching across parentheses.
 Compilation reuses the selected code across inputs. Each call still reads
 its current data.
 
+### Squaring before a NumPy reduction
+
+`numpy.sum of square`, `numpy.sum of (times reflex)` and
+`numpy.sum of numpy.square` can feed each rounded square directly to
+the NumPy-compatible pairwise sum. The same applies to `numpy.mean`.
+These whole-array reductions accept Float64 arrays of any positive rank.
+They keep NumPy's grouping, which can give different low bits from Mojj's
+right-grouped `sum`. Conflicting NaN payloads trigger the original evaluation.
+
+Scalars, explicit axes and integer inputs use the written verbs. This
+distinction matters for integers. Mojj checks multiplication for overflow
+and `numpy.square` wraps.
+
 ### Adjacent pairs
 
 A sum of two-sample window means, as in `sum 2 mean prefix x`, reads

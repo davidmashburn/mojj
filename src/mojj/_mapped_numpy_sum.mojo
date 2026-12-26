@@ -5,13 +5,14 @@ from std.memory import bitcast
 
 from ._float64 import _rounded_intermediate
 from ._numpy_layout import _validate_float64
+from ._optimizer import _fold_map
 from ._pairwise_sum import _Float64Source
 from ._syntax import Kind, Syntax
 from .core import ScalarOp
 from .nouns import Noun
 from .numpy_reductions import _Sum
-from .numpy_unary import _Absolute, _Registry, _WordAbsolute
-from .scipy_entropy import Entr, _WordEntr
+from .numpy_unary import _Registry, _WordAbsolute, _WordSquare
+from .scipy_entropy import _WordEntr
 
 
 @fieldwise_init
@@ -22,13 +23,17 @@ struct _MappedValues[Op: ScalarOp, origin: Origin[mut=False]](_Float64Source):
         return _rounded_intermediate(Self.Op.apply(self.values[unsafe_offset=index]))
 
 
-comptime _MappedUnaryRegistry = _Registry[_WordAbsolute, _WordEntr]
+comptime _MappedUnaryRegistry = _Registry[_WordAbsolute, _WordEntr, _WordSquare]
 
 
 def _mapped_producer_index(ast: Syntax, index: Int) -> Int:
     var n = ast.nodes[index]
     var producer = ast.nodes[n.b]
-    return _MappedUnaryRegistry.index(ast.name_at(producer.position))
+    if _fold_map(ast, n.b) == Kind.SQUARE:
+        return _MappedUnaryRegistry.index(_WordSquare.describe())
+    if producer.kind == Kind.SCIENTIFIC_UNARY:
+        return _MappedUnaryRegistry.index(ast.name_at(producer.position))
+    return -1
 
 
 def _supports_mapped_numpy_sum(ast: Syntax, index: Int) -> Bool:
@@ -38,10 +43,7 @@ def _supports_mapped_numpy_sum(ast: Syntax, index: Int) -> Bool:
     var consumer = ast.nodes[n.a]
     if consumer.kind not in (Kind.NUMPY_SUM, Kind.NUMPY_MEAN) or consumer.a != 0:
         return False
-    var producer = ast.nodes[n.b]
-    if producer.kind != Kind.SCIENTIFIC_UNARY:
-        return False
-    return _MappedUnaryRegistry.index(ast.name_at(producer.position)) >= 0
+    return _mapped_producer_index(ast, index) >= 0
 
 
 @always_inline
@@ -54,7 +56,8 @@ def _conflicting_nan(x: Float64, result: UInt64) -> Bool:
 
 
 def _single_nan_payload[S: _Float64Source](source: S, count: Int, value: Float64) -> Bool:
-    # Nonnegative mapped values can only produce a NaN sum through NaN data.
+    # Squares and magnitudes are nonnegative. Entr is bounded above.
+    # None of these reductions can combine opposite infinities.
     # Every addition quiets NaNs. A different payload or sign can make operand
     # selection visible, requiring the original eager loop.
     var result = bitcast[DType.uint64](value)
@@ -73,10 +76,15 @@ def _single_nan_payload[S: _Float64Source](source: S, count: Int, value: Float64
 
 
 def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Optional[Float64]:
-    # Integral absolute values reduce in their own dtype through the ordinary verb.
+    # Integer maps have their own dtype and overflow rules.
     if y.is_scalar() or not y.is_float64():
         return None
-    _validate_float64(y)
+    # Primitive maps may ignore malformed inactive storage or fail during
+    # shape agreement. Replay the original path when validation fails.
+    try:
+        _validate_float64(y)
+    except:
+        return None
     var source = _MappedValues[Op, origin_of(y.float_values)](
         y.float_values.unsafe_ptr()
     )
@@ -88,7 +96,10 @@ def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Option
 
 
 def _mapped_numpy_sum[mean: Bool, producer_index: Int](y: Noun) raises -> Optional[Float64]:
-    comptime if producer_index == 0:
-        return _mapped_numpy_sum_kernel[mean, _Absolute](y)
+    comptime if producer_index == _MappedUnaryRegistry.index(_WordAbsolute.describe()):
+        return _mapped_numpy_sum_kernel[mean, _WordAbsolute.Op](y)
+    elif producer_index == _MappedUnaryRegistry.index(_WordEntr.describe()):
+        return _mapped_numpy_sum_kernel[mean, _WordEntr.Op](y)
     else:
-        return _mapped_numpy_sum_kernel[mean, Entr](y)
+        comptime assert producer_index == _MappedUnaryRegistry.index(_WordSquare.describe())
+        return _mapped_numpy_sum_kernel[mean, _WordSquare.Op](y)
