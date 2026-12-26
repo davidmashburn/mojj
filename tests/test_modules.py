@@ -58,6 +58,31 @@ class ModuleStateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "session commands are unavailable in a module"):
             submit(None, ":explain --definition energy", modules, modules.main, show=False)
 
+    def test_builtin_definition_view_uses_native_metadata(self):
+        submit = runpy.run_path(str(CLI))["submit"]
+        modules = Modules(ROOT)
+        expected = {
+            "sum": "plus insert", "mean": "sum divide #",
+            "sin": "1 bind circle", "cos": "2 bind circle", "dot": "sum . *",
+        }
+        output = io.StringIO()
+        with redirect_stdout(output):
+            for word in expected:
+                submit(None, ":explain --definition " + word, modules, modules.main)
+        self.assertEqual(output.getvalue().splitlines(),
+                         [f"{word} is {phrase}" for word, phrase in expected.items()])
+
+    def test_builtin_lookup_does_not_override_binding_ownership(self):
+        modules = Modules(ROOT)
+        lookup = Mock(return_value="plus insert")
+        modules.bind(modules.main, "sum", BindingKind.NOUN)
+        with self.assertRaisesRegex(ValueError, "no authored verb definition"):
+            modules.definition("sum", modules.main, lookup)
+        for word in ("missing", "numpy.sum"):
+            with self.assertRaisesRegex(ValueError, "no authored verb definition"):
+                modules.definition(word, modules.main, lookup)
+        lookup.assert_not_called()
+
     def test_parser_can_confirm_a_definition_without_a_repl_cell(self):
         submit = runpy.run_path(str(CLI))["submit"]
         modules = Modules(ROOT)

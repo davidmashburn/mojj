@@ -179,7 +179,7 @@ class Modules:
         else:
             self.verbs.pop(name, None)
 
-    def definition(self, reference, scope):
+    def definition(self, reference, scope, native_definition=None):
         """Read saved source, never resolve an authored body against newer bindings."""
         if not re.fullmatch(REFERENCE, reference):
             raise ValueError("expected a verb name after --definition")
@@ -190,6 +190,11 @@ class Modules:
             binding = imported.bindings.get(member) if imported else None
         else:
             binding = scope.bindings.get(reference)
+        if (binding is None and "." not in reference
+                and reference in _NATIVE_WORDS and native_definition is not None):
+            phrase = native_definition(reference)
+            if phrase:
+                return f"{reference} is {phrase}"
         if binding is None or binding.kind is not BindingKind.VERB or binding.definition is None:
             raise ValueError("no authored verb definition: " + reference)
         definition = binding.definition

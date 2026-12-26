@@ -103,7 +103,7 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
         option = phrase.split(maxsplit=1)[:1]
         if option == [DEFINITION_OPTION]:
             reference = phrase[len(DEFINITION_OPTION):].strip()
-            print(modules.definition(reference, scope), flush=True)
+            print(modules.definition(reference, scope, native_definition), flush=True)
             return
         folds = option == [FOLDS_OPTION]
         if folds:
@@ -370,23 +370,32 @@ def run_explanation(phrase, *options):
     return result.stdout
 
 
+def native_definition(word):
+    return run_explanation(word, DEFINITION_OPTION).strip()
+
+
 def parse_explanation(phrase):
     return {"source": phrase, **json.loads(run_explanation(phrase))}
 
 
 def explain(argv):
     parser = argparse.ArgumentParser(prog="mojj explain", description=(
-        "Parse one Mojj phrase and print source ranges or inspect a fold candidate."
+        "Show source ranges, a fold candidate or a built-in verb definition."
     ))
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--html", action="store_true", help="write a self-contained HTML view to stdout")
     output.add_argument(FOLDS_OPTION, action="store_true", help="describe a static fold candidate and its runtime guards")
+    output.add_argument(DEFINITION_OPTION, action="store_true", help="show a built-in derived verb definition")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--stdin", action="store_true", help="read the phrase from standard input")
     source.add_argument("phrase", nargs="?", help="one quoted Mojj phrase")
     args = parser.parse_args(argv)
     phrase = sys.stdin.buffer.read().decode("utf-8") if args.stdin else args.phrase
 
+    if args.definition:
+        modules = Modules(ROOT)
+        print(modules.definition(phrase.strip(), modules.main, native_definition))
+        return 0
     if args.folds:
         print(run_explanation(phrase, FOLDS_OPTION), end="")
         return 0
@@ -405,7 +414,7 @@ def main():
         return explain(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Read stdin when FILE is '-'; omit 'run FILE' for stdin or an interactive prompt. "
-        "Also: mojj explain [--html | --folds] (PHRASE | --stdin)."
+        "Also: mojj explain [--html | --folds | --definition] (PHRASE | --stdin)."
     ))
     parser.add_argument("--source-root", type=Path, help=(
         "directory containing imported NAME.mojj files; defaults to FILE's directory, "

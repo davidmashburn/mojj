@@ -64,7 +64,7 @@ test-scientific = "mojo run --fp-mode contract=off -I src tests/test_scientific.
 test-core = "mojo run -I src tests/test_core.mojo && mojo run --fp-mode contract=off -I src tests/test_core.mojo"
 test-incremental = "mojo run --fp-mode contract=off -I src tests/test_incremental.mojo"
 test-strings = "mojo run --fp-mode contract=off -I src tests/test_strings.mojo"
-test-syntax = "python3 tests/check_syntax.py && mojo run -I src tests/test_numeric_literals.mojo"
+test-syntax = "python3 tests/check_syntax.py && mojo run -I src tests/test_numeric_literals.mojo && mojo run -I src tests/test_derived_definitions.mojo"
 demo = "mojo run --fp-mode contract=off -I src examples/rms.mojo"
 strings-demo = "mojo run --fp-mode contract=off -I src examples/strings.mojo"
 package = "mkdir -p build && mojo precompile src/mojj -o build/mojj.mojoc && cp THIRD_PARTY_NOTICES.txt build/THIRD_PARTY_NOTICES.txt"

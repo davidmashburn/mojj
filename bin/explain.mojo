@@ -3,7 +3,7 @@ from std.collections import List
 from std.sys import argv, exit, stderr
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
-from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, parse
+from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
 
 
 def token_role(part: Part) raises -> String:
@@ -99,6 +99,9 @@ def main() raises:
     with open("/dev/stdin", "r") as stream:
         source = stream.read()
     var args = argv()
+    if len(args) == 2 and args[1] == "--definition":
+        print(derived_definition(source))
+        return
     var checking = len(args) == 4 and args[1] == "--check-binding"
     var syntax = parse(source^, session=True, trace=not checking)
     if syntax.error:

@@ -14,6 +14,29 @@ CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
 
 class ExplainTest(unittest.TestCase):
+    def test_builtin_definition(self):
+        for args, source in [(["sum"], None), (["--stdin"], " sum\n")]:
+            result = subprocess.run(
+                [CLI, "explain", "--definition", *args], input=source,
+                text=True, capture_output=True, check=True, timeout=60,
+            )
+            self.assertEqual(result.stdout, "sum is plus insert\n")
+
+    def test_definition_requires_one_known_name_and_its_own_output_mode(self):
+        for args, message in [
+            (["sum of square"], "expected a verb name"),
+            (["square"], "no authored verb definition"),
+            (["--folds", "sum"], "not allowed"),
+            (["--html", "sum"], "not allowed"),
+        ]:
+            result = subprocess.run(
+                [CLI, "explain", "--definition", *args],
+                text=True, capture_output=True, timeout=60,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn(message, result.stderr)
+
     def folds(self, source):
         return subprocess.run(
             [CLI, "explain", "--folds", "--stdin"], input=source,

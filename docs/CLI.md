@@ -127,8 +127,29 @@ measures.energy is total of squared
 The first line keeps the helper names from the definition. The second shows
 what they meant when the verb was defined. Redefining a helper later leaves
 both lines unchanged. Asking about the helper itself shows its current
-definition. This session command accepts one local or imported verb name.
-It doesn't evaluate the verb or read the module again.
+definition. Inspection doesn't evaluate the verb or read the module again.
+
+You can also open five built-in verbs one level at a time. Try
+`:explain --definition mean` in a session, or run these commands directly.
+
+```console
+$ bin/mojj explain --definition mean
+mean is sum divide #
+$ bin/mojj explain --definition sum
+sum is plus insert
+```
+
+For one input, `mean` divides the sum by the number of items. `sum`
+inserts addition between the items. The same command shows `dot`, `sin`
+and `cos`. The symbols `#` in `mean` and `*` in `dot` can each take one or
+two arguments. Their English counterparts `tally` and `times` each name
+just one of those roles. For example, replacing `#` with `tally` would
+lose the two-argument form of `mean`.
+
+The parser builds these expressions directly. The syntax tests compare
+each displayed phrase with that tree, including argument roles and error
+targets. A word like `square` has no entry here. Its integer overflow
+message differs from the one for `times reflex`.
 
 ### Inspect a mapped sum or mean
 

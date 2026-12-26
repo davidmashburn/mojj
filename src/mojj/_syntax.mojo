@@ -365,6 +365,33 @@ struct WrittenGroup(ImplicitlyCopyable):
         self.end = end
 
 
+@fieldwise_init
+struct _DerivedDefinition(ImplicitlyCopyable):
+    var word: StringSlice[ImmStaticOrigin]
+    var phrase: StringSlice[ImmStaticOrigin]
+
+
+# Inspectable ordinary phrases, checked against the fast constructors in
+# test_derived_definitions.mojo. Shared spellings preserve argument roles:
+# English tally and times would specialize # and * differently.
+comptime _DERIVED_DEFINITIONS = List[_DerivedDefinition]([
+    _DerivedDefinition("sum", "plus insert"),
+    _DerivedDefinition("mean", "sum divide #"),
+    _DerivedDefinition("sin", "1 bind circle"),
+    _DerivedDefinition("cos", "2 bind circle"),
+    _DerivedDefinition("dot", "sum . *"),
+])
+
+
+def derived_definition(word: String) -> String:
+    """Return the ordinary phrase for a built-in derived word, or empty."""
+    comptime for slot in range(len(_DERIVED_DEFINITIONS)):
+        comptime entry = _DERIVED_DEFINITIONS[slot]
+        if word == entry.word:
+            return String(entry.phrase)
+    return ""
+
+
 struct _AuthoredModifier:
     var name: String
     var nodes: List[Node]
