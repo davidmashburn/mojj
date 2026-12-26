@@ -2,6 +2,10 @@
 
 A minimum is meaningful once we fix what a definition may use. If a single primitive can interpret an encoded Mojj program, a count of one hides the whole language inside it. For each candidate below, count the supplied operations, give an executable derivation, and identify what breaks when an operation is removed. Readability then decides which derived words a programmer should see. [Counting rules](PRIMITIVE-BASIS-COUNTING.md) fix how literals, wiring, modifiers such as `insert`, and host code are billed, and what it means for a derivation to match a word, including dtype and error diagnostics.
 
+## How small can an encoded computational basis be?
+
+Two combinators suffice for an executable slice. The [constructive trial](../tests/trials/primitive-basis/constructive/README.md) builds NAND, shape, tally, ravel, axis-reversing transpose and checked Int64 increment from S, K and application. It generates transpose indices from dimensions and checks overflow from atom bits. The price is a different representation and unrestricted expression expansion in the mathematical model. The [fixed inline bound](#how-much-can-fixed-inline-substitution-remove) applies only when replacements must fit every existing parser context.
+
 ## Boolean truth functions
 
 On inputs already known to be bits, **integer less-than and the constant one suffice to derive every Boolean truth function**. No additional Boolean gate is required if the language already has that comparison, admits bits as 0 and 1, and can select, reuse and compose inputs.

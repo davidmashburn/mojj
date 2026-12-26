@@ -1,0 +1,74 @@
+# Curried definitions, application associates to the left. Only S and K
+# are built in. Self-application supplies recursion without recursive names.
+unroll f x = f (x x)
+fix f = unroll f (unroll f)
+true = K
+false a b = b
+nand a b = a (b false true) true
+not a = nand a a
+
+# Scott lists choose between an empty result and a head/tail handler.
+nil empty step = empty
+cons x xs empty step = step x xs
+single x = cons x nil
+first x xs = x
+rest x xs = xs
+head xs = xs nil first
+tail xs = xs nil rest
+foldStep recur f z x xs = f x (recur f z xs)
+foldBody recur f z xs = xs z (foldStep recur f z)
+fold = fix foldBody
+append xs ys = fold cons ys xs
+snoc x xs = append xs (single x)
+reverse = fold snoc nil
+mapStep f x xs = cons (f x) xs
+map f = fold (mapStep f) nil
+concat = fold append nil
+
+# Naturals are lists of true. Repeated tail gives zero-based lookup.
+zero = nil
+succ = cons true
+one = succ zero
+ignoreThen f ignored x = f x
+length = fold (ignoreThen succ) zero
+times n m = fold (ignoreThen (append m)) zero n
+enumerateStep ignored xs = cons zero (map succ xs)
+iota = fold enumerateStep nil
+at xs n = head (fold (ignoreThen tail) xs n)
+
+# Construct Int atoms from extents, least significant bit first.
+twice f x = f (f x)
+double xs = append xs xs
+quadruple = twice double
+zeros = quadruple (quadruple (quadruple (single false)))
+carry recur bit bits = cons (not bit) (bit (recur bits) bits)
+incBody recur bits = bits nil (carry recur)
+inc = fix incBody
+intBits = fold (ignoreThen inc) zeros
+
+# Noun representation and whole-noun operations. Int has tag zero.
+noun tag dims atoms use = use tag dims atoms
+shapeOf tag dims atoms = noun zero (single (length dims)) (map intBits dims)
+tallyOf tag dims atoms = noun zero nil (single (intBits (dims one first)))
+ravelOf tag dims atoms = noun tag (single (length atoms)) atoms
+shape y = y shapeOf
+tally y = y tallyOf
+ravel y = y ravelOf
+
+# Extend a prefix p with digit j in radix d, visiting j on the outside.
+extend d j p = append (times p d) j
+block d prefixes j = map (extend d j) prefixes
+axis d prefixes = concat (map (block d prefixes) (iota d))
+offsets dims = fold axis (single zero) (reverse dims)
+transposeOf tag dims atoms = noun tag (reverse dims) (map (at atoms) (offsets dims))
+transpose y = y transposeOf
+
+# Int64 increment returns [] on overflow or [result] on success.
+# The only failing pattern is 63 low ones followed by a zero sign bit.
+never x xs = false
+maxBody recur bit bits = bits (not bit) (bit recur never)
+isMax bits = bits false (fix maxBody)
+or a b = a true b
+overflow atom later = or (isMax atom) later
+checked tag dims atoms = (fold overflow false atoms) nil (single (noun tag dims (map inc atoms)))
+increment y = y checked

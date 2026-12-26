@@ -1,0 +1,109 @@
+"""Bracket abstraction and lazy graph reduction for the constructive trial."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+S, K = "S", "K"
+IDENTITY = ((S, K), K)
+OBSERVATION_LIMIT = 1_000_000
+
+
+def parse(source):
+    """Build a left-associated tree of names and binary applications."""
+    stack = []
+    term = None
+    for token in source.replace("(", " ( ").replace(")", " ) ").split():
+        if token == "(":
+            stack.append(term)
+            term = None
+            continue
+        if token == ")":
+            if term is None or not stack:
+                raise ValueError(source)
+            term, token = stack.pop(), term
+        term = token if term is None else (term, token)
+    if stack or term is None:
+        raise ValueError(source)
+    return term
+
+
+def abstract(name, tree):
+    """Eliminate one binder, before linking any previously defined names."""
+    if tree == name:
+        return IDENTITY
+    if isinstance(tree, str):
+        return (K, tree)
+    left, right = tree
+    f = abstract(name, left)
+    g = abstract(name, right)
+    if f[0] == K and g[0] == K:
+        return (K, tree)
+    return ((S, f), g)
+
+
+@dataclass(slots=True, eq=False)
+class App:
+    function: object
+    argument: object
+    reduced: object = None
+
+
+def apply(term, *args):
+    for arg in args:
+        term = App(term, arg)
+    return term
+
+
+def compile_words(path: Path):
+    words = {S: S, K: K}
+
+    def link(tree):
+        if isinstance(tree, str):
+            return words[tree]
+        return App(link(tree[0]), link(tree[1]))
+
+    for line in path.read_text().splitlines():
+        line = line.partition("#")[0].strip()
+        if not line:
+            continue
+        signature, body = line.split("=")
+        name, *parameters = signature.split()
+        if name in words or len(set(parameters)) != len(parameters):
+            raise ValueError(signature)
+        tree = parse(body)
+        for parameter in reversed(parameters):
+            tree = abstract(parameter, tree)
+        words[name] = link(tree)
+    return words
+
+
+def observe(term, *probes):
+    """Reduce to a probe head, returning its unevaluated arguments.
+
+    Probes are fresh inert symbols introduced only by the output decoder.
+    Cache each saturated redex, so both uses of x in S share its work.
+    """
+    node = apply(term, *probes)
+    spine = []
+    for _ in range(OBSERVATION_LIMIT):
+        if isinstance(node, App):
+            if node.reduced is not None:
+                node = node.reduced
+            else:
+                spine.append(node)
+                node = node.function
+        elif node == K and len(spine) >= 2:
+            x = spine.pop().argument
+            redex = spine.pop()
+            redex.reduced = node = x
+        elif node == S and len(spine) >= 3:
+            f = spine.pop().argument
+            g = spine.pop().argument
+            redex = spine.pop()
+            x = redex.argument
+            redex.reduced = node = apply(f, x, App(g, x))
+        elif node in probes:
+            return node, [app.argument for app in reversed(spine)]
+        else:
+            raise ValueError("expected an encoded value")
+    raise RuntimeError("SK observation exceeded the trial step budget")
