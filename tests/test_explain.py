@@ -73,6 +73,61 @@ class ExplainTest(unittest.TestCase):
         self.assertEqual(self.folds("mean square halve (A - B)"),
                          self.folds("mean of square of halve of minus"))
 
+    def test_fold_beneath_nonfolding_noun_application(self):
+        output = self.folds("sqrt mean square halve A")
+        self.assertEqual(output, "Nested application 1 at `mean`\n" +
+                         self.folds("mean of square of halve"))
+        self.assertEqual(output.count("Possible implementation"), 1)
+        self.assertNotIn("Apply the outer verb", output)
+
+    def test_fold_nested_composed_verb_anchors_its_outer_verb(self):
+        self.assertEqual(self.folds("sqrt (mean of square of halve) A"),
+                         "Nested application 1 at `mean`\n" +
+                         self.folds("mean of square of halve"))
+        self.assertEqual(self.folds("sqrt (abs of mean of square) A"),
+                         "Nested application 1 at `abs`\n" +
+                         self.folds("abs of mean of square"))
+
+    def test_fold_in_separate_noun_operands(self):
+        output = self.folds("(mean square A) plus (sum halve B)")
+        self.assertEqual(output, "Nested application 1 at `mean`\n" +
+                         self.folds("mean of square") +
+                         "Nested application 2 at `sum`\n" +
+                         self.folds("sum of halve"))
+
+    def test_fold_root_candidate_keeps_single_plan_output(self):
+        self.assertEqual(self.folds("sum square (iota mean square A)"),
+                         self.folds("sum of square"))
+
+    def test_fold_nested_dyadic_candidate_keeps_input_guard(self):
+        output = self.folds("sqrt mean square halve (A minus B)")
+        self.assertEqual(output, "Nested application 1 at `mean`\n" +
+                         self.folds("mean of square of halve of minus"))
+        self.assertIn("left Float64 vector and a right Float64 scalar", output)
+
+    def test_fold_nested_search_preserves_call_arity(self):
+        for source in ("sqrt (sum of square of minus) A",
+                       "sqrt (A (sum of (plus reflex)) B)"):
+            with self.subTest(source=source):
+                output = self.folds(source)
+                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertNotIn("Possible implementation", output)
+
+    def test_fold_nested_search_does_not_descend_into_verbs(self):
+        for source in ("sqrt of mean of square rank 0",
+                       "sqrt ((mean of square) rank 0) A",
+                       "sqrt (identity plus (mean of square)) A",
+                       "sqrt (mean atop square) A"):
+            with self.subTest(source=source):
+                output = self.folds(source)
+                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertNotIn("Possible implementation", output)
+
+    def test_fold_nested_search_can_inspect_rank_input(self):
+        output = self.folds("(identity rank 0) (mean square A)")
+        self.assertEqual(output, "Nested application 1 at `mean`\n" +
+                         self.folds("mean of square"))
+
     def test_fold_map_labels_and_outer_execution_order(self):
         for source, label in (
             ("sum of (plus reflex)", "double (value + value)"),

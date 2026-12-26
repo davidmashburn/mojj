@@ -173,9 +173,17 @@ import measures
 
 The session prints the expanded definition before the possible implementation.
 Both commands use the compiler’s selection rules without evaluating data.
-They check the root of the phrase, including a verb applied to nouns.
-A missing match leaves open whether a smaller expression qualifies.
-Use plain `:explain` for the source ranges.
+They show the outermost match first. If the root has no match, they check
+independently evaluated noun operands. For example, try
+
+```sh
+bin/mojj explain --folds 'sqrt mean square halve A'
+```
+
+The nested plan starts at `mean`. It halves each value, squares it and
+computes the mean. The separate `sqrt` call stays outside that plan.
+The inspector stops at the first match on each branch and doesn't search
+inside verb combinators such as `rank`. Use plain `:explain` for source ranges.
 
 ## Continue a sentence on the next line
 
