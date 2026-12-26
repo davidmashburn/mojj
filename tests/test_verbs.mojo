@@ -1,6 +1,8 @@
 from std.collections import List
 from std.math import inf, isnan
+from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
+from test_reference_expr import same
 
 from mojj.nouns import (
     Noun,
@@ -269,10 +271,28 @@ def test_provider_bindings_and_constants() raises:
     assert_equal(Constant[7].monad(Noun(0)).as_int(), 7)
 
 
+def test_numeric_reflex_definitions() raises:
+    # Two full SIMD groups, then a scalar tail. Include both kinds of NaN.
+    var values = List[Float64]([
+        -0.0, 0.0, -2.5, bitcast[DType.float64](UInt64(0x7ff8000000001234)),
+        inf[DType.float64](), -1.5, 1.0e-200, 1.0e200,
+        bitcast[DType.float64](UInt64(0xfff0000000005678)),
+    ])
+    for y in [
+        Noun(True), Noun(-3), Noun(-0.0),
+        Noun(List[Bool]([True, False, True])),
+        Noun(List[Int]([3, -4, 0, 2])).with_shape(List[Int]([2, 2])),
+        Noun(List[Float64]()).with_shape(List[Int]([0, 2])),
+        Noun(values).with_shape(List[Int]([3, 3])),
+    ]:
+        same(Squared.monad(y), Times.dyad(y, y))
+        same(Doubled.monad(y), Plus.dyad(y, y))
+
+
 def test_exact_overflow_and_unsupported_valences() raises:
-    with assert_raises(contains="Int overflow"):
+    with assert_raises(contains="Int overflow in square"):
         _ = Squared.monad(Noun(Int.MAX))
-    with assert_raises(contains="Int overflow"):
+    with assert_raises(contains="Int overflow in double"):
         _ = Doubled.monad(Noun(Int.MAX))
     assert_int_scalar(Insert[Plus].dyad(Noun(1), Noun(2)), 3)
     with assert_raises(contains="BindLeft dyad is unsupported"):
@@ -296,6 +316,8 @@ def main() raises:
     test_atop_vs_compose_and_bound_ranks()
     groups += 1
     test_provider_bindings_and_constants()
+    groups += 1
+    test_numeric_reflex_definitions()
     groups += 1
     test_exact_overflow_and_unsupported_valences()
     groups += 1

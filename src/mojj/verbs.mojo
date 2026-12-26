@@ -58,8 +58,98 @@ def _map_float64_vector[Op: Verb](values: List[Float64]) raises -> Noun:
     return Noun.from_owned_float64(result^)
 
 
-struct Plus(Verb):
+trait _NumericDyad(Verb):
+    """A checked integer dyad with the corresponding Float64 scalar kernel."""
+
+    @staticmethod
+    def _int_dyad(left: Int, right: Int, operation: String) raises -> Int:
+        ...
+
+
+def _numeric_dyad[Op: _NumericDyad](
+    x: Noun, y: Noun, context: String, operation: String,
+) raises -> Noun:
+    """Scalar extension and checked arithmetic shared by numeric dyads."""
+    _require_numeric(x, context)
+    _require_numeric(y, context)
+    var output_length = agreement_length(x, y)
+    if _is_integer_numeric(x.dtype) and _is_integer_numeric(y.dtype):
+        if x.is_scalar() and y.is_scalar():
+            return Noun(Op._int_dyad(_numeric_int(x), _numeric_int(y), operation))
+        var result = List[Int](length=output_length, fill=0)
+        for index in range(output_length):
+            result[index] = Op._int_dyad(
+                _numeric_int(agreed_atom(x, y, index)),
+                _numeric_int(agreed_atom(y, x, index)),
+                operation,
+            )
+        return _dyad_shape(Noun(result), x, y)
+    if x.is_scalar() and y.is_scalar():
+        return Noun(Op.float64_dyad(x.as_float(), y.as_float()))
+    var result = List[Float64](length=output_length, fill=0.0)
+    for index in range(output_length):
+        result[index] = Op.float64_dyad(
+            agreed_atom(x, y, index).as_float(),
+            agreed_atom(y, x, index).as_float(),
+        )
+    return _dyad_shape(Noun(result), x, y)
+
+
+struct _NumericReflex[
+    Op: _NumericDyad, context: StringLiteral, operation: StringLiteral,
+]:
+    @staticmethod
+    def monad(y: Noun) raises -> Noun:
+        """Derive ``Op reflex`` from the same scalar kernels as ``Op.dyad``.
+
+        The derived word supplies its diagnostic name; traversal, Bool promotion,
+        and shape restoration are shared. Float64 lanes apply the same scalar
+        dyad independently, retaining SIMD traversal without scalar Nouns.
+        """
+        _require_numeric(y, Self.context)
+        if _is_integer_numeric(y.dtype):
+            if y.is_scalar():
+                var value = _numeric_int(y)
+                return Noun(Self.Op._int_dyad(value, value, String(Self.operation)))
+            var result = List[Int](length=y.length(), fill=0)
+            for index in range(y.length()):
+                var value = _numeric_int(y.at(index))
+                result[index] = Self.Op._int_dyad(value, value, String(Self.operation))
+            return _monad_shape(Noun(result), y)
+        if y.is_scalar():
+            var value = y.as_float()
+            return Noun(Self.Op.float64_dyad(value, value))
+        comptime width = 4
+        var length = y.length()
+        var result = List[Float64](length=length, fill=0.0)
+        var source = y.float_values.unsafe_ptr()
+        var target = result.unsafe_ptr()
+        var index = 0
+        var vector_end = length - length % width
+        while index < vector_end:
+            var values = source.unsafe_load[width=width](index)
+            var mapped = SIMD[DType.float64, width]()
+            comptime for lane in range(width):
+                mapped[lane] = Self.Op.float64_dyad(values[lane], values[lane])
+            target.unsafe_store[width=width](index, mapped)
+            index += width
+        while index < length:
+            var value = source[unsafe_offset=index]
+            target[unsafe_offset=index] = Self.Op.float64_dyad(value, value)
+            index += 1
+        return _monad_shape(Noun.from_owned_float64(result^), y)
+
+    @staticmethod
+    def float64_monad(value: Float64) raises -> Float64:
+        return Self.Op.float64_dyad(value, value)
+
+
+struct Plus(_NumericDyad):
     """Conjugate/plus: identity as a monad and checked addition as a dyad."""
+
+    @staticmethod
+    def _int_dyad(left: Int, right: Int, operation: String) raises -> Int:
+        return _checked_add(left, right, operation)
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:
@@ -68,28 +158,7 @@ struct Plus(Verb):
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
-        _require_numeric(x, "Plus dyad")
-        _require_numeric(y, "Plus dyad")
-        var output_length = agreement_length(x, y)
-        if _is_integer_numeric(x.dtype) and _is_integer_numeric(y.dtype):
-            if x.rank == SCALAR_RANK and y.rank == SCALAR_RANK:
-                return Noun(_checked_add(_numeric_int(x), _numeric_int(y), "addition"))
-            var result = List[Int](length=output_length, fill=0)
-            for index in range(output_length):
-                result[index] = _checked_add(
-                    _numeric_int(agreed_atom(x, y, index)),
-                    _numeric_int(agreed_atom(y, x, index)),
-                    "addition",
-                )
-            return _dyad_shape(Noun(result), x, y)
-        if x.rank == SCALAR_RANK and y.rank == SCALAR_RANK:
-            return Noun(x.as_float() + y.as_float())
-        var float_result = List[Float64](length=output_length, fill=0.0)
-        for index in range(output_length):
-            float_result[index] = (
-                agreed_atom(x, y, index).as_float() + agreed_atom(y, x, index).as_float()
-            )
-        return _dyad_shape(Noun(float_result), x, y)
+        return _numeric_dyad[Self](x, y, "Plus dyad", "addition")
 
     @staticmethod
     def describe() -> String:
@@ -132,8 +201,12 @@ struct Plus(Verb):
         return left + right
 
 
-struct Minus(Verb):
+struct Minus(_NumericDyad):
     """Negate as a monad and checked subtraction as a dyad."""
+
+    @staticmethod
+    def _int_dyad(left: Int, right: Int, operation: String) raises -> Int:
+        return _checked_sub(left, right, operation)
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:
@@ -151,28 +224,7 @@ struct Minus(Verb):
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
-        _require_numeric(x, "Minus dyad")
-        _require_numeric(y, "Minus dyad")
-        var output_length = agreement_length(x, y)
-        if _is_integer_numeric(x.dtype) and _is_integer_numeric(y.dtype):
-            if x.rank == SCALAR_RANK and y.rank == SCALAR_RANK:
-                return Noun(_checked_sub(_numeric_int(x), _numeric_int(y), "subtraction"))
-            var result = List[Int](length=output_length, fill=0)
-            for index in range(output_length):
-                result[index] = _checked_sub(
-                    _numeric_int(agreed_atom(x, y, index)),
-                    _numeric_int(agreed_atom(y, x, index)),
-                    "subtraction",
-                )
-            return _dyad_shape(Noun(result), x, y)
-        if x.rank == SCALAR_RANK and y.rank == SCALAR_RANK:
-            return Noun(x.as_float() - y.as_float())
-        var float_result = List[Float64](length=output_length, fill=0.0)
-        for index in range(output_length):
-            float_result[index] = (
-                agreed_atom(x, y, index).as_float() - agreed_atom(y, x, index).as_float()
-            )
-        return _dyad_shape(Noun(float_result), x, y)
+        return _numeric_dyad[Self](x, y, "Minus dyad", "subtraction")
 
     @staticmethod
     def describe() -> String:
@@ -215,8 +267,12 @@ struct Minus(Verb):
         return left - right
 
 
-struct Times(Verb):
+struct Times(_NumericDyad):
     """Signum as a monad and checked multiplication as a dyad."""
+
+    @staticmethod
+    def _int_dyad(left: Int, right: Int, operation: String) raises -> Int:
+        return _checked_mul(left, right, operation)
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:
@@ -250,28 +306,7 @@ struct Times(Verb):
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
-        _require_numeric(x, "Times dyad")
-        _require_numeric(y, "Times dyad")
-        var output_length = agreement_length(x, y)
-        if _is_integer_numeric(x.dtype) and _is_integer_numeric(y.dtype):
-            if x.rank == SCALAR_RANK and y.rank == SCALAR_RANK:
-                return Noun(_checked_mul(_numeric_int(x), _numeric_int(y), "multiplication"))
-            var result = List[Int](length=output_length, fill=0)
-            for index in range(output_length):
-                result[index] = _checked_mul(
-                    _numeric_int(agreed_atom(x, y, index)),
-                    _numeric_int(agreed_atom(y, x, index)),
-                    "multiplication",
-                )
-            return _dyad_shape(Noun(result), x, y)
-        if x.rank == SCALAR_RANK and y.rank == SCALAR_RANK:
-            return Noun(x.as_float() * y.as_float())
-        var float_result = List[Float64](length=output_length, fill=0.0)
-        for index in range(output_length):
-            float_result[index] = (
-                agreed_atom(x, y, index).as_float() * agreed_atom(y, x, index).as_float()
-            )
-        return _dyad_shape(Noun(float_result), x, y)
+        return _numeric_dyad[Self](x, y, "Times dyad", "multiplication")
 
     @staticmethod
     def describe() -> String:
@@ -391,21 +426,11 @@ struct Divide(Verb):
 struct Squared(Verb):
     """Square as a monad and Boolean NAND as a dyad."""
 
+    comptime Definition = _NumericReflex[Times, "Squared monad", "square"]
+
     @staticmethod
     def monad(y: Noun) raises -> Noun:
-        _require_numeric(y, "Squared monad")
-        if y.rank == SCALAR_RANK:
-            if _is_integer_numeric(y.dtype):
-                var value = _numeric_int(y)
-                return Noun(_checked_mul(value, value, "square"))
-            return Noun(y.as_float() * y.as_float())
-        if _is_integer_numeric(y.dtype):
-            var result = List[Int](length=y.length(), fill=0)
-            for index in range(y.length()):
-                var value = _numeric_int(y.at(index))
-                result[index] = _checked_mul(value, value, "square")
-            return _monad_shape(Noun(result), y)
-        return _monad_shape(_map_float64_vector[Squared](y.float_values), y)
+        return Self.Definition.monad(y)
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
@@ -437,42 +462,17 @@ struct Squared(Verb):
 
     @staticmethod
     def float64_monad(value: Float64) raises -> Float64:
-        return value * value
+        return Self.Definition.float64_monad(value)
 
 
 struct Doubled(Verb):
     """Double as a monad and Boolean NOR as a dyad."""
 
+    comptime Definition = _NumericReflex[Plus, "Doubled monad", "double"]
+
     @staticmethod
     def monad(y: Noun) raises -> Noun:
-        _require_numeric(y, "Doubled monad")
-        if y.rank == SCALAR_RANK:
-            if _is_integer_numeric(y.dtype):
-                var value = _numeric_int(y)
-                return Noun(_checked_add(value, value, "double"))
-            return Noun(y.as_float() + y.as_float())
-        if _is_integer_numeric(y.dtype):
-            var result = List[Int](length=y.length(), fill=0)
-            for index in range(y.length()):
-                var value = _numeric_int(y.at(index))
-                result[index] = _checked_add(value, value, "double")
-            return _monad_shape(Noun(result), y)
-        comptime width = 4
-        var length = len(y.float_values)
-        var result = List[Float64](length=length, fill=0.0)
-        var source = y.float_values.unsafe_ptr()
-        var target = result.unsafe_ptr()
-        var index = 0
-        var vector_end = length - length % width
-        while index < vector_end:
-            var values = source.unsafe_load[width=width](index)
-            target.unsafe_store[width=width](index, values + values)
-            index += width
-        while index < length:
-            var value = source[unsafe_offset=index]
-            target[unsafe_offset=index] = value + value
-            index += 1
-        return _monad_shape(Noun.from_owned_float64(result^), y)
+        return Self.Definition.monad(y)
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
@@ -504,7 +504,7 @@ struct Doubled(Verb):
 
     @staticmethod
     def float64_monad(value: Float64) raises -> Float64:
-        return value + value
+        return Self.Definition.float64_monad(value)
 
 
 struct Root(Verb):

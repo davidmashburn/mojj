@@ -90,7 +90,21 @@ A valid dense noun can be unpacked into its dtype, dimensions, and row-major ato
 
 ### Arithmetic with repeated arguments
 
-On successful scalar inputs, the native square and double monads use the same arithmetic as `times reflex` and `plus reflex`. With two arguments, the corresponding glyphs `*:` and `+:` implement `nand` and `nor` respectively. On integer overflow the implementations report the operation name, so substituting the phrases directly changes an observable diagnostic. Monadic `increment` matches `plus bind 1` on successful scalar and vector inputs, but its integer overflow diagnostic names `increment`, whereas the phrase reports `addition`. [Increment example](../tests/trials/primitive-basis/increment.mojj) Halving coerces to Float64 and multiplies by 0.5. Dyadic minimum and maximum also have dtype and comparison rules: in the Float64 case a strict comparison selects the left value, otherwise the right value wins, including ties and unordered comparisons. The familiar min/max formula using the sum and absolute difference can overflow even for two equal maximum integers. [Arithmetic examples](../tests/trials/primitive-basis/arithmetic.mojj) · [Native extrema](../src/mojj/real_verbs.mojo)
+Read `square` as `times reflex` and `double` as `plus reflex`. Each
+uses its argument on both sides of the dyad. The [native definitions](../src/mojj/verbs.mojo)
+supply `Times` or `Plus` to the same traversal. It applies the dyad's
+checked integer or Float64 operation to each atom and restores the input
+shape. For example, doubling a Bool produces an Int. The Float64 loop can
+process four atoms at once.
+
+The names still matter. Integer overflow reports `square` or `double`,
+where the expanded phrases report `multiplication` or `addition`.
+With two arguments the glyphs `*:` and `+:` mean `nand` and `nor`.
+Sharing the arithmetic leaves these public verbs, their ranks and their
+derivative rules intact. The fixed-substitution count below still includes
+the distinct behaviors.
+
+Monadic `increment` matches `plus bind 1` on successful scalar and vector inputs, but its integer overflow diagnostic names `increment`, whereas the phrase reports `addition`. [Increment example](../tests/trials/primitive-basis/increment.mojj) Halving coerces to Float64 and multiplies by 0.5. Dyadic minimum and maximum also have dtype and comparison rules: in the Float64 case a strict comparison selects the left value, otherwise the right value wins, including ties and unordered comparisons. The familiar min/max formula using the sum and absolute difference can overflow even for two equal maximum integers. [Arithmetic examples](../tests/trials/primitive-basis/arithmetic.mojj) · [Native extrema](../src/mojj/real_verbs.mojo)
 
 ## How much can fixed inline substitution remove?
 
