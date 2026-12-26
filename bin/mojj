@@ -18,6 +18,7 @@ from mojj_prompt import expand_verbs, with_modifiers
 from mojj_worklist import ASSIGN, REFERENCE, VISIT, lower_visit
 
 ROOT = Path(__file__).resolve().parents[1]
+FOLDS_OPTION = "--folds"
 DONE = "__MOJJ_REPL_DONE__"
 OK = "__MOJJ_REPL_OK__"
 ERROR = "__MOJJ_REPL_ERROR__"
@@ -83,9 +84,20 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
     if sentence.startswith(":explain "):
         if not show:
             raise ValueError("session commands are unavailable in a module")
-        phrase = expand_verbs(modules.qualify(sentence[len(":explain "):], scope), modules.verbs)
-        result = modules.explanation(parse_explanation(with_modifiers(phrase, modules.modifiers)))
-        print(json.dumps(result), flush=True)
+        phrase = sentence[len(":explain "):].lstrip()
+        folds = phrase.split(maxsplit=1)[:1] == [FOLDS_OPTION]
+        if folds:
+            phrase = phrase[len(FOLDS_OPTION):].lstrip()
+            if not phrase:
+                raise ValueError("expected a phrase after " + FOLDS_OPTION)
+        expanded = expand_verbs(modules.qualify(phrase, scope), modules.verbs)
+        source = with_modifiers(expanded, modules.modifiers)
+        if folds:
+            details = run_explanation(source, FOLDS_OPTION)
+            print(modules.humanize(source), flush=True)
+            print(modules.humanize(details), end="", flush=True)
+        else:
+            print(json.dumps(modules.explanation(parse_explanation(source))), flush=True)
         return
     verbs, frontier, modifiers = modules.verbs, modules.frontier, modules.modifiers
     if sentence.split(maxsplit=1)[:1] == ["modifier"]:
@@ -292,27 +304,36 @@ def explain_parser():
     return binary
 
 
-def parse_explanation(phrase):
+def run_explanation(phrase, *options):
     result = subprocess.run(
-        [explain_parser()],
+        [explain_parser(), *options],
         cwd=ROOT, input=phrase, capture_output=True, text=True,
     )
     if result.returncode:
         raise ValueError(result.stderr.rstrip())
-    return {"source": phrase, **json.loads(result.stdout)}
+    return result.stdout
+
+
+def parse_explanation(phrase):
+    return {"source": phrase, **json.loads(run_explanation(phrase))}
 
 
 def explain(argv):
     parser = argparse.ArgumentParser(prog="mojj explain", description=(
-        "Parse one Mojj phrase and print its source ranges as JSON or standalone HTML."
+        "Parse one Mojj phrase and print source ranges or inspect a fold candidate."
     ))
-    parser.add_argument("--html", action="store_true", help="write a self-contained HTML view to stdout")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--html", action="store_true", help="write a self-contained HTML view to stdout")
+    output.add_argument(FOLDS_OPTION, action="store_true", help="describe a static fold candidate and its runtime guards")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--stdin", action="store_true", help="read the phrase from standard input")
     source.add_argument("phrase", nargs="?", help="one quoted Mojj phrase")
     args = parser.parse_args(argv)
     phrase = sys.stdin.buffer.read().decode("utf-8") if args.stdin else args.phrase
 
+    if args.folds:
+        print(run_explanation(phrase, FOLDS_OPTION), end="")
+        return 0
     ranges = parse_explanation(phrase)
     if args.html:
         from mojj_explain_html import render_html
@@ -328,7 +349,7 @@ def main():
         return explain(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Read stdin when FILE is '-'; omit 'run FILE' for stdin or an interactive prompt. "
-        "Also: mojj explain [--html] (PHRASE | --stdin)."
+        "Also: mojj explain [--html | --folds] (PHRASE | --stdin)."
     ))
     parser.add_argument("--source-root", type=Path, help=(
         "directory containing imported NAME.mojj files; defaults to FILE's directory, "

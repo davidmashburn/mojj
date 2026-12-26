@@ -53,6 +53,8 @@ See [the command-line guide](docs/CLI.md) for assignment, multiline input, scrip
 
 The [measurements example](examples/declarative/README.md) builds up to variance in nine short definitions. Read `centeredEnergy is energy of centered` from right to left. Subtract the average, then sum the squares.
 
+To [inspect a possible implementation](docs/CLI.md#inspect-a-mapped-sum-or-mean), run `bin/mojj explain --folds 'sqrt of mean of (times reflex)'`.
+
 A watershed can describe its neighborhood with a small array. The ones in its footprint say where a label can spread. The poem names which waiting pixel wins a tie, which neighbors inherit its label, and when the flood is complete. Run it with `pixi run mojj run examples/algorithms/footprint-watershed.mojj`. [Read the poem](examples/algorithms/footprint-watershed.mojj) · [See the label checks and timings](tests/perf/watershed/README.md#compile-the-footprint-poem)
 
 You can name a pattern that takes a verb. In `minus betweenNeighbors`, `minus` computes the change from each sample to the next. Pass `plus` and the same pattern adds adjacent samples for trapezoidal area. The poem defines `betweenNeighbors` in one line. [Read the neighbor measures poem](examples/algorithms/neighbor-measures.mojj)

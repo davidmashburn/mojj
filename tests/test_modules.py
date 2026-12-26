@@ -75,6 +75,24 @@ class ModuleTest(unittest.TestCase):
             "2.0", "0.6666666666666666", "2.0", "0.6666666666666666",
         ])
 
+    def test_explain_fold_uses_the_bound_definition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "stats.mojj").write_text("energy is sum of (times reflex)\n")
+            result = self.run_program(directory, """import stats
+measure is stats.energy
+:explain --folds measure
+measure is sum of (plus reflex)
+:explain --folds measure
+:explain --folds stats.energy
+""")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([line.strip() for line in result.stdout.splitlines()
+                          if "Map each value" in line], [
+            "Map each value with square (value * value).",
+            "Map each value with double (value + value).",
+            "Map each value with square (value * value).",
+        ])
+
     def test_scientific_words_in_main_imported_modules_and_stdin(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

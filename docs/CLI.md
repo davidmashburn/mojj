@@ -100,8 +100,32 @@ Inside a running session, `:explain stats.energy` prints JSON for the expanded
 phrase, including already imported helper definitions. It does not evaluate
 the phrase or load more files. Its ranges refer to the expanded source in the
 JSON; noun and modifier references retain their readable qualified names.
-Standalone `mojj explain` remains a parse-only
-command and does not process imports.
+Standalone `mojj explain` does not process imports.
+
+### Inspect a mapped sum or mean
+
+```sh
+bin/mojj explain --folds 'sqrt of mean of (times reflex)'
+```
+
+The compiler recognizes `times reflex` as squaring. For a Float64 vector,
+it can square each element as it adds from right to left, divide by the
+length, then apply `sqrt`. A NaN total triggers replay of the written
+calculation so the original NaN bits reach the outer verb.
+
+To inspect an imported definition, start `bin/mojj --source-root examples/declarative`
+and enter
+
+```mojj
+import measures
+:explain --folds measures.rootMeanSquare
+```
+
+The session prints the expanded definition before the possible implementation.
+Both commands use the compiler’s selection rules without evaluating data.
+They check the root of the phrase, including a verb applied to nouns.
+A missing match leaves open whether a smaller expression qualifies.
+Use `:explain` without `--folds` for the source ranges.
 
 ## Continue a sentence on the next line
 

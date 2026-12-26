@@ -1,4 +1,4 @@
-"""Check written source ranges through the same CLI used by the editor."""
+"""Check source ranges and fold inspection through the CLI used by the editor."""
 from html import unescape
 import json
 from pathlib import Path
@@ -14,6 +14,66 @@ CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
 
 class ExplainTest(unittest.TestCase):
+    def folds(self, source):
+        return subprocess.run(
+            [CLI, "explain", "--folds", "--stdin"], input=source,
+            text=True, capture_output=True, check=True, timeout=60,
+        ).stdout
+
+    def test_fold_candidate_uses_composed_plan(self):
+        output = self.folds("sqrt of mean of (times reflex)")
+        self.assertIn("No input was evaluated", output)
+        self.assertIn("Possible implementation for a mapped mean", output)
+        self.assertIn("Requires one Float64 vector", output)
+        self.assertIn("Map each value with square (value * value)", output)
+        self.assertIn("Add from right to left, then divide by the input length", output)
+        self.assertIn("total is NaN, replay the written expression before any outer steps", output)
+        self.assertIn("Apply the outer verb at `sqrt`", output)
+        for source in ("sqrt of (mean of (times reflex))", "(sqrt of mean) of (times reflex)"):
+            with self.subTest(source=source):
+                self.assertIn("Possible implementation for a mapped mean", self.folds(source))
+
+    def test_fold_input_categories_and_lowered_application(self):
+        output = self.folds("mean of square of (identity minus mean)")
+        self.assertIn("Compute the input mean, then subtract it", output)
+        output = self.folds("sum of (times reflex) of minus")
+        self.assertIn("left Float64 vector and a right Float64 scalar or equal-length vector", output)
+        self.assertIn("Subtract the right input from the left", output)
+        self.assertNotIn("Apply the outer verb", output)
+        self.assertIn("Possible implementation for a mapped mean", self.folds("mean (square A)"))
+
+    def test_fold_map_labels_and_outer_execution_order(self):
+        for source, label in (
+            ("sum of (plus reflex)", "double (value + value)"),
+            ("sum of halve", "halve (value * 0.5)"),
+            ("sum of abs", "absolute value"),
+            ("sum of divide", "reciprocal (1 / value)"),
+        ):
+            with self.subTest(source=source):
+                self.assertIn("Map each value with " + label, self.folds(source))
+        output = self.folds("abs of sqrt of mean of square")
+        self.assertIn("Apply the outer verb at `sqrt`.\n  Apply the outer verb at `abs`", output)
+
+    def test_fold_no_match_does_not_claim_no_optimization(self):
+        for source in ("sum atop square", "sum of (double rank 0)", "A", "sum"):
+            with self.subTest(source=source):
+                output = self.folds(source)
+                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertNotIn("Possible implementation for a mapped", output)
+
+    def test_fold_bad_phrase_has_no_output(self):
+        result = subprocess.run([CLI, "explain", "--folds", "(A"], capture_output=True, timeout=60)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"Mojj syntax at byte 2: unclosed group", result.stderr)
+
+    def test_fold_and_html_modes_are_exclusive(self):
+        result = subprocess.run([CLI, "explain", "--folds", "--html", "sum of square"],
+                                capture_output=True, timeout=60)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"not allowed with argument", result.stderr)
+
     def test_qualified_scientific_source_ranges(self):
         phrase = "numpy.sum axis 0 of scipy.special.entr A"
         result = self.ranges(phrase)

@@ -1,7 +1,8 @@
-"""Emit the written token and reduction ranges of a single Mojj phrase."""
+"""Explain written source ranges or inspect a static mapped-fold candidate."""
 from std.collections import List
-from std.sys import exit, stderr
-from mojj._syntax import GroupKind, Part, _space, parse
+from std.sys import argv, exit, stderr
+from mojj._optimizer import _FoldPlan, _fold_plan, _lower
+from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, parse
 
 
 def token_role(part: Part) raises -> String:
@@ -37,6 +38,60 @@ def span(role: String, start: Int, end: Int) -> String:
     return '["' + role + '",' + String(start) + "," + String(end) + "]"
 
 
+def fold_map_name(kind: Kind) raises -> String:
+    if kind == Kind.SQUARE:
+        return "square (value * value)"
+    if kind == Kind.DOUBLE:
+        return "double (value + value)"
+    if kind == Kind.MATCH_HALVE:
+        return "halve (value * 0.5)"
+    if kind == Kind.MAGNITUDE_RESIDUE:
+        return "absolute value"
+    if kind == Kind.DIVIDE:
+        return "reciprocal (1 / value)"
+    raise Error("unknown fold map")
+
+
+def explain_folds(var syntax: Syntax) raises:
+    # Share the evaluator's lowering and selector; this is not a dispatch trace.
+    syntax = _lower(syntax^)
+    var root = syntax.root
+    var applied = syntax.nodes[root]
+    if applied.kind == Kind.MONAD or applied.kind == Kind.DYAD:
+        root = applied.a
+    var plan = _fold_plan(syntax, root)
+    if (
+        plan.input == _FoldPlan.NONE
+        or (applied.kind == Kind.MONAD and plan.input == _FoldPlan.DIFFERENCE)
+        or (applied.kind == Kind.DYAD and plan.input != _FoldPlan.DIFFERENCE)
+    ):
+        print("No mapped sum or mean at the phrase root. A smaller expression may still qualify.")
+        return
+    print("Possible implementation for a mapped " + ("mean" if plan.mean else "sum"))
+    if plan.input == _FoldPlan.DIFFERENCE:
+        print("  Requires a left Float64 vector and a right Float64 scalar or equal-length vector.")
+        print("  Subtract the right input from the left, element by element.")
+    else:
+        print("  Requires one Float64 vector.")
+        if plan.input == _FoldPlan.CENTERED:
+            print("  Compute the input mean, then subtract it from each value.")
+    print("  Map each value with " + fold_map_name(plan.op) + ".")
+    print("  Add from right to left" + (", then divide by the input length." if plan.mean else "."))
+    print("  If the total is NaN, replay the written expression before any outer steps.")
+    # A derived verb can span several tokens. Identify its operator rather
+    # than reporting offsets into a session's internal qualified source.
+    for i in range(len(plan.after)):
+        var position = syntax.nodes[plan.after[i]].position
+        for token in syntax.tokens:
+            if token.part != Part.MARK and token.start == position:
+                var anchor = String()
+                for j in range(token.start, token.end):
+                    anchor += String(chr(syntax.byte(j)))
+                print("  Apply the outer verb at `" + anchor + "`.")
+                break
+    print("Other inputs use the written expression. No input was evaluated.")
+
+
 def main() raises:
     var source: String
     with open("/dev/stdin", "r") as stream:
@@ -45,6 +100,10 @@ def main() raises:
     if syntax.error:
         print(syntax.error, file=stderr)
         exit(1)
+    var args = argv()
+    if len(args) > 1 and args[1] == "--folds":
+        explain_folds(syntax^)
+        return
     var groups = List[String]()
     var tokens = List[String]()
     for i in range(1, len(syntax.tokens)):
