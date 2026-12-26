@@ -26,6 +26,16 @@ Read `of` from right to left. To get the centered energy, first subtract
 the average from every reading. Then square those differences and add them.
 Dividing by the number of readings gives the population variance.
 
+To [look inside a definition](../../docs/CLI.md#read-a-named-verb), start
+`bin/mojj --source-root examples/declarative` and try
+
+```mojj
+import measures
+:explain --definition measures.centeredEnergy
+:explain --definition measures.energy
+:explain --folds measures.centeredEnergy
+```
+
 Run [readings.mojj](readings.mojj) from the repository root.
 
 ```sh

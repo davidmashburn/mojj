@@ -39,9 +39,16 @@ class BindingKind(Enum):
 
 
 @dataclass(frozen=True)
+class Definition:
+    authored: str
+    resolved: str
+
+
+@dataclass(frozen=True)
 class Binding:
     kind: BindingKind
     name: str
+    definition: Definition | None = None
 
 
 @dataclass
@@ -161,15 +168,33 @@ class Modules:
                 previous = match[0]
         return "".join(fragments)
 
-    def bind(self, scope, local, kind, expression=""):
+    def bind(self, scope, local, kind, expression="", *, definition=None):
         name = self.name(scope, local)
-        scope.bindings[local] = Binding(kind, name)
+        scope.bindings[local] = Binding(kind, name, definition)
         scope.verbs.pop(local, None)
         if kind is BindingKind.VERB:
             self.verbs[name] = expression
             scope.verbs[local] = expression
         else:
             self.verbs.pop(name, None)
+
+    def definition(self, reference, scope):
+        """Read saved source, never resolve an authored body against newer bindings."""
+        if not re.fullmatch(REFERENCE, reference):
+            raise ValueError("expected a verb name after --definition")
+        self.qualify(reference, scope)  # Keep normal namespace and member errors.
+        if "." in reference:
+            module, _, member = reference.partition(".")
+            imported = scope.imports.get(module)
+            binding = imported.bindings.get(member) if imported else None
+        else:
+            binding = scope.bindings.get(reference)
+        if binding is None or binding.kind is not BindingKind.VERB or binding.definition is None:
+            raise ValueError("no authored verb definition: " + reference)
+        definition = binding.definition
+        resolved = self.humanize(definition.resolved).replace("\n", "\n    ")
+        return (f"{reference} is {definition.authored}\n"
+                f"  bound as {resolved}")
 
     def discard(self, scope):
         for name in scope.names.values():

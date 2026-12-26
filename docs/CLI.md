@@ -110,6 +110,26 @@ the phrase or load more files. Its ranges refer to the expanded source in the
 JSON; noun and modifier references retain their readable qualified names.
 Standalone `mojj explain` does not process imports.
 
+### Read a named verb
+
+Start `bin/mojj --source-root examples/declarative` and enter
+
+```mojj
+import measures
+:explain --definition measures.energy
+```
+
+```text
+measures.energy is total of squared
+  bound as (plus insert) of (times reflex)
+```
+
+The first line keeps the helper names from the definition. The second shows
+what they meant when the verb was defined. Redefining a helper later leaves
+both lines unchanged. Asking about the helper itself shows its current
+definition. This session command accepts one local or imported verb name.
+It doesn't evaluate the verb or read the module again.
+
 ### Inspect a mapped sum or mean
 
 ```sh
@@ -133,7 +153,7 @@ The session prints the expanded definition before the possible implementation.
 Both commands use the compiler’s selection rules without evaluating data.
 They check the root of the phrase, including a verb applied to nouns.
 A missing match leaves open whether a smaller expression qualifies.
-Use `:explain` without `--folds` for the source ranges.
+Use plain `:explain` for the source ranges.
 
 ## Continue a sentence on the next line
 

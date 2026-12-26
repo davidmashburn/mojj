@@ -1,4 +1,5 @@
 """File modules through the shipped CLI and its persistent Mojo session."""
+import io
 import json
 import runpy
 import select
@@ -6,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -17,6 +19,45 @@ from mojj_modules import BindingKind, Modules
 
 
 class ModuleStateTest(unittest.TestCase):
+    def test_definition_view_reads_saved_source_after_rebinding(self):
+        submit = runpy.run_path(str(CLI))["submit"]
+        modules = Modules(ROOT)
+        scope = modules.main
+        with patch.dict(submit.__globals__, checked_verb=Mock(return_value=True)):
+            submit(None, "helper is times reflex", modules, scope)
+            submit(None, "energy is sum of helper", modules, scope)
+            submit(None, "helper is plus reflex", modules, scope)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            submit(None, ":explain --definition energy", modules, scope)
+        self.assertEqual(output.getvalue(), "energy is sum of helper\n"
+                         "  bound as sum of (times reflex)\n")
+        with patch.dict(submit.__globals__, exchange=Mock(side_effect=ValueError("invalid")),
+                        checked_verb=Mock(return_value=False)):
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                submit(None, "energy is plus of", modules, scope)
+        self.assertIn("times reflex", modules.definition("energy", scope))
+        with patch.dict(submit.__globals__, exchange=Mock(return_value=[])):
+            submit(None, "energy is 2 3", modules, scope)
+        with self.assertRaisesRegex(ValueError, "no authored verb definition"):
+            modules.definition("energy", scope)
+
+    def test_definition_view_requires_one_authored_verb(self):
+        submit = runpy.run_path(str(CLI))["submit"]
+        modules = Modules(ROOT)
+        for argument in ("", "sum of square", "--folds energy", "energy plus"):
+            with self.subTest(argument=argument), self.assertRaisesRegex(ValueError, "expected a verb name"):
+                submit(None, ":explain --definition " + argument, modules, modules.main)
+        for argument in ("square", "missing", "numpy.sum"):
+            with self.subTest(argument=argument), self.assertRaisesRegex(ValueError, "no authored verb definition"):
+                submit(None, ":explain --definition " + argument, modules, modules.main)
+        for kind in (BindingKind.NOUN, BindingKind.MODIFIER, BindingKind.FRONTIER):
+            modules.bind(modules.main, "other", kind)
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, "no authored verb definition"):
+                submit(None, ":explain --definition other", modules, modules.main)
+        with self.assertRaisesRegex(ValueError, "session commands are unavailable in a module"):
+            submit(None, ":explain --definition energy", modules, modules.main, show=False)
+
     def test_parser_can_confirm_a_definition_without_a_repl_cell(self):
         submit = runpy.run_path(str(CLI))["submit"]
         modules = Modules(ROOT)
@@ -63,6 +104,8 @@ class ModuleStateTest(unittest.TestCase):
             self.assertIn("assign_phrase", exchange.call_args.args[1])
             submit(None, "u is double", modules, scope, emit=emit)
         self.assertEqual(scope.verbs, {"v": "square", "u": "double"})
+        self.assertEqual(scope.bindings["v"].definition.authored, "square")
+        self.assertEqual(scope.bindings["u"].definition.resolved, "double")
         self.assertIn("assign_phrase", emit.call_args.args[0])
         self.assertEqual(emit.call_args.args[1], "double")
 
@@ -125,6 +168,39 @@ class ModuleTest(unittest.TestCase):
             "14.0", "2.160246899469287", "[-1.0, 0.0, 1.0]",
             "2.0", "0.6666666666666666", "2.0", "0.6666666666666666",
         ])
+
+    def test_definition_view_imports_and_lexical_rebinding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "stats.mojj").write_text("helper is times reflex\n"
+                                            "energy is sum of helper\n"
+                                            "helper is plus reflex\n"
+                                            "modifier twice f is f of f\n"
+                                            "fourSteps is increment twice twice\n")
+            result = self.run_program(directory, """helper is increment
+import stats
+measure is stats.energy
+:explain --definition stats.energy
+:explain --definition stats.helper
+:explain --definition measure
+measure 1 2 3
+stats.energy 1 2 3
+:explain --definition stats.fourSteps
+stats.fourSteps 2
+""")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines()[:8], [
+            "stats.energy is sum of helper",
+            "  bound as sum of (times reflex)",
+            "stats.helper is plus reflex",
+            "  bound as plus reflex",
+            "measure is stats.energy",
+            "  bound as sum of (times reflex)",
+            "14", "14",
+        ])
+        self.assertIn("stats.fourSteps is increment twice twice", result.stdout)
+        self.assertIn("modifier stats.twice f is f of f", result.stdout)
+        self.assertEqual(result.stdout.splitlines()[-1], "6")
 
     def test_explain_fold_uses_the_bound_definition(self):
         with tempfile.TemporaryDirectory() as directory:

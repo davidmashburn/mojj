@@ -13,12 +13,13 @@ from importlib.util import find_spec
 from pathlib import Path
 from textwrap import indent
 
-from mojj_modules import Binding, BindingKind, Modules, may_be_verb
+from mojj_modules import Binding, BindingKind, Definition, Modules, may_be_verb
 from mojj_prompt import expand_verbs, with_modifiers
 from mojj_worklist import ASSIGN, REFERENCE, VISIT, lower_visit
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDS_OPTION = "--folds"
+DEFINITION_OPTION = "--definition"
 DONE = "__MOJJ_REPL_DONE__"
 OK = "__MOJJ_REPL_OK__"
 ERROR = "__MOJJ_REPL_ERROR__"
@@ -96,7 +97,12 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
         if not show:
             raise ValueError("session commands are unavailable in a module")
         phrase = sentence[len(":explain "):].lstrip()
-        folds = phrase.split(maxsplit=1)[:1] == [FOLDS_OPTION]
+        option = phrase.split(maxsplit=1)[:1]
+        if option == [DEFINITION_OPTION]:
+            reference = phrase[len(DEFINITION_OPTION):].strip()
+            print(modules.definition(reference, scope), flush=True)
+            return
+        folds = option == [FOLDS_OPTION]
         if folds:
             phrase = phrase[len(FOLDS_OPTION):].lstrip()
             if not phrase:
@@ -134,6 +140,7 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
     assignment = parse_prompt_assignment(sentence, scope)
     if assignment:
         local, sentence = assignment.groups()
+        authored = sentence.strip()
         name = modules.name(scope, local)
     sentence = modules.qualify(sentence, scope, frontier=bool(assignment))
     # Keep the submitted Mojo cell on one physical line even for multiline
@@ -155,7 +162,8 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
             # Replacing a noun still needs env.forget in the original cell.
             if (emit is None and (previous is None or previous.kind is BindingKind.VERB)
                     and may_be_verb(sentence, modifiers) and checked_verb(source, local, name)):
-                modules.bind(scope, local, BindingKind.VERB, sentence)
+                modules.bind(scope, local, BindingKind.VERB, sentence,
+                             definition=Definition(authored, source))
                 return
             binding_phrase = sentence
             action = (f'if assign_phrase[{literal}](env, "{name}"):\n'
@@ -177,7 +185,8 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
         else:
             frontier.rules[name] = rule
         if VERB in lines:
-            modules.bind(scope, local, BindingKind.VERB, sentence)
+            modules.bind(scope, local, BindingKind.VERB, sentence,
+                         definition=Definition(authored, source))
         else:
             modules.bind(scope, local, BindingKind.FRONTIER if rule else BindingKind.NOUN)
 
