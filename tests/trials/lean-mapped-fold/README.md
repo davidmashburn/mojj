@@ -1,17 +1,44 @@
-# Why a fused right fold gives the same answer
+# Why composed maps and a fused right fold give the same answer
 
-The [Lean model](MappedFold.lean) compares two ways to evaluate a mapped
-reduction. One maps a whole list, then inserts a binary operation between
-its items with right grouping. The other scans the input backwards and
-maps each item just before using it. Both seed a nonempty reduction with
-its last mapped item. Only an empty input uses the empty-case value.
+The [Lean model](MappedFold.lean) compares materialized, rounded elementwise
+maps followed by a right insert with a fused reverse scan. Both seed a
+nonempty reduction with its last mapped item. Only an empty input uses
+the empty-case value.
 
-`materialize_eq_reverse_scan` proves the two results agree for every finite
+`materialize_eq_reverse_scan` proves the results agree for every finite
 list, pure total map and ordered binary operation. It needs no associativity,
-commutativity or identity law. For example, the file checks that reducing
-`[10, 3, 1]` with subtraction gives `10 - (3 - 1) = 8`.
+commutativity or identity law. For example, reducing `[10, 3, 1]` with
+subtraction gives `10 - (3 - 1) = 8`.
 `finalized_materialize_eq_reverse_scan` allows any shared final operation on
 the input length and total, including the division for a mean.
+
+## Multiple maps and written composition trees
+
+`MapTree` models a typed tree of `COMPOSE` nodes and unary map leaves. Every
+`RoundedStage` contains its operation and its own rounding function. A leaf
+can change its output type. Adjacent types must match. A `COMPOSE` node
+means applying its inner subtree before its outer subtree, with no extra
+operation or rounding at the composition node.
+
+The reference `MapTree.materialize` evaluates each leaf over the whole list
+before the next leaf starts. `MapTree.stages` flattens the tree into a typed
+execution-order sequence, visiting inner stages first, as `_fold_stages`
+does. `StageSeq.apply` runs that sequence on one item, preserving each
+operation and rounding boundary.
+
+`MapTree.materialize_eq_stages_map` proves these evaluations agree for every
+tree and input list. Both children may themselves be composition trees, so
+the theorem covers arbitrary written association. The separate
+`MapTree.materialize_compose_assoc` states associativity of pure whole-result
+composition. Neither result moves or reassociates arithmetic or rounding.
+
+`materialized_tree_eq_fused_scan` combines that compositional bridge with the
+existing reduction theorem. It equates the materialized tree followed by a
+right insert and finalizer with the flattened per-item reverse scan and the
+same finalizer. The finalizer has type `Nat → β → γ`, so its output may have
+a different type or shape. It can include mean division and any remaining
+pure outer verbs. Two checked examples use three stages, type changes,
+nonidentity rounding, both tree associations, and nonassociative subtraction.
 
 ## Check the proof
 
@@ -21,22 +48,41 @@ From this directory with the pinned Lean 4.36.0 toolchain installed, run
 lean MappedFold.lean
 ```
 
-The file imports only Lean's `Init`. Its ten axiom reports show four
+The file imports only Lean's `Init`. Its fourteen axiom reports show six
 axiom-free results. The others use only `propext` or `Quot.sound` or both.
+There are no proof holes or custom axioms.
 
-## What the model assumes
+## Connection to the implementation
 
-The list elements can represent exact Float64 bit patterns, including
-signed zeros and NaN payloads. The map must produce the same rounded bits
-in both evaluations. Compare the [rounding fence](../../../src/mojj/_float64.mojo)
-and [reverse loop](../../../src/mojj/_optimizer.mojo) with the Float64
-vector case of [Insert](../../../src/mojj/verbs.mojo). A throwing map could
-change which error appears first when evaluated in reverse.
+Each part of the model has a counterpart in the implementation.
 
-The [expression evaluator](../../../src/mojj/strings.mojo) can replay the
-original phrase when a NaN makes the choice of payload observable.
-`replay_eq_reference` proves this guard works **if every unflagged result
-agrees with the reference**. Native differential tests check that premise
-on concrete inputs. The proof covers the list model. It leaves the actual
-floating-point operations, guard selection, pointer bounds and Mojo/LLVM
-code generation outside its scope.
+| Model | Production obligation |
+| --- | --- |
+| `MapTree.compose` | [`_fold_stages`](../../../src/mojj/_optimizer.mojo) flattens only whole-result `COMPOSE` nodes, in inner-before-outer order. |
+| Typed leaves and `StageSeq` | `_fold_map` selects callable total Float64 monads, and `_fold_plan` preserves their execution order and rejects unsupported calls. |
+| `RoundedStage.apply` | `_mapped_value` and the [`rounding fence`](../../../src/mojj/_float64.mojo) reproduce each separately materialized primitive's exact result. |
+| `reverseAccumulator` | `_fold_mapped_values` preserves right insertion, the last-item seed and empty-input behavior. |
+| Arbitrary finalizer | Optional mean division and [`_finish_fold`](../../../src/mojj/strings.mojo) apply the same remaining verbs in order. |
+
+The theorem covers every typed map tree. Correct construction of the tree
+by the Mojo parser and selector remains a separate obligation. Rank, atop
+and forks stay intact. The selected maps currently use Float64 throughout.
+
+List elements can represent exact Float64 bit patterns, including signed zeros
+and NaN payloads. The operation and rounding functions are arbitrary pure total
+functions, but must be the same in both evaluations. Both sides must retain
+all intermediate roundings. A throwing or
+stateful map could expose the changed evaluation order.
+
+For centering or dyadic subtraction, instantiate the input with the result of
+a shared pure preparation, or use paired inputs and a rounded subtraction
+leaf after shape validation. No separate theorem here proves the center's
+computation, zip lengths, scalar broadcasting or the selector's shape checks.
+
+The expression evaluator can replay the original phrase when a NaN makes a
+payload difference observable. `replay_eq_reference` proves this guard works
+**if every unflagged result agrees with the reference**. The guard must be
+applied before outer verbs that could hide the NaN. Native differential tests
+check that premise on concrete inputs. The theorem assumes it. Actual
+floating-point operations, guard selection, pointer bounds, allocation,
+exceptions and Mojo/LLVM code generation remain outside the proof.

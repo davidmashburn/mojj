@@ -112,6 +112,112 @@ theorem finalized_materialize_eq_reverse_scan (roundedMap : α → β)
     finish xs.length (reverseAccumulator roundedMap op empty xs)
   rw [List.length_map, materialize_eq_reverse_scan]
 
+/-! `COMPOSE` trees preserve every primitive map/rounding boundary. A stage
+may change its carrier; e.g. values, exact Float64 bits or paired inputs.
+Only whole-result composition is flattened, with the inner stage first.
+-/
+universe u
+
+structure RoundedStage (α β : Type u) where
+  run : α → β
+  round : β → β
+
+def RoundedStage.apply (stage : RoundedStage α β) (x : α) : β :=
+  stage.round (stage.run x)
+
+-- A heterogeneous execution-order list. Its endpoints enforce adjacent types.
+inductive StageSeq : Type u → Type u → Type (u + 1) where
+  | nil : StageSeq α α
+  | cons : RoundedStage α β → StageSeq β γ → StageSeq α γ
+
+def StageSeq.append : StageSeq α β → StageSeq β γ → StageSeq α γ
+  | .nil, rest => rest
+  | .cons stage rest, tail => .cons stage (rest.append tail)
+
+def StageSeq.apply : StageSeq α β → α → β
+  | .nil, x => x
+  | .cons stage rest, x => rest.apply (stage.apply x)
+
+theorem StageSeq.append_apply (first : StageSeq α β) (second : StageSeq β γ)
+    (x : α) :
+    (first.append second).apply x = second.apply (first.apply x) := by
+  induction first with
+  | nil => rfl
+  | cons stage rest ih => exact ih second (stage.apply x)
+
+-- Written outer @: inner trees; either child may itself be a COMPOSE tree.
+inductive MapTree : Type u → Type u → Type (u + 1) where
+  | leaf : RoundedStage α β → MapTree α β
+  | compose : MapTree β γ → MapTree α β → MapTree α γ
+
+def MapTree.stages : MapTree α β → StageSeq α β
+  | .leaf stage => .cons stage .nil
+  | .compose outer inner => inner.stages.append outer.stages
+
+-- Reference evaluator: materialize the whole list after EACH rounded leaf.
+def MapTree.materialize : MapTree α β → List α → List β
+  | .leaf stage, xs => xs.map stage.apply
+  | .compose outer inner, xs => outer.materialize (inner.materialize xs)
+
+-- This associativity concerns pure whole-result composition only. It does
+-- not reassociate the stage arithmetic, rounding, or the binary reduction.
+theorem MapTree.materialize_compose_assoc (outer : MapTree γ δ)
+    (middle : MapTree β γ) (inner : MapTree α β) (xs : List α) :
+    (MapTree.compose (MapTree.compose outer middle) inner).materialize xs =
+      (MapTree.compose outer (MapTree.compose middle inner)).materialize xs := by
+  rfl
+
+-- Compositional bridge: arbitrary written association gives the same ordered
+-- per-item sequence. No laws about a stage or its rounding function are used.
+theorem MapTree.materialize_eq_stages_map (tree : MapTree α β) (xs : List α) :
+    tree.materialize xs = xs.map tree.stages.apply := by
+  induction tree with
+  | leaf stage => rfl
+  | compose outer inner outer_ih inner_ih =>
+    simp only [MapTree.materialize, MapTree.stages, outer_ih, inner_ih,
+      List.map_map]
+    apply List.map_congr_left
+    intro x _
+    exact (StageSeq.append_apply _ _ x).symm
+
+-- Reference for a whole written tree, then a seeded right insert and finalizer.
+def materializedTreeThenFinish (tree : MapTree α β) (op : β → β → β)
+    (empty : β) (finish : Nat → β → γ) (xs : List α) : γ :=
+  let mapped := tree.materialize xs
+  finish mapped.length (reduce1Right empty op mapped)
+
+-- The codomain γ is unrestricted: the finalizer may change dtype or shape,
+-- include the mean's division, and apply all remaining pure outer verbs.
+theorem materialized_tree_eq_fused_scan (tree : MapTree α β)
+    (op : β → β → β) (empty : β) (finish : Nat → β → γ) (xs : List α) :
+    materializedTreeThenFinish tree op empty finish xs =
+      scanThenFinish tree.stages.apply op empty finish xs := by
+  unfold materializedTreeThenFinish
+  rw [MapTree.materialize_eq_stages_map]
+  exact finalized_materialize_eq_reverse_scan tree.stages.apply op empty finish xs
+
+-- A type-changing three-stage example. Rounding is deliberately not an
+-- identity, so dropping or moving a leaf's rounding changes the answer.
+private def toPair : RoundedStage Nat (Nat × Nat) :=
+  ⟨fun x => (x, x * x), fun p => (p.1 + 10, p.2)⟩
+private def pairDifference : RoundedStage (Nat × Nat) Nat :=
+  ⟨fun p => p.1 - p.2, fun x => x + 1⟩
+private def finalDouble : RoundedStage Nat Nat :=
+  ⟨fun x => 2 * x, fun x => x + 1⟩
+
+example :
+    materializedTreeThenFinish
+      (.compose (.compose (.leaf finalDouble) (.leaf pairDifference)) (.leaf toPair))
+      (· - ·) 999 (fun n total => (n, total)) [2, 3, 4] = (3, 11) := by
+  decide
+
+example :
+    scanThenFinish
+      (MapTree.compose (.leaf finalDouble)
+        (.compose (.leaf pairDifference) (.leaf toPair))).stages.apply
+      (· - ·) 999 (fun n total => (n, total)) [2, 3, 4] = (3, 11) := by
+  decide
+
 -- Separate law for the reflex-product fallback in strings.mojo. Unlike the
 -- fold theorem, this permits a fast path that differs on flagged NaN bits.
 def replayOnNaN (isNaN : β → Bool) (fast reference : β) : β :=
@@ -150,3 +256,8 @@ end MappedFoldTrial
 #print axioms MappedFoldTrial.finalized_materialize_eq_reverse_scan
 #print axioms MappedFoldTrial.replay_flagged
 #print axioms MappedFoldTrial.replay_eq_reference
+
+#print axioms MappedFoldTrial.StageSeq.append_apply
+#print axioms MappedFoldTrial.MapTree.materialize_compose_assoc
+#print axioms MappedFoldTrial.MapTree.materialize_eq_stages_map
+#print axioms MappedFoldTrial.materialized_tree_eq_fused_scan
