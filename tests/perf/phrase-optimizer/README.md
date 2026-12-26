@@ -122,7 +122,7 @@ here and at length 16. At 65,536 the three pair ratios ranged from 0.89×
 to 1.14× on a busy machine. The direction of that small change is uncertain.
 A separate untimed check compared the two revisions directly. All 306
 results matched bit for bit across six phrases, three lengths and 17 inputs.
-[Raw samples](integrated.csv.gz)
+[Timing samples](integrated.csv.gz) · [Result bits by revision](composition-bits.csv.gz)
 
 ### Matching across parentheses
 
@@ -178,4 +178,27 @@ for run in 1 2 3; do
     "$work/$revision/bench" > "$work/$revision/$run.csv"
   done
 done
+```
+
+### Compare result bits
+
+For the separate check, keep the two source archives above and copy
+`compositions.mojo` to `"$work/probe.mojo"`. In the copy, end `run` after
+the `# bitcheck` line, omitting calibration and timing. Add this line just
+after `assert_equal` in the `for variant` loop, with the same indentation.
+
+```mojo
+print("# value", name, n, variant, bitcast[DType.uint64](actual), sep=",")
+```
+
+Each file should contain 306 value lines. The last field records the
+Float64 bits as an unsigned 64-bit integer. An empty diff means the two
+revisions agreed on every variation.
+
+```sh
+for revision in "$before" "$after"; do
+  pixi run mojo run --fp-mode contract=off -I "$work/$revision/src" "$work/probe.mojo" > "$work/$revision/probe.csv"
+  grep -c '^# value,' "$work/$revision/probe.csv"
+done
+diff -u "$work/$before/probe.csv" "$work/$after/probe.csv"
 ```
