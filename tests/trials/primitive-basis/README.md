@@ -6,14 +6,20 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**221** rows — 5 derived, 153 native, 63 trial, 0 open.
+**223** rows — 5 derived, 155 native, 63 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 153 |
+| `native` | 155 |
 | `trial` | 63 |
 | `open` | 0 |
+
+These rows include typed APIs and modifiers. A row can cover more than
+one argument count. To see how the five derived words are built, try
+`bin/mojj explain --definition mean`, then replace `mean` with `sum`, `dot`,
+`sin` or `cos`. The [syntax tests](../../test_derived_definitions.mojo)
+compare the displayed definitions with the trees the parser builds.
 
 [Guarded average](numpy-average-mean.md) compares two callable replacements
 for bare `numpy.average`. Run [average-guards.mojj](average-guards.mojj)

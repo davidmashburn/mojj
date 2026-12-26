@@ -26,15 +26,33 @@ Read `of` from right to left. To get the centered energy, first subtract
 the average from every reading. Then square those differences and add them.
 Dividing by the number of readings gives the population variance.
 
-To [look inside a definition](../../docs/CLI.md#read-a-named-verb), start
-`bin/mojj --source-root examples/declarative` and try
+To see how Mojj can run the root mean square calculation, start
+`bin/mojj --source-root examples/declarative` from the repository root and enter
 
 ```mojj
 import measures
-:explain --definition measures.centeredEnergy
-:explain --definition measures.energy
-:explain --folds measures.centeredEnergy
+:explain --definition measures.rootMeanSquare
 ```
+
+```text
+measures.rootMeanSquare is root of average of squared
+  bound as root of ((plus insert) divide tally) of (times reflex)
+```
+
+The first line keeps the helper names you wrote. The bound line shows what
+they meant when the verb was defined. Try `:explain --definition measures.average`
+to see how the average is built. Here `total divide tally` takes one input.
+The [built-in `mean`](../../docs/CLI.md#read-a-named-verb) uses `sum divide #`
+so it can also take two inputs.
+
+Then enter `:explain --folds measures.rootMeanSquare`. For a Float64 vector,
+the reported loop squares each reading, adds from right to left, divides by
+the length, then applies `root`. If the total is NaN, Mojj replays
+the written calculation. The inspector shows these rules without evaluating
+any data. The [compatibility notes](../../docs/COMPATIBILITY.md#mapped-sums-and-means)
+connect these implementations to native comparison tests and a Lean model.
+The model proves traversal equivalence for pure, total maps with matching
+rounded operations. It leaves out parsing, loop selection and code generation.
 
 Run [readings.mojj](readings.mojj) from the repository root.
 

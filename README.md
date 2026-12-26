@@ -12,8 +12,10 @@ competitive with a hand-tuned implementation. Today Mojj offers compiled
 phrases and a separate typed composition API.
 
 Mojj's design goal is to build its vocabulary from a minimal set of primitives
-and show how each derived word is made. For example, `sum` is `plus insert`,
-and `mean` is the fork `sum divide tally`.
+and show how each derived word is made. For example, `sum` is `plus insert`.
+The [definition of `mean`](docs/CLI.md#read-a-named-verb) is `sum divide #`.
+With one input, `#` counts the items, so the phrase reads “sum divided by
+tally.”
 
 [The project goal](docs/PROJECT-GOAL.md) walks through a three-line example
 and shows how to judge its readability and speed.
@@ -53,7 +55,7 @@ See [the command-line guide](docs/CLI.md) for assignment, multiline input, scrip
 
 The [measurements example](examples/declarative/README.md) builds up to variance in nine short definitions. Read `centeredEnergy is energy of centered` from right to left. Subtract the average, then sum the squares.
 
-To [inspect a possible implementation](docs/CLI.md#inspect-a-mapped-sum-or-mean), run `bin/mojj explain --folds 'sqrt of mean of (times reflex)'`.
+To [inspect a possible implementation](docs/CLI.md#inspect-a-mapped-sum-or-mean), run `bin/mojj explain --folds 'sqrt of mean of (times reflex)'`. The [timings](tests/perf/phrase-optimizer/README.md#cumulative-change) compare this spelling with `sqrt of mean of square`.
 
 A watershed can describe its neighborhood with a small array. The ones in its footprint say where a label can spread. The poem names which waiting pixel wins a tie, which neighbors inherit its label, and when the flood is complete. Run it with `pixi run mojj run examples/algorithms/footprint-watershed.mojj`. [Read the poem](examples/algorithms/footprint-watershed.mojj) · [See the label checks and timings](tests/perf/watershed/README.md#compile-the-footprint-poem)
 

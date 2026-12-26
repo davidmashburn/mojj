@@ -61,11 +61,9 @@ directly when both slices refer to the same session name. Its verb form
 Mojj recognizes one or more maps followed by a sum or mean in a chain of `of`
 compositions. For example, these definitions can use the same loop.
 
-```mojj
-energy is sum of (times reflex)
-meanSquare is mean of square
-rootMeanSquare is sqrt of mean of (times reflex)
-```
+<pre data-mojj="mojj"><code><em>energy</em> <em>is</em> <strong>sum</strong> <ins>of</ins> (<strong>times</strong> <ins>reflex</ins>)
+<em>meanSquare</em> <em>is</em> <strong>mean</strong> <ins>of</ins> <strong>square</strong>
+<em>rootMeanSquare</em> <em>is</em> <strong>sqrt</strong> <ins>of</ins> <strong>mean</strong> <ins>of</ins> (<strong>times</strong> <ins>reflex</ins>)</code></pre>
 
 Read the last definition from right to left. Multiply each value by itself,
 average the products, then take the square root. The compiler sees that

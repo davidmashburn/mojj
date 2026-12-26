@@ -114,7 +114,7 @@ Standalone `mojj explain` does not process imports.
 
 Start `bin/mojj --source-root examples/declarative` and enter
 
-```mojj
+```console
 import measures
 :explain --definition measures.energy
 ```
@@ -166,7 +166,7 @@ calculation so the original NaN bits reach the outer verb.
 To inspect an imported definition, start `bin/mojj --source-root examples/declarative`
 and enter
 
-```mojj
+```console
 import measures
 :explain --folds measures.rootMeanSquare
 ```
@@ -247,13 +247,11 @@ module names, expanding verbs and including the modifier definitions.
 Whitespace differences can produce separate entries. Assignments and
 worklist commands follow their own paths.
 
-```mojj
-energy is sum of square
-data is 3 4
-energy data
-data is 5 12
-energy data
-```
+<pre data-mojj="mojj"><code><em>energy</em> <em>is</em> <strong>sum</strong> <ins>of</ins> <strong>square</strong>
+<em>data</em> <em>is</em> <em>3</em> <em>4</em>
+<em>energy</em> <em>data</em>
+<em>data</em> <em>is</em> <em>5</em> <em>12</em>
+<em>energy</em> <em>data</em></code></pre>
 
 The second call uses the same function with the current `data`, so it
 prints `169` after the first call printed `25`. Changing `energy` to a
