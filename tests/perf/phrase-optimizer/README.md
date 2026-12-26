@@ -1,30 +1,49 @@
 # Compiled phrase optimizer benchmark
 
-The corpus covers 71 NumPy and SciPy names expressed as 67 distinct Mojj sentences. Three compiler rules apply to 11 names and 9 distinct sentences. Vector norm and trapezoidal integration each appear under two names. The corpus and original upstream expectations are in [cases.json](cases.json).
+Jump to the [six composed reductions](#whole-result-compositions) for a comparison with the evaluator at `bf29703`.
+
+## Historical 71-name corpus
+
+The corpus covers 71 NumPy and SciPy names expressed as 67 distinct Mojj sentences. At the time of the measurements, three compiler rules applied to 11 names and 9 distinct sentences. Vector norm and trapezoidal integration each appear under two names. The corpus and original upstream expectations are in [cases.json](cases.json).
 
 The two final timing runs cover all 71 names on both fixtures. [Measurements and thresholds](RESULTS.md)
 
-## Reproduce the comparison
+### Run the historical corpus
 
-The harness compiles the original evaluator, the current evaluator, and independent handwritten Mojo loops into one binary. Revision `9553384` plus the scientific module and exports from this checkout recreates the measured baseline.
+Use the archived evaluator for this corpus. For example, the `numpy.sign`
+case uses `times x`, which now returns its input. The original harness and
+cases are available at `f436f51`. This recipe pairs that evaluator with
+`9553384` plus two modules from `f436f51`. Both pass the original fixture
+checks. Some module hashes differ from the [measured
+sources](results/manifest.json), so this produces a fresh comparison.
 
-```sh
-task_phrase_baseline="$(mktemp -d)"
-git archive 9553384 src | tar -x -C "$task_phrase_baseline"
-cp src/mojj/scientific.mojo src/mojj/__init__.mojo "$task_phrase_baseline/src/mojj/"
-python3 tests/perf/phrase-optimizer/run.py \
-  --before-src "$task_phrase_baseline/src" \
-  --output /tmp/mojj-phrase-optimizer --samples 24 --target-ns 5000000
-```
-
-Use a new output directory for each build. It retains both source snapshots, the generated harness and binary, the build and timing logs, raw samples, summaries, and metadata with source hashes, toolchain, flags, platform, host load, and timing. To repeat the timing on that binary, save the first run's samples, summaries, and run metadata, then run the following command.
+Run from the repository root. Keeping both archives under `build` lets
+the runner find the enclosing Pixi environment. Its recorded Git HEAD
+identifies the enclosing checkout. The file hashes identify the inputs.
 
 ```sh
-python3 tests/perf/phrase-optimizer/run.py \
-  --output /tmp/mojj-phrase-optimizer --rerun --samples 24 --target-ns 5000000
+mkdir -p build
+work="$(mktemp -d "$PWD/build/mojj-corpus.XXXXXXXX")"
+mkdir "$work/before" "$work/after"
+git archive 9553384 src | tar -x -C "$work/before"
+git archive f436f51 src tests/perf/phrase-optimizer | tar -x -C "$work/after"
+cp "$work/after/src/mojj/scientific.mojo" "$work/after/src/mojj/__init__.mojo" "$work/before/src/mojj/"
+python3 "$work/after/tests/perf/phrase-optimizer/run.py" \
+  --before-src "$work/before/src" --output "$work/results" \
+  --samples 24 --target-ns 5000000
 ```
 
-## What the timings include
+The results directory holds both source snapshots, generated harness,
+binary, logs, raw samples, summaries and metadata. To time that binary
+again, save the first run's samples, summaries and run metadata before
+reusing the directory.
+
+```sh
+python3 "$work/after/tests/perf/phrase-optimizer/run.py" \
+  --output "$work/results" --rerun --samples 24 --target-ns 5000000
+```
+
+### What the timings include
 
 - The small Float64 fixture uses `x=[1,4,2,8]`, `y=[2,1,3,4]`, and `a=[-0.5,0.25,0.75]`. The second fixture uses 1,024 elements per vector. Its values keep products finite and inverse-trigonometric calls in their real domains. Each sentence keeps its original literals, so `iota 4` still returns four values on either fixture.
 - Both Mojj versions evaluate the compiled session sentence, including binding lookup and input copies. The handwritten loop borrows typed input lists. All three create owned noun results. Setup, compilation, CLI startup, and printing are outside the timed region.
@@ -58,15 +77,17 @@ record nanoseconds per call, including input perturbation and result
 consumption. Compilation and input construction are outside the timer.
 These finite inputs exercise the fast path. The NaN fallback can do extra work.
 
-Run from the repository root. The second build corresponds to `candidate`
+Run from the repository root. Revision `2c2bc6d` corresponds to `candidate`
 in the samples.
 
 ```sh
 work="$(mktemp -d)"
-git archive 8b631bb src | tar -x -C "$work"
+mkdir "$work/base" "$work/new"
+git archive 8b631bb src | tar -x -C "$work/base"
+git archive 2c2bc6d src | tar -x -C "$work/new"
 bench=tests/perf/phrase-optimizer/square-fold.mojo
-pixi run mojo build --fp-mode contract=off -I "$work/src" "$bench" -o "$work/before"
-pixi run mojo build --fp-mode contract=off -I src "$bench" -o "$work/candidate"
+pixi run mojo build --fp-mode contract=off -I "$work/base/src" "$bench" -o "$work/before"
+pixi run mojo build --fp-mode contract=off -I "$work/new/src" "$bench" -o "$work/candidate"
 "$work/before" > "$work/before-1.csv"
 "$work/candidate" > "$work/candidate-1.csv"
 "$work/candidate" > "$work/candidate-2.csv"
@@ -75,10 +96,38 @@ pixi run mojo build --fp-mode contract=off -I src "$bench" -o "$work/candidate"
 
 ## Whole-result compositions
 
-The [harness](compositions.mojo) compares the same six public calls before
-and after the compiler learned to recognize a mapped reduction across
-parentheses. Times below are medians in microseconds per call at 65,536
-Float64 elements on an Apple M4, with Mojo 1.1.0 and contraction disabled.
+The [harness](compositions.mojo) times six public `Expr` calls on finite
+Float64 vectors. In both comparisons the times are median microseconds
+per call at 65,536 elements on an Apple M4 with Mojo 1.1.0 and contraction
+disabled.
+
+### Cumulative change
+
+The two ways of writing root mean square now take about the same time.
+At `bf29703` the reflex spelling took over 28 times as long as the one
+using `square`. This comparison includes all changes through `0de2a65`.
+
+| Phrase | `bf29703` | `0de2a65` | Before / after |
+| --- | ---: | ---: | ---: |
+| `sqrt of mean of square` | 106.00 | 69.41 | 1.53× |
+| `sqrt of mean of (times reflex)` | 3,014.76 | 69.53 | 43.36× |
+| `mean of square of (identity minus mean)` | 3,108.59 | 142.88 | 21.76× |
+| `sum of (plus reflex)` | 4,468.47 | 77.82 | 57.42× |
+| `sum of (times reflex) of minus` with two vectors | 7,624.88 | 81.65 | 93.39× |
+| `sum of square` control | 69.53 | 74.00 | 0.94× |
+
+All five improved phrases ran faster in each of three process pairs at
+each length. For the already specialized control, the pooled median rose
+here and at length 16. At 65,536 the three pair ratios ranged from 0.89×
+to 1.14× on a busy machine. The direction of that small change is uncertain.
+A separate untimed check compared the two revisions directly. All 306
+results matched bit for bit across six phrases, three lengths and 17 inputs.
+[Raw samples](integrated.csv.gz)
+
+### Matching across parentheses
+
+This earlier comparison isolates the stage that taught the compiler to
+recognize mapped reductions across parentheses.
 
 | Phrase | `2c2bc6d` | `ed6027d` | Before / after |
 | --- | ---: | ---: | ---: |
@@ -94,7 +143,11 @@ from 29.8 to 31.9 ns. At 1,024 the ratio was 1.01×. Treat small differences
 cautiously. The machine was shared with other builds, timing resolution
 affected calibration, and the typed controls also varied between runs.
 
-The [972 samples](compositions.csv) include lengths 16, 1,024 and 65,536.
+[Raw samples for this stage](compositions.csv)
+
+### Method and reproduction
+
+Each comparison has 972 samples covering lengths 16, 1,024 and 65,536.
 Each table cell pools nine blocks in each of three processes. The ratio
 divides the two medians of `expr_ns_per_call`. Each process also times
 independent typed steps that materialize intermediate arrays. Every block
@@ -104,20 +157,23 @@ Only zero-duration calibration attempts are retried. These measurements
 include input mutation and result consumption. They exclude compilation,
 the CLI, construction of the original nouns and exceptional-value replay.
 
-Rebuild from the repository root and run each pair in alternating order.
+Run from the repository root. For the earlier comparison set
+`before=2c2bc6d` and `after=ed6027d`.
 Lines starting with `#` report checks and calibration retries. To combine
 the samples, omit those lines and prefix each data row with revision and run.
 
 ```sh
 work="$(mktemp -d)"
 bench=tests/perf/phrase-optimizer/compositions.mojo
-for revision in 2c2bc6d ed6027d; do
+before=bf29703
+after=0de2a65
+for revision in "$before" "$after"; do
   mkdir "$work/$revision"
   git archive "$revision" src | tar -x -C "$work/$revision"
   pixi run mojo build --fp-mode contract=off -I "$work/$revision/src" "$bench" -o "$work/$revision/bench"
 done
 for run in 1 2 3; do
-  if [ "$run" = 2 ]; then set -- ed6027d 2c2bc6d; else set -- 2c2bc6d ed6027d; fi
+  if [ "$run" = 2 ]; then set -- "$after" "$before"; else set -- "$before" "$after"; fi
   for revision in "$@"; do
     "$work/$revision/bench" > "$work/$revision/$run.csv"
   done
