@@ -35,7 +35,7 @@ test-array-grad = "mojo run --fp-mode contract=off -I src tests/test_array_grad.
 test-xor-network = "mojo run --fp-mode contract=off -I src tests/trials/xor-network/xor.mojo"
 test = { depends-on = ["test-foundations", "test-numpy", "test-numerics", "test-cli", "test-modules", "test-language", "test-parser", "test-primitive-basis-grouped"] }
 test-foundations = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-table-prompt"] }
-test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion"] }
+test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-reference-expr", "test-scientific", "test-scientific-fusion"] }
 test-language = { depends-on = ["test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-incremental"] }
 test-parser = { depends-on = ["test-syntax", "test-reference-harness", "test-primitive-basis-indexing"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
@@ -54,6 +54,7 @@ test-shared-reduce = "mojo run -I src tests/test_shared_reduce.mojo && mojo run 
 test-views = "mojo run --fp-mode contract=off -I src tests/test_views.mojo"
 test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_diagonal_dense.mojo && mojo run --fp-mode contract=off -I src tests/test_matmul_backend.mojo && mojo run --fp-mode contract=off -I src tests/test_solve_backend.mojo && sh tests/openblas/run-fixtures.sh build/openblas-source"
 test-numpy = "mojo run --fp-mode contract=off -I src tests/test_numpy_kernels.mojo && python3 tests/numpy/run_replays.py --mojj-root src"
+test-reference-expr = "mojo run -I src tests/test_reference_expr.mojo && mojo run --fp-mode contract=off -I src tests/test_reference_expr.mojo"
 test-optimizer = "mojo run -I src tests/test_optimizer.mojo && mojo run --fp-mode contract=off -I src tests/test_optimizer.mojo"
 test-signal = "mojo run --fp-mode contract=off -I src -I tests/numpy tests/numpy/signal/replay.mojo"
 package-signal-smoke = { cmd = "mojo run --fp-mode contract=off -I build -I tests/numpy tests/numpy/signal/replay.mojo", depends-on = ["package"] }

@@ -40,6 +40,14 @@ On an empty vector, the sum is zero and the mean is NaN.
 
 ## Compiled phrase optimization
 
+To check an implementation against the written definition, evaluate both
+`jj.Expr["sum of (times reflex)"]` and
+`jj.Expr["sum of (times reflex)", optimize=False]` on the same input.
+The second form skips phrase rewriting and specialized dispatch throughout
+the expression, including nested verbs and bound nouns. Both paths use the
+same parser and primitive implementations. This comparison can expose a
+bad substitution, while an error in a shared primitive needs a separate test.
+
 On Float64 vectors, `sum suffix` computes all suffix sums in one backward pass.
 Each element uses the right-fold result for the suffix that follows it. If the
 first suffix sums to NaN, the evaluator uses the generic folds to preserve
@@ -78,6 +86,9 @@ an empty sum at positive zero and divide by the length only for a mean.
 If the result is NaN, the reflex form replays the original verbs to preserve
 the NaN payload. The [square fold benchmark](../tests/perf/phrase-optimizer/README.md#square-fold-benchmark)
 compares the nested phrase with explicit multiplication and reduction.
+The [Lean proof](../tests/trials/lean-mapped-fold/README.md) establishes
+the traversal equivalence for pure, total maps with the same rounded
+results. It leaves the Mojo implementation and machine arithmetic to tests.
 
 A sum can also consume adjacent pairs directly. In
 `sum of halve of (behead plus curtail)`, each pair contributes half its sum.

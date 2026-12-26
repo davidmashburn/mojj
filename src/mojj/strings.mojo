@@ -41,10 +41,13 @@ from .verbs import (
 )
 
 
-struct _Value[source: StringLiteral, node: Int, session: Bool = False](NounProvider):
+struct _Value[source: StringLiteral, node: Int, session: Bool = False, optimize: Bool = True](NounProvider):
     @staticmethod
     def value() raises -> Noun:
-        comptime ast = _Syntax[Self.source, Self.session].lowered
+        comptime ast = (
+            _Syntax[Self.source, Self.session].lowered if Self.optimize
+            else _Syntax[Self.source, Self.session].ast
+        )
         comptime current = ast.nodes[Self.node]
         comptime if current.kind == Kind.LITERAL:
             comptime first = current.a
@@ -83,9 +86,14 @@ struct _Value[source: StringLiteral, node: Int, session: Bool = False](NounProvi
                         values.append(number.integer)
                     return Noun(values^)
         elif current.kind == Kind.MONAD:
-            return _Verb[Self.source, current.a, Self.session].monad(_Value[Self.source, current.b, Self.session].value())
+            comptime V = _Verb[Self.source, current.a, Self.session, Self.optimize]
+            comptime B = _Value[Self.source, current.b, Self.session, Self.optimize]
+            return V.monad(B.value())
         elif current.kind == Kind.DYAD:
-            return _Verb[Self.source, current.a, Self.session].dyad(_Value[Self.source, current.b, Self.session].value(), _Value[Self.source, current.c, Self.session].value())
+            comptime V = _Verb[Self.source, current.a, Self.session, Self.optimize]
+            comptime B = _Value[Self.source, current.b, Self.session, Self.optimize]
+            comptime C = _Value[Self.source, current.c, Self.session, Self.optimize]
+            return V.dyad(B.value(), C.value())
         elif current.kind == Kind.NAME:
             raise Error("session names in a derived verb require a literal operand")
         else:
@@ -107,9 +115,14 @@ struct _Value[source: StringLiteral, node: Int, session: Bool = False](NounProvi
                     result += String(number.integer)
             return result
         elif current.kind == Kind.MONAD:
-            return "monad(" + _Verb[Self.source, current.a, Self.session].describe() + ", " + _Value[Self.source, current.b, Self.session].describe() + ")"
+            comptime V = _Verb[Self.source, current.a, Self.session, Self.optimize]
+            comptime B = _Value[Self.source, current.b, Self.session, Self.optimize]
+            return "monad(" + V.describe() + ", " + B.describe() + ")"
         elif current.kind == Kind.DYAD:
-            return "dyad(" + _Verb[Self.source, current.a, Self.session].describe() + ", " + _Value[Self.source, current.b, Self.session].describe() + ", " + _Value[Self.source, current.c, Self.session].describe() + ")"
+            comptime V = _Verb[Self.source, current.a, Self.session, Self.optimize]
+            comptime B = _Value[Self.source, current.b, Self.session, Self.optimize]
+            comptime C = _Value[Self.source, current.c, Self.session, Self.optimize]
+            return "dyad(" + V.describe() + ", " + B.describe() + ", " + C.describe() + ")"
         else:
             return "invalid noun"
 
@@ -118,10 +131,11 @@ struct _VerbAt[index: Int, *candidates: Verb]:
     comptime Type = Self.candidates[Self.index]
 
 
-struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
-    comptime ast = _Syntax[Self.source, Self.session].lowered
+struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: Bool = True](Verb):
+    comptime ast = (_Syntax[Self.source, Self.session].lowered if Self.optimize
+                    else _Syntax[Self.source, Self.session].ast)
     comptime current = Self.ast.nodes[Self.node]
-    comptime square_fold = _square_fold(Self.ast, Self.node)
+    comptime square_fold = _square_fold(Self.ast, Self.node) if Self.optimize else _SquareFold.NONE
     comptime adjacent_terms = _adjacent_terms(Self.ast, Self.node)
     comptime Region = _VectorRegion[Self.source, Self.node, Self.session]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
@@ -132,6 +146,12 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     comptime entropy_dyad = dyad_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_DYAD else 0
     comptime unary_index = UnaryRegistry.index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
     comptime reduction = reduction_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
+    # These child types remain lazy: leaves do not instantiate unused children.
+    comptime A = _Verb[Self.source, Self.current.a, Self.session, Self.optimize]
+    comptime B = _Verb[Self.source, Self.current.b, Self.session, Self.optimize]
+    comptime C = _Verb[Self.source, Self.current.c, Self.session, Self.optimize]
+    comptime ValueA = _Value[Self.source, Self.current.a, Self.session, Self.optimize]
+    comptime ValueB = _Value[Self.source, Self.current.b, Self.session, Self.optimize]
     # Match Kind's indices. Parser-only kinds occupy slots but never execute as
     # verbs. Each selected type keeps its own ranks, kernels, and description.
     comptime Implementation = _VerbAt[
@@ -148,15 +168,15 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         Tally,
         Right,  # CAP
         Right,  # LITERAL
-        Insert[_Verb[Self.source, Self.current.a, Self.session]],
-        ComposeAll[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
-        Atop[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
+        Insert[Self.A],
+        ComposeAll[Self.A, Self.B],
+        Atop[Self.A, Self.B],
         Right,  # BIND
-        Hook[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
-        Fork[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session], _Verb[Self.source, Self.current.c, Self.session]],
-        BindLeftNoun[_Value[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
-        BindRightNoun[_Verb[Self.source, Self.current.a, Self.session], _Value[Self.source, Self.current.b, Self.session]],
-        ConstantNoun[_Value[Self.source, Self.current.a, Self.session]],
+        Hook[Self.A, Self.B],
+        Fork[Self.A, Self.B, Self.C],
+        BindLeftNoun[Self.ValueA, Self.B],
+        BindRightNoun[Self.A, Self.ValueB],
+        ConstantNoun[Self.ValueA],
         Right,  # MONAD
         Right,  # DYAD
         Equal,
@@ -175,8 +195,8 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         Power,
         Logarithm,
         Circle,
-        BondVerbs[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
-        Reflex[_Verb[Self.source, Self.current.a, Self.session]],
+        BondVerbs[Self.A, Self.B],
+        Reflex[Self.A],
         ShapeReshape,
         Iota,
         RavelAppend,
@@ -190,15 +210,15 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         ReverseRotate,
         Transpose,
         Rank[
-            _Verb[Self.source, Self.current.a, Self.session],
+            Self.A,
             Self.ast.rank_value(Self.rank_operand, 0),
             Self.ast.rank_value(Self.rank_operand, 1),
             Self.ast.rank_value(Self.rank_operand, 2),
         ],
-        Prefix[_Verb[Self.source, Self.current.a, Self.session]],
-        Suffix[_Verb[Self.source, Self.current.a, Self.session]],
-        Dot[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
-        Repeat[_Verb[Self.source, Self.current.a, Self.session], Self.repeat_count],
+        Prefix[Self.A],
+        Suffix[Self.A],
+        Dot[Self.A, Self.B],
+        Repeat[Self.A, Self.repeat_count],
         Right,  # NAME
         Diagonal,
         Matmul,
@@ -241,10 +261,10 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         NumpyVerb[Kind.NUMPY_TAKE_ALONG_AXIS, Self.has_axis, Self.axis],
         NumpyVerb[Kind.NUMPY_TRAPEZOID, Self.has_axis, Self.axis],
         NumpyVerb[Kind.SCIPY_INTEGRATE_TRAPEZOID, Self.has_axis, Self.axis],
-        SeededFlood[_Verb[Self.source, Self.current.a, Self.session], _Verb[Self.source, Self.current.b, Self.session]],
+        SeededFlood[Self.A, Self.B],
         Right,  # MODIFIER_PARAMETER
         Right,  # AUTHORED_MODIFIER
-        ScalarDerivative[_Verb[Self.source, Self.current.a, Self.session]],
+        ScalarDerivative[Self.A],
     ].Type
 
     @staticmethod
@@ -261,11 +281,13 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     def monad(y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
-        comptime if len(Self.adjacent_terms) > 0:
+        comptime if not Self.optimize:
+            return Self._generic_monad(y)
+        elif len(Self.adjacent_terms) > 0:
             if (y.is_vector() and y.is_float64() and y.length() >= 2
                 and len(y._dimensions) == 0 and len(y.int_values) == 0 and len(y.bool_values) == 0):
-                comptime Map = _Verb[Self.source, Self.adjacent_terms[0], Self.session].Implementation
-                comptime Pair = _Verb[Self.source, Self.adjacent_terms[1], Self.session].Implementation
+                comptime Map = _Verb[Self.source, Self.adjacent_terms[0], Self.session, Self.optimize].Implementation
+                comptime Pair = _Verb[Self.source, Self.adjacent_terms[1], Self.session, Self.optimize].Implementation
                 var total = _adjacent_sum[Map, Pair](y)
                 # Replay the original schedule when a NaN payload may be observable.
                 if not isnan(total):
@@ -283,8 +305,8 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
                 return Suffix[Insert[Plus]].monad(y)
         elif _composed_truth_kind(ast, Self.node):
             comptime kind = _composed_truth_kind(ast, Self.node).value()
-            comptime predicate = PREDICATES[_Verb[Self.source, n.b, Self.session].predicate].classifier
-            comptime consumer = _Verb[Self.source, n.a, Self.session]
+            comptime predicate = PREDICATES[Self.B.predicate].classifier
+            comptime consumer = Self.A
             comptime if consumer.has_axis:
                 if _supports_truth_axis[predicate](y, consumer.axis):
                     return _mapped_numpy_truth[predicate, kind, consumer.axis](y)
@@ -302,6 +324,10 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         elif _mapped_reduction(ast, Self.node):
             if y.is_vector() and y.is_float64():
                 return _reduce_map[ast.nodes[n.b].kind.code, False, _is_mean(ast, n.a)](y, y)
+        return Self._generic_monad(y)
+
+    @staticmethod
+    def _generic_monad(y: Noun) raises -> Noun:
         comptime if Self.current.role == WordRole.MULTIPLY:
             return Times.dyad(Noun(1), y)
         return Self.Implementation.monad(y)
@@ -310,7 +336,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
     def dyad(x: Noun, y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
-        comptime if _is_window_product(ast, Self.node):
+        comptime if not Self.optimize:
+            return Self.Implementation.dyad(x, y)
+        elif _is_window_product(ast, Self.node):
             return _window_product[Self.Implementation, ast.nodes[n.c].kind != Kind.LEFT](x, y)
         elif n.kind == Kind.COMPOSE and ast.nodes[n.a].kind == Kind.DIAGONAL and _is_sum_product(ast, n.b):
             return diagonal_dot(x, y)
@@ -407,12 +435,14 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False](Verb):
         return Self.Implementation.insert_identity(dtype)
 
 
-struct Expr[source: StringLiteral]:
+struct Expr[source: StringLiteral, optimize: Bool = True]:
     """One bounded literal phrase: a verb or a noun-producing sentence.
 
     Use monad/dyad with explicit Nouns, or value for a complete sentence.
     apply/map/reduce are Float64 convenience consumers with checked result rank.
     map_owned/reduce_owned accept a transferred Float64 list.
+    Set optimize=False to evaluate the original tree recursively, using the
+    same primitive implementations without phrase lowering or selection.
     """
     comptime ast = _Syntax[Self.source].ast
 
@@ -422,9 +452,9 @@ struct Expr[source: StringLiteral]:
             comptime assert False, Self.ast.error
             return ""
         elif Self.ast.part == Part.NOUN:
-            return _Value[Self.source, Self.ast.root].describe()
+            return _Value[Self.source, Self.ast.root, False, Self.optimize].describe()
         else:
-            return _Verb[Self.source, Self.ast.root].describe()
+            return _Verb[Self.source, Self.ast.root, False, Self.optimize].describe()
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:
@@ -438,7 +468,7 @@ struct Expr[source: StringLiteral]:
             comptime bad = Self.ast.nodes[Self.ast.root].bad_monad
             comptime if bad != 0:
                 raise Error(comptime (Self.ast.argument_error(bad)))
-            return _Verb[Self.source, Self.ast.root].monad(y)
+            return _Verb[Self.source, Self.ast.root, False, Self.optimize].monad(y)
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
@@ -452,7 +482,7 @@ struct Expr[source: StringLiteral]:
             comptime bad = Self.ast.nodes[Self.ast.root].bad_dyad
             comptime if bad != 0:
                 raise Error(comptime (Self.ast.argument_error(bad)))
-            return _Verb[Self.source, Self.ast.root].dyad(x, y)
+            return _Verb[Self.source, Self.ast.root, False, Self.optimize].dyad(x, y)
 
     @staticmethod
     def value() raises -> Noun:
@@ -463,7 +493,7 @@ struct Expr[source: StringLiteral]:
             comptime assert False, "Mojj consumer: value requires a noun sentence; use monad or dyad for a verb"
             return Noun(0)
         else:
-            return _Value[Self.source, Self.ast.root].value()
+            return _Value[Self.source, Self.ast.root, False, Self.optimize].value()
 
     @staticmethod
     def apply(x: Float64) raises -> Float64:
@@ -476,7 +506,7 @@ struct Expr[source: StringLiteral]:
     @staticmethod
     def map_owned(var data: List[Float64]) raises -> List[Float64]:
         """Map a transferred Float64 list without copying it on entry."""
-        comptime if Self.ast.error == "" and Self.ast.part == Part.VERB:
+        comptime if Self.optimize and Self.ast.error == "" and Self.ast.part == Part.VERB:
             comptime kind = Self.ast.nodes[Self.ast.root].kind
             comptime if kind == Kind.LEFT or kind == Kind.RIGHT:
                 return data^
@@ -496,8 +526,8 @@ struct Expr[source: StringLiteral]:
     @staticmethod
     def reduce(data: List[Float64]) raises -> Float64:
         """Borrow the list directly for a sum or mean of squares."""
-        comptime if Self.ast.error == "" and Self.ast.part == Part.VERB:
-            comptime V = _Verb[Self.source, Self.ast.root]
+        comptime if Self.optimize and Self.ast.error == "" and Self.ast.part == Part.VERB:
+            comptime V = _Verb[Self.source, Self.ast.root, False, Self.optimize]
             comptime if V.square_fold != _SquareFold.NONE:
                 return V.fold_squares(data)
         return Self.monad(Noun(data)).as_float()
