@@ -18,14 +18,14 @@ def _position(position: Int, start: Int, length: Int) -> Int:
 
 def _node(
     syntax: Syntax, index: Int, start: Int, length: Int,
-    metadata: Bool = True,
+    include_errors: Bool = True,
 ) -> String:
     if index == 0:
         return "-"
     var node = syntax.nodes[index]
     var key = String(node.kind.code) + ":" + String(node.role.code)
-    if metadata:
-        key += ":" + String(node.depth) + ":" + String(_position(node.position, start, length))
+    key += ":" + String(node.depth) + ":" + String(_position(node.position, start, length))
+    if include_errors:
         # A bad-call target can point at itself. Compare that target's shape
         # without traversing its own error summaries or raw storage index.
         key += "[" + _node(syntax, node.bad_monad, start, length, False)
@@ -37,9 +37,9 @@ def _node(
             key += "(" + String(number.kind.code) + "," + String(number.integer)
             key += "," + String(bitcast[DType.uint64](number.real)) + ")"
     else:
-        key += "(" + _node(syntax, node.a, start, length, metadata)
-        key += "," + _node(syntax, node.b, start, length, metadata)
-        key += "," + _node(syntax, node.c, start, length, metadata) + ")"
+        key += "(" + _node(syntax, node.a, start, length, include_errors)
+        key += "," + _node(syntax, node.b, start, length, include_errors)
+        key += "," + _node(syntax, node.c, start, length, include_errors) + ")"
     return key
 
 
@@ -101,6 +101,8 @@ def main() raises:
         _check(word, phrase)
         _check(word, phrase, "  ")
         _check(word, phrase, "", " of square")
+        _check(word, phrase, "square plus ")
+        _check(word, phrase, "", " atop square")
         _check(word, phrase, "", " rank 0")
         _check(word, phrase, "", " reflex")
         _check(word, phrase, "", " insert")
@@ -123,4 +125,4 @@ def main() raises:
     assert_equal(dot.error, "")
     assert_equal(times_dot.error, "")
     assert_true(_node(dot, dot.root, 0, 100) != _node(times_dot, times_dot.root, 0, 100))
-    print("5 built-in definitions: 40 AST contexts checked")
+    print("5 built-in definitions: 50 AST contexts checked")
