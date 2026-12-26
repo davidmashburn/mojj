@@ -72,3 +72,54 @@ pixi run mojo build --fp-mode contract=off -I src "$bench" -o "$work/candidate"
 "$work/candidate" > "$work/candidate-2.csv"
 "$work/before" > "$work/before-2.csv"
 ```
+
+## Whole-result compositions
+
+The [harness](compositions.mojo) compares the same six public calls before
+and after the compiler learned to recognize a mapped reduction across
+parentheses. Times below are medians in microseconds per call at 65,536
+Float64 elements on an Apple M4, with Mojo 1.1.0 and contraction disabled.
+
+| Phrase | `2c2bc6d` | `ed6027d` | Before / after |
+| --- | ---: | ---: | ---: |
+| `sqrt of mean of square` | 92.94 | 59.24 | 1.57× |
+| `sqrt of mean of (times reflex)` | 2,536.00 | 62.24 | 40.75× |
+| `mean of square of (identity minus mean)` | 3,110.47 | 127.65 | 24.37× |
+| `sum of (plus reflex)` | 2,600.59 | 61.97 | 41.96× |
+| `sum of (times reflex) of minus` with two vectors | 2,682.35 | 65.18 | 41.16× |
+| `sum of square` control | 62.24 | 59.15 | 1.05× |
+
+The control already had a specialized loop. At length 16 its median rose
+from 29.8 to 31.9 ns. At 1,024 the ratio was 1.01×. Treat small differences
+cautiously. The machine was shared with other builds, timing resolution
+affected calibration, and the typed controls also varied between runs.
+
+The [972 samples](compositions.csv) include lengths 16, 1,024 and 65,536.
+Each table cell pools nine blocks in each of three processes. The ratio
+divides the two medians of `expr_ns_per_call`. Each process also times
+independent typed steps that materialize intermediate arrays. Every block
+uses complete cycles of 17 input variations, checked against those steps
+by exact bit comparison before timing. The two methods alternate order.
+Only zero-duration calibration attempts are retried. These measurements
+include input mutation and result consumption. They exclude compilation,
+the CLI, construction of the original nouns and exceptional-value replay.
+
+Rebuild from the repository root and run each pair in alternating order.
+Lines starting with `#` report checks and calibration retries. To combine
+the samples, omit those lines and prefix each data row with revision and run.
+
+```sh
+work="$(mktemp -d)"
+bench=tests/perf/phrase-optimizer/compositions.mojo
+for revision in 2c2bc6d ed6027d; do
+  mkdir "$work/$revision"
+  git archive "$revision" src | tar -x -C "$work/$revision"
+  pixi run mojo build --fp-mode contract=off -I "$work/$revision/src" "$bench" -o "$work/$revision/bench"
+done
+for run in 1 2 3; do
+  if [ "$run" = 2 ]; then set -- ed6027d 2c2bc6d; else set -- 2c2bc6d ed6027d; fi
+  for revision in "$@"; do
+    "$work/$revision/bench" > "$work/$revision/$run.csv"
+  done
+done
+```
