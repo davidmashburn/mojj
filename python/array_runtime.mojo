@@ -3,6 +3,7 @@
 from std.math import isnan
 
 from mojj._axis_reductions import REDUCTIONS, reduction_index
+from mojj._mapped_numpy_sum import _mapped_numpy_sum
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj._predicate_words import PREDICATES, predicate_index
 from mojj._scientific_dyad_words import SCIENTIFIC_DYADS, dyad_index
@@ -32,7 +33,7 @@ from mojj.numpy_sort import numpy_argsort, numpy_sort
 from mojj.scipy_simpson import scipy_integrate_simpson
 from mojj.scipy_cumulative_trapezoid import scipy_integrate_cumulative_trapezoid
 from mojj.numpy_trapezoid import numpy_trapezoid
-from mojj.numpy_unary import UnaryRegistry
+from mojj.numpy_unary import UnaryRegistry, _MappedUnaryRegistry
 from mojj.numpy_predicates import _classify
 
 
@@ -640,6 +641,20 @@ def _scientific_reduction(index: Int, y: Noun, axis: Optional[Int]) raises -> No
     raise Error("invalid scientific reduction")
 
 
+def _try_mapped_sum(index: Int, consumer: ArrayStep, y: Noun) raises -> Optional[Float64]:
+    """Match an adjacent map and axis-free reduction against the native kernels."""
+    if consumer != ArrayStep.SUM and consumer != ArrayStep.MEAN:
+        return None
+    comptime for producer in range(len(_MappedUnaryRegistry.words)):
+        comptime word = _MappedUnaryRegistry.words[producer]
+        comptime registered = UnaryRegistry.index(word.describe())
+        if index == registered:
+            if consumer == ArrayStep.SUM:
+                return _mapped_numpy_sum[False, producer](y)
+            return _mapped_numpy_sum[True, producer](y)
+    return None
+
+
 def _array_storage(noun: Noun) raises -> Int:
     if noun.is_float64():
         return _STORAGE_FLOAT64
@@ -735,8 +750,17 @@ def run_array(
         elif op == ArrayStep.SCIENTIFIC_UNARY:
             if pc >= size:
                 raise Error("missing scientific unary operation index")
-            stack.append(UnaryRegistry.run(Int(program[unsafe_offset=pc]), y))
+            var index = Int(program[unsafe_offset=pc])
             pc += 1
+            if pc < size:
+                var consumer = ArrayStep(program[unsafe_offset=pc])
+                var folded = _try_mapped_sum(index, consumer, y)
+                # On a miss leave the reduction for the next interpreter step.
+                if folded:
+                    stack.append(Noun(folded.take()))
+                    pc += 1
+                    continue
+            stack.append(UnaryRegistry.run(index, y))
         elif op == ArrayStep.SCIENTIFIC_PREDICATE:
             if pc >= size:
                 raise Error("missing scientific predicate index")

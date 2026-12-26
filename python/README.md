@@ -209,6 +209,12 @@ with `numpy.sum` or `numpy.mean` preserves the reduction order and axis
 rules of the nested calls. For example, `(numpy.mean of numpy.square) A`
 and `numpy.mean numpy.square A` give the same mean square.
 
+For Float64 vectors and matrices, an axis-free `numpy.sum` or `numpy.mean`
+can read the results of `numpy.square`, `numpy.absolute` or
+`scipy.special.entr` directly in the native pairwise loop. Both spellings
+above qualify. If different NaN signs or payloads could affect the answer,
+Mojj repeats the calculation with separate calls. That case can be slower.
+
 These phrases use named Float64 NumPy inputs. All 121 scientific phrase words
 use their [mapped public paths](../docs/inventory/qualified-words.csv), with
 underscores retained inside identifiers such as `numpy.count_nonzero`.

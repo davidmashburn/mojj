@@ -1044,6 +1044,23 @@ class NumpyTests(unittest.TestCase):
         self.assertEqual(paired.item(), np.mean(lane))
         self.assertNotEqual(paired.item(), jj.mean(lane))
 
+    def test_named_mapped_reductions_match_separate_calls(self):
+        mixed = np.ones(129)
+        mixed.view(np.uint64)[[0, -1]] = [0x7ff8000000000123, 0xfff8000000000456]
+        for word in ("numpy.square", "numpy.absolute", "scipy.special.entr"):
+            apply = jj.prepare(f"{word} A")
+            for reduction in ("numpy.sum", "numpy.mean"):
+                reduce = jj.prepare(f"{reduction} A")
+                composed = jj.prepare(f"({reduction} of {word}) A")
+                for values in (np.array(-0.), np.empty((2, 0)), mixed,
+                               np.linspace(0., 1., 258).reshape(2, 129)):
+                    with self.subTest(word=word, reduction=reduction, shape=values.shape):
+                        expected = reduce(A=apply(A=values))
+                        actual = composed(A=values)
+                        self.assertEqual(actual.shape, expected.shape)
+                        self.assertEqual(actual.dtype, expected.dtype)
+                        self.assertEqual(actual.tobytes(), expected.tobytes())
+
     def test_named_root_mean_square(self):
         matrix = np.array([[1., -2., 3.], [4., -5., 6.]])
         expected = jj.prepare("numpy.sqrt numpy.mean numpy.square A")(A=matrix)
