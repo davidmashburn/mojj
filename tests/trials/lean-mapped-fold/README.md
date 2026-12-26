@@ -46,10 +46,12 @@ From this directory with the pinned Lean 4.36.0 toolchain installed, run
 
 ```sh
 lean MappedFold.lean
+lean PairwiseReplay.lean
 ```
 
-The file imports only Lean's `Init`. Its fourteen axiom reports show six
-axiom-free results. The others use only `propext` or `Quot.sound` or both.
+Both files import only Lean's `Init`. The fourteen axiom reports for
+`MappedFold.lean` show six axiom-free results. The others use only
+`propext` or `Quot.sound` or both.
 There are no proof holes or custom axioms.
 
 ## Connection to the implementation
@@ -86,3 +88,32 @@ applied before outer verbs that could hide the NaN. Native differential tests
 check that premise on concrete inputs. The theorem assumes it. Actual
 floating-point operations, guard selection, pointer bounds, allocation,
 exceptions and Mojo/LLVM code generation remain outside the proof.
+
+## Why a pairwise sum sometimes needs replay
+
+The [pairwise model](PairwiseReplay.lean) asks a different question.
+Suppose two additions of NaNs can each return **either** operand's quieted
+NaN bits. Can we still use a lazy mapped sum in place of the eager one?
+
+Keep the same tree of rounded additions, including its signed zero seeds.
+Two executions agree on every numeric result and on whether the result
+is a NaN. If the sum is a NaN, its bits come from a mapped input.
+So it suffices to scan the mapped inputs and check that every NaN agrees
+with the observed result after quieting, including the sign. With two
+different identities, even a two-leaf tree permits unequal answers.
+The file checks examples where only the sign or only the payload differs.
+
+`eager_lazy_guarded` proves agreement whenever that check passes, including
+after a mean's final division. `replay_eq_reference` adds the fallback for
+a failed check. The ten axiom reports show six axiom-free results, including
+`guarded_agreement`. The others use only `propext` and `Quot.sound`.
+
+For [squared values](../../../src/mojj/_mapped_numpy_sum.mojo), adding
+non-NaNs cannot create a NaN because all squares are nonnegative.
+The model assumes that both paths use identical rounded leaves and the
+[same tree](../../../src/mojj/_pairwise_sum.mojo), that NaN propagation
+chooses an operand, and that division by a positive count preserves quiet
+NaN bits. Empty means use a shared NaN. The model doesn't establish these
+assumptions for a particular compiler or processor. The
+[native tests](../../test_composed_folds.mojo) exercise the scan and compare
+the resulting Float64 bits with eager evaluation.

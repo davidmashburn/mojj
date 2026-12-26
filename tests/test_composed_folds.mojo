@@ -6,7 +6,8 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
-from mojj._mapped_numpy_sum import _supports_mapped_numpy_sum
+from mojj._mapped_numpy_sum import _single_nan_payload, _supports_mapped_numpy_sum
+from mojj._pairwise_sum import _ListSource
 from test_reference_expr import compare, same
 
 
@@ -145,6 +146,23 @@ def selects_numpy_sum[source: StringLiteral]() -> Bool:
     return comptime(_supports_mapped_numpy_sum(ast, ast.root))
 
 
+def check_replay_guard() raises:
+    # PairwiseReplay.lean compares the entire quieted identity. Exercise both
+    # the last lane in the vectorized scan and the scalar remainder.
+    var quiet = UInt64(0x7ff8000000001111)
+    var result = bitcast[DType.float64](quiet)
+    for index in [7, 8]:
+        var data = List[Float64](length=9, fill=1.)
+        data[0] = result
+        data[index] = bitcast[DType.float64](UInt64(0x7ff0000000001111))
+        assert_true(_single_nan_payload(_ListSource(data), len(data), result))
+        for other in [quiet + 1, quiet | (UInt64(1) << 63)]:
+            data[index] = bitcast[DType.float64](other)
+            assert_true(not _single_nan_payload(_ListSource(data), len(data), result))
+            compare["numpy.sum of square"](jj.Noun(data))
+            compare["numpy.mean of (times reflex)"](jj.Noun(data))
+
+
 def check_numpy_squares() raises:
     assert_true(selects_numpy_sum["numpy.sum of square"]())
     assert_true(selects_numpy_sum["numpy.mean of (times reflex)"]())
@@ -183,5 +201,6 @@ def main() raises:
     check_float_bits()
     check_fallbacks()
     check_errors()
+    check_replay_guard()
     check_numpy_squares()
     print("PASS test_composed_folds: recursive reference, exact atom bits, fallbacks and errors")

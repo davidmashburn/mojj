@@ -114,7 +114,9 @@ its current data.
 the NumPy-compatible pairwise sum. The same applies to `numpy.mean`.
 These whole-array reductions accept Float64 arrays of any positive rank.
 They keep NumPy's grouping, which can give different low bits from Mojj's
-right-grouped `sum`. Conflicting NaN payloads trigger the original evaluation.
+right-grouped `sum`. Conflicting NaN signs or payloads trigger the original
+evaluation, which can make those cases slower. The [pairwise proof](../tests/trials/lean-mapped-fold/README.md#why-a-pairwise-sum-sometimes-needs-replay)
+shows why checking the quieted NaN bits suffices under its arithmetic assumptions.
 
 Scalars, explicit axes and integer inputs use the written verbs. This
 distinction matters for integers. Mojj checks multiplication for overflow
