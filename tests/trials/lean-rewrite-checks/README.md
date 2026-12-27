@@ -132,3 +132,17 @@ in Int64. The resulting interval has the old clipped length and, when
 nonempty, the same first source index. This proves the axis calculation
 in a model. The parser, control conversion and slice copier are tested
 separately.
+
+## Boolean reductions and wrapping scans
+
+Run `lean TruthReductions.lean` here. For any total test on the input
+atoms, the early-exit definitions of any and all agree with negating
+the opposite reduction on a negated lane, even when the lane is empty.
+Summing the double negation widens each Bool to Int64 and yields the
+exact count when the lane has fewer than 2⁶³ atoms.
+
+The same proof file relates a nonempty Int64 lane's final cumulative sum
+to its whole sum modulo 2⁶⁴. This identity permits regrouping wrapping
+additions. It says nothing about regrouping checked integers or Float64.
+The [native tests](../../test_recipes.mojo) independently check dtype,
+truth conversion, shape, signed axes and errors outside the lane model.

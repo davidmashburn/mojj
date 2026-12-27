@@ -1,0 +1,142 @@
+import Init
+
+/-!
+Pure lane models for truth reductions and wrapping Int64 addition. `truth`
+is an arbitrary total Boolean test, so the theorems cover every finite lane,
+including empty lanes, independently of its element type. A caller must still
+connect that test to Mojo/NumPy truth conversion (including NaNs and signed
+zeros), and connect lane extraction, output shapes, dtypes and errors to the
+implementation. These proofs establish extensional results, not evaluation
+cost or the absence of runtime/allocation failures.
+
+`Word` uses the same modulo-2^64 addition as an Int64 reduction. Signed
+interpretation is explicit through `BitVec.toInt`; no mathematical-Int
+associativity claim is substituted for a floating-point sum.
+-/
+namespace TruthReductions
+
+abbrev Word := BitVec 64
+
+def boolWord (b : Bool) : Word := BitVec.ofNat 64 b.toNat
+
+def logicalNot (truth : α → Bool) (x : α) : Bool := !(truth x)
+
+-- Only the sum widens its Boolean input to Int64.
+def widenedDoubleNot (truth : α → Bool) (x : α) : Word :=
+  boolWord (logicalNot id (logicalNot truth x))
+
+theorem widenedDoubleNot_eq (truth : α → Bool) (x : α) :
+    widenedDoubleNot truth x = boolWord (truth x) := by
+  simp [widenedDoubleNot, logicalNot]
+
+-- The conditional branches model early exit in the primitive reductions.
+def anyEarly (truth : α → Bool) : List α → Bool
+  | [] => false
+  | x :: xs => if truth x then true else anyEarly truth xs
+
+def allEarly (truth : α → Bool) : List α → Bool
+  | [] => true
+  | x :: xs => if truth x then allEarly truth xs else false
+
+theorem any_as_not_all_not (truth : α → Bool) (xs : List α) :
+    anyEarly truth xs =
+      !(allEarly id (xs.map (logicalNot truth))) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [anyEarly, List.map_cons, allEarly, logicalNot, id_eq]
+    cases h : truth x <;> simp_all
+
+theorem all_as_not_any_not (truth : α → Bool) (xs : List α) :
+    allEarly truth xs =
+      !(anyEarly id (xs.map (logicalNot truth))) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [allEarly, List.map_cons, anyEarly, logicalNot, id_eq]
+    cases h : truth x <;> simp_all
+
+def countNonzero (truth : α → Bool) : List α → Nat
+  | [] => 0
+  | x :: xs => (truth x).toNat + countNonzero truth xs
+
+theorem countNonzero_le_length (truth : α → Bool) (xs : List α) :
+    countNonzero truth xs ≤ xs.length := by
+  induction xs with
+  | nil => simp [countNonzero]
+  | cons x xs ih =>
+    cases h : truth x <;> simp [countNonzero, h] <;> omega
+
+-- A mathematical fixed-width sum. Modular addition is associative; the
+-- cumulative model below explicitly uses the other association (foldl).
+def numpyInt64Sum (xs : List Word) : Word := xs.foldr (· + ·) 0
+
+theorem sum_double_logicalNot_mod (truth : α → Bool) (xs : List α) :
+    numpyInt64Sum (xs.map (widenedDoubleNot truth)) =
+      BitVec.ofNat 64 (countNonzero truth xs) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.map_cons, numpyInt64Sum, List.foldr_cons,
+      widenedDoubleNot_eq, countNonzero] at ih ⊢
+    rw [ih, BitVec.ofNat_add]
+    rfl
+
+-- The modular equality above has no size restriction. A signed nonnegative
+-- count needs this bound; at 2^63 true elements it would be Int64.MIN.
+theorem sum_double_logicalNot_int64 (truth : α → Bool) (xs : List α)
+    (fits : xs.length < 2^63) :
+    (numpyInt64Sum (xs.map (widenedDoubleNot truth))).toInt =
+      (countNonzero truth xs : Int) := by
+  rw [sum_double_logicalNot_mod]
+  have countBound : countNonzero truth xs < 2^63 :=
+    Nat.lt_of_le_of_lt (countNonzero_le_length truth xs) fits
+  have unsignedBound : countNonzero truth xs < 2^64 := by omega
+  have value : (BitVec.ofNat 64 (countNonzero truth xs)).toNat =
+      countNonzero truth xs := by
+    simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt unsignedBound]
+  rw [BitVec.toInt_eq_toNat_of_lt (by rw [value]; omega), value]
+
+theorem sum_double_logicalNot_nonnegative (truth : α → Bool) (xs : List α)
+    (fits : xs.length < 2^63) :
+    0 ≤ (numpyInt64Sum (xs.map (widenedDoubleNot truth))).toInt := by
+  rw [sum_double_logicalNot_int64 truth xs fits]
+  exact Int.natCast_nonneg _
+
+theorem foldl_add_eq_acc_add_sum (xs : List Word) (acc : Word) :
+    xs.foldl (· + ·) acc = acc + numpyInt64Sum xs := by
+  induction xs generalizing acc with
+  | nil => simp [numpyInt64Sum]
+  | cons x xs ih =>
+    simp [List.foldl_cons, numpyInt64Sum, ih, BitVec.add_assoc]
+
+-- scanl includes the initial zero; NumPy cumsum omits that seed.
+def cumulativeInt64Sum (xs : List Word) : List Word :=
+  (xs.scanl (· + ·) 0).tail
+
+theorem last_cumulativeInt64Sum (xs : List Word) (nonempty : xs ≠ []) :
+    (cumulativeInt64Sum xs).getLast? = some (numpyInt64Sum xs) := by
+  cases xs with
+  | nil => contradiction
+  | cons x xs =>
+    simp [cumulativeInt64Sum, List.getLast?_scanl,
+      foldl_add_eq_acc_add_sum, numpyInt64Sum]
+
+theorem empty_truth_reductions (truth : α → Bool) :
+    anyEarly truth [] = false ∧ allEarly truth [] = true ∧
+      countNonzero truth [] = 0 ∧
+      numpyInt64Sum (([] : List α).map (widenedDoubleNot truth)) = 0 ∧
+      (cumulativeInt64Sum []).getLast? = none := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+end TruthReductions
+
+#print axioms TruthReductions.any_as_not_all_not
+#print axioms TruthReductions.all_as_not_any_not
+#print axioms TruthReductions.countNonzero_le_length
+#print axioms TruthReductions.sum_double_logicalNot_mod
+#print axioms TruthReductions.sum_double_logicalNot_int64
+#print axioms TruthReductions.sum_double_logicalNot_nonnegative
+#print axioms TruthReductions.foldl_add_eq_acc_add_sum
+#print axioms TruthReductions.last_cumulativeInt64Sum
+#print axioms TruthReductions.empty_truth_reductions
