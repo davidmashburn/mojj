@@ -156,3 +156,41 @@ minimumAtoms x y = single ((lessBit x y) x y)
 maximumAtoms x y = single ((lessBit x y) y x)
 minimum = scalarDyad minimumAtoms
 maximum = scalarDyad maximumAtoms
+
+# NumPy Int64 vector arithmetic keeps the low 64 bits, including overflow.
+# A left accumulator emits each new total before traversing the next item.
+wrapAdd x y = ripple x y false
+wrapSubtract x y = ripple x (map not y) true
+leftStep recur f total x xs = recur f (f total x) xs
+leftBody recur f total xs = xs total (leftStep recur f total)
+foldLeft = fix leftBody
+prefixNext recur xs total = cons total (recur total xs)
+prefixStep recur total x xs = prefixNext recur xs (wrapAdd total x)
+prefixBody recur total xs = xs nil (prefixStep recur total)
+prefixSums = fix prefixBody zeros
+vector tag atoms = noun tag (single (length atoms)) atoms
+vectorInput accepts operation tag dims atoms = (and (accepts tag) (isVector dims)) (single (operation tag atoms)) nil
+vectorVerb accepts operation y = y (vectorInput accepts operation)
+cumsumOf tag atoms = vector zero (prefixSums atoms)
+numpyCumsum = vectorVerb isNil cumsumOf
+numpySumOf tag atoms = scalar (foldLeft wrapAdd zeros atoms)
+numpySum = vectorVerb isNil numpySumOf
+
+# Adjacent forward differences use right minus left, or XOR for Bool.
+diffStep recur operation left right xs = cons (operation right left) (recur operation right xs)
+diffBody recur operation left xs = xs nil (diffStep recur operation left)
+differences operation xs = xs nil (fix diffBody operation)
+isBoolTag tag = and (not (isNil (tail tag))) (isNil (tail (tail tag)))
+diffTag tag = or (isNil tag) (isBoolTag tag)
+boolDifference x y = single (xor (head x) (head y))
+diffOf tag atoms = vector tag (differences ((isNil tag) wrapSubtract boolDifference) atoms)
+numpyDiff = vectorVerb diffTag diffOf
+
+# Bool vector truth reductions retain native empty identities and result tags.
+anyOf tag atoms = boolScalar (single (fold or false (map head atoms)))
+allOf tag atoms = boolScalar (single (fold and true (map head atoms)))
+countTrue bit total = bit (inc total) total
+countOf tag atoms = scalar (fold countTrue zeros (map head atoms))
+numpyAny = vectorVerb isBoolTag anyOf
+numpyAll = vectorVerb isBoolTag allOf
+numpyCountNonzero = vectorVerb isBoolTag countOf

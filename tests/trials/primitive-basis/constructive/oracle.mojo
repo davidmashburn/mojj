@@ -2,7 +2,7 @@
 
 from std.collections import List
 from std.memory import bitcast
-from mojj import Noun, numpy_transpose
+from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero
 from mojj.arrays import RavelAppend, ShapeReshape
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally
@@ -263,6 +263,63 @@ def order_fixtures() raises:
     subtraction_pairs[True]()
 
 
+def numpy_int_case(values: List[Int]) raises:
+    var y = Noun(values.copy())
+    emit(y)
+    emit(numpy_cumsum(y))
+    emit(numpy_sum(y))
+    emit(numpy_diff(y))
+
+
+def numpy_bool_case(values: List[Bool]) raises:
+    var y = Noun(values.copy())
+    emit(y)
+    emit(numpy_diff(y))
+    emit(numpy_any(y))
+    emit(numpy_all(y))
+    emit(numpy_count_nonzero(y))
+
+
+def numpy_vector_fixtures() raises:
+    print("numpy-int")
+    var boundary = List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX])
+    numpy_int_case(List[Int]())
+    for left in boundary:
+        numpy_int_case([left])
+        for right in boundary:
+            numpy_int_case([left, right])
+    numpy_int_case([2, -3, 4, 1])
+    numpy_int_case([5, -2, -3])
+    numpy_int_case([0, 0, 0])
+    numpy_int_case([Int.MAX, 1, -1])
+    numpy_int_case([-1, Int.MAX, 1])
+    numpy_int_case([Int.MIN, -1, 1])
+    numpy_int_case([1, Int.MIN, -1])
+    numpy_int_case([Int.MAX, Int.MAX, -Int.MAX])
+    numpy_int_case([-Int.MAX, Int.MAX, Int.MAX])
+    numpy_int_case([1, -1, 1, 0, 2, -2, Int.MAX - 1, 0])
+    numpy_int_case([1, -1, 1, 0, 2, -2, Int.MAX, 0])
+    numpy_int_case([1, 4, -2, 5])
+    var power = 4
+    for _ in range(2, 63):
+        numpy_int_case([power - 1, 1, -power])
+        numpy_int_case([-power, -1, power])
+        if power < Int.MAX // 2:
+            power *= 2
+
+    print("numpy-bool")
+    for count in range(6):
+        for mask in range(1 << count):
+            var values = List[Bool]()
+            for bit in range(count):
+                values.append(Bool((mask >> bit) & 1))
+            numpy_bool_case(values)
+    numpy_bool_case(List[Bool](length=16, fill=False))
+    numpy_bool_case(List[Bool](length=15, fill=True))
+    numpy_bool_case(List[Bool](length=16, fill=True))
+    numpy_bool_case([True, False, True, False, True, False, True, False, True])
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -290,3 +347,4 @@ def main() raises:
     arithmetic_fixtures()
     subtraction_fixtures()
     order_fixtures()
+    numpy_vector_fixtures()

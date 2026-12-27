@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from itertools import product
 from pathlib import Path
 
 from sk import apply, compile_words, observe
@@ -238,6 +239,8 @@ def check_subtraction(subtractions, negations, decrements):
 
 ORDER_WORDS = ("less", "greater", "lessEqual", "greaterEqual", "unequal", "equal",
                "minimum", "maximum")
+NUMPY_INT_WORDS = ("numpyCumsum", "numpySum", "numpyDiff")
+NUMPY_BOOL_WORDS = ("numpyDiff", "numpyAny", "numpyAll", "numpyCountNonzero")
 
 
 def check_order(output):
@@ -272,6 +275,81 @@ def check_order(output):
     return len(seen)
 
 
+def numpy_int_cases():
+    yield ()
+    for left in BOUNDARY:
+        yield (left,)
+        for right in BOUNDARY:
+            yield left, right
+    yield from ((2, -3, 4, 1), (5, -2, -3), (0, 0, 0),
+                (INT_MAX, 1, -1), (-1, INT_MAX, 1),
+                (INT_MIN, -1, 1), (1, INT_MIN, -1),
+                (INT_MAX, INT_MAX, -INT_MAX),
+                (-INT_MAX, INT_MAX, INT_MAX),
+                (1, -1, 1, 0, 2, -2, INT_MAX - 1, 0),
+                (1, -1, 1, 0, 2, -2, INT_MAX, 0), (1, 4, -2, 5))
+    for k in range(2, 63):
+        power = 1 << k
+        yield power - 1, 1, -power
+        yield -power, -1, power
+
+
+def check_numpy_cases(output, names, dtype, cases):
+    expected_cases = {tuple(atom & INT_MASK for atom in case) for case in cases}
+    seen = set()
+    rows = iter(output.splitlines())
+    for row in rows:
+        source = read_noun(row)
+        tag, dims, atoms = source
+        case = tuple(atoms)
+        if tag != dtype or dims != [len(atoms)] or case in seen:
+            raise AssertionError(("NumPy fixture domain or duplicate", source))
+        seen.add(case)
+        encoded = encode_noun(source)
+        for name in names:
+            expected = [read_noun(next(rows))]
+            actual = list(map(decode_noun, items(apply(WORDS[name], encoded))))
+            if actual != expected:
+                raise AssertionError((name, source, actual, expected))
+    if seen != expected_cases:
+        raise AssertionError(("NumPy coverage", dtype, len(seen), len(expected_cases)))
+    return len(seen)
+
+
+def check_numpy_vectors(int_output, bool_output):
+    int_count = check_numpy_cases(int_output, NUMPY_INT_WORDS, "Int", numpy_int_cases())
+    bool_cases = [case for length in range(6) for case in product((0, 1), repeat=length)]
+    bool_cases.extend(((0,) * 16, (1,) * 15, (1,) * 16, (1, 0, 1, 0, 1, 0, 1, 0, 1)))
+    bool_count = check_numpy_cases(bool_output, NUMPY_BOOL_WORDS, "Bool", bool_cases)
+
+    # Rank and dtype exclusions are deliberate trial boundaries, rather than
+    # errors asserted against the broader public native operations.
+    float_excluded = (("Float64", [], [0]), ("Float64", [0], []),
+                      ("Float64", [1], [0]), ("Float64", [1, 1], [0]))
+    int_rank_excluded = (("Int", [], [7]), ("Int", [1, 1], [7]),
+                         ("Int", [0, 2], []))
+    bool_rank_excluded = (("Bool", [], [1]), ("Bool", [1, 1], [1]),
+                          ("Bool", [0, 2], []))
+    int_excluded = int_rank_excluded + float_excluded + bool_rank_excluded + (
+        ("Bool", [0], []), ("Bool", [1], [1]),
+    )
+    bool_excluded = bool_rank_excluded + float_excluded + int_rank_excluded + (
+        ("Int", [0], []), ("Int", [1], [7]),
+    )
+    groups = ((NUMPY_INT_WORDS[:2], int_excluded),
+              (NUMPY_BOOL_WORDS[1:], bool_excluded),
+              (("numpyDiff",), int_rank_excluded + bool_rank_excluded + float_excluded))
+    exclusions = 0
+    for names, sources in groups:
+        for source in sources:
+            encoded = encode_noun(source)
+            for name in names:
+                if list(items(apply(WORDS[name], encoded))):
+                    raise AssertionError((name, "domain", source))
+                exclusions += 1
+    return int_count, bool_count, exclusions
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -297,7 +375,9 @@ def main():
     sums, rest = rest.split("subtract\n")
     subtractions, rest = rest.split("negate\n")
     negations, rest = rest.split("decrement\n")
-    decrements, orders = rest.split("order\n")
+    decrements, rest = rest.split("order\n")
+    orders, rest = rest.split("numpy-int\n")
+    numpy_ints, numpy_bools = rest.split("numpy-bool\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -357,6 +437,9 @@ def main():
         subtractions, negations, decrements
     )
     order_count = check_order(orders)
+    numpy_int_count, numpy_bool_count, numpy_exclusions = check_numpy_vectors(
+        numpy_ints, numpy_bools
+    )
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
         f" {checks} increments ({rejected} rejected),"
@@ -370,7 +453,10 @@ def main():
         f" {decs} decrements ({dec_rejected} rejected),"
         " 10 subtraction and 5 each negation/decrement domain exclusions,"
         f" {order_count} pairs for each of {len(ORDER_WORDS)} order operations,"
-        " 10 each order domain exclusions passed"
+        " 10 each order domain exclusions,"
+        f" {numpy_int_count} vectors for each of {len(NUMPY_INT_WORDS)} NumPy Int64 operations,"
+        f" {numpy_bool_count} vectors for each of {len(NUMPY_BOOL_WORDS)} NumPy Bool operations,"
+        f" {numpy_exclusions} NumPy domain exclusions passed"
     )
 
 

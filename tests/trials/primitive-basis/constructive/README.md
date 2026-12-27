@@ -3,8 +3,9 @@
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
-subtraction, negation, decrement, signed scalar less-than, minimum, maximum
-and right-to-left Int64 vector sum. The
+subtraction, negation, decrement, all six signed scalar comparisons, minimum, maximum,
+right-to-left Int64 vector sum, wrapping NumPy Int64 vector cumsum/sum/diff,
+and Bool vector diff/any/all/count_nonzero. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -141,6 +142,36 @@ overflow directions. `negate y` is `subtract zero y`, and `decrement y`
 is `subtract y one`, where the existing bit-list increment constructs one.
 All three accept only Int64 scalar nouns and return `[result]` or `[]`.
 
+## Wrapping NumPy vector scans and reductions
+
+`numpyCumsum` and `numpySum` accept Int64 vectors. `numpyDiff` accepts
+Int64 or Bool vectors. `numpyAny`, `numpyAll` and `numpyCountNonzero`
+accept Bool vectors. Every word returns `[result]` on this domain or `[]`
+for an excluded dtype/rank. These are restricted representations of the
+corresponding public `numpy_*` operations, whose native domains also include
+other dtypes, ranks and optional axes. The calculus supplies no axis or
+`keepdims` argument.
+
+Int64 arithmetic runs the same ripple adder as checked addition, discarding
+the final carry without testing signed overflow. This produces the low 64
+bits of every sum or difference. A left accumulator emits each prefix total
+for `numpyCumsum`, preserving source order and returning an Int64 vector.
+`numpySum` left-folds with zero and returns an Int64 scalar. Both therefore
+wrap through `Int.MAX + 1` to `Int.MIN` and through `Int.MIN - 1` to
+`Int.MAX`, while the existing checked `sum` still rejects overflowing
+right-fold intermediates. The empty cumsum is an empty vector; the empty
+sum is scalar zero.
+
+`numpyDiff` walks adjacent atoms and emits right minus left for Int64,
+using `right + complement(left) + 1` in the ripple adder.
+Bool differences instead emit XOR of the adjacent bits and retain
+the Bool tag. Empty and singleton inputs both produce empty vectors of the
+original dtype. `numpyAny` folds OR from false, and `numpyAll` folds AND
+from true, returning Bool scalars with the usual empty identities.
+`numpyCountNonzero` conditionally increments a 64-bit zero for each true
+atom and returns an Int64 scalar. Counts fit for native-sized input vectors.
+All traversals, accumulators, choices and result dimensions are SK terms.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
@@ -222,6 +253,21 @@ identities and uniqueness. Ten exclusions per operation reject either
 argument with Bool/Float64 dtype or vector/matrix rank, including an empty
 vector. These intentionally narrowed domains have no native comparison.
 
+The NumPy extension compares 225 distinct Int64 vectors against each of
+the public `numpy_cumsum`, `numpy_sum` and `numpy_diff` functions. Fixtures
+include empty and boundary singleton vectors, all 81 ordered boundary
+pairs, cancellation and prefix-order witnesses, two eight-element vectors,
+and positive/negative carry chains for powers 2 through 62. Forward
+differences exercise both subtraction directions, including extrema that
+wrap. Another 67 distinct Bool vectors cover every bit pattern of lengths
+zero through five, all-false/all-true longer vectors with counts 15 and 16,
+and a nine-element alternating vector. Each gets native `numpy_diff`,
+`numpy_any`, `numpy_all` and `numpy_count_nonzero` comparisons. All 943
+comparisons require exact dtype, dimensions and atom bits, with fixture
+identities and uniqueness checked. Seventy additional domain checks reject
+excluded dtype/rank combinations, including scalars and empty matrices;
+those deliberately narrowed exclusions have no native comparison.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.
@@ -232,8 +278,11 @@ agreement require products within native limits and reductions within the
 observation budget. Malformed encodings are outside the domain. No timing
 or resource equivalence is claimed. Addition and sum support the full signed
 Int64 atom range, as do subtraction, negation, decrement and all eight signed
-order operations. The finite fixtures do not exhaust it. Sum fixtures have at most eight elements.
-General array arithmetic, Bool/Float64 arithmetic,
-higher-rank sums and diagnostic text remain outside this extension.
+order operations and the wrapping NumPy Int64 words. The finite fixtures do
+not exhaust it. Int64 vector fixtures have at most eight elements and Bool
+fixtures at most sixteen. General array arithmetic, Float64 arithmetic,
+Bool arithmetic beyond differences and truth reductions, higher-rank
+scans/reductions/differences, explicit axes, `keepdims` and diagnostic text
+remain outside this extension.
 The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 asks a separate question about replacing a verb inside existing phrases.
