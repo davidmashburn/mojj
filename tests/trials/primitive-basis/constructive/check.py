@@ -236,6 +236,10 @@ def check_subtraction(subtractions, negations, decrements):
     return results
 
 
+ORDER_WORDS = ("less", "greater", "lessEqual", "greaterEqual", "unequal", "equal",
+               "minimum", "maximum")
+
+
 def check_order(output):
     expected_pairs = {(a & INT_MASK, b & INT_MASK)
                       for a, b in subtraction_pairs()}
@@ -251,7 +255,7 @@ def check_order(output):
             raise AssertionError(("duplicate order fixture", pair))
         seen.add(pair)
         x, y = encode_noun(left), encode_noun(right)
-        for name in ("less", "minimum", "maximum"):
+        for name in ORDER_WORDS:
             expected = [read_noun(next(rows))]
             actual = list(map(decode_noun, items(apply(WORDS[name], x, y))))
             if actual != expected:
@@ -262,7 +266,7 @@ def check_order(output):
     for source in SCALAR_EXCLUDED:
         other = encode_noun(source)
         for left, right in ((scalar, other), (other, scalar)):
-            for name in ("less", "minimum", "maximum"):
+            for name in ORDER_WORDS:
                 if list(items(apply(WORDS[name], left, right))):
                     raise AssertionError((name, "domain", source))
     return len(seen)
@@ -365,7 +369,7 @@ def main():
         f" {negs} negations ({neg_rejected} rejected),"
         f" {decs} decrements ({dec_rejected} rejected),"
         " 10 subtraction and 5 each negation/decrement domain exclusions,"
-        f" {order_count} each less/minimum/maximum comparisons,"
+        f" {order_count} pairs for each of {len(ORDER_WORDS)} order operations,"
         " 10 each order domain exclusions passed"
     )
 

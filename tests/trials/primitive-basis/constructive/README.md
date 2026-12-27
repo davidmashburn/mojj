@@ -202,16 +202,20 @@ Signed scalar order reuses the ripple adder and the same Int64 scalar domain
 checks. When operand signs differ, `lessBit` returns the left sign. When
 signs agree, subtraction cannot overflow, so it returns the sign of
 `x + complement(y) + 1`. The differing-sign branch never demands that
-subtraction. `less` wraps this selector as a one-bit Bool scalar noun.
-`minimum` and `maximum` select the original atom bit lists. All three return
+subtraction. Swapping the arguments gives `greater`. Negating each
+strict comparison gives the opposite inclusive comparison. Two integers
+differ exactly when one is smaller. Negating that test gives equality.
+These rules rely on total integer order. They would misclassify NaNs.
+`comparison` wraps any such bit as a Bool scalar noun.
+`minimum` and `maximum` select the original atom bit lists. All eight return
 `[result]`, or `[]` for excluded dtype/rank. The compiler eliminates their
 binders to closed S/K applications, with no host comparison in the terms.
 
 Each operation has 325 distinct native comparisons using exactly the
 subtraction fixture pairs above, including both signed subtraction-overflow
 directions and equality. Every in-domain pair succeeds, including all
-twenty pairs where checked subtraction rejects. The less-than oracle is
-`Less.dyad`. The extrema oracles are Mojj's public `FloorMin.dyad` and
+twenty pairs where checked subtraction rejects. The six comparison oracles call the corresponding
+Mojj predicates directly. The extrema oracles are Mojj's public `FloorMin.dyad` and
 `CeilingMax.dyad`, the dyadic minimum and maximum verbs. Exact
 dtype, scalar shape and atom bits are compared. The harness checks fixture
 identities and uniqueness. Ten exclusions per operation reject either
@@ -227,9 +231,8 @@ Int64 shape-product and storage-byte overflow checks open. Claims of native
 agreement require products within native limits and reductions within the
 observation budget. Malformed encodings are outside the domain. No timing
 or resource equivalence is claimed. Addition and sum support the full signed
-Int64 atom range, as do subtraction, negation, decrement and the three signed order operations,
-but the finite
-fixtures do not exhaust it. Sum fixtures have at most eight elements.
+Int64 atom range, as do subtraction, negation, decrement and all eight signed
+order operations. The finite fixtures do not exhaust it. Sum fixtures have at most eight elements.
 General array arithmetic, Bool/Float64 arithmetic,
 higher-rank sums and diagnostic text remain outside this extension.
 The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)

@@ -4,7 +4,7 @@ from std.collections import List
 from std.memory import bitcast
 from mojj import Noun, numpy_transpose
 from mojj.arrays import RavelAppend, ShapeReshape
-from mojj.predicates import GreaterEqual, LessEqual, Less
+from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally
 from mojj.nouns import shape_size
 from mojj.real_verbs import FloorMin, CeilingMax
@@ -249,6 +249,11 @@ def order(left: Int, right: Int) raises:
     emit(Noun(left))
     emit(Noun(right))
     emit(Less.dyad(Noun(left), Noun(right)))
+    emit(Greater.dyad(Noun(left), Noun(right)))
+    emit(LessEqual.dyad(Noun(left), Noun(right)))
+    emit(GreaterEqual.dyad(Noun(left), Noun(right)))
+    emit(Unequal.dyad(Noun(left), Noun(right)))
+    emit(Equal.dyad(Noun(left), Noun(right)))
     emit(FloorMin.dyad(Noun(left), Noun(right)))
     emit(CeilingMax.dyad(Noun(left), Noun(right)))
 

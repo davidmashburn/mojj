@@ -104,8 +104,9 @@ because the circuit never needs a representable positive `-Int.MIN` first.
 
 For signed ordering, different signs make the negative input smaller.
 With equal signs the difference fits, so its sign determines the order.
-The proof checks this rule and both min and max selectors at every bit
-width, including pairs whose difference would overflow.
+The proof checks all six comparisons and both min and max selectors at
+every bit width, including pairs whose difference would overflow. It
+derives inequality by testing strict order in both directions.
 
 The proof starts with two equal-width bit vectors. The executable SK trial
 separately checks the list representation, translation, evaluator and

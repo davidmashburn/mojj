@@ -182,6 +182,18 @@ theorem lessBit_iff (x y : BitVec width) :
       have := BitVec.toInt_nonneg_of_msb_false hy
       omega
 
+-- Swap the arguments, complement a decision, or test both directions.
+theorem comparisons_exact (x y : BitVec width) :
+    (lessBit y x = true ↔ x.toInt > y.toInt) ∧
+    ((!lessBit y x) = true ↔ x.toInt ≤ y.toInt) ∧
+    ((!lessBit x y) = true ↔ x.toInt ≥ y.toInt) ∧
+    ((lessBit x y || lessBit y x) = true ↔ x.toInt ≠ y.toInt) ∧
+    ((!(lessBit x y || lessBit y x)) = true ↔ x.toInt = y.toInt) := by
+  have xy := lessBit_iff x y
+  have yx := lessBit_iff y x
+  cases h : lessBit x y <;> cases k : lessBit y x <;>
+    simp [h, k] at xy yx ⊢ <;> omega
+
 theorem minimum_exact (x y : BitVec width) :
     (if lessBit x y then x else y).toInt = min x.toInt y.toInt := by
   split <;> rename_i h <;> rw [lessBit_iff] at h <;> omega
@@ -204,5 +216,6 @@ end CheckedAddition
 #print axioms CheckedAddition.negation_rejects_only_min
 #print axioms CheckedAddition.decrement_rejects_only_min
 #print axioms CheckedAddition.lessBit_iff
+#print axioms CheckedAddition.comparisons_exact
 #print axioms CheckedAddition.minimum_exact
 #print axioms CheckedAddition.maximum_exact
