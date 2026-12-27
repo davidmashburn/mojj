@@ -1,0 +1,205 @@
+integerAtoms is (plus bind 0) of ravel
+integerSum is (numpy.add insert) of (append bind 0) of integerAtoms
+integerProduct is (numpy.multiply insert) of (append bind 1) of integerAtoms
+integerCumsum is (integerSum prefix) of ravel
+integerCumprod is (integerProduct prefix) of ravel
+sumFromLeft is (plus insert) of reverse
+productFromLeft is (times insert) of reverse
+floatCumsum is (sumFromLeft prefix) of ravel
+floatCumprod is (productFromLeft prefix) of ravel
+floatProduct is productFromLeft of (append bind 1.0) of ravel
+numericDiff is (behead numpy.subtract curtail) rank 1
+booleanDiff is (behead unequal curtail) rank 1
+floatRange is numpy.max minus numpy.min
+
+source is 2 3 reshape 3 _2 4 0 _1 2
+integerCumsum source
+numpy.cumsum source
+
+source is 9223372036854775807 1 _1
+integerCumsum source
+numpy.cumsum source
+
+source is 2 2 reshape 0 1 1 0 equal 1
+integerCumsum source
+numpy.cumsum source
+
+source is 1 equal 1
+integerCumsum source
+numpy.cumsum source
+
+source is 0 2 reshape 1 equal 1
+integerCumsum source
+numpy.cumsum source
+
+source is _7
+integerCumsum source
+numpy.cumsum source
+
+source is 2 0 3 reshape 2
+integerCumsum source
+numpy.cumsum source
+
+source is 2 3 reshape 2 _3 4 0 _1 2
+integerCumprod source
+numpy.cumprod source
+
+source is 9223372036854775807 2 _1
+integerCumprod source
+numpy.cumprod source
+
+source is 1 1 0 1 equal 1
+integerCumprod source
+numpy.cumprod source
+
+source is 1 equal 1
+integerCumprod source
+numpy.cumprod source
+
+source is 2 0 reshape 0 equal 0
+integerCumprod source
+numpy.cumprod source
+
+source is 2 3 reshape 2 _3 4 0 _1 2
+integerSum source
+numpy.sum source
+
+source is 9223372036854775807 1 1
+integerSum source
+numpy.sum source
+
+source is 2 3 reshape 0 1 1 1 0 1 equal 1
+integerSum source
+numpy.sum source
+
+source is 1 equal 1
+integerSum source
+numpy.sum source
+
+source is 2 0 reshape 0 equal 0
+integerSum source
+numpy.sum source
+
+source is 2 3 reshape 2 _3 4 1 _1 2
+integerProduct source
+numpy.prod source
+
+source is 9223372036854775807 2 _1
+integerProduct source
+numpy.prod source
+
+source is 2 2 reshape 1 1 1 1 equal 1
+integerProduct source
+numpy.prod source
+
+source is 1 equal 1
+integerProduct source
+numpy.prod source
+
+source is 2 0 reshape 0 equal 0
+integerProduct source
+numpy.prod source
+
+source is 1.0e16 _1.0e16 1.0
+floatCumsum source
+numpy.cumsum source
+
+source is 2 3 reshape _0.0 1.0 _1.0 0.0 2.0 3.0
+floatCumsum source
+numpy.cumsum source
+
+source is _0.0
+floatCumsum source
+numpy.cumsum source
+
+source is 0 3 reshape 0.0
+floatCumsum source
+numpy.cumsum source
+
+source is 1.0e308 1.0e308 0.0
+floatCumprod source
+numpy.cumprod source
+
+source is 2 2 reshape _0.0 _2.0 3.0 0.0
+floatCumprod source
+numpy.cumprod source
+
+source is _0.0
+floatCumprod source
+numpy.cumprod source
+
+source is 2 0 reshape 0.0
+floatCumprod source
+numpy.cumprod source
+
+source is 1.0e308 1.0e308 0.0
+floatProduct source
+numpy.prod source
+
+source is 2 2 reshape _0.0 _2.0 3.0 0.0
+floatProduct source
+numpy.prod source
+
+source is _0.0
+floatProduct source
+numpy.prod source
+
+source is 2 0 reshape 0.0
+floatProduct source
+numpy.prod source
+
+source is 2 3 reshape 2 _3 4 10 7 9
+numericDiff source
+numpy.diff source
+
+source is _9223372036854775808 9223372036854775807 _9223372036854775808
+numericDiff source
+numpy.diff source
+
+source is 2 3 reshape _0.0 0.0 2.0 5.0 _1.0 0.0
+numericDiff source
+numpy.diff source
+
+source is 3 1 reshape 2.0
+numericDiff source
+numpy.diff source
+
+source is 2 0 reshape 2
+numericDiff source
+numpy.diff source
+
+source is 0 3 reshape 0.0
+numericDiff source
+numpy.diff source
+
+source is 2 3 reshape 0 1 1 1 0 1 equal 1
+booleanDiff source
+numpy.diff source
+
+source is 3 1 reshape 0 equal 0
+booleanDiff source
+numpy.diff source
+
+source is 2 0 reshape 0 equal 0
+booleanDiff source
+numpy.diff source
+
+source is 0 3 reshape 0 equal 0
+booleanDiff source
+numpy.diff source
+
+source is 2 3 reshape _3.0 4.0 8.0 _2.0 1.0 0.0
+floatRange source
+numpy.ptp source
+
+source is _0.0 0.0
+floatRange source
+numpy.ptp source
+
+source is _0.0
+floatRange source
+numpy.ptp source
+
+source is 1.0 _1.0 numpy.divide 0.0
+floatRange source
+numpy.ptp source

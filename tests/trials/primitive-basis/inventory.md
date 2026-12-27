@@ -98,7 +98,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `.` | — | native-only | Combine two verbs in a contraction, as in `+/ . *`. |
 | `axis` | — | native-only | Dimension selector for supported array verbs. |
 | `flood` | — | native-only | Priority region growth conjunction. |
-| `prefix` | — | native-only | `\` prefixes / windows. |
+| `prefix` | — | trial-linked | Leaf for inclusive scans — [scan-reductions.mojj](scan-reductions.mojj). |
 | `suffix` | — | native-only | `\.` suffixes / window complements. |
 
 ## Shape and construction
@@ -142,9 +142,9 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `numpy.add` | D | native-only | Elementwise add with trailing broadcast. |
-| `numpy.subtract` | D | native-only | Elementwise subtract. |
-| `numpy.multiply` | D | native-only | Elementwise multiply. |
+| `numpy.add` | D | trial-linked | Wrapping addition leaf for integral sums — [scan-reductions.mojj](scan-reductions.mojj). |
+| `numpy.subtract` | D | trial-linked | Numeric difference leaf — [scan-reductions.mojj](scan-reductions.mojj). |
+| `numpy.multiply` | D | trial-linked | Wrapping multiplication leaf for integral products — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.divide` | D | native-only | Elementwise divide. |
 | `numpy.maximum` | D | trial-linked | Float64 maximum via negated minimum, with trailing broadcast — [maximum-minimum.mojj](maximum-minimum.mojj). |
 | `numpy.minimum` | D | native-only | Elementwise minimum (Float64). |
@@ -225,14 +225,14 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `numpy.sum` | M | native-only | Whole-array or `axis` sum. |
+| `numpy.sum` | M | trial-linked | Wrapping whole-array sums of Int64 and Bool — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.mean` | M | native-only | Mean reduction. |
-| `numpy.prod` | M | native-only | Product reduction. |
-| `numpy.diff` | M | native-only | First differences along last or selected axis. |
-| `numpy.cumsum` | M | native-only | Inclusive prefix sum. |
-| `numpy.cumprod` | M | native-only | Inclusive prefix product. |
-| `numpy.min` | M | native-only | Minimum reduction. |
-| `numpy.max` | M | native-only | Maximum reduction. |
+| `numpy.prod` | M | trial-linked | Wrapping integral products and left-ordered Float64 products — [scan-reductions.mojj](scan-reductions.mojj). |
+| `numpy.diff` | M | trial-linked | Last-axis numeric differences and Bool changes — [scan-reductions.mojj](scan-reductions.mojj). |
+| `numpy.cumsum` | M | trial-linked | Flattened prefix sums with dtype-specific order — [scan-reductions.mojj](scan-reductions.mojj). |
+| `numpy.cumprod` | M | trial-linked | Flattened prefix products with dtype-specific order — [scan-reductions.mojj](scan-reductions.mojj). |
+| `numpy.min` | M | trial-linked | Float64 minimum leaf for range — [scan-reductions.mojj](scan-reductions.mojj). |
+| `numpy.max` | M | trial-linked | Float64 maximum leaf for range — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.var` | M | native-only | Variance (two-pass). |
 | `numpy.std` | M | trial-linked | Square root of variance with the same axis — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.nanmin` | M | native-only | Min skipping NaN. |
@@ -240,12 +240,12 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.nansum` | M | native-only | Sum with NaN → 0. |
 | `numpy.nanmean` | M | native-only | Mean over non-NaN count. |
 | `numpy.nanprod` | M | native-only | Product skipping NaN. |
-| `numpy.ptp` | M | native-only | Peak-to-peak (max − min). |
+| `numpy.ptp` | M | trial-linked | Whole-array Float64 maximum minus minimum — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.argmin` | M | native-only | Index of minimum. |
 | `numpy.argmax` | M | native-only | Index of maximum. |
-| `numpy.any` | M | native-only | Logical any reduction. |
-| `numpy.all` | M | native-only | Logical all reduction. |
-| `numpy.count_nonzero` | M | native-only | Count of nonzero atoms. |
+| `numpy.any` | M | trial-linked | Negate all of the negated atoms — [truth-reductions.mojj](truth-reductions.mojj). |
+| `numpy.all` | M | trial-linked | Negate any of the negated atoms — [truth-reductions.mojj](truth-reductions.mojj). |
+| `numpy.count_nonzero` | M | trial-linked | Sum the twice-negated atoms — [truth-reductions.mojj](truth-reductions.mojj). |
 | `numpy.average` | MD | trial-linked | Bare monad via [guarded mean](average-guards.mojj). Explicit axes and weighted calls have [additional requirements](numpy-average-mean.md). |
 
 ## Boolean predicates (elementwise)
@@ -258,7 +258,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.signbit` | M | native-only | Sign bit mask. |
 | `numpy.isposinf` | M | trial-linked | `numpy.isinf and (numpy.logical_not of numpy.signbit)` — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `numpy.isneginf` | M | trial-linked | `numpy.isinf and numpy.signbit` — [scientific-recipes.mojj](scientific-recipes.mojj). |
-| `numpy.logical_not` | M | native-only | Logical not on arrays. |
+| `numpy.logical_not` | M | trial-linked | Leaf for truth conversion and negation — [truth-reductions.mojj](truth-reductions.mojj). |
 
 ## Axis permutation and flip
 

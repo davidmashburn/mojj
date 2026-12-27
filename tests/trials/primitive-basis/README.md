@@ -6,27 +6,27 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**222** rows — 5 derived, 131 native, 86 trial.
+**222** rows — 5 derived, 115 native, 102 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 131 |
-| `trial` | 86 |
+| `native` | 115 |
+| `trial` | 102 |
 | `open` | 0 |
 
 ### What remains without a linked trial
 
 | Kind of row | Count |
 | --- | ---: |
-| One-argument words | 84 |
-| Two-argument words | 21 |
+| One-argument words | 72 |
+| Two-argument words | 18 |
 | Words with both valences | 0 |
-| Modifiers | 6 |
+| Modifiers | 5 |
 | Typed APIs | 19 |
 | Basis-wide topics | 1 |
 
-Of these rows, 105 are words.
+Of these rows, 90 are words.
 
 A linked trial can use
 a word as a leaf or check a single valence. Neither column measures
@@ -144,6 +144,16 @@ On an M4 with Mojo 1.1.0, one run of 54 files checked 679 displays in
 369 seconds with a peak process size of 9.6 GB. On smaller machines,
 pass individual paths to reduce the size of each compilation.
 
+Add `--exact` to compare each result in a `source is` block with its first
+result before checking the display text. This also checks dimensions,
+dtype and every atom, including Float64 bits. For example, empty Bool
+and Float64 vectors both display as `[]` but fail the exact check.
+Unpaired displays still use their text witnesses.
+
+```sh
+pixi run test-primitive-basis-compiled --exact tests/trials/primitive-basis/scan-reductions.mojj
+```
+
 The [signed grid fold](iota-open.md#6-signed-mixed-radix-fold) tests a
 replacement for monadic `iota`. Its native sweep checks dtype, shape and
 ordered values. Run its separate dependency check to compare the staged
@@ -158,6 +168,20 @@ DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/
 ```
 
 Printed lines must match exactly (`shape [2, 3] [3, 2, 1, 6, 5, 4]`, etc.). Float64 `[0.0, 1.0, 2.0]` does not match Int64 `[0, 1, 2]` ([iota-open.md](iota-open.md)). For trials with unpaired displays, [witnesses/](witnesses/) pins every output line in order. These cover arithmetic, Boolean tables, increment, iota, rot90 and scalar derivations. Check new witnesses against the intended values, shapes and dtypes before adding them. External scripts without source blocks retain the last-two-lines comparison when there are at least two results.
+
+## Scans and truth reductions
+
+[scan-reductions.mojj](scan-reductions.mojj) compares ten phrases with six
+native words. The [domain notes](scan-reductions.md) explain how a prefix
+of a reversed reduction follows left-to-right Float64 order and why a
+whole Float64 sum needs a different construction.
+
+[truth-reductions.mojj](truth-reductions.mojj) compares Boolean negation
+and sum with `numpy.any`, `numpy.all` and `numpy.count_nonzero`. The trial
+includes signed axes, empty lanes, signed zero, NaNs and infinities.
+[Lean](../lean-rewrite-checks/TruthReductions.lean) checks the lane
+identities. [Mojo](../../test_recipes.mojo) checks the actual noun
+metadata, errors and optimized execution against the written phrases.
 
 ## Scientific recipes and maximum
 
