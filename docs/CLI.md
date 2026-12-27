@@ -194,9 +194,11 @@ bin/mojj explain --folds 'numpy.sum square A'
 
 The first groups additions from the right. The second uses NumPy's
 [pairwise grouping](COMPATIBILITY.md#squaring-before-a-numpy-reduction).
-A NumPy plan requires one supported map directly under a whole-array
-sum or mean. Both commands describe a possible implementation. They
-leave the value of `A` unknown.
+Try `bin/mojj explain --folds 'sqrt of numpy.mean of square of halve'`.
+The plan halves each value, squares it, computes the pairwise mean and
+then takes the square root. The final map before the reduction determines
+whether the plan can handle NaNs safely. The inspector describes a possible
+implementation and leaves the input unknown.
 
 ## Continue a sentence on the next line
 

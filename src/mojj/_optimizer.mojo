@@ -48,15 +48,18 @@ struct _FoldPlan(Copyable, Movable):
     comptime VALUES = 1
     comptime CENTERED = 2
     comptime DIFFERENCE = 3
+    comptime PAIRWISE = 4
 
     var input: Int
     var maps: List[Kind]
+    var producer: Int  # Final registered map for a NumPy reduction.
     var mean: Bool
     var after: List[Int]
 
     def __init__(out self):
         self.input = Self.NONE
         self.maps = List[Kind]()
+        self.producer = -1
         self.mean = False
         self.after = List[Int]()
 
@@ -130,16 +133,28 @@ def _fold_plan(ast: Syntax, index: Int) -> _FoldPlan:
     # Stages are in execution order, from the innermost map out.
     var maps = List[Kind]()
     var next = first
+    var producer = -1
     while next < len(stages):
+        # Only a registered final map establishes the range assumptions of
+        # the pairwise NaN guard. Earlier maps round in their written order.
+        if (
+            input == _FoldPlan.VALUES and next + 1 < len(stages)
+            and _mapped_numpy_consumer(ast, stages[next + 1])
+            and _mapped_numpy_producer(ast, stages[next]) >= 0
+        ):
+            producer = stages[next]
+            input = _FoldPlan.PAIRWISE
+            next += 1
+            break
         var op = _fold_map(ast, stages[next])
         if not op:
             break
         maps.append(op.value())
         next += 1
-    if len(maps) == 0 or next == len(stages):
+    if (len(maps) == 0 and producer < 0) or next == len(stages):
         return none^
     var reduce = stages[next]
-    if not (_is_sum(ast, reduce) or _is_mean(ast, reduce)):
+    if producer < 0 and not (_is_sum(ast, reduce) or _is_mean(ast, reduce)):
         return none^
     # Input categories also state the call for which the plan is valid.
     # In particular, a leading minus is a dyadic difference, not negation.
@@ -152,7 +167,8 @@ def _fold_plan(ast: Syntax, index: Int) -> _FoldPlan:
     var plan = _FoldPlan()
     plan.input = input
     plan.maps = maps^
-    plan.mean = _is_mean(ast, reduce)
+    plan.producer = producer
+    plan.mean = ast.nodes[reduce].kind == Kind.NUMPY_MEAN if producer >= 0 else _is_mean(ast, reduce)
     for i in range(next + 1, len(stages)):
         if ast.nodes[stages[i]].bad_monad != 0:
             return none^
@@ -196,14 +212,18 @@ def _lower(var ast: Syntax) -> Syntax:
     # Cache supported-map heads for source verbs and noun applications.
     # Each application joins its already-lowered child once, including DAGs.
     var map_heads = List[Bool](length=len(ast.nodes), fill=False)
+    var numpy_heads = List[Bool](length=len(ast.nodes), fill=False)
     for i in range(len(ast.nodes)):
         var n = ast.nodes[i]
         if n.kind == Kind.COMPOSE:
+            numpy_heads[i] = numpy_heads[n.a] and map_heads[n.b]
             map_heads[i] = map_heads[n.a] and map_heads[n.b]
         elif n.kind == Kind.MONAD:
             map_heads[i] = map_heads[n.a]
+            numpy_heads[i] = numpy_heads[n.a]
         else:
             map_heads[i] = Bool(_fold_map(ast, i))
+            numpy_heads[i] = _mapped_numpy_producer(ast, i) >= 0
         if n.kind == Kind.DYAD and ast.nodes[n.a].kind == Kind.MINUS:
             var left = ast.nodes[n.b]
             var right = ast.nodes[n.c]
@@ -223,11 +243,11 @@ def _lower(var ast: Syntax) -> Syntax:
                 ast.nodes[i] = Node(Kind.DYAD, n.position, composition, inner.b, inner.c)
         elif n.kind == Kind.MONAD and _mapped_numpy_consumer(ast, n.a):
             var inner = ast.nodes[n.b]
-            if inner.kind == Kind.MONAD and _mapped_numpy_producer(ast, inner.a) >= 0:
+            if inner.kind == Kind.MONAD and numpy_heads[n.b]:
                 var mapped = _composed(ast, n.a, inner.a)
                 ast.nodes[i] = Node(Kind.MONAD, n.position, mapped, inner.b)
         elif n.kind == Kind.MONAD and (
-            map_heads[n.a] or ast.nodes[n.a].kind == Kind.COMPOSE
+            map_heads[n.a] or numpy_heads[n.a] or ast.nodes[n.a].kind == Kind.COMPOSE
             or _is_sum(ast, n.a) or _is_mean(ast, n.a)
         ):
             var inner = ast.nodes[n.b]
@@ -235,7 +255,7 @@ def _lower(var ast: Syntax) -> Syntax:
                 var mapped = _composed(ast, n.a, inner.a)
                 var input = ast.nodes[inner.b]
                 # Leave map-only prefixes monadic so a later reduction can join.
-                if not map_heads[n.a] and input.kind == Kind.DYAD and ast.nodes[input.a].kind == Kind.MINUS:
+                if not map_heads[n.a] and not numpy_heads[n.a] and input.kind == Kind.DYAD and ast.nodes[input.a].kind == Kind.MINUS:
                     var pipeline = _composed(ast, mapped, input.a)
                     ast.nodes[i] = Node(Kind.DYAD, n.position, pipeline, input.b, input.c)
                 else:

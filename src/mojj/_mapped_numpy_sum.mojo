@@ -1,11 +1,12 @@
-"""Compose a unary Float64 map with NumPy's existing sum kernel."""
+"""Compose ordered Float64 maps with NumPy's existing sum kernel."""
 
+from std.collections import List
 from std.math import isnan
 from std.memory import bitcast
 
 from ._float64 import _rounded_intermediate
 from ._numpy_layout import _validate_float64
-from ._optimizer import _mapped_numpy_consumer, _mapped_numpy_producer
+from ._optimizer import _FoldPlan, _fold_plan, _mapped_value
 from ._pairwise_sum import _Float64Source
 from ._syntax import Kind, Syntax
 from .core import ScalarOp
@@ -15,25 +16,31 @@ from .numpy_unary import _MappedUnaryRegistry, _WordAbsolute, _WordSquare
 from .scipy_entropy import _WordEntr
 
 
+def _map_codes[count: Int](maps: List[Kind]) -> Array[Int, count]:
+    # A List embedded in a generic source type can expand into a linker
+    # symbol larger than the Mach-O limit. Keep just the fixed operation codes.
+    var codes = Array[Int, count](fill=0)
+    for i in range(count):
+        codes[i] = maps[i].code
+    return codes^
+
+
 @fieldwise_init
-struct _MappedValues[Op: ScalarOp, origin: Origin[mut=False]](_Float64Source):
+struct _MappedValues[
+    Op: ScalarOp, origin: Origin[mut=False],
+    count: Int = 0, codes: Array[Int, count] = Array[Int, count](fill=0),
+](_Float64Source):
     var values: Pointer[Float64, Self.origin]
 
     def at(self, index: Int) -> Float64:
-        return _rounded_intermediate(Self.Op.apply(self.values[unsafe_offset=index]))
-
-
-def _mapped_producer_index(ast: Syntax, index: Int) -> Int:
-    return _mapped_numpy_producer(ast, ast.nodes[index].b)
+        var value = self.values[unsafe_offset=index]
+        comptime for i in range(Self.count):
+            value = _mapped_value[Self.codes[i]](value)
+        return _rounded_intermediate(Self.Op.apply(value))
 
 
 def _supports_mapped_numpy_sum(ast: Syntax, index: Int) -> Bool:
-    var n = ast.nodes[index]
-    if n.kind != Kind.COMPOSE:
-        return False
-    if not _mapped_numpy_consumer(ast, n.a):
-        return False
-    return _mapped_producer_index(ast, index) >= 0
+    return _fold_plan(ast, index).input == _FoldPlan.PAIRWISE
 
 
 @always_inline
@@ -65,7 +72,7 @@ def _single_nan_payload[S: _Float64Source](source: S, count: Int, value: Float64
     return True
 
 
-def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Optional[Float64]:
+def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp, maps: List[Kind]](y: Noun) raises -> Optional[Float64]:
     # Integer maps have their own dtype and overflow rules.
     if y.is_scalar() or not y.is_float64():
         return None
@@ -75,7 +82,9 @@ def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Option
         _validate_float64(y)
     except:
         return None
-    var source = _MappedValues[Op, origin_of(y.float_values)](
+    comptime count_maps = len(maps)
+    comptime codes = _map_codes[count_maps](maps)
+    var source = _MappedValues[Op, origin_of(y.float_values), count_maps, codes](
         y.float_values.unsafe_ptr()
     )
     var count = y.length()
@@ -85,11 +94,11 @@ def _mapped_numpy_sum_kernel[mean: Bool, Op: ScalarOp](y: Noun) raises -> Option
     return value
 
 
-def _mapped_numpy_sum[mean: Bool, producer_index: Int](y: Noun) raises -> Optional[Float64]:
+def _mapped_numpy_sum[mean: Bool, producer_index: Int, maps: List[Kind] = List[Kind]()](y: Noun) raises -> Optional[Float64]:
     comptime if producer_index == _MappedUnaryRegistry.index(_WordAbsolute.describe()):
-        return _mapped_numpy_sum_kernel[mean, _WordAbsolute.Op](y)
+        return _mapped_numpy_sum_kernel[mean, _WordAbsolute.Op, maps](y)
     elif producer_index == _MappedUnaryRegistry.index(_WordEntr.describe()):
-        return _mapped_numpy_sum_kernel[mean, _WordEntr.Op](y)
+        return _mapped_numpy_sum_kernel[mean, _WordEntr.Op, maps](y)
     else:
         comptime assert producer_index == _MappedUnaryRegistry.index(_WordSquare.describe())
-        return _mapped_numpy_sum_kernel[mean, _WordSquare.Op](y)
+        return _mapped_numpy_sum_kernel[mean, _WordSquare.Op, maps](y)

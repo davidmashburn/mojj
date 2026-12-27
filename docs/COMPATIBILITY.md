@@ -111,8 +111,16 @@ its current data.
 `numpy.sum of numpy.square` can feed each rounded square directly to
 the NumPy-compatible pairwise sum. The same applies to `numpy.mean`.
 Applying the words directly, as in `numpy.sum square x`, can use the
-same loop. Only a single supported map joins the reduction. For example,
-in `numpy.sum square x - y`, subtraction still builds its own result.
+same loop. The last map before reduction can also be `numpy.absolute`
+or `scipy.special.entr`. This restriction keeps opposite infinities from
+meeting during addition.
+
+Earlier maps can square, double, halve, take the magnitude or take the
+reciprocal. Each rounds in written order. For example, `numpy.sum square
+halve x` squares each rounded half. In `numpy.sum square x - y`, subtraction
+still builds its own result. Outer verbs such as the square root in
+`sqrt of numpy.mean of square of halve` run after the replay decision.
+
 These whole-array reductions accept Float64 arrays of any positive rank.
 They keep NumPy's grouping, which can give different low bits from Mojj's
 right-grouped `sum`. Conflicting NaN signs or payloads trigger the original

@@ -1,7 +1,6 @@
 """Explain written source ranges or inspect a static mapped-fold candidate."""
 from std.collections import List
 from std.sys import argv, exit, stderr
-from mojj._mapped_numpy_sum import _supports_mapped_numpy_sum
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
@@ -69,7 +68,7 @@ def application_fold(syntax: Syntax, index: Int) -> _FoldPlan:
 
 
 def numpy_fold_map_name(syntax: Syntax, index: Int) -> String:
-    var producer = syntax.nodes[syntax.nodes[index].b]
+    var producer = syntax.nodes[index]
     if producer.kind == Kind.SQUARE:
         return "square"
     if producer.kind == Kind.REFLEX:
@@ -77,16 +76,17 @@ def numpy_fold_map_name(syntax: Syntax, index: Int) -> String:
     return syntax.name_at(producer.position)
 
 
-def explain_numpy_plan(syntax: Syntax, index: Int):
-    var mean = syntax.nodes[syntax.nodes[index].a].kind == Kind.NUMPY_MEAN
+def explain_numpy_plan(syntax: Syntax, plan: _FoldPlan) raises:
+    var mean = plan.mean
     print("Possible implementation for a NumPy mapped " + ("mean" if mean else "sum"))
     print("  Requires one non-scalar Float64 array with valid storage.")
-    print("  Map each value with `" + numpy_fold_map_name(syntax, index) + "`.")
+    for op in plan.maps:
+        print("  Map each value with " + fold_map_name(op) + ".")
+    print("  Map each value with `" + numpy_fold_map_name(syntax, plan.producer) + "`.")
     print("  Reduce all mapped values with NumPy's pairwise grouping.")
     if mean:
         print("  Divide by the element count. An empty mean gives NaN.")
     print("  If quieted NaN signs or payloads disagree, replay the written expression.")
-    print("Other inputs use the written expression. No input was evaluated.")
 
 
 def operator_token(syntax: Syntax, index: Int, verb_only: Bool = False) -> String:
@@ -117,6 +117,9 @@ def explain_plan(syntax: Syntax, plan: _FoldPlan) raises:
         print("  Map each value with " + fold_map_name(op) + ".")
     print("  Add from right to left" + (", then divide by the input length." if plan.mean else "."))
     print("  If the total is NaN, replay the written expression before any outer steps.")
+
+
+def explain_outer_steps(syntax: Syntax, plan: _FoldPlan):
     for index in plan.after:
         var anchor = operator_token(syntax, index)
         if anchor:
@@ -131,11 +134,7 @@ def explain_applications(syntax: Syntax, index: Int, mut shown: List[Int]) raise
         return
     var plan = application_fold(syntax, index)
     var verb = applied.a if call else index
-    var pairwise = (
-        applied.kind != Kind.DYAD and syntax.nodes[verb].bad_monad == 0
-        and _supports_mapped_numpy_sum(syntax, verb)
-    )
-    if plan.input != _FoldPlan.NONE or pairwise:
+    if plan.input != _FoldPlan.NONE:
         # Report the outermost match on each independent noun branch once.
         for previous in shown:
             if previous == index:
@@ -150,10 +149,11 @@ def explain_applications(syntax: Syntax, index: Int, mut shown: List[Int]) raise
             if anchor:
                 heading += " at `" + anchor + "`"
             print(heading)
-        if pairwise:
-            explain_numpy_plan(syntax, verb)
+        if plan.input == _FoldPlan.PAIRWISE:
+            explain_numpy_plan(syntax, plan)
         else:
             explain_plan(syntax, plan)
+        explain_outer_steps(syntax, plan)
     elif call:
         # As in _Value and _Read, only noun operands execute independently.
         # Rank and other verb combinators may change the calling context.

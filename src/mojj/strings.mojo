@@ -4,9 +4,9 @@ from std.math import isnan
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _Syntax, _is_sum_product, _is_sum, _is_pair_mean, _suffix_sum,
-    _reduce_map, _FoldPlan, _fold_plan, _fold_values, _sum_pair_means, _fold_map,
+    _reduce_map, _FoldPlan, _fold_plan, _fold_values, _sum_pair_means, _fold_map, _mapped_numpy_producer,
 )
-from ._mapped_numpy_sum import _mapped_numpy_sum, _mapped_producer_index, _supports_mapped_numpy_sum
+from ._mapped_numpy_sum import _mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_index
@@ -329,12 +329,11 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                     return _mapped_numpy_truth[predicate, kind, consumer.axis](y)
             else:
                 return _mapped_numpy_truth[predicate, kind](y)
-        elif _supports_mapped_numpy_sum(ast, Self.node):
-            comptime mean = ast.nodes[n.a].kind == Kind.NUMPY_MEAN
-            comptime producer_index = _mapped_producer_index(ast, Self.node)
-            var value = _mapped_numpy_sum[mean, producer_index](y)
+        elif Self.fold.input == _FoldPlan.PAIRWISE:
+            comptime producer = _mapped_numpy_producer(ast, Self.fold.producer)
+            var value = _mapped_numpy_sum[Self.fold.mean, producer, Self.fold.maps](y)
             if value:
-                return Noun(value.value())
+                return Self._finish_fold(Noun(value.value()))
         elif Self.fold.input == _FoldPlan.VALUES:
             if y.is_vector() and y.is_float64():
                 return Self._fold_vector(y.float_values)

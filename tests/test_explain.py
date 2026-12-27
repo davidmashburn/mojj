@@ -187,6 +187,19 @@ class ExplainTest(unittest.TestCase):
                          "Nested application 1 at `numpy.sum`\n" + expected)
         self.assertEqual(self.folds("(numpy.sum of square) (iota (mean square A))"), expected)
 
+    def test_numpy_fold_preserves_map_order_and_outer_steps(self):
+        expected = self.folds("numpy.sum of square of halve")
+        self.assertLess(expected.index("halve (value * 0.5)"), expected.index("`square`"))
+        for source in ("numpy.sum of (square of halve)", "(numpy.sum of square) of halve",
+                       "numpy.sum square halve A", "numpy.sum (square of halve) A"):
+            with self.subTest(source=source):
+                self.assertEqual(self.folds(source), expected)
+        outer = self.folds("sqrt of numpy.mean of numpy.square of double of halve")
+        self.assertLess(outer.index("halve ("), outer.index("double ("))
+        self.assertLess(outer.index("double ("), outer.index("`numpy.square`"))
+        self.assertLess(outer.index("Divide by the element count"), outer.index("outer verb at `sqrt`"))
+        self.assertIn("pairwise grouping", outer)
+
     def test_numpy_fold_requires_exact_selector_shape_and_monadic_valence(self):
         for source in (
             "numpy.sum axis 0 of square", "numpy.mean axis _1 of numpy.absolute",
@@ -194,8 +207,7 @@ class ExplainTest(unittest.TestCase):
             "numpy.sum atop square", "numpy.sum of abs", "numpy.sum of double",
             "numpy.sum of numpy.negative", "numpy.average of square", "numpy.sum of nand",
             "A (numpy.sum of (times reflex)) B", "sqrt (A (numpy.sum of (times reflex)) B)",
-            "numpy.sum of (square of halve)", "(numpy.sum of square) of halve",
-            "numpy.sum of square of halve", "sqrt of numpy.sum of square",
+            "numpy.sum of double of square", "numpy.mean of square of (halve rank 0)",
         ):
             with self.subTest(source=source):
                 output = self.folds(source)

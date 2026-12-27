@@ -172,27 +172,33 @@ def selects_numpy_application[source: StringLiteral]() -> Bool:
     return comptime(_supports_mapped_numpy_sum(ast, ast.nodes[ast.root].a))
 
 
-def compare_numpy_application[source: StringLiteral, reference: StringLiteral](
-    env: Session, y: jj.Noun,
-) raises:
+def compare_numpy_application[source: StringLiteral](env: Session) raises:
     var actual = jj.Noun(0)
+    var expected = jj.Noun(0)
     var message = String()
+    var reference_error = String()
     try:
         actual = evaluate[source](env)
     except error:
         message = String(error)
-    assert_equal(message, diagnostic[reference, False, False](y, y), String(source))
+    try:
+        expected = evaluate[source, optimize=False](env)
+    except error:
+        reference_error = String(error)
+    assert_equal(message, reference_error, String(source))
     if message == "":
-        same(actual, jj.Expr[reference, optimize=False].monad(y))
+        same(actual, expected)
 
 
 def compare_numpy_applications(y: jj.Noun) raises:
     var env = Session()
     env.assign("x", y.copy())
-    compare_numpy_application["numpy.sum square x", "numpy.sum of square"](env, y)
-    compare_numpy_application["numpy.mean (times reflex) x", "numpy.mean of (times reflex)"](env, y)
-    compare_numpy_application["numpy.sum numpy.square x", "numpy.sum of numpy.square"](env, y)
-    compare_numpy_application["double numpy.sum square x", "double of (numpy.sum of square)"](env, y)
+    compare_numpy_application["numpy.sum square halve x"](env)
+    compare_numpy_application["numpy.mean numpy.square double halve x"](env)
+    compare_numpy_application["numpy.sum square x"](env)
+    compare_numpy_application["numpy.mean (times reflex) x"](env)
+    compare_numpy_application["numpy.sum numpy.square x"](env)
+    compare_numpy_application["double numpy.sum square x"](env)
 
 
 def check_numpy_squares() raises:
@@ -209,7 +215,16 @@ def check_numpy_squares() raises:
     assert_true(selects_numpy_application["numpy.sum scipy.special.entr x"]())
     assert_true(not selects_numpy_application["numpy.sum axis 0 square x"]())
     assert_true(not selects_numpy_application["numpy.sum (square rank 0) x"]())
-    assert_true(not selects_numpy_application["numpy.sum square halve x"]())
+    assert_true(selects_numpy_application["numpy.sum square halve x"]())
+    assert_true(selects_numpy_application["numpy.mean numpy.square double halve x"]())
+    assert_true(selects_numpy_application["numpy.sum (numpy.absolute of halve) x"]())
+    assert_true(selects_numpy_sum["sqrt of numpy.mean of square of halve"]())
+    assert_true(selects_numpy_sum["(numpy.sum of square) of double"]())
+    assert_true(selects_numpy_sum["numpy.mean of (scipy.special.entr of abs)"]())
+    assert_true(not selects_numpy_sum["numpy.mean of double of square"]())
+    assert_true(not selects_numpy_sum["numpy.mean of square of (halve rank 0)"]())
+    assert_true(not selects_numpy_sum["numpy.sum axis 0 of square of halve"]())
+    assert_true(not selects_numpy_sum["numpy.sum of square of nand"]())
     comptime delta = _Syntax["numpy.sum square x - y", True].lowered
     comptime assert delta.nodes[delta.root].kind == Kind.MONAD
     comptime assert delta.nodes[delta.nodes[delta.root].b].kind == Kind.DYAD
@@ -227,6 +242,11 @@ def check_numpy_squares() raises:
             data.append(Float64(i - 10) / 7.)
         var y = jj.Noun(data^).with_shape([1, n])
         compare["numpy.mean of square"](y)
+        compare["sqrt of numpy.mean of square of halve"](y)
+        compare["(numpy.sum of square) of (plus reflex)"](y)
+        compare["numpy.mean of (scipy.special.entr of abs)"](y)
+        compare["numpy.sum of numpy.absolute of divide"](y)
+        compare["numpy.mean of (square of halve of double)"](y)
         compare["numpy.sum of (times reflex)"](y)
         compare["numpy.mean of numpy.square"](y)
         compare["numpy.sum axis 0 of square"](y)
@@ -237,6 +257,18 @@ def check_numpy_squares() raises:
     ]))
     compare["numpy.mean of (times reflex)"](mixed)
     compare_numpy_applications(mixed)
+    compare["double of numpy.mean of square of halve"](mixed)
+    compare["numpy.sum of (numpy.absolute of abs)"](mixed)
+    compare["numpy.mean of (scipy.special.entr of abs)"](mixed)
+    var extremes = jj.Noun(List[Float64]([
+        -0., 0., inf[DType.float64](), -inf[DType.float64](), 1e308, -1e308, 1e-310, -1e-310,
+    ]))
+    compare["numpy.mean of square of double of halve"](extremes)
+    compare["numpy.sum of numpy.absolute of divide"](extremes)
+    compare["numpy.sum of scipy.special.entr of halve"](extremes)
+    compare_error["numpy.sum of square of double", False](
+        jj.Noun(0), jj.Noun(List[Int]([Int.MAX]))
+    )
     mixed.bool_values.append(True)
     compare["numpy.sum of square"](mixed)
     compare_numpy_applications(jj.Noun(2.))
