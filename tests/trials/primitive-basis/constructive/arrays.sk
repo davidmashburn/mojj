@@ -80,7 +80,10 @@ vectorTail extent remaining = isNil remaining
 isVector dims = dims false vectorTail
 bitsNatStep bit n = bit (succ (double n)) (double n)
 bitsNat = fold bitsNatStep zero
-negative atom later = or (head (reverse atom)) later
+signStep recur bit bits = (isNil bits) bit (recur bits)
+signBody recur bits = bits false (signStep recur)
+sign = fix signBody
+negative atom later = or (sign atom) later
 cycleBody recur xs = append xs (recur xs)
 cycle = fix cycleBody
 takeItem recur ns x xs = cons x (recur ns xs)
@@ -94,3 +97,30 @@ reshapeSource target tag dims atoms = reshapeDims tag atoms (append (map bitsNat
 reshapeVector y atoms = (fold negative false atoms) nil (y (reshapeSource atoms))
 reshapeTarget y tag dims atoms = (isNil tag) ((isVector dims) (reshapeVector y atoms) nil) nil
 reshape x y = x (reshapeTarget y)
+
+# Ripple-carry addition consumes low bits first and drops the final carry.
+# Equal input signs with a changed result sign mean signed Int64 overflow.
+and a b = a b false
+xor a b = a (not b) b
+sumBit a b carry = xor (xor a b) carry
+carryBit a b carry = or (and a b) (and (xor a b) carry)
+addY recur a xs carry b ys = cons (sumBit a b carry) (recur xs ys (carryBit a b carry))
+addX recur ys carry a xs = ys nil (addY recur a xs carry)
+addBody recur xs ys carry = xs nil (addX recur ys carry)
+ripple = fix addBody
+addResult a b bits = (and (not (xor a b)) (xor a (sign bits))) nil (single bits)
+addAtoms x y = addResult (sign x) (sign y) (ripple x y false)
+
+# Checked addition is deliberately restricted to two Int64 scalar nouns.
+scalar bits = noun zero nil (single bits)
+isIntScalar tag dims = and (isNil tag) (isNil dims)
+addRight a tag dims atoms = (isIntScalar tag dims) (map scalar (addAtoms a (head atoms))) nil
+addLeft y tag dims atoms = (isIntScalar tag dims) (y (addRight (head atoms))) nil
+add x y = x (addLeft y)
+
+# Right-fold Int64 vectors, propagating [] before any earlier addition.
+# Starting with [zero] also gives the native empty-vector identity.
+sumValue atom total remaining = addAtoms atom total
+sumStep atom later = later nil (sumValue atom)
+sumOf tag dims atoms = (and (isNil tag) (isVector dims)) (map scalar (fold sumStep (single zeros) atoms)) nil
+sum y = y sumOf

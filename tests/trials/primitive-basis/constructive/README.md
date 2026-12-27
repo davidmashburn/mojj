@@ -2,7 +2,8 @@
 
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
-checked Int64 increment and dyadic reshape. The [definitions](arrays.sk) include all
+checked Int64 increment, dyadic reshape, checked scalar Int64 addition and
+right-to-left Int64 vector sum. The [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
 doesn't accept these programs.
@@ -21,6 +22,10 @@ To translate a lambda binding x, replace x itself by S K K, a term
 independent of x by K applied to that term, and an application by S
 applied to the translations of its two children. Applying each translation
 to an argument substitutes that argument for x, by induction on the term.
+The compiler can omit a wrapper when translating `x → f x` if `f` is
+independent of `x`. Applying `f` directly to the argument gives exactly
+the same application. This is eta contraction. For instance, `shape y = y shapeOf`
+must keep its argument wiring, but `heads xs = map head xs` would reduce to `map head`.
 Eliminating innermost bindings first therefore represents every closed
 untyped lambda term. This gives the idealized model its universality.
 In particular, `fix f` expands to `f (fix f)` by self-application.
@@ -90,6 +95,29 @@ converting payload bits. The zero-size branch avoids demanding that stream,
 and the empty-source guard prevents a nonproductive cycle. All decisions,
 bit decoding, multiplication, repetition and selection are SK definitions.
 
+## Checked addition and a right fold
+
+`add x y` accepts two Int64 scalar nouns. `sum y` accepts an Int64 vector
+and returns an Int64 scalar. Both return `[result]` on success or `[]` on
+overflow or an excluded dtype/rank. These domains are deliberately narrower
+than native Mojj's numeric promotion, shape agreement and leading-item folds.
+
+The full adder reads the low-bit-first atom lists together. At each bit,
+the result is `a xor b xor carry` and the next carry is
+`(a and b) or ((a xor b) and carry)`. All three operations are definitions
+over bit selectors. The final carry is discarded to produce 64 result bits.
+Signed overflow occurs exactly when the inputs have equal sign bits and
+the result has the other sign. The input and result sign bits are selected
+by a linear traversal of each bit list. No decoded integer enters addition.
+
+`sum` right-folds that checked adder over the encoded atoms, with a successful
+zero as its initial result. This gives zero for the empty vector. Adding
+zero to the last atom also preserves native singleton behavior. An empty
+result propagates through every earlier fold step. This preserves intermediate
+overflow even when the unbounded mathematical total would fit. For example,
+`[Int.MAX, 1, -1]` succeeds, while `[-1, Int.MAX, 1]` rejects because the
+rightmost addition overflows. Mirrored negative examples check underflow.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
@@ -115,6 +143,25 @@ cycling, trailing zero item axes, Int64 extrema, signed zero, distinct NaN
 payloads and Bool atoms. Four additional checks reject left arguments outside
 the trial domain. These exclusions have no native comparison.
 
+All eight full-adder input triples check both result and carry bits. The
+325 distinct native addition comparisons include every ordered pair from
+`[Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX]`, plus
+both operand orders of `(2^k - 1) + 1` and `(-2^k) + (-1)` for k from
+2 through 62. Alongside the boundary pairs, these exercise carry propagation
+through every bit position. Twenty additions must reject. The native oracle
+uses `Plus.dyad` and compares exact result bits and scalar shape.
+
+The 102 distinct native sums cover the empty vector, each boundary singleton,
+every ordered boundary pair, three ordinary multi-element vectors, three
+pairs of cancellation witnesses with different intermediate-overflow behavior,
+and two eight-element vectors that differ by one at the overflow boundary.
+Twenty-four sums must reject. The oracle uses `Insert[Plus].monad`, Mojj's
+right-to-left leading-item fold. The harness checks the identities of all
+addition and sum fixtures, their counts and rejected counts. Ten additional
+addition checks reject either argument with an excluded dtype/rank, and seven
+sum checks reject excluded dtypes/ranks, including empty non-Int vectors and
+an empty matrix. These seventeen exclusions have no native comparison.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.
@@ -123,5 +170,9 @@ finite fixtures use extents at most four. The trial leaves native
 Int64 shape-product and storage-byte overflow checks open. Claims of native
 agreement require products within native limits and reductions within the
 observation budget. Malformed encodings are outside the domain. No timing
-or resource equivalence is claimed. The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
+or resource equivalence is claimed. Addition and sum support the full signed
+Int64 atom range, but the finite fixtures do not exhaust it. Sum fixtures have
+at most eight elements. General array addition, Bool/Float64 arithmetic,
+higher-rank sums and diagnostic text remain outside this extension.
+The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 asks a separate question about replacing a verb inside existing phrases.

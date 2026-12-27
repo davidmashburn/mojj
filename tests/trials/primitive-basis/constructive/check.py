@@ -10,6 +10,9 @@ HERE = Path(__file__).resolve().parent
 WORDS = compile_words(HERE / "arrays.sk")
 TAGS = ("Int", "Float64", "Bool")
 OPERATIONS = ("shape", "tally", "ravel", "transpose")
+INT_MIN, INT_MAX = -(1 << 63), (1 << 63) - 1
+INT_MASK = (1 << 64) - 1
+BOUNDARY = (INT_MIN, INT_MIN + 1, -2, -1, 0, 1, 2, INT_MAX - 1, INT_MAX)
 
 
 def encode_list(items):
@@ -90,19 +93,109 @@ def read_noun(line):
     return tag, json.loads(dims), json.loads(bits)
 
 
+def check_arithmetic(additions, sums):
+    # Assert fixture identities as well as totals: duplicates cannot stand in
+    # for a missed carry position, boundary operand, or fold-order witness.
+    expected_additions = {(a & INT_MASK, b & INT_MASK)
+                          for a in BOUNDARY for b in BOUNDARY}
+    for k in range(2, 63):
+        for a, b in (((1 << k) - 1, 1), (1, (1 << k) - 1),
+                     (-(1 << k), -1), (-1, -(1 << k))):
+            expected_additions.add((a & INT_MASK, b & INT_MASK))
+    seen_additions = set()
+    rows = iter(additions.splitlines())
+    add_rejected = 0
+    for row in rows:
+        left, right = read_noun(row), read_noun(next(rows))
+        if any(tag != "Int" or dims or len(atoms) != 1
+               for tag, dims, atoms in (left, right)):
+            raise AssertionError(("add fixture domain", left, right))
+        pair = (left[2][0], right[2][0])
+        if pair in seen_additions:
+            raise AssertionError(("duplicate addition", pair))
+        seen_additions.add(pair)
+        result = next(rows)
+        expected = [] if result == "overflow" else [read_noun(result)]
+        actual = list(map(decode_noun, items(apply(
+            WORDS["add"], encode_noun(left), encode_noun(right)
+        ))))
+        if actual != expected:
+            raise AssertionError(("add", left, right, actual, expected))
+        add_rejected += not actual
+    if (seen_additions != expected_additions
+            or (len(seen_additions), add_rejected) != (325, 20)):
+        raise AssertionError(("addition coverage", len(seen_additions), add_rejected))
+
+    expected_sums = {(), *((a,) for a in BOUNDARY),
+                     *((a, b) for a in BOUNDARY for b in BOUNDARY)}
+    expected_sums.update(((2, -3, 4, 1), (5, -2, -3), (0, 0, 0),
+                          (INT_MAX, 1, -1), (-1, INT_MAX, 1),
+                          (INT_MIN, -1, 1), (1, INT_MIN, -1),
+                          (INT_MAX, INT_MAX, -INT_MAX),
+                          (-INT_MAX, INT_MAX, INT_MAX),
+                          (1, -1, 1, 0, 2, -2, INT_MAX - 1, 0),
+                          (1, -1, 1, 0, 2, -2, INT_MAX, 0)))
+    expected_sums = {tuple(atom & INT_MASK for atom in case)
+                     for case in expected_sums}
+    seen_sums = set()
+    rows = iter(sums.splitlines())
+    sum_rejected = 0
+    for row in rows:
+        source = read_noun(row)
+        tag, dims, atoms = source
+        if tag != "Int" or dims != [len(atoms)] or tuple(atoms) in seen_sums:
+            raise AssertionError(("sum fixture domain or duplicate", source))
+        seen_sums.add(tuple(atoms))
+        result = next(rows)
+        expected = [] if result == "overflow" else [read_noun(result)]
+        actual = list(map(decode_noun, items(apply(WORDS["sum"], encode_noun(source)))))
+        if actual != expected:
+            raise AssertionError(("sum", source, actual, expected))
+        sum_rejected += not actual
+    if seen_sums != expected_sums or (len(seen_sums), sum_rejected) != (102, 24):
+        raise AssertionError(("sum coverage", len(seen_sums), sum_rejected))
+
+    scalar = encode_noun(("Int", [], [7]))
+    add_excluded = (("Bool", [], [1]), ("Float64", [], [0]),
+                    ("Int", [1], [1]), ("Int", [1, 1], [1]),
+                    ("Int", [0], []))
+    for source in add_excluded:
+        other = encode_noun(source)
+        for left, right in ((scalar, other), (other, scalar)):
+            if list(items(apply(WORDS["add"], left, right))):
+                raise AssertionError(("add domain", source))
+    sum_excluded = (("Bool", [1], [1]), ("Float64", [1], [0]),
+                    ("Bool", [0], []), ("Float64", [0], []),
+                    ("Int", [], [1]), ("Int", [1, 1], [1]),
+                    ("Int", [0, 2], []))
+    for source in sum_excluded:
+        if list(items(apply(WORDS["sum"], encode_noun(source)))):
+            raise AssertionError(("sum domain", source))
+    return len(seen_additions), add_rejected, len(seen_sums), sum_rejected
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
             term = apply(WORDS["nand"], encode_bit(a), encode_bit(b))
             if decode_bit(term) != (not (a and b)):
                 raise AssertionError((a, b))
+            for carry in (False, True):
+                bits = tuple(map(encode_bit, (a, b, carry)))
+                total = a + b + carry
+                actual = tuple(decode_bit(apply(WORDS[name], *bits))
+                               for name in ("sumBit", "carryBit"))
+                if actual != (bool(total & 1), total >= 2):
+                    raise AssertionError(("full adder", a, b, carry, actual))
 
     output = subprocess.check_output(
         ["mojo", "run", "--fp-mode", "contract=off", "-I", "src", HERE / "oracle.mojo"],
         text=True,
     )
     structural, rest = output.split("increment\n")
-    increments, reshapes = rest.split("reshape\n")
+    increments, rest = rest.split("reshape\n")
+    reshapes, rest = rest.split("add\n")
+    additions, sums = rest.split("sum\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -157,11 +250,15 @@ def main():
         if list(items(apply(WORDS["reshape"], encode_noun(target),
                             encode_noun(("Int", [1], [7]))))):
             raise AssertionError(("reshape domain", target))
+    adds, add_rejected, totals, sum_rejected = check_arithmetic(additions, sums)
     print(
-        f"SK: 4 NAND cases, {count * len(OPERATIONS)} structural comparisons,"
+        f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
         f" {checks} increments ({rejected} rejected),"
         f" {reshape_checks} reshapes ({reshape_rejected} rejected),"
-        " 4 reshape domain exclusions passed"
+        " 4 reshape domain exclusions,"
+        f" {adds} additions ({add_rejected} rejected),"
+        f" {totals} sums ({sum_rejected} rejected),"
+        " 10 addition and 7 sum domain exclusions passed"
     )
 
 

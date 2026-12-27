@@ -27,18 +27,23 @@ def parse(source):
     return term
 
 
+def occurs(name, tree):
+    if isinstance(tree, str):
+        return tree == name
+    return occurs(name, tree[0]) or occurs(name, tree[1])
+
+
 def abstract(name, tree):
     """Eliminate one binder, before linking any previously defined names."""
     if tree == name:
         return IDENTITY
-    if isinstance(tree, str):
+    if not occurs(name, tree):
         return (K, tree)
     left, right = tree
-    f = abstract(name, left)
-    g = abstract(name, right)
-    if f[0] == K and g[0] == K:
-        return (K, tree)
-    return ((S, f), g)
+    # Eta contraction: f already does exactly what (x -> f x) does.
+    if right == name and not occurs(name, left):
+        return left
+    return ((S, abstract(name, left)), abstract(name, right))
 
 
 @dataclass(slots=True, eq=False)

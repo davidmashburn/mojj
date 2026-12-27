@@ -5,7 +5,7 @@ from std.memory import bitcast
 from mojj import Noun, numpy_transpose
 from mojj.arrays import RavelAppend, ShapeReshape
 from mojj.predicates import GreaterEqual
-from mojj.verbs import Tally
+from mojj.verbs import Insert, Plus, Tally
 from mojj.nouns import shape_size
 
 
@@ -108,6 +108,65 @@ def reshape_fixtures() raises:
     reshape([1, 1, 1], Noun(7))
 
 
+def addition(left: Int, right: Int) raises:
+    var x = Noun(left)
+    var y = Noun(right)
+    emit(x)
+    emit(y)
+    try:
+        emit(Plus.dyad(x, y))
+    except e:
+        if "Int overflow in addition" not in String(e):
+            raise Error(String(e))
+        print("overflow")
+
+
+def total(values: List[Int]) raises:
+    var y = Noun(values.copy())
+    emit(y)
+    try:
+        emit(Insert[Plus].monad(y))
+    except e:
+        if "Int overflow in addition" not in String(e):
+            raise Error(String(e))
+        print("overflow")
+
+
+def arithmetic_fixtures() raises:
+    var boundary = List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX])
+    print("add")
+    for left in boundary:
+        for right in boundary:
+            addition(left, right)
+    var power = 4
+    for _ in range(2, 63):
+        addition(power - 1, 1)
+        addition(1, power - 1)
+        addition(-power, -1)
+        addition(-1, -power)
+        if power < Int.MAX // 2:
+            power *= 2
+    print("sum")
+    total(List[Int]())
+    for left in boundary:
+        total([left])
+        for right in boundary:
+            total([left, right])
+    total([2, -3, 4, 1])
+    total([5, -2, -3])
+    total([0, 0, 0])
+    # Each pair has the same in-range mathematical total, but only the
+    # first ordering avoids overflow in a right-to-left intermediate sum.
+    total([Int.MAX, 1, -1])
+    total([-1, Int.MAX, 1])
+    total([Int.MIN, -1, 1])
+    total([1, Int.MIN, -1])
+    total([Int.MAX, Int.MAX, -Int.MAX])
+    total([-Int.MAX, Int.MAX, Int.MAX])
+    total([1, -1, 1, 0, 2, -2, Int.MAX - 1, 0])
+    total([1, -1, 1, 0, 2, -2, Int.MAX, 0])
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -132,3 +191,4 @@ def main() raises:
 
     print("reshape")
     reshape_fixtures()
+    arithmetic_fixtures()
