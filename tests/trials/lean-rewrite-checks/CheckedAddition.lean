@@ -2,7 +2,7 @@ import Init
 
 /-!
 Arithmetic model of `constructive/arrays.sk`'s `sumBit`, `carryBit`,
-`ripple`, `addResult`, `addAtoms`, `subtractResult` and `subtractAtoms`.
+`ripple`, `addResult`, `addAtoms`, `subtractResult`, `subtractAtoms` and `lessBit`.
 
 `BitVec.iunfoldr` visits bit indices 0, ..., width - 1 and threads the carry.
 Thus this is a finite, least-significant-bit-first circuit model, using the
@@ -158,6 +158,38 @@ theorem decrement_rejects_only_min (y : BitVec 64) :
   have hi : y.toInt < 2 ^ (64 - 1) := BitVec.toInt_lt
   simp at lo hi ⊢
   omega
+
+-- A sign difference determines order immediately. Only equal signs need
+-- the ripple result, and then subtraction cannot overflow.
+def lessBit (x y : BitVec width) : Bool :=
+  if x.msb ^^ y.msb then x.msb else (difference x y).msb
+
+theorem lessBit_iff (x y : BitVec width) :
+    lessBit x y = true ↔ x.toInt < y.toInt := by
+  unfold lessBit
+  by_cases h : x.msb = y.msb
+  · have safe : ¬ x.ssubOverflow y := by
+      rw [← subOverflowGuard_eq_ssubOverflow]
+      simp [subOverflowGuard, h]
+    simp [h, difference_eq_sub, BitVec.msb_eq_toInt,
+      BitVec.toInt_sub_of_not_ssubOverflow safe]
+    <;> omega
+  · cases hx : x.msb <;> cases hy : y.msb <;> simp [hx, hy] at h ⊢
+    · have := BitVec.toInt_nonneg_of_msb_false hx
+      have := BitVec.toInt_neg_of_msb_true hy
+      omega
+    · have := BitVec.toInt_neg_of_msb_true hx
+      have := BitVec.toInt_nonneg_of_msb_false hy
+      omega
+
+theorem minimum_exact (x y : BitVec width) :
+    (if lessBit x y then x else y).toInt = min x.toInt y.toInt := by
+  split <;> rename_i h <;> rw [lessBit_iff] at h <;> omega
+
+theorem maximum_exact (x y : BitVec width) :
+    (if lessBit x y then y else x).toInt = max x.toInt y.toInt := by
+  split <;> rename_i h <;> rw [lessBit_iff] at h <;> omega
+
 end CheckedAddition
 
 #print axioms CheckedAddition.full_adder
@@ -171,3 +203,6 @@ end CheckedAddition
 #print axioms CheckedAddition.checkedSub_success_exact
 #print axioms CheckedAddition.negation_rejects_only_min
 #print axioms CheckedAddition.decrement_rejects_only_min
+#print axioms CheckedAddition.lessBit_iff
+#print axioms CheckedAddition.minimum_exact
+#print axioms CheckedAddition.maximum_exact

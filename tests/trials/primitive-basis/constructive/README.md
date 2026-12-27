@@ -3,7 +3,8 @@
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
-subtraction, negation, decrement and right-to-left Int64 vector sum. The
+subtraction, negation, decrement, signed scalar less-than, minimum, maximum
+and right-to-left Int64 vector sum. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -197,6 +198,26 @@ fixture identities, counts, rejections, scalar shapes and exact output bits.
 Ten subtraction domain exclusions and five each for negation and decrement
 check the same excluded dtypes/ranks as addition without a native comparison.
 
+Signed scalar order reuses the ripple adder and the same Int64 scalar domain
+checks. When operand signs differ, `lessBit` returns the left sign. When
+signs agree, subtraction cannot overflow, so it returns the sign of
+`x + complement(y) + 1`. The differing-sign branch never demands that
+subtraction. `less` wraps this selector as a one-bit Bool scalar noun.
+`minimum` and `maximum` select the original atom bit lists. All three return
+`[result]`, or `[]` for excluded dtype/rank. The compiler eliminates their
+binders to closed S/K applications, with no host comparison in the terms.
+
+Each operation has 325 distinct native comparisons using exactly the
+subtraction fixture pairs above, including both signed subtraction-overflow
+directions and equality. Every in-domain pair succeeds, including all
+twenty pairs where checked subtraction rejects. The less-than oracle is
+`Less.dyad`. The extrema oracles are Mojj's public `FloorMin.dyad` and
+`CeilingMax.dyad`, the dyadic minimum and maximum verbs. Exact
+dtype, scalar shape and atom bits are compared. The harness checks fixture
+identities and uniqueness. Ten exclusions per operation reject either
+argument with Bool/Float64 dtype or vector/matrix rank, including an empty
+vector. These intentionally narrowed domains have no native comparison.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.
@@ -206,7 +227,8 @@ Int64 shape-product and storage-byte overflow checks open. Claims of native
 agreement require products within native limits and reductions within the
 observation budget. Malformed encodings are outside the domain. No timing
 or resource equivalence is claimed. Addition and sum support the full signed
-Int64 atom range, as do subtraction, negation and decrement, but the finite
+Int64 atom range, as do subtraction, negation, decrement and the three signed order operations,
+but the finite
 fixtures do not exhaust it. Sum fixtures have at most eight elements.
 General array arithmetic, Bool/Float64 arithmetic,
 higher-rank sums and diagnostic text remain outside this extension.

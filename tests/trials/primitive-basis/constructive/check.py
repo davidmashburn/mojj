@@ -13,6 +13,18 @@ OPERATIONS = ("shape", "tally", "ravel", "transpose")
 INT_MIN, INT_MAX = -(1 << 63), (1 << 63) - 1
 INT_MASK = (1 << 64) - 1
 BOUNDARY = (INT_MIN, INT_MIN + 1, -2, -1, 0, 1, 2, INT_MAX - 1, INT_MAX)
+SCALAR_EXCLUDED = (("Bool", [], [1]), ("Float64", [], [0]),
+                   ("Int", [1], [1]), ("Int", [1, 1], [1]),
+                   ("Int", [0], []))
+
+
+def subtraction_pairs():
+    for left in BOUNDARY:
+        for right in BOUNDARY:
+            yield left, right
+    for k in range(2, 63):
+        power = 1 << k
+        yield from ((power, 1), (0, power), (-power, 1), (-1, power - 1))
 
 
 def encode_list(items):
@@ -156,10 +168,7 @@ def check_arithmetic(additions, sums):
         raise AssertionError(("sum coverage", len(seen_sums), sum_rejected))
 
     scalar = encode_noun(("Int", [], [7]))
-    add_excluded = (("Bool", [], [1]), ("Float64", [], [0]),
-                    ("Int", [1], [1]), ("Int", [1, 1], [1]),
-                    ("Int", [0], []))
-    for source in add_excluded:
+    for source in SCALAR_EXCLUDED:
         other = encode_noun(source)
         for left, right in ((scalar, other), (other, scalar)):
             if list(items(apply(WORDS["add"], left, right))):
@@ -176,12 +185,7 @@ def check_arithmetic(additions, sums):
 
 def check_subtraction(subtractions, negations, decrements):
     expected_pairs = {(a & INT_MASK, b & INT_MASK)
-                      for a in BOUNDARY for b in BOUNDARY}
-    for k in range(2, 63):
-        power = 1 << k
-        expected_pairs.update((a & INT_MASK, b & INT_MASK) for a, b in (
-            (power, 1), (0, power), (-power, 1), (-1, power - 1)
-        ))
+                      for a, b in subtraction_pairs()}
     expected_unary = {value & INT_MASK for value in BOUNDARY}
     expected_unary.update(value & INT_MASK for k in range(2, 63)
                           for value in (1 << k, -(1 << k)))
@@ -221,10 +225,7 @@ def check_subtraction(subtractions, negations, decrements):
         results.extend((len(seen), rejected))
 
     scalar = encode_noun(("Int", [], [7]))
-    excluded = (("Bool", [], [1]), ("Float64", [], [0]),
-                ("Int", [1], [1]), ("Int", [1, 1], [1]),
-                ("Int", [0], []))
-    for source in excluded:
+    for source in SCALAR_EXCLUDED:
         other = encode_noun(source)
         for left, right in ((scalar, other), (other, scalar)):
             if list(items(apply(WORDS["subtract"], left, right))):
@@ -233,6 +234,38 @@ def check_subtraction(subtractions, negations, decrements):
             if list(items(apply(WORDS[name], other))):
                 raise AssertionError((name, "domain", source))
     return results
+
+
+def check_order(output):
+    expected_pairs = {(a & INT_MASK, b & INT_MASK)
+                      for a, b in subtraction_pairs()}
+    seen = set()
+    rows = iter(output.splitlines())
+    for row in rows:
+        left, right = read_noun(row), read_noun(next(rows))
+        if any(tag != "Int" or dims or len(atoms) != 1
+               for tag, dims, atoms in (left, right)):
+            raise AssertionError(("order fixture domain", left, right))
+        pair = (left[2][0], right[2][0])
+        if pair in seen:
+            raise AssertionError(("duplicate order fixture", pair))
+        seen.add(pair)
+        x, y = encode_noun(left), encode_noun(right)
+        for name in ("less", "minimum", "maximum"):
+            expected = [read_noun(next(rows))]
+            actual = list(map(decode_noun, items(apply(WORDS[name], x, y))))
+            if actual != expected:
+                raise AssertionError((name, left, right, actual, expected))
+    if seen != expected_pairs or len(seen) != 325:
+        raise AssertionError(("order coverage", len(seen)))
+    scalar = encode_noun(("Int", [], [7]))
+    for source in SCALAR_EXCLUDED:
+        other = encode_noun(source)
+        for left, right in ((scalar, other), (other, scalar)):
+            for name in ("less", "minimum", "maximum"):
+                if list(items(apply(WORDS[name], left, right))):
+                    raise AssertionError((name, "domain", source))
+    return len(seen)
 
 
 def main():
@@ -259,7 +292,8 @@ def main():
     additions, rest = rest.split("sum\n")
     sums, rest = rest.split("subtract\n")
     subtractions, rest = rest.split("negate\n")
-    negations, decrements = rest.split("decrement\n")
+    negations, rest = rest.split("decrement\n")
+    decrements, orders = rest.split("order\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -318,6 +352,7 @@ def main():
     subs, sub_rejected, negs, neg_rejected, decs, dec_rejected = check_subtraction(
         subtractions, negations, decrements
     )
+    order_count = check_order(orders)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
         f" {checks} increments ({rejected} rejected),"
@@ -329,7 +364,9 @@ def main():
         f" {subs} subtractions ({sub_rejected} rejected),"
         f" {negs} negations ({neg_rejected} rejected),"
         f" {decs} decrements ({dec_rejected} rejected),"
-        " 10 subtraction and 5 each negation/decrement domain exclusions passed"
+        " 10 subtraction and 5 each negation/decrement domain exclusions,"
+        f" {order_count} each less/minimum/maximum comparisons,"
+        " 10 each order domain exclusions passed"
     )
 
 

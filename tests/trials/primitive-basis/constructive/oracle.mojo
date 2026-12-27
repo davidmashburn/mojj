@@ -4,9 +4,10 @@ from std.collections import List
 from std.memory import bitcast
 from mojj import Noun, numpy_transpose
 from mojj.arrays import RavelAppend, ShapeReshape
-from mojj.predicates import GreaterEqual, LessEqual
+from mojj.predicates import GreaterEqual, LessEqual, Less
 from mojj.verbs import Insert, Minus, Plus, Tally
 from mojj.nouns import shape_size
+from mojj.real_verbs import FloorMin, CeilingMax
 
 
 def emit(y: Noun) raises:
@@ -198,24 +199,36 @@ def unary_minus[decrement: Bool](value: Int) raises:
         print("overflow")
 
 
-def subtraction_fixtures() raises:
+def subtraction_case[ordering: Bool](left: Int, right: Int) raises:
+    comptime if ordering:
+        order(left, right)
+    else:
+        subtraction(left, right)
+
+
+def subtraction_pairs[ordering: Bool]() raises:
     var boundary = List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX])
-    print("subtract")
     for left in boundary:
         for right in boundary:
-            subtraction(left, right)
+            subtraction_case[ordering](left, right)
     var power = 4
     for _ in range(2, 63):
-        subtraction(power, 1)
-        subtraction(0, power)
-        subtraction(-power, 1)
-        subtraction(-1, power - 1)
+        subtraction_case[ordering](power, 1)
+        subtraction_case[ordering](0, power)
+        subtraction_case[ordering](-power, 1)
+        subtraction_case[ordering](-1, power - 1)
         if power < Int.MAX // 2:
             power *= 2
+
+
+def subtraction_fixtures() raises:
+    print("subtract")
+    subtraction_pairs[False]()
+    var boundary = List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX])
     print("negate")
     for value in boundary:
         unary_minus[False](value)
-    power = 4
+    var power = 4
     for _ in range(2, 63):
         unary_minus[False](power)
         unary_minus[False](-power)
@@ -230,6 +243,19 @@ def subtraction_fixtures() raises:
         unary_minus[True](-power)
         if power < Int.MAX // 2:
             power *= 2
+
+
+def order(left: Int, right: Int) raises:
+    emit(Noun(left))
+    emit(Noun(right))
+    emit(Less.dyad(Noun(left), Noun(right)))
+    emit(FloorMin.dyad(Noun(left), Noun(right)))
+    emit(CeilingMax.dyad(Noun(left), Noun(right)))
+
+
+def order_fixtures() raises:
+    print("order")
+    subtraction_pairs[True]()
 
 
 def main() raises:
@@ -258,3 +284,4 @@ def main() raises:
     reshape_fixtures()
     arithmetic_fixtures()
     subtraction_fixtures()
+    order_fixtures()

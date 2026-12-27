@@ -114,9 +114,10 @@ addAtoms x y = addResult (sign x) (sign y) (ripple x y false)
 # Checked addition is deliberately restricted to two Int64 scalar nouns.
 scalar bits = noun zero nil (single bits)
 isIntScalar tag dims = and (isNil tag) (isNil dims)
-scalarRight operation a tag dims atoms = (isIntScalar tag dims) (map scalar (operation a (head atoms))) nil
-scalarLeft operation y tag dims atoms = (isIntScalar tag dims) (y (scalarRight operation (head atoms))) nil
-scalarDyad operation x y = x (scalarLeft operation y)
+scalarRight wrap operation a tag dims atoms = (isIntScalar tag dims) (map wrap (operation a (head atoms))) nil
+scalarLeft wrap operation y tag dims atoms = (isIntScalar tag dims) (y (scalarRight wrap operation (head atoms))) nil
+scalarDyadWith wrap operation x y = x (scalarLeft wrap operation y)
+scalarDyad = scalarDyadWith scalar
 add = scalarDyad addAtoms
 
 # Subtract directly as x + complemented y + 1, including when y is MIN.
@@ -133,3 +134,15 @@ sumValue atom total remaining = addAtoms atom total
 sumStep atom later = later nil (sumValue atom)
 sumOf tag dims atoms = (and (isNil tag) (isVector dims)) (map scalar (fold sumStep (single zeros) atoms)) nil
 sum y = y sumOf
+
+# Signed order: differing signs decide directly; equal signs make x-y safe.
+# The unchecked ripple result is intentional: order itself never overflows.
+lessSigns x y a b = (xor a b) a (sign (ripple x (map not y) true))
+lessBit x y = lessSigns x y (sign x) (sign y)
+boolScalar bits = noun (succ one) nil (single bits)
+lessAtoms x y = single (single (lessBit x y))
+less = scalarDyadWith boolScalar lessAtoms
+minimumAtoms x y = single ((lessBit x y) x y)
+maximumAtoms x y = single ((lessBit x y) y x)
+minimum = scalarDyad minimumAtoms
+maximum = scalarDyad maximumAtoms
