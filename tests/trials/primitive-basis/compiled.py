@@ -1,10 +1,12 @@
 """Compile one-line primitive trials in groups and always check every display.
 
 Only .mojj paths inside this directory are supported. This bypasses the REPL.
+With --exact, also compare full result nouns within each source block.
 """
 
 from __future__ import annotations
 
+import argparse
 import functools
 import json
 import subprocess
@@ -43,18 +45,42 @@ def sentences(path):
         yield number, line
 
 
-def trial(path, index, is_verb):
+def trial(path, index, is_verb, *, exact=False):
     verbs = {}
+    source_line = first = None
     lines = [f"def trial_{index}() raises:", "    var env = Session()"]
     for number, line in sentences(path):
         binding = ASSIGN.fullmatch(line)
         phrase = expand_verbs(binding[2] if binding else line, verbs).strip()
         literal = json.dumps(phrase)
         if not binding:
-            lines.append(f"    display(evaluate[{literal}](env))")
+            if not exact or source_line is None:
+                lines.append(f"    display(evaluate[{literal}](env))")
+                continue
+            result = f"result_{number}"
+            lines.extend([
+                f"    var {result} = evaluate[{literal}](env)",
+                f"    display({result})",
+            ])
+            if first is None:
+                first = number, result
+            else:
+                label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+                message = json.dumps(
+                    f"{label}:{number}: exact check failed against line {first[0]} "
+                    f"(source block at line {source_line}): "
+                )
+                lines.extend([
+                    "    try:",
+                    f"        same({result}, {first[1]})",
+                    "    except error:",
+                    f"        raise Error({message} + String(error))",
+                ])
             continue
 
         name = binding[1]
+        if name == "source":
+            source_line, first = number, None
         verb = is_verb(phrase)
         if verb:
             verbs[name] = phrase
@@ -69,11 +95,13 @@ def trial(path, index, is_verb):
     return "\n".join(lines)
 
 
-def program(paths, is_verb):
+def program(paths, is_verb, *, exact=False):
     functions = [IMPORTS]
+    if exact:
+        functions.append("from test_reference_expr import same")
     calls = ["def main() raises:"]
     for index, path in enumerate(paths):
-        functions.append(trial(path, index, is_verb))
+        functions.append(trial(path, index, is_verb, exact=exact))
         calls.extend([f'    print("{MARKER}{index}")', f"    trial_{index}()"])
     return "\n\n".join(functions + ["\n".join(calls)]) + "\n"
 
@@ -94,8 +122,20 @@ def results(stdout, count):
     return ["\n".join(block) for block in blocks]
 
 
+def select_trials(argv):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exact", action="store_true",
+                        help="Compare dimensions, dtype and all atoms in source blocks")
+    parser.add_argument("--shard", metavar="I/N", help="Run part I of N, numbered from one")
+    parser.add_argument("paths", nargs="*")
+    args = parser.parse_args(argv)
+    forwarded = ["--shard", args.shard] if args.shard is not None else []
+    paths, check_boolean = select(forwarded + ["--", *args.paths], description=__doc__)
+    return paths, check_boolean, args.exact
+
+
 def main(argv):
-    paths, check_boolean = select(argv, description=__doc__)
+    paths, check_boolean, exact = select_trials(argv)
     if not paths or any(p.parent != HERE or p.suffix != ".mojj" for p in paths):
         raise ValueError("expected primitive-basis .mojj files")
     with TemporaryDirectory() as tmp:
@@ -109,9 +149,11 @@ def main(argv):
         for index, group in enumerate(groups):
             source = Path(tmp) / f"group_{index}.mojo"
             print(source.stem, *(p.name for p in group), flush=True)
-            source.write_text(program(group, is_verb))
-            output = subprocess.check_output(["mojo", "run", "-I", "src", source],
-                                             cwd=ROOT, text=True)
+            source.write_text(program(group, is_verb, exact=exact))
+            command = ["mojo", "run", "-I", "src"]
+            if exact:
+                command.extend(["-I", "tests"])
+            output = subprocess.check_output([*command, source], cwd=ROOT, text=True)
             for path, block in zip(group, results(output, len(group))):
                 print(path.relative_to(ROOT), flush=True)
                 print(block, flush=True)
