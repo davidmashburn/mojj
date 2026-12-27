@@ -112,6 +112,36 @@ The proof starts with two equal-width bit vectors. The executable SK trial
 separately checks the list representation, translation, evaluator and
 comparison with native Mojj on finite fixtures.
 
+## Run-boundary Int64 multiplication
+
+Run `lean RunProduct.lean` here with the pinned Lean 4.36.0 toolchain.
+The shared loop models `multiplyChoice`, `multiplyStep`, `multiplyBody`
+and `wrapMultiply` in the
+[constructive trial](../primitive-basis/constructive/arrays.sk): visit the
+multiplier's bits least significant first, subtract the current multiplicand
+weight on a 0 → 1 transition, add it on a 1 → 0 transition, and double the
+weight after each bit. Reaching the list's end returns the current total.
+
+A generic list induction proves the exact integer invariant. Starting from
+zero with a preceding zero bit, the result after `n` bits is the positional
+product minus `x * 2^n` when the final bit is one. A separate induction shows
+that interpreting the same loop in `BitVec width` wraps every intermediate
+addition and subtraction. At `n = width` the omitted closing term is zero
+modulo `2^width`, proving the modular product for every input bit pattern.
+The 64-bit corollaries also state the signed modular result and explicitly
+cover an `Int.MIN` multiplicand; no representable absolute value or positive
+negation of either operand is required.
+
+The file uses only `Init` and prints the main theorems' axioms. They use only
+Lean's standard `propext`, `Quot.sound` and, in the general product
+corollaries, `Classical.choice`; there are no proof holes or custom axioms. This
+proves the arithmetic model for a list of exactly 64 Boolean digits. It does
+not prove the SK translation, lazy fixed-point evaluation, Scott-list or
+Int64 serialization, ripple implementation, shapes, dtypes, or resource
+bounds. In particular, connecting SK's potentially longer shifted list and
+64-bit output to the model's wrapped doubling remains an implementation
+boundary checked by the executable constructive trial, not this theorem.
+
 ## Binary64 classification
 
 Run `lean FloatPredicates.lean` here. The three definitions use infinity,
