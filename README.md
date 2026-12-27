@@ -17,6 +17,12 @@ The [definition of `mean`](docs/CLI.md#read-a-named-verb) is `sum divide #`.
 With one input, `#` counts the items, so the phrase reads “sum divided by
 tally.”
 
+A phrase can also tell the compiler what to compute without prescribing
+every step. For example, `numpy.sum of (numpy.isinf nor numpy.isnan)`
+counts finite values. Mojj can [count them in one pass](docs/CLI.md#count-finite-values-without-a-mask)
+without building either mask. See [which phrases it recognizes](docs/PRIMITIVE-BASIS.md#checked-implementations-of-point-free-phrases)
+and [how the two implementations compare](tests/perf/phrase-optimizer/README.md#checked-reductions).
+
 [The project goal](docs/PROJECT-GOAL.md) walks through a three-line example
 and shows how to judge its readability and speed.
 

@@ -6,7 +6,23 @@ A minimum is meaningful once we fix what a definition may use. If a single primi
 
 Two combinators suffice for an executable slice. The [constructive trial](../tests/trials/primitive-basis/constructive/README.md) builds NAND, shape, tally, ravel, axis-reversing transpose and checked Int64 increment from S, K and application. It generates transpose indices from dimensions and checks overflow from atom bits. The same two rules implement item reshape for small, nonnegative Int64 shape vectors, including cycling and trailing empty axes. A full adder built from bit selectors gives checked Int64 scalar addition and a right-to-left vector sum. Each step checks overflow before the next addition, so even a total that would fit can fail. Subtraction uses the same adder with the second operand complemented and the carry set to one. Negation subtracts from zero. Decrement subtracts one. Signed comparison uses the sign of the difference only when the input signs agree. Otherwise the negative input is smaller. Selecting one of the two arguments then gives minimum or maximum.
 
-The [Lean arithmetic model](../tests/trials/lean-rewrite-checks/CheckedAddition.lean) proves the adder, signed range checks and ordering rules. It does not verify the S and K evaluator.
+The [Lean arithmetic model](../tests/trials/lean-rewrite-checks/CheckedAddition.lean) proves the adder, signed range checks and ordering rules.
+
+The same bit operations also give wrapping Int64 sums, products, running
+totals and adjacent differences. To multiply by a run of ones, subtract
+the weight at the start of the run and add the weight just beyond its
+end. For example, multiplying by `011100` in binary takes one subtraction
+and one addition because 28 is 32 minus 4. The [product proof](../tests/trials/lean-rewrite-checks/RunProduct.lean)
+covers every bit width. The [lane proofs](../tests/trials/lean-rewrite-checks/TruthReductions.lean)
+relate running sums to folds and establish the Boolean reductions.
+
+The same S and K evaluator handles Float64 atoms as lists of 64 bits.
+For example, absolute value clears the sign bit and negation flips it.
+The [binary64 proofs](../tests/trials/lean-rewrite-checks/FloatPredicates.lean)
+check seven classifiers and four transformations against bit operations
+for every encoding, including NaN payloads. These proofs cover the
+mathematical models. Executable comparisons with Mojo check the evaluator
+and the encoding on samples.
 
 The price is a different representation and unrestricted expression expansion in the mathematical model. The [fixed inline bound](#how-much-can-fixed-inline-substitution-remove) applies only when replacements must fit every existing parser context.
 
@@ -130,6 +146,19 @@ can use the same kernel as `numpy.count_nonzero`. A strided axis may
 still use a temporary mask, and the written sum handles empty Bool
 arrays with an explicit axis to retain its size checks.
 
+[Inspect the plan](CLI.md#count-finite-values-without-a-mask) without supplying data.
+
+```sh
+bin/mojj explain --folds 'numpy.sum of (numpy.isinf nor numpy.isnan)'
+```
+
+The baseline matters. On 65,536 Float64 atoms the written fork and sum
+took 46.65× as long as the direct count. Starting from
+`numpy.sum of numpy.isfinite` reduced that ratio to 1.44×. The
+[measurements](../tests/perf/phrase-optimizer/README.md#checked-reductions)
+are medians of ten paired timings in one process. At that length the
+range recipe measured 1.95× and standard deviation showed no clear gain.
+
 The [recipe table](../src/mojj/_recipes.mojo) pairs parsed
 phrases with implementations. Matching compares the operator tree, argument
 roles and leaf names. Spacing and redundant parentheses do not matter.
@@ -168,7 +197,10 @@ For [peak-to-peak range](../tests/trials/primitive-basis/scan-reductions.md),
 `numpy.max axis _1 minus numpy.min axis _1` finds both extrema in one
 pass per row. Both extrema propagate the first NaN in lane order, so the
 range can stop there. Different signed axis values, including an omitted
-axis on just one arm, leave the fork intact.
+axis on just one arm, leave the fork intact. The [range proof](../tests/trials/lean-rewrite-checks/Range.lean)
+covers nonempty lanes under four assumptions about seeding the extrema
+and subtracting NaNs. [Native checks](../tests/numpy/ptp/replay.mojo) sample
+those assumptions across every sign and exponent combination.
 
 For the standard deviation recipe,
 `numpy.sqrt of numpy.var axis _1` takes the standard deviation along the
@@ -193,6 +225,31 @@ errors. A [Lean model](../tests/trials/lean-rewrite-checks/FloatPredicates.lean)
 checks the three classification identities across all binary64 bit patterns.
 It assumes the encoding and Boolean operations. The matcher, array traversal
 and implementation of `exp` remain outside the proof.
+
+### When the order of a sum matters
+
+Two [sampled-data trials](../tests/trials/primitive-basis/sampled.md)
+share the same definition of a unit-width trapezoid.
+
+```text
+panels is halve of (behead plus curtail)
+totalArea is numpy.sum of panels
+cumulativeArea is numpy.cumsum of panels
+```
+
+Each panel averages neighboring heights. The total uses a pairwise summation algorithm,
+while the running total adds them from left to right. With the trial's
+cancellation example, the total is `4.0` and the last running total is
+`0.0`. Replacing one by the other would change the result.
+
+Run these [numerical trials](../tests/trials/primitive-basis/README.md#ordering-float64-and-numerical-methods)
+one file at a time. Here `--exact` compares the results in each example
+by dtype, shape and atom bits. Adding `--reference` also compares the
+execution of each expression with optimization disabled.
+
+```sh
+pixi run test-primitive-basis-compiled --exact --reference tests/trials/primitive-basis/sampled.mojj
+```
 
 ## How much can fixed inline substitution remove?
 
