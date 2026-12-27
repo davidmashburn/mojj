@@ -45,11 +45,15 @@ nonidentity rounding, both tree associations, and nonassociative subtraction.
 From this directory with the pinned Lean 4.36.0 toolchain installed, run
 
 ```sh
-lean MappedFold.lean
-lean PairwiseReplay.lean
+set -e
+proofs="$(mktemp -d)"
+export LEAN_PATH="$proofs"
+lean -o "$proofs/MappedFold.olean" MappedFold.lean
+lean -o "$proofs/PairwiseReplay.olean" PairwiseReplay.lean
+lean ComposedPairwise.lean
 ```
 
-Both files import only Lean's `Init`. The fourteen axiom reports for
+The two base files import only Lean's `Init`. The third imports both base files. The fourteen axiom reports for
 `MappedFold.lean` show six axiom-free results. The others use only
 `propext` or `Quot.sound` or both.
 There are no proof holes or custom axioms.
@@ -119,3 +123,30 @@ NaN bits. Empty means use a shared NaN. The model doesn't establish these
 assumptions for a particular compiler or processor. The
 [native tests](../../test_composed_folds.mojo) exercise the scan and compare
 the resulting Float64 bits with eager evaluation.
+
+## From written maps to a guarded pairwise result
+
+[ComposedPairwise.lean](ComposedPairwise.lean) connects the two models.
+For a phrase such as `sqrt of numpy.mean of square of halve`, the written
+path builds the entire array of halves and then the array of squares.
+The fused path reads one input index and performs both rounded steps
+as the sum needs them. Each index has type `Fin xs.length`, so both paths
+read the same finite input. The proof works for any typed map tree ending
+in UInt64 bit patterns.
+
+1. `same_inputs` proves that each indexed result equals the corresponding
+   entry in the fully materialized array.
+2. `scan_suffices` proves that scanning all those indices with the bit masks
+   covers every leaf the reduction tree can read. Numeric results skip the scan.
+3. `composed_replay` proves that accepting the candidate or replaying the
+   eager result gives the same answer after any shared pure outer operation.
+   The two evaluation witnesses can choose different NaNs at each merge.
+
+All three axiom reports list only `propext` and `Quot.sound`. The shared tree
+and arithmetic assumptions above still apply. The theorem allows any
+in-bounds tree, including repeated indices. It does not check that the
+compiler chose the correct NumPy tree, that the selected final map rules
+out opposite infinities, or that the emitted code implements each rounding
+step. The [native tests](../../test_composed_folds.mojo) compare the two
+evaluators on named inputs, different associations, empty axes, overflow
+and conflicting NaNs.
