@@ -78,8 +78,11 @@ def assign_phrase[source: StringLiteral](mut env: Session, name: String) raises 
         return False
 
 
-struct _Read[source: StringLiteral, node: Int]:
-    comptime ast = _Syntax[Self.source, True].lowered
+struct _Read[source: StringLiteral, node: Int, optimize: Bool = True]:
+    comptime ast = (
+        _Syntax[Self.source, True].lowered if Self.optimize
+        else _Syntax[Self.source, True].ast
+    )
     comptime current = Self.ast.nodes[Self.node]
 
     @staticmethod
@@ -94,14 +97,14 @@ struct _Read[source: StringLiteral, node: Int]:
             comptime if first.kind == Kind.NAME:
                 return Self._apply(env, env.borrow(comptime (Self.ast.name_at(first.position))))
             else:
-                return Self._apply(env, _Read[Self.source, n.b].value(env))
+                return Self._apply(env, _Read[Self.source, n.b, Self.optimize].value(env))
         else:
-            return _Value[Self.source, Self.node, True].value()
+            return _Value[Self.source, Self.node, True, Self.optimize].value()
 
     @staticmethod
     def _apply(env: Session, first: Noun) raises -> Noun:
         comptime n = Self.current
-        comptime V = _Verb[Self.source, n.a, True]
+        comptime V = _Verb[Self.source, n.a, True, Self.optimize]
         comptime if n.kind == Kind.MONAD:
             return V.monad(first)
         else:
@@ -109,14 +112,15 @@ struct _Read[source: StringLiteral, node: Int]:
             comptime if second.kind == Kind.NAME:
                 return V.dyad(first, env.borrow(comptime (Self.ast.name_at(second.position))))
             else:
-                return V.dyad(first, _Read[Self.source, n.c].value(env))
+                return V.dyad(first, _Read[Self.source, n.c, Self.optimize].value(env))
 
 
-def evaluate[source: StringLiteral](env: Session) raises -> Noun:
+def evaluate[source: StringLiteral, optimize: Bool = True](env: Session) raises -> Noun:
+    """Read current bindings. Disable optimization to execute the written tree."""
     comptime ast = _Syntax[source, True].ast
     comptime assert ast.error == "", ast.error
     comptime assert ast.part == Part.NOUN, "expected a noun sentence"
-    return _Read[source, ast.root].value(env)
+    return _Read[source, ast.root, optimize].value(env)
 
 
 def display(n: Noun) raises:

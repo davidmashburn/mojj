@@ -8,6 +8,7 @@ from std.testing import assert_equal, assert_raises, assert_true
 import mojj as jj
 from mojj._optimizer import _FoldPlan, _Syntax
 from mojj._syntax import Kind
+from mojj._session import Session, _Read, evaluate
 from mojj.strings import _Verb
 
 
@@ -58,6 +59,12 @@ def check_recursive_mode():
     comptime BoundReference = _Verb[bound, jj.Expr[bound].ast.root, False, False]
     comptime assert not BoundReference.ValueA.optimize
     comptime assert not BoundReference.B.optimize
+
+    comptime named = "sum square samples"
+    comptime named_ast = _Syntax[named, True].ast
+    comptime NamedReference = _Read[named, named_ast.root, False]
+    comptime assert not NamedReference.optimize
+    comptime assert NamedReference.ast.nodes[NamedReference.current.b].kind == Kind.MONAD
 
 
 def check_consumers() raises:
@@ -159,10 +166,62 @@ def check_errors() raises:
             jj.Noun(List[Float64]([1., 2.])), jj.Noun(List[Float64]([3., 4., 5.])))
 
 
+def compare_session[source: StringLiteral](env: Session) raises:
+    same(evaluate[source](env), evaluate[source, optimize=False](env))
+
+
+def session_error[source: StringLiteral, optimize: Bool](env: Session) -> String:
+    try:
+        _ = evaluate[source, optimize](env)
+    except e:
+        return String(e)
+    return ""
+
+
+def compare_session_error[source: StringLiteral](env: Session, expected: String) raises:
+    var actual = session_error[source, True](env)
+    assert_true(expected in actual)
+    assert_equal(actual, session_error[source, False](env))
+
+
+def check_session() raises:
+    var env = Session()
+    compare_session_error["sum square samples"](env, "undefined name: samples")
+    compare_session_error["sum square (leftMissing minus rightMissing)"](
+        env, "undefined name: leftMissing")
+    # Reuse the same source after lookup failure and across runtime guard misses.
+    for value in [
+        jj.Noun(List[Float64]([2., -3., 4.])), jj.Noun(List[Float64]()),
+        jj.Noun(2.), jj.Noun(List[Int]([2, -3, 4])),
+        jj.Noun(List[Bool]([True, False, True])),
+        jj.Noun(List[Float64]([1., 2., 3., 4.])).with_shape([2, 2]),
+    ]:
+        env.assign("samples", value.copy())
+        compare_session["sum square samples"](env)
+        compare_session["mean (times reflex) samples"](env)
+        compare_session["sum square (samples minus samples)"](env)
+        compare_session["((sum square 2. 3.) bind plus) samples"](env)
+    env.assign("samples", jj.Noun(List[Float64]([
+        -0., inf[DType.float64](), bitcast[DType.float64](UInt64(0x7ff8000000000011)),
+        bitcast[DType.float64](UInt64(0xfff8000000000022)),
+    ])))
+    compare_session["sum square samples"](env)
+    compare_session["mean (times reflex) samples"](env)
+    env.assign("samples", jj.Noun(List[Int]([Int.MAX])))
+    compare_session_error["sum square samples"](env, "overflow in square")
+    compare_session_error["sum (times reflex) samples"](env, "overflow in multiplication")
+    env.assign("samples", jj.Noun(List[Float64]([1., 2.])))
+    env.assign("samples1", jj.Noun(List[Float64]([3., 4., 5.])))
+    compare_session_error["sum square (samples minus samples1)"](env, "shape")
+    env.forget("samples")
+    compare_session_error["sum square samples"](env, "undefined name: samples")
+
+
 def main() raises:
     check_recursive_mode()
     check_consumers()
     check_inputs()
     check_reflex_maps()
     check_errors()
+    check_session()
     print("Reference expressions preserve source trees, recursive mode, consumers, atom bits and errors.")
