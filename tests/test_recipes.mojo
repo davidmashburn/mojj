@@ -70,7 +70,7 @@ def check_calls() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 8
+    comptime assert len(_RECIPES) == 9
     check_entry["numpy.isinf nor numpy.isnan", 0]()
     check_entry["numpy.isinf and numpy.signbit", 1]()
     check_entry["numpy.isinf and (numpy.logical_not of numpy.signbit)", 2]()
@@ -79,11 +79,20 @@ def check_lookup():
     check_entry["numpy.logical_not of numpy.all of numpy.logical_not", 5]()
     check_entry["numpy.logical_not of numpy.any of numpy.logical_not", 6]()
     check_entry["numpy.sum of numpy.logical_not of numpy.logical_not", 7]()
+    check_entry[RANGE, 8]()
+    comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
+    comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
     comptime assert _Verb[associated, jj.Expr[associated].ast.root].recipe == 6
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
+        "numpy.min minus numpy.max",
+        "numpy.max plus numpy.min",
+        "numpy.nanmax minus numpy.nanmin",
+        "numpy.max axis _1 minus numpy.min axis 0",
+        "numpy.max axis 0 minus numpy.min",
+        "numpy.max minus numpy.min axis 0",
         "numpy.logical_not of numpy.argmax of numpy.logical_not",
         "numpy.logical_not of numpy.count_nonzero axis 0 of numpy.logical_not",
         "numpy.logical_not of numpy.all of numpy.isnan",
@@ -152,6 +161,28 @@ def truth_recipes(y: jj.Noun) raises:
     compare["numpy.logical_not of numpy.all axis 0 of numpy.logical_not"](y)
 
 
+comptime RANGE = "numpy.max minus numpy.min"
+comptime RANGE_FIRST = "numpy.max axis 0 minus numpy.min axis 0"
+comptime RANGE_LAST = "numpy.max axis _1 minus numpy.min axis _1"
+
+
+def check_range(data: jj.Noun) raises:
+    for i in range(data.length()):
+        compare[RANGE](data.at(i))
+        compare[RANGE_LAST](data.at(i))
+    for y in [data.copy(), data.with_shape([7, 2]), data.with_shape([14, 1]),
+              jj.Noun(List[Float64]([-3., 2., 1., -7.])).with_shape([2, 2])]:
+        compare[RANGE](y)
+        compare[RANGE_FIRST](y)
+        compare[RANGE_LAST](y)
+        compare_error["numpy.max axis 2 minus numpy.min axis 2", False](y, y)
+    var empty = jj.Noun(List[Float64]()).with_shape([0, 3])
+    compare[RANGE_LAST](empty)
+    compare_error[RANGE_FIRST, False](empty, empty)
+    compare_error[RANGE, False](empty, empty)
+    compare_error[RANGE, True](data, data)
+
+
 def main() raises:
     check_lookup()
     check_calls()
@@ -166,6 +197,7 @@ def main() raises:
         values.append(bitcast[DType.float64](bits))
     values.extend([-710., -1., 1., 710.])
     var data = jj.Noun(values^)
+    check_range(data)
     var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])
     for y in [data.copy(), data.with_shape([2, 7]), empty^]:
         classifiers(y)
@@ -215,6 +247,7 @@ def main() raises:
     compare_error["numpy.sum axis 0 of numpy.logical_not of numpy.logical_not", False](wide, wide)
     var malformed = matrix.copy()
     malformed._dimensions[1] = 4
+    compare_error[RANGE_LAST, False](malformed, malformed)
     compare_error["numpy.sqrt of numpy.var axis _1", False](malformed, malformed)
     var env = Session()
     env.assign("matrix", matrix.copy())
@@ -231,6 +264,7 @@ def main() raises:
         compare_session["(numpy.logical_not of numpy.any of numpy.logical_not) samples"](env)
         compare_session["(numpy.isinf nor numpy.isnan) samples"](env)
         if not y.is_float64():
+            compare_error[RANGE, False](y, y)
             compare_error[SIGMOID, False](y, y)
             compare_error["numpy.sqrt of numpy.var", False](y, y)
     data.rank = 4

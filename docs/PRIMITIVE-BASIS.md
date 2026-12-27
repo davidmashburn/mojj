@@ -145,6 +145,7 @@ tree still supplies the description. No input values or answers are cached.
 | `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
+| `numpy.max minus numpy.min` | `numpy.ptp` | Float64, same optional axis on both arms |
 | `numpy.sqrt of numpy.var` | `numpy.std` | Float64, same optional axis |
 | `numpy.logical_not of numpy.all of numpy.logical_not` | `numpy.any` | Bool, Int64, Float64, same optional axis |
 | `numpy.logical_not of numpy.any of numpy.logical_not` | `numpy.all` | Bool, Int64, Float64, same optional axis |
@@ -162,6 +163,12 @@ Put the axis on the reduction inside the phrase. For example,
 `numpy.logical_not of numpy.all axis 0 of numpy.logical_not` gives
 `numpy.any axis 0`. For an explicit axis on an empty Bool array,
 the count recipe retains the written sum's output size checks.
+
+For [peak-to-peak range](../tests/trials/primitive-basis/scan-reductions.md),
+`numpy.max axis _1 minus numpy.min axis _1` finds both extrema in one
+pass per row. Both extrema propagate the first NaN in lane order, so the
+range can stop there. Different signed axis values, including an omitted
+axis on just one arm, leave the fork intact.
 
 For the standard deviation recipe,
 `numpy.sqrt of numpy.var axis _1` takes the standard deviation along the

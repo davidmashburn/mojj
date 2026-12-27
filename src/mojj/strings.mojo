@@ -304,12 +304,18 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
             elif entry.target_kind() == Kind.SCIENTIFIC_REDUCTION:
                 comptime index = reduction_index(scientific_name(String(entry.word)))
-                comptime assert index >= 0 and REDUCTIONS[index].truth_kind
+                comptime assert index >= 0
                 comptime axis = _recipe_axis(ast, Self.node)
-                # The innermost logical_not checks shape before storage.
-                _validate_predicate_input(y)
-                comptime if axis and REDUCTIONS[index].truth_kind.value() == _Truth.COUNT:
-                    if not _can_count_mask_axis(y):
+                comptime if REDUCTIONS[index].truth_kind:
+                    # The innermost logical_not checks shape before storage.
+                    _validate_predicate_input(y)
+                    comptime if axis and REDUCTIONS[index].truth_kind.value() == _Truth.COUNT:
+                        if not _can_count_mask_axis(y):
+                            return Self._generic_monad(y)
+                else:
+                    comptime assert Self.A.current.kind == Kind.NUMPY_MAX
+                    comptime assert Self.C.current.kind == Kind.NUMPY_MIN
+                    if not y.is_float64():
                         return Self._generic_monad(y)
                 comptime kernel = REDUCTIONS[index].kernel
                 return kernel(y, axis, keepdims=False)

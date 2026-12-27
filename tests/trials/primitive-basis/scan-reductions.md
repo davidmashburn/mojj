@@ -2,8 +2,8 @@
 
 [scan-reductions.mojj](scan-reductions.mojj) derives the bare, one-argument
 forms of `numpy.cumsum`, `numpy.cumprod`, `numpy.sum`, `numpy.prod`,
-`numpy.diff` and `numpy.ptp` on the domains below. These are executable
-phrases, not replacements installed in the library.
+`numpy.diff` and `numpy.ptp` on the domains below. The optimizer recognizes the range fork. The
+other constructions here are executable examples.
 
 | Word | Phrase | Domain |
 | --- | --- | --- |
@@ -116,8 +116,9 @@ For bare `numpy.ptp`, subtract the whole-array minimum from its maximum.
 The trial includes signed zero, a scalar, a matrix and infinities. This
 keeps `numpy.max` and `numpy.min` as leaves. Both require Float64 and reject
 an empty whole-array reduction, matching the tested domain boundary.
-Displayed NaNs cannot establish payload or signaling behavior, so no
-bitwise NaN equivalence is claimed.
+The [recipe tests](../../test_recipes.mojo) also compare the original
+fork with the native implementation, including NaN payloads, errors and
+matching explicit axes. The trial itself uses the bare form.
 
 These domains assume the phrase's intermediate cells fit in memory.
 In particular, `rank 1` can materialize a prototype row for an empty

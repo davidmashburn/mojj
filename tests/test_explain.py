@@ -41,6 +41,10 @@ class ExplainTest(unittest.TestCase):
     def test_recipe_lookup_in_both_directions(self):
         for name, phrase, domain in [
             ("numpy.isfinite", "numpy.isinf nor numpy.isnan", "One Bool, Int64 or Float64 argument."),
+            ("numpy.ptp", "numpy.max minus numpy.min",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("numpy.ptp axis _1", "numpy.max axis _1 minus numpy.min axis _1",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.std", "numpy.sqrt of numpy.var",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.std axis _1", "numpy.sqrt of numpy.var axis _1",
@@ -80,6 +84,7 @@ class ExplainTest(unittest.TestCase):
     def test_recipe_lookup_keeps_arity_and_outer_verb(self):
         for phrase in ["numpy.isinf and numpy.isnan", "numpy.isinf nor numpy.isnan rank 0",
                        "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3",
+                       "numpy.max axis 0 minus numpy.min axis _1",
                        "numpy.sqrt of numpy.mean axis 0", "numpy.var axis 1"]:
             result = subprocess.run(
                 [CLI, "explain", "--recipe", phrase],

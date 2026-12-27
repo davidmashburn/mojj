@@ -1,6 +1,8 @@
 """Explain written source ranges or inspect a static mapped-fold candidate."""
 from std.collections import List
 from std.sys import argv, exit, stderr
+from mojj._axis_reductions import REDUCTIONS, reduction_index
+from mojj._scientific_names import scientific_name
 from mojj._recipes import _RECIPES, _recipe_index, _recipe_axis, _recipe_reduction
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
@@ -194,14 +196,17 @@ def explain_recipe(var syntax: Syntax):
                 comptime pattern = parse(String(entry.phrase))
                 comptime reduction = _recipe_reduction(pattern, pattern.root)
                 comptime assert reduction >= 0
-                comptime word = pattern.name_at(pattern.nodes[reduction].position)
                 var axis = _recipe_axis(syntax, root)
                 if axis:
                     suffix = " axis " + String(axis.value()).replace("-", "_")
-                    phrase = phrase.replace(word, word + suffix)
+                    comptime for j in range(1, len(pattern.nodes)):
+                        comptime if pattern.nodes[j].kind.accepts_axis():
+                            comptime word = pattern.name_at(pattern.nodes[j].position)
+                            phrase = phrase.replace(word, word + suffix)
             print(String(entry.word) + suffix + " can evaluate")
             print("  " + phrase)
-            comptime if target != Kind.SCIENTIFIC_PREDICATE and target != Kind.SCIENTIFIC_REDUCTION:
+            comptime index = reduction_index(scientific_name(String(entry.word)))
+            comptime if target != Kind.SCIENTIFIC_PREDICATE and (index < 0 or not REDUCTIONS[index].truth_kind):
                 print("  One Float64 argument. The phrase keeps its own errors on other inputs.")
             else:
                 print("  One Bool, Int64 or Float64 argument.")

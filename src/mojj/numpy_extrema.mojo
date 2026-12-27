@@ -10,6 +10,10 @@ from .nouns import Noun
 from .numpy_reductions import _reduce, _Reduction
 
 
+def _quiet_nan(value: Float64) -> Float64:
+    return bitcast[DType.float64](bitcast[DType.uint64](value) | (UInt64(1) << 51))
+
+
 @fieldwise_init
 struct _Extremum[minimum: Bool, skip_nan: Bool = False](_Reduction):
     comptime accepts_scalar_axis = True
@@ -20,7 +24,6 @@ struct _Extremum[minimum: Bool, skip_nan: Bool = False](_Reduction):
     def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
         if extent == 1:
             return values[start]
-        comptime quiet_bit = UInt64(1) << 51
         var result = inf[DType.float64]() if Self.minimum else -inf[DType.float64]()
         var saw_value = False
         var first_nan: Optional[Float64] = None
@@ -33,7 +36,7 @@ struct _Extremum[minimum: Bool, skip_nan: Bool = False](_Reduction):
                     continue
                 else:
                     # Select the first logical NaN and quiet signaling inputs.
-                    return bitcast[DType.float64](bitcast[DType.uint64](value) | quiet_bit)
+                    return _quiet_nan(value)
             comptime if Self.skip_nan:
                 saw_value = True
             comptime if Self.minimum:
@@ -42,7 +45,7 @@ struct _Extremum[minimum: Bool, skip_nan: Bool = False](_Reduction):
                 result = llvm_intrinsic["llvm.maximum", Float64](result, value)
         comptime if Self.skip_nan:
             if not saw_value:
-                return bitcast[DType.float64](bitcast[DType.uint64](first_nan.value()) | quiet_bit)
+                return _quiet_nan(first_nan.value())
         return result
 
 
@@ -83,23 +86,18 @@ struct _Ptp(_Reduction):
     comptime accepts_scalar_axis = True
 
     def scalar(self, value: Float64) -> Float64:
-        return self.lane(List[Float64]([value]), 0, 1, 1)
+        return _quiet_nan(value) if isnan(value) else value - value
 
     def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
-        comptime quiet_bit = UInt64(1) << 51
         var maximum = -inf[DType.float64]()
         var minimum = inf[DType.float64]()
-        var first_nan: Optional[Float64] = None
         for i in range(extent):
             var value = values[start + i * inner]
             if isnan(value):
-                if not first_nan:
-                    first_nan = value
-            else:
-                maximum = llvm_intrinsic["llvm.maximum", Float64](maximum, value)
-                minimum = llvm_intrinsic["llvm.minimum", Float64](minimum, value)
-        if first_nan:
-            return bitcast[DType.float64](bitcast[DType.uint64](first_nan.value()) | quiet_bit)
+                # Both extrema propagate this same first NaN.
+                return _quiet_nan(value)
+            maximum = llvm_intrinsic["llvm.maximum", Float64](maximum, value)
+            minimum = llvm_intrinsic["llvm.minimum", Float64](minimum, value)
         return maximum - minimum
 
 

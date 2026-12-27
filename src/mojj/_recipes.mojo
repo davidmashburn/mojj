@@ -27,12 +27,15 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe("numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not"),
     _Recipe("numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
     _Recipe("numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
+    _Recipe("numpy.ptp", "numpy.max minus numpy.min"),
 ])
 
 
 def _recipe_reduction(ast: Syntax, index: Int) -> Int:
-    """Find the single axis-bearing word on a matched composition spine."""
+    """Find the first reduction. Matched extrema share one optional axis."""
     var node = ast.nodes[index]
+    if node.kind == Kind.FORK:
+        return _recipe_reduction(ast, node.a)
     if node.kind == Kind.COMPOSE:
         var left = _recipe_reduction(ast, node.a)
         if left >= 0:
@@ -71,20 +74,26 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     if actual.kind != expected.kind or actual.role != expected.role:
         return False
     if expected.kind == Kind.COMPOSE or expected.kind == Kind.FORK:
-        return (
-            _matches_recipe(ast, actual.a, pattern, expected.a)
-            and _matches_recipe(ast, actual.b, pattern, expected.b)
-            and (expected.kind == Kind.COMPOSE
-                 or _matches_recipe(ast, actual.c, pattern, expected.c))
-        )
-    # The single reduction in each such recipe forwards its optional
-    # axis unchanged. Generic reduction nodes must still match by name.
-    if expected.kind in (Kind.NUMPY_VAR, Kind.NUMPY_SUM, Kind.SCIENTIFIC_REDUCTION):
+        if not (_matches_recipe(ast, actual.a, pattern, expected.a)
+                and _matches_recipe(ast, actual.b, pattern, expected.b)):
+            return False
+        if expected.kind == Kind.COMPOSE:
+            return True
+        if not _matches_recipe(ast, actual.c, pattern, expected.c):
+            return False
+        # Both arms of an extrema fork must select the same lanes.
+        if pattern.nodes[expected.a].kind.accepts_axis():
+            return _recipe_axis(ast, actual.a) == _recipe_axis(ast, actual.c)
+        return True
+    # Forward the optional axis. Generic reductions must still match by name.
+    if expected.kind in (
+        Kind.NUMPY_VAR, Kind.NUMPY_SUM, Kind.SCIENTIFIC_REDUCTION, Kind.NUMPY_MIN, Kind.NUMPY_MAX,
+    ):
         return ast.name_at(actual.position) == pattern.name_at(expected.position)
     # Other leaves are named and unmodified. Scientific words
     # share a kind, so compare their complete spellings as well.
     if expected.kind in (
-        Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND,
+        Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0
