@@ -2,9 +2,10 @@
 
 from std.collections import List
 from std.memory import bitcast
-from std.testing import assert_equal, assert_raises
+from std.testing import assert_equal, assert_raises, assert_true
 
 from mojj import Expr, Noun
+from mojj.array_modifiers import Rank
 from mojj.arrays import (
     ShapeReshape, Iota, RavelAppend, Stitch, Laminate, Gather, Head, Tail,
     Drop, Curtail, ReverseRotate, Transpose, Copy,
@@ -61,6 +62,73 @@ def test_construction() raises:
         _ = Iota.monad(Noun(Int.MAX))
     with assert_raises():
         _ = Iota.monad(Noun(2.5))
+
+
+def same_atoms(actual: Noun, expected: Noun) raises:
+    assert_true(actual.dtype == expected.dtype)
+    shape(actual, expected.dims())
+    assert_equal(actual.length(), expected.length())
+    for i in range(expected.length()):
+        if expected.is_float64():
+            assert_equal(
+                bitcast[DType.uint64](actual.at(i).as_float()),
+                bitcast[DType.uint64](expected.at(i).as_float()),
+            )
+        elif expected.is_int():
+            assert_equal(actual.at(i).as_int(), expected.at(i).as_int())
+        else:
+            assert_equal(actual.at(i).as_bool(), expected.at(i).as_bool())
+
+
+def expanded_item(x: Noun, y: Noun) raises -> Noun:
+    if x.is_scalar() and not y.is_scalar():
+        return Laminate.monad(ShapeReshape.dyad(ShapeReshape.monad(y), x))
+    return Laminate.monad(x)
+
+
+def test_item_joins() raises:
+    var nan = bitcast[DType.float64](UInt64(0x7ff8000000000012))
+    var samples: List[Noun] = [
+        Noun(True), Noun(9007199254740993), Noun(-0.0), Noun(nan),
+        ints([8, 9]), Noun(List[Bool]([True, False])),
+        Noun(List[Float64]([nan, -0.0, 0.0, 1.0])).with_shape([2, 2]),
+        Iota.monad(ints([2, 3])), Iota.monad(ints([2, 1, 2])),
+        Iota.monad(ints([2, 2, 3])), ints([]).with_shape([2, 0]),
+        Noun(List[Bool]()).with_shape([2, 1, 0]),
+    ]
+    for i in range(len(samples)):
+        for j in range(len(samples)):
+            ref x = samples[i]
+            ref y = samples[j]
+            same_atoms(Stitch.dyad(x, y), Rank[RavelAppend, -1].dyad(x, y))
+            same_atoms(
+                Laminate.dyad(x, y),
+                RavelAppend.dyad(expanded_item(x, y), expanded_item(y, x)),
+            )
+    # No prototype row may be allocated when there are no items.
+    var empty = ints([]).with_shape([0, 1, Int.MAX])
+    shape(Stitch.dyad(empty, empty), [0, 2, Int.MAX])
+    shape(Laminate.dyad(Noun(False), empty), [2, 0, 1, Int.MAX])
+    with assert_raises(contains="stitch requires agreeing leading item counts"):
+        _ = Stitch.dyad(ints([1, 2]), ints([1]))
+    # Independent expectations for row offsets, padding and scalar extension.
+    var rows = Iota.monad(ints([2, 1, 2]))
+    array(
+        Stitch.dyad(ints([7, 8]), rows),
+        [2, 2, 2], [7, 7, 0, 1, 8, 8, 2, 3],
+    )
+    array(
+        Stitch.dyad(rows, ints([4, 5, 6, 7, 8, 9]).with_shape([2, 1, 3])),
+        [2, 2, 3], [0, 1, 0, 4, 5, 6, 2, 3, 0, 7, 8, 9],
+    )
+    array(
+        RavelAppend.dyad(ints([7, 8]), Iota.monad(ints([2, 1, 3]))),
+        [3, 1, 3], [7, 8, 0, 0, 1, 2, 3, 4, 5],
+    )
+    array(
+        Laminate.dyad(Iota.monad(ints([2, 2])), Noun(7)),
+        [2, 2, 2], [0, 1, 2, 3, 7, 7, 7, 7],
+    )
 
 
 def test_slice_spans() raises:
@@ -143,6 +211,7 @@ def test_selection_and_transforms() raises:
 
 def main() raises:
     test_construction()
+    test_item_joins()
     test_selection_and_transforms()
     test_slice_spans()
     print("PASS test_arrays")

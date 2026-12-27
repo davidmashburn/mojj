@@ -1,0 +1,67 @@
+itemize is ((1 bind append) of shape) reshape ravel
+leadingAxis is (copy bind 1) of sign of tally of shape
+asItem is (leadingAxis append shape) reshape ravel
+stack is (asItem of left) append (asItem of right)
+joinRows is append rank _1
+rowWidth is (times insert) of (1 bind drop) of shape
+asTable is (tally append rowWidth) reshape ravel
+
+source is 7
+itemize source
+laminate source
+
+source is 2 0 3 reshape 1
+itemize source
+laminate source
+
+source is 2 3 reshape iota 6
+itemize source
+laminate source
+
+source is 7
+9 stack source
+9 laminate source
+
+source is 2 3 reshape iota 6
+9 stack source
+9 laminate source
+
+source is _0.0
+(2 2 reshape iota 4) stack source
+(2 2 reshape iota 4) laminate source
+
+source is 3 4 5
+1 2 stack source
+1 2 laminate source
+
+source is 2 0 3 reshape 1
+9 stack source
+9 laminate source
+
+source is 7
+asTable source
+stitch source
+
+source is 0 2 3 reshape 1
+asTable source
+stitch source
+
+source is 2 3 4 reshape iota 24
+asTable source
+stitch source
+
+source is 5 6 7
+1 2 3 joinRows source
+1 2 3 stitch source
+
+source is 2 3 reshape iota 6
+8 9 joinRows source
+8 9 stitch source
+
+source is 2 2 3 reshape iota 12
+7 joinRows source
+7 stitch source
+
+source is 0 3 reshape 2.0
+(0 1 reshape 1) joinRows source
+(0 1 reshape 1) stitch source

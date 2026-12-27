@@ -6,13 +6,13 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**223** rows — 5 derived, 142 native, 76 trial.
+**223** rows — 5 derived, 140 native, 78 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 142 |
-| `trial` | 76 |
+| `native` | 140 |
+| `trial` | 78 |
 | `open` | 0 |
 
 These rows include typed APIs and modifiers. A row can cover more than
@@ -46,6 +46,26 @@ control cells, floating-point conversion, infinities and diagnostics.
 The [one-axis proof](../lean-rewrite-checks/DropTake.lean) checks the
 signed counts against the old clipped interval. The [native tests](../../test_arrays.mojo)
 compare slices with independent source coordinates on a 2-by-3-by-4 array.
+
+### Two ways to append items
+
+Read `append rank _1` as “append each pair of corresponding items.”
+That is dyadic `stitch`. For example, stitching `1 2` to `3 4` gives
+rows `1 3` and `2 4`. Dyadic `laminate` instead makes each argument
+one item, then appends them. The same inputs give rows `1 2` and `3 4`.
+Leaving a scalar alone lets append extend it to the other item's shape.
+
+[assemble-items.mojj](assemble-items.mojj) also builds both monads.
+For `laminate`, prepend a one to the shape. For `stitch`, make a table
+whose row count is the tally and whose column count is the product of
+the remaining axes. In each case reshape the ravel to the new dimensions.
+
+The [native tests](../../test_arrays.mojo) check each dyad on 144 input
+pairs and include hand-calculated results for padding and extension.
+The phrase comparison covers successful calls with manageable cells.
+For example, rank may allocate a prototype row for an empty frame.
+Native stitch can infer the shape without building that row and reports
+its own error when leading counts disagree.
 
 ## Runnable Mojj checks
 
@@ -166,7 +186,7 @@ Full body is in [transpose.mojj](transpose.mojj). Leaf count for *this* derivati
 
 ### What we did not shorten
 
-- **Stitch entirely**: still needed if shape reversal is not in the counted basis (then keep `(tail stitch head) of shape`).
+- **Without reverse**, `(tail append head) of shape` suffices for two axes because each length is a scalar. For general item joins see [Two ways to append items](#two-ways-to-append-items).
 - **Gather path**: `outShape reshape … gather ravel source` is the same structural move as `indices gather (ravel source)` in [reindex.mojo](reindex.mojo).
 - **Public `|:`**: remains the readable word; this trial only bounds implemented primitives.
 

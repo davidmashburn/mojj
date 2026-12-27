@@ -453,6 +453,19 @@ def _append_result_dims(x_dims: List[Int], y_dims: List[Int]) raises -> List[Int
     return dims^
 
 
+def _append_region(
+    mut result: Noun, source: Noun, start: Int, scalar: Bool,
+    layout: List[Int], dims: List[Int], cell_size: Int,
+) raises:
+    """Append one side of a join, repeating a scalar or padding short axes."""
+    for flat in range(layout[0] * cell_size):
+        var index = 0 if scalar else _source_index(flat, dims, layout)
+        if index < 0:
+            _fill_atom(result)
+        else:
+            _append_atom(result, source.at(start + index))
+
+
 def _append_shaped(x: Noun, y: Noun) raises -> Noun:
     var rank = max(1, max(x.rank, y.rank))
     var x_dims = _append_dims(x.dims(), y.dims(), rank)
@@ -463,20 +476,8 @@ def _append_shaped(x: Noun, y: Noun) raises -> Noun:
     var result = _empty(dtype)
     if size != 0:
         var cell_size = shape_size(_tail(dims))
-        var x_boundary = x_dims[0] * cell_size
-        for flat in range(size):
-            if flat < x_boundary:
-                var index = _source_index(flat, dims, x_dims)
-                if index < 0:
-                    _fill_atom(result)
-                else:
-                    _append_atom(result, x.at(0 if x.is_scalar() else index))
-            else:
-                var index = _source_index(flat - x_boundary, dims, y_dims)
-                if index < 0:
-                    _fill_atom(result)
-                else:
-                    _append_atom(result, y.at(0 if y.is_scalar() else index))
+        _append_region(result, x, 0, x.is_scalar(), x_dims, dims, cell_size)
+        _append_region(result, y, 0, y.is_scalar(), y_dims, dims, cell_size)
     return result.with_shape(dims)
 
 
@@ -486,14 +487,11 @@ def _itemize(y: Noun) raises -> Noun:
     return y.with_shape(dims)
 
 
-def _laminate(x: Noun, y: Noun) raises -> Noun:
-    var left = x.copy()
-    var right = y.copy()
-    if x.is_scalar() and not y.is_scalar():
-        left = _reshape(y.dims(), x)
-    elif y.is_scalar() and not x.is_scalar():
-        right = _reshape(x.dims(), y)
-    return _append_shaped(_itemize(left), _itemize(right))
+def _as_item(y: Noun) raises -> Noun:
+    # Append already extends a scalar to the other argument's item shape.
+    if y.is_scalar():
+        return y.copy()
+    return _itemize(y)
 
 
 def _stitch(x: Noun, y: Noun) raises -> Noun:
@@ -515,7 +513,8 @@ def _stitch(x: Noun, y: Noun) raises -> Noun:
     var dims = List[Int]()
     if not (x.is_scalar() and y.is_scalar()):
         dims.append(items)
-    dims.extend(_append_result_dims(left_layout, right_layout))
+    var row_dims = _append_result_dims(left_layout, right_layout)
+    dims.extend(row_dims.copy())
     var dtype = _promote(x.dtype, y.dtype)
     var size = _output_size(dims, dtype)
     var result = _empty(dtype)
@@ -523,16 +522,16 @@ def _stitch(x: Noun, y: Noun) raises -> Noun:
         return result.with_shape(dims)
     var left_size = shape_size(left_dims)
     var right_size = shape_size(right_dims)
+    var cell_size = shape_size(_tail(row_dims))
     for item in range(items):
-        var a = _empty(x.dtype)
-        for offset in range(left_size):
-            _append_atom(a, x.at(0 if x.is_scalar() else item * left_size + offset))
-        var b = _empty(y.dtype)
-        for offset in range(right_size):
-            _append_atom(b, y.at(0 if y.is_scalar() else item * right_size + offset))
-        var row = _append_shaped(a.with_shape(left_dims), b.with_shape(right_dims))
-        for flat in range(row.length()):
-            _append_atom(result, row.at(flat))
+        _append_region(
+            result, x, 0 if x.is_scalar() else item * left_size,
+            len(left_dims) == 0, left_layout, row_dims, cell_size,
+        )
+        _append_region(
+            result, y, 0 if y.is_scalar() else item * right_size,
+            len(right_dims) == 0, right_layout, row_dims, cell_size,
+        )
     return result.with_shape(dims)
 
 
@@ -602,7 +601,7 @@ struct _Array[kind: Int](Verb):
         elif Self.kind == _ArrayKind.STITCH:
             return _stitch(x, y)
         elif Self.kind == _ArrayKind.LAMINATE:
-            return _laminate(x, y)
+            return _append_shaped(_as_item(x), _as_item(y))
         elif Self.kind == _ArrayKind.GATHER:
             return _gather(x, y)
         elif Self.kind == _ArrayKind.HEAD:

@@ -111,8 +111,8 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `iota` | M | trial-linked | Integer index grid — [signed fold without iota](iota-open.md#6-signed-mixed-radix-fold), [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
 | `ravel` | M | trial-linked | Ravel — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj), [reindex.mojo](reindex.mojo). |
 | `append` | D | trial-linked | Dyad `,` — [tally.mojj](tally.mojj). |
-| `stitch` | MD | native-only | Table / stitch dyad; rank>2 transpose variants in [README](README.md). |
-| `laminate` | MD | native-only | Leading-axis laminate `,:`. |
+| `stitch` | MD | trial-linked | Table by reshape, item-wise join by `append rank _1` — [assemble-items.mojj](assemble-items.mojj). |
+| `laminate` | MD | trial-linked | Add a leading axis or append whole items — [assemble-items.mojj](assemble-items.mojj). |
 
 ## Indexing, slice, reorder (J array)
 
