@@ -200,3 +200,20 @@ to its whole sum modulo 2⁶⁴. This identity permits regrouping wrapping
 additions. It says nothing about regrouping checked integers or Float64.
 The [native tests](../../test_recipes.mojo) independently check dtype,
 truth conversion, shape, signed axes and errors outside the lane model.
+
+## Peak-to-peak range
+
+[Range.lean](Range.lean) compares two separate extrema scans followed by
+subtraction with the single pass in [the range kernel](../../../src/mojj/numpy_extrema.mojo).
+Run `lean Range.lean` from this directory. The proof follows the same
+ordered values in both scans until the first NaN or the end of the lane.
+It covers scalars and every nonempty lane. A singleton maximum or minimum
+returns the original atom, even if it is a signaling NaN.
+
+Four assumptions connect the two paths. Subtracting a NaN from itself
+must give its quieted bits, and subtracting that quieted NaN from itself
+must preserve them. For non-NaNs, maximum with the negative infinity seed
+and minimum with the positive infinity seed must preserve the input bits.
+The proof checks the lane algorithm under those assumptions. It leaves
+the concrete machine operations, selection of matching axes, empty-lane
+errors, shape checks and dispatch to native tests.
