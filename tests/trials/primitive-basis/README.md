@@ -6,13 +6,13 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**223** rows — 5 derived, 155 native, 63 trial.
+**223** rows — 5 derived, 145 native, 73 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 155 |
-| `trial` | 63 |
+| `native` | 145 |
+| `trial` | 73 |
 | `open` | 0 |
 
 These rows include typed APIs and modifiers. A row can cover more than
@@ -85,6 +85,31 @@ DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/
 ```
 
 Printed lines must match exactly (`shape [2, 3] [3, 2, 1, 6, 5, 4]`, etc.). Float64 `[0.0, 1.0, 2.0]` does not match Int64 `[0, 1, 2]` ([iota-open.md](iota-open.md)). For trials with unpaired displays, [witnesses/](witnesses/) pins every output line in order. These cover arithmetic, Boolean tables, increment, iota, rot90 and scalar derivations. Check new witnesses against the intended values, shapes and dtypes before adding them. External scripts without source blocks retain the last-two-lines comparison when there are at least two results.
+
+## Scientific recipes and maximum
+
+[scientific-recipes.mojj](scientific-recipes.mojj) compares the four closed
+monadic recipes in [the recipe table](../../../src/mojj/_recipes.mojo) with
+`numpy.isfinite`, `numpy.isneginf`, `numpy.isposinf` and `scipy.special.expit`.
+The first three classify real and Boolean nouns. The sigmoid
+shortcut requires Float64 input. Other dtypes retain the original
+composition and its validation behavior. These
+monadic recipes make no claim about dyadic meanings or fork ranks.
+
+[maximum-minimum.mojj](maximum-minimum.mojj) negates both Float64 arguments,
+applies `numpy.minimum`, and negates the result to obtain `numpy.maximum`.
+The checks include signed zero, infinities, NaNs, empty arrays and trailing-axis
+broadcast. The CLI checks displayed results. NaN
+payload bits and invalid or malformed storage require native checks.
+
+[shared-scalars.mojj](shared-scalars.mojj) checks where several words agree.
+On Float64 and Int64 inputs, positive, real and conjugate return their
+argument. Only real also accepts Bool. On Float64 and ordinary Int64
+inputs, negative acts like negate. At the Int64 minimum, NumPy wraps
+and Mojj negate rejects overflow. Each public word keeps its dtype rules.
+For standard deviation, take the square root of variance over the same
+axis. The [statistics replay](../../numpy/statistics/checks.mojo) checks
+exact bits for the fixture corpus with both settings of `keepdims`.
 
 ## Monadic increment
 

@@ -4,7 +4,9 @@ A minimum is meaningful once we fix what a definition may use. If a single primi
 
 ## How small can an encoded computational basis be?
 
-Two combinators suffice for an executable slice. The [constructive trial](../tests/trials/primitive-basis/constructive/README.md) builds NAND, shape, tally, ravel, axis-reversing transpose and checked Int64 increment from S, K and application. It generates transpose indices from dimensions and checks overflow from atom bits. The same two rules implement item reshape for small, nonnegative Int64 shape vectors, including cycling and trailing empty axes. A full adder built from bit selectors gives checked Int64 scalar addition and a right-to-left vector sum. Each step checks overflow before the next addition, so even a total that would fit can fail. The price is a different representation and unrestricted expression expansion in the mathematical model. The [fixed inline bound](#how-much-can-fixed-inline-substitution-remove) applies only when replacements must fit every existing parser context.
+Two combinators suffice for an executable slice. The [constructive trial](../tests/trials/primitive-basis/constructive/README.md) builds NAND, shape, tally, ravel, axis-reversing transpose and checked Int64 increment from S, K and application. It generates transpose indices from dimensions and checks overflow from atom bits. The same two rules implement item reshape for small, nonnegative Int64 shape vectors, including cycling and trailing empty axes. A full adder built from bit selectors gives checked Int64 scalar addition and a right-to-left vector sum. Each step checks overflow before the next addition, so even a total that would fit can fail. Subtraction uses the same adder with the second operand complemented and the carry set to one. Negation subtracts from zero. Decrement subtracts one. The [Lean arithmetic model](../tests/trials/lean-rewrite-checks/CheckedAddition.lean) proves the adder and the signed range checks. It does not verify the S and K evaluator.
+
+The price is a different representation and unrestricted expression expansion in the mathematical model. The [fixed inline bound](#how-much-can-fixed-inline-substitution-remove) applies only when replacements must fit every existing parser context.
 
 ## Boolean truth functions
 
@@ -107,6 +109,46 @@ the distinct behaviors.
 Monadic `increment` matches `plus bind 1` on successful scalar and vector inputs, but its integer overflow diagnostic names `increment`, whereas the phrase reports `addition`. [Increment example](../tests/trials/primitive-basis/increment.mojj) Halving coerces to Float64 and multiplies by 0.5. Dyadic minimum and maximum also have dtype and comparison rules: in the Float64 case a strict comparison selects the left value, otherwise the right value wins, including ties and unordered comparisons. The familiar min/max formula using the sum and absolute difference can overflow even for two equal maximum integers. [Arithmetic examples](../tests/trials/primitive-basis/arithmetic.mojj) · [Native extrema](../src/mojj/real_verbs.mojo)
 
 For **elementwise NumPy Float64** operations, reversing the order gives a smaller definition. Mojj now computes `numpy.maximum(x, y)` as `-numpy.minimum(-x, -y)` at each atom. Reversing the signs exchanges the two zero preferences. Minimum quiets the first NaN, and the outer negation restores its original sign and preserves its payload. The [Lean bit model](../tests/trials/lean-rewrite-checks/Extrema.lean) proves the identity for every pair of binary64 encodings. A [native replay](../tests/numpy/maximum/replay.mojo) checks both the public verb and the written phrase against independently ordered bit patterns. This derivation leaves integer arithmetic and Mojj’s plain extrema alone.
+
+## Checked implementations of point-free phrases
+
+A value is finite when it is neither infinite nor NaN. Write that test once
+and use it inside a larger expression.
+
+```mojj
+finite is numpy.isinf nor numpy.isnan
+allFinite is numpy.all of finite
+allFinite 1.0 2.0 3.0
+```
+
+The compiler can run the finite test as one classifier and feed it straight
+to the reduction. The [recipe table](../src/mojj/_recipes.mojo) pairs parsed
+phrases with implementations. Matching compares the operator tree, argument
+roles and leaf names. Spacing and redundant parentheses do not matter.
+There is no cache of input values or answers.
+
+| Written phrase | Native word | One-argument domain |
+| --- | --- | --- |
+| `numpy.isinf nor numpy.isnan` | `numpy.isfinite` | Bool, Int64, Float64 |
+| `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
+| `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
+| `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
+
+The guard matters. On a Bool the sigmoid phrase fails at negation, which
+accepts Int64 or Float64. The native sigmoid would report a different error.
+The optimizer keeps the written evaluation on those inputs. It also keeps
+the original rank, description and dyadic meaning of every phrase.
+[CLI inspection](CLI.md#find-a-checked-implementation) shows the applicable
+domain without running the expression.
+
+The [executable examples](../tests/trials/primitive-basis/scientific-recipes.mojj)
+check spellings and displayed results. Because the optimizer can recognize
+both sides, [native comparisons](../tests/test_recipes.mojo) also execute
+the written tree with `optimize=False` to check dtype, shape, atom bits and
+errors. A [Lean model](../tests/trials/lean-rewrite-checks/FloatPredicates.lean)
+checks the three classification identities across all binary64 bit patterns.
+It assumes the encoding and Boolean operations. The matcher, array traversal
+and implementation of `exp` remain outside the proof.
 
 ## How much can fixed inline substitution remove?
 

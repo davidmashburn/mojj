@@ -1,0 +1,35 @@
+source is 2 2 reshape _2.0 _0.0 0.0 3.0
+identity source
+numpy.positive source
+numpy.real source
+numpy.conjugate source
+
+source is _3 0 2
+identity source
+numpy.positive source
+numpy.real source
+numpy.conjugate source
+
+source is 0 1 equal 1
+identity source
+numpy.real source
+
+source is _2.0 _0.0 0.0 3.0
+negate source
+numpy.negative source
+
+source is _3 0 2
+negate source
+numpy.negative source
+
+source is 2 2 reshape 1.0 3.0 2.0 8.0
+(numpy.sqrt of numpy.var) source
+numpy.std source
+
+source is 2 2 reshape 1.0 3.0 2.0 8.0
+(numpy.sqrt of numpy.var axis _1) source
+numpy.std axis _1 source
+
+source is 2 0 reshape 0.0
+(numpy.sqrt of numpy.var) source
+numpy.std source

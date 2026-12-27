@@ -147,7 +147,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.subtract` | D | native-only | Elementwise subtract. |
 | `numpy.multiply` | D | native-only | Elementwise multiply. |
 | `numpy.divide` | D | native-only | Elementwise divide. |
-| `numpy.maximum` | D | native-only | Elementwise maximum (Float64). |
+| `numpy.maximum` | D | trial-linked | Float64 maximum via negated minimum, with trailing broadcast — [maximum-minimum.mojj](maximum-minimum.mojj). |
 | `numpy.minimum` | D | native-only | Elementwise minimum (Float64). |
 | `numpy.copysign` | D | native-only | Copy sign bit. |
 | `numpy.arctan2` | D | native-only | Two-argument arctangent. |
@@ -194,19 +194,19 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.rint` | M | native-only | Round to even. |
 | `numpy.cbrt` | M | native-only | Cube root. |
 | `numpy.reciprocal` | M | native-only | 1/x. |
-| `numpy.negative` | M | native-only | Unary minus. |
-| `numpy.positive` | M | native-only | Unary plus. |
+| `numpy.negative` | M | trial-linked | Negate on Float64 and representable Int64 results — [shared-scalars.mojj](shared-scalars.mojj). |
+| `numpy.positive` | M | trial-linked | Identity on Float64 and Int64 — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.deg2rad` | M | native-only | Degrees to radians. |
 | `numpy.rad2deg` | M | native-only | Radians to degrees. |
 | `numpy.sinc` | M | native-only | Normalized sinc. |
 | `numpy.spacing` | M | native-only | Distance to next float. |
 | `numpy.nan_to_num` | M | native-only | Replace NaN/inf per NumPy rules. |
 | `numpy.angle` | M | native-only | Complex angle (real-only storage today). |
-| `numpy.conjugate` | M | native-only | Conjugate (real passthrough). |
-| `numpy.real` | M | native-only | Real part view. |
+| `numpy.conjugate` | M | trial-linked | Identity on Float64 and Int64 — [shared-scalars.mojj](shared-scalars.mojj). |
+| `numpy.real` | M | trial-linked | Identity on Bool, Int64 and Float64 — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.imag` | M | native-only | Imaginary part (zero for real storage). |
 | `numpy.i0` | M | native-only | Modified Bessel I0. |
-| `scipy.special.expit` | M | native-only | Logistic sigmoid. |
+| `scipy.special.expit` | M | trial-linked | Float64 sigmoid via reciprocal, increment, exp and negation — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `scipy.special.log_expit` | M | native-only | Log of sigmoid. |
 | `scipy.special.logit` | M | native-only | Log odds. |
 | `scipy.special.erf` | M | native-only | Error function. |
@@ -235,7 +235,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.min` | M | native-only | Minimum reduction. |
 | `numpy.max` | M | native-only | Maximum reduction. |
 | `numpy.var` | M | native-only | Variance (two-pass). |
-| `numpy.std` | M | native-only | Standard deviation. |
+| `numpy.std` | M | trial-linked | Square root of variance with the same axis — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.nanmin` | M | native-only | Min skipping NaN. |
 | `numpy.nanmax` | M | native-only | Max skipping NaN. |
 | `numpy.nansum` | M | native-only | Sum with NaN → 0. |
@@ -253,12 +253,12 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `numpy.isfinite` | M | native-only | Finite test mask. |
+| `numpy.isfinite` | M | trial-linked | `numpy.isinf nor numpy.isnan` — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `numpy.isinf` | M | native-only | Infinity test mask. |
 | `numpy.isnan` | M | native-only | NaN test mask. |
 | `numpy.signbit` | M | native-only | Sign bit mask. |
-| `numpy.isposinf` | M | native-only | +inf test. |
-| `numpy.isneginf` | M | native-only | −inf test. |
+| `numpy.isposinf` | M | trial-linked | `numpy.isinf and (numpy.logical_not of numpy.signbit)` — [scientific-recipes.mojj](scientific-recipes.mojj). |
+| `numpy.isneginf` | M | trial-linked | `numpy.isinf and numpy.signbit` — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `numpy.logical_not` | M | native-only | Logical not on arrays. |
 
 ## Axis permutation and flip

@@ -1,0 +1,23 @@
+negativeLeft is numpy.negative of left
+negativeRight is numpy.negative of right
+maximumFromMinimum is numpy.negative of (negativeLeft numpy.minimum negativeRight)
+
+source is _0.0 0.0 _3.0 5.0
+source maximumFromMinimum 0.0 _0.0 2.0 4.0
+source numpy.maximum 0.0 _0.0 2.0 4.0
+
+source is 2 1 reshape _2.0 3.0
+source maximumFromMinimum _1.0 0.0 4.0
+source numpy.maximum _1.0 0.0 4.0
+
+source is 1.0 _1.0 0.0 numpy.divide 0.0
+source maximumFromMinimum 2.0
+source numpy.maximum 2.0
+
+source is 1.0 _1.0 0.0 numpy.divide 0.0
+2.0 maximumFromMinimum source
+2.0 numpy.maximum source
+
+source is 2 0 reshape 0.0
+source maximumFromMinimum 3.0
+source numpy.maximum 3.0
