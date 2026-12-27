@@ -16,15 +16,24 @@ def _composed_truth_kind(ast: Syntax, index: Int) -> Optional[Int]:
     var node = ast.nodes[index]
     if node.kind == Kind.COMPOSE:
         var consumer = ast.nodes[node.a]
-        if (consumer.kind == Kind.SCIENTIFIC_REDUCTION
+        if (consumer.kind in (Kind.SCIENTIFIC_REDUCTION, Kind.NUMPY_SUM)
             and (ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE
                  or _recipe_predicate(_recipe_index(ast, node.b)) >= 0)):
+            # Summing a Boolean classifier widens each result to 0 or 1.
+            if consumer.kind == Kind.NUMPY_SUM:
+                return _Truth.COUNT
             var name = scientific_name(ast.name_at(consumer.position))
             comptime for i in range(len(REDUCTIONS)):
                 comptime entry = REDUCTIONS[i]
                 if name == entry.word:
                     return entry.truth_kind
     return None
+
+
+def _can_count_mask_axis(y: Noun) -> Bool:
+    # Empty Bool arrays can have strides that fit Bool but not Int64.
+    # Keep the written sum's exact result-size diagnostic in that case.
+    return not (y.is_bool() and y.length() == 0)
 
 
 def _supports_truth_axis[predicate: Int](y: Noun, axis: Int) -> Bool:

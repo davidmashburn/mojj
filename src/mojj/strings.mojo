@@ -7,7 +7,9 @@ from ._optimizer import (
     _reduce_map, _FoldPlan, _fold_plan, _fold_values, _sum_pair_means, _fold_map, _mapped_numpy_producer,
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum
-from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
+from ._mapped_numpy_truth import (
+    _can_count_mask_axis, _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis,
+)
 from .numpy_predicates import _validate_predicate_input
 from .numpy_truth import _Truth
 from ._recipes import _RECIPES, _recipe_axis, _recipe_index, _recipe_predicate
@@ -307,9 +309,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                 # The innermost logical_not checks shape before storage.
                 _validate_predicate_input(y)
                 comptime if axis and REDUCTIONS[index].truth_kind.value() == _Truth.COUNT:
-                    # On empty Bool arrays, sum and count check different
-                    # byte bounds for the remaining Int64 result dimensions.
-                    if y.is_bool() and y.length() == 0:
+                    if not _can_count_mask_axis(y):
                         return Self._generic_monad(y)
                 comptime kernel = REDUCTIONS[index].kernel
                 return kernel(y, axis, keepdims=False)
@@ -360,6 +360,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             comptime predicate = PREDICATES[producer].classifier
             comptime consumer = Self.A
             comptime if consumer.has_axis:
+                comptime if consumer.current.kind == Kind.NUMPY_SUM:
+                    if not _can_count_mask_axis(y):
+                        return Self._generic_monad(y)
                 if _supports_truth_axis[predicate](y, consumer.axis):
                     return _mapped_numpy_truth[predicate, kind, consumer.axis](y)
             else:

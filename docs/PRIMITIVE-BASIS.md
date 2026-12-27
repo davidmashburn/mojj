@@ -124,7 +124,13 @@ allFinite 1.0 2.0 3.0
 ```
 
 The compiler can run the finite test as one classifier and feed it straight
-to the reduction. The [recipe table](../src/mojj/_recipes.mojo) pairs parsed
+to the reduction. For example, `numpy.sum of finite` counts finite atoms
+without storing a Bool for each one. The sum of any supported classifier
+can use the same kernel as `numpy.count_nonzero`. A strided axis may
+still use a temporary mask, and the written sum handles empty Bool
+arrays with an explicit axis to retain its size checks.
+
+The [recipe table](../src/mojj/_recipes.mojo) pairs parsed
 phrases with implementations. Matching compares the operator tree, argument
 roles and leaf names. Spacing and redundant parentheses do not matter.
 There is no cache of input values or answers.

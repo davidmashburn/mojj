@@ -5,6 +5,7 @@ from std.memory import bitcast
 from std.testing import assert_equal
 import mojj as jj
 from mojj._mapped_numpy_truth import _composed_truth_kind
+from mojj.numpy_truth import _Truth
 from mojj._recipes import _RECIPES, _recipe_index
 from mojj._session import Session
 from mojj._syntax import parse
@@ -69,6 +70,15 @@ def check_lookup():
     comptime assert _composed_truth_kind(jj.Expr[nested].ast, root)
     comptime assert _Verb[nested, root].B.recipe == 0
     comptime assert _Verb[nested, root, False, False].B.recipe == -1
+    comptime count = parse("numpy.sum axis _1 of (numpy.isinf nor numpy.isnan)")
+    comptime assert _composed_truth_kind(count, count.root).value() == _Truth.COUNT
+    comptime count_sign = parse("numpy.sum of numpy.signbit")
+    comptime assert _composed_truth_kind(count_sign, count_sign.root).value() == _Truth.COUNT
+    comptime for phrase in ["numpy.sum atop numpy.isfinite", "numpy.mean of numpy.isfinite",
+                            "numpy.sum of numpy.square", "numpy.prod of numpy.isfinite"]:
+        comptime other_sum = parse(String(phrase))
+        comptime assert other_sum.error == ""
+        comptime assert not _composed_truth_kind(other_sum, other_sum.root)
     comptime sigmoid = parse("numpy.any of (" + String(SIGMOID) + ")")
     comptime assert sigmoid.error == ""
     comptime assert not _composed_truth_kind(sigmoid, sigmoid.root)
@@ -83,6 +93,10 @@ comptime COUNT_LAST = "numpy.sum axis _1 of numpy.logical_not of numpy.logical_n
 
 
 def truth_recipes(y: jj.Noun) raises:
+    compare["numpy.sum of numpy.logical_not"](y)
+    compare["numpy.sum of numpy.signbit"](y)
+    compare["numpy.sum axis _1 of (numpy.isinf nor numpy.isnan)"](y)
+    compare["numpy.sum axis 0 of numpy.isnan"](y)
     compare[ANY](y)
     compare[ALL](y)
     compare[COUNT](y)
@@ -148,6 +162,10 @@ def main() raises:
     # Bool masks can fit even when widening empty output strides would overflow.
     var wide = jj.Noun(List[Bool]()).with_shape([0, Int.MAX // 8 + 1])
     compare[COUNT_LAST](wide)
+    compare["numpy.sum axis _1 of numpy.signbit"](wide)
+    compare_error["numpy.sum axis 0 of numpy.isfinite", False](wide, wide)
+    compare_error["numpy.sum axis _3 of numpy.isfinite", False](matrix, matrix)
+    compare_error["numpy.sum of numpy.signbit", True](matrix, matrix)
     compare_error["numpy.sum axis 0 of numpy.logical_not of numpy.logical_not", False](wide, wide)
     var malformed = matrix.copy()
     malformed._dimensions[1] = 4
@@ -183,6 +201,7 @@ def main() raises:
         jj.Noun(-1).with_shape(List[Int](length=65, fill=1)),
         jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1]),
     ]:
+        compare_error["numpy.sum axis _1 of numpy.isfinite", False](bad, bad)
         compare_error[ANY_LAST, False](bad, bad)
         compare_error[ALL_FIRST, False](bad, bad)
         compare_error[COUNT_LAST, False](bad, bad)
