@@ -106,6 +106,8 @@ the distinct behaviors.
 
 Monadic `increment` matches `plus bind 1` on successful scalar and vector inputs, but its integer overflow diagnostic names `increment`, whereas the phrase reports `addition`. [Increment example](../tests/trials/primitive-basis/increment.mojj) Halving coerces to Float64 and multiplies by 0.5. Dyadic minimum and maximum also have dtype and comparison rules: in the Float64 case a strict comparison selects the left value, otherwise the right value wins, including ties and unordered comparisons. The familiar min/max formula using the sum and absolute difference can overflow even for two equal maximum integers. [Arithmetic examples](../tests/trials/primitive-basis/arithmetic.mojj) · [Native extrema](../src/mojj/real_verbs.mojo)
 
+For **elementwise NumPy Float64** operations, reversing the order gives a smaller definition. Mojj now computes `numpy.maximum(x, y)` as `-numpy.minimum(-x, -y)` at each atom. Reversing the signs exchanges the two zero preferences. Minimum quiets the first NaN, and the outer negation restores its original sign and preserves its payload. The [Lean bit model](../tests/trials/lean-rewrite-checks/Extrema.lean) proves the identity for every pair of binary64 encodings. A [native replay](../tests/numpy/maximum/replay.mojo) checks both the public verb and the written phrase against independently ordered bit patterns. This derivation leaves integer arithmetic and Mojj’s plain extrema alone.
+
 ## How much can fixed inline substitution remove?
 
 Suppose a single replacement has to fit wherever a primitive fits. Put

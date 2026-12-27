@@ -24,7 +24,41 @@ def check_nan(actual: Noun) raises:
     assert_true(actual.is_scalar() and isnan(actual.float_value))
 
 
+def check_maximum_from_minimum() raises:
+    # Numeric inputs are sorted, with negative zero immediately before positive
+    # zero. The Cartesian product tests both orders, including two unequal NaNs.
+    var patterns = List[UInt64]([
+        UInt64(0xfff0000000000000), UInt64(0xffefffffffffffff), UInt64(0xbff0000000000000),
+        UInt64(0x8010000000000000), UInt64(0x8000000000000001), UInt64(0x8000000000000000),
+        UInt64(0), UInt64(1), UInt64(0x0010000000000000), UInt64(0x3ff0000000000000),
+        UInt64(0x7fefffffffffffff), UInt64(0x7ff0000000000000),
+    ])
+    var numbers = len(patterns)
+    patterns.extend(List[UInt64]([
+        UInt64(0x7ff8000000000001), UInt64(0xfff8000000000002),
+        UInt64(0x7ff0000000000003), UInt64(0xfff0000000000004),
+    ]))
+    var n = len(patterns)
+    var x = noun(patterns, [n, 1])
+    var y = noun(patterns, [1, n])
+    var direct = Expr["numpy.maximum"].dyad(x, y)
+    var derived = Expr[
+        "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))",
+        optimize=False,
+    ].dyad(x, y)
+    assert_equal(direct.dims(), [n, n])
+    assert_equal(derived.dims(), [n, n])
+    for i in range(n):
+        for j in range(n):
+            var expected = patterns[max(i, j)]
+            if i >= numbers or j >= numbers:
+                expected = patterns[i if i >= numbers else j] | (UInt64(1) << 51)
+            assert_equal(bitcast[DType.uint64](direct.float_values[i * n + j]), expected)
+            assert_equal(bitcast[DType.uint64](derived.float_values[i * n + j]), expected)
+
+
 def main() raises:
+    check_maximum_from_minimum()
     comptime pos_zero = UInt64(0x0)
     comptime neg_zero = UInt64(0x8000000000000000)
     comptime quiet_nan = UInt64(0x7ff8000000000000)

@@ -75,3 +75,13 @@ replay passed all ten proofs, ten rejection controls and the native polynomial
 trial. Full core, demo and package-smoke results are tracked with the
 implementation. The [rank-two transpose pilot](../lean-transpose/README.md)
 checks coordinate and offset laws for a separate phrase.
+
+## Elementwise Float64 extrema
+
+Run the independent bit-vector proof from this directory with `lean Extrema.lean`.
+It models the original scalar comparison and tie rules from
+[`numpy_arrays.mojo`](../../../src/mojj/numpy_arrays.mojo). The proof covers all
+pairs of 64-bit inputs, assuming negation flips the sign bit and comparisons
+follow the modeled order. It does not verify code generation or broadcasting.
+The [maximum replay](../../numpy/maximum/replay.mojo) checks those operations
+on a 16 by 16 broadcast, including subnormals, signed zeros and signaling NaNs.

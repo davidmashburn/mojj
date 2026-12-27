@@ -134,17 +134,9 @@ comptime _QuietNanBit = UInt64(1) << 51
 
 @always_inline
 def _maximum_float64(left: Float64, right: Float64) raises -> Float64:
-    if isnan(left):
-        return bitcast[DType.float64](bitcast[DType.uint64](left) | _QuietNanBit)
-    if isnan(right):
-        return bitcast[DType.float64](bitcast[DType.uint64](right) | _QuietNanBit)
-    if left > right:
-        return left
-    if right > left:
-        return right
-    if bitcast[DType.uint64](right) >> 63:
-        return left
-    return right
+    # Sign reversal exchanges the two zero preferences. Flipping the selected
+    # NaN back restores its sign while retaining the quiet bit set by minimum.
+    return -_minimum_float64(-left, -right)
 
 
 struct _NumpyMaximum(Verb):
