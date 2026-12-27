@@ -4,7 +4,7 @@ A minimum is meaningful once we fix what a definition may use. If a single primi
 
 ## How small can an encoded computational basis be?
 
-Two combinators suffice for an executable slice. The [constructive trial](../tests/trials/primitive-basis/constructive/README.md) builds NAND, shape, tally, ravel, axis-reversing transpose and checked Int64 increment from S, K and application. It generates transpose indices from dimensions and checks overflow from atom bits. The price is a different representation and unrestricted expression expansion in the mathematical model. The [fixed inline bound](#how-much-can-fixed-inline-substitution-remove) applies only when replacements must fit every existing parser context.
+Two combinators suffice for an executable slice. The [constructive trial](../tests/trials/primitive-basis/constructive/README.md) builds NAND, shape, tally, ravel, axis-reversing transpose and checked Int64 increment from S, K and application. It generates transpose indices from dimensions and checks overflow from atom bits. The same two rules implement item reshape for small, nonnegative Int64 shape vectors, including cycling and trailing empty axes. The price is a different representation and unrestricted expression expansion in the mathematical model. The [fixed inline bound](#how-much-can-fixed-inline-substitution-remove) applies only when replacements must fit every existing parser context.
 
 ## Boolean truth functions
 

@@ -54,6 +54,60 @@ def increment(y: Noun) raises:
         print("overflow")
 
 
+def reshape(target: List[Int], y: Noun) raises:
+    var x = Noun(target.copy())
+    emit(x)
+    emit(y)
+    try:
+        emit(ShapeReshape.dyad(x, y))
+    except e:
+        var message = String(e)
+        if "cannot reshape empty data" not in message and "shape axes must be nonnegative" not in message:
+            raise Error(message)
+        print("domain")
+
+
+def reshapes(y: Noun) raises:
+    reshape(List[Int](), y)
+    reshape([0], y)
+    reshape([1], y)
+    reshape([2], y)
+    reshape([4], y)
+    reshape([2, 2], y)
+    reshape([2, 0, 3], y)
+    reshape([0, 2], y)
+    reshape([-1], y)
+    reshape([0, -1], y)
+
+
+def reshape_fixtures() raises:
+    var ints = List[Int]([Int.MIN, -1, Int.MAX])
+    var floats = List[Float64]([-0.0, bitcast[DType.float64](UInt64(0x7ff8000000000001)), bitcast[DType.float64](UInt64(0x7ff8000000000002))])
+    var bools = List[Bool]([True, False, True])
+    reshapes(Noun(ints^))
+    reshapes(Noun(floats^))
+    reshapes(Noun(bools^))
+    reshapes(Noun(List[Int]()))
+    reshapes(Noun(List[Float64]()))
+    reshapes(Noun(List[Bool]()))
+    # Preserve item axes, including zeros; empty shape removes only the item axis.
+    reshape([2], Noun(List[Int]([0, 1, 2, 3, 4, 5])).with_shape([2, 3]))
+    reshape(List[Int](), Noun(List[Int]([0, 1, 2, 3, 4, 5])).with_shape([2, 3]))
+    reshape([4], Noun(List[Int]([0, 1, 2, 3, 4, 5])).with_shape([2, 3]))
+    reshape([2], Noun(List[Int]()).with_shape([3, 0]))
+    reshape(List[Int](), Noun(List[Int]()).with_shape([3, 0]))
+    reshape([2, 0], Noun(7))
+    reshape([4], Noun(7))
+    reshape(List[Int](), Noun(7))
+    reshape([Int.MIN], Noun(7))
+    reshape([3], Noun(List[Int]()).with_shape([0, 2]))
+    reshape([0], Noun(List[Int]()).with_shape([0, 2]))
+    reshape([2], Noun(List[Float64]([-0.0, 1.0])).with_shape([1, 2]))
+    reshape([1], Noun(List[Bool]([True, False])).with_shape([1, 2]))
+    reshape([0], Noun(List[Bool]([True, False])).with_shape([1, 2]))
+    reshape([1, 1, 1], Noun(7))
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -75,3 +129,6 @@ def main() raises:
     increment(Noun(signed^).with_shape([2, 3]))
     increment(Noun(List[Int]([0, Int.MAX, -1])))
     increment(Noun(List[Int]()).with_shape([2, 0]))
+
+    print("reshape")
+    reshape_fixtures()

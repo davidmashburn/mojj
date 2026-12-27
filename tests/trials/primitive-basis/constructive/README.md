@@ -1,8 +1,8 @@
 # Building array operations from S and K
 
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
-rules compute NAND, shape, tally, ravel, axis-reversing transpose and
-checked Int64 increment. The [definitions](arrays.sk) include all
+rules compute NAND, shape, tally, ravel, axis-reversing transpose,
+checked Int64 increment and dyadic reshape. The [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
 doesn't accept these programs.
@@ -67,6 +67,29 @@ order after every step. A scalar keeps the single offset zero. A zero
 extent empties the list and all later steps preserve emptiness. The
 output shape is reversed independently, retaining empty dimensions.
 
+## Reshape from an encoded shape vector
+
+`reshape x y` accepts an encoded Int64 vector whose atoms are nonnegative
+extents. It returns `[result]` on success or `[]` on a domain error. It
+rejects negative extents and empty source data when the result would be
+nonempty. Non-Int and non-vector left arguments are deliberately excluded
+and also return `[]`. Native Mojj accepts some of these through its control
+argument coercion and rank rules.
+
+The program decodes the target from ordinary 64-bit atoms.
+After checking sign bits, a right fold converts each low-bit-first integer
+using `bit + 2 * remaining`. The result dimensions append the source's
+trailing dimensions to those target extents, matching native Mojj's item
+semantics. Their product starts at one. An empty target produces a scalar
+for a vector source, while a zero extent makes the result empty. A scalar
+source has no trailing dimensions.
+
+A lazy fixed point repeats the source atom list. Taking the requested
+number of atoms implements truncation and cycling without
+converting payload bits. The zero-size branch avoids demanding that stream,
+and the empty-source guard prevents a nonproductive cycle. All decisions,
+bit decoding, multiplication, repetition and selection are SK definitions.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
@@ -83,9 +106,22 @@ output noun. The native increment oracle is the monadic arm of
 a signed matrix, a vector containing Int.MAX and an empty matrix.
 Two cases must reject. Error text is outside the comparison.
 
+The 75 native reshape comparisons cover ten target vectors against three
+nonempty and three empty dtypes, then fifteen scalar and shaped-source
+boundaries. The 29 rejected cases include negative extents (also Int.MIN),
+negative extents following zero, and empty-to-nonempty results. Successful
+cases include an empty target, zero axes in different positions, truncation,
+cycling, trailing zero item axes, Int64 extrema, signed zero, distinct NaN
+payloads and Bool atoms. Four additional checks reject left arguments outside
+the trial domain. These exclusions have no native comparison.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.
-Unary extents and list indexing make large shapes expensive. No timing
+Unary extents and list indexing make large shapes expensive. Reshape's
+finite fixtures use extents at most four. The trial leaves native
+Int64 shape-product and storage-byte overflow checks open. Claims of native
+agreement require products within native limits and reductions within the
+observation budget. Malformed encodings are outside the domain. No timing
 or resource equivalence is claimed. The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 asks a separate question about replacing a verb inside existing phrases.

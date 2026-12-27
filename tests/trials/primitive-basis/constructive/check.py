@@ -101,7 +101,8 @@ def main():
         ["mojo", "run", "--fp-mode", "contract=off", "-I", "src", HERE / "oracle.mojo"],
         text=True,
     )
-    structural, increments = output.split("increment\n")
+    structural, rest = output.split("increment\n")
+    increments, reshapes = rest.split("reshape\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -134,9 +135,33 @@ def main():
         rejected += not actual
     if (checks, rejected) != (67, 2):
         raise AssertionError((checks, rejected))
+    rows = iter(reshapes.splitlines())
+    reshape_checks = reshape_rejected = 0
+    for row in rows:
+        target = read_noun(row)
+        source = read_noun(next(rows))
+        result = next(rows)
+        expected = [] if result == "domain" else [read_noun(result)]
+        actual = list(map(decode_noun, items(apply(
+            WORDS["reshape"], encode_noun(target), encode_noun(source)
+        ))))
+        if actual != expected:
+            raise AssertionError(("reshape", target, source, actual, expected))
+        reshape_checks += 1
+        reshape_rejected += not actual
+    if (reshape_checks, reshape_rejected) != (75, 29):
+        raise AssertionError((reshape_checks, reshape_rejected))
+    # These left arguments lie outside this trial's deliberately narrow domain.
+    for target in (("Bool", [1], [1]), ("Float64", [1], [0]),
+                   ("Int", [], [1]), ("Int", [1, 1], [1])):
+        if list(items(apply(WORDS["reshape"], encode_noun(target),
+                            encode_noun(("Int", [1], [7]))))):
+            raise AssertionError(("reshape domain", target))
     print(
         f"SK: 4 NAND cases, {count * len(OPERATIONS)} structural comparisons,"
-        f" {checks} increments ({rejected} rejected) passed"
+        f" {checks} increments ({rejected} rejected),"
+        f" {reshape_checks} reshapes ({reshape_rejected} rejected),"
+        " 4 reshape domain exclusions passed"
     )
 
 
