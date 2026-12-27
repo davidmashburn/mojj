@@ -224,3 +224,15 @@ and minimum with the positive infinity seed must preserve the input bits.
 The proof checks the lane algorithm under those assumptions. It leaves
 the concrete machine operations, selection of matching axes, empty-lane
 errors, shape checks and dispatch to native tests.
+
+The [native range replay](../../numpy/ptp/replay.mojo) checks the four
+assumptions on 32,768 encodings. It samples eight fractions at each
+sign and exponent, including six signaling NaNs and eight quiet NaNs
+in total. It compares raw results from subtraction and LLVM's extrema
+operations and checks the scalar range on each NaN. From the repository
+root, run both compiler modes.
+
+```sh
+pixi run mojo run -I src tests/numpy/ptp/replay.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/numpy/ptp/replay.mojo
+```

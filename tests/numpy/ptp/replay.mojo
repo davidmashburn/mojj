@@ -3,6 +3,7 @@
 from std.collections import List
 from std.math import inf
 from std.memory import bitcast
+from std.sys import llvm_intrinsic
 from std.testing import assert_equal, assert_raises
 
 from mojj import Expr, Noun, numpy_ptp
@@ -16,7 +17,31 @@ def f(x: UInt64) -> Float64:
     return bitcast[DType.float64](x)
 
 
+def check_range_laws() raises:
+    # Exercise the four assumptions in trials/lean-rewrite-checks/Range.lean
+    # with the operations used by the extrema kernels, comparing raw bits.
+    var fractions: List[UInt64] = [
+        0, 1, 0x123456789abcd, 0x7ffffffffffff,
+        0x8000000000000, 0x8000000000001, 0x923456789abcd, 0xfffffffffffff,
+    ]
+    var infinity = inf[DType.float64]()
+    for sign_and_exponent in range(4096):
+        for fraction in fractions:
+            var encoding = (UInt64(sign_and_exponent) << 52) | fraction
+            var x = f(encoding)
+            if (sign_and_exponent & 0x7ff) == 0x7ff and fraction != 0:
+                var quiet = encoding | UInt64(0x8000000000000)
+                assert_equal(bits(x - x), quiet)
+                var q = f(quiet)
+                assert_equal(bits(q - q), quiet)
+                assert_equal(bits(numpy_ptp(Noun(x)).as_float()), quiet)
+            else:
+                assert_equal(bits(llvm_intrinsic["llvm.maximum", Float64](-infinity, x)), encoding)
+                assert_equal(bits(llvm_intrinsic["llvm.minimum", Float64](infinity, x)), encoding)
+
+
 def main() raises:
+    check_range_laws()
     var pos_zero = f(UInt64(0))
     var neg_zero = f(UInt64(0x8000000000000000))
     assert_equal(numpy_ptp(Noun(List[Float64]([1., 3., 2.]))).as_float(), 2.)
