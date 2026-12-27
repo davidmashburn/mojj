@@ -1,7 +1,7 @@
 """Explain written source ranges or inspect a static mapped-fold candidate."""
 from std.collections import List
 from std.sys import argv, exit, stderr
-from mojj._recipes import _RECIPES, _recipe_index
+from mojj._recipes import _RECIPES, _recipe_index, _recipe_axis, _recipe_reduction
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
@@ -184,14 +184,19 @@ def explain_recipe(syntax: Syntax):
             and syntax.name_at(node.position) == entry.word
         ):
             var suffix = String()
-            comptime if target == Kind.NUMPY_STD:
-                var reduction = syntax.nodes[node.b] if matched == i else node
-                if reduction.a != 0:
-                    var axis = syntax.numbers[syntax.nodes[reduction.a].a].integer
-                    suffix = " axis " + String(axis).replace("-", "_")
+            var phrase = String(entry.phrase)
+            comptime if target.accepts_axis():
+                comptime pattern = parse(String(entry.phrase))
+                comptime reduction = _recipe_reduction(pattern, pattern.root)
+                comptime assert reduction >= 0
+                comptime word = pattern.name_at(pattern.nodes[reduction].position)
+                var axis = _recipe_axis(syntax, root)
+                if axis:
+                    suffix = " axis " + String(axis.value()).replace("-", "_")
+                    phrase = phrase.replace(word, word + suffix)
             print(String(entry.word) + suffix + " can evaluate")
-            print("  " + String(entry.phrase) + suffix)
-            comptime if target != Kind.SCIENTIFIC_PREDICATE:
+            print("  " + phrase)
+            comptime if target != Kind.SCIENTIFIC_PREDICATE and target != Kind.SCIENTIFIC_REDUCTION:
                 print("  One Float64 argument. The phrase keeps its own errors on other inputs.")
             else:
                 print("  One Bool, Int64 or Float64 argument.")

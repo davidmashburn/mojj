@@ -136,8 +136,24 @@ There is no cache of input values or answers.
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
 | `numpy.sqrt of numpy.var` | `numpy.std` | Float64, same optional axis |
+| `numpy.logical_not of numpy.all of numpy.logical_not` | `numpy.any` | Bool, Int64, Float64, same optional axis |
+| `numpy.logical_not of numpy.any of numpy.logical_not` | `numpy.all` | Bool, Int64, Float64, same optional axis |
+| `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
 
-An axis belongs to the variance operation. For example,
+The [truth recipes](../tests/trials/primitive-basis/truth-reductions.mojj)
+use De Morgan’s laws. A lane contains a true value exactly when its
+negation does not consist entirely of true values. Negating twice
+converts each atom to a Bool, which the sum counts as zero or one.
+Both signs of zero are false. NaNs are true. For an empty lane, any is
+false, all is true and the count is zero. The [lane proofs](../tests/trials/lean-rewrite-checks/TruthReductions.lean)
+cover every finite lane under a total truth test.
+
+Put the axis on the reduction inside the phrase. For example,
+`numpy.logical_not of numpy.all axis 0 of numpy.logical_not` gives
+`numpy.any axis 0`. For an explicit axis on an empty Bool array,
+the count recipe retains the written sum's output size checks.
+
+For the standard deviation recipe,
 `numpy.sqrt of numpy.var axis _1` takes the standard deviation along the
 last axis. The implementation takes each square root as it finishes that
 lane, so it can skip building an intermediate variance array. The

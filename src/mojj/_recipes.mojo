@@ -24,7 +24,30 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe("numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)"),
     _Recipe("scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative"),
     _Recipe("numpy.std", "numpy.sqrt of numpy.var"),
+    _Recipe("numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not"),
+    _Recipe("numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
+    _Recipe("numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
 ])
+
+
+def _recipe_reduction(ast: Syntax, index: Int) -> Int:
+    """Find the single axis-bearing word on a matched composition spine."""
+    var node = ast.nodes[index]
+    if node.kind == Kind.COMPOSE:
+        var left = _recipe_reduction(ast, node.a)
+        if left >= 0:
+            return left
+        return _recipe_reduction(ast, node.b)
+    return index if node.kind.accepts_axis() else -1
+
+
+def _recipe_axis(ast: Syntax, index: Int) -> Optional[Int]:
+    var reduction = _recipe_reduction(ast, index)
+    if reduction >= 0:
+        var operand = ast.nodes[reduction].a
+        if operand:
+            return ast.numbers[ast.nodes[operand].a].integer
+    return None
 
 
 def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool:
@@ -39,10 +62,10 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
             and (expected.kind == Kind.COMPOSE
                  or _matches_recipe(ast, actual.c, pattern, expected.c))
         )
-    # Variance may carry a signed axis. The std implementation receives
-    # it unchanged, including invalid axes that must raise an error.
-    if expected.kind == Kind.NUMPY_VAR:
-        return True
+    # The single reduction in each such recipe forwards its optional
+    # axis unchanged. Generic reduction nodes must still match by name.
+    if expected.kind in (Kind.NUMPY_VAR, Kind.NUMPY_SUM, Kind.SCIENTIFIC_REDUCTION):
+        return ast.name_at(actual.position) == pattern.name_at(expected.position)
     # Other leaves are named and unmodified. Scientific words
     # share a kind, so compare their complete spellings as well.
     if expected.kind in (

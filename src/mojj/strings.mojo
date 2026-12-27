@@ -8,7 +8,9 @@ from ._optimizer import (
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
-from ._recipes import _RECIPES, _recipe_index, _recipe_predicate
+from .numpy_predicates import _validate_predicate_input
+from .numpy_truth import _Truth
+from ._recipes import _RECIPES, _recipe_axis, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_index
 from ._vector_region import _VectorRegion
@@ -298,6 +300,19 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             comptime predicate = _recipe_predicate(Self.recipe)
             comptime if predicate >= 0:
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
+            elif entry.target_kind() == Kind.SCIENTIFIC_REDUCTION:
+                comptime index = reduction_index(scientific_name(String(entry.word)))
+                comptime assert index >= 0 and REDUCTIONS[index].truth_kind
+                comptime axis = _recipe_axis(ast, Self.node)
+                # The innermost logical_not checks shape before storage.
+                _validate_predicate_input(y)
+                comptime if axis and REDUCTIONS[index].truth_kind.value() == _Truth.COUNT:
+                    # On empty Bool arrays, sum and count check different
+                    # byte bounds for the remaining Int64 result dimensions.
+                    if y.is_bool() and y.length() == 0:
+                        return Self._generic_monad(y)
+                comptime kernel = REDUCTIONS[index].kernel
+                return kernel(y, axis, keepdims=False)
             elif entry.target_kind() == Kind.NUMPY_STD:
                 comptime assert Self.B.current.kind == Kind.NUMPY_VAR
                 if y.is_float64():

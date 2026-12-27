@@ -1,0 +1,55 @@
+anyTrue is numpy.logical_not of numpy.all of numpy.logical_not
+allTrue is numpy.logical_not of numpy.any of numpy.logical_not
+countTrue is numpy.sum of numpy.logical_not of numpy.logical_not
+anyRow is numpy.logical_not of numpy.all axis _1 of numpy.logical_not
+allColumn is numpy.logical_not of numpy.any axis 0 of numpy.logical_not
+countRow is numpy.sum axis _1 of numpy.logical_not of numpy.logical_not
+specials is 0.0 1.0 _1.0 numpy.divide 0.0
+
+source is specials
+anyTrue source
+numpy.any source
+allTrue source
+numpy.all source
+
+source is specials
+countTrue source
+numpy.count_nonzero source
+
+source is _0.0 0.0
+anyTrue source
+numpy.any source
+allTrue source
+numpy.all source
+
+source is _9223372036854775808 0 3
+countTrue source
+numpy.count_nonzero source
+
+source is 2 3 reshape 0 0 0 1 0 1
+anyRow source
+numpy.any axis _1 source
+
+source is 2 3 reshape 0 0 0 1 0 1
+allColumn source
+numpy.all axis 0 source
+
+source is 2 3 reshape 0 0 0 1 0 1
+countRow source
+numpy.count_nonzero axis _1 source
+
+source is 2 0 reshape 0
+anyRow source
+numpy.any axis _1 source
+
+source is 0 2 reshape 0.0
+allColumn source
+numpy.all axis 0 source
+
+source is 2 0 reshape 0
+countRow source
+numpy.count_nonzero axis _1 source
+
+source is 1
+countRow source
+numpy.count_nonzero axis _1 source

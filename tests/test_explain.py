@@ -45,6 +45,12 @@ class ExplainTest(unittest.TestCase):
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.std axis _1", "numpy.sqrt of numpy.var axis _1",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("numpy.any axis _1", "numpy.logical_not of numpy.all axis _1 of numpy.logical_not",
+             "One Bool, Int64 or Float64 argument."),
+            ("numpy.all axis 0", "numpy.logical_not of numpy.any axis 0 of numpy.logical_not",
+             "One Bool, Int64 or Float64 argument."),
+            ("numpy.count_nonzero axis 1", "numpy.sum axis 1 of numpy.logical_not of numpy.logical_not",
+             "One Bool, Int64 or Float64 argument."),
             ("scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
         ]:

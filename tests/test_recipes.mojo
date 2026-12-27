@@ -30,15 +30,23 @@ def check_entry[phrase: StringLiteral, i: Int]():
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 5
+    comptime assert len(_RECIPES) == 8
     check_entry["numpy.isinf nor numpy.isnan", 0]()
     check_entry["numpy.isinf and numpy.signbit", 1]()
     check_entry["numpy.isinf and (numpy.logical_not of numpy.signbit)", 2]()
     check_entry[SIGMOID, 3]()
     check_entry["numpy.sqrt of numpy.var", 4]()
+    check_entry["numpy.logical_not of numpy.all of numpy.logical_not", 5]()
+    check_entry["numpy.logical_not of numpy.any of numpy.logical_not", 6]()
+    check_entry["numpy.sum of numpy.logical_not of numpy.logical_not", 7]()
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
+        "numpy.logical_not of numpy.argmax of numpy.logical_not",
+        "numpy.logical_not of numpy.count_nonzero axis 0 of numpy.logical_not",
+        "numpy.logical_not of numpy.all of numpy.isnan",
+        "numpy.sum of numpy.logical_not of numpy.signbit",
+        "numpy.prod of numpy.logical_not of numpy.logical_not",
         "numpy.isnan nor numpy.isinf",
         "numpy.isinf or numpy.isnan",
         "numpy.isinf and numpy.isnan",
@@ -64,6 +72,25 @@ def check_lookup():
     comptime sigmoid = parse("numpy.any of (" + String(SIGMOID) + ")")
     comptime assert sigmoid.error == ""
     comptime assert not _composed_truth_kind(sigmoid, sigmoid.root)
+
+
+comptime ANY = "numpy.logical_not of numpy.all of numpy.logical_not"
+comptime ALL = "numpy.logical_not of numpy.any of numpy.logical_not"
+comptime COUNT = "numpy.sum of numpy.logical_not of numpy.logical_not"
+comptime ANY_LAST = "numpy.logical_not of numpy.all axis _1 of numpy.logical_not"
+comptime ALL_FIRST = "numpy.logical_not of numpy.any axis 0 of numpy.logical_not"
+comptime COUNT_LAST = "numpy.sum axis _1 of numpy.logical_not of numpy.logical_not"
+
+
+def truth_recipes(y: jj.Noun) raises:
+    compare[ANY](y)
+    compare[ALL](y)
+    compare[COUNT](y)
+    compare[ANY_LAST](y)
+    compare[ALL_FIRST](y)
+    compare[COUNT_LAST](y)
+    compare["numpy.sum axis 0 of numpy.logical_not of numpy.logical_not"](y)
+    compare["numpy.logical_not of numpy.all axis 0 of numpy.logical_not"](y)
 
 
 def main() raises:
@@ -108,6 +135,20 @@ def main() raises:
     compare["numpy.sqrt of numpy.var axis 1"](matrix)
     compare["(numpy.sqrt of numpy.var) rank 1"](matrix)
     compare_error["numpy.sqrt of numpy.var axis _1", True](matrix, matrix)
+    compare_error["numpy.logical_not of numpy.all axis _3 of numpy.logical_not", False](matrix, matrix)
+    compare_error["numpy.sum axis 2 of numpy.logical_not of numpy.logical_not", False](matrix, matrix)
+    compare_error[ANY, True](matrix, matrix)
+    compare_error[COUNT, True](matrix, matrix)
+    compare["(numpy.logical_not of numpy.all of numpy.logical_not) rank 1"](matrix)
+    truth_recipes(matrix)
+    truth_recipes(jj.Noun(List[Bool]([True, False, False, False])).with_shape([2, 2]))
+    truth_recipes(jj.Noun(List[Int]()).with_shape([2, 0, 3]))
+    truth_recipes(jj.Noun(List[Bool]()).with_shape([0, 3]))
+    truth_recipes(jj.Noun(-0.0))
+    # Bool masks can fit even when widening empty output strides would overflow.
+    var wide = jj.Noun(List[Bool]()).with_shape([0, Int.MAX // 8 + 1])
+    compare[COUNT_LAST](wide)
+    compare_error["numpy.sum axis 0 of numpy.logical_not of numpy.logical_not", False](wide, wide)
     var malformed = matrix.copy()
     malformed._dimensions[1] = 4
     compare_error["numpy.sqrt of numpy.var axis _1", False](malformed, malformed)
@@ -121,7 +162,9 @@ def main() raises:
         jj.Noun(List[Bool]()), jj.Noun(True), jj.Noun(1),
     ]:
         classifiers(y)
+        truth_recipes(y)
         env.assign("samples", y.copy())
+        compare_session["(numpy.logical_not of numpy.any of numpy.logical_not) samples"](env)
         compare_session["(numpy.isinf nor numpy.isnan) samples"](env)
         if not y.is_float64():
             compare_error[SIGMOID, False](y, y)
@@ -140,6 +183,9 @@ def main() raises:
         jj.Noun(-1).with_shape(List[Int](length=65, fill=1)),
         jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1]),
     ]:
+        compare_error[ANY_LAST, False](bad, bad)
+        compare_error[ALL_FIRST, False](bad, bad)
+        compare_error[COUNT_LAST, False](bad, bad)
         compare_error["numpy.isinf nor numpy.isnan", False](bad, bad)
         compare_error["numpy.isinf and numpy.signbit", False](bad, bad)
         compare_error["numpy.isinf and (numpy.logical_not of numpy.signbit)", False](bad, bad)
