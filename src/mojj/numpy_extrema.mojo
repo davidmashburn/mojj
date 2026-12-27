@@ -11,7 +11,7 @@ from .numpy_reductions import _reduce, _Reduction
 
 
 @fieldwise_init
-struct _Extremum[minimum: Bool](_Reduction):
+struct _Extremum[minimum: Bool, skip_nan: Bool = False](_Reduction):
     comptime accepts_scalar_axis = True
 
     def scalar(self, value: Float64) -> Float64:
@@ -20,118 +20,62 @@ struct _Extremum[minimum: Bool](_Reduction):
     def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
         if extent == 1:
             return values[start]
+        comptime quiet_bit = UInt64(1) << 51
         var result = inf[DType.float64]() if Self.minimum else -inf[DType.float64]()
+        var saw_value = False
+        var first_nan: Optional[Float64] = None
         for i in range(extent):
             var value = values[start + i * inner]
             if isnan(value):
-                # Select the first logical NaN and quiet signaling inputs.
-                comptime quiet_bit = UInt64(1) << 51
-                return bitcast[DType.float64](bitcast[DType.uint64](value) | quiet_bit)
+                comptime if Self.skip_nan:
+                    if not first_nan:
+                        first_nan = value
+                    continue
+                else:
+                    # Select the first logical NaN and quiet signaling inputs.
+                    return bitcast[DType.float64](bitcast[DType.uint64](value) | quiet_bit)
+            comptime if Self.skip_nan:
+                saw_value = True
             comptime if Self.minimum:
                 result = llvm_intrinsic["llvm.minimum", Float64](result, value)
             else:
                 result = llvm_intrinsic["llvm.maximum", Float64](result, value)
+        comptime if Self.skip_nan:
+            if not saw_value:
+                return bitcast[DType.float64](bitcast[DType.uint64](first_nan.value()) | quiet_bit)
         return result
 
 
-def _extremum[minimum: Bool](y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
+def _reduce_without_identity[Op: _Reduction](
+    op: Op, y: Noun, axis: Optional[Int], keepdims: Bool,
+) raises -> Noun:
     if y.length() == 0:
         # Validate before inspecting shape. NumPy rejects a zero selected extent
         # even when another zero extent would leave no output lanes to evaluate.
         _validate_float64(y)
         if not axis or y.axis_length(_axis(y.rank, axis.value())) == 0:
             raise Error("zero-size array to reduction operation which has no identity")
-    return _reduce(_Extremum[minimum](), y, axis, keepdims)
-
-
-@fieldwise_init
-struct _Nanmin(_Reduction):
-    comptime accepts_scalar_axis = True
-
-    def scalar(self, value: Float64) -> Float64:
-        return value
-
-    def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
-        if extent == 1:
-            return values[start]
-        comptime quiet_bit = UInt64(1) << 51
-        var result = inf[DType.float64]()
-        var saw_finite = False
-        var first_nan: Optional[Float64] = None
-        for i in range(extent):
-            var value = values[start + i * inner]
-            if isnan(value):
-                if not first_nan:
-                    first_nan = value
-            else:
-                saw_finite = True
-                result = llvm_intrinsic["llvm.minimum", Float64](result, value)
-        if saw_finite:
-            return result
-        return bitcast[DType.float64](bitcast[DType.uint64](first_nan.value()) | quiet_bit)
-
-
-def _nanmin(y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
-    if y.length() == 0:
-        _validate_float64(y)
-        if not axis or y.axis_length(_axis(y.rank, axis.value())) == 0:
-            raise Error("zero-size array to reduction operation which has no identity")
-    return _reduce(_Nanmin(), y, axis, keepdims)
-
-
-@fieldwise_init
-struct _Nanmax(_Reduction):
-    comptime accepts_scalar_axis = True
-
-    def scalar(self, value: Float64) -> Float64:
-        return value
-
-    def lane(self, values: List[Float64], start: Int, extent: Int, inner: Int) -> Float64:
-        if extent == 1:
-            return values[start]
-        comptime quiet_bit = UInt64(1) << 51
-        var result = -inf[DType.float64]()
-        var saw_finite = False
-        var first_nan: Optional[Float64] = None
-        for i in range(extent):
-            var value = values[start + i * inner]
-            if isnan(value):
-                if not first_nan:
-                    first_nan = value
-            else:
-                saw_finite = True
-                result = llvm_intrinsic["llvm.maximum", Float64](result, value)
-        if saw_finite:
-            return result
-        return bitcast[DType.float64](bitcast[DType.uint64](first_nan.value()) | quiet_bit)
-
-
-def _nanmax(y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
-    if y.length() == 0:
-        _validate_float64(y)
-        if not axis or y.axis_length(_axis(y.rank, axis.value())) == 0:
-            raise Error("zero-size array to reduction operation which has no identity")
-    return _reduce(_Nanmax(), y, axis, keepdims)
+    return _reduce(op, y, axis, keepdims)
 
 
 def numpy_min(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Minimum with NaN propagation. Mixed zero extrema resolve to negative zero."""
-    return _extremum[True](y, axis, keepdims)
+    return _reduce_without_identity(_Extremum[True](), y, axis, keepdims)
 
 
 def numpy_nanmin(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Minimum skipping NaNs when a non-NaN value is present."""
-    return _nanmin(y, axis, keepdims)
+    return _reduce_without_identity(_Extremum[True, skip_nan=True](), y, axis, keepdims)
 
 
 def numpy_nanmax(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Maximum skipping NaNs when a non-NaN value is present."""
-    return _nanmax(y, axis, keepdims)
+    return _reduce_without_identity(_Extremum[False, skip_nan=True](), y, axis, keepdims)
 
 
 def numpy_max(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Maximum with NaN propagation. Mixed zero extrema resolve to positive zero."""
-    return _extremum[False](y, axis, keepdims)
+    return _reduce_without_identity(_Extremum[False](), y, axis, keepdims)
 
 
 @fieldwise_init
@@ -159,14 +103,6 @@ struct _Ptp(_Reduction):
         return maximum - minimum
 
 
-def _ptp(y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
-    if y.length() == 0:
-        _validate_float64(y)
-        if not axis or y.axis_length(_axis(y.rank, axis.value())) == 0:
-            raise Error("zero-size array to reduction operation which has no identity")
-    return _reduce(_Ptp(), y, axis, keepdims)
-
-
 def numpy_ptp(y: Noun, axis: Optional[Int] = None, *, keepdims: Bool = False) raises -> Noun:
     """Peak-to-peak range (maximum minus minimum) with NaN propagation."""
-    return _ptp(y, axis, keepdims)
+    return _reduce_without_identity(_Ptp(), y, axis, keepdims)

@@ -52,6 +52,15 @@ def main() raises:
 
     var empty_axis = Noun(List[Float64](capacity=0)).with_shape([0, 2])
     assert_equal(len(numpy_ptp(empty_axis, 1).float_values), 0)
+    assert_equal(numpy_ptp(empty_axis, -1, keepdims=True).dims(), [0, 1])
+    with assert_raises(contains="zero-size array"):
+        _ = numpy_ptp(empty_axis, 0)
+    with assert_raises(contains="zero-size array"):
+        _ = numpy_ptp(empty.with_shape([0, 0]), 1)
+    with assert_raises(contains="axis out of range"):
+        _ = numpy_ptp(empty, 1)
+    with assert_raises(contains="Float64"):
+        _ = numpy_ptp(Noun(List[Int]()), 1)
 
     assert_equal(Expr["numpy.ptp"].describe(), "numpy.ptp")
     assert_equal(Expr["numpy.ptp axis 0"].monad(shaped).float_values, numpy_ptp(shaped, 0).float_values)
