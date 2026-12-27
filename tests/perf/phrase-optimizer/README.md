@@ -260,3 +260,34 @@ for run in 0 1 2 3 4; do
 done
 python3 "$bench/pairwise.py" "$work"
 ```
+
+## Checked scientific phrases
+
+How much does recognizing a phrase save compared with evaluating its
+definition literally? [This benchmark](recipes.mojo) runs both versions
+in the same executable. Both use the same source tree at `17558b0`. One
+version sets `optimize=False` recursively. This comparison includes every
+optimization available to the expression, including the fused count.
+It cannot isolate a single rule or measure a change between releases.
+
+| Float64 vector length | Finiteness mask | Count negative infinities | Sigmoid |
+| ---: | ---: | ---: | ---: |
+| 16 | 8.27× | 72.35× | 8.14× |
+| 1,024 | 90.24× | 52.82× | 6.38× |
+| 65,536 | 91.69× | 48.49× | 9.31× |
+
+Each cell is the median of ten paired ratios of written to optimized
+nanoseconds per call in [the raw timings](recipes.csv). The optimized path
+won all 90 pairs on this Apple M4 with other compilation work running.
+The figures describe this machine and workload. The positive-infinity
+recipe has correctness coverage only.
+
+Before timing each case, the harness checks shape, dtype and every result
+atom for 34 input variants, including exact Float64 bits. Each timed loop
+cycles the first element between finite values and negative infinity.
+Blocks alternate which version runs first. Rebuild from the repository
+root with the pinned toolchain.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/recipes.mojo
+```
