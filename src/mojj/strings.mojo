@@ -298,9 +298,14 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             comptime predicate = _recipe_predicate(Self.recipe)
             comptime if predicate >= 0:
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
+            elif entry.target_kind() == Kind.NUMPY_STD:
+                comptime assert Self.B.current.kind == Kind.NUMPY_VAR
+                if y.is_float64():
+                    return NumpyVerb[Kind.NUMPY_STD, Self.B.has_axis, Self.B.axis].monad(y)
+                return Self._generic_monad(y)
             else:
                 comptime unary = UnaryRegistry.index(scientific_name(String(entry.word)))
-                comptime assert unary >= 0 and entry.float_only
+                comptime assert unary >= 0 and entry.target_kind() == Kind.SCIENTIFIC_UNARY
                 if y.is_float64():
                     return UnaryRegistry.words[unary].monad(y)
                 return Self._generic_monad(y)

@@ -10,16 +10,20 @@ from ._syntax import Kind, Syntax, parse
 struct _Recipe(ImplicitlyCopyable):
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
-    var float_only: Bool
+
+    def target_kind(self) -> Kind:
+        var target = parse(String(self.word))
+        return target.nodes[target.root].kind
 
 
 # Each entry is an agreement about a monadic call. Neither the dyadic
 # meaning nor the rank of a fork can be inferred from this table.
 comptime _RECIPES = List[_Recipe]([
-    _Recipe("numpy.isfinite", "numpy.isinf nor numpy.isnan", False),
-    _Recipe("numpy.isneginf", "numpy.isinf and numpy.signbit", False),
-    _Recipe("numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)", False),
-    _Recipe("scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative", True),
+    _Recipe("numpy.isfinite", "numpy.isinf nor numpy.isnan"),
+    _Recipe("numpy.isneginf", "numpy.isinf and numpy.signbit"),
+    _Recipe("numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)"),
+    _Recipe("scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative"),
+    _Recipe("numpy.std", "numpy.sqrt of numpy.var"),
 ])
 
 
@@ -35,7 +39,11 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
             and (expected.kind == Kind.COMPOSE
                  or _matches_recipe(ast, actual.c, pattern, expected.c))
         )
-    # The table admits only named, unmodified leaves. Scientific words
+    # Variance may carry a signed axis. The std implementation receives
+    # it unchanged, including invalid axes that must raise an error.
+    if expected.kind == Kind.NUMPY_VAR:
+        return True
+    # Other leaves are named and unmodified. Scientific words
     # share a kind, so compare their complete spellings as well.
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND,
@@ -63,7 +71,7 @@ def _recipe_predicate(index: Int) -> Int:
     """Only total classifiers may feed a fused truth reduction."""
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
-        comptime if not entry.float_only:
+        comptime if entry.target_kind() == Kind.SCIENTIFIC_PREDICATE:
             comptime predicate = predicate_index(scientific_name(String(entry.word)))
             comptime assert predicate >= 0
             if i == index:

@@ -178,13 +178,20 @@ def explain_recipe(syntax: Syntax):
     var matched = _recipe_index(syntax, root)
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
+        comptime target = entry.target_kind()
         if matched == i or (
-            node.kind in (Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY)
+            node.kind == target
             and syntax.name_at(node.position) == entry.word
         ):
-            print(String(entry.word) + " can evaluate")
-            print("  " + String(entry.phrase))
-            comptime if entry.float_only:
+            var suffix = String()
+            comptime if target == Kind.NUMPY_STD:
+                var reduction = syntax.nodes[node.b] if matched == i else node
+                if reduction.a != 0:
+                    var axis = syntax.numbers[syntax.nodes[reduction.a].a].integer
+                    suffix = " axis " + String(axis).replace("-", "_")
+            print(String(entry.word) + suffix + " can evaluate")
+            print("  " + String(entry.phrase) + suffix)
+            comptime if target != Kind.SCIENTIFIC_PREDICATE:
                 print("  One Float64 argument. The phrase keeps its own errors on other inputs.")
             else:
                 print("  One Bool, Int64 or Float64 argument.")

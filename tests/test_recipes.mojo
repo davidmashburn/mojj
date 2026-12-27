@@ -30,11 +30,14 @@ def check_entry[phrase: StringLiteral, i: Int]():
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 4
+    comptime assert len(_RECIPES) == 5
     check_entry["numpy.isinf nor numpy.isnan", 0]()
     check_entry["numpy.isinf and numpy.signbit", 1]()
     check_entry["numpy.isinf and (numpy.logical_not of numpy.signbit)", 2]()
     check_entry[SIGMOID, 3]()
+    check_entry["numpy.sqrt of numpy.var", 4]()
+    comptime row = "numpy.sqrt of numpy.var axis _1"
+    comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
         "numpy.isnan nor numpy.isinf",
         "numpy.isinf or numpy.isnan",
@@ -44,6 +47,10 @@ def check_lookup():
         "numpy.reciprocal of increment of numpy.exp of numpy.absolute",
         "(numpy.isinf nor numpy.isnan) rank 0",
         "numpy.isfinite",
+        "numpy.sqrt of numpy.std",
+        "numpy.sqrt of numpy.mean axis 0",
+        "numpy.square of numpy.var",
+        "(numpy.sqrt of numpy.var) rank 0",
     ])
     comptime for i in range(len(other)):
         comptime syntax = parse(other[i])
@@ -76,10 +83,16 @@ def main() raises:
     for y in [data.copy(), data.with_shape([2, 7]), empty^]:
         classifiers(y)
         compare[SIGMOID](y)
+        compare["numpy.sqrt of numpy.var"](y)
+        compare["numpy.sqrt of numpy.var axis _1"](y)
+        compare["numpy.sqrt of numpy.var axis 0"](y)
+        compare_error["numpy.sqrt of numpy.var axis 3", False](y, y)
         compare["numpy.any of ((numpy.isinf)  nor numpy.isnan)"](y)
     for i in range(data.length()):
         classifiers(data.at(i))
         compare[SIGMOID](data.at(i))
+        compare["numpy.sqrt of numpy.var"](data.at(i))
+        compare_error["numpy.sqrt of numpy.var axis 0", False](data.at(i), data.at(i))
 
     for y in [data.with_shape([2, 7]), jj.Noun(List[Int]([0, -1])).with_shape([1, 2]),
               jj.Noun(List[Bool]()).with_shape([2, 0])]:
@@ -89,7 +102,18 @@ def main() raises:
 
     compare["(numpy.isinf nor numpy.isnan) rank 0"](data.with_shape([2, 7]))
     compare["(numpy.isinf and numpy.signbit) rank 1"](data.with_shape([2, 7]))
+    var matrix = jj.Noun(List[Float64]([1., 3., 2., 8., 1., 3.])).with_shape([2, 3])
+    compare["numpy.sqrt of numpy.var axis 0"](matrix)
+    compare["numpy.sqrt of numpy.var axis _1"](matrix)
+    compare["numpy.sqrt of numpy.var axis 1"](matrix)
+    compare["(numpy.sqrt of numpy.var) rank 1"](matrix)
+    compare_error["numpy.sqrt of numpy.var axis _1", True](matrix, matrix)
+    var malformed = matrix.copy()
+    malformed._dimensions[1] = 4
+    compare_error["numpy.sqrt of numpy.var axis _1", False](malformed, malformed)
     var env = Session()
+    env.assign("matrix", matrix.copy())
+    compare_session["(numpy.sqrt of numpy.var axis _1) matrix"](env)
     for y in [
         data.copy(), data.with_shape([7, 2]), jj.Noun(List[Float64]()).with_shape([2, 0]),
         jj.Noun(List[Int]([Int.MIN, -1, 0, Int.MAX])),
@@ -101,8 +125,10 @@ def main() raises:
         compare_session["(numpy.isinf nor numpy.isnan) samples"](env)
         if not y.is_float64():
             compare_error[SIGMOID, False](y, y)
+            compare_error["numpy.sqrt of numpy.var", False](y, y)
     data.rank = 4
     compare_error[SIGMOID, False](data, data)
+    compare_error["numpy.sqrt of numpy.var", False](data, data)
     var foreign = jj.Noun(True)
     foreign.float_values.append(2.)
     var scalar = jj.Noun(5.)

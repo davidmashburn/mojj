@@ -88,7 +88,7 @@ Printed lines must match exactly (`shape [2, 3] [3, 2, 1, 6, 5, 4]`, etc.). Floa
 
 ## Scientific recipes and maximum
 
-[scientific-recipes.mojj](scientific-recipes.mojj) compares the four closed
+[scientific-recipes.mojj](scientific-recipes.mojj) compares four
 monadic recipes in [the recipe table](../../../src/mojj/_recipes.mojo) with
 `numpy.isfinite`, `numpy.isneginf`, `numpy.isposinf` and `scipy.special.expit`.
 The first three classify real and Boolean nouns. The sigmoid
@@ -108,7 +108,8 @@ argument. Only real also accepts Bool. On Float64 and ordinary Int64
 inputs, negative acts like negate. At the Int64 minimum, NumPy wraps
 and Mojj negate rejects overflow. Each public word keeps its dtype rules.
 For standard deviation, take the square root of variance over the same
-axis. The [statistics replay](../../numpy/statistics/checks.mojo) checks
+axis. This fifth recipe passes the axis through to `numpy.std`.
+The [statistics replay](../../numpy/statistics/checks.mojo) checks
 exact bits for the fixture corpus with both settings of `keepdims`.
 
 ## Monadic increment

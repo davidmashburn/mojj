@@ -135,6 +135,14 @@ There is no cache of input values or answers.
 | `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
+| `numpy.sqrt of numpy.var` | `numpy.std` | Float64, same optional axis |
+
+An axis belongs to the variance operation. For example,
+`numpy.sqrt of numpy.var axis _1` takes the standard deviation along the
+last axis. The implementation takes each square root as it finishes that
+lane, so it can skip building an intermediate variance array. The
+[statistics checks](../tests/numpy/statistics/checks.mojo) compare the
+bits with a separate square root of the variance.
 
 The guard matters. On a Bool the sigmoid phrase fails at negation, which
 accepts Int64 or Float64. The native sigmoid would report a different error.
@@ -143,7 +151,8 @@ the original rank, description and dyadic meaning of every phrase.
 [CLI inspection](CLI.md#find-a-checked-implementation) shows the applicable
 domain without running the expression.
 
-The [executable examples](../tests/trials/primitive-basis/scientific-recipes.mojj)
+The [classifier and sigmoid examples](../tests/trials/primitive-basis/scientific-recipes.mojj)
+and [standard deviation examples](../tests/trials/primitive-basis/shared-scalars.mojj)
 check spellings and displayed results. Because the optimizer can recognize
 both sides, [native comparisons](../tests/test_recipes.mojo) also execute
 the written tree with `optimize=False` to check dtype, shape, atom bits and
