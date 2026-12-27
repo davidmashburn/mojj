@@ -210,3 +210,34 @@ countOf tag atoms = scalar (fold countTrue zeros (map head atoms))
 numpyAny = vectorVerb isBoolTag anyOf
 numpyAll = vectorVerb isBoolTag allOf
 numpyCountNonzero = vectorVerb isBoolTag countOf
+
+# Binary64 fields are the raw low-bit-first payload, including the sign bit.
+# 52 = 4 * (1 + 4 + 8); 11 = 8 + 3. No host field extraction is used.
+four = quadruple one
+fractionWidth = quadruple (succ (append four (double four)))
+exponentWidth = append (double four) (succ (double one))
+drop n xs = fold (ignoreThen tail) xs n
+floatFraction atom = take fractionWidth atom
+floatExponent atom = take exponentWidth (drop fractionWidth atom)
+fractionNonzero atom = fold or false (floatFraction atom)
+exponentFull atom = fold and true (floatExponent atom)
+floatIsinf atom = and (exponentFull atom) (not (fractionNonzero atom))
+floatIsnan atom = and (exponentFull atom) (fractionNonzero atom)
+floatIsfinite atom = not (exponentFull atom)
+floatIsposinf atom = and (floatIsinf atom) (not (sign atom))
+floatIsneginf atom = and (floatIsinf atom) (sign atom)
+floatLogicalNot atom = not (or (fractionNonzero atom) (fold or false (floatExponent atom)))
+
+# Classification returns [Bool noun], retaining scalar and arbitrary-rank shape.
+# Other dtypes are deliberately outside this binary64-only trial's domain.
+isFloatTag tag = and (not (isNil tag)) (isNil (tail tag))
+classifyAtom predicate atom = single (predicate atom)
+classifyFloatOf predicate tag dims atoms = (isFloatTag tag) (single (noun (succ one) dims (map (classifyAtom predicate) atoms))) nil
+classifyFloat predicate y = y (classifyFloatOf predicate)
+numpyIsinf = classifyFloat floatIsinf
+numpyIsnan = classifyFloat floatIsnan
+numpySignbit = classifyFloat sign
+numpyIsfinite = classifyFloat floatIsfinite
+numpyIsposinf = classifyFloat floatIsposinf
+numpyIsneginf = classifyFloat floatIsneginf
+numpyLogicalNot = classifyFloat floatLogicalNot

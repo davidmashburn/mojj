@@ -3,6 +3,7 @@
 from std.collections import List
 from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
+from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
 from mojj.arrays import RavelAppend, ShapeReshape
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally
@@ -354,6 +355,73 @@ def numpy_product_fixtures() raises:
     numpy_product_case([Int.MAX, Int.MAX, 2])
 
 
+def float64_classification_case(y: Noun) raises:
+    emit(y)
+    # Compare each public native word directly, including its Bool dtype/shape.
+    emit(numpy_isinf(y))
+    emit(numpy_isnan(y))
+    emit(numpy_signbit(y))
+    emit(numpy_isfinite(y))
+    emit(numpy_isposinf(y))
+    emit(numpy_isneginf(y))
+    emit(numpy_logical_not(y))
+
+
+def float64_shaped_case(dims: List[Int], raw: List[UInt64]) raises:
+    var values = List[Float64]()
+    for i in range(shape_size(dims)):
+        values.append(bitcast[DType.float64](raw[i]))
+    float64_classification_case(Noun(values^).with_shape(dims))
+
+
+def float64_classification_fixtures() raises:
+    print("float64-classifiers")
+    # Unsigned raw binary64 patterns retain signed zeros and signed NaN payloads.
+    # No numeric Float64 -> Int conversion or floating arithmetic is involved.
+    var magnitudes: List[UInt64] = [
+        0, 0x000fffffffffffff, 0x0010000000000001,
+        0x3fefffffffffffff, 0x3ff8000000000000, 0x3ff0000000000001,
+        0x7fefffffffffffff, 0x7ff0000000000000, 0x7ff8000000000001,
+        0x7ff923456789abcd, 0x7ff123456789abcd, 0x7fffffffffffffff,
+    ]
+    # Every subnormal fraction bit; every exponent bit alone and omitted;
+    # every NaN payload bit, including the quiet/signaling discriminator.
+    for bit in range(52):
+        magnitudes.append(UInt64(1) << UInt64(bit))
+    for bit in range(11):
+        magnitudes.append(UInt64(1) << UInt64(52 + bit))
+    for bit in range(11):
+        magnitudes.append(UInt64(0x7ff0000000000000) ^ (UInt64(1) << UInt64(52 + bit)))
+    for bit in range(52):
+        magnitudes.append(UInt64(0x7ff0000000000000) | (UInt64(1) << UInt64(bit)))
+    for magnitude in magnitudes:
+        for negative in range(2):
+            var bits = magnitude | (UInt64(negative) << 63)
+            float64_classification_case(Noun(bitcast[DType.float64](bits)))
+
+    var raw: List[UInt64] = [
+        0, 0x8000000000000000, 1, 0x8000000000000001,
+        0x000fffffffffffff, 0x8010000000000000,
+        0x3ff0000000000000, 0xbff0000000000000,
+        0x7fefffffffffffff, 0xffefffffffffffff,
+        0x7ff0000000000000, 0xfff0000000000000,
+        0x7ff0000000000001, 0xfff8000000000000,
+        0x7ff8000000000001, 0xfff123456789abcd,
+    ]
+    float64_shaped_case([0], raw)
+    float64_shaped_case([0, 2], raw)
+    float64_shaped_case([2, 0, 3], raw)
+    float64_shaped_case([2, 3, 0], raw)
+    float64_shaped_case([1], raw)
+    float64_shaped_case([1, 1], raw)
+    float64_shaped_case([16], raw)
+    float64_shaped_case([2, 3], raw)
+    float64_shaped_case([2, 1, 3], raw)
+    float64_shaped_case([2, 2, 2], raw)
+    float64_shaped_case([2, 3, 2, 1], raw)
+    float64_shaped_case([2, 2, 2, 2], raw)
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -383,3 +451,4 @@ def main() raises:
     order_fixtures()
     numpy_vector_fixtures()
     numpy_product_fixtures()
+    float64_classification_fixtures()

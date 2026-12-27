@@ -6,7 +6,8 @@ checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
 subtraction, negation, decrement, all six signed scalar comparisons, minimum, maximum,
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
 cumsum/sum/diff/cumprod/prod,
-and Bool vector diff/any/all/count_nonzero. The
+Bool vector diff/any/all/count_nonzero, and shape-preserving binary64
+isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -50,6 +51,11 @@ dtype, dimensions and row-major atoms to a consumer. Dtype tags 0, 1 and
 bits. Each atom is a list of 64 bits (one for Bool), low bit first. A bit
 selects one of two arguments. A list selects the empty case or passes its
 head and tail to a handler. These constructors are themselves SK terms.
+Float64 atoms encode their raw IEEE binary64 bits, including bit 63 for the
+sign. The wire format prints that pattern as an unsigned UInt64 integer;
+it is neither a numeric conversion to Int64 nor an absolute-value encoding.
+Thus positive and negative zero, and both signs and payloads of NaNs,
+remain distinct inputs.
 
 The host serializes inputs and observes outputs using inert markers.
 Every input must round-trip. No expected field, index vector, arithmetic
@@ -200,6 +206,34 @@ from true, returning Bool scalars with the usual empty identities.
 atom and returns an Int64 scalar. Counts fit for native-sized input vectors.
 All traversals, accumulators, choices and result dimensions are SK terms.
 
+## Binary64 classification from fields
+
+`numpyIsinf`, `numpyIsnan`, `numpySignbit`, `numpyIsfinite`,
+`numpyIsposinf`, `numpyIsneginf` and `numpyLogicalNot` accept Float64 nouns
+of any valid shape. Each returns `[Bool noun]`, preserving the original
+dimensions, including scalar shape and every empty axis. Int and Bool
+inputs return `[]`: the native predicates support those dtypes too, but
+this extension deliberately studies binary64 classification.
+
+`floatFraction` takes the first 52 low-order bits. `floatExponent` drops
+those bits and takes the next 11. Their widths are constructed from unary
+list arithmetic inside the calculus. Folding OR over the fraction detects
+a nonzero payload; folding AND over the exponent detects an all-ones
+exponent. Infinity has that exponent with a zero fraction; NaN has that
+exponent with a nonzero fraction; finite values have any other exponent.
+`sign` selects the last bit, retaining the sign of zero and NaNs.
+Combining infinity with the sign or its negation distinguishes the two
+infinities. Logical NOT requires both fraction and exponent to be zero,
+ignoring the sign. It returns true for both signed zeros, and false for
+every subnormal, normal, infinity and NaN.
+
+These are compositions of the existing list, Boolean and shape-preserving
+noun constructors, compiled to closed S/K applications. Field extraction,
+classification and result construction require no host bit tests or
+floating-point arithmetic. The existing one-million-step observation cap
+is unchanged. This does not add native Mojj phrase primitives or establish
+a usable Float64 arithmetic basis.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
@@ -304,6 +338,25 @@ identities and uniqueness checked. Ninety-four additional domain checks reject
 excluded dtype/rank combinations, including scalars and empty matrices;
 those deliberately narrowed exclusions have no native comparison.
 
+The binary64 extension compares 288 distinct nouns against each of the
+seven public `numpy_isinf`, `numpy_isnan`, `numpy_signbit`,
+`numpy_isfinite`, `numpy_isposinf`, `numpy_isneginf` and `numpy_logical_not`
+functions directly: 2,016 comparisons. Its 276 scalar fixtures take both
+signs of 138 magnitude patterns. They include each fraction bit alone as
+a subnormal, each exponent bit alone and omitted from an otherwise full
+exponent, and each fraction bit alone under the all-ones exponent. The
+remaining patterns include the largest subnormal, smallest normal's
+successor, neighbors of one, 1.5, largest finite values, both infinities,
+and quiet/signaling NaNs with distinct combined payloads. Both zeros and
+the smallest normal are included in the bit sweeps. Twelve additional
+shaped fixtures cover singleton vectors/matrices, a mixed sixteen-element
+vector, ranks two through four, and empty axes in leading, middle and
+trailing positions. The largest shaped fixture has sixteen atoms. Exact
+Bool dtype, dimensions and atom bits are compared; the harness checks
+fixture identities and uniqueness. Seventy additional checks reject ten
+Int/Bool nouns across scalar, vector, matrix and empty shapes. These
+deliberately excluded dtypes have no native comparison.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.
@@ -323,5 +376,8 @@ fixtures at most sixteen. General array arithmetic, Float64 arithmetic,
 Bool arithmetic beyond differences and truth reductions, higher-rank
 scans/reductions/differences, explicit axes, `keepdims` and diagnostic text
 remain outside this extension.
+The binary64 definitions accept arbitrary well-formed bit patterns and
+shapes, subject to the same native shape limits and observation budget;
+the finite fixtures do not exhaust either domain.
 The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 asks a separate question about replacing a verb inside existing phrases.

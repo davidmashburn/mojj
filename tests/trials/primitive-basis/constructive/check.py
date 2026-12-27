@@ -253,6 +253,33 @@ NUMPY_PRODUCT_CASES = (
     (INT_MIN, -1, -1), (INT_MAX, INT_MAX),
     (INT_MAX, INT_MAX, 2),
 )
+FLOAT64_WORDS = ("numpyIsinf", "numpyIsnan", "numpySignbit", "numpyIsfinite",
+                 "numpyIsposinf", "numpyIsneginf", "numpyLogicalNot")
+# These are unsigned UInt64 serializations of raw IEEE binary64 patterns.
+# Bit 63 retains the Float64 sign; atoms are never converted numerically to Int.
+FLOAT64_SIGN = 1 << 63
+FLOAT64_EXPONENT = 0x7ff0000000000000
+FLOAT64_MAGNITUDES = (
+    0, 0x000fffffffffffff, 0x0010000000000001,
+    0x3fefffffffffffff, 0x3ff8000000000000, 0x3ff0000000000001,
+    0x7fefffffffffffff, FLOAT64_EXPONENT, 0x7ff8000000000001,
+    0x7ff923456789abcd, 0x7ff123456789abcd, 0x7fffffffffffffff,
+) + tuple(1 << bit for bit in range(52)) + tuple(
+    1 << (52 + bit) for bit in range(11)
+) + tuple(FLOAT64_EXPONENT ^ (1 << (52 + bit)) for bit in range(11)) + tuple(
+    FLOAT64_EXPONENT | (1 << bit) for bit in range(52)
+)
+FLOAT64_SHAPED_BITS = (
+    0, FLOAT64_SIGN, 1, FLOAT64_SIGN | 1,
+    0x000fffffffffffff, 0x8010000000000000,
+    0x3ff0000000000000, 0xbff0000000000000,
+    0x7fefffffffffffff, 0xffefffffffffffff,
+    FLOAT64_EXPONENT, FLOAT64_SIGN | FLOAT64_EXPONENT,
+    0x7ff0000000000001, 0xfff8000000000000,
+    0x7ff8000000000001, 0xfff123456789abcd,
+)
+FLOAT64_SHAPES = ((0,), (0, 2), (2, 0, 3), (2, 3, 0), (1,), (1, 1),
+                  (16,), (2, 3), (2, 1, 3), (2, 2, 2), (2, 3, 2, 1), (2, 2, 2, 2))
 
 
 def check_order(output):
@@ -365,6 +392,54 @@ def check_numpy_vectors(int_output, bool_output, product_output):
     return int_count, bool_count, product_count, exclusions
 
 
+def float64_cases():
+    for magnitude in FLOAT64_MAGNITUDES:
+        for sign in (0, FLOAT64_SIGN):
+            yield "Float64", [], [magnitude | sign]
+    for dims in FLOAT64_SHAPES:
+        size = 1
+        for extent in dims:
+            size *= extent
+        yield "Float64", list(dims), list(FLOAT64_SHAPED_BITS[:size])
+
+
+def check_float64(output):
+    expected_cases = {(tuple(dims), tuple(atoms))
+                      for _, dims, atoms in float64_cases()}
+    if len(FLOAT64_MAGNITUDES) != 138 or len(expected_cases) != 288:
+        raise AssertionError("binary64 fixture count or uniqueness")
+    seen = set()
+    rows = iter(output.splitlines())
+    for row in rows:
+        source = read_noun(row)
+        tag, dims, atoms = source
+        case = tuple(dims), tuple(atoms)
+        if tag != "Float64" or case not in expected_cases or case in seen:
+            raise AssertionError(("binary64 fixture domain or duplicate", source))
+        seen.add(case)
+        encoded = encode_noun(source)
+        for name in FLOAT64_WORDS:
+            expected = [read_noun(next(rows))]
+            actual = list(map(decode_noun, items(apply(WORDS[name], encoded))))
+            if actual != expected:
+                raise AssertionError((name, source, actual, expected))
+    if seen != expected_cases:
+        raise AssertionError(("binary64 coverage", len(seen), len(expected_cases)))
+
+    # Native predicates accept Int and Bool too. Only Float64 is claimed here.
+    excluded = (("Int", [], [INT_MIN & INT_MASK]), ("Int", [1], [INT_MAX]),
+                ("Int", [1, 1], [INT_MASK]), ("Int", [0], []),
+                ("Int", [2, 0, 3], []), ("Bool", [], [1]),
+                ("Bool", [1], [0]), ("Bool", [1, 1], [1]),
+                ("Bool", [0], []), ("Bool", [2, 0, 3], []))
+    for source in excluded:
+        encoded = encode_noun(source)
+        for name in FLOAT64_WORDS:
+            if list(items(apply(WORDS[name], encoded))):
+                raise AssertionError((name, "domain", source))
+    return len(seen), len(excluded) * len(FLOAT64_WORDS)
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -393,7 +468,8 @@ def main():
     decrements, rest = rest.split("order\n")
     orders, rest = rest.split("numpy-int\n")
     numpy_ints, rest = rest.split("numpy-bool\n")
-    numpy_bools, numpy_products = rest.split("numpy-product\n")
+    numpy_bools, rest = rest.split("numpy-product\n")
+    numpy_products, float64s = rest.split("float64-classifiers\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -456,6 +532,7 @@ def main():
     numpy_int_count, numpy_bool_count, numpy_product_count, numpy_exclusions = check_numpy_vectors(
         numpy_ints, numpy_bools, numpy_products
     )
+    float64_count, float64_exclusions = check_float64(float64s)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
         f" {checks} increments ({rejected} rejected),"
@@ -473,7 +550,9 @@ def main():
         f" {numpy_int_count} vectors for each of {len(NUMPY_INT_WORDS)} NumPy Int64 operations,"
         f" {numpy_bool_count} vectors for each of {len(NUMPY_BOOL_WORDS)} NumPy Bool operations,"
         f" {numpy_product_count} vectors for each of {len(NUMPY_PRODUCT_WORDS)} NumPy Int64 product operations,"
-        f" {numpy_exclusions} NumPy domain exclusions passed"
+        f" {numpy_exclusions} NumPy domain exclusions,"
+        f" {float64_count} nouns for each of {len(FLOAT64_WORDS)} binary64 classifiers,"
+        f" {float64_exclusions} binary64 domain exclusions passed"
     )
 
 
