@@ -216,7 +216,7 @@ class PreparedTests(unittest.TestCase):
                 jj.prepare(phrase)
 
     def test_scalar_support_preserves_vector_surface(self):
-        for phrase in ["sum @ square", "sum & square", "identity", "increment", "decrement", "3:", "3&*", "numpy.sin", "times reflex"]:
+        for phrase in ["sum @ square", "sum & square", "identity", "increment", "decrement", "3:", "3&*", "numpy.sin", "minus reflex", "divide reflex"]:
             with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, "unsupported as a monad"):
                 jj.prepare(phrase)
         unused = jj.prepare("modifier slope u is u derivative\nsum")
@@ -225,7 +225,7 @@ class PreparedTests(unittest.TestCase):
     def test_compiled_parity(self):
         prepared = {}
         rows = REFERENCE.read_text().splitlines()
-        self.assertEqual(len(rows), 34 * 8 + 6 * 4)
+        self.assertEqual(len(rows), 46 * 8 + 6 * 4)
         errors = 0
         self.assertEqual(len(rows), len(set(rows)))
         for row in rows:
@@ -250,7 +250,7 @@ class PreparedTests(unittest.TestCase):
                     result = array("d", actual if dims else [actual])
                     self.assertEqual(result.tobytes(), answer.tobytes())
         self.assertGreater(errors, 0)
-        self.assertEqual(len(prepared), 34 + 6)
+        self.assertEqual(len(prepared), 46 + 6)
 
     def test_sign_before_reduction(self):
         for phrase in ("sum of sign", "sum of *"):
@@ -268,6 +268,8 @@ class PreparedTests(unittest.TestCase):
         for phrase, expected in [
             ("times", values), ("sign", [-1., 0., 1.]), ("*", [-1., 0., 1.]),
             ("square", [4., 0., 9.]), ("minus", [2., -0., -3.]),
+            ("times reflex", [4., 0., 9.]), ("plus reflex", [-4., 0., 6.]),
+            ("double", [-4., 0., 6.]),
             ("minus of square", [-4., -0., -9.]), ("square of minus", [4., 0., 9.]),
             ("square of square of minus", [16., 0., 81.]),
             ("minus sum", [-3., -1., 2.]), ("square minus tally", [1., -3., 6.]),
@@ -291,6 +293,10 @@ class PreparedTests(unittest.TestCase):
             ("sum of )", "Mojj syntax at byte"),
             ("sum of nand", "byte 7: 'nand' takes two arguments"),
             ("square insert", "byte 0: 'square' takes one argument"),
+            ("double reflex", "byte 0: 'double' takes one argument"),
+            ("sign reflex", "byte 0: 'sign' takes one argument"),
+            ("nor", "byte 0: 'nor' takes two arguments"),
+            ("sum of (minus reflex)", "byte 14: 'reflex'.*unsupported as a monad"),
             ("sum of sqrt", "byte 7: 'sqrt'.*unsupported as a monad"),
             ("sum equal tally", "byte 4: 'equal'.*unsupported as a dyad"),
             ("minus insert", "byte 0: 'minus'.*unsupported as an insertion operand"),
@@ -341,6 +347,25 @@ class NativeContractTests(unittest.TestCase):
                              (4, _native.Status.NATIVE_ERROR)):
             self.assertIs(_native.Status(wire), member)
             self.assertEqual(member.value, wire)
+
+    def test_reflex_uses_existing_map_programs(self):
+        def program(source):
+            source = source.encode("ascii")
+            output = (ctypes.c_uint8 * _native.PROGRAM_CAPACITY)()
+            written = ctypes.c_ssize_t()
+            status = _native.library.mojj_python_prepare(
+                source, len(source), output, len(output), ctypes.byref(written),
+                self.diagnostic, len(self.diagnostic),
+            )
+            self.assertEqual(_native.Status(status), _native.Status.OK)
+            return bytes(output[:written.value])
+
+        for actual, expected in (("times reflex", "square"), ("* reflex", "square"),
+                                 ("plus reflex", "double")):
+            for prefix in ("", "sum of ", "mean of "):
+                with self.subTest(actual=actual, prefix=prefix):
+                    self.assertEqual(program(prefix + "(" + actual + ")"),
+                                     program(prefix + expected))
 
     def test_array_result_lifetime_and_errors(self):
         # Private wire program for the sum of the first input.

@@ -50,7 +50,7 @@ storage.
 
 | Role | Supported forms |
 |---|---|
-| Unary operations | Square, negation, tally, multiplication by one (`times`) and sign (`sign` or `*`) |
+| Unary operations | Square (`square` or `times reflex`), doubling (`double` or `plus reflex`), negation, tally, multiplication by one (`times`) and sign (`sign` or `*`) |
 | Reduction | Sum (`plus insert`) and product (`times insert`) |
 | Dyad in a hook or fork | Addition, subtraction, multiplication and division |
 | Composition | Whole-result composition (`of` or `@:`), hooks and forks |

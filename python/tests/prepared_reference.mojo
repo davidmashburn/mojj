@@ -1,5 +1,7 @@
 """Emit the inputs and outcomes of compiled expressions for the installed wheel."""
 from mojj import Expr, Noun
+from mojj._verb_base import Verb
+from mojj.verbs import ComposeAll, Divide, Doubled, Insert, Minus, Plus, Squared
 from std.math import inf
 from std.memory import bitcast
 
@@ -46,7 +48,35 @@ def reference[phrase: StringLiteral](values: List[Float64]) raises:
     monad[phrase](Noun(values))
 
 
+def materialized[phrase: StringLiteral, Map: Verb, reduce: Bool = False, mean: Bool = False](
+    values: List[Float64],
+) raises:
+    # Build the mapped noun and reduce it independently of Expr's optimizer.
+    var result = Map.monad(Noun(values))
+    comptime if reduce:
+        result = Insert[Plus].monad(result)
+    comptime if mean:
+        result = Divide.dyad(result, Noun(len(values)))
+    print(String(phrase), end="\t")
+    write_noun(Noun(values))
+    print(end="\t")
+    write_noun(result)
+    print()
+
+
 def fixture(values: List[Float64]) raises:
+    materialized["times reflex", Squared](values)
+    materialized["plus reflex", Doubled](values)
+    materialized["double", Doubled](values)
+    materialized["sum of (times reflex)", Squared, True](values)
+    materialized["mean of (times reflex)", Squared, True, True](values)
+    materialized["sum of (plus reflex)", Doubled, True](values)
+    materialized["mean of (plus reflex)", Doubled, True, True](values)
+    materialized["sum of double", Doubled, True](values)
+    materialized["mean of double", Doubled, True, True](values)
+    materialized["double of square", ComposeAll[Doubled, Squared]](values)
+    materialized["square of double", ComposeAll[Squared, Doubled]](values)
+    materialized["double of minus of double", ComposeAll[Doubled, ComposeAll[Minus, Doubled]]](values)
     reference["minus of square"](values)
     reference["square of minus"](values)
     reference["minus of square of minus of minus of square"](values)

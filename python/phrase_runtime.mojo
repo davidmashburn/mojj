@@ -2,7 +2,7 @@
 
 from mojj._scientific_names import scientific_name
 from mojj._syntax import Kind, Node, Part, Syntax, WordRole, parse
-from mojj._optimizer import _is_mean, _is_sum, _mapped_sum
+from mojj._optimizer import _fold_map, _is_mean, _is_sum, _mapped_sum, _mapped_value
 from mojj._float64 import _rounded_intermediate
 from mojj.core import Identity, Negate, ScalarOp, Square
 from mojj.nouns import Noun
@@ -58,6 +58,16 @@ struct Step(ImplicitlyCopyable, Equatable):
 comptime MAX_PROGRAM = 1 + 3 * 64  # Optional vector-result prefix.
 
 
+struct _Double(ScalarOp):
+    @staticmethod
+    def apply(value: Float64) -> Float64:
+        return _mapped_value[Kind.DOUBLE.code](value)
+
+    @staticmethod
+    def describe() -> String:
+        return "double"
+
+
 def unsupported(tree: Syntax, node: Node, role: String) -> Error:
     var token = tree.name_at(node.position)
     if token == "" and node.position < tree.source.byte_length():
@@ -90,6 +100,11 @@ def emit(
         steps.append(Step.CHECK_SCALAR.code)
         _ = emit(tree, node.a, True, steps, True)
         return True
+    if not scalar_program:
+        var mapping = _fold_map(tree, index)
+        if mapping == Kind.SQUARE or mapping == Kind.DOUBLE:
+            steps.append((Step.SQUARE if mapping == Kind.SQUARE else Step.DOUBLE).code)
+            return scalar
     if node.kind == Kind.TIMES:
         steps.append((Step.TIMES_ONE if node.role == WordRole.MULTIPLY else Step.SIGN).code)
         return scalar
@@ -224,8 +239,11 @@ def prepare_phrase(source: String) raises -> List[UInt8]:
     var mapping = Step.IDENTITY
     if root.kind == Kind.COMPOSE:
         var inner = tree.nodes[root.b].kind
-        if inner == Kind.SQUARE:
+        var shared_map = _fold_map(tree, root.b)
+        if shared_map == Kind.SQUARE:
             mapping = Step.SQUARE
+        elif shared_map == Kind.DOUBLE:
+            mapping = Step.DOUBLE
         elif inner == Kind.MINUS:
             mapping = Step.NEGATE
         else:
@@ -361,6 +379,8 @@ def evaluate_buffer(
             return _reduce[Identity](fold, src, count)
         if mapping == Step.SQUARE:
             return _reduce[Square](fold, src, count)
+        if mapping == Step.DOUBLE:
+            return _reduce[_Double](fold, src, count)
         if mapping == Step.NEGATE:
             return _reduce[Negate](fold, src, count)
         raise Error("invalid prepared map")
@@ -391,6 +411,8 @@ def _map_pair[Inner: ScalarOp](
         _map[Inner](src, dst, count)
     elif outer == Step.SQUARE:
         _map[Inner, Square](src, dst, count)
+    elif outer == Step.DOUBLE:
+        _map[Inner, _Double](src, dst, count)
     else:
         _map[Inner, Negate](src, dst, count)
 
@@ -405,7 +427,7 @@ def evaluate_vector(
     var unary = True
     for i in range(size):
         var op = Step(program[unsafe_offset=i])
-        if op != Step.SQUARE and op != Step.NEGATE:
+        if op != Step.SQUARE and op != Step.NEGATE and op != Step.DOUBLE:
             unary = False
             break
     if unary:
@@ -420,6 +442,8 @@ def evaluate_vector(
                 outer = Step(program[unsafe_offset=i + 1])
             if inner == Step.SQUARE:
                 _map_pair[Square](outer, source, dst.value(), count)
+            elif inner == Step.DOUBLE:
+                _map_pair[_Double](outer, source, dst.value(), count)
             else:
                 _map_pair[Negate](outer, source, dst.value(), count)
             source = dst.value()
