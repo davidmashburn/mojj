@@ -150,8 +150,16 @@ dtype and every atom, including Float64 bits. For example, empty Bool
 and Float64 vectors both display as `[]` but fail the exact check.
 Unpaired displays still use their text witnesses.
 
+Add `--reference` to check each display and each noun assignment against
+the same expression with optimization disabled. This catches a different
+kind of error. A derived phrase and its native comparison can both use
+the same shortcut and agree even when the shortcut changes the answer.
+The reference checks include displays outside source blocks. Each
+assignment reads the previous bindings before the new value is stored.
+Verb definitions are checked when applied. Both switches can run together.
+
 ```sh
-pixi run test-primitive-basis-compiled --exact tests/trials/primitive-basis/scan-reductions.mojj
+pixi run test-primitive-basis-compiled --exact --reference tests/trials/primitive-basis/scan-reductions.mojj
 ```
 
 The [signed grid fold](iota-open.md#6-signed-mixed-radix-fold) tests a

@@ -68,7 +68,66 @@ class CompiledTrials(unittest.TestCase):
         source = compiled.program([self.path], lambda _: False)
         self.assertNotIn("test_reference_expr", source)
         self.assertNotIn("same(", source)
+        self.assertNotIn("optimize=False", source)
         self.assertEqual(source.count('display(evaluate["source"](env))'), 2)
+
+    def test_reference_checks_preamble_displays_and_noun_assignments(self):
+        self.path.write_text(
+            "# preamble\n\nx is 2\nx\nf is times reflex\nx is f x\n"
+            "source is x\nsource\nsource\n"
+        )
+        source = compiled.program([self.path], lambda p: p == "times reflex",
+                                  reference=True)
+        self.assertEqual(source.count("from test_reference_expr import same"), 1)
+        self.assertEqual(source.count("optimize=False"), 6)
+        self.assertEqual(source.count("        same("), 6)
+        for number, phrase in ((4, "x"), (8, "source"), (9, "source")):
+            self.assertIn(f'var result_{number} = evaluate["{phrase}"](env)', source)
+            self.assertIn(f"display(result_{number})", source)
+            self.assertIn(
+                f'same(result_{number}, evaluate["{phrase}", optimize=False](env))',
+                source,
+            )
+        for number, name, phrase in ((3, "x", "2"), (6, "x", "(times reflex) x"),
+                                     (7, "source", "x")):
+            self.assertIn(
+                f'var reference_{number} = evaluate["{phrase}", optimize=False](env)',
+                source,
+            )
+            self.assertIn(f'same(env.borrow("{name}"), reference_{number})', source)
+        self.assertIn('assign_phrase["times reflex"](env, "f") != True', source)
+        self.assertNotIn('evaluate["times reflex"', source)
+        for number in (3, 4, 6, 7, 8, 9):
+            self.assertIn(json.dumps(
+                f"{self.path}:{number}: reference check failed: "
+            ), source)
+        self.assertNotIn("exact check failed", source)
+
+    def test_reference_reads_rhs_before_self_rebinding(self):
+        self.path.write_text("x is 1\nx is x plus 1\n")
+        source = compiled.program([self.path], lambda _: False, reference=True)
+        before = 'var reference_2 = evaluate["x plus 1", optimize=False](env)'
+        assignment = 'assign_phrase["x plus 1"](env, "x") != False'
+        after = 'same(env.borrow("x"), reference_2)'
+        self.assertLess(source.index(before), source.index(assignment))
+        self.assertLess(source.index(assignment), source.index(after))
+        self.assertEqual(source.count(before), 1)
+        self.assertEqual(source.count(assignment), 1)
+        self.assertEqual(source.count(after), 1)
+
+    def test_reference_and_exact_reuse_each_display_result(self):
+        self.path.write_text("9\nsource is 1\nsource\nsource\nsource is 2\nsource\nsource\n")
+        source = compiled.program([self.path], lambda _: False,
+                                  exact=True, reference=True)
+        self.assertEqual(source.count("from test_reference_expr import same"), 1)
+        self.assertEqual(source.count("evaluate["), 12)
+        self.assertEqual(source.count("optimize=False"), 7)
+        self.assertEqual(source.count('evaluate["source"](env)'), 4)
+        self.assertEqual(source.count("        same("), 9)
+        self.assertEqual(source.count("reference check failed"), 7)
+        self.assertEqual(source.count("exact check failed"), 2)
+        self.assertIn("same(result_4, result_3)", source)
+        self.assertIn("same(result_7, result_6)", source)
 
     def test_unsupported_forms(self):
         for line in (":quit", "import other", "modifier m v is v", "visit a from b by c",
@@ -91,18 +150,21 @@ class CompiledTrials(unittest.TestCase):
                 compiled.results(bad, 2)
 
     def test_external_paths_rejected(self):
-        for flags in ([], ["--exact"]):
+        for flags in ([], ["--exact"], ["--reference"], ["--exact", "--reference"]):
             with self.subTest(flags=flags), self.assertRaises(ValueError):
                 compiled.main([*flags, str(self.path)])
 
-    def test_exact_preserves_path_and_shard_selection(self):
+    def test_check_flags_preserve_path_and_shard_selection(self):
         for args in ([], ["--shard", "1/2"], ["--shard", "2/2"],
-                     [str(self.path), str(self.path)], ["--", "--exact.mojj"]):
-            with self.subTest(args=args):
-                expected = compiled.select(args)
-                self.assertEqual(compiled.select_trials(args), (*expected, False))
-                self.assertEqual(compiled.select_trials(["--exact", *args]),
-                                 (*expected, True))
+                     [str(self.path), str(self.path)], ["--", "--exact.mojj"],
+                     ["--", "--reference.mojj"]):
+            for flags in ([], ["--exact"], ["--reference"], ["--reference", "--exact"]):
+                with self.subTest(args=args, flags=flags):
+                    expected = compiled.select(args)
+                    self.assertEqual(
+                        compiled.select_trials([*flags, *args]),
+                        (*expected, "--exact" in flags, "--reference" in flags),
+                    )
         for args in (["--shard", "1/2", str(self.path)], ["--shard", "0/2"],
                      ["--shard", "--exact", "1/2"], ["--unknown"]):
             with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()):
@@ -110,24 +172,25 @@ class CompiledTrials(unittest.TestCase):
                     compiled.select_trials(["--exact", *args])
                 self.assertEqual(error.exception.code, 2)
 
-    def test_exact_keeps_stdout_check_and_adds_tests_import_path(self):
+    def test_check_flags_keep_stdout_check_and_add_tests_import_path(self):
         self.path.write_text("source is 1\nsource\nsource\n")
-        for exact in (False, True):
-            with self.subTest(exact=exact), \
+        for flags in ([], ["--exact"], ["--reference"], ["--exact", "--reference"]):
+            with self.subTest(flags=flags), \
                  patch.object(compiled, "HERE", self.path.parent), \
                  patch.object(compiled, "ROOT", self.path.parent), \
                  patch.object(compiled.subprocess, "run"), \
                  patch.object(compiled, "classify", return_value=False), \
+                 patch.object(compiled, "program", wraps=compiled.program) as program, \
                  patch.object(compiled.subprocess, "check_output", return_value=(
                      f"{compiled.MARKER}0\n1\n1\n"
                  )) as run, \
                  patch.object(compiled, "check_derived_file", return_value=1) as check, \
                  contextlib.redirect_stdout(io.StringIO()):
-                args = [str(self.path)]
-                if exact:
-                    args.insert(0, "--exact")
-                self.assertEqual(compiled.main(args), 1)
+                self.assertEqual(compiled.main([*flags, str(self.path)]), 1)
                 check.assert_called_once_with(self.path, "1\n1")
+                self.assertEqual(program.call_args.kwargs,
+                                 dict(exact="--exact" in flags,
+                                      reference="--reference" in flags))
                 command = run.call_args.args[0]
                 self.assertEqual(command[:-1], ["mojo", "run", "-I", "src"]
-                                 + (["-I", "tests"] if exact else []))
+                                 + (["-I", "tests"] if flags else []))
