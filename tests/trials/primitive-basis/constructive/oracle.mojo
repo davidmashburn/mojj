@@ -2,7 +2,7 @@
 
 from std.collections import List
 from std.memory import bitcast
-from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero
+from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj.arrays import RavelAppend, ShapeReshape
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally
@@ -280,6 +280,13 @@ def numpy_bool_case(values: List[Bool]) raises:
     emit(numpy_count_nonzero(y))
 
 
+def numpy_product_case(values: List[Int]) raises:
+    var y = Noun(values.copy())
+    emit(y)
+    emit(numpy_cumprod(y))
+    emit(numpy_prod(y))
+
+
 def numpy_vector_fixtures() raises:
     print("numpy-int")
     var boundary = List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX])
@@ -320,6 +327,33 @@ def numpy_vector_fixtures() raises:
     numpy_bool_case([True, False, True, False, True, False, True, False, True])
 
 
+def numpy_product_fixtures() raises:
+    print("numpy-product")
+    numpy_product_case(List[Int]())
+    numpy_product_case([0])
+    numpy_product_case([1])
+    numpy_product_case([-1])
+    numpy_product_case([Int.MIN])
+    numpy_product_case([Int.MAX])
+    numpy_product_case([2, -3, 4, 1])
+    numpy_product_case([-2, -3, -4])
+    numpy_product_case([3, -5, 0, -7])
+    numpy_product_case([0, Int.MIN, Int.MAX])
+    numpy_product_case([-1, -1])
+    numpy_product_case([-1, Int.MIN])
+    numpy_product_case([Int.MIN, -1])
+    numpy_product_case([Int.MIN, 2])
+    numpy_product_case([2, Int.MAX])
+    numpy_product_case([Int.MAX, 2])
+    numpy_product_case([1 << 32, 1 << 32])
+    numpy_product_case([(1 << 32) - 1, (1 << 32) + 1])
+    numpy_product_case([3, 1 << 62])
+    numpy_product_case([1 << 62, 3])
+    numpy_product_case([Int.MIN, -1, -1])
+    numpy_product_case([Int.MAX, Int.MAX])
+    numpy_product_case([Int.MAX, Int.MAX, 2])
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -348,3 +382,4 @@ def main() raises:
     subtraction_fixtures()
     order_fixtures()
     numpy_vector_fixtures()
+    numpy_product_fixtures()

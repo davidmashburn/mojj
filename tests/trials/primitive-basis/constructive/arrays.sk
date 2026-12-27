@@ -165,9 +165,10 @@ leftStep recur f total x xs = recur f (f total x) xs
 leftBody recur f total xs = xs total (leftStep recur f total)
 foldLeft = fix leftBody
 prefixNext recur xs total = cons total (recur total xs)
-prefixStep recur total x xs = prefixNext recur xs (wrapAdd total x)
-prefixBody recur total xs = xs nil (prefixStep recur total)
-prefixSums = fix prefixBody zeros
+prefixStep recur f total x xs = prefixNext (recur f) xs (f total x)
+prefixBody recur f total xs = xs nil (prefixStep recur f total)
+prefixes = fix prefixBody
+prefixSums = prefixes wrapAdd zeros
 vector tag atoms = noun tag (single (length atoms)) atoms
 vectorInput accepts operation tag dims atoms = (and (accepts tag) (isVector dims)) (single (operation tag atoms)) nil
 vectorVerb accepts operation y = y (vectorInput accepts operation)
@@ -175,6 +176,21 @@ cumsumOf tag atoms = vector zero (prefixSums atoms)
 numpyCumsum = vectorVerb isNil cumsumOf
 numpySumOf tag atoms = scalar (foldLeft wrapAdd zeros atoms)
 numpySum = vectorVerb isNil numpySumOf
+
+# Each run of multiplier ones contributes 2^(end + 1) - 2^start.
+# Subtract on 0 -> 1, add on 1 -> 0, and prepend false to double the weight.
+# The total stays 64 bits; a run ending at bit 63 needs no final 2^64 term.
+# Only the new atom supplies control bits, leaving earlier products lazy.
+multiplyChoice shifted total previous bit = (xor previous bit) (bit (wrapSubtract total shifted) (wrapAdd total shifted)) total
+multiplyStep recur shifted total previous bit bits = recur (cons false shifted) (multiplyChoice shifted total previous bit) bit bits
+multiplyBody recur shifted total previous bits = bits total (multiplyStep recur shifted total previous)
+wrapMultiply x y = fix multiplyBody x zeros false y
+# Preserve the first atom directly instead of expanding its identity product.
+cumprodFirst atom atoms = cons atom (prefixes wrapMultiply atom atoms)
+cumprodOf tag atoms = vector zero (atoms nil cumprodFirst)
+numpyCumprod = vectorVerb isNil cumprodOf
+numpyProdOf tag atoms = scalar (atoms (inc zeros) (foldLeft wrapMultiply))
+numpyProd = vectorVerb isNil numpyProdOf
 
 # Adjacent forward differences use right minus left, or XOR for Bool.
 diffStep recur operation left right xs = cons (operation right left) (recur operation right xs)

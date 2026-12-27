@@ -4,7 +4,8 @@ Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
 subtraction, negation, decrement, all six signed scalar comparisons, minimum, maximum,
-right-to-left Int64 vector sum, wrapping NumPy Int64 vector cumsum/sum/diff,
+right-to-left Int64 vector sum, wrapping NumPy Int64 vector
+cumsum/sum/diff/cumprod/prod,
 and Bool vector diff/any/all/count_nonzero. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
@@ -144,8 +145,9 @@ All three accept only Int64 scalar nouns and return `[result]` or `[]`.
 
 ## Wrapping NumPy vector scans and reductions
 
-`numpyCumsum` and `numpySum` accept Int64 vectors. `numpyDiff` accepts
-Int64 or Bool vectors. `numpyAny`, `numpyAll` and `numpyCountNonzero`
+`numpyCumsum`, `numpySum`, `numpyCumprod` and `numpyProd` accept Int64
+vectors. `numpyDiff` accepts Int64 or Bool vectors.
+`numpyAny`, `numpyAll` and `numpyCountNonzero`
 accept Bool vectors. Every word returns `[result]` on this domain or `[]`
 for an excluded dtype/rank. These are restricted representations of the
 corresponding public `numpy_*` operations, whose native domains also include
@@ -161,6 +163,32 @@ wrap through `Int.MAX + 1` to `Int.MIN` and through `Int.MIN - 1` to
 `Int.MAX`, while the existing checked `sum` still rejects overflowing
 right-fold intermediates. The empty cumsum is an empty vector; the empty
 sum is scalar zero.
+
+`numpyCumprod` and `numpyProd` use shift/add multiplication with the same
+wrapping adder and subtractor. A run of true multiplier bits from positions
+`start` through `end` contributes `2^(end + 1) - 2^start`. Read the bits
+from low to high, remembering the previous bit, initially false. Subtract
+the current multiplicand on a false-to-true transition and add it on a
+true-to-false transition. Equal adjacent bits leave the total unchanged.
+Prepending a false bit doubles the multiplicand for the next position.
+Each update consumes only the 64-bit total's width, so higher shifted bits
+do not enter the result.
+
+All 64 multiplier bits are visited. A run through bit 63 has an end term
+of `2^64`, which is zero modulo `2^64` and needs no final update. This
+handles signed two's-complement values directly: `-1` needs only the
+initial subtraction, and `Int.MIN` subtracts the weight at bit 63.
+`Int.MAX` needs two updates for its long run of ones. The new atom supplies
+the multiplier's control bits, keeping the accumulated product lazy
+between fold steps. No sign or magnitude traversal of an earlier product
+is required before the next multiplication.
+
+Nonempty inputs preserve the first atom directly. The common prefix
+traversal emits every later accumulator for `numpyCumprod`; `numpyProd`
+uses the existing left fold over the remaining atoms. Empty product one
+is constructed by incrementing the bit-list zero. The empty cumulative
+product is an empty Int64 vector, and the empty product is scalar one.
+Overflow wraps at each step instead of rejecting.
 
 `numpyDiff` walks adjacent atoms and emits right minus left for Int64,
 using `right + complement(left) + 1` in the ripple adder.
@@ -262,9 +290,17 @@ differences exercise both subtraction directions, including extrema that
 wrap. Another 67 distinct Bool vectors cover every bit pattern of lengths
 zero through five, all-false/all-true longer vectors with counts 15 and 16,
 and a nine-element alternating vector. Each gets native `numpy_diff`,
-`numpy_any`, `numpy_all` and `numpy_count_nonzero` comparisons. All 943
-comparisons require exact dtype, dimensions and atom bits, with fixture
-identities and uniqueness checked. Seventy additional domain checks reject
+`numpy_any`, `numpy_all` and `numpy_count_nonzero` comparisons. A separate
+23-vector set gets both `numpy_cumprod` and `numpy_prod` comparisons. These
+bounded product fixtures include the empty identity, zero/one and signed
+boundary singletons, mixed signs, zero absorption, both operand orders of
+`Int.MIN * -1`, `Int.MAX * 2` and `3 * 2^62`, `Int.MIN * 2`,
+`2^32 * 2^32`, `(2^32 - 1) * (2^32 + 1)`, and `Int.MAX * Int.MAX`.
+The dense regression `[Int.MAX, Int.MAX, 2]` checks that the final product
+decodes within the unchanged observation budget as well as the cumulative
+prefixes.
+All 989 comparisons require exact dtype, dimensions and atom bits, with fixture
+identities and uniqueness checked. Ninety-four additional domain checks reject
 excluded dtype/rank combinations, including scalars and empty matrices;
 those deliberately narrowed exclusions have no native comparison.
 
@@ -279,7 +315,10 @@ observation budget. Malformed encodings are outside the domain. No timing
 or resource equivalence is claimed. Addition and sum support the full signed
 Int64 atom range, as do subtraction, negation, decrement and all eight signed
 order operations and the wrapping NumPy Int64 words. The finite fixtures do
-not exhaust it. Int64 vector fixtures have at most eight elements and Bool
+not exhaust it. Product fixtures have at most four elements and stay
+separate from the larger sum/difference sweep because bitwise multiplication
+costs more evaluator steps. The one-million-step observation limit is
+unchanged. Other Int64 vector fixtures have at most eight elements and Bool
 fixtures at most sixteen. General array arithmetic, Float64 arithmetic,
 Bool arithmetic beyond differences and truth reductions, higher-rank
 scans/reductions/differences, explicit axes, `keepdims` and diagnostic text

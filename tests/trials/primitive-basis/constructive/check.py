@@ -241,6 +241,18 @@ ORDER_WORDS = ("less", "greater", "lessEqual", "greaterEqual", "unequal", "equal
                "minimum", "maximum")
 NUMPY_INT_WORDS = ("numpyCumsum", "numpySum", "numpyDiff")
 NUMPY_BOOL_WORDS = ("numpyDiff", "numpyAny", "numpyAll", "numpyCountNonzero")
+NUMPY_PRODUCT_WORDS = ("numpyCumprod", "numpyProd")
+# Products cost more reductions than sums. Keep an independent, bounded set
+# instead of multiplying every case in the larger Int64 carry-chain sweep.
+NUMPY_PRODUCT_CASES = (
+    (), (0,), (1,), (-1,), (INT_MIN,), (INT_MAX,),
+    (2, -3, 4, 1), (-2, -3, -4), (3, -5, 0, -7), (0, INT_MIN, INT_MAX),
+    (-1, -1), (-1, INT_MIN), (INT_MIN, -1), (INT_MIN, 2),
+    (2, INT_MAX), (INT_MAX, 2), (1 << 32, 1 << 32),
+    ((1 << 32) - 1, (1 << 32) + 1), (3, 1 << 62), (1 << 62, 3),
+    (INT_MIN, -1, -1), (INT_MAX, INT_MAX),
+    (INT_MAX, INT_MAX, 2),
+)
 
 
 def check_order(output):
@@ -316,11 +328,14 @@ def check_numpy_cases(output, names, dtype, cases):
     return len(seen)
 
 
-def check_numpy_vectors(int_output, bool_output):
+def check_numpy_vectors(int_output, bool_output, product_output):
     int_count = check_numpy_cases(int_output, NUMPY_INT_WORDS, "Int", numpy_int_cases())
     bool_cases = [case for length in range(6) for case in product((0, 1), repeat=length)]
     bool_cases.extend(((0,) * 16, (1,) * 15, (1,) * 16, (1, 0, 1, 0, 1, 0, 1, 0, 1)))
     bool_count = check_numpy_cases(bool_output, NUMPY_BOOL_WORDS, "Bool", bool_cases)
+    product_count = check_numpy_cases(
+        product_output, NUMPY_PRODUCT_WORDS, "Int", NUMPY_PRODUCT_CASES
+    )
 
     # Rank and dtype exclusions are deliberate trial boundaries, rather than
     # errors asserted against the broader public native operations.
@@ -336,7 +351,7 @@ def check_numpy_vectors(int_output, bool_output):
     bool_excluded = bool_rank_excluded + float_excluded + int_rank_excluded + (
         ("Int", [0], []), ("Int", [1], [7]),
     )
-    groups = ((NUMPY_INT_WORDS[:2], int_excluded),
+    groups = ((NUMPY_INT_WORDS[:2] + NUMPY_PRODUCT_WORDS, int_excluded),
               (NUMPY_BOOL_WORDS[1:], bool_excluded),
               (("numpyDiff",), int_rank_excluded + bool_rank_excluded + float_excluded))
     exclusions = 0
@@ -347,7 +362,7 @@ def check_numpy_vectors(int_output, bool_output):
                 if list(items(apply(WORDS[name], encoded))):
                     raise AssertionError((name, "domain", source))
                 exclusions += 1
-    return int_count, bool_count, exclusions
+    return int_count, bool_count, product_count, exclusions
 
 
 def main():
@@ -377,7 +392,8 @@ def main():
     negations, rest = rest.split("decrement\n")
     decrements, rest = rest.split("order\n")
     orders, rest = rest.split("numpy-int\n")
-    numpy_ints, numpy_bools = rest.split("numpy-bool\n")
+    numpy_ints, rest = rest.split("numpy-bool\n")
+    numpy_bools, numpy_products = rest.split("numpy-product\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -437,8 +453,8 @@ def main():
         subtractions, negations, decrements
     )
     order_count = check_order(orders)
-    numpy_int_count, numpy_bool_count, numpy_exclusions = check_numpy_vectors(
-        numpy_ints, numpy_bools
+    numpy_int_count, numpy_bool_count, numpy_product_count, numpy_exclusions = check_numpy_vectors(
+        numpy_ints, numpy_bools, numpy_products
     )
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
@@ -456,6 +472,7 @@ def main():
         " 10 each order domain exclusions,"
         f" {numpy_int_count} vectors for each of {len(NUMPY_INT_WORDS)} NumPy Int64 operations,"
         f" {numpy_bool_count} vectors for each of {len(NUMPY_BOOL_WORDS)} NumPy Bool operations,"
+        f" {numpy_product_count} vectors for each of {len(NUMPY_PRODUCT_WORDS)} NumPy Int64 product operations,"
         f" {numpy_exclusions} NumPy domain exclusions passed"
     )
 
