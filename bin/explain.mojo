@@ -2,6 +2,8 @@
 from std.collections import List
 from std.sys import argv, exit, stderr
 from mojj._axis_reductions import REDUCTIONS, reduction_index
+from mojj._mapped_numpy_truth import _composed_truth_kind
+from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
 from mojj._recipes import _RECIPES, _recipe_index, _recipe_axis, _recipe_reduction
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
@@ -92,6 +94,36 @@ def explain_numpy_plan(syntax: Syntax, plan: _FoldPlan) raises:
     print("  If quieted NaN signs or payloads disagree, replay the written expression.")
 
 
+def explain_truth_plan(syntax: Syntax, root: Int, kind: Int):
+    var composition = syntax.nodes[root]
+    var consumer = syntax.nodes[composition.a]
+    var reduction = syntax.name_at(consumer.position)
+    var axis = _recipe_axis(syntax, root)
+    if axis:
+        reduction += " axis " + String(axis.value()).replace("-", "_")
+    print("Possible implementation for `" + reduction + "`")
+    var predicate = syntax.name_at(syntax.nodes[composition.b].position)
+    var matched = _recipe_index(syntax, composition.b)
+    comptime for i in range(len(_RECIPES)):
+        comptime entry = _RECIPES[i]
+        if matched == i:
+            predicate = String(entry.word)
+            print("  Recognize `" + String(entry.phrase) + "` as `" + predicate + "`.")
+    var scope = "each lane" if axis else "the whole input"
+    print("  Test `" + predicate + "` over " + scope + " without building a Bool mask.")
+    if kind == _Truth.ANY:
+        print("  Stop at the first true result. An empty reduction gives false.")
+    elif kind == _Truth.ALL:
+        print("  Stop at the first false result. An empty reduction gives true.")
+    else:
+        print("  Count true results. An empty reduction gives zero.")
+    if axis:
+        print("  Strided lanes may use the written mask.")
+        if consumer.kind == Kind.NUMPY_SUM:
+            print("  Empty Bool inputs use the written sum to preserve size checks.")
+    print("No input was evaluated.")
+
+
 def operator_token(syntax: Syntax, index: Int, verb_only: Bool = False) -> String:
     # A derived verb can span several tokens. Show its operator without
     # exposing offsets into a session's internally qualified source.
@@ -136,7 +168,9 @@ def explain_applications(syntax: Syntax, index: Int, mut shown: List[Int]) raise
     if not call and index != syntax.root:
         return
     var plan = application_fold(syntax, index)
-    if plan.input != _FoldPlan.NONE:
+    var root = applied.a if applied.kind == Kind.MONAD else index
+    var truth = _composed_truth_kind(syntax, root)
+    if plan.input != _FoldPlan.NONE or truth:
         # Report the outermost match on each independent noun branch once.
         for previous in shown:
             if previous == index:
@@ -151,6 +185,9 @@ def explain_applications(syntax: Syntax, index: Int, mut shown: List[Int]) raise
             if anchor:
                 heading += " at `" + anchor + "`"
             print(heading)
+        if truth:
+            explain_truth_plan(syntax, root, truth.value())
+            return
         if plan.input == _FoldPlan.PAIRWISE:
             explain_numpy_plan(syntax, plan)
         else:
@@ -169,7 +206,7 @@ def explain_folds(var syntax: Syntax) raises:
     var shown = List[Int]()
     explain_applications(syntax, syntax.root, shown)
     if len(shown) == 0:
-        print("No mapped sum or mean at the phrase root. A smaller expression may still qualify.")
+        print("No mapped reduction at the phrase root. A smaller expression may still qualify.")
 
 
 def explain_recipe(var syntax: Syntax):

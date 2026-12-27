@@ -165,7 +165,7 @@ class ExplainTest(unittest.TestCase):
                        "sqrt (A (sum of (plus reflex)) B)"):
             with self.subTest(source=source):
                 output = self.folds(source)
-                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertIn("No mapped reduction at the phrase root", output)
                 self.assertNotIn("Possible implementation", output)
 
     def test_fold_nested_search_does_not_descend_into_verbs(self):
@@ -175,7 +175,7 @@ class ExplainTest(unittest.TestCase):
                        "sqrt (mean atop square) A"):
             with self.subTest(source=source):
                 output = self.folds(source)
-                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertIn("No mapped reduction at the phrase root", output)
                 self.assertNotIn("Possible implementation", output)
 
     def test_fold_nested_search_can_inspect_rank_input(self):
@@ -201,7 +201,7 @@ class ExplainTest(unittest.TestCase):
         for source in ("sum atop square", "sum of (double rank 0)", "A", "sum"):
             with self.subTest(source=source):
                 output = self.folds(source)
-                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertIn("No mapped reduction at the phrase root", output)
                 self.assertNotIn("Possible implementation for a mapped", output)
 
     def test_numpy_fold_candidate_uses_existing_pairwise_kernel(self):
@@ -266,8 +266,44 @@ class ExplainTest(unittest.TestCase):
         ):
             with self.subTest(source=source):
                 output = self.folds(source)
-                self.assertIn("No mapped sum or mean at the phrase root", output)
+                self.assertIn("No mapped reduction at the phrase root", output)
                 self.assertNotIn("Possible implementation", output)
+
+    def test_classifier_reduction_explains_compositions_and_calls(self):
+        producer = "(numpy.isinf nor numpy.isnan)"
+        expected = self.folds(f"numpy.sum axis _1 of {producer}")
+        self.assertIn("Possible implementation for `numpy.sum axis _1`", expected)
+        self.assertIn("Recognize `numpy.isinf nor numpy.isnan` as `numpy.isfinite`.", expected)
+        self.assertIn("Test `numpy.isfinite` over each lane without building a Bool mask.", expected)
+        self.assertIn("Count true results. An empty reduction gives zero.", expected)
+        self.assertIn("Strided lanes", expected)
+        self.assertIn("Empty Bool inputs", expected)
+        self.assertTrue(expected.endswith("No input was evaluated.\n"))
+        for source in (f"numpy.sum axis _1 {producer} A", f"(numpy.sum axis _1 of {producer}) A"):
+            self.assertEqual(self.folds(source), expected)
+
+    def test_classifier_reduction_explains_empty_identities_and_independent_inputs(self):
+        any_nan = self.folds("numpy.any of numpy.isnan")
+        self.assertIn("Test `numpy.isnan` over the whole input", any_nan)
+        self.assertIn("first true result. An empty reduction gives false.", any_nan)
+        self.assertNotIn("Strided lanes", any_nan)
+        all_finite = self.folds("numpy.all axis 0 of numpy.isfinite")
+        self.assertIn("`numpy.all axis 0`", all_finite)
+        self.assertIn("first false result. An empty reduction gives true.", all_finite)
+        self.assertNotIn("Empty Bool inputs", all_finite)
+        self.assertEqual(self.folds("(numpy.any numpy.isnan A) plus (numpy.all axis 0 numpy.isfinite B)"),
+                         "Nested application 1 at `numpy.any`\n" + any_nan +
+                         "Nested application 2 at `numpy.all axis 0`\n" + all_finite)
+        count = self.folds("numpy.count_nonzero axis 0 of numpy.signbit")
+        self.assertIn("Count true results", count)
+        self.assertNotIn("Empty Bool inputs", count)
+
+    def test_classifier_reduction_requires_compatible_verb_and_valence(self):
+        for source in ("numpy.mean of numpy.isfinite", "numpy.any of (numpy.isnan rank 0)",
+                       "numpy.sum of (numpy.isinf and numpy.isnan)", "A (numpy.all of numpy.isnan) B",
+                       "(numpy.count_nonzero of numpy.isinf) rank 1"):
+            with self.subTest(source=source):
+                self.assertIn("No mapped reduction", self.folds(source))
 
     def test_numpy_fold_invalid_phrase_has_no_output(self):
         for source in ("(numpy.sum of square", "(numpy.sum of square) A B",

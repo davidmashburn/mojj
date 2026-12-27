@@ -242,6 +242,24 @@ then takes the square root. The final map before the reduction determines
 whether the plan can handle NaNs safely. The inspector describes a possible
 implementation and leaves the input unknown.
 
+### Count finite values without a mask
+
+```sh
+bin/mojj explain --folds 'numpy.sum axis _1 of (numpy.isinf nor numpy.isnan)'
+```
+
+Read this as “count the finite values in each row” for a matrix. A value
+is finite when it is neither infinite nor NaN. The compiler recognizes
+that test as `numpy.isfinite` and can add one for each match as it reads
+the row. The plan also tells you when the written mask may still be
+needed, such as a strided column traversal.
+
+Try replacing `numpy.sum` with `numpy.any` or `numpy.all`. The inspector
+shows which answer lets the scan stop early and what an empty row gives.
+Use `--recipe` on the classifier alone to inspect its definition. Use
+`--folds` on the composition to see how the two steps can run together.
+Neither command evaluates the input.
+
 ## Continue a sentence on the next line
 
 An open parenthesis gives you a continuation prompt. Close the group and press Enter to evaluate the whole sentence. The same rule works with piped input.
