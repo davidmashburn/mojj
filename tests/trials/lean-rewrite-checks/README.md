@@ -99,3 +99,14 @@ Successful results equal the mathematical signed sum.
 The proof starts with two equal-width bit vectors. The executable SK trial
 separately checks the list representation, translation, evaluator and
 comparison with native Mojj on finite fixtures.
+
+## Binary64 classification
+
+Run `lean FloatPredicates.lean` here. The three definitions use infinity,
+NaN and sign tests. The specifications independently inspect the exponent
+field or compare all 64 bits with the relevant infinity encoding. The
+proofs cover every possible NaN payload and both zero signs. They assume
+a bit-preserving cast and the usual Boolean and integer operations.
+
+The [recipe tests](../../test_recipes.mojo) exercise the parser, input
+validation, array traversal and fused consumers outside this bit model.
