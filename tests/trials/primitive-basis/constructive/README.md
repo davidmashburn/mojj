@@ -109,6 +109,10 @@ over bit selectors. The final carry is discarded to produce 64 result bits.
 Signed overflow occurs exactly when the inputs have equal sign bits and
 the result has the other sign. The input and result sign bits are selected
 by a linear traversal of each bit list. No decoded integer enters addition.
+The [Lean arithmetic model](../../lean-rewrite-checks/CheckedAddition.lean)
+proves the ripple and overflow equations for every pair of Int64 inputs.
+It assumes well-formed bit vectors and leaves the SK translation and
+evaluation to the executable checks below.
 
 `sum` right-folds that checked adder over the encoded atoms, with a successful
 zero as its initial result. This gives zero for the empty vector. Adding

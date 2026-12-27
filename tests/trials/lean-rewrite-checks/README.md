@@ -85,3 +85,17 @@ pairs of 64-bit inputs, assuming negation flips the sign bit and comparisons
 follow the modeled order. It does not verify code generation or broadcasting.
 The [maximum replay](../../numpy/maximum/replay.mojo) checks those operations
 on a 16 by 16 broadcast, including subnormals, signed zeros and signaling NaNs.
+
+## Checked addition
+
+Run `lean CheckedAddition.lean` here to check the arithmetic in the
+[constructive addition trial](../primitive-basis/constructive/arrays.sk).
+Each bit emits a sum and passes a carry to the next higher position. The
+proof relates those two Boolean formulas to Lean's verified ripple adder
+and shows that discarding the final carry gives addition modulo the word
+size. For Int64 the guard rejects exactly the sums outside the signed range.
+Successful results equal the mathematical signed sum.
+
+The proof starts with two equal-width bit vectors. The executable SK trial
+separately checks the list representation, translation, evaluator and
+comparison with native Mojj on finite fixtures.
