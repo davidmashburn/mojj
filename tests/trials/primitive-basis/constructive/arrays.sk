@@ -228,12 +228,13 @@ floatIsposinf atom = and (floatIsinf atom) (not (sign atom))
 floatIsneginf atom = and (floatIsinf atom) (sign atom)
 floatLogicalNot atom = not (or (fractionNonzero atom) (fold or false (floatExponent atom)))
 
-# Classification returns [Bool noun], retaining scalar and arbitrary-rank shape.
+# Classification and transforms share the Float64 gate and retain every axis.
 # Other dtypes are deliberately outside this binary64-only trial's domain.
 isFloatTag tag = and (not (isNil tag)) (isNil (tail tag))
+mapFloatOf resultTag operation tag dims atoms = (isFloatTag tag) (single (noun resultTag dims (map operation atoms))) nil
+mapFloat resultTag operation y = y (mapFloatOf resultTag operation)
 classifyAtom predicate atom = single (predicate atom)
-classifyFloatOf predicate tag dims atoms = (isFloatTag tag) (single (noun (succ one) dims (map (classifyAtom predicate) atoms))) nil
-classifyFloat predicate y = y (classifyFloatOf predicate)
+classifyFloat predicate = mapFloat (succ one) (classifyAtom predicate)
 numpyIsinf = classifyFloat floatIsinf
 numpyIsnan = classifyFloat floatIsnan
 numpySignbit = classifyFloat sign
@@ -241,3 +242,16 @@ numpyIsfinite = classifyFloat floatIsfinite
 numpyIsposinf = classifyFloat floatIsposinf
 numpyIsneginf = classifyFloat floatIsneginf
 numpyLogicalNot = classifyFloat floatLogicalNot
+
+# Rebuild only the sign bit for abs/negative, retaining all NaN payload bits.
+floatWithSign bit atom = append (floatFraction atom) (append (floatExponent atom) (single bit))
+floatAbsolute = floatWithSign false
+floatNegative atom = floatWithSign (not (sign atom)) atom
+# Signed one: 52 false fraction bits, ten true exponent bits, false, then sign.
+floatSignedOne bit = append (take fractionWidth zeros) (append (tail exponentWidth) (cons false (single bit)))
+# Native sign returns each original zero or NaN, and signed one otherwise.
+floatSign atom = (or (floatIsnan atom) (floatLogicalNot atom)) atom (floatSignedOne (sign atom))
+numpyAbsolute = mapFloat one floatAbsolute
+numpyNegative = mapFloat one floatNegative
+numpySign = mapFloat one floatSign
+numpyImag = mapFloat one (K zeros)

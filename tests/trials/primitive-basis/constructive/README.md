@@ -7,7 +7,8 @@ subtraction, negation, decrement, all six signed scalar comparisons, minimum, ma
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
 cumsum/sum/diff/cumprod/prod,
 Bool vector diff/any/all/count_nonzero, and shape-preserving binary64
-isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not. The
+isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not and
+absolute/negative/sign/imag. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -206,14 +207,22 @@ from true, returning Bool scalars with the usual empty identities.
 atom and returns an Int64 scalar. Counts fit for native-sized input vectors.
 All traversals, accumulators, choices and result dimensions are SK terms.
 
-## Binary64 classification from fields
+## Binary64 classification and transforms from fields
 
 `numpyIsinf`, `numpyIsnan`, `numpySignbit`, `numpyIsfinite`,
 `numpyIsposinf`, `numpyIsneginf` and `numpyLogicalNot` accept Float64 nouns
 of any valid shape. Each returns `[Bool noun]`, preserving the original
 dimensions, including scalar shape and every empty axis. Int and Bool
-inputs return `[]`: the native predicates support those dtypes too, but
-this extension deliberately studies binary64 classification.
+inputs return `[]`: the native words support other dtypes too, but
+this extension deliberately studies binary64 fields.
+
+`numpyAbsolute`, `numpyNegative`, `numpySign` and `numpyImag` use the same
+Float64 gate and dimension-preserving `mapFloat`, returning `[Float64 noun]`.
+Their Int and Bool inputs also return `[]`. Absolute clears the sign bit;
+negative toggles it. Both retain every fraction and exponent bit, including
+NaN payloads. Sign returns each original signed zero or NaN unchanged and
+signed one for every other value, including infinities. Imag returns
+positive zero for every atom.
 
 `floatFraction` takes the first 52 low-order bits. `floatExponent` drops
 those bits and takes the next 11. Their widths are constructed from unary
@@ -227,11 +236,17 @@ infinities. Logical NOT requires both fraction and exponent to be zero,
 ignoring the sign. It returns true for both signed zeros, and false for
 every subnormal, normal, infinity and NaN.
 
+`floatWithSign` joins the original fraction and exponent to a selected sign
+bit. `floatSignedOne` constructs 52 false fraction bits, ten true exponent
+bits, one false exponent bit, and the selected sign. `floatSign` selects the
+original atom when `floatIsnan` or `floatLogicalNot` holds; otherwise it
+selects that constructed signed one. Imag reuses the existing 64 false bits.
+
 These are compositions of the existing list, Boolean and shape-preserving
 noun constructors, compiled to closed S/K applications. Field extraction,
-classification and result construction require no host bit tests or
-floating-point arithmetic. The existing one-million-step observation cap
-is unchanged. This does not add native Mojj phrase primitives or establish
+classification, transforms and result construction require no host bit
+tests or floating-point arithmetic. The existing one-million-step observation
+cap is unchanged. This does not add native Mojj phrase primitives or establish
 a usable Float64 arithmetic basis.
 
 ## Checks and limits
@@ -338,10 +353,11 @@ identities and uniqueness checked. Ninety-four additional domain checks reject
 excluded dtype/rank combinations, including scalars and empty matrices;
 those deliberately narrowed exclusions have no native comparison.
 
-The binary64 extension compares 288 distinct nouns against each of the
-seven public `numpy_isinf`, `numpy_isnan`, `numpy_signbit`,
-`numpy_isfinite`, `numpy_isposinf`, `numpy_isneginf` and `numpy_logical_not`
-functions directly: 2,016 comparisons. Its 276 scalar fixtures take both
+The binary64 extension compares 288 distinct nouns against each of seven
+public classifiers (`numpy_isinf`, `numpy_isnan`, `numpy_signbit`,
+`numpy_isfinite`, `numpy_isposinf`, `numpy_isneginf`, `numpy_logical_not`)
+and four transforms (`numpy_absolute`, `numpy_negative`, `numpy_sign`,
+`numpy_imag`) directly: 3,168 comparisons. Its 276 scalar fixtures take both
 signs of 138 magnitude patterns. They include each fraction bit alone as
 a subnormal, each exponent bit alone and omitted from an otherwise full
 exponent, and each fraction bit alone under the all-ones exponent. The
@@ -352,10 +368,11 @@ the smallest normal are included in the bit sweeps. Twelve additional
 shaped fixtures cover singleton vectors/matrices, a mixed sixteen-element
 vector, ranks two through four, and empty axes in leading, middle and
 trailing positions. The largest shaped fixture has sixteen atoms. Exact
-Bool dtype, dimensions and atom bits are compared; the harness checks
-fixture identities and uniqueness. Seventy additional checks reject ten
-Int/Bool nouns across scalar, vector, matrix and empty shapes. These
-deliberately excluded dtypes have no native comparison.
+Bool or Float64 dtype, dimensions and raw atom bits are compared; the harness
+checks fixture identities and uniqueness. The transforms use all the same
+scalar and shaped fixtures, including both zeros and the sampled NaN payloads.
+Another 110 checks reject ten Int/Bool nouns across scalar, vector, matrix
+and empty shapes. These deliberately excluded dtypes have no native comparison.
 
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
@@ -372,8 +389,8 @@ not exhaust it. Product fixtures have at most four elements and stay
 separate from the larger sum/difference sweep because bitwise multiplication
 costs more evaluator steps. The one-million-step observation limit is
 unchanged. Other Int64 vector fixtures have at most eight elements and Bool
-fixtures at most sixteen. General array arithmetic, Float64 arithmetic,
-Bool arithmetic beyond differences and truth reductions, higher-rank
+fixtures at most sixteen. General array arithmetic, Float64 addition and
+multiplication, Bool arithmetic beyond differences and truth reductions, higher-rank
 scans/reductions/differences, explicit axes, `keepdims` and diagnostic text
 remain outside this extension.
 The binary64 definitions accept arbitrary well-formed bit patterns and

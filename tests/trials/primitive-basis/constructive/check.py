@@ -253,8 +253,10 @@ NUMPY_PRODUCT_CASES = (
     (INT_MIN, -1, -1), (INT_MAX, INT_MAX),
     (INT_MAX, INT_MAX, 2),
 )
-FLOAT64_WORDS = ("numpyIsinf", "numpyIsnan", "numpySignbit", "numpyIsfinite",
-                 "numpyIsposinf", "numpyIsneginf", "numpyLogicalNot")
+FLOAT64_CLASSIFIERS = ("numpyIsinf", "numpyIsnan", "numpySignbit", "numpyIsfinite",
+                       "numpyIsposinf", "numpyIsneginf", "numpyLogicalNot")
+FLOAT64_TRANSFORMS = ("numpyAbsolute", "numpyNegative", "numpySign", "numpyImag")
+FLOAT64_WORDS = FLOAT64_CLASSIFIERS + FLOAT64_TRANSFORMS
 # These are unsigned UInt64 serializations of raw IEEE binary64 patterns.
 # Bit 63 retains the Float64 sign; atoms are never converted numerically to Int.
 FLOAT64_SIGN = 1 << 63
@@ -426,7 +428,7 @@ def check_float64(output):
     if seen != expected_cases:
         raise AssertionError(("binary64 coverage", len(seen), len(expected_cases)))
 
-    # Native predicates accept Int and Bool too. Only Float64 is claimed here.
+    # Native words accept other dtypes too. Only Float64 is claimed here.
     excluded = (("Int", [], [INT_MIN & INT_MASK]), ("Int", [1], [INT_MAX]),
                 ("Int", [1, 1], [INT_MASK]), ("Int", [0], []),
                 ("Int", [2, 0, 3], []), ("Bool", [], [1]),
@@ -469,7 +471,7 @@ def main():
     orders, rest = rest.split("numpy-int\n")
     numpy_ints, rest = rest.split("numpy-bool\n")
     numpy_bools, rest = rest.split("numpy-product\n")
-    numpy_products, float64s = rest.split("float64-classifiers\n")
+    numpy_products, float64s = rest.split("float64\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -551,7 +553,8 @@ def main():
         f" {numpy_bool_count} vectors for each of {len(NUMPY_BOOL_WORDS)} NumPy Bool operations,"
         f" {numpy_product_count} vectors for each of {len(NUMPY_PRODUCT_WORDS)} NumPy Int64 product operations,"
         f" {numpy_exclusions} NumPy domain exclusions,"
-        f" {float64_count} nouns for each of {len(FLOAT64_WORDS)} binary64 classifiers,"
+        f" {float64_count} nouns for each of {len(FLOAT64_CLASSIFIERS)} binary64 classifiers"
+        f" and {len(FLOAT64_TRANSFORMS)} transforms,"
         f" {float64_exclusions} binary64 domain exclusions passed"
     )
 
