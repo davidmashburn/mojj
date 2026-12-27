@@ -1,10 +1,10 @@
 """Two-pass variance and standard deviation for owned Float64 nouns."""
 
 from std.collections import List
-from std.math import sqrt
 
 from ._float64 import _rounded_product
 from ._pairwise_sum import _Float64Source, _ListSource
+from .core import Identity, ScalarOp, Sqrt
 from .nouns import Noun
 from .numpy_reductions import _reduce, _Reduction, _source_axis_sum
 
@@ -20,7 +20,7 @@ struct _SquaredDeviations[origin: Origin[mut=False]](_Float64Source):
 
 
 @fieldwise_init
-struct _Variance[root: Bool](_Reduction):
+struct _Variance[Finish: ScalarOp](_Reduction):
     comptime accepts_scalar_axis = False
     var ddof: Int
 
@@ -30,11 +30,7 @@ struct _Variance[root: Bool](_Reduction):
         var divisor = 0
         if self.ddof < extent and self.ddof >= extent - Int.MAX:
             divisor = extent - self.ddof
-        var variance = squared_sum / Float64(divisor)
-        comptime if Self.root:
-            return sqrt(variance)
-        else:
-            return variance
+        return Self.Finish.apply(squared_sum / Float64(divisor))
 
     def scalar(self, value: Float64) -> Float64:
         var deviation = value - value
@@ -51,11 +47,11 @@ def numpy_var(
     y: Noun, axis: Optional[Int] = None, *, ddof: Int = 0, keepdims: Bool = False,
 ) raises -> Noun:
     """Variance over all atoms or one signed axis using an integer ddof."""
-    return _reduce(_Variance[False](ddof), y, axis, keepdims)
+    return _reduce(_Variance[Identity](ddof), y, axis, keepdims)
 
 
 def numpy_std(
     y: Noun, axis: Optional[Int] = None, *, ddof: Int = 0, keepdims: Bool = False,
 ) raises -> Noun:
     """Square root of numpy_var with the same axis and degrees of freedom."""
-    return _reduce(_Variance[True](ddof), y, axis, keepdims)
+    return _reduce(_Variance[Sqrt](ddof), y, axis, keepdims)

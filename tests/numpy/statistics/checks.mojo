@@ -2,7 +2,7 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_raises, assert_true
 
-from mojj import Expr, Noun, numpy_std, numpy_var
+from mojj import Expr, Noun, numpy_sqrt, numpy_std, numpy_var
 from mojj.nouns import shape_size
 from _checks import check, noun
 
@@ -28,6 +28,14 @@ def outputs(
         var s = numpy_std(y, axis, ddof=ddof, keepdims=keep)
         check(name + " var", v, noun(var_bits, shape), exact)
         check(name + " std", s, noun(std_bits, shape), exact)
+        var composed = numpy_sqrt(v)
+        assert_true(composed.same_shape(s))
+        for i in range(s.length()):
+            assert_true(
+                bitcast[DType.uint64](composed.at(i).as_float())
+                == bitcast[DType.uint64](s.at(i).as_float()),
+                name + " sqrt of variance must match std bits",
+            )
 
 
 def contract() raises:

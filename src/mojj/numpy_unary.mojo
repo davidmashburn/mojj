@@ -8,7 +8,7 @@ from std.sys import llvm_intrinsic
 from ._unary_word import _Integral, _UnaryWord
 from ._scientific_names import scientific_name
 from ._verb_base import Verb
-from .core import Add, Compose, ScalarOp, Sqrt
+from .core import Add, Compose, Identity, Negate, ScalarOp, Sqrt, Square
 from .nouns import Noun
 from ._i0 import I0
 from .scipy_special import _WordI0e, _WordI1e, _WordScipyCbrt, _WordScipyLog1p, _WordScipyI0, _WordScipyI1, _WordErf, _WordErfc, _WordExprel, _WordLogExpit, _WordLogit, _WordNdtr, _WordSoftplus
@@ -48,16 +48,6 @@ struct _Sign(ScalarOp):
     @staticmethod
     def describe() -> String:
         return "sign"
-
-
-struct _Square(ScalarOp):
-    @staticmethod
-    def apply(x: Float64) -> Float64:
-        return x * x
-
-    @staticmethod
-    def describe() -> String:
-        return "square"
 
 
 struct _Deg2Rad(ScalarOp):
@@ -158,36 +148,6 @@ struct _Angle(ScalarOp):
         return "angle"
 
 
-struct _Negative(ScalarOp):
-    @staticmethod
-    def apply(x: Float64) -> Float64:
-        return -x
-
-    @staticmethod
-    def describe() -> String:
-        return "negative"
-
-
-struct _Positive(ScalarOp):
-    @staticmethod
-    def apply(x: Float64) -> Float64:
-        return x
-
-    @staticmethod
-    def describe() -> String:
-        return "positive"
-
-
-struct _Real(ScalarOp):
-    @staticmethod
-    def apply(x: Float64) -> Float64:
-        return x
-
-    @staticmethod
-    def describe() -> String:
-        return "real"
-
-
 struct _Imag(ScalarOp):
     comptime _PosZero = bitcast[DType.float64](UInt64(0x0))
 
@@ -212,7 +172,7 @@ struct _Reciprocal(ScalarOp):
 
 # Keep exp(-x) overflow: SciPy returns zero for inputs such as -710.
 comptime _ScipyExpit = Compose[
-    _Reciprocal, Compose[Add[1], Compose[_Libm["exp"], _Negative]]
+    _Reciprocal, Compose[Add[1], Compose[_Libm["exp"], Negate]]
 ]
 
 
@@ -235,10 +195,10 @@ comptime _WordCbrt = _UnaryWord["numpy_cbrt", _Libm["cbrt"]]
 comptime _WordLog2 = _UnaryWord["numpy_log2", _Libm["log2"]]
 comptime _WordLog10 = _UnaryWord["numpy_log10", _Libm["log10"]]
 comptime _WordExp2 = _UnaryWord["numpy_exp2", _Libm["exp2"]]
-comptime _WordSquare = _UnaryWord["numpy_square", _Square, integral=_Integral.SQUARE]
+comptime _WordSquare = _UnaryWord["numpy_square", Square, integral=_Integral.SQUARE]
 comptime _WordReciprocal = _UnaryWord["numpy_reciprocal", _Reciprocal]
-comptime _WordNegative = _UnaryWord["numpy_negative", _Negative, integral=_Integral.NEGATIVE]
-comptime _WordPositive = _UnaryWord["numpy_positive", _Positive, _Integral.INT64_IDENTITY]
+comptime _WordNegative = _UnaryWord["numpy_negative", Negate, integral=_Integral.NEGATIVE]
+comptime _WordPositive = _UnaryWord["numpy_positive", Identity, _Integral.INT64_IDENTITY]
 comptime _WordSinh = _UnaryWord["numpy_sinh", _Libm["sinh"]]
 comptime _WordCosh = _UnaryWord["numpy_cosh", _Libm["cosh"]]
 comptime _WordAsinh = _UnaryWord["numpy_asinh", _Libm["asinh"]]
@@ -255,8 +215,8 @@ comptime _WordSpacing = _UnaryWord["numpy_spacing", _Spacing]
 comptime _WordNanToNum = _UnaryWord["numpy_nan_to_num", _NanToNum, _Integral.IDENTITY]
 comptime _WordAngle = _UnaryWord["numpy_angle", _Angle]
 # On Float64 nouns conjugation shares the real kernel.
-comptime _WordConjugate = _UnaryWord["numpy_conjugate", _Real, _Integral.INT64_IDENTITY]
-comptime _WordReal = _UnaryWord["numpy_real", _Real, _Integral.IDENTITY]
+comptime _WordConjugate = _UnaryWord["numpy_conjugate", Identity, _Integral.INT64_IDENTITY]
+comptime _WordReal = _UnaryWord["numpy_real", Identity, _Integral.IDENTITY]
 comptime _WordImag = _UnaryWord["numpy_imag", _Imag, _Integral.ZERO]
 comptime _WordNumpyI0 = _UnaryWord["numpy_i0", I0]
 
