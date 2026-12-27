@@ -1,0 +1,52 @@
+negativePart is numpy.minimum bind _0.0
+correction is numpy.log1p of numpy.exp of numpy.negative of numpy.absolute
+logSigmoid is negativePart minus correction
+softplus is numpy.negative of logSigmoid of numpy.negative
+addOneInLogSpace is numpy.logaddexp bind 0.0
+
+tails is _1.0e3 _745.0 _710.0 _40.0 _1.0 _1.0e_16 _0.0 0.0 1.0e_16 1.0 40.0 710.0 745.0 1.0e3
+
+source is 0.0
+logSigmoid source
+scipy.special.log_expit source
+
+source is _0.0
+softplus source
+addOneInLogSpace source
+scipy.special.softplus source
+
+source is tails
+logSigmoid source
+scipy.special.log_expit source
+
+source is tails
+softplus source
+addOneInLogSpace source
+scipy.special.softplus source
+
+source is _1.0 1.0 numpy.divide 0.0
+logSigmoid source
+scipy.special.log_expit source
+
+source is _1.0 1.0 numpy.divide 0.0
+softplus source
+addOneInLogSpace source
+scipy.special.softplus source
+
+source is 2 3 reshape _1.0e3 _0.0 1.0e3
+logSigmoid source
+scipy.special.log_expit source
+
+source is 2 3 reshape _1.0e3 _0.0 1.0e3
+softplus source
+addOneInLogSpace source
+scipy.special.softplus source
+
+source is 2 0 reshape 0.0
+logSigmoid source
+scipy.special.log_expit source
+
+source is 2 0 reshape 0.0
+softplus source
+addOneInLogSpace source
+scipy.special.softplus source

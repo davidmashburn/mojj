@@ -147,11 +147,11 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.multiply` | D | trial-linked | Wrapping multiplication leaf for integral products — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.divide` | D | trial-linked | Float64 division leaf for reciprocal and infinity — [float-fields.mojj](float-fields.mojj). |
 | `numpy.maximum` | D | trial-linked | Float64 maximum via negated minimum, with trailing broadcast — [maximum-minimum.mojj](maximum-minimum.mojj). |
-| `numpy.minimum` | D | native-only | Elementwise minimum (Float64). |
+| `numpy.minimum` | D | trial-linked | Leaf selecting the negative part, with a negative-zero bound — [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `numpy.copysign` | D | trial-linked | Float64 sign transfer leaf for magnitude and signed one — [float-fields.mojj](float-fields.mojj). |
 | `numpy.arctan2` | D | native-only | Two-argument arctangent. |
 | `numpy.hypot` | D | native-only | Hypotenuse. |
-| `numpy.logaddexp` | D | native-only | Stable log(exp x + exp y). |
+| `numpy.logaddexp` | D | trial-linked | Leaf adding one in log space — [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `numpy.nextafter` | D | native-only | Next representable float. |
 | `numpy.fmod` | D | native-only | Floating remainder. |
 | `numpy.heaviside` | D | native-only | Heaviside step. |
@@ -167,10 +167,10 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.absolute` | M | trial-linked | Copy a positive sign onto each Float64 atom — [float-fields.mojj](float-fields.mojj). |
 | `numpy.sqrt` | M | native-only | Square root. |
 | `numpy.square` | M | trial-linked | Same monad idea as J `square` on floats — [arithmetic.mojj](arithmetic.mojj). |
-| `numpy.exp` | M | native-only | Exponential. |
+| `numpy.exp` | M | trial-linked | Leaf evaluated only at nonpositive arguments in the correction — [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `numpy.expm1` | M | native-only | exp(x) − 1. |
 | `numpy.log` | M | native-only | Natural log. |
-| `numpy.log1p` | M | native-only | log(1 + x). |
+| `numpy.log1p` | M | trial-linked | Leaf preserving a small positive increment — [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `numpy.log2` | M | native-only | Base-2 log. |
 | `numpy.log10` | M | native-only | Base-10 log. |
 | `numpy.exp2` | M | native-only | 2**x. |
@@ -206,13 +206,13 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.imag` | M | trial-linked | Reshape Float64 zero to the input shape — [float-fields.mojj](float-fields.mojj). |
 | `numpy.i0` | M | native-only | Modified Bessel I0. |
 | `scipy.special.expit` | M | trial-linked | Float64 sigmoid via reciprocal, increment, exp and negation — [scientific-recipes.mojj](scientific-recipes.mojj). |
-| `scipy.special.log_expit` | M | native-only | Log of sigmoid. |
+| `scipy.special.log_expit` | M | trial-linked | Negative part minus a correction shared by both signs — [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `scipy.special.logit` | M | native-only | Log odds. |
 | `scipy.special.erf` | M | native-only | Error function. |
 | `scipy.special.erfc` | M | native-only | Complementary error function. |
 | `scipy.special.ndtr` | M | native-only | Normal CDF. |
 | `scipy.special.exprel` | M | native-only | (exp x − 1) / x. |
-| `scipy.special.softplus` | M | native-only | log(1 + exp x). |
+| `scipy.special.softplus` | M | trial-linked | Reflect log sigmoid or fix the second logaddexp argument at zero — [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `scipy.special.entr` | M | native-only | −x log x entropy term. |
 | `scipy.special.i0` | M | native-only | Unscaled I0. |
 | `scipy.special.i0e` | M | native-only | Scaled I0e. |

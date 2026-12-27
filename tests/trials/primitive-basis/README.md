@@ -6,27 +6,27 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**222** rows — 5 derived, 90 native, 127 trial.
+**222** rows — 5 derived, 84 native, 133 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 90 |
-| `trial` | 127 |
+| `native` | 84 |
+| `trial` | 133 |
 | `open` | 0 |
 
 ### What remains without a linked trial
 
 | Kind of row | Count |
 | --- | ---: |
-| One-argument words | 49 |
-| Two-argument words | 16 |
+| One-argument words | 45 |
+| Two-argument words | 14 |
 | Words with both valences | 0 |
 | Modifiers | 5 |
 | Typed APIs | 19 |
 | Basis-wide topics | 1 |
 
-Of these rows, 65 are words.
+Of these rows, 59 are words.
 
 A linked trial can use
 a word as a leaf or check a single valence. Neither column measures
@@ -200,6 +200,7 @@ metadata, errors and optimized execution against the written phrases.
 | [Centered data](centered.md) | Derive population variance from the mean and squared deviations while preserving the summation order. |
 | [NaN-aware reductions](nan-reductions.md) | Decide when to replace missing values in place and when to remove them. |
 | [Sampled data](sampled.md) | Build total and cumulative integrals from the same panels and form a gradient from neighboring samples. |
+| [Log sigmoid and softplus](log-sigmoid.md) | Add one in log space or share a small correction between two functions. |
 
 Run the [compiled checks](compiled.py) with both `--exact` and
 `--reference` for these files. Each note links to the executable trial
