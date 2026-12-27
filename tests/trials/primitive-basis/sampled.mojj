@@ -1,0 +1,112 @@
+panels is halve of (behead plus curtail)
+totalArea is numpy.sum of panels
+cumulativeArea is numpy.cumsum of panels
+forwardDifference is behead minus curtail
+centeredDifference is halve of ((behead of behead) minus (curtail of curtail))
+sampledGradient is ((head of forwardDifference) append centeredDifference) append (tail of forwardDifference)
+
+source is 0 reshape 0.0
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 1 reshape _0.0
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 2.0 _2.0
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 0.0 1.0 4.0 9.0 16.0
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is _0.0 _0.0
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is _0.0 _0.0 0.0 _0.0
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 129 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 130 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 1.0e308 1.0e308 _1.0e308
+totalArea source
+numpy.trapezoid source
+scipy.integrate.trapezoid source
+
+source is 1 reshape _0.0
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is 2.0 _2.0
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is 0.0 1.0 4.0 9.0 16.0
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is _0.0 _0.0
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is _0.0 _0.0 0.0 _0.0
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is 130 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is 1.0e308 1.0e308 _1.0e308
+cumulativeArea source
+scipy.integrate.cumulative_trapezoid source
+
+source is 3.0 _1.0
+sampledGradient source
+numpy.gradient source
+
+source is 0.0 1.0 4.0 9.0 16.0
+sampledGradient source
+numpy.gradient source
+
+source is _0.0 _0.0
+sampledGradient source
+numpy.gradient source
+
+source is _0.0 _0.0 0.0 _0.0
+sampledGradient source
+numpy.gradient source
+
+source is 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+sampledGradient source
+numpy.gradient source
+
+source is _1.0e308 0.0 1.0e308
+sampledGradient source
+numpy.gradient source
