@@ -62,6 +62,21 @@ class ExplainTest(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout, expected)
 
+    def test_recipe_lookup_for_nested_calls(self):
+        for call, phrase in [
+            ("numpy.any numpy.isnan samples", "numpy.logical_not of numpy.all of numpy.logical_not"),
+            ("numpy.sqrt numpy.var axis _1 samples", "numpy.sqrt of numpy.var axis _1"),
+            ("numpy.logical_not numpy.all axis 0 numpy.logical_not samples",
+             "numpy.logical_not of numpy.all axis 0 of numpy.logical_not"),
+            ("numpy.reciprocal increment numpy.exp numpy.negative samples",
+             "numpy.reciprocal of increment of numpy.exp of numpy.negative"),
+        ]:
+            result = subprocess.run(
+                [CLI, "explain", "--recipe", call],
+                text=True, capture_output=True, check=True, timeout=60,
+            )
+            self.assertIn(f"  {phrase}\n", result.stdout)
+
     def test_recipe_lookup_keeps_arity_and_outer_verb(self):
         for phrase in ["numpy.isinf and numpy.isnan", "numpy.isinf nor numpy.isnan rank 0",
                        "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3",

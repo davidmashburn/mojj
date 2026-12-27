@@ -170,10 +170,15 @@ def explain_folds(var syntax: Syntax) raises:
         print("No mapped sum or mean at the phrase root. A smaller expression may still qualify.")
 
 
-def explain_recipe(syntax: Syntax):
+def explain_recipe(var syntax: Syntax):
     var root = syntax.root
     if syntax.nodes[root].kind == Kind.MONAD:
+        var outer = syntax.nodes[root].a
+        syntax = _lower(syntax^)
         root = syntax.nodes[root].a
+        # A fused mask reduction can still have a named outer definition.
+        if root != outer and _recipe_index(syntax, root) < 0:
+            root = outer
     var node = syntax.nodes[root]
     var matched = _recipe_index(syntax, root)
     comptime for i in range(len(_RECIPES)):
@@ -227,7 +232,7 @@ def main() raises:
             print("verb")
         return
     if len(args) > 1 and args[1] == "--recipe":
-        explain_recipe(syntax)
+        explain_recipe(syntax^)
         return
     if len(args) > 1 and args[1] == "--folds":
         explain_folds(syntax^)

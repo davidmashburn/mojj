@@ -50,6 +50,21 @@ def _recipe_axis(ast: Syntax, index: Int) -> Optional[Int]:
     return None
 
 
+def _collect_stages(pattern: Syntax, index: Int, mut stages: List[Int]):
+    var node = pattern.nodes[index]
+    if node.kind == Kind.COMPOSE:
+        _collect_stages(pattern, node.a, stages)
+        _collect_stages(pattern, node.b, stages)
+    else:
+        stages.append(index)
+
+
+def _recipe_stages(pattern: Syntax) -> List[Int]:
+    var stages = List[Int]()
+    _collect_stages(pattern, pattern.root, stages)
+    return stages^
+
+
 def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool:
     var actual = ast.nodes[index]
     var expected = pattern.nodes[root]
@@ -78,6 +93,52 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     return False
 
 
+def _consume_stages(
+    ast: Syntax, index: Int, pattern: Syntax, stages: List[Int], mut cursor: Int,
+) -> Bool:
+    # Only whole-result composition is associative. Match everything else
+    # structurally, including forks, argument roles and scientific names.
+    if cursor == len(stages):
+        return False
+    var node = ast.nodes[index]
+    if node.kind == Kind.COMPOSE:
+        return (_consume_stages(ast, node.a, pattern, stages, cursor)
+                and _consume_stages(ast, node.b, pattern, stages, cursor))
+    if not _matches_recipe(ast, index, pattern, stages[cursor]):
+        return False
+    cursor += 1
+    return True
+
+
+def _match_calls(ast: Syntax, var call: Int, pattern: Syntax, stages: List[Int]) -> Int:
+    # A nested call can already contain a composed suffix. Every iteration
+    # consumes at least one stage of this fixed recipe, even on shared trees.
+    var cursor = 0
+    while ast.nodes[call].kind == Kind.MONAD:
+        var node = ast.nodes[call]
+        if ast.nodes[node.a].bad_monad or not _consume_stages(ast, node.a, pattern, stages, cursor):
+            return 0
+        if cursor == len(stages):
+            return call
+        call = node.b
+    return 0
+
+
+def _recipe_call_end(ast: Syntax, index: Int) -> Int:
+    """Return the innermost call of a complete recipe, or zero on a miss."""
+    var outer = ast.nodes[ast.nodes[index].a]
+    comptime for i in range(len(_RECIPES)):
+        comptime pattern = parse(String(_RECIPES[i].phrase))
+        comptime stages = _recipe_stages(pattern)
+        comptime if len(stages) > 1:
+            comptime head = pattern.nodes[stages[0]].kind
+            if outer.kind == head or outer.kind == Kind.COMPOSE:
+                var end = _match_calls(ast, index, materialize[pattern](), materialize[stages]())
+                if end:
+                    return end
+    return 0
+
+
 def _recipe_index(ast: Syntax, index: Int) -> Int:
     var node = ast.nodes[index]
     if ast.error or node.bad_monad or node.kind not in (Kind.FORK, Kind.COMPOSE):
@@ -85,8 +146,14 @@ def _recipe_index(ast: Syntax, index: Int) -> Int:
     comptime for i in range(len(_RECIPES)):
         comptime pattern = parse(String(_RECIPES[i].phrase))
         comptime assert pattern.error == ""
-        if _matches_recipe(ast, index, materialize[pattern](), pattern.root):
-            return i
+        comptime stages = _recipe_stages(pattern)
+        comptime size = len(stages)
+        comptime kind = pattern.nodes[pattern.root].kind
+        if node.kind == kind:
+            var cursor = 0
+            if (_consume_stages(ast, index, materialize[pattern](), materialize[stages](), cursor)
+                and cursor == size):
+                return i
     return -1
 
 

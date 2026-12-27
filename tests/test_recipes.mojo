@@ -8,9 +8,10 @@ from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._recipes import _RECIPES, _recipe_index
 from mojj._session import Session
-from mojj._syntax import parse
+from mojj._optimizer import _Syntax
+from mojj._syntax import Kind, parse
 from mojj.strings import _Verb
-from test_reference_expr import compare, compare_session
+from test_reference_expr import compare, compare_session, compare_session_error, same
 from test_composed_folds import compare_error
 
 
@@ -30,6 +31,44 @@ def check_entry[phrase: StringLiteral, i: Int]():
     comptime assert _Verb[phrase, root, False, False].recipe == -1
 
 
+def check_call[source: StringLiteral, recipe: Int]():
+    comptime raw = _Syntax[source, True].ast
+    comptime ast = _Syntax[source, True].lowered
+    comptime assert raw.error == "", raw.error
+    comptime assert raw.nodes[raw.nodes[raw.root].b].kind == Kind.MONAD
+    comptime root = ast.nodes[ast.root]
+    comptime assert _recipe_index(ast, root.a) == recipe
+    comptime assert ast.nodes[root.b].kind == Kind.NAME
+
+
+def check_calls() raises:
+    check_call["numpy.reciprocal increment numpy.exp numpy.negative samples", 3]()
+    check_call["numpy.sqrt numpy.var axis _1 samples", 4]()
+    check_call["numpy.logical_not numpy.all axis 0 numpy.logical_not samples", 5]()
+    check_call["numpy.logical_not numpy.any numpy.logical_not samples", 6]()
+    check_call["numpy.sum axis _1 numpy.logical_not numpy.logical_not samples", 7]()
+    check_call["numpy.sum (numpy.logical_not of numpy.logical_not) samples", 7]()
+    check_call["(numpy.reciprocal of increment) numpy.exp numpy.negative samples", 3]()
+    comptime mask = _Syntax["numpy.sum numpy.isfinite samples", True].lowered
+    comptime assert _composed_truth_kind(mask, mask.nodes[mask.root].a).value() == _Truth.COUNT
+    comptime miss = _Syntax["numpy.sqrt numpy.mean samples", True].lowered
+    comptime assert miss.nodes[miss.nodes[miss.root].b].kind == Kind.MONAD
+    comptime source = "numpy.sqrt numpy.var 2.0 4.0 8.0"
+    assert_equal(jj.Expr[source].describe(), jj.Expr[source, False].describe())
+    same(jj.Expr[source].value(), jj.Expr[source, False].value())
+    var env = Session()
+    compare_session_error["numpy.sqrt numpy.var samples"](env, "undefined name: samples")
+    env.assign("samples", jj.Noun(List[Float64]([1., -2., 3., 0.])).with_shape([2, 2]))
+    compare_session["numpy.reciprocal increment numpy.exp numpy.negative samples"](env)
+    compare_session["numpy.sqrt numpy.var axis _1 samples"](env)
+    compare_session["double numpy.sqrt numpy.var axis 0 samples"](env)
+    compare_session["numpy.logical_not numpy.all axis 0 numpy.logical_not samples"](env)
+    compare_session["numpy.sum axis _1 numpy.logical_not numpy.logical_not samples"](env)
+    compare_session["numpy.sum (numpy.isinf nor numpy.isnan) samples"](env)
+    compare_session["numpy.any numpy.logical_not samples"](env)
+    compare_session["numpy.sum numpy.signbit samples"](env)
+
+
 def check_lookup():
     comptime assert len(_RECIPES) == 8
     check_entry["numpy.isinf nor numpy.isnan", 0]()
@@ -40,6 +79,8 @@ def check_lookup():
     check_entry["numpy.logical_not of numpy.all of numpy.logical_not", 5]()
     check_entry["numpy.logical_not of numpy.any of numpy.logical_not", 6]()
     check_entry["numpy.sum of numpy.logical_not of numpy.logical_not", 7]()
+    comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
+    comptime assert _Verb[associated, jj.Expr[associated].ast.root].recipe == 6
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
@@ -48,6 +89,9 @@ def check_lookup():
         "numpy.logical_not of numpy.all of numpy.isnan",
         "numpy.sum of numpy.logical_not of numpy.signbit",
         "numpy.prod of numpy.logical_not of numpy.logical_not",
+        "numpy.logical_not atop (numpy.any of numpy.logical_not)",
+        "numpy.logical_not of (numpy.any atop numpy.logical_not)",
+        "numpy.logical_not of (numpy.any rank 1) of numpy.logical_not",
         "numpy.isnan nor numpy.isinf",
         "numpy.isinf or numpy.isnan",
         "numpy.isinf and numpy.isnan",
@@ -100,6 +144,7 @@ def truth_recipes(y: jj.Noun) raises:
     compare[ANY](y)
     compare[ALL](y)
     compare[COUNT](y)
+    compare["numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"](y)
     compare[ANY_LAST](y)
     compare[ALL_FIRST](y)
     compare[COUNT_LAST](y)
@@ -109,6 +154,7 @@ def truth_recipes(y: jj.Noun) raises:
 
 def main() raises:
     check_lookup()
+    check_calls()
     var values = List[Float64]()
     var words: List[UInt64] = [
         0, 0x8000000000000000, 1, 0x8000000000000001,

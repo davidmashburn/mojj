@@ -133,7 +133,11 @@ arrays with an explicit axis to retain its size checks.
 The [recipe table](../src/mojj/_recipes.mojo) pairs parsed
 phrases with implementations. Matching compares the operator tree, argument
 roles and leaf names. Spacing and redundant parentheses do not matter.
-There is no cache of input values or answers.
+The compiler also checks consecutive one-argument calls. For example,
+`numpy.sqrt numpy.var axis _1 samples` uses the same entry as
+`(numpy.sqrt of numpy.var axis _1) samples`. It only joins calls that
+match a recipe or another supported optimization. The original parse
+tree still supplies the description. No input values or answers are cached.
 
 | Written phrase | Native word | One-argument domain |
 | --- | --- | --- |

@@ -3,6 +3,8 @@
 from std.collections import List
 
 from ._float64 import _rounded_intermediate, _rounded_product
+from ._recipes import _recipe_call_end
+from ._mapped_numpy_truth import _mapped_truth_kind
 from ._syntax import Kind, Node, Syntax, parse
 from .core import ScalarOp
 from .nouns import Noun
@@ -203,6 +205,14 @@ def _composed(mut ast: Syntax, outer: Int, inner: Int) -> Int:
     return index
 
 
+def _compose_calls(mut ast: Syntax, index: Int, end: Int) -> Int:
+    var call = ast.nodes[index]
+    if index == end:
+        return call.a
+    var tail = _compose_calls(ast, call.b, end)
+    return _composed(ast, call.a, tail)
+
+
 def _lower(var ast: Syntax) -> Syntax:
     # Children precede parents. Introduce ordinary whole-result compositions
     # and forks only for patterns with kernels. Runtime guard misses therefore
@@ -224,6 +234,15 @@ def _lower(var ast: Syntax) -> Syntax:
         else:
             map_heads[i] = Bool(_fold_map(ast, i))
             numpy_heads[i] = _mapped_numpy_producer(ast, i) >= 0
+        if n.kind == Kind.MONAD and ast.nodes[n.b].kind == Kind.MONAD:
+            var end = _recipe_call_end(ast, i)
+            if not end and _mapped_truth_kind(ast, n.a, ast.nodes[n.b].a):
+                end = n.b
+            if end:
+                var input = ast.nodes[end].b
+                var verb = _compose_calls(ast, i, end)
+                ast.nodes[i] = Node(Kind.MONAD, n.position, verb, input)
+                continue
         if n.kind == Kind.DYAD and ast.nodes[n.a].kind == Kind.MINUS:
             var left = ast.nodes[n.b]
             var right = ast.nodes[n.c]

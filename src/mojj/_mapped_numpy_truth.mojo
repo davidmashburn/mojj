@@ -15,18 +15,23 @@ def _composed_truth_kind(ast: Syntax, index: Int) -> Optional[Int]:
     # avoid specializing a separate function on every complete syntax tree.
     var node = ast.nodes[index]
     if node.kind == Kind.COMPOSE:
-        var consumer = ast.nodes[node.a]
-        if (consumer.kind in (Kind.SCIENTIFIC_REDUCTION, Kind.NUMPY_SUM)
-            and (ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE
-                 or _recipe_predicate(_recipe_index(ast, node.b)) >= 0)):
-            # Summing a Boolean classifier widens each result to 0 or 1.
-            if consumer.kind == Kind.NUMPY_SUM:
-                return _Truth.COUNT
-            var name = scientific_name(ast.name_at(consumer.position))
-            comptime for i in range(len(REDUCTIONS)):
-                comptime entry = REDUCTIONS[i]
-                if name == entry.word:
-                    return entry.truth_kind
+        return _mapped_truth_kind(ast, node.a, node.b)
+    return None
+
+
+def _mapped_truth_kind(ast: Syntax, outer: Int, inner: Int) -> Optional[Int]:
+    var consumer = ast.nodes[outer]
+    if (consumer.kind in (Kind.SCIENTIFIC_REDUCTION, Kind.NUMPY_SUM)
+        and (ast.nodes[inner].kind == Kind.SCIENTIFIC_PREDICATE
+             or _recipe_predicate(_recipe_index(ast, inner)) >= 0)):
+        # Summing a Boolean classifier widens each result to 0 or 1.
+        if consumer.kind == Kind.NUMPY_SUM:
+            return _Truth.COUNT
+        var name = scientific_name(ast.name_at(consumer.position))
+        comptime for i in range(len(REDUCTIONS)):
+            comptime entry = REDUCTIONS[i]
+            if name == entry.word:
+                return entry.truth_kind
     return None
 
 
