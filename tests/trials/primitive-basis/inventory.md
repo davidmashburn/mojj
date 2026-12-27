@@ -145,10 +145,10 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.add` | D | trial-linked | Wrapping addition leaf for integral sums — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.subtract` | D | trial-linked | Numeric difference leaf — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.multiply` | D | trial-linked | Wrapping multiplication leaf for integral products — [scan-reductions.mojj](scan-reductions.mojj). |
-| `numpy.divide` | D | native-only | Elementwise divide. |
+| `numpy.divide` | D | trial-linked | Float64 division leaf for reciprocal and infinity — [float-fields.mojj](float-fields.mojj). |
 | `numpy.maximum` | D | trial-linked | Float64 maximum via negated minimum, with trailing broadcast — [maximum-minimum.mojj](maximum-minimum.mojj). |
 | `numpy.minimum` | D | native-only | Elementwise minimum (Float64). |
-| `numpy.copysign` | D | native-only | Copy sign bit. |
+| `numpy.copysign` | D | trial-linked | Float64 sign transfer leaf for magnitude and signed one — [float-fields.mojj](float-fields.mojj). |
 | `numpy.arctan2` | D | native-only | Two-argument arctangent. |
 | `numpy.hypot` | D | native-only | Hypotenuse. |
 | `numpy.logaddexp` | D | native-only | Stable log(exp x + exp y). |
@@ -164,7 +164,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `numpy.absolute` | M | native-only | \|x\| elementwise. |
+| `numpy.absolute` | M | trial-linked | Copy a positive sign onto each Float64 atom — [float-fields.mojj](float-fields.mojj). |
 | `numpy.sqrt` | M | native-only | Square root. |
 | `numpy.square` | M | trial-linked | Same monad idea as J `square` on floats — [arithmetic.mojj](arithmetic.mojj). |
 | `numpy.exp` | M | native-only | Exponential. |
@@ -186,13 +186,13 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.asinh` | M | native-only | Inverse hyperbolic sine. |
 | `numpy.acosh` | M | native-only | Inverse hyperbolic cosine. |
 | `numpy.atanh` | M | native-only | Inverse hyperbolic tangent. |
-| `numpy.sign` | M | native-only | Signum. |
+| `numpy.sign` | M | trial-linked | Select signed one except for NaNs and signed zeros — [float-fields.mojj](float-fields.mojj). |
 | `numpy.floor` | M | native-only | Floor. |
 | `numpy.ceil` | M | native-only | Ceiling. |
 | `numpy.trunc` | M | native-only | Truncate toward zero. |
 | `numpy.rint` | M | native-only | Round to even. |
 | `numpy.cbrt` | M | native-only | Cube root. |
-| `numpy.reciprocal` | M | native-only | 1/x. |
+| `numpy.reciprocal` | M | trial-linked | Divide one by each Float64 atom — [float-fields.mojj](float-fields.mojj). |
 | `numpy.negative` | M | trial-linked | Negate on Float64 and representable Int64 results — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.positive` | M | trial-linked | Identity on Float64 and Int64 — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.deg2rad` | M | native-only | Degrees to radians. |
@@ -200,10 +200,10 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.sinc` | M | native-only | Normalized sinc. |
 | `numpy.spacing` | M | native-only | Distance to next float. |
 | `numpy.nan_to_num` | M | native-only | Replace NaN/inf per NumPy rules. |
-| `numpy.angle` | M | native-only | Complex angle (real-only storage today). |
+| `numpy.angle` | M | trial-linked | Multiply the sign bit by π and pass through NaNs — [float-fields.mojj](float-fields.mojj). |
 | `numpy.conjugate` | M | trial-linked | Identity on Float64 and Int64 — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.real` | M | trial-linked | Identity on Bool, Int64 and Float64 — [shared-scalars.mojj](shared-scalars.mojj). |
-| `numpy.imag` | M | native-only | Imaginary part (zero for real storage). |
+| `numpy.imag` | M | trial-linked | Reshape Float64 zero to the input shape — [float-fields.mojj](float-fields.mojj). |
 | `numpy.i0` | M | native-only | Modified Bessel I0. |
 | `scipy.special.expit` | M | trial-linked | Float64 sigmoid via reciprocal, increment, exp and negation — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `scipy.special.log_expit` | M | native-only | Log of sigmoid. |
@@ -226,23 +226,23 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
 | `numpy.sum` | M | trial-linked | Wrapping whole-array sums of Int64 and Bool — [scan-reductions.mojj](scan-reductions.mojj). |
-| `numpy.mean` | M | native-only | Mean reduction. |
+| `numpy.mean` | M | trial-linked | Whole Float64 sum over atom count with an empty-input guard — [centered.mojj](centered.mojj). |
 | `numpy.prod` | M | trial-linked | Wrapping integral products and left-ordered Float64 products — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.diff` | M | trial-linked | Last-axis numeric differences and Bool changes — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.cumsum` | M | trial-linked | Flattened prefix sums with dtype-specific order — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.cumprod` | M | trial-linked | Flattened prefix products with dtype-specific order — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.min` | M | trial-linked | Float64 minimum leaf for range — [scan-reductions.mojj](scan-reductions.mojj). |
 | `numpy.max` | M | trial-linked | Float64 maximum leaf for range — [scan-reductions.mojj](scan-reductions.mojj). |
-| `numpy.var` | M | native-only | Variance (two-pass). |
+| `numpy.var` | M | trial-linked | Average squared deviations from the whole-array Float64 mean — [centered.mojj](centered.mojj). |
 | `numpy.std` | M | trial-linked | Square root of variance with the same axis — [shared-scalars.mojj](shared-scalars.mojj). |
-| `numpy.nanmin` | M | native-only | Min skipping NaN. |
-| `numpy.nanmax` | M | native-only | Max skipping NaN. |
-| `numpy.nansum` | M | native-only | Sum with NaN → 0. |
-| `numpy.nanmean` | M | native-only | Mean over non-NaN count. |
-| `numpy.nanprod` | M | native-only | Product skipping NaN. |
+| `numpy.nanmin` | M | trial-linked | Minimum after filtering NaNs unless all atoms are NaN — [nan-reductions.mojj](nan-reductions.mojj). |
+| `numpy.nanmax` | M | trial-linked | Maximum after filtering NaNs unless all atoms are NaN — [nan-reductions.mojj](nan-reductions.mojj). |
+| `numpy.nansum` | M | trial-linked | Replace NaNs with zero before a whole Float64 sum — [nan-reductions.mojj](nan-reductions.mojj). |
+| `numpy.nanmean` | M | trial-linked | Divide the NaN-aware sum by the valid count, selecting NaN for zero count — [nan-reductions.mojj](nan-reductions.mojj). |
+| `numpy.nanprod` | M | trial-linked | Replace NaNs with one before a whole Float64 product — [nan-reductions.mojj](nan-reductions.mojj). |
 | `numpy.ptp` | M | trial-linked | Whole-array Float64 maximum minus minimum — [scan-reductions.mojj](scan-reductions.mojj). |
-| `numpy.argmin` | M | native-only | Index of minimum. |
-| `numpy.argmax` | M | native-only | Index of maximum. |
+| `numpy.argmin` | M | trial-linked | First ascending index, selecting the first NaN when present — [order-reductions.mojj](order-reductions.mojj). |
+| `numpy.argmax` | M | trial-linked | Last stable index in reversed order mapped back to the first maximum — [order-reductions.mojj](order-reductions.mojj). |
 | `numpy.any` | M | trial-linked | Negate all of the negated atoms — [truth-reductions.mojj](truth-reductions.mojj). |
 | `numpy.all` | M | trial-linked | Negate any of the negated atoms — [truth-reductions.mojj](truth-reductions.mojj). |
 | `numpy.count_nonzero` | M | trial-linked | Sum the twice-negated atoms — [truth-reductions.mojj](truth-reductions.mojj). |
@@ -253,9 +253,9 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
 | `numpy.isfinite` | M | trial-linked | `numpy.isinf nor numpy.isnan` — [scientific-recipes.mojj](scientific-recipes.mojj). |
-| `numpy.isinf` | M | native-only | Infinity test mask. |
-| `numpy.isnan` | M | native-only | NaN test mask. |
-| `numpy.signbit` | M | native-only | Sign bit mask. |
+| `numpy.isinf` | M | trial-linked | Compare magnitude with positive infinity — [float-fields.mojj](float-fields.mojj). |
+| `numpy.isnan` | M | trial-linked | Compare each atom with itself for inequality — [float-fields.mojj](float-fields.mojj). |
+| `numpy.signbit` | M | trial-linked | Compare a signed one with zero — [float-fields.mojj](float-fields.mojj). |
 | `numpy.isposinf` | M | trial-linked | `numpy.isinf and (numpy.logical_not of numpy.signbit)` — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `numpy.isneginf` | M | trial-linked | `numpy.isinf and numpy.signbit` — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `numpy.logical_not` | M | trial-linked | Leaf for truth conversion and negation — [truth-reductions.mojj](truth-reductions.mojj). |
@@ -275,8 +275,8 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `numpy.sort` | M | native-only | Stable ascending sort. |
-| `numpy.argsort` | M | native-only | Stable sort indices. |
+| `numpy.sort` | M | trial-linked | Gather each vector in stable index order — [order-reductions.mojj](order-reductions.mojj). |
+| `numpy.argsort` | M | trial-linked | Stable ordering leaf for sort and extremum indices — [order-reductions.mojj](order-reductions.mojj). |
 | `numpy.take` | D | trial-linked | Flat gather — [reindex.mojo](reindex.mojo). |
 | `numpy.take_along_axis` | D | trial-linked | Equal row counts, last axis — [take-along-rows.mojj](take-along-rows.mojj). |
 | `numpy.searchsorted` | D | native-only | Binary search insertion indices. |
@@ -287,7 +287,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | --- | --- | --- | --- |
 | `numpy.convolve` | D | native-only | 1-D full convolution. |
 | `numpy.correlate` | D | native-only | 1-D correlation (valid default). |
-| `numpy.gradient` | M | native-only | 1-D derivative samples. |
+| `numpy.gradient` | M | trial-linked | One-sided edge differences and centered interior differences — [sampled.mojj](sampled.mojj). |
 | `numpy_interp` | API | native-only | 1-D linear interpolation (typed). |
 | `numpy_where` | API | native-only | Ternary select (typed). |
 | `numpy_concatenate` | API | native-only | Join along axis (typed). |
@@ -297,9 +297,9 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `numpy.trapezoid` | M | native-only | Trapezoidal integral along axis. |
-| `scipy.integrate.trapezoid` | M | native-only | Same kernel as `numpy.trapezoid`. |
-| `scipy.integrate.cumulative_trapezoid` | M | native-only | Cumulative trapezoid. |
+| `numpy.trapezoid` | M | trial-linked | Pairwise sum of adjacent panel areas — [sampled.mojj](sampled.mojj). |
+| `scipy.integrate.trapezoid` | M | trial-linked | Same unit-spaced panels as numpy.trapezoid — [sampled.mojj](sampled.mojj). |
+| `scipy.integrate.cumulative_trapezoid` | M | trial-linked | Cumulative sum of adjacent panel areas — [sampled.mojj](sampled.mojj). |
 | `scipy.integrate.simpson` | M | native-only | Simpson rule on uniform grid. |
 | `scipy.special.logsumexp` | M | native-only | Log-sum-exp reduction. |
 | `scipy.special.softmax` | M | native-only | Softmax probabilities. |

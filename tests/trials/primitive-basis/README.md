@@ -6,27 +6,27 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**222** rows — 5 derived, 115 native, 102 trial.
+**222** rows — 5 derived, 90 native, 127 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 115 |
-| `trial` | 102 |
+| `native` | 90 |
+| `trial` | 127 |
 | `open` | 0 |
 
 ### What remains without a linked trial
 
 | Kind of row | Count |
 | --- | ---: |
-| One-argument words | 72 |
-| Two-argument words | 18 |
+| One-argument words | 49 |
+| Two-argument words | 16 |
 | Words with both valences | 0 |
 | Modifiers | 5 |
 | Typed APIs | 19 |
 | Basis-wide topics | 1 |
 
-Of these rows, 90 are words.
+Of these rows, 65 are words.
 
 A linked trial can use
 a word as a leaf or check a single valence. Neither column measures
@@ -190,6 +190,20 @@ includes signed axes, empty lanes, signed zero, NaNs and infinities.
 [Lean](../lean-rewrite-checks/TruthReductions.lean) checks the lane
 identities. [Mojo](../../test_recipes.mojo) checks the actual noun
 metadata, errors and optimized execution against the written phrases.
+
+## Ordering, Float64 and numerical methods
+
+| Start with | See how to |
+| --- | --- |
+| [Ordering](order-reductions.md) | Sort by gathering in stable index order and break ties at the first occurrence, including NaNs. |
+| [Float64 fields](float-fields.md) | Recover the sign of negative zero, identify infinities and NaNs, and construct sign and angle. |
+| [Centered data](centered.md) | Derive population variance from the mean and squared deviations while preserving the summation order. |
+| [NaN-aware reductions](nan-reductions.md) | Decide when to replace missing values in place and when to remove them. |
+| [Sampled data](sampled.md) | Build total and cumulative integrals from the same panels and form a gradient from neighboring samples. |
+
+Run the [compiled checks](compiled.py) with both `--exact` and
+`--reference` for these files. Each note links to the executable trial
+and states its input domain.
 
 ## Scientific recipes and maximum
 
