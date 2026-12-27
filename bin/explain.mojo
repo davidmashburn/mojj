@@ -1,6 +1,7 @@
 """Explain written source ranges or inspect a static mapped-fold candidate."""
 from std.collections import List
 from std.sys import argv, exit, stderr
+from mojj._recipes import _RECIPES, _recipe_index
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
@@ -133,7 +134,6 @@ def explain_applications(syntax: Syntax, index: Int, mut shown: List[Int]) raise
     if not call and index != syntax.root:
         return
     var plan = application_fold(syntax, index)
-    var verb = applied.a if call else index
     if plan.input != _FoldPlan.NONE:
         # Report the outermost match on each independent noun branch once.
         for previous in shown:
@@ -170,6 +170,29 @@ def explain_folds(var syntax: Syntax) raises:
         print("No mapped sum or mean at the phrase root. A smaller expression may still qualify.")
 
 
+def explain_recipe(syntax: Syntax):
+    var root = syntax.root
+    if syntax.nodes[root].kind == Kind.MONAD:
+        root = syntax.nodes[root].a
+    var node = syntax.nodes[root]
+    var matched = _recipe_index(syntax, root)
+    comptime for i in range(len(_RECIPES)):
+        comptime entry = _RECIPES[i]
+        if matched == i or (
+            node.kind in (Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY)
+            and syntax.name_at(node.position) == entry.word
+        ):
+            print(String(entry.word) + " can evaluate")
+            print("  " + String(entry.phrase))
+            comptime if entry.float_only:
+                print("  One Float64 argument. The phrase keeps its own errors on other inputs.")
+            else:
+                print("  One Bool, Int64 or Float64 argument.")
+            print("  No input was evaluated.")
+            return
+    print("No checked recipe for this verb or outer call.")
+
+
 def main() raises:
     var source: String
     with open("/dev/stdin", "r") as stream:
@@ -190,6 +213,9 @@ def main() raises:
             if args[2] != args[3]:
                 validate_name(args[3])
             print("verb")
+        return
+    if len(args) > 1 and args[1] == "--recipe":
+        explain_recipe(syntax)
         return
     if len(args) > 1 and args[1] == "--folds":
         explain_folds(syntax^)

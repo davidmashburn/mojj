@@ -1,0 +1,121 @@
+"""Compare checked monadic recipes with their full, unoptimized trees."""
+
+from std.collections import List
+from std.memory import bitcast
+from std.testing import assert_equal
+import mojj as jj
+from mojj._mapped_numpy_truth import _composed_truth_kind
+from mojj._recipes import _RECIPES, _recipe_index
+from mojj._session import Session
+from mojj._syntax import parse
+from mojj.strings import _Verb
+from test_reference_expr import compare, compare_session
+from test_composed_folds import compare_error
+
+
+comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
+
+
+def classifiers(y: jj.Noun) raises:
+    compare["numpy.isinf nor numpy.isnan"](y)
+    compare["numpy.isinf and numpy.signbit"](y)
+    compare["numpy.isinf and (numpy.logical_not of numpy.signbit)"](y)
+
+
+def check_entry[phrase: StringLiteral, i: Int]():
+    comptime root = jj.Expr[phrase].ast.root
+    comptime assert _RECIPES[i].phrase == phrase
+    comptime assert _Verb[phrase, root].recipe == i
+    comptime assert _Verb[phrase, root, False, False].recipe == -1
+
+
+def check_lookup():
+    comptime assert len(_RECIPES) == 4
+    check_entry["numpy.isinf nor numpy.isnan", 0]()
+    check_entry["numpy.isinf and numpy.signbit", 1]()
+    check_entry["numpy.isinf and (numpy.logical_not of numpy.signbit)", 2]()
+    check_entry[SIGMOID, 3]()
+    comptime other = List[String]([
+        "numpy.isnan nor numpy.isinf",
+        "numpy.isinf or numpy.isnan",
+        "numpy.isinf and numpy.isnan",
+        "numpy.isinf and (numpy.logical_not of numpy.isnan)",
+        "numpy.reciprocal of decrement of numpy.exp of numpy.negative",
+        "numpy.reciprocal of increment of numpy.exp of numpy.absolute",
+        "(numpy.isinf nor numpy.isnan) rank 0",
+        "numpy.isfinite",
+    ])
+    comptime for i in range(len(other)):
+        comptime syntax = parse(other[i])
+        comptime assert syntax.error == ""
+        comptime assert _recipe_index(syntax, syntax.root) == -1
+    comptime nested = "numpy.any of ((numpy.isinf)  nor numpy.isnan)"
+    comptime root = jj.Expr[nested].ast.root
+    comptime assert _composed_truth_kind(jj.Expr[nested].ast, root)
+    comptime assert _Verb[nested, root].B.recipe == 0
+    comptime assert _Verb[nested, root, False, False].B.recipe == -1
+    comptime sigmoid = parse("numpy.any of (" + String(SIGMOID) + ")")
+    comptime assert sigmoid.error == ""
+    comptime assert not _composed_truth_kind(sigmoid, sigmoid.root)
+
+
+def main() raises:
+    check_lookup()
+    var values = List[Float64]()
+    var words: List[UInt64] = [
+        0, 0x8000000000000000, 1, 0x8000000000000001,
+        0x7ff0000000000000, 0xfff0000000000000,
+        0x7ff80000000000aa, 0xfff80000000000bb,
+        0x7ff00000000000cc, 0xfff00000000000dd,
+    ]
+    for bits in words:
+        values.append(bitcast[DType.float64](bits))
+    values.extend([-710., -1., 1., 710.])
+    var data = jj.Noun(values^)
+    var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])
+    for y in [data.copy(), data.with_shape([2, 7]), empty^]:
+        classifiers(y)
+        compare[SIGMOID](y)
+        compare["numpy.any of ((numpy.isinf)  nor numpy.isnan)"](y)
+    for i in range(data.length()):
+        classifiers(data.at(i))
+        compare[SIGMOID](data.at(i))
+
+    for y in [data.with_shape([2, 7]), jj.Noun(List[Int]([0, -1])).with_shape([1, 2]),
+              jj.Noun(List[Bool]()).with_shape([2, 0])]:
+        compare["numpy.count_nonzero axis _1 of (numpy.isinf and numpy.signbit)"](y)
+        compare["numpy.all axis 0 of (numpy.isinf and (numpy.logical_not of numpy.signbit))"](y)
+        compare_error["numpy.any axis 2 of (numpy.isinf nor numpy.isnan)", False](y, y)
+
+    compare["(numpy.isinf nor numpy.isnan) rank 0"](data.with_shape([2, 7]))
+    compare["(numpy.isinf and numpy.signbit) rank 1"](data.with_shape([2, 7]))
+    var env = Session()
+    for y in [
+        data.copy(), data.with_shape([7, 2]), jj.Noun(List[Float64]()).with_shape([2, 0]),
+        jj.Noun(List[Int]([Int.MIN, -1, 0, Int.MAX])),
+        jj.Noun(List[Bool]([False, True])), jj.Noun(List[Int]()),
+        jj.Noun(List[Bool]()), jj.Noun(True), jj.Noun(1),
+    ]:
+        classifiers(y)
+        env.assign("samples", y.copy())
+        compare_session["(numpy.isinf nor numpy.isnan) samples"](env)
+        if not y.is_float64():
+            compare_error[SIGMOID, False](y, y)
+    data.rank = 4
+    compare_error[SIGMOID, False](data, data)
+    var foreign = jj.Noun(True)
+    foreign.float_values.append(2.)
+    var scalar = jj.Noun(5.)
+    scalar.float_values.append(0.)
+    var negative = jj.Noun(List[Bool]()).with_shape([3, 0])
+    negative._dimensions[0] = -1
+    for bad in [
+        data^, foreign^, scalar^, negative^,
+        jj.Noun(-1).with_shape(List[Int](length=65, fill=1)),
+        jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1]),
+    ]:
+        compare_error["numpy.isinf nor numpy.isnan", False](bad, bad)
+        compare_error["numpy.isinf and numpy.signbit", False](bad, bad)
+        compare_error["numpy.isinf and (numpy.logical_not of numpy.signbit)", False](bad, bad)
+        compare_error["numpy.any of (numpy.isinf nor numpy.isnan)", False](bad, bad)
+    print("Checked monadic recipes agree with the written trees.")

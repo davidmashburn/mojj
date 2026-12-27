@@ -27,6 +27,7 @@ class ExplainTest(unittest.TestCase):
             (["sum of square"], "expected a verb name"),
             (["square"], "no authored verb definition"),
             (["--folds", "sum"], "not allowed"),
+            (["--recipe", "sum"], "not allowed"),
             (["--html", "sum"], "not allowed"),
         ]:
             result = subprocess.run(
@@ -36,6 +37,29 @@ class ExplainTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(result.stdout, "")
             self.assertIn(message, result.stderr)
+
+    def test_recipe_lookup_in_both_directions(self):
+        for name, phrase, domain in [
+            ("numpy.isfinite", "numpy.isinf nor numpy.isnan", "One Bool, Int64 or Float64 argument."),
+            ("scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
+        ]:
+            expected = f"{name} can evaluate\n  {phrase}\n  {domain}\n  No input was evaluated.\n"
+            for args, source in [([name], None), (["--stdin"], phrase), ([f"({phrase}) samples"], None)]:
+                result = subprocess.run(
+                    [CLI, "explain", "--recipe", *args], input=source,
+                    text=True, capture_output=True, check=True, timeout=60,
+                )
+                self.assertEqual(result.stdout, expected)
+
+    def test_recipe_lookup_keeps_arity_and_outer_verb(self):
+        for phrase in ["numpy.isinf and numpy.isnan", "numpy.isinf nor numpy.isnan rank 0",
+                       "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3"]:
+            result = subprocess.run(
+                [CLI, "explain", "--recipe", phrase],
+                text=True, capture_output=True, check=True, timeout=60,
+            )
+            self.assertEqual(result.stdout, "No checked recipe for this verb or outer call.\n")
 
     def folds(self, source):
         return subprocess.run(

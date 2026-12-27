@@ -8,6 +8,7 @@ from ._optimizer import (
 )
 from ._mapped_numpy_sum import _mapped_numpy_sum
 from ._mapped_numpy_truth import _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis
+from ._recipes import _RECIPES, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_index
 from ._vector_region import _VectorRegion
@@ -135,6 +136,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
     comptime ast = (_Syntax[Self.source, Self.session].lowered if Self.optimize
                     else _Syntax[Self.source, Self.session].ast)
     comptime current = Self.ast.nodes[Self.node]
+    comptime recipe = _recipe_index(Self.ast, Self.node) if Self.optimize else -1
     comptime fold = _fold_plan(Self.ast, Self.node) if Self.optimize else _FoldPlan()
     comptime adjacent_terms = _adjacent_terms(Self.ast, Self.node)
     comptime Region = _VectorRegion[Self.source, Self.node, Self.session]
@@ -291,6 +293,17 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
         comptime ast = Self.ast
         comptime if not Self.optimize:
             return Self._generic_monad(y)
+        elif Self.recipe >= 0:
+            comptime entry = _RECIPES[Self.recipe]
+            comptime predicate = _recipe_predicate(Self.recipe)
+            comptime if predicate >= 0:
+                return _PredicateWord[PREDICATES[predicate]].monad(y)
+            else:
+                comptime unary = UnaryRegistry.index(scientific_name(String(entry.word)))
+                comptime assert unary >= 0 and entry.float_only
+                if y.is_float64():
+                    return UnaryRegistry.words[unary].monad(y)
+                return Self._generic_monad(y)
         elif n.kind == Kind.REFLEX and _fold_map(ast, Self.node):
             # Checked integers must keep the dyad's overflow diagnostic.
             # Leave incomplete shape metadata to the original agreement check.
@@ -322,7 +335,9 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                 return Suffix[Insert[Plus]].monad(y)
         elif _composed_truth_kind(ast, Self.node):
             comptime kind = _composed_truth_kind(ast, Self.node).value()
-            comptime predicate = PREDICATES[Self.B.predicate].classifier
+            comptime producer = (_recipe_predicate(Self.B.recipe)
+                                 if Self.B.recipe >= 0 else Self.B.predicate)
+            comptime predicate = PREDICATES[producer].classifier
             comptime consumer = Self.A
             comptime if consumer.has_axis:
                 if _supports_truth_axis[predicate](y, consumer.axis):

@@ -2,6 +2,7 @@
 
 from std.collections import List
 from ._axis_reductions import REDUCTIONS
+from ._recipes import _recipe_index, _recipe_predicate
 from ._scientific_names import scientific_name
 from ._syntax import Kind, Syntax
 from .nouns import Noun
@@ -16,7 +17,8 @@ def _composed_truth_kind(ast: Syntax, index: Int) -> Optional[Int]:
     if node.kind == Kind.COMPOSE:
         var consumer = ast.nodes[node.a]
         if (consumer.kind == Kind.SCIENTIFIC_REDUCTION
-            and ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE):
+            and (ast.nodes[node.b].kind == Kind.SCIENTIFIC_PREDICATE
+                 or _recipe_predicate(_recipe_index(ast, node.b)) >= 0)):
             var name = scientific_name(ast.name_at(consumer.position))
             comptime for i in range(len(REDUCTIONS)):
                 comptime entry = REDUCTIONS[i]

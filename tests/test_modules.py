@@ -274,6 +274,23 @@ stats.fourSteps 2
         self.assertIn("modifier stats.twice f is f of f", result.stdout)
         self.assertEqual(result.stdout.splitlines()[-1], "6")
 
+    def test_recipe_uses_the_bound_definition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "stats.mojj").write_text("finite is numpy.isinf nor numpy.isnan\n")
+            result = self.run_program(directory, """import stats
+measure is stats.finite
+:explain --recipe measure
+measure is numpy.isinf and numpy.signbit
+:explain --recipe measure
+:explain --recipe stats.finite
+""")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([line for line in result.stdout.splitlines() if line.endswith(" can evaluate")], [
+            "numpy.isfinite can evaluate",
+            "numpy.isneginf can evaluate",
+            "numpy.isfinite can evaluate",
+        ])
+
     def test_explain_fold_uses_the_bound_definition(self):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "stats.mojj").write_text("energy is sum of (times reflex)\n")

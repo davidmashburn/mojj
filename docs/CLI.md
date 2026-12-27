@@ -152,6 +152,33 @@ each displayed phrase with that tree, including argument roles and error
 targets. A word like `square` has no entry here. Its integer overflow
 message differs from the one for `times reflex`.
 
+### Find a checked implementation
+
+A recipe pairs a written phrase with a native word that can evaluate it on
+specified inputs. Look it up in either direction.
+
+```console
+$ bin/mojj explain --recipe 'numpy.isinf nor numpy.isnan'
+numpy.isfinite can evaluate
+  numpy.isinf nor numpy.isnan
+  One Bool, Int64 or Float64 argument.
+  No input was evaluated.
+$ bin/mojj explain --recipe scipy.special.expit
+scipy.special.expit can evaluate
+  numpy.reciprocal of increment of numpy.exp of numpy.negative
+  One Float64 argument. The phrase keeps its own errors on other inputs.
+  No input was evaluated.
+```
+
+In a session, try `finite is numpy.isinf nor numpy.isnan` followed by
+`:explain --recipe finite`. The session expands the saved definition first.
+Inspection looks at the outer verb or its one-argument call. A larger phrase
+may contain a recipe even when the outer verb has none.
+
+Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE-BASIS.md#checked-implementations-of-point-free-phrases)
+describes a substitution for a particular call. It leaves the phrase's
+printed form, rank and two-argument behavior intact.
+
 ### Inspect a mapped sum or mean
 
 ```sh
