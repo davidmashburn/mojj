@@ -202,3 +202,61 @@ for revision in "$before" "$after"; do
 done
 diff -u "$work/$before/probe.csv" "$work/$after/probe.csv"
 ```
+
+## Ordered maps before NumPy reductions
+
+The [paired benchmark](pairwise.mojo) compares `d5a2666` and `becc4d1` on
+an Apple M4 with Mojo 1.1.0 and contraction disabled. These are nanoseconds
+per public `Expr.monad` call with 65,536 Float64 values. A ratio above one
+favors the new evaluator. The range shows the five paired ratios.
+
+| Phrase or input | Before | After | Before / after | Range |
+| --- | ---: | ---: | ---: | ---: |
+| `sqrt of numpy.mean of square of halve` | 750,882 | 20,993 | 35.77 | 30.65–35.79 |
+| `numpy.sum of square of double` | 35,000 | 18,843 | 1.86 | 1.48–1.86 |
+| `numpy.sum of numpy.absolute of divide` | 48,314 | 20,500 | 2.36 | 1.88–2.36 |
+| `numpy.sum of square` (existing fast path) | 14,020 | 12,665 | 1.11 | 0.88–1.14 |
+| Square of double with conflicting NaNs | 127,824 | 132,353 | 0.97 | 0.81–0.97 |
+
+The first three improved in every round. The last case was slower in every
+round. When NaNs disagree the evaluator must replay the original computation
+to preserve the selected bits. The unchanged control varied in both
+directions. Other compilations were running on the same machine, so treat
+small differences and the precise ratios cautiously.
+
+Each process measures nine batches per phrase and size after calibration.
+Calls vary both endpoints through 17 input pairs and consume the result.
+The timings include those input writes. Each column reports the median of
+five process medians. Process order alternates each round. The checker
+compares all 255 result keys (5 cases × 3 lengths × 17 variants) in every
+process, including the NaN bits, and checks for missing or duplicate samples.
+Agreement between these revisions is a regression check. The
+[reference tests](../../test_composed_folds.mojo) separately compare
+optimized execution with the written expressions.
+
+Run `python3 tests/perf/phrase-optimizer/pairwise.py` to check the
+[recorded samples](pairwise.csv.gz) and print all three lengths. The CSV
+rows start with revision, round, record type, case and length. A bits row
+ends with variant and unsigned bits. A time row ends with block, repetitions
+and nanoseconds per call. To repeat the measurement from the repository root
+in Bash, use a fresh directory and the pinned Pixi environment.
+
+```bash
+set -e
+work="$(mktemp -d)"
+bench=tests/perf/phrase-optimizer
+for rev in d5a2666 becc4d1; do
+  mkdir "$work/$rev"
+  git archive "$rev" src | tar -x -C "$work/$rev"
+  pixi run mojo build --fp-mode contract=off -I "$work/$rev/src" \
+    "$bench/pairwise.mojo" -o "$work/$rev/bench"
+done
+for run in 0 1 2 3 4; do
+  revs=(d5a2666 becc4d1)
+  if ((run % 2)); then revs=(becc4d1 d5a2666); fi
+  for rev in "${revs[@]}"; do
+    "$work/$rev/bench" > "$work/$rev/$run.csv"
+  done
+done
+python3 "$bench/pairwise.py" "$work"
+```
