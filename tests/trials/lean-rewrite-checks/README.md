@@ -163,6 +163,13 @@ zero and all-ones fields. A separate take/drop decomposition proves the
 identity, so the final theorem covers every `BitVec 64`, including all
 quiet and signaling NaN payloads, subnormals and both signs of zero.
 
+The same construction proves four transformations for every encoding.
+Absolute clears the sign bit, negative toggles it and the imaginary
+part is positive zero. Sign keeps each zero or NaN unchanged, including
+its sign and payload. Otherwise it builds one with the original sign.
+A separate length theorem ensures each result has exactly 64 digits,
+so decoding cannot hide an extra or missing bit.
+
 `logical_not` matches the sign-cleared nonzero test in
 [`numpy_truth.mojo`](../../../src/mojj/numpy_truth.mojo). Only bundled `Std`
 is used; the printed axiom reports contain the standard logical axioms

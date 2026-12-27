@@ -3,7 +3,10 @@ import Std
 /-!
 Universal binary64 bit model of the classification recipes in
 `src/mojj/numpy_predicates.mojo`, `src/mojj/_recipes.mojo`, and the seven
-bit-list classifiers in `primitive-basis/constructive/arrays.sk`.
+bit-list classifiers and four binary64 transforms in
+`primitive-basis/constructive/arrays.sk`. The transform specifications model
+`numpy_unary.mojo` and `core.mojo`. They assume abs clears the sign bit,
+negation flips it, and ordered comparisons with NaNs are false.
 
 Every `BitVec 64` is admitted, including signed zeros, subnormals, infinities,
 and every quiet/signaling NaN payload. The model assumes Mojo's Float64 bitcast
@@ -88,6 +91,54 @@ theorem negative_infinity_recipe_correct (bits : Bits) :
 
 -- `numpy_truth.mojo` tests the same sign-cleared payload for nonzero.
 def logicalNot (bits : Bits) : Bool := !(magnitude bits != 0)
+
+-- Native bit specifications for the transform outputs. Sign preserves the
+-- complete encoding of zeros and NaNs, and otherwise returns signed one.
+def signMask : Bits := 0x8000000000000000
+def signBits (bits : Bits) : Bits :=
+  if isNaN bits || magnitude bits == 0 then bits
+  else (bits &&& signMask) ||| 0x3ff0000000000000
+
+theorem signBit_nat (bits : Bits) :
+    (signBit bits).toNat = bits.toNat / 9223372036854775808 := by
+  have bound := bits.isLt
+  by_cases h : 9223372036854775808 ≤ bits.toNat <;>
+    simp [signBit, BitVec.slt_zero_eq_msb, BitVec.msb_eq_decide, h] <;> omega
+
+theorem sign_mask_nat (bits : Bits) :
+    (bits &&& signMask).toNat = 9223372036854775808 * (signBit bits).toNat := by
+  have bound := bits.isLt
+  have low : (bits.toNat &&& 0x8000000000000000) % 9223372036854775808 = 0 := by
+    change (bits.toNat &&& 0x8000000000000000) % 2^63 = 0
+    rw [Nat.and_mod_two_pow]
+    simp
+  have high : (bits.toNat &&& 0x8000000000000000) / 9223372036854775808 =
+      bits.toNat / 9223372036854775808 % 2 := by
+    change (bits.toNat &&& 0x8000000000000000) / 2^63 = _
+    rw [Nat.and_div_two_pow]
+    simp
+  change bits.toNat &&& 0x8000000000000000 =
+    9223372036854775808 * (signBit bits).toNat
+  rw [signBit_nat]
+  omega
+
+theorem negative_nat (bits : Bits) :
+    (bits ^^^ signMask).toNat =
+      (magnitude bits).toNat + 9223372036854775808 * (!signBit bits).toNat := by
+  have bound := bits.isLt
+  have low : (bits.toNat ^^^ 0x8000000000000000) % 9223372036854775808 =
+      bits.toNat % 9223372036854775808 := by
+    change (bits.toNat ^^^ 0x8000000000000000) % 2^63 = _
+    rw [Nat.xor_mod_two_pow]
+    simp
+  have high : (bits.toNat ^^^ 0x8000000000000000) / 9223372036854775808 =
+      (bits.toNat / 9223372036854775808) ^^^ 1 := by
+    change (bits.toNat ^^^ 0x8000000000000000) / 2^63 = _
+    rw [Nat.xor_div_two_pow]
+  have sign_eq := signBit_nat bits
+  simp only [BitVec.toNat_xor, signMask, magnitude_nat]
+  cases h : signBit bits <;> simp [h] at sign_eq ⊢ <;>
+    rw [← sign_eq] at high <;> simp at high <;> omega
 
 namespace Constructive
 
@@ -255,6 +306,99 @@ theorem logicalNot_correct (atom : List Bool) (length_eq : atom.length = 64) :
     ← BitVec.toNat_inj, magnitude_nat, decode_value atom length_eq]
   omega
 
+-- Literal take/append/singleton models of the four new SK transforms.
+-- `zeros` is SK's six doublings of [false]; exponentWidth is eleven trues.
+def zeros : List Bool := List.replicate 64 false
+def floatWithSign (bit : Bool) (atom : List Bool) : List Bool :=
+  fraction atom ++ (exponent atom ++ [bit])
+def floatAbsolute (atom : List Bool) : List Bool := floatWithSign false atom
+def floatNegative (atom : List Bool) : List Bool := floatWithSign (!sign atom) atom
+def floatSignedOne (bit : Bool) : List Bool :=
+  zeros.take 52 ++ ((List.replicate 11 true).tail ++ [false, bit])
+def floatSign (atom : List Bool) : List Bool :=
+  if floatIsnan atom || floatLogicalNot atom then atom else floatSignedOne (sign atom)
+def floatImag (_ : List Bool) : List Bool := zeros
+
+theorem value_replicate_false (n : Nat) : value (List.replicate n false) = 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [List.replicate_succ, value, ih]
+
+theorem value_replicate_true (n : Nat) : value (List.replicate n true) + 1 = 2^n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [List.replicate_succ, value, Bool.toNat_true, Nat.pow_succ]; omega
+
+theorem withSign_length (bit : Bool) (atom : List Bool) (length_eq : atom.length = 64) :
+    (floatWithSign bit atom).length = 64 := by
+  obtain ⟨hf, he⟩ := field_lengths atom length_eq
+  simp [floatWithSign, hf, he]
+
+theorem withSign_nat (bit : Bool) (atom : List Bool) (length_eq : atom.length = 64) :
+    (decode (floatWithSign bit atom)).toNat =
+      (magnitude (decode atom)).toNat + 9223372036854775808 * bit.toNat := by
+  have repr := fields atom length_eq
+  obtain ⟨hf, he⟩ := field_lengths atom length_eq
+  have bf := value_lt (fraction atom)
+  have be := value_lt (exponent atom)
+  rw [hf] at bf
+  rw [he] at be
+  rw [decode_value _ (withSign_length bit atom length_eq), magnitude_nat,
+    decode_value atom length_eq]
+  simp only [floatWithSign, value_append, hf, he, value, Nat.mul_zero,
+    Nat.add_zero]
+  cases sign atom <;> simp_all <;> omega
+
+theorem absolute_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    decode (floatAbsolute atom) = magnitude (decode atom) := by
+  apply BitVec.eq_of_toNat_eq
+  simpa [floatAbsolute] using withSign_nat false atom length_eq
+
+theorem negative_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    decode (floatNegative atom) = decode atom ^^^ signMask := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [floatNegative, withSign_nat _ atom length_eq, negative_nat,
+    signbit_correct atom length_eq]
+
+theorem signedOne_correct (bit : Bool) :
+    decode (floatSignedOne bit) =
+      (if bit then 0xbff0000000000000 else 0x3ff0000000000000 : Bits) := by
+  have length_eq : (floatSignedOne bit).length = 64 := by simp [floatSignedOne, zeros]
+  apply BitVec.eq_of_toNat_eq
+  rw [decode_value _ length_eq]
+  have ones := value_replicate_true 10
+  simp only [floatSignedOne, zeros, List.take_replicate, List.tail_replicate,
+    value_append, value_replicate_false, List.length_replicate, value,
+    Nat.mul_zero, Nat.add_zero]
+  cases bit <;> simp_all <;> omega
+
+theorem sign_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    decode (floatSign atom) = signBits (decode atom) := by
+  have zero_eq : floatLogicalNot atom = (magnitude (decode atom) == 0) := by
+    simp [logicalNot_correct atom length_eq, logicalNot, bne]
+  unfold floatSign signBits
+  rw [isnan_correct atom length_eq, zero_eq]
+  split
+  · rfl
+  · rw [signedOne_correct, signbit_correct atom length_eq]
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_or, sign_mask_nat]
+    cases signBit (decode atom) <;> decide
+
+theorem imag_correct (atom : List Bool) : decode (floatImag atom) = (0 : Bits) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [decode_value _ (by simp [floatImag, zeros])]
+  exact value_replicate_false 64
+
+theorem transform_lengths (atom : List Bool) (length_eq : atom.length = 64) :
+    (floatAbsolute atom).length = 64 ∧ (floatNegative atom).length = 64 ∧
+    (floatSign atom).length = 64 ∧ (floatImag atom).length = 64 := by
+  refine ⟨withSign_length false atom length_eq, withSign_length _ atom length_eq, ?_, rfl⟩
+  unfold floatSign
+  split
+  · exact length_eq
+  · simp [floatSignedOne, zeros]
+
 -- Conversely, every native word supplies such a list. Thus length-64 list
 -- quantification excludes no binary64 encoding.
 def digits (bits : Bits) : List Bool := List.ofFn (fun i : Fin 64 => bits.getLsbD i)
@@ -285,6 +429,17 @@ theorem classifiers_correct (bits : Bits) :
               (And.intro (isneginf_correct _ (digits_length bits))
                 (logicalNot_correct _ (digits_length bits)))))))
 
+-- All four output encodings are specified for every one of the 2^64 inputs.
+theorem transforms_correct (bits : Bits) :
+    decode (floatAbsolute (digits bits)) = magnitude bits ∧
+    decode (floatNegative (digits bits)) = bits ^^^ signMask ∧
+    decode (floatSign (digits bits)) = signBits bits ∧
+    decode (floatImag (digits bits)) = 0 := by
+  simpa only [decode_digits] using
+    And.intro (absolute_correct _ (digits_length bits))
+      (And.intro (negative_correct _ (digits_length bits))
+        (And.intro (sign_correct _ (digits_length bits)) (imag_correct _)))
+
 end Constructive
 
 end FloatPredicates
@@ -300,3 +455,9 @@ end FloatPredicates
 #print axioms FloatPredicates.Constructive.isneginf_correct
 #print axioms FloatPredicates.Constructive.logicalNot_correct
 #print axioms FloatPredicates.Constructive.classifiers_correct
+#print axioms FloatPredicates.Constructive.absolute_correct
+#print axioms FloatPredicates.Constructive.negative_correct
+#print axioms FloatPredicates.Constructive.sign_correct
+#print axioms FloatPredicates.Constructive.imag_correct
+#print axioms FloatPredicates.Constructive.transform_lengths
+#print axioms FloatPredicates.Constructive.transforms_correct
