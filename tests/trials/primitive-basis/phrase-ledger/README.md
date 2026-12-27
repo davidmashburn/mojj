@@ -42,9 +42,9 @@ while `reshape` and dyadic `$` share another. Unary `*` and `sign` select
 `TIMES/M`. Both multiplication spellings select `TIMES/D` with two arguments.
 The count is syntactic and makes no claim of semantic independence.
 
-The 219 inventory **word** rows reconcile to 197 matching signatures, 21
-host-only rows and one syntax-only `cap` row. Four legend rows and the
-basis-wide topic rows are outside that population. All 221 parser targets
+Of the 222 inventory entries, four are basis-wide topics. The remaining
+218 include words, modifiers, typed APIs and syntax. We found 196 matching
+signatures, 21 host-only rows and one syntax-only `cap` row. All 221 parser targets
 are represented, including both arms of `numpy.average`, monadic `curtail`,
 the `derivative` and `.` modifiers and the seven sugar arms. The tests
 also remove entries and change signatures to verify that gaps surface.

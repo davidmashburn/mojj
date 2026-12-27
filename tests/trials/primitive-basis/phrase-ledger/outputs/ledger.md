@@ -349,11 +349,11 @@ API rows are outside the phrase target. cap is syntax, not a callable verb.
 | Disposition | Rows |
 | --- | ---: |
 | host-only | 21 |
-| matched | 197 |
+| matched | 196 |
 | syntax-only | 1 |
 
 | Word | Inventory | Parser | Disposition |
 | --- | --- | --- | --- |
-| cap | MD | syntax | syntax-only |
+| cap | — | syntax | syntax-only |
 
 Parser targets absent from inventory: none.

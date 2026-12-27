@@ -6,17 +6,34 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**223** rows — 5 derived, 140 native, 78 trial.
+**222** rows — 5 derived, 131 native, 86 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 140 |
-| `trial` | 78 |
+| `native` | 131 |
+| `trial` | 86 |
 | `open` | 0 |
 
-These rows include typed APIs and modifiers. A row can cover more than
-one argument count. To see how the five derived words are built, try
+### What remains without a linked trial
+
+| Kind of row | Count |
+| --- | ---: |
+| One-argument words | 84 |
+| Two-argument words | 21 |
+| Words with both valences | 0 |
+| Modifiers | 6 |
+| Typed APIs | 19 |
+| Basis-wide topics | 1 |
+
+Of these rows, 105 are words.
+
+A linked trial can use
+a word as a leaf or check a single valence. Neither column measures
+the minimum basis. Run `pixi run test-primitive-basis-inventory` to check
+the counts, duplicate names and local file links.
+
+To see how the five derived words are built, try
 `bin/mojj explain --definition mean`, then replace `mean` with `sum`, `dot`,
 `sin` or `cos`. The [syntax tests](../../test_derived_definitions.mojo)
 compare the displayed definitions with the trees the parser builds.
@@ -25,6 +42,21 @@ compare the displayed definitions with the trees the parser builds.
 for bare `numpy.average`. Run [average-guards.mojj](average-guards.mojj)
 for successful calls and [numpy-average-mean.mojo](numpy-average-mean.mojo)
 for bit patterns, invalid inputs and the explicit-axis boundary.
+
+### Wiring and repetition
+
+[wiring.mojj](wiring.mojj) shows how to swap two arguments with `reflex`
+and how to write a capped fork as `of`. The [parser](../../../src/mojj/_syntax.mojo)
+gives `identity` and `right` the same meaning in both valences, so they
+share one row. Likewise, `cap square plus` builds the same composition
+as `square of plus`. The two spellings give no independent basis reduction.
+
+Two applications of `increment` give `increment of increment`. For a
+two-argument call the left input stays fixed, so `plus repeat 2` becomes
+the fork `left plus plus`. The last trial shows why rank matters. On a
+matrix, `tally atop plus` counts each scalar separately, while `tally of
+plus` counts the rows of the whole result. These are fixed examples.
+They leave arbitrary ranks and repeat counts open.
 
 ### Drop by keeping the other end
 

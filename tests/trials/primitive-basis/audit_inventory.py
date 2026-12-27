@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 DEFAULT_INVENTORY = HERE / "inventory.md"
+BASIS_TOPICS = "Basis-wide (not a single word)"
 
 STATUSES = frozenset({"derived", "native-only", "trial-linked", "open"})
 SHORT = {
@@ -81,8 +82,67 @@ def markdown_readme_snippet(
     ]
     for key in order:
         lines.append(f"| `{key}` | {by_status[key]} |")
+    native = Counter(
+        "topics" if section == BASIS_TOPICS else valence
+        for _, valence, status, section in rows if status == "native-only"
+    )
+    lines.extend([
+        "",
+        "### What remains without a linked trial",
+        "",
+        "| Kind of row | Count |",
+        "| --- | ---: |",
+        f"| One-argument words | {native['M']} |",
+        f"| Two-argument words | {native['D']} |",
+        f"| Words with both valences | {native['MD']} |",
+        f"| Modifiers | {native['—']} |",
+        f"| Typed APIs | {native['API']} |",
+        f"| Basis-wide topics | {native['topics']} |",
+        "",
+        f"Of these rows, {native['M'] + native['D'] + native['MD']} are words.",
+    ])
     lines.append("")
     return "\n".join(lines)
+
+
+def check_inventory(path: Path, rows: list[tuple[str, str, str, str]]) -> list[str]:
+    """Check the ledger and its links without running the trials."""
+    problems = []
+    names = Counter(name for name, _, _, _ in rows)
+    for name, count in names.items():
+        if count > 1:
+            problems.append(f"duplicate inventory name: {name}")
+    in_table = False
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.startswith("|"):
+            in_table = False
+        if line.startswith(("| Word |", "| Topic |")):
+            in_table = True
+            continue
+        if not in_table or line.startswith("| ---"):
+            continue
+        match = ROW_RE.match(line)
+        if not match or match.group(3).strip() not in {"M", "D", "MD", "API", "—"}:
+            problems.append(f"line {i}: invalid inventory row")
+            continue
+        links = re.findall(r"\]\(([^)]+)\)", line[match.end():])
+        local_trial = False
+        for link in links:
+            target = link.partition("#")[0]
+            if not target or "://" in target:
+                continue
+            file = (path.parent / target).resolve()
+            if not file.is_file():
+                problems.append(f"line {i}: missing file {target}")
+            elif file.is_relative_to(path.parent):
+                local_trial = True
+        if match.group(4) == "trial-linked" and not local_trial:
+            problems.append(f"line {i}: missing trial link")
+    readme = path.with_name("README.md")
+    expected = markdown_readme_snippet(rows, inventory_name=path.name)
+    if not readme.exists() or expected not in readme.read_text(encoding="utf-8"):
+        problems.append("stale README census, regenerate with --readme")
+    return problems
 
 
 def format_report(
@@ -155,12 +215,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="print only the README markdown snippet",
     )
+    parser.add_argument("--check", action="store_true", help="verify rows, local links and README census")
     args = parser.parse_args(argv)
     inventory_path = args.inventory.resolve()
     rows = parse_inventory(inventory_path)
     if not rows:
         print(f"No inventory rows parsed from {inventory_path}", file=sys.stderr)
         return 1
+    if args.check:
+        problems = check_inventory(inventory_path, rows)
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        return int(bool(problems))
     src_names = grep_src_word_names(ROOT / "src" / "mojj") if args.src else None
     if args.readme:
         print(markdown_readme_snippet(rows, inventory_name=inventory_path.name))

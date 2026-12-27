@@ -511,9 +511,9 @@ class LedgerControls(unittest.TestCase):
 
     def test_inventory_reconciliation(self):
         inventory = self.data["inventory"]
-        self.assertEqual(len(inventory["rows"]), 219)  # excludes four legend rows and topic rows
+        self.assertEqual(len(inventory["rows"]), 218)  # excludes four legend rows and topic rows
         self.assertEqual(inventory["disposition_counts"],
-                         {"host-only": 21, "matched": 197, "syntax-only": 1})
+                         {"host-only": 21, "matched": 196, "syntax-only": 1})
         self.assertEqual(inventory["parser_targets_absent_from_inventory"], [])
 
     def test_inventory_reports_incorrect_signatures_and_missing_forms(self):

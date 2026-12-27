@@ -6541,13 +6541,6 @@
   "inventory": {
     "rows": [
       {
-        "word": "identity",
-        "declared": "MD",
-        "actual": "MD",
-        "identity": "RIGHT",
-        "disposition": "matched"
-      },
-      {
         "word": "left",
         "declared": "MD",
         "actual": "MD",
@@ -6563,7 +6556,7 @@
       },
       {
         "word": "cap",
-        "declared": "MD",
+        "declared": "\u2014",
         "actual": "syntax",
         "identity": "syntax/CAP",
         "disposition": "syntax-only"
@@ -8035,7 +8028,7 @@
     "parser_targets_absent_from_inventory": [],
     "disposition_counts": {
       "host-only": 21,
-      "matched": 197,
+      "matched": 196,
       "syntax-only": 1
     }
   }

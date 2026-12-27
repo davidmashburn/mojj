@@ -1,6 +1,6 @@
 # Gather–shape derivation backlog
 
-Candidates from [inventory.md](inventory.md) that are still **native-only** (or API-only in phrases) but plausibly expressible as `outShape reshape sourceFlat gather ravel source`, as compositions of such trials, or as `reverse of shape` plus watershed indexing. **`numpy_permutations`** and **`numpy_flip`** exports are prioritized.
+These [inventory](inventory.md) entries explore how far `outShape reshape sourceFlat gather ravel source` can go. The first group covers axis permutations and flips. Each trial states the ranks and controls it exercises.
 
 | # | Word | Status | Feasibility / next step |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ DERIVED_CHECK=1 pixi run test-primitive-basis-mojj tests/trials/primitive-basis/
 pixi run mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank3-middle.mojo
 ```
 
-## Related gather–shape targets (inventory `native-only`, lower priority)
+## Related gather–shape targets
 
 | Word | Feasibility |
 | --- | --- |
@@ -42,7 +42,7 @@ Ten rows cover the **NumPy permutation + flip** surface from inventory (`numpy.t
 
 ## Open inventory topics
 
-The two `open` rows in the [basis-wide inventory](inventory.md#basis-wide-not-a-single-word) remain open for different reasons: one lacks a whole-language bound; the other lacks coverage of both valences against a common leaf set.
+The [basis-wide inventory](inventory.md#basis-wide-not-a-single-word) links studies for both questions. A whole-language minimum and coverage of both valences against a common leaf set remain open.
 
 ### Whole-language primitive basis
 

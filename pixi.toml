@@ -26,6 +26,7 @@ test-table-prompt = "python3 tests/trials/table_prompt.py"
 test-primitive-basis-indexing = "mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-rank3.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/transpose-rank4.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flipud.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/fliplr.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank2-all.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/flip-rank2-compose.mojo && mojo run --fp-mode contract=off -I src tests/trials/primitive-basis/shape.mojo"
 test-primitive-basis-mojj = "python3 tests/trials/primitive-basis/run_mojj.py"
 test-primitive-basis-constructive = "python3 tests/trials/primitive-basis/constructive/check.py"
+test-primitive-basis-inventory = "python3 tests/trials/primitive-basis/audit_inventory.py --check"
 test-primitive-basis-grouped = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py --grouped"
 test-primitive-basis-compiled = "python3 tests/trials/primitive-basis/compiled.py"
 test-primitive-basis-mojj-derived = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py"
@@ -37,7 +38,7 @@ test = { depends-on = ["test-foundations", "test-numpy", "test-numerics", "test-
 test-foundations = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-table-prompt"] }
 test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-reference-expr", "test-composed-folds", "test-recipes", "test-scientific", "test-scientific-fusion"] }
 test-language = { depends-on = ["test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-incremental"] }
-test-parser = { depends-on = ["test-syntax", "test-reference-harness", "test-primitive-basis-indexing"] }
+test-parser = { depends-on = ["test-syntax", "test-reference-harness", "test-primitive-basis-indexing", "test-primitive-basis-inventory"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
 test-circle = "mojo run --fp-mode contract=off -I src tests/test_circle.mojo"
 test-predicates = "mojo run --fp-mode contract=off -I src tests/test_predicates.mojo"

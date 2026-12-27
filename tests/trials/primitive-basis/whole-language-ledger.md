@@ -1,6 +1,9 @@
 # Whole-language primitive basis ledger
 
-This closes the **whole-language primitive basis** inventory row: the question stays open mathematically, but the study now records a fixed target, a phrase-only census, and explicit gaps between fragment results.
+The [inventory census](README.md#inventory-census) measures trial coverage.
+The [S and K trial](constructive/README.md) changes the representation of
+arrays and derives a subset from two combinators. The question here is
+which ordinary Mojj meanings suffice when arrays keep their public form.
 
 ## Targets and rules
 
@@ -12,13 +15,20 @@ This closes the **whole-language primitive basis** inventory row: the question s
 
 | Family | Trial | Billed leaves (see trial readme) |
 | --- | --- | --- |
-| Rank-2 transpose | [transpose.mojj](transpose.mojj) | 13 + `insert` |
-| Monadic tally | [tally.mojj](tally.mojj) | `shape`, `head`, `append`, `bind`, `1` |
+| Rank-2 transpose | [transpose.mojj](transpose.mojj) | 13 including `insert` |
+| Monadic tally | [tally.mojj](tally.mojj) | `shape`, `head`, `append`, `1` |
 | Rank-2 fliplr / flipud / flip | [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj) | 14–15 |
 | Index motion | [reindex.mojo](reindex.mojo) | one of `gather` or `numpy.take` |
 | Iota (partial) | [iota-open.md](iota-open.md) | trades `iota` for `numpy.cumsum`, `rank`, … |
 
-**Distinct billed meanings in the transpose + tally pair:** 16 (shared `shape`; the trials leave dyadic transpose and copy open).
+The transpose and tally pair costs 16 distinct leaves. Both use `shape`,
+and `bind` is free wiring. This count covers the two monads only.
+
+[Signed take](drop-take.mojj) can express drop on integral controls, and
+[`append rank _1`](assemble-items.mojj) stitches corresponding items.
+Substituting these definitions changes the bill. For example, the
+laminate trial uses `copy` to construct an optional leading axis. Counting
+it as eliminated would require expanding that dependency too.
 
 ## What fragment bounds already prove
 

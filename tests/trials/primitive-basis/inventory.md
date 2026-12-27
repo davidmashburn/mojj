@@ -6,9 +6,9 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Status | Meaning |
 | --- | --- |
-| `derived` | Documented as a composition of other public words (no dedicated primitive-basis trial). |
-| `native-only` | Native kernel or modifier; documented; not yet shown derivable in a trial. |
-| `trial-linked` | Covered by a runnable trial under this directory (link in **Trial** column). |
+| `derived` | Built-in phrase with a definition available through `bin/mojj explain --definition`. |
+| `native-only` | No trial linked here. This status does not establish that a meaning is primitive. |
+| `trial-linked` | A linked trial or study covers at least part of the row. It may use the word as a leaf or cover only one valence. |
 | `open` | Minimality or full-word semantics (extra valences, dtypes, empty cases) still open in PRIMITIVE-BASIS. |
 
 **Valence**: `M` monad, `D` dyad, `MD` ambivalent, `—` modifier/conjunction/adverb, `API` typed `mojj` export without a phrase word.
@@ -19,10 +19,9 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `identity` | MD | native-only | Monad identity; dyad right argument ([SYNTAX](../../../docs/SYNTAX.md)). |
-| `left` | MD | trial-linked | Projection; used in [boolean.mojj](boolean.mojj). |
-| `right` | MD | trial-linked | Projection; used in [boolean.mojj](boolean.mojj). |
-| `cap` | MD | native-only | Left branch of a fork only. |
+| `left` | MD | trial-linked | Swap the arguments of `right` — [wiring.mojj](wiring.mojj). |
+| `right` | MD | trial-linked | Also spelled `identity`. Swap the arguments of `left` — [wiring.mojj](wiring.mojj). |
+| `cap` | — | trial-linked | Fork marker. The parser builds the same composition as `of` — [wiring.mojj](wiring.mojj). |
 
 ## Core arithmetic
 
@@ -88,13 +87,13 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `of` | — | native-only | Whole-result composition (`@:`). |
-| `atop` | — | native-only | Composition at right verb ranks (`@`). |
+| `of` | — | trial-linked | Whole-result composition via a capped fork — [wiring.mojj](wiring.mojj). |
+| `atop` | — | trial-linked | Compose at the right verb's ranks, shown for scalar plus — [wiring.mojj](wiring.mojj). |
 | `insert` | — | trial-linked | Right-grouped `/` — site grid in [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
 | `bind` | — | trial-linked | `&` — [tally.mojj](tally.mojj), [arithmetic.mojj](arithmetic.mojj). |
 | `reflex` | — | trial-linked | `~` — [arithmetic.mojj](arithmetic.mojj). |
-| `repeat` | — | native-only | `^:` fixed repeat count. |
-| `rank` | — | native-only | `"` cell ranks. |
+| `repeat` | — | trial-linked | Unroll zero and two applications — [wiring.mojj](wiring.mojj). |
+| `rank` | — | trial-linked | Scalar cells and corresponding items — [wiring.mojj](wiring.mojj), [assemble-items.mojj](assemble-items.mojj). |
 | `derivative` | — | native-only | Differentiate a supported scalar phrase, as in `square derivative`. |
 | `.` | — | native-only | Combine two verbs in a contraction, as in `+/ . *`. |
 | `axis` | — | native-only | Dimension selector for supported array verbs. |
@@ -133,7 +132,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `diagonal` | M | native-only | Main diagonal vector ([SYNTAX](../../../docs/SYNTAX.md)). |
+| `diagonal` | M | trial-linked | Main diagonal of a matrix — [diagonal-gather.mojj](diagonal-gather.mojj). |
 | `matmul` | D | native-only | Float64 matrix product; backend-dependent bits keep it outside the phrase basis — [matmul-open.md](matmul-open.md). |
 | `solve` | D | native-only | Linear solve `A x = b`. |
 | `matmul_native` | API | native-only | Explicit portable matmul kernel export. |
@@ -247,7 +246,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.any` | M | native-only | Logical any reduction. |
 | `numpy.all` | M | native-only | Logical all reduction. |
 | `numpy.count_nonzero` | M | native-only | Count of nonzero atoms. |
-| `numpy.average` | MD | native-only | Unweighted mean with one argument, weighted mean with two. |
+| `numpy.average` | MD | trial-linked | Bare monad via [guarded mean](average-guards.mojj). Explicit axes and weighted calls have [additional requirements](numpy-average-mean.md). |
 
 ## Boolean predicates (elementwise)
 
@@ -279,7 +278,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.sort` | M | native-only | Stable ascending sort. |
 | `numpy.argsort` | M | native-only | Stable sort indices. |
 | `numpy.take` | D | trial-linked | Flat gather — [reindex.mojo](reindex.mojo). |
-| `numpy.take_along_axis` | D | native-only | Lane-wise gather. |
+| `numpy.take_along_axis` | D | trial-linked | Equal row counts, last axis — [take-along-rows.mojj](take-along-rows.mojj). |
 | `numpy.searchsorted` | D | native-only | Binary search insertion indices. |
 
 ## Signal, interp, join, where
