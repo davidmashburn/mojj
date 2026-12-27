@@ -1,0 +1,166 @@
+zeroNans is (numpy.isnan gather (append bind 0.0)) rank 0
+oneNans is (numpy.isnan gather (append bind 1.0)) rank 0
+nanSum is numpy.sum of zeroNans
+nanProduct is numpy.prod of oneNans
+validCount is numpy.sum of numpy.logical_not of numpy.isnan
+quietNan is abs of (0.0: numpy.divide 0.0:)
+rawNanMean is nanSum divide validCount
+nanMean is ((0 bind equal) of validCount) gather (rawNanMean append quietNan)
+keepForExtrema is numpy.logical_not or numpy.all
+candidates is ((keepForExtrema of numpy.isnan) copy right) of ravel
+nanMin is numpy.min of candidates
+nanMax is numpy.max of candidates
+
+source is 2 3 reshape 0.0 0.0 _0.0 5.0 _2.0 1.0 numpy.divide 0.0 0.0 1.0 1.0 1.0 1.0
+zeroNans source
+2 3 reshape 0.0 0.0 _0.0 5.0 _2.0 1.0
+
+source is 2 3 reshape 0.0 0.0 _0.0 5.0 _2.0 1.0 numpy.divide 0.0 0.0 1.0 1.0 1.0 1.0
+nanSum source
+numpy.nansum source
+
+source is 2 3 reshape 0.0 0.0 _0.0 5.0 _2.0 1.0 numpy.divide 0.0 0.0 1.0 1.0 1.0 1.0
+nanProduct source
+numpy.nanprod source
+
+source is 2 3 reshape 0.0 0.0 _0.0 5.0 _2.0 1.0 numpy.divide 0.0 0.0 1.0 1.0 1.0 1.0
+nanMean source
+numpy.nanmean source
+
+source is _0.0
+nanSum source
+numpy.nansum source
+
+source is _0.0
+nanProduct source
+numpy.nanprod source
+
+source is _0.0
+nanMean source
+numpy.nanmean source
+
+source is 0.0 numpy.divide 0.0
+nanMean source
+numpy.nanmean source
+
+source is 1.0e16 0.0 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 numpy.divide 1.0 0.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+nanSum source
+numpy.nansum source
+5.0
+
+source is 1.0e16 0.0 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 numpy.divide 1.0 0.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+nanMean source
+numpy.nanmean source
+0.625
+
+source is 129 reshape 1.0e16 0.0 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 numpy.divide 1.0 0.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+nanSum source
+numpy.nansum source
+
+source is 129 reshape 1.0e16 0.0 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 numpy.divide 1.0 0.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+nanMean source
+numpy.nanmean source
+
+source is 1.0e308 0.0 1.0e308 0.0 numpy.divide 1.0 0.0 1.0 1.0
+nanProduct source
+numpy.nanprod source
+
+source is 2 2 reshape _0.0 _2.0 0.0 3.0 numpy.divide 1.0 1.0 0.0 1.0
+nanProduct source
+numpy.nanprod source
+
+source is 0.0 numpy.divide 0.0
+nanSum source
+numpy.nansum source
+
+source is 0.0 numpy.divide 0.0
+nanProduct source
+numpy.nanprod source
+
+source is 2 2 reshape quietNan 0
+nanSum source
+numpy.nansum source
+
+source is 2 2 reshape quietNan 0
+nanProduct source
+numpy.nanprod source
+
+source is 2 2 reshape quietNan 0
+nanMean source
+numpy.nanmean source
+
+source is 0 3 reshape 0.0
+nanSum source
+numpy.nansum source
+
+source is 2 0 reshape 0.0
+nanProduct source
+numpy.nanprod source
+
+source is 0 2 3 reshape 0.0
+nanMean source
+numpy.nanmean source
+
+source is 5.0e_308 0.0 5.0e_308 numpy.divide 1.0e16 0.0 1.0e16
+nanSum source
+numpy.nansum source
+
+source is 5.0e_308 0.0 5.0e_308 numpy.divide 1.0e16 0.0 1.0e16
+nanMean source
+numpy.nanmean source
+
+source is _1.0 0.0 1.0 numpy.divide 0.0 0.0 0.0
+nanSum source
+numpy.nansum source
+
+source is _1.0 0.0 1.0 numpy.divide 0.0 0.0 0.0
+nanMean source
+numpy.nanmean source
+
+source is 2 3 reshape 0.0 2.0 _1.0 0.0 1.0 3.0 numpy.divide 0.0 1.0 1.0 0.0 1.0 1.0
+nanMin source
+numpy.nanmin source
+
+source is 2 3 reshape 0.0 2.0 _1.0 0.0 1.0 3.0 numpy.divide 0.0 1.0 1.0 0.0 1.0 1.0
+nanMax source
+numpy.nanmax source
+
+source is 0.0 _0.0 0.0 numpy.divide 1.0 1.0 0.0
+nanMin source
+numpy.nanmin source
+
+source is 0.0 _0.0 0.0 numpy.divide 1.0 1.0 0.0
+nanMax source
+numpy.nanmax source
+
+source is 0.0 divide 0.0
+nanMin source
+numpy.nanmin source
+
+source is 0.0 divide 0.0
+nanMax source
+numpy.nanmax source
+
+source is (quietNan 0) append (0.0 divide 0.0)
+nanMin source
+numpy.nanmin source
+
+source is (quietNan 0) append (0.0 divide 0.0)
+nanMax source
+numpy.nanmax source
+
+source is 0.0 _1.0 1.0 0.0 numpy.divide 0.0
+nanMin source
+numpy.nanmin source
+
+source is 0.0 _1.0 1.0 0.0 numpy.divide 0.0
+nanMax source
+numpy.nanmax source
+
+source is _0.0
+nanMin source
+numpy.nanmin source
+
+source is _0.0
+nanMax source
+numpy.nanmax source

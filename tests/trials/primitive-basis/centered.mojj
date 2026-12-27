@@ -1,0 +1,107 @@
+atomCount is tally of ravel
+rawMean is numpy.sum divide atomCount
+quietNan is abs of (0.0: divide 0.0:)
+meanAll is ((0 bind equal) of atomCount) gather (rawMean append quietNan)
+centered is identity minus meanAll
+varianceAll is rawMean of square of centered
+stdAll is sqrt of varianceAll
+
+source is 2 3 reshape 1.0 2.0 3.0 3.0 4.0 5.0
+meanAll source
+numpy.mean source
+
+source is 2 3 reshape 1.0 2.0 3.0 3.0 4.0 5.0
+varianceAll source
+numpy.var source
+
+source is 2 3 reshape 1.0 2.0 3.0 3.0 4.0 5.0
+stdAll source
+numpy.std source
+
+source is _0.0
+meanAll source
+numpy.mean source
+
+source is _0.0
+varianceAll source
+numpy.var source
+
+source is _0.0
+stdAll source
+numpy.std source
+
+source is 8 reshape _0.0
+meanAll source
+numpy.mean source
+
+source is 8 reshape _0.0
+varianceAll source
+numpy.var source
+
+source is 0 2 3 reshape 0.0
+meanAll source
+numpy.mean source
+
+source is 0 2 3 reshape 0.0
+varianceAll source
+numpy.var source
+
+source is 0 2 3 reshape 0.0
+stdAll source
+numpy.std source
+
+source is 2 2 reshape quietNan 0
+meanAll source
+numpy.mean source
+
+source is 2 2 reshape quietNan 0
+varianceAll source
+numpy.var source
+
+source is 2 2 reshape quietNan 0
+stdAll source
+numpy.std source
+
+source is 0.0 divide 0.0
+meanAll source
+numpy.mean source
+
+source is 0.0 divide 0.0
+varianceAll source
+numpy.var source
+
+source is 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+meanAll source
+numpy.mean source
+
+source is 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+varianceAll source
+numpy.var source
+
+source is 129 reshape 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+meanAll source
+numpy.mean source
+
+source is 129 reshape 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+varianceAll source
+numpy.var source
+
+source is 1.0e16 10000000000000002.0 10000000000000004.0
+meanAll source
+numpy.mean source
+
+source is 1.0e16 10000000000000002.0 10000000000000004.0
+varianceAll source
+numpy.var source
+
+source is 1.0e16 10000000000000002.0 10000000000000004.0
+stdAll source
+numpy.std source
+
+source is 1.0 divide 0.0
+meanAll source
+numpy.mean source
+
+source is 1.0 divide 0.0
+varianceAll source
+numpy.var source

@@ -1,0 +1,137 @@
+inverse is 1.0 bind numpy.divide
+infinity is inverse of 0.0:
+magnitude is numpy.copysign bind 1.0
+signedOne is 1.0 bind numpy.copysign
+negativeBit is (less bind 0.0) of signedOne
+unordered is unequal reflex
+infinite is magnitude equal infinity
+zero is equal bind 0.0
+finite is infinite nor unordered
+negativeInfinity is infinite and negativeBit
+positiveInfinity is infinite and (zero of negativeBit)
+
+keepSignValue is zero or unordered
+signValue is (keepSignValue gather (signedOne append right)) rank 0
+phase is circle of negativeBit
+angleValue is (unordered gather (phase append right)) rank 0
+imaginary is shape reshape 0.0:
+
+tiny is 5.0e_308 _5.0e_308 numpy.divide 1.0e16
+specials is _0.0 0.0 _2.0 3.0 append tiny append (_1.0 1.0 _0.0 0.0 numpy.divide 0.0)
+mixed is 2 5 reshape specials
+
+source is mixed
+inverse source
+numpy.reciprocal source
+
+source is mixed
+magnitude source
+numpy.absolute source
+
+source is mixed
+negativeBit source
+numpy.signbit source
+
+source is mixed
+unordered source
+numpy.isnan source
+
+source is mixed
+infinite source
+numpy.isinf source
+
+source is mixed
+zero source
+numpy.logical_not source
+
+source is mixed
+finite source
+numpy.isfinite source
+
+source is mixed
+negativeInfinity source
+numpy.isneginf source
+
+source is mixed
+positiveInfinity source
+numpy.isposinf source
+
+source is _0.0
+negativeBit source
+numpy.signbit source
+
+source is _0.0
+inverse source
+numpy.reciprocal source
+
+source is 0.0 numpy.divide 0.0
+unordered source
+numpy.isnan source
+
+source is 0 3 reshape 0.0
+negativeBit source
+numpy.signbit source
+
+source is 2 0 reshape 0.0
+infinite source
+numpy.isinf source
+
+source is 0 reshape 0.0
+magnitude source
+numpy.absolute source
+
+source is _9223372036854775808 0 9223372036854775807
+unordered source
+numpy.isnan source
+
+source is 0 1 2 equal 1
+zero source
+numpy.logical_not source
+
+source is mixed
+signValue source
+numpy.sign source
+
+source is mixed
+angleValue source
+numpy.angle source
+
+source is mixed
+imaginary source
+numpy.imag source
+
+source is _0.0
+signValue source
+numpy.sign source
+
+source is _0.0
+angleValue source
+numpy.angle source
+
+source is _0.0
+imaginary source
+numpy.imag source
+
+source is 0.0 divide 0.0
+signValue source
+numpy.sign source
+
+source is 0.0 divide 0.0
+angleValue source
+numpy.angle source
+
+source is 0.0 divide 0.0
+imaginary source
+numpy.imag source
+
+source is 2 0 reshape 0.0
+signValue source
+numpy.sign source
+
+source is 2 0 reshape 0.0
+angleValue source
+numpy.angle source
+
+source is 2 0 reshape 0.0
+imaginary source
+numpy.imag source

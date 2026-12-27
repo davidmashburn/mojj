@@ -1,0 +1,98 @@
+sortVector is numpy.argsort gather right
+sortLast is sortVector rank 1
+sortColumns is transpose of sortLast of transpose
+firstAscending is (0 bind gather) of numpy.argsort of ravel
+argmaxVector is (decrement of tally) minus ((_1 bind gather) of numpy.argsort of reverse)
+argmaxFlat is argmaxVector of ravel
+hasNan is numpy.any of numpy.isnan
+argminFlat is hasNan gather (firstAscending append argmaxFlat)
+argminLast is argminFlat rank 1
+argmaxLast is argmaxFlat rank 1
+
+specials is _1.0 0.0 1.0 0.0 numpy.divide 0.0
+
+source is 1 0 1 0
+sortVector source
+numpy.sort source
+
+source is 9007199254740993 _9223372036854775808 9007199254740992 9223372036854775807 9007199254740993
+sortVector source
+numpy.sort source
+
+source is _0.0 0.0 _2.5 2.5 append specials
+sortVector source
+numpy.sort source
+
+source is 2 2 3 reshape 4 1 1 9 9 2 _3 7 2 5 0 5
+sortLast source
+numpy.sort source
+
+source is 3 2 reshape 4.0 _0.0 1.0 0.0 1.0 _2.5
+sortColumns source
+numpy.sort axis 0 source
+
+source is 0 reshape 0.0
+sortVector source
+numpy.sort source
+
+source is 2 0 reshape 0
+sortLast source
+numpy.sort source
+
+source is 0 3 reshape 2
+sortLast source
+numpy.sort source
+
+source is 1 0 1 0
+argminFlat source
+numpy.argmin source
+
+source is 2 3 reshape 9007199254740993 _9223372036854775808 _9223372036854775808 9223372036854775807 9223372036854775807 9007199254740992
+argminFlat source
+numpy.argmin source
+
+source is 2 3 reshape 4.0 _0.0 0.0 2.0 9.0 9.0
+argminLast source
+numpy.argmin axis _1 source
+
+source is 3.25
+argminFlat source
+numpy.argmin source
+
+source is 1 0 1 0
+argmaxFlat source
+numpy.argmax source
+
+source is 2 3 reshape 9007199254740993 _9223372036854775808 _9223372036854775808 9223372036854775807 9223372036854775807 9007199254740992
+argmaxFlat source
+numpy.argmax source
+
+source is 2 3 reshape 4.0 _0.0 0.0 2.0 9.0 9.0
+argmaxLast source
+numpy.argmax axis _1 source
+
+source is _0.0
+argmaxFlat source
+numpy.argmax source
+
+source is specials
+argmaxFlat source
+numpy.argmax source
+
+source is specials
+argminFlat source
+numpy.argmin source
+decrement 2
+
+source is 2 4 reshape 1.0 0.0 0.0 _1.0 0.0 _1.0 _1.0 1.0 numpy.divide 1.0 0.0 0.0 1.0 1.0 1.0 1.0 1.0
+argminLast source
+numpy.argmin axis _1 source
+decrement 2 2
+
+source is 1 0 1 0 equal 1
+argminFlat source
+numpy.argmin source
+
+source is 1 0 1 0 equal 1
+argmaxFlat source
+numpy.argmax source
