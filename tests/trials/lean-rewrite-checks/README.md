@@ -150,6 +150,30 @@ field or compare all 64 bits with the relevant infinity encoding. The
 proofs cover every possible NaN payload and both zero signs. They assume
 a bit-preserving cast and the usual Boolean and integer operations.
 
+The same file checks all seven Float64 classifiers in the
+[constructive SK trial](../primitive-basis/constructive/arrays.sk): `isinf`,
+`isnan`, `signbit`, `isfinite`, `isposinf`, `isneginf` and `logical_not`.
+Its `Constructive` namespace uses actual `List Bool.take`, `drop` and
+right folds with the source's Boolean formulas. For every list of exactly
+64 low-first bits, it proves that taking 52 fraction bits, dropping those
+and taking 11 exponent bits, and reading the final sign agrees with the
+native bitmask tests. A positional-value induction connects the folds to
+zero and all-ones fields. A separate take/drop decomposition proves the
+52/11/1 layout. Encoding the native word's digits back into a word is the
+identity, so the final theorem covers every `BitVec 64`, including all
+quiet and signaling NaN payloads, subnormals and both signs of zero.
+
+`logical_not` matches the sign-cleared nonzero test in
+[`numpy_truth.mojo`](../../../src/mojj/numpy_truth.mojo). Only bundled `Std`
+is used; the printed axiom reports contain the standard logical axioms
+`propext`, `Classical.choice` and `Quot.sound`, with no custom axioms,
+compiled-check axioms or proof holes. Source-to-model correspondence is
+manually inspected: the proof does not verify Scott encodings, unary width
+construction, SK translation or fixed-point evaluation, Float64 bitcasts,
+shape/dtype validation or traversal, or the Mojo compiler. The list theorems
+require exactly 64 digits; malformed atoms and other dtypes are outside
+their domain. They make no claim about floating-point exception flags.
+
 The [recipe tests](../../test_recipes.mojo) exercise the parser, input
 validation, array traversal and fused consumers outside this bit model.
 

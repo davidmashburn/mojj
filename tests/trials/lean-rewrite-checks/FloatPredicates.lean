@@ -2,7 +2,8 @@ import Std
 
 /-!
 Universal binary64 bit model of the classification recipes in
-`src/mojj/numpy_predicates.mojo` and `src/mojj/_recipes.mojo`.
+`src/mojj/numpy_predicates.mojo`, `src/mojj/_recipes.mojo`, and the seven
+bit-list classifiers in `primitive-basis/constructive/arrays.sk`.
 
 Every `BitVec 64` is admitted, including signed zeros, subnormals, infinities,
 and every quiet/signaling NaN payload. The model assumes Mojo's Float64 bitcast
@@ -12,8 +13,9 @@ have their ordinary pointwise meanings. It does not verify bitcast, parser,
 recipe dispatch, shape/dtype handling, floating-point exception behavior, or
 the Mojo compiler. The source-to-model correspondence is manually inspected.
 
-Only bundled Std is used. Bit masks reduce to natural-number remainders and
-quotients; `simp` and `omega` construct kernel-checked proofs. The axiom reports
+Only bundled Std is used. List induction connects take/drop and Boolean
+folds to positional values; bit masks reduce to natural-number remainders
+and quotients. `simp` and `omega` construct kernel-checked proofs. The axiom reports
 below contain only standard logical axioms, with no compiled-check axioms.
 There are no user axioms or proof holes.
 -/
@@ -84,8 +86,217 @@ theorem negative_infinity_recipe_correct (bits : Bits) :
     BitVec.slt_zero_eq_msb, BitVec.msb_eq_decide, ← BitVec.toNat_inj, magnitude_nat]
   omega
 
+-- `numpy_truth.mojo` tests the same sign-cleared payload for nonzero.
+def logicalNot (bits : Bits) : Bool := !(magnitude bits != 0)
+
+namespace Constructive
+
+-- Literal List Bool counterparts of the seven SK atom classifiers. SK's
+-- `sign` returns the last digit, or false on an empty list.
+def fraction (atom : List Bool) : List Bool := atom.take 52
+def exponent (atom : List Bool) : List Bool := (atom.drop 52).take 11
+def fractionNonzero (atom : List Bool) : Bool := (fraction atom).foldr Bool.or false
+def exponentFull (atom : List Bool) : Bool := (exponent atom).foldr Bool.and true
+def sign (atom : List Bool) : Bool := atom.getLastD false
+def floatIsinf (atom : List Bool) : Bool := exponentFull atom && !fractionNonzero atom
+def floatIsnan (atom : List Bool) : Bool := exponentFull atom && fractionNonzero atom
+def floatIsfinite (atom : List Bool) : Bool := !exponentFull atom
+def floatIsposinf (atom : List Bool) : Bool := floatIsinf atom && !sign atom
+def floatIsneginf (atom : List Bool) : Bool := floatIsinf atom && sign atom
+def floatLogicalNot (atom : List Bool) : Bool :=
+  !(fractionNonzero atom || (exponent atom).foldr Bool.or false)
+
+-- The positional value and the word consumed by the native predicates.
+def value : List Bool → Nat
+  | [] => 0
+  | b :: bs => b.toNat + 2 * value bs
+
+def decode (atom : List Bool) : Bits := (BitVec.ofBoolListLE atom).setWidth 64
+
+theorem ofBoolListLE_value (atom : List Bool) :
+    (BitVec.ofBoolListLE atom).toNat = value atom := by
+  induction atom with
+  | nil => rfl
+  | cons b bs ih =>
+    simp [BitVec.ofBoolListLE, BitVec.toNat_concat, value, ih, Nat.mul_comm,
+      Nat.add_comm]
+
+theorem value_lt (atom : List Bool) : value atom < 2 ^ atom.length := by
+  simpa only [ofBoolListLE_value] using (BitVec.ofBoolListLE atom).isLt
+
+theorem decode_value (atom : List Bool) (length_eq : atom.length = 64) :
+    (decode atom).toNat = value atom := by
+  simp only [decode, BitVec.toNat_setWidth, ofBoolListLE_value]
+  exact Nat.mod_eq_of_lt (by simpa only [length_eq] using value_lt atom)
+
+theorem value_append (xs ys : List Bool) :
+    value (xs ++ ys) = value xs + 2 ^ xs.length * value ys := by
+  induction xs with
+  | nil => simp [value]
+  | cons b bs ih =>
+    simp [value, ih, Nat.pow_succ, Nat.mul_add,
+      Nat.mul_assoc, Nat.mul_comm, Nat.add_assoc]
+
+theorem value_take_drop (atom : List Bool) (n : Nat) (h : n ≤ atom.length) :
+    value atom = value (atom.take n) + 2 ^ n * value (atom.drop n) := by
+  calc
+    value atom = value (atom.take n ++ atom.drop n) := by rw [List.take_append_drop]
+    _ = _ := by rw [value_append]; simp [List.length_take, Nat.min_eq_left h]
+
+theorem fold_or_value (atom : List Bool) :
+    atom.foldr Bool.or false = decide (value atom ≠ 0) := by
+  induction atom with
+  | nil => rfl
+  | cons b bs ih =>
+    cases b <;> simp [value, ih] <;> omega
+
+theorem fold_and_value (atom : List Bool) :
+    atom.foldr Bool.and true = decide (value atom + 1 = 2 ^ atom.length) := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [decide_eq_true_eq]
+  induction atom with
+  | nil => simp [value]
+  | cons b bs ih =>
+    cases b <;> simp [value, ih, Nat.pow_succ] <;> omega
+
+-- A length-64 list has exactly a 52-bit fraction, an 11-bit exponent,
+-- and a final sign digit. This connects the actual take/drop operations to
+-- the positional representation; it is not an assumption about the fields.
+theorem fields (atom : List Bool) (length_eq : atom.length = 64) :
+    value atom = value (fraction atom) + 4503599627370496 * value (exponent atom) +
+      9223372036854775808 * (sign atom).toNat := by
+  have tail_length : (atom.drop 63).length = 1 := by simp [length_eq]
+  obtain ⟨s, hs⟩ := List.length_eq_one_iff.mp tail_length
+  have split52 := List.take_append_drop 52 atom
+  have split11 := List.take_append_drop 11 (atom.drop 52)
+  have split : atom = fraction atom ++ (exponent atom ++ [s]) := by
+    simpa only [fraction, exponent, List.drop_drop, hs] using
+      (split52.symm.trans (congrArg (fun xs => atom.take 52 ++ xs) split11.symm))
+  have sign_eq : sign atom = s := by
+    unfold sign
+    rw [split]
+    simp
+  have first := value_take_drop atom 52 (by omega)
+  have second := value_take_drop (atom.drop 52) 11 (by simp [length_eq])
+  simp only [List.drop_drop, hs, value, Nat.mul_zero, Nat.add_zero] at second
+  rw [sign_eq]
+  change value atom = value (atom.take 52) +
+    4503599627370496 * value ((atom.drop 52).take 11) + 9223372036854775808 * s.toNat
+  omega
+
+theorem field_lengths (atom : List Bool) (length_eq : atom.length = 64) :
+    (fraction atom).length = 52 ∧ (exponent atom).length = 11 := by
+  simp [fraction, exponent, length_eq]
+
+theorem isinf_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    floatIsinf atom = isInf (decode atom) := by
+  have repr := fields atom length_eq
+  obtain ⟨hf, he⟩ := field_lengths atom length_eq
+  have bf := value_lt (fraction atom)
+  have be := value_lt (exponent atom)
+  rw [hf] at bf
+  rw [he] at be
+  apply Bool.eq_iff_iff.mpr
+  simp [floatIsinf, exponentFull, fractionNonzero, fold_or_value, fold_and_value,
+    he, isInf, ← BitVec.toNat_inj, magnitude_nat, decode_value atom length_eq]
+  omega
+
+theorem isnan_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    floatIsnan atom = isNaN (decode atom) := by
+  have repr := fields atom length_eq
+  obtain ⟨hf, he⟩ := field_lengths atom length_eq
+  have bf := value_lt (fraction atom)
+  have be := value_lt (exponent atom)
+  rw [hf] at bf
+  rw [he] at be
+  apply Bool.eq_iff_iff.mpr
+  simp [floatIsnan, exponentFull, fractionNonzero, fold_or_value, fold_and_value,
+    he, isNaN, BitVec.ult_eq_decide, magnitude_nat, decode_value atom length_eq]
+  omega
+
+theorem signbit_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    sign atom = signBit (decode atom) := by
+  have repr := fields atom length_eq
+  obtain ⟨hf, he⟩ := field_lengths atom length_eq
+  have bf := value_lt (fraction atom)
+  have be := value_lt (exponent atom)
+  rw [hf] at bf
+  rw [he] at be
+  apply Bool.eq_iff_iff.mpr
+  simp [signBit, BitVec.slt_zero_eq_msb, BitVec.msb_eq_decide, decode_value atom length_eq]
+  cases h : sign atom <;> simp_all <;> omega
+
+theorem isfinite_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    floatIsfinite atom = finiteRecipe (decode atom) := by
+  rw [finiteRecipe, ← isinf_correct atom length_eq, ← isnan_correct atom length_eq]
+  unfold floatIsfinite floatIsinf floatIsnan
+  cases exponentFull atom <;> cases fractionNonzero atom <;> rfl
+
+theorem isposinf_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    floatIsposinf atom = positiveInfinityRecipe (decode atom) := by
+  simp only [floatIsposinf, positiveInfinityRecipe, isinf_correct atom length_eq,
+    signbit_correct atom length_eq]
+
+theorem isneginf_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    floatIsneginf atom = negativeInfinityRecipe (decode atom) := by
+  simp only [floatIsneginf, negativeInfinityRecipe, isinf_correct atom length_eq,
+    signbit_correct atom length_eq]
+
+theorem logicalNot_correct (atom : List Bool) (length_eq : atom.length = 64) :
+    floatLogicalNot atom = logicalNot (decode atom) := by
+  have repr := fields atom length_eq
+  obtain ⟨hf, he⟩ := field_lengths atom length_eq
+  have bf := value_lt (fraction atom)
+  have be := value_lt (exponent atom)
+  rw [hf] at bf
+  rw [he] at be
+  apply Bool.eq_iff_iff.mpr
+  simp [floatLogicalNot, fractionNonzero, fold_or_value, logicalNot,
+    ← BitVec.toNat_inj, magnitude_nat, decode_value atom length_eq]
+  omega
+
+-- Conversely, every native word supplies such a list. Thus length-64 list
+-- quantification excludes no binary64 encoding.
+def digits (bits : Bits) : List Bool := List.ofFn (fun i : Fin 64 => bits.getLsbD i)
+
+theorem digits_length (bits : Bits) : (digits bits).length = 64 := by simp [digits]
+
+theorem decode_digits (bits : Bits) : decode (digits bits) = bits := by
+  apply BitVec.eq_of_getLsbD_eq_iff.mpr
+  intro i hi
+  simp only [decode, BitVec.getLsbD_setWidth, BitVec.getLsbD_ofBoolListLE]
+  simp only [digits, List.getD_eq_getElem?_getD, List.getElem?_ofFn,
+    hi, decide_true, Bool.true_and, ↓reduceDIte, Option.getD_some]
+
+theorem classifiers_correct (bits : Bits) :
+    floatIsinf (digits bits) = isInf bits ∧
+    floatIsnan (digits bits) = isNaN bits ∧
+    sign (digits bits) = signBit bits ∧
+    floatIsfinite (digits bits) = finiteRecipe bits ∧
+    floatIsposinf (digits bits) = positiveInfinityRecipe bits ∧
+    floatIsneginf (digits bits) = negativeInfinityRecipe bits ∧
+    floatLogicalNot (digits bits) = logicalNot bits := by
+  simpa only [decode_digits] using
+    And.intro (isinf_correct _ (digits_length bits))
+      (And.intro (isnan_correct _ (digits_length bits))
+        (And.intro (signbit_correct _ (digits_length bits))
+          (And.intro (isfinite_correct _ (digits_length bits))
+            (And.intro (isposinf_correct _ (digits_length bits))
+              (And.intro (isneginf_correct _ (digits_length bits))
+                (logicalNot_correct _ (digits_length bits)))))))
+
+end Constructive
+
 end FloatPredicates
 
 #print axioms FloatPredicates.finite_recipe_correct
 #print axioms FloatPredicates.positive_infinity_recipe_correct
 #print axioms FloatPredicates.negative_infinity_recipe_correct
+#print axioms FloatPredicates.Constructive.isinf_correct
+#print axioms FloatPredicates.Constructive.isnan_correct
+#print axioms FloatPredicates.Constructive.signbit_correct
+#print axioms FloatPredicates.Constructive.isfinite_correct
+#print axioms FloatPredicates.Constructive.isposinf_correct
+#print axioms FloatPredicates.Constructive.isneginf_correct
+#print axioms FloatPredicates.Constructive.logicalNot_correct
+#print axioms FloatPredicates.Constructive.classifiers_correct
