@@ -91,6 +91,18 @@ def test_slice_spans() raises:
     var huge = Noun(List[Bool]()).with_shape([Int.MAX, 2, 0])
     assert_equal(Head.dyad(ints([-1, -1, -1]), huge).as_bools(), [False])
     shape(Drop.dyad(ints([1, 0, 0]), huge), [Int.MAX - 1, 2, 0])
+    shape(Drop.dyad(Noun(Int.MIN), huge), [0, 2, 0])
+    shape(Drop.dyad(Noun(Int.MAX), huge), [0, 2, 0])
+    shape(Drop.dyad(Noun(-1), huge), [Int.MAX - 1, 2, 0])
+    shape(Drop.dyad(Noun(0), huge), [Int.MAX, 2, 0])
+    shape(Drop.dyad(ints([0, 0]), Noun(True)), [1, 1])
+    shape(Drop.dyad(ints([Int.MIN, Int.MAX]), Noun(True)), [0, 0])
+    with assert_raises(contains="array extent exceeds Int64 range"):
+        _ = Head.dyad(Noun(Int.MIN), cube)
+    var bad_axis = cube.copy()
+    bad_axis._dimensions[0] = -1
+    with assert_raises(contains="shape axes must be nonnegative"):
+        _ = Drop.dyad(Noun(Int.MIN), bad_axis)
     var malformed = cube.copy()
     _ = malformed.int_values.pop()
     with assert_raises(contains="malformed Int64 noun shape"):

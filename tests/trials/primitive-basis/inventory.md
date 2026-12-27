@@ -122,9 +122,9 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `head` | M | trial-linked | First item / `{.` — [tally.mojj](tally.mojj), [flipud.mojj](flipud.mojj), [transpose-rank3.mojj](transpose-rank3.mojj). |
 | `take` | D | trial-linked | Take items — [moveaxis-single.mojj](moveaxis-single.mojj). |
 | `tail` | M | trial-linked | Tail item — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj), [fliplr.mojj](fliplr.mojj), [flipud.mojj](flipud.mojj), [flip-rank2-all.mojj](flip-rank2-all.mojj). |
-| `drop` | D | native-only | Drop leading items. |
-| `behead` | M | native-only | Remove the first item. |
-| `curtail` | M | native-only | Drop the last leading item. |
+| `drop` | D | trial-linked | Keep the opposite end with signed take for Int64 scalar or vector counts — [drop-take.mojj](drop-take.mojj). |
+| `behead` | M | trial-linked | Bind the drop count to `1` — [drop-take.mojj](drop-take.mojj). |
+| `curtail` | M | trial-linked | Bind the drop count to `_1` — [drop-take.mojj](drop-take.mojj). |
 | `reverse` | M | trial-linked | Reverse — [transpose.mojj](transpose.mojj), [reverse-1d.mojj](reverse-1d.mojj), [reverse-2d.mojj](reverse-2d.mojj). |
 | `rotate` | D | trial-linked | Rotate items — [flip-single-axis.mojj](flip-single-axis.mojj). |
 | `transpose` | MD | trial-linked | J `|:` — [transpose.mojj](transpose.mojj), [transpose-rank3.mojj](transpose-rank3.mojj); separate from `numpy.transpose`. |

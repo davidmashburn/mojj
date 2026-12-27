@@ -1,0 +1,54 @@
+counts is ravel of left
+widths is increment of ((tally of counts) take (decrement of shape of right))
+removed is abs of (maximum bind _9223372036854775807) of counts
+remaining is (maximum bind 0) of (widths minus removed)
+fromEnd is (less bind 0) of counts
+direction is decrement of (times bind 2) of fromEnd
+retained is direction times remaining
+dropByTake is retained take right
+withoutFirst is 1 bind dropByTake
+withoutLast is _1 bind dropByTake
+
+source is 3 4 reshape iota 12
+1 _2 dropByTake source
+1 _2 drop source
+
+source is 3 4 reshape iota 12
+_2 1 dropByTake source
+_2 1 drop source
+
+source is 3 4 reshape iota 12
+0 0 dropByTake source
+0 0 drop source
+
+source is 3 4 reshape iota 12
+_9223372036854775808 9223372036854775807 dropByTake source
+_9223372036854775808 9223372036854775807 drop source
+
+source is 2 0 4 reshape 1.0
+1 0 _2 dropByTake source
+1 0 _2 drop source
+
+source is 7
+0 0 dropByTake source
+0 0 drop source
+
+source is 7
+withoutFirst source
+behead source
+withoutLast source
+curtail source
+
+source is 0 2 reshape 1
+withoutFirst source
+behead source
+withoutLast source
+curtail source
+
+source is 3 2 reshape _0.0 1.0 2.0
+withoutFirst source
+behead source
+
+source is 3 2 reshape 0 1 equal 1
+withoutLast source
+curtail source

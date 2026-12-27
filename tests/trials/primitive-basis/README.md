@@ -6,13 +6,13 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**223** rows — 5 derived, 145 native, 73 trial.
+**223** rows — 5 derived, 142 native, 76 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 145 |
-| `trial` | 73 |
+| `native` | 142 |
+| `trial` | 76 |
 | `open` | 0 |
 
 These rows include typed APIs and modifiers. A row can cover more than
@@ -25,6 +25,27 @@ compare the displayed definitions with the trees the parser builds.
 for bare `numpy.average`. Run [average-guards.mojj](average-guards.mojj)
 for successful calls and [numpy-average-mean.mojo](numpy-average-mean.mojo)
 for bit patterns, invalid inputs and the explicit-axis boundary.
+
+### Drop by keeping the other end
+
+To drop two items from the front of a five-item list, take the last
+three. To drop two from the back, take the first three. The same rule
+works independently on each selected axis. In [drop-take.mojj](drop-take.mojj),
+`retained take right` does the slicing. Binding the count to `1` gives
+`behead`, and binding it to `_1` gives `curtail`.
+
+Two details keep the arithmetic in range. A scalar acquires an axis of
+width one per count. Decrementing the shape before a zero-padded take
+and incrementing afterwards makes those missing widths one. The smallest
+Int64 has no positive Int64 magnitude, so the phrase limits its magnitude
+to the largest possible width before taking the absolute value.
+
+The trial uses Int64 scalar or vector counts and valid shapes with enough
+axes, including promoted scalars. Native code still handles higher-rank
+control cells, floating-point conversion, infinities and diagnostics.
+The [one-axis proof](../lean-rewrite-checks/DropTake.lean) checks the
+signed counts against the old clipped interval. The [native tests](../../test_arrays.mojo)
+compare slices with independent source coordinates on a 2-by-3-by-4 array.
 
 ## Runnable Mojj checks
 

@@ -1,7 +1,7 @@
 """Value-owned array construction and item selection over numeric nouns."""
 
 from std.collections import List
-from std.math import clamp, isfinite, isinf, round
+from std.math import isfinite, isinf, round
 from std.sys import size_of
 
 from ._atomic import _empty
@@ -197,6 +197,13 @@ def _sliced(
     return result^
 
 
+def _take_after_drop(count: Int, width: Int) -> Int:
+    """Keep the opposite end. Both branches fit even for Int.MIN."""
+    if count < 0:
+        return max(0, width + count)
+    return min(0, count - width)
+
+
 def _take_drop(counts: List[Int], y: Noun, take: Bool) raises -> Noun:
     var input_dims = y.dims()
     if y.is_scalar():
@@ -206,17 +213,16 @@ def _take_drop(counts: List[Int], y: Noun, take: Bool) raises -> Noun:
     var output_dims = input_dims.copy()
     var offsets = List[Int](length=len(input_dims), fill=0)
     for axis in range(len(counts)):
-        if take:
-            var extent = _magnitude(counts[axis])
-            output_dims[axis] = extent
-            if counts[axis] < 0:
-                offsets[axis] = input_dims[axis] - extent
-        else:
-            var limit = input_dims[axis]
-            var removed = abs(clamp(counts[axis], -limit, limit))
-            output_dims[axis] -= removed
-            if counts[axis] > 0:
-                offsets[axis] = removed
+        var count = counts[axis]
+        var width = input_dims[axis]
+        if not take:
+            if width < 0:
+                # Leave malformed extents for the existing shape check.
+                continue
+            count = _take_after_drop(count, width)
+        output_dims[axis] = _magnitude(count)
+        if count < 0:
+            offsets[axis] = width - output_dims[axis]
     return _sliced(y, input_dims, output_dims, offsets)
 
 

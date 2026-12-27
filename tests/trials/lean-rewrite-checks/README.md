@@ -121,3 +121,13 @@ a bit-preserving cast and the usual Boolean and integer operations.
 
 The [recipe tests](../../test_recipes.mojo) exercise the parser, input
 validation, array traversal and fused consumers outside this bit model.
+
+## Dropping items with signed take
+
+Run `lean DropTake.lean` here. For each valid axis width and signed Int64
+count, the [point-free phrase](../primitive-basis/drop-take.mojj) and
+the native helper compute the same signed take. Native arithmetic fits
+in Int64. The resulting interval has the old clipped length and, when
+nonempty, the same first source index. This proves the axis calculation
+in a model. The parser, control conversion and slice copier are tested
+separately.
