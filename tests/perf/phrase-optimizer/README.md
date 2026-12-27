@@ -283,11 +283,63 @@ The figures describe this machine and workload. The positive-infinity
 recipe has correctness coverage only.
 
 Before timing each case, the harness checks shape, dtype and every result
-atom for 34 input variants, including exact Float64 bits. Each timed loop
+atom on 34 calls covering 18 distinct inputs, including exact Float64 bits. Each timed loop
 cycles the first element between finite values and negative infinity.
 Blocks alternate which version runs first. Rebuild from the repository
 root with the pinned toolchain.
 
 ```sh
 pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/recipes.mojo
+```
+
+## Checked reductions
+
+The [same harness](recipes.mojo) with `--reductions` compares the written
+expression (`optimize=False`) with its optimized execution at `a10b532`.
+Each cell gives the median of ten paired ratios of written to optimized
+time per call. Above 1× favors the optimized path.
+
+| Float64 vector | 16 | 1,024 | 65,536 |
+| --- | ---: | ---: | ---: |
+| Any, mixed | 9.38× | 23.58× | 1,124.46× |
+| Any, full scan | 6.33× | 1.59× | 1.42× |
+| All, mixed | 5.96× | 13.55× | 650.36× |
+| All, full scan | 6.13× | 1.62× | 1.45× |
+| Nonzero count via double logical negation | 10.29× | 2.25× | 1.92× |
+| Sum of `numpy.isfinite` | 8.26× | 1.66× | 1.44× |
+| Sum of `numpy.isinf nor numpy.isnan` | 56.13× | 47.11× | 46.65× |
+| Maximum minus minimum | 3.30× | 2.11× | 1.95× |
+| Square root of variance | 1.24× | 1.00× | 1.00× |
+
+For **any** and **all**, the written forms use De Morgan's laws. Even
+when the reduction can stop early, the written inner negation builds a
+full mask. The optimized mixed cases can stop at the first or second
+atom for any and by the 27th atom for all when the vector is long enough.
+For full scans only the last atom varies. All preceding atoms are zero
+for any and one for all, so the answer requires visiting the entire input.
+
+Both finiteness sums can count directly. Their written baselines differ
+because the fork first builds two masks and combines them. The 46.65×
+ratio therefore compares the whole fork and sum with the direct count.
+It does not measure the incremental benefit of fusing a single mask.
+
+The optimized path won 259 of [270 pairs](reductions.csv). Range won
+8 of 10 pairs at 65,536. Standard deviation won 7 of 10 at 1,024 and
+4 of 10 at 65,536, giving no clear improvement at those lengths. These
+are observations from one process on an Apple M4 running macOS 27.2.1,
+Mojo 1.1.0 (8189361e), with other compilation work running.
+
+Before timing each case, 34 checks compare 17 different finite values
+alternating with negative infinity. Half of the timed inputs therefore
+give NaN for standard deviation and positive infinity for range.
+The harness alternates execution order across blocks, changing one input
+per call as above. Mixed any/all use at least 4,096 calls per block so
+early exits remain measurable. Other cases use at least 16. To reproduce
+from the repository root, run
+
+```sh
+work=$(mktemp -d)
+pixi run mojo build --fp-mode contract=off -I src -I tests \
+  tests/perf/phrase-optimizer/recipes.mojo -o "$work/recipes"
+"$work/recipes" --reductions
 ```
