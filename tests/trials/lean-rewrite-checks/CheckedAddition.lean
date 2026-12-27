@@ -2,12 +2,12 @@ import Init
 
 /-!
 Arithmetic model of `constructive/arrays.sk`'s `sumBit`, `carryBit`,
-`ripple`, `addResult`, and `addAtoms`.
+`ripple`, `addResult`, `addAtoms`, `subtractResult` and `subtractAtoms`.
 
 `BitVec.iunfoldr` visits bit indices 0, ..., width - 1 and threads the carry.
 Thus this is a finite, least-significant-bit-first circuit model, using the
 same Boolean equations as the SK source. Equal-width inputs are enforced by
-the types; `ripple` discards the final carry, as the source does.
+the types. The model discards the final carry, as the source does.
 
 These theorems establish arithmetic properties of this model. They do not
 verify Scott-list encodings, fixed-point evaluation, SK compilation, the
@@ -101,6 +101,63 @@ theorem checkedAdd_success_exact (x y result : BitVec 64)
     apply BitVec.toInt_add_of_not_saddOverflow
     simpa only [overflowGuard_eq_saddOverflow] using safe
 
+-- Complement the subtrahend and start with carry one. Taking a checked
+-- negation first would reject, for example, Int.MIN minus Int.MIN.
+def difference (x y : BitVec width) : BitVec width :=
+  (rippleWithCarry x (~~~y) true).snd
+
+theorem difference_eq_sub (x y : BitVec width) : difference x y = x - y := by
+  simp only [difference, rippleWithCarry_spec, BitVec.sub_eq_add_neg,
+    BitVec.neg_eq_not_add, BitVec.add_assoc]
+  simp
+  apply BitVec.eq_of_toNat_eq
+  simp [BitVec.toNat_setWidth]
+
+def subOverflowGuard (x y result : BitVec width) : Bool :=
+  (x.msb ^^ y.msb) && (x.msb ^^ result.msb)
+
+theorem subOverflowGuard_eq_ssubOverflow (x y : BitVec width) :
+    subOverflowGuard x y (difference x y) = x.ssubOverflow y := by
+  rw [BitVec.ssubOverflow_eq, difference_eq_sub]
+  unfold subOverflowGuard
+  cases x.msb <;> cases y.msb <;> cases (x - y).msb <;> rfl
+
+def checkedSub (x y : BitVec 64) : Option (BitVec 64) :=
+  let result := difference x y
+  if subOverflowGuard x y result then none else some result
+
+theorem checkedSub_none_iff (x y : BitVec 64) :
+    checkedSub x y = none ↔
+      x.toInt - y.toInt < -(2 ^ 63) ∨ 2 ^ 63 ≤ x.toInt - y.toInt := by
+  simp [checkedSub, subOverflowGuard_eq_ssubOverflow, BitVec.ssubOverflow]
+  omega
+
+theorem checkedSub_success_exact (x y result : BitVec 64)
+    (success : checkedSub x y = some result) :
+    result.toInt = x.toInt - y.toInt := by
+  simp only [checkedSub, subOverflowGuard_eq_ssubOverflow] at success
+  rw [difference_eq_sub] at success
+  split at success
+  next => contradiction
+  next safe =>
+    rw [← Option.some.inj success]
+    exact BitVec.toInt_sub_of_not_ssubOverflow safe
+
+theorem negation_rejects_only_min (y : BitVec 64) :
+    checkedSub 0 y = none ↔ y.toInt = -(2 ^ 63) := by
+  rw [checkedSub_none_iff]
+  have lo := BitVec.le_toInt y
+  have hi : y.toInt < 2 ^ (64 - 1) := BitVec.toInt_lt
+  simp at lo hi ⊢
+  omega
+
+theorem decrement_rejects_only_min (y : BitVec 64) :
+    checkedSub y 1 = none ↔ y.toInt = -(2 ^ 63) := by
+  rw [checkedSub_none_iff]
+  have lo := BitVec.le_toInt y
+  have hi : y.toInt < 2 ^ (64 - 1) := BitVec.toInt_lt
+  simp at lo hi ⊢
+  omega
 end CheckedAddition
 
 #print axioms CheckedAddition.full_adder
@@ -109,3 +166,8 @@ end CheckedAddition
 #print axioms CheckedAddition.overflowGuard_iff_out_of_range
 #print axioms CheckedAddition.checkedAdd_none_iff
 #print axioms CheckedAddition.checkedAdd_success_exact
+#print axioms CheckedAddition.difference_eq_sub
+#print axioms CheckedAddition.checkedSub_none_iff
+#print axioms CheckedAddition.checkedSub_success_exact
+#print axioms CheckedAddition.negation_rejects_only_min
+#print axioms CheckedAddition.decrement_rejects_only_min

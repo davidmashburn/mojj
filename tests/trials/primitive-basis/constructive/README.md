@@ -2,8 +2,9 @@
 
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
-checked Int64 increment, dyadic reshape, checked scalar Int64 addition and
-right-to-left Int64 vector sum. The [definitions](arrays.sk) include all
+checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
+subtraction, negation, decrement and right-to-left Int64 vector sum. The
+[definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
 doesn't accept these programs.
@@ -122,6 +123,23 @@ overflow even when the unbounded mathematical total would fit. For example,
 `[Int.MAX, 1, -1]` succeeds, while `[-1, Int.MAX, 1]` rejects because the
 rightmost addition overflows. Mirrored negative examples check underflow.
 
+## Subtraction from the same full adder
+
+For two's-complement bit vectors, `x - y` has the same low 64 bits as
+`x + (not y) + 1`. `subtractAtoms` therefore runs the existing `ripple`
+with the second bit list complemented by `map not` and the initial carry
+set to true. It rejects exactly when the original input signs differ and
+the result sign differs from the left input. The final carry is discarded,
+just as in addition. Every bit operation and the overflow decision reduce
+to S and K. The evaluator and its step limit are unchanged.
+
+The circuit never forms a checked negation of the right input. As a result, `Int.MIN - Int.MIN` returns
+zero and `-1 - Int.MIN` returns `Int.MAX`, even though negating `Int.MIN`
+alone must fail. `Int.MAX - (-1)` and `Int.MIN - 1` reject in the two
+overflow directions. `negate y` is `subtract zero y`, and `decrement y`
+is `subtract y one`, where the existing bit-list increment constructs one.
+All three accept only Int64 scalar nouns and return `[result]` or `[]`.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
@@ -166,6 +184,19 @@ addition checks reject either argument with an excluded dtype/rank, and seven
 sum checks reject excluded dtypes/ranks, including empty non-Int vectors and
 an empty matrix. These seventeen exclusions have no native comparison.
 
+The 325 distinct native subtraction comparisons include every ordered
+boundary pair used for addition, plus `(2^k) - 1`, `0 - (2^k)`,
+`(-2^k) - 1` and `-1 - (2^k - 1)` for k from 2 through 62. These cover
+borrows across every bit position, equal operands, a right operand of
+`Int.MIN`, and both signed overflow directions. Twenty cases reject.
+Negation and decrement each get 131 distinct scalar comparisons covering the nine
+boundary values and positive and negative powers of two for k from 2
+through 62. Each rejects only `Int.MIN`. The oracle calls `Minus.dyad`,
+`Minus.monad` and `LessEqual.monad`, respectively. The harness verifies
+fixture identities, counts, rejections, scalar shapes and exact output bits.
+Ten subtraction domain exclusions and five each for negation and decrement
+check the same excluded dtypes/ranks as addition without a native comparison.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.
@@ -175,8 +206,9 @@ Int64 shape-product and storage-byte overflow checks open. Claims of native
 agreement require products within native limits and reductions within the
 observation budget. Malformed encodings are outside the domain. No timing
 or resource equivalence is claimed. Addition and sum support the full signed
-Int64 atom range, but the finite fixtures do not exhaust it. Sum fixtures have
-at most eight elements. General array addition, Bool/Float64 arithmetic,
+Int64 atom range, as do subtraction, negation and decrement, but the finite
+fixtures do not exhaust it. Sum fixtures have at most eight elements.
+General array arithmetic, Bool/Float64 arithmetic,
 higher-rank sums and diagnostic text remain outside this extension.
 The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 asks a separate question about replacing a verb inside existing phrases.

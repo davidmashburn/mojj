@@ -174,6 +174,67 @@ def check_arithmetic(additions, sums):
     return len(seen_additions), add_rejected, len(seen_sums), sum_rejected
 
 
+def check_subtraction(subtractions, negations, decrements):
+    expected_pairs = {(a & INT_MASK, b & INT_MASK)
+                      for a in BOUNDARY for b in BOUNDARY}
+    for k in range(2, 63):
+        power = 1 << k
+        expected_pairs.update((a & INT_MASK, b & INT_MASK) for a, b in (
+            (power, 1), (0, power), (-power, 1), (-1, power - 1)
+        ))
+    expected_unary = {value & INT_MASK for value in BOUNDARY}
+    expected_unary.update(value & INT_MASK for k in range(2, 63)
+                          for value in (1 << k, -(1 << k)))
+    results = []
+    for name, output, expected_cases, arity in (
+        ("subtract", subtractions, expected_pairs, 2),
+        ("negate", negations, expected_unary, 1),
+        ("decrement", decrements, expected_unary, 1),
+    ):
+        seen = set()
+        rejected = 0
+        rows = iter(output.splitlines())
+        for row in rows:
+            sources = [read_noun(row)]
+            if arity == 2:
+                sources.append(read_noun(next(rows)))
+            if any(tag != "Int" or dims or len(atoms) != 1
+                   for tag, dims, atoms in sources):
+                raise AssertionError((name, "fixture domain", sources))
+            case = tuple(source[2][0] for source in sources)
+            if arity == 1:
+                case = case[0]
+            if case in seen:
+                raise AssertionError((name, "duplicate fixture", case))
+            seen.add(case)
+            result = next(rows)
+            expected = [] if result == "overflow" else [read_noun(result)]
+            actual = list(map(decode_noun, items(apply(
+                WORDS[name], *map(encode_noun, sources)
+            ))))
+            if actual != expected:
+                raise AssertionError((name, sources, actual, expected))
+            rejected += not actual
+        counts = (325, 20) if arity == 2 else (131, 1)
+        if seen != expected_cases or (len(seen), rejected) != counts:
+            raise AssertionError((name, "coverage", len(seen), rejected))
+        results.extend((len(seen), rejected))
+
+    scalar = encode_noun(("Int", [], [7]))
+    excluded = (("Bool", [], [1]), ("Float64", [], [0]),
+                ("Int", [1], [1]), ("Int", [1, 1], [1]),
+                ("Int", [0], []))
+    for source in excluded:
+        other = encode_noun(source)
+        for left, right in ((scalar, other), (other, scalar)):
+            if list(items(apply(WORDS["subtract"], left, right))):
+                raise AssertionError(("subtract domain", source))
+        for name in ("negate", "decrement"):
+            if list(items(apply(WORDS[name], other))):
+                raise AssertionError((name, "domain", source))
+    return results
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -195,7 +256,10 @@ def main():
     structural, rest = output.split("increment\n")
     increments, rest = rest.split("reshape\n")
     reshapes, rest = rest.split("add\n")
-    additions, sums = rest.split("sum\n")
+    additions, rest = rest.split("sum\n")
+    sums, rest = rest.split("subtract\n")
+    subtractions, rest = rest.split("negate\n")
+    negations, decrements = rest.split("decrement\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -251,6 +315,9 @@ def main():
                             encode_noun(("Int", [1], [7]))))):
             raise AssertionError(("reshape domain", target))
     adds, add_rejected, totals, sum_rejected = check_arithmetic(additions, sums)
+    subs, sub_rejected, negs, neg_rejected, decs, dec_rejected = check_subtraction(
+        subtractions, negations, decrements
+    )
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
         f" {checks} increments ({rejected} rejected),"
@@ -258,7 +325,11 @@ def main():
         " 4 reshape domain exclusions,"
         f" {adds} additions ({add_rejected} rejected),"
         f" {totals} sums ({sum_rejected} rejected),"
-        " 10 addition and 7 sum domain exclusions passed"
+        " 10 addition and 7 sum domain exclusions,"
+        f" {subs} subtractions ({sub_rejected} rejected),"
+        f" {negs} negations ({neg_rejected} rejected),"
+        f" {decs} decrements ({dec_rejected} rejected),"
+        " 10 subtraction and 5 each negation/decrement domain exclusions passed"
     )
 
 

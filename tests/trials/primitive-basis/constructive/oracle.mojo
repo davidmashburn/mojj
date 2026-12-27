@@ -4,8 +4,8 @@ from std.collections import List
 from std.memory import bitcast
 from mojj import Noun, numpy_transpose
 from mojj.arrays import RavelAppend, ShapeReshape
-from mojj.predicates import GreaterEqual
-from mojj.verbs import Insert, Plus, Tally
+from mojj.predicates import GreaterEqual, LessEqual
+from mojj.verbs import Insert, Minus, Plus, Tally
 from mojj.nouns import shape_size
 
 
@@ -167,6 +167,71 @@ def arithmetic_fixtures() raises:
     total([1, -1, 1, 0, 2, -2, Int.MAX, 0])
 
 
+def subtraction(left: Int, right: Int) raises:
+    var x = Noun(left)
+    var y = Noun(right)
+    emit(x)
+    emit(y)
+    try:
+        emit(Minus.dyad(x, y))
+    except e:
+        if "Int overflow in subtraction" not in String(e):
+            raise Error(String(e))
+        print("overflow")
+
+
+def unary_minus[decrement: Bool](value: Int) raises:
+    var y = Noun(value)
+    emit(y)
+    try:
+        comptime if decrement:
+            emit(LessEqual.monad(y))
+        else:
+            emit(Minus.monad(y))
+    except e:
+        comptime if decrement:
+            if "Int overflow in decrement" not in String(e):
+                raise Error(String(e))
+        else:
+            if "Int overflow in negation" not in String(e):
+                raise Error(String(e))
+        print("overflow")
+
+
+def subtraction_fixtures() raises:
+    var boundary = List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX])
+    print("subtract")
+    for left in boundary:
+        for right in boundary:
+            subtraction(left, right)
+    var power = 4
+    for _ in range(2, 63):
+        subtraction(power, 1)
+        subtraction(0, power)
+        subtraction(-power, 1)
+        subtraction(-1, power - 1)
+        if power < Int.MAX // 2:
+            power *= 2
+    print("negate")
+    for value in boundary:
+        unary_minus[False](value)
+    power = 4
+    for _ in range(2, 63):
+        unary_minus[False](power)
+        unary_minus[False](-power)
+        if power < Int.MAX // 2:
+            power *= 2
+    print("decrement")
+    for value in boundary:
+        unary_minus[True](value)
+    power = 4
+    for _ in range(2, 63):
+        unary_minus[True](power)
+        unary_minus[True](-power)
+        if power < Int.MAX // 2:
+            power *= 2
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -192,3 +257,4 @@ def main() raises:
     print("reshape")
     reshape_fixtures()
     arithmetic_fixtures()
+    subtraction_fixtures()

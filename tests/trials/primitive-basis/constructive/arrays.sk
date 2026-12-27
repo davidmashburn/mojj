@@ -114,9 +114,18 @@ addAtoms x y = addResult (sign x) (sign y) (ripple x y false)
 # Checked addition is deliberately restricted to two Int64 scalar nouns.
 scalar bits = noun zero nil (single bits)
 isIntScalar tag dims = and (isNil tag) (isNil dims)
-addRight a tag dims atoms = (isIntScalar tag dims) (map scalar (addAtoms a (head atoms))) nil
-addLeft y tag dims atoms = (isIntScalar tag dims) (y (addRight (head atoms))) nil
-add x y = x (addLeft y)
+scalarRight operation a tag dims atoms = (isIntScalar tag dims) (map scalar (operation a (head atoms))) nil
+scalarLeft operation y tag dims atoms = (isIntScalar tag dims) (y (scalarRight operation (head atoms))) nil
+scalarDyad operation x y = x (scalarLeft operation y)
+add = scalarDyad addAtoms
+
+# Subtract directly as x + complemented y + 1, including when y is MIN.
+# Different input signs with a changed left sign mean signed overflow.
+subtractResult a b bits = (and (xor a b) (xor a (sign bits))) nil (single bits)
+subtractAtoms x y = subtractResult (sign x) (sign y) (ripple x (map not y) true)
+subtract = scalarDyad subtractAtoms
+negate y = subtract (scalar zeros) y
+decrement y = subtract y (scalar (inc zeros))
 
 # Right-fold Int64 vectors, propagating [] before any earlier addition.
 # Starting with [zero] also gives the native empty-vector identity.

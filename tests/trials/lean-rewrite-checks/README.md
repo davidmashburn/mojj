@@ -86,7 +86,7 @@ follow the modeled order. It does not verify code generation or broadcasting.
 The [maximum replay](../../numpy/maximum/replay.mojo) checks those operations
 on a 16 by 16 broadcast, including subnormals, signed zeros and signaling NaNs.
 
-## Checked addition
+## Checked addition and subtraction
 
 Run `lean CheckedAddition.lean` here to check the arithmetic in the
 [constructive addition trial](../primitive-basis/constructive/arrays.sk).
@@ -95,6 +95,12 @@ proof relates those two Boolean formulas to Lean's verified ripple adder
 and shows that discarding the final carry gives addition modulo the word
 size. For Int64 the guard rejects exactly the sums outside the signed range.
 Successful results equal the mathematical signed sum.
+
+Complementing the right operand and starting with a carry of one gives
+subtraction. The proof covers modular subtraction at every width and both
+signed overflow directions at 64 bits. It checks that negation and decrement
+reject exactly `Int.MIN`. For `Int.MIN - Int.MIN` the subtraction succeeds
+because the circuit never needs a representable positive `-Int.MIN` first.
 
 The proof starts with two equal-width bit vectors. The executable SK trial
 separately checks the list representation, translation, evaluator and
