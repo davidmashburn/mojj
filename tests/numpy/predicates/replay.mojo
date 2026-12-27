@@ -13,11 +13,19 @@ from mojj._syntax import Kind, parse
 from mojj import Expr, Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_isneginf, numpy_isposinf, numpy_logical_not, numpy_signbit, numpy_any, numpy_all, numpy_count_nonzero
 
 
+def check_recipes(y: Noun) raises:
+    # Recursive execution keeps the point-free recipes independent of lowering.
+    check(numpy_isfinite(y), Expr["numpy.isinf nor numpy.isnan", optimize=False].monad(y))
+    check(numpy_isneginf(y), Expr["numpy.isinf and numpy.signbit", optimize=False].monad(y))
+    check(numpy_isposinf(y), Expr["numpy.isinf and (numpy.logical_not of numpy.signbit)", optimize=False].monad(y))
+
+
 def check_signed(y: Noun, positive: Noun, negative: Noun) raises:
     check(numpy_isposinf(y), positive)
     check(numpy_isneginf(y), negative)
     check(Expr["numpy.isposinf"].monad(y), positive)
     check(Expr["numpy.isneginf"].monad(y), negative)
+    check_recipes(y)
 
 
 def check_count(actual: Noun, expected: Noun) raises:
@@ -81,6 +89,9 @@ def main() raises:
     check_not(a, not_mask)
     var ints = Noun(List[Int]([Int.MIN, 0, Int.MAX, -1, 0, 1])).with_shape([2,3])
     var bools = Noun(List[Bool]([True, False, True, False, False, True])).with_shape([2,3])
+    check_recipes(ints)
+    check_recipes(bools)
+    check_recipes(a.with_shape([16]))
     check_not(ints, Noun(List[Bool]([False,True,False,False,True,False])).with_shape([2,3]))
     check_not(bools, Noun(List[Bool]([False,True,False,True,True,False])).with_shape([2,3]))
     assert_true(not _supports_truth_axis[_Predicate.LOGICAL_NOT](ints, 0))
@@ -115,12 +126,13 @@ def main() raises:
     check(numpy_isinf(a), Noun(List[Bool]([False,False,False,False,True,True,False,False,False,False,False,False,False,False,False,False])).with_shape([2,1,8]))
     check(numpy_isnan(a), Noun(List[Bool]([False,False,False,False,False,False,True,True,False,False,False,False,True,True,False,False])).with_shape([2,1,8]))
     check(numpy_signbit(a), Noun(List[Bool]([False,True,False,True,False,True,False,True,False,True,False,True,True,False,False,True])).with_shape([2,1,8]))
-    assert_equal(bitcast[DType.uint64](a.float_values[7]), UInt64(0xfff0000000000013))
     var positive = Noun(List[Bool](length=16, fill=False)).with_shape([2,1,8])
     var negative = positive.copy()
     positive.bool_values[4] = True
     negative.bool_values[5] = True
     check_signed(a, positive, negative)
+    for i in range(len(words)):
+        assert_equal(bitcast[DType.uint64](a.float_values[i]), words[i])
     # Contiguous and non-contiguous axes exercise the shared consumer and fallback.
     check(Expr["numpy.any axis _1 of numpy.isposinf"].monad(a), Noun(List[Bool]([True,False])).with_shape([2,1]))
     check(Expr["numpy.all axis 0 of numpy.isneginf"].monad(a), Noun(List[Bool](length=8, fill=False)).with_shape([1,8]))
@@ -136,6 +148,11 @@ def main() raises:
     var empty_signed = Noun(List[Float64]()).with_shape([2,0,3])
     var empty_mask = Noun(List[Bool]()).with_shape([2,0,3])
     check_signed(empty_signed, empty_mask, empty_mask)
+    check_recipes(Noun(List[Float64]()))
+    check_recipes(Noun(List[Int]()))
+    check_recipes(Noun(List[Bool]()))
+    check_recipes(Noun(List[Int]()).with_shape([2,0,3]))
+    check_recipes(Noun(List[Bool]()).with_shape([2,0,3]))
     with assert_raises(contains="numpy_isposinf requires one argument"):
         _ = Expr["numpy.isposinf"].dyad(a, a)
     comptime assert Expr["numpy.isneginf axis 0"].ast.error != ""

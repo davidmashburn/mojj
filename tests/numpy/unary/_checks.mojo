@@ -1,4 +1,5 @@
 from std.collections import List
+from std.ffi import external_call
 from std.math import expm1, isfinite, isnan
 from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
@@ -95,3 +96,69 @@ def check_contract() raises:
     env.assign("samples", jj.Noun(1.))
     assert_equal(evaluate["numpy.exp samples"](env).as_float(), jj.numpy_exp(jj.Noun(1.)).as_float())
     assert_equal(jj.Expr["numpy.sqrt of numpy.absolute"].apply(-4.), 2.)
+
+
+@no_inline
+def check_expit_bits(actual: jj.Noun, inputs: jj.Noun) raises:
+    assert_true(actual.is_float64() and actual.same_shape(inputs))
+    assert_equal(actual.length(), inputs.length())
+    for i in range(inputs.length()):
+        var x = inputs.float_value if inputs.is_scalar() else inputs.float_values[i]
+        # Independent reference to the arithmetic before the scalar recipe.
+        var expected = 1.0 / (1.0 + external_call["exp", Float64](-x))
+        var got = actual.float_value if actual.is_scalar() else actual.float_values[i]
+        assert_equal(bitcast[DType.uint64](got), bitcast[DType.uint64](expected))
+
+
+def check_expit_recipe(inputs: jj.Noun) raises:
+    check_expit_bits(jj.scipy_special_expit(inputs), inputs)
+    check_expit_bits(jj.Expr["scipy.special.expit"].monad(inputs), inputs)
+    check_expit_bits(
+        jj.Expr[
+            "numpy.reciprocal of increment of numpy.exp of numpy.negative",
+            optimize=False,
+        ].monad(inputs),
+        inputs,
+    )
+    check_expit_bits(
+        UnaryRegistry.run(UnaryRegistry.index("scipy.special.expit"), inputs),
+        inputs,
+    )
+
+
+def check_expit_composition() raises:
+    var inputs = vector([
+        0x0000000000000000, 0x8000000000000000,
+        0xc086300000000000, 0x4086300000000000,
+        0xfff0000000000000, 0x7ff0000000000000,
+        0x7ff8000000001234, 0xfff8000000005678,
+        0x7ff0000000001234, 0xfff0000000005678,
+        0x0000000000000001, 0x8000000000000001,
+        0x000fffffffffffff, 0x800fffffffffffff,
+        0x0010000000000000, 0x8010000000000000,
+        0xbff0000000000000, 0x3ff0000000000000,
+        0xbfd0000000000000, 0x3fd0000000000000,
+        0xc085e00000000000, 0x4085e00000000000,
+        0xc086280000000000, 0x4086280000000000,
+        0xffefffffffffffff, 0x7fefffffffffffff,
+        0xbc9cd2b297d889bc, 0x3c9cd2b297d889bc,
+        0xc042000000000000, 0x4042000000000000,
+        0xc000000000000000, 0x4000000000000000,
+    ])
+    check_expit_recipe(inputs)
+    check_expit_recipe(inputs.with_shape([4, 8]))
+    for i in range(inputs.length()):
+        check_expit_recipe(inputs.at(i))
+    check_expit_recipe(vector([]))
+    check_expit_recipe(vector([]).with_shape([2, 0, 3]))
+    # The public word keeps its Float64-only contract across dispatch paths.
+    for y in [
+        jj.Noun(1), jj.Noun(True),
+        jj.Noun(List[Int]([0, 1])), jj.Noun(List[Bool]([False, True])),
+    ]:
+        with assert_raises(contains="Float64"):
+            _ = jj.scipy_special_expit(y)
+        with assert_raises(contains="Float64"):
+            _ = jj.Expr["scipy.special.expit"].monad(y)
+        with assert_raises(contains="Float64"):
+            _ = UnaryRegistry.run(UnaryRegistry.index("scipy.special.expit"), y)

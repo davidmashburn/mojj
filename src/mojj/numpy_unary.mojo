@@ -8,7 +8,7 @@ from std.sys import llvm_intrinsic
 from ._unary_word import _Integral, _UnaryWord
 from ._scientific_names import scientific_name
 from ._verb_base import Verb
-from .core import ScalarOp, Sqrt
+from .core import Add, Compose, ScalarOp, Sqrt
 from .nouns import Noun
 from ._i0 import I0
 from .scipy_special import _WordI0e, _WordI1e, _WordScipyCbrt, _WordScipyLog1p, _WordScipyI0, _WordScipyI1, _WordErf, _WordErfc, _WordExprel, _WordLogExpit, _WordLogit, _WordNdtr, _WordSoftplus
@@ -210,15 +210,10 @@ struct _Reciprocal(ScalarOp):
         return "reciprocal"
 
 
-struct _ScipyExpit(ScalarOp):
-    @staticmethod
-    def apply(x: Float64) -> Float64:
-        # SciPy returns zero once exp(-x) overflows, including at x=-710.
-        return 1.0 / (1.0 + external_call["exp", Float64](-x))
-
-    @staticmethod
-    def describe() -> String:
-        return "expit"
+# Keep exp(-x) overflow: SciPy returns zero for inputs such as -710.
+comptime _ScipyExpit = Compose[
+    _Reciprocal, Compose[Add[1], Compose[_Libm["exp"], _Negative]]
+]
 
 
 comptime _WordExpm1 = _UnaryWord["numpy_expm1", Expm1]

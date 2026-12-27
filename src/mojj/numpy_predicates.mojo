@@ -1,7 +1,6 @@
 """Shape-preserving NumPy classifications on owned real and Boolean nouns."""
 
 from std.collections import List
-from std.math import isfinite, isinf
 from std.memory import bitcast
 from std.sys import size_of
 
@@ -23,17 +22,18 @@ struct _Predicate:
 @always_inline
 def _test[kind: Int](value: Float64) -> Bool:
     comptime if kind == _Predicate.FINITE:
-        return isfinite(value)
+        return not (_test[_Predicate.INFINITE](value) or _test[_Predicate.NAN](value))
     elif kind == _Predicate.INFINITE:
-        return isinf(value)
+        # Bit tests also classify signaling NaNs without raising FE_INVALID.
+        var magnitude = bitcast[DType.uint64](value) & 0x7fffffffffffffff
+        return magnitude == 0x7ff0000000000000
     elif kind == _Predicate.NAN:
-        # A floating comparison can raise FE_INVALID for a signaling NaN.
         var magnitude = bitcast[DType.uint64](value) & 0x7fffffffffffffff
         return magnitude > 0x7ff0000000000000
     elif kind == _Predicate.POSITIVE_INFINITY:
-        return bitcast[DType.uint64](value) == 0x7ff0000000000000
+        return _test[_Predicate.INFINITE](value) and not _test[_Predicate.SIGN](value)
     elif kind == _Predicate.NEGATIVE_INFINITY:
-        return bitcast[DType.uint64](value) == 0xfff0000000000000
+        return _test[_Predicate.INFINITE](value) and _test[_Predicate.SIGN](value)
     elif kind == _Predicate.LOGICAL_NOT:
         return not _float_truth(value)
     else:
