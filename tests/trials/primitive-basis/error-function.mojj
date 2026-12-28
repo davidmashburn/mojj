@@ -1,0 +1,52 @@
+magnitude is (1.0: minus scipy.special.erfc) of numpy.absolute
+errorFunction is magnitude numpy.copysign right
+
+leastStep is 0.0 numpy.nextafter 1.0
+
+source is 1.5 1.625 1.75 1.875 2.0 2.125 2.25
+errorFunction source
+scipy.special.erf source
+0.9661051464753108 0.9784437332399837 0.9866716712191824 0.9919900576701199 0.9953222650189527 0.9973459706405177 0.9985372834133188
+
+source is _1.5 _1.625 _1.75 _1.875 _2.0 _2.125 _2.25
+errorFunction source
+scipy.special.erf source
+_0.9661051464753108 _0.9784437332399837 _0.9866716712191824 _0.9919900576701199 _0.9953222650189527 _0.9973459706405177 _0.9985372834133188
+
+source is 1.875
+errorFunction source
+scipy.special.erf source
+0.9919900576701199
+
+source is 2 3 reshape 1.5 _1.625 1.75 _1.875 2.0 _2.25
+errorFunction source
+scipy.special.erf source
+2 3 reshape 0.9661051464753108 _0.9784437332399837 0.9866716712191824 _0.9919900576701199 0.9953222650189527 _0.9985372834133188
+
+source is _0.0 0.0
+errorFunction source
+scipy.special.erf source
+_0.0 0.0
+
+source is _0.0 0.0
+numpy.signbit errorFunction source
+numpy.signbit scipy.special.erf source
+1 0 equal 1
+
+source is __ _
+errorFunction source
+scipy.special.erf source
+_1.0 1.0
+
+source is 2 0 3 reshape 0.0
+errorFunction source
+scipy.special.erf source
+
+# Near zero, the complement loses an answer that erf can represent.
+source is leastStep append (numpy.negative leastStep)
+errorFunction source
+0.0 _0.0
+
+source is leastStep append (numpy.negative leastStep)
+scipy.special.erf source
+source
