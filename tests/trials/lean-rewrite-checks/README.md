@@ -427,3 +427,15 @@ arbitrary arguments of matching arity. Substitution uses the environment
 in scope at that definition. The theorem permits reduction anywhere in a
 tree. It does not verify parsing, the Python code that quotes the graph,
 sharing, lazy execution order, termination or the observation limit.
+
+## Seeded matrix products
+
+[SeededMatmul.lean](SeededMatmul.lean) checks the [portable product
+trial](../primitive-basis/matmul-seeded.md). Run
+`lean -DwarningAsError=true SeededMatmul.lean` here.
+`candidate_eq_native` compares shaped storage for arbitrary input sizes.
+`candidate_cell_eq_tiled` checks that processing groups of 32 preserves
+the multiply and add order at every output coordinate. These results
+require no commutativity, associativity or identity law. They assume pure
+operations with separate multiplication and addition. The model leaves
+parser, compiler, memory effects and provider selection to separate checks.

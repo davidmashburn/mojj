@@ -52,7 +52,7 @@ Three gaps keep these results from establishing a whole-language basis:
 
 - **Shared leaves:** The thirteen-leaf [rank-two transpose phrase](transpose.mojj) and the four-leaf [monadic tally phrase](tally.mojj) both bill monadic `shape`. They use sixteen distinct billed leaves together, not seventeen. The union still contains `iota` and monadic `reverse`, and neither trial derives the dyad of its target.
 - **Generated controls:** [The reindex sweep](reindex.mojo) verifies atom motion with a valid index tensor and dense round trips in host code; it does not supply a phrase for generating indices or packing and unpacking nouns. The [scan-based `iota` witness](iota-open.md) trades `iota` for other leaves and accepts nonnegative extents, but does not match signed controls. The [rank-four permutation witness](transpose-nd-algorithm.md) has a mixed-radix loop in Mojo, not a rank-generic phrase.
-- **Scope:** [The `matmul` note](matmul-open.md) distinguishes a phrase-visible dyad with backend-dependent bits from typed-only provider APIs. A phrase-only census can exclude the latter as host operations. It still has to say whether `matmul` is retained as a leaf or excluded from the target domain.
+- **Scope:** [The `matmul` note](matmul-open.md) distinguishes a phrase-visible dyad with backend-dependent bits from typed-only provider APIs. A phrase-only census can exclude the latter as host operations. The [seeded product](matmul-seeded.md) covers the uncontracted portable order. A census covering provider dispatch still needs the native leaf.
 
 The [phrase ledger](phrase-ledger/README.md) splits valences and expands
 sugar against the actual parser. It has 221 target rows and 206 baseline
