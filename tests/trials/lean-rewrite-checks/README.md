@@ -337,6 +337,45 @@ Keep the imported modules in a temporary search path.
 )
 ```
 
+## Rounding finite binary64 values
+
+[Rounding.lean](Rounding.lean) asks whether to add one to the integer
+part of a magnitude. For every proper remainder and either sign it proves
+truncation, floor, ceiling and nearest with ties to even. The nearest
+answer minimizes exact scaled distance over all integers. The sign is
+stored separately so rounding a small negative number can return −0.
+
+[RoundingBits.lean](RoundingBits.lean) checks how
+[the construction](../primitive-basis/constructive/arrays.sk) supplies
+those decisions. Below one it compares the raw magnitude with one half,
+including for subnormals. From one up to 2⁵² it splits off the fractional
+bits. Their top bit weighs one half and the rest say whether any smaller
+bit was set. The next retained bit determines parity. Clearing the low
+bits and conditionally incrementing the rest gives the encoded answer,
+including a carry into the exponent. At and above 2⁵² the shift saturates
+and there are no bits to discard.
+
+These are arithmetic and list models. They assume the indicated field
+widths and split. The proofs do not evaluate the reducer, check bitcasts
+or compare native floating-point flags. The native fixture checks cover
+the separate implementation.
+
+```sh
+(
+  set -e
+  work=$(mktemp -d)
+  export LEAN_PATH="$work"
+  for proof in CheckedAddition FloatPredicates Extrema FloatOrder FloatStep FloatStepLists Rounding; do
+    lean -DwarningAsError=true -o "$work/$proof.olean" "$proof.lean"
+  done
+  lean -DwarningAsError=true RoundingBits.lean
+  for proof in CheckedAddition FloatPredicates Extrema FloatOrder FloatStep FloatStepLists Rounding; do
+    unlink "$work/$proof.olean"
+  done
+  rmdir "$work"
+)
+```
+
 ## Eliminating named arguments
 
 [Bracket.lean](Bracket.lean) proves the substitution rule behind the
