@@ -417,3 +417,28 @@ larger broadcast. These are observations for the measured sizes.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/maximum.mojo
 ```
+
+## Taking atoms by flat position
+
+`right gather (ravel of left)` forms a flat copy of the input as a
+Mojj noun before selecting atoms. The `numpy.take` recipe reads from
+the source directly. With a fixed eight queries, the written phrase
+still copies the whole input. The full permutation also grows the
+output with the input.
+
+| Indices | 4 × 4 | 32 × 32 | 256 × 256 |
+| --- | ---: | ---: | ---: |
+| Eight queries | 2.98× | 3.15× | 56.52× |
+| Full permutation | 2.70× | 6.89× | 4.24× |
+
+Each number is the median of ten paired ratios of written to optimized
+time. The recipe was faster in [all 60 pairs](flat_take.csv). The
+harness alternates which implementation goes first, mutates the source
+and consumes the result. Before timing it checks both paths against
+independent bit patterns for 34 input variations, including signed
+zeros and NaNs. These measurements exclude compilation. Other builds
+were active on the Apple M4, so individual ratios can vary.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/flat_take.mojo
+```
