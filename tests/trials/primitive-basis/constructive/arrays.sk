@@ -50,7 +50,8 @@ intBits = fold (ignoreThen inc) zeros
 # Noun representation and whole-noun operations. Int has tag zero.
 noun tag dims atoms use = use tag dims atoms
 shapeOf tag dims atoms = noun zero (single (length dims)) (map intBits dims)
-tallyOf tag dims atoms = noun zero nil (single (intBits (dims one first)))
+leading dims = dims one first
+tallyOf tag dims atoms = noun zero nil (single (intBits (leading dims)))
 ravelOf tag dims atoms = noun tag (single (length atoms)) atoms
 shape y = y shapeOf
 tally y = y tallyOf
@@ -94,7 +95,8 @@ take = fix takeBody
 drop n xs = fold (ignoreThen tail) xs n
 fillItems tag dims atoms size = (isNil atoms) nil (single (noun tag dims (take size (cycle atoms))))
 reshapeResult tag dims atoms size = (isNil size) (single (noun tag dims nil)) (fillItems tag dims atoms size)
-reshapeDims tag atoms dims = reshapeResult tag dims atoms (fold times one dims)
+volume = fold times one
+reshapeDims tag atoms dims = reshapeResult tag dims atoms (volume dims)
 reshapeSource target tag dims atoms = reshapeDims tag atoms (append (map bitsNat target) (tail dims))
 reshapeVector y atoms = (fold negative false atoms) nil (y (reshapeSource atoms))
 reshapeTarget y tag dims atoms = (isNil tag) ((isVector dims) (reshapeVector y atoms) nil) nil
@@ -481,3 +483,44 @@ numpyBroadcastMaximum = mapFloatBroadcast floatMaximum
 numpyBroadcastCopysign = mapFloatBroadcast floatCopysign
 numpyBroadcastHeaviside = mapFloatBroadcast floatHeaviside
 numpyBroadcastNextafter = mapFloatBroadcast floatNextafter
+
+# Valid noun encoding and representable output storage are preconditions.
+# All source dtypes and ranks. Gather accepts Int, Bool or empty Float64 controls.
+# numpyTake controls: Int, all ranks; axis=None and RAISE only.
+
+# Sequence optional values, so a bad later index rejects the whole request.
+collectHead later value ignored = map (cons value) later
+collect maybe later = maybe nil (collectHead later)
+sequence = fold collect (single nil)
+
+# Decode to unary only after the signed Int64 bounds check. Negative indices
+# add the nonnegative extent without signed overflow, including Int.MIN.
+normalizedIndex bound bits = (and (not (sign bits)) (lessBit bits bound)) (single (bitsNat bits)) nil
+normalizeIndex bound bits = normalizedIndex bound ((sign bits) (wrapAdd bits bound) bits)
+normalizeIndices extent atoms = sequence (map (normalizeIndex (intBits extent)) atoms)
+
+# One selected leading item is a contiguous block of trailing-axis atoms.
+itemWidth dims = volume (tail dims)
+itemBlock atoms width index = take width (drop (times index width) atoms)
+selectedItems tag dims atoms width indices = noun tag dims (concat (map (itemBlock atoms width) indices))
+selectNoun tag dims atoms width extent controls = map (selectedItems tag dims atoms width) (normalizeIndices extent controls)
+gatherSource xd controls tag dims atoms = selectNoun tag (append xd (tail dims)) atoms (itemWidth dims) (leading dims) controls
+controlBits tag atom = (isBoolTag tag) ((head atom) (inc zeros) zeros) atom
+gatherInput y tag dims atoms = (or (isNil atoms) (not (isFloatTag tag))) (y (gatherSource dims (map (controlBits tag) atoms))) nil
+gather x y = x (gatherInput y)
+
+# Flatten first, then use exactly the same normalization and block selector.
+numpyTakeInput y tag dims atoms = (isNil tag) (gather (noun tag dims atoms) (ravel y)) nil
+numpyTake y x = x (numpyTakeInput y)
+
+# Reverse uses generated leading-item indices; scalar rank is preserved.
+reverseControls tag dims atoms = noun zero (take one dims) (map intBits (reverse (iota (leading dims))))
+reverseItems y = gather (y reverseControls) y
+
+# Native head/tail select a dtype-zero-filled item on an empty leading axis.
+# A nonempty source is reused verbatim; its temporary leading extent is >=1.
+fillAtom tag = (isBoolTag tag) (single false) zeros
+nonemptyItems tag dims atoms extent = noun tag (cons ((isNil extent) one extent) (tail dims)) ((isNil extent) (map (K (fillAtom tag)) (itemWidth dims)) atoms)
+filledItems tag dims atoms = nonemptyItems tag dims atoms (leading dims)
+headItem y = gather (scalar zeros) (y filledItems)
+tailItem y = gather (scalar (dec zeros)) (y filledItems)

@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 WORDS = compile_words(HERE / "arrays.sk")
 TAGS = ("Int", "Float64", "Bool")
 OPERATIONS = ("shape", "tally", "ravel", "transpose")
+ITEM_OPERATIONS = ("reverseItems", "headItem", "tailItem")
 INT_MIN, INT_MAX = -(1 << 63), (1 << 63) - 1
 INT_MASK = (1 << 64) - 1
 BOUNDARY = (INT_MIN, INT_MIN + 1, -2, -1, 0, 1, 2, INT_MAX - 1, INT_MAX)
@@ -929,6 +930,36 @@ def check_binary_text(output):
     return len(cases), len(SCALAR_EXCLUDED)
 
 
+def check_selections(output):
+    rows = iter(output.splitlines())
+    pairs = set()
+    accepted = [0, 0]
+    for row in rows:
+        key = (row, next(rows))
+        source, controls = map(read_noun, key)
+        if key in pairs:
+            raise AssertionError(("duplicate selection", source, controls))
+        pairs.add(key)
+        y, x = encode_noun(source), encode_noun(controls)
+        for i, (name, args) in enumerate((("gather", (x, y)), ("numpyTake", (y, x)))):
+            result = next(rows)
+            expected = [] if result == "invalid" else [read_noun(result)]
+            actual = list(map(decode_noun, items(apply(WORDS[name], *args))))
+            if actual != expected:
+                raise AssertionError((name, source, controls, actual, expected))
+            accepted[i] += len(actual)
+    if len(pairs) != 100 or accepted != [50, 35]:
+        raise AssertionError(("selection table", len(pairs), accepted))
+    # Nonempty Float64 controls fall outside the modeled gather domain,
+    # even when a particular value would be accepted by native tolerance.
+    for bits in (0, 0x3FE0000000000000, 0x7FF8000000000000):
+        x = encode_noun(("Float64", [], [bits]))
+        y = encode_noun(("Int", [1], [7]))
+        if list(items(apply(WORDS["gather"], x, y))):
+            raise AssertionError(("gather Float64 control", bits))
+    return len(pairs), *accepted
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -947,7 +978,8 @@ def main():
         ["mojo", "run", "--fp-mode", "contract=off", "-I", "src", HERE / "oracle.mojo"],
         text=True,
     )
-    structural, rest = output.split("increment\n")
+    structural, rest = output.split("selection\n")
+    selection, rest = rest.split("increment\n")
     increments, rest = rest.split("reshape\n")
     reshapes, rest = rest.split("add\n")
     additions, rest = rest.split("sum\n")
@@ -982,9 +1014,15 @@ def main():
             expected = read_noun(next(rows))
             if actual != expected:
                 raise AssertionError((name, source, actual, expected))
+        for name in ITEM_OPERATIONS:
+            actual = list(map(decode_noun, items(apply(WORDS[name], term))))
+            expected = [read_noun(next(rows))]
+            if actual != expected:
+                raise AssertionError((name, source, actual, expected))
     if any(len(group) != 43 or group != shapes[TAGS[0]] for group in shapes.values()):
         raise AssertionError("expected the same 43 distinct shapes for each dtype")
     count = sum(map(len, shapes.values()))
+    cases, gathered, taken = check_selections(selection)
 
     rows = iter(increments.splitlines())
     checks = rejected = 0
@@ -1042,6 +1080,8 @@ def main():
     float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
+        f" {count * len(ITEM_OPERATIONS)} leading-item comparisons,"
+        f" {cases} selection pairs ({gathered} gathers, {taken} takes accepted),"
         f" {checks} increments ({rejected} rejected),"
         f" {reshape_checks} reshapes ({reshape_rejected} rejected),"
         " 4 reshape domain exclusions,"

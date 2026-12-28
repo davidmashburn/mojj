@@ -2,6 +2,7 @@
 
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
+leading-item gather, flat NumPy take, reverse, head, tail,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
 subtraction, multiplication, negation, decrement, all six signed scalar comparisons, minimum, maximum,
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
@@ -102,6 +103,30 @@ the slowest varying one. Inductively the visited axes are in reverse
 order after every step. A scalar keeps the single offset zero. A zero
 extent empties the list and all later steps preserve emptiness. The
 output shape is reversed independently, retaining empty dimensions.
+
+## Selecting whole items
+
+For a table of shape `2 3`, the two items are rows of three atoms.
+Gathering with `1 0 1` copies the last row, then the first, then the
+last again. The result has shape `3 3`. Ravel the table first and
+the same indices select three individual atoms. This is how `numpyTake`
+builds the default flat take from `gather`.
+
+An item has as many atoms as the product of the trailing dimensions.
+The result shape appends those dimensions to the index shape. A scalar
+has one item of width one. Add the leading extent to a negative index
+once, then require the result to lie in the axis. Even for a zero-width
+item, a bad index rejects the whole selection. Success gives a singleton
+list containing the noun. Failure gives an empty list.
+
+`reverseItems` gathers the leading indices in descending order. For a
+scalar the index is itself scalar. `headItem` and `tailItem` gather at
+zero and minus one. On an empty leading axis they first supply one
+item filled with the source dtype’s zero.
+
+`numpyTake` requires Int64 indices. `gather` also accepts Boolean indices
+as zero or one and empty Float64 indices. Nonempty Float64 controls
+require the native tolerance rule and are outside this construction.
 
 ## Reshape from an encoded shape vector
 
@@ -492,8 +517,15 @@ leaves two units after 2,100 work states, including normalization.
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
 every shape of ranks zero through three with extents zero through two,
 plus (2, 3), (2, 1, 3, 2) and (1, 2, 0, 3, 1). Each of 129 nouns gets
-four native comparisons by dtype, shape and exact atom bits, including
+seven native comparisons by dtype, shape and exact atom bits, including
 negative zero and distinct NaN payloads. NAND gets all four input pairs.
+
+A separate grid crosses ten sources with ten index nouns. It includes
+both Int64 limits, multidimensional indices, empty axes, and invalid
+indices after valid ones. Gather accepts 50 of the 100 pairs and flat
+take accepts 35. The oracle checks the other outcomes for rejection.
+Three nonempty Float64 controls separately check the construction’s
+domain boundary.
 
 The increment program propagates a carry through low ones. It rejects
 the whole noun if any atom has 63 low ones and a zero sign bit. Its

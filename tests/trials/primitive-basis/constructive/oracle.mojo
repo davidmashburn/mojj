@@ -9,7 +9,8 @@ from mojj import numpy_argmin, numpy_argmax, numpy_fmod, binary_repr
 from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
-from mojj.arrays import RavelAppend, ShapeReshape
+from mojj.arrays import Gather, Head, Tail, ReverseRotate, RavelAppend, ShapeReshape
+from mojj.numpy_take import numpy_take
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally, Times
 from mojj.nouns import shape_size
@@ -35,6 +36,9 @@ def check(y: Noun) raises:
     emit(Tally.monad(y))
     emit(RavelAppend.monad(y))
     emit(numpy_transpose(y))
+    emit(ReverseRotate.monad(y))
+    emit(Head.monad(y))
+    emit(Tail.monad(y))
 
 
 def fixtures(dims: List[Int]) raises:
@@ -729,6 +733,45 @@ def binary_fixtures():
         print(-power, binary_repr(-power))
 
 
+def selections(y: Noun) raises:
+    var controls: List[Noun] = [
+        Noun(0), Noun(-1), Noun(Int.MIN), Noun(Int.MAX),
+        Noun(List[Int]([-2, 0, -1, 1])).with_shape([2, 2]),
+        Noun(List[Int]([0, -1, 2])),
+        Noun(List[Int]([0, -3, 1])),
+        Noun(List[Int]()).with_shape([2, 0]),
+        Noun(List[Bool]([True, False])),
+        Noun(List[Float64]()),
+    ]
+    for i in range(len(controls)):
+        ref x = controls[i]
+        emit(y)
+        emit(x)
+        try:
+            emit(Gather.dyad(x, y))
+        except:
+            print("invalid")
+        try:
+            emit(numpy_take(y, x))
+        except:
+            print("invalid")
+
+
+def selection_fixtures() raises:
+    print("selection")
+    var shapes = List[List[Int]]([
+        List[Int](), [0], [2], [0, 3], [2, 0], [2, 3], [1, 2, 2], [3, 1, 0],
+    ])
+    for dims in shapes:
+        var data = List[Int]()
+        for i in range(shape_size(dims)):
+            data.append(9 - i)
+        selections(Noun(data^).with_shape(dims))
+    selections(Noun(List[Bool]([True, False, False, True])).with_shape([2, 2]))
+    var payload = bitcast[DType.float64](UInt64(0xfff8000000000001))
+    selections(Noun(List[Float64]([-0.0, payload, 1.0, -1.0])).with_shape([2, 2]))
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -740,6 +783,7 @@ def main() raises:
     fixtures([2, 3])
     fixtures([2, 1, 3, 2])
     fixtures([1, 2, 0, 3, 1])
+    selection_fixtures()
     print("increment")
     var value = 0
     for i in range(64):
