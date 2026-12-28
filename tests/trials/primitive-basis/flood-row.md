@@ -116,8 +116,14 @@ array implementation.
 to the first possible arrival from each seed. After `d` steps a seed can
 reach exactly the cells within distance `d`. Expanding parents in FIFO order
 and removing candidates without reordering preserves leftmost priority.
-This argument alone does not show that a visited-cell filter retains every
-necessary arrival.
+
+[FloodQueue.lean](../lean-rewrite-checks/FloodQueue.lean) marks each new
+cell before checking the next candidate in the same layer. Even with this
+rejection rule, every cell is reached within `width - 1` steps.
+[FloodOwner.lean](../lean-rewrite-checks/FloodOwner.lean) proves that the
+accepted seed and layer at each cell agree with the two scans. The proof
+covers the functional queue on a constant-priority row with at least one
+seed. It leaves the mutable byte queue and general priorities open.
 
 An independent Python model compared the scan formulas against FIFO
 labeling for all 8,178 nonempty marker masks of widths 1 through 12.

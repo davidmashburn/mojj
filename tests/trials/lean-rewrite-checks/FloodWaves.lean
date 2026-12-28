@@ -21,10 +21,9 @@ can follow any continuation of a later arrival without arriving later.
 Native correspondence boundary: this is not a complete proof of the mutable
 `SeededFlood`/`ByteFrontier` implementation. The native code enqueues seeds
 in row-major order, appends equal priorities FIFO, and marks cells before
-enqueue. Connecting its successive queue states to distance layers, and
-proving the global completeness invariant after rejecting visited cells,
-remain unproved. The stable-order and local continuation lemmas address
-parts of that argument; they do not silently assume the whole refinement.
+enqueue. FloodQueue and FloodOwner prove completeness and ownership for
+a functional queue of distance layers. Connecting individual mutable queue
+states to those layers remains open.
 No general-priority flood, Mojo/Mojj evaluation, Int64 behavior, storage,
 shape, allocation, or error behavior is verified here.
 -/
