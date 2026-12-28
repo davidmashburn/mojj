@@ -442,3 +442,29 @@ were active on the Apple M4, so individual ratios can vary.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/flat_take.mojo
 ```
+
+## Copying rows by count
+
+For each output row, the [written phrase](../../trials/primitive-basis/copy-gather.md)
+compares its position with every cumulative count. The recipe emits
+each input row as many times as requested. The comparison table grows
+with both the input and output heights.
+
+| Output | 4 × 8 input | 16 × 8 input | 64 × 8 input |
+| --- | ---: | ---: | ---: |
+| Three or four rows | 6.74× | 20.69× | 93.38× |
+| About 1.5 times the input height | 6.18× | 15.52× | 60.17× |
+
+Each cell gives the median of ten paired ratios of written to optimized
+time. The recipe was faster in [all 60 pairs](copy_items.csv). The
+two paths alternate first place in the timing order. Each block cycles
+through ten combinations of the first count and the first Float64 atom.
+Before timing, the harness checks the written phrase, native copy and
+optimized phrase against independent row repetition by raw bits, including
+both zero signs, NaN payloads and an all-zero count vector. The short
+timing blocks include mutation and result consumption. They exclude
+compilation. Other builds were active on the Apple M4.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/copy_items.mojo
+```
