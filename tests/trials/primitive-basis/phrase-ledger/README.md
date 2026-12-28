@@ -7,6 +7,32 @@ valence, alias, retained leaf and candidate gap. The machine-readable
 [ledger.json](outputs/ledger.json) also includes full recipe dependencies,
 domains, limitations and inventory dispositions.
 
+## Dependencies of trial constructions
+
+The separate [trial report](outputs/witnesses.md) asks which leaves
+appear in the point-free constructions being tried for scientific words.
+Each entry in [witnesses.py](witnesses.py) names a trial verb and a
+reference word. The checker requires a matching pair of displays, expands
+the local verbs, parses the resulting expressions with Mojj, then applies
+the leaf rules below. For staged examples it follows named intermediate
+nouns from the reference inputs to the result. It rejects unused stages,
+single-leaf substitutions, direct self-reference and cycles across the
+union of all listed alternatives.
+
+A row describes one construction, independent of its other fixtures.
+[Shared-kernel aliases](../aliases.md) are a separate kind of evidence.
+An acyclic graph alone says nothing about domains or numerical equality.
+For example, [sinc](../removable.md) can pass a larger argument to sine
+than the [circle selector](../circle-words.md) accepts. The report leaves
+the withholding totals below unchanged.
+
+```sh
+python3 -B tests/trials/primitive-basis/phrase-ledger/witnesses.py --check
+python3 -B tests/trials/primitive-basis/phrase-ledger/test_witnesses.py
+```
+
+Use `--write` to refresh the report after reviewing a changed construction.
+
 ## Target and counting boundary
 
 The target population is the finite phrase vocabulary admitted by the parser
