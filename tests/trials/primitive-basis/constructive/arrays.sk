@@ -446,3 +446,38 @@ asciiMinus = asciiByte true false true true false true
 signedText bits = (sign bits) (cons asciiMinus) unchanged (map asciiDigit (atLeastOne (digits (unsignedMagnitude bits))))
 textOf tag dims atoms = (isIntScalar tag dims) (single (signedText (head atoms))) nil
 binaryRepr y = y textOf
+
+# Trailing-axis broadcasting is an optional shape, scanned from the right.
+# A singleton expands to the other extent, including 1 with 0 -> 0.
+broadcastOne n = and (not (isNil n)) (isNil (tail n))
+broadcastNaturalEqual = listsEqual and
+broadcastCompatible x y = or (broadcastNaturalEqual x y) (or (broadcastOne x) (broadcastOne y))
+broadcastExtent x y = (broadcastOne x) y x
+broadcastShapeY recur x xs y ys = (broadcastCompatible x y) (map (cons (broadcastExtent x y)) (recur xs ys)) nil
+broadcastShapeX recur ys x xs = ys (single (cons x xs)) (broadcastShapeY recur x xs)
+broadcastShapeBody recur xs ys = xs (single ys) (broadcastShapeX recur ys)
+broadcastReversedShape = fix broadcastShapeBody
+broadcastShape xs ys = map reverse (broadcastReversedShape (reverse xs) (reverse ys))
+
+# Missing leading axes are ones. Extend row-major offsets with either each
+# output coordinate or zero on a singleton input axis; select original atoms.
+# A zero output axis discards earlier prefixes without generating them.
+broadcastSourceShape dims shape = append (map (K one) (drop (length dims) shape)) dims
+broadcastCoordinates extent size = (broadcastOne extent) (map (K zero) size) (iota size)
+broadcastCoordinate extent prefix digit = extend extent digit prefix
+broadcastBlock extent size prefix = map (broadcastCoordinate extent prefix) (broadcastCoordinates extent size)
+broadcastAxis extent size prefixes = (isNil size) nil (concat (map (broadcastBlock extent size) prefixes))
+broadcastApplyAxis prefixes axis = axis prefixes
+broadcastOffsets dims shape = foldLeft broadcastApplyAxis (single zero) (zipWith broadcastAxis (broadcastSourceShape dims shape) shape)
+broadcastAtoms dims atoms shape = map (at atoms) (broadcastOffsets dims shape)
+
+# Separate entry point: existing equal-shape operations retain their domain.
+broadcastFloatResult operation xd xa yd ya shape = noun one shape (zipWith operation (broadcastAtoms xd xa shape) (broadcastAtoms yd ya shape))
+broadcastFloatRight operation xd xa tag yd ya = (isFloatTag tag) (map (broadcastFloatResult operation xd xa yd ya) (broadcastShape xd yd)) nil
+broadcastFloatLeft operation y tag dims atoms = (isFloatTag tag) (y (broadcastFloatRight operation dims atoms)) nil
+mapFloatBroadcast operation x y = x (broadcastFloatLeft operation y)
+numpyBroadcastMinimum = mapFloatBroadcast floatMinimum
+numpyBroadcastMaximum = mapFloatBroadcast floatMaximum
+numpyBroadcastCopysign = mapFloatBroadcast floatCopysign
+numpyBroadcastHeaviside = mapFloatBroadcast floatHeaviside
+numpyBroadcastNextafter = mapFloatBroadcast floatNextafter

@@ -9,7 +9,7 @@ cumsum/sum/diff/cumprod/prod,
 Bool vector diff/any/all/count_nonzero, and shape-preserving binary64
 isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not and
 absolute/negative/sign/imag/nan_to_num, finite binary64
-trunc/floor/ceil/rint, plus equal-shape binary64
+trunc/floor/ceil/rint, plus equal-shape and broadcast binary64
 minimum/maximum/copysign/heaviside/nextafter. Left insertion into a sorted
 Int64 or Float64 vector accepts matching keys of any shape. Stable sort
 and its index permutation accept vectors of all three dtypes. First
@@ -316,9 +316,29 @@ Floating-point exception flags are outside the model.
 `numpyMinimum`, `numpyMaximum` and `numpyCopysign` accept two Float64 nouns
 with exactly equal dimensions, returning `[Float64 noun]` with those dimensions.
 This includes scalars and empty axes. Other dtypes or unequal shapes return
-`[]`. Native trailing-axis broadcasting is outside this trial's domain.
+`[]`. Separate words handle trailing-axis broadcasting.
 `listsEqual` compares both the dimension lists and their unary extents, and
 `zipWith` pairs the atoms after that shape check.
+
+The five `numpyBroadcast…` words share one rule. Read the shapes from the
+right. Matching extents stay as they are. A singleton takes the other
+extent, including zero. A missing axis counts as a singleton. Any other
+pair rejects the whole shape. The result of `broadcastShape` is `[]` on
+mismatch and `[shape]` on success, so the scalar result `[[]]` is distinct.
+
+Read the output axes from the left to find the input positions. Start at
+offset zero. For each axis, multiply the offset by the input extent and
+add the coordinate, using zero on a singleton. For shapes `2 1` and `1 3`,
+the output shape is `2 3`. The left positions are `0 0 0 1 1 1` and the
+right positions are `0 1 2 0 1 2`. Gather the two streams and apply the
+same atom rule as for equal shapes. An empty axis discards all preceding
+offsets before the reducer needs to generate them.
+
+[Broadcast](../../lean-rewrite-checks/Broadcast.lean) checks the logical
+offsets and lifts the maximum identity to arrays. The
+[trace proof](../../lean-rewrite-checks/BroadcastTrace.lean) relates
+those visits to merged strided loops. These are mathematical models.
+The reducer and native implementation are tested separately.
 
 For non-NaNs, `floatLessBit` compares the raw representations using the
 existing signed Int64 order. When signs differ it chooses the negative
@@ -614,6 +634,12 @@ tie orders, and empty results. Another 160 domain checks reject
 Int/Bool operands in either position and unequal shapes, including equal
 storage sizes, differing ranks, and empty axes with unequal extents.
 
+The broadcast check compares 1,600 ordered shape pairs of rank zero through
+three with extents zero through two. A separate 12 by 12 table checks the
+five dyads against native outputs for compatible pairs and uses native
+minimum to check rejection of incompatible pairs. Extra cases check dtype
+rejection and empty shapes with a leading extent of 4,096 in both orders.
+
 The [Lean model](../../lean-rewrite-checks/FloatOrder.lean) proves
 minimum, maximum, copysign and their widths for every binary64 pair.
 [FloatStep](../../lean-rewrite-checks/FloatStep.lean) proves immediate
@@ -646,7 +672,7 @@ multiplication, Bool arithmetic beyond differences and truth reductions, higher-
 scans/reductions/differences, explicit axes, `keepdims` and diagnostic text
 remain outside this extension.
 The elementwise binary64 definitions accept arbitrary well-formed bit
-patterns and shapes (equal shapes for dyads), subject to the same native
+patterns and shapes (compatible shapes for broadcast dyads), subject to the same native
 shape limits and observation budget. The finite fixtures do not exhaust
 either domain.
 The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)

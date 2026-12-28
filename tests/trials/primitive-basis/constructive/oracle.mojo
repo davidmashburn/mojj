@@ -569,6 +569,37 @@ def float64_dyad_fixtures() raises:
     float64_shaped_dyad([2, 3, 2, 1], raw)
     float64_shaped_dyad([2, 2, 2, 2], raw)
 
+    print("broadcast")
+    var shapes = List[List[Int]]([
+        List[Int](), [0], [1], [2], [3], [0, 1], [1, 3], [2, 1],
+        [2, 3], [2, 0, 3], [2, 1, 3], [1, 2, 1],
+    ])
+    var left_cases: List[Int] = [0, 7, 12, 1, 6, 14]
+    var right_cases: List[Int] = [1, 6, 13, 0, 7, 15]
+    for xd in shapes:
+        var left = List[Float64]()
+        for i in range(shape_size(xd)):
+            left.append(bitcast[DType.float64](raw[left_cases[i]]))
+        var x = Noun(left^).with_shape(xd)
+        for yd in shapes:
+            var right = List[Float64]()
+            for i in range(shape_size(yd)):
+                right.append(bitcast[DType.float64](raw[right_cases[i]]))
+            var y = Noun(right^).with_shape(yd)
+            emit(x)
+            emit(y)
+            try:
+                emit(numpy_minimum(x, y))
+            except error:
+                if String(error) != "numpy broadcast shape mismatch":
+                    raise error
+                print("incompatible")
+                continue
+            emit(numpy_maximum(x, y))
+            emit(numpy_copysign(x, y))
+            emit(numpy_heaviside(x, y))
+            emit(numpy_nextafter(x, y))
+
 
 def search_case(rows: Noun, keys: Noun) raises:
     emit(rows)

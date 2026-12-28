@@ -2,7 +2,7 @@
 
 import json
 import subprocess
-from itertools import product
+from itertools import product, zip_longest
 from pathlib import Path
 
 from sk import OBSERVATION_LIMIT, apply, compile_words, observe
@@ -640,6 +640,75 @@ def check_float64_dyads(output):
     return len(seen), len(excluded_pairs) * len(FLOAT64_DYAD_WORDS)
 
 
+BROADCAST_SHAPES = ((), (0,), (1,), (2,), (3,), (0, 1), (1, 3), (2, 1),
+                    (2, 3), (2, 0, 3), (2, 1, 3), (1, 2, 1))
+BROADCAST_WORDS = tuple(word.replace("numpy", "numpyBroadcast", 1) for word in FLOAT64_DYAD_WORDS)
+
+
+def broadcast_shape(left, right):
+    result = []
+    for x, y in zip_longest(reversed(left), reversed(right), fillvalue=1):
+        if x != y and x != 1 and y != 1:
+            return None
+        result.append(y if x == 1 else x)
+    return result[::-1]
+
+
+def check_broadcast(output):
+    shapes = [xs for rank in range(4) for xs in product(range(3), repeat=rank)]
+    for left, right in product(shapes, repeat=2):
+        args = [encode_list(map(encode_nat, dims)) for dims in (left, right)]
+        result = apply(WORDS["broadcastShape"], *args)
+        actual = [list(map(decode_nat, items(dims))) for dims in items(result)]
+        shape = broadcast_shape(left, right)
+        if actual != ([] if shape is None else [shape]):
+            raise AssertionError(("broadcast shape", left, right, actual, shape))
+
+    rows = iter(output.splitlines())
+    valid = rejected = 0
+    for xd, yd in product(BROADCAST_SHAPES, repeat=2):
+        left, right = read_noun(next(rows)), read_noun(next(rows))
+        if left[:2] != ("Float64", list(xd)) or right[:2] != ("Float64", list(yd)):
+            raise AssertionError(("broadcast fixtures", xd, yd, left, right))
+        x, y = encode_noun(left), encode_noun(right)
+        shape = broadcast_shape(xd, yd)
+        if shape is None:
+            if next(rows) != "incompatible":
+                raise AssertionError(("accepted incompatible pair", xd, yd))
+            rejected += 1
+        else:
+            valid += 1
+        for base, name in zip(FLOAT64_DYAD_WORDS, BROADCAST_WORDS):
+            expected = [] if shape is None else [read_noun(next(rows))]
+            if expected and expected[0][:2] != ("Float64", shape):
+                raise AssertionError(("broadcast output", name, xd, yd, expected))
+            actual = list(map(decode_noun, items(apply(WORDS[name], x, y))))
+            if base == NEXTAFTER:
+                expected = list(map(nextafter_results, expected))
+                actual = list(map(nextafter_results, actual))
+            if actual != expected:
+                raise AssertionError((name, left, right, actual, expected))
+    if next(rows, None) is not None:
+        raise AssertionError("extra broadcast fixtures")
+    # An empty axis can discard the preceding coordinate stream lazily.
+    for dims in ([4096, 0], [4096, 0, 3]):
+        empty = ("Float64", dims, [])
+        x = encode_noun(empty)
+        y = encode_noun(("Float64", [], [0]))
+        for name in BROADCAST_WORDS:
+            for a, b in ((x, y), (y, x)):
+                if list(map(decode_noun, items(apply(WORDS[name], a, b)))) != [empty]:
+                    raise AssertionError((name, "empty broadcast", dims))
+    for other in (("Bool", [], [1]), ("Int", [0], [])):
+        x = encode_noun(other)
+        y = encode_noun(("Float64", [], [0]))
+        for name in BROADCAST_WORDS:
+            for a, b in ((x, y), (y, x)):
+                if list(items(apply(WORDS[name], a, b))):
+                    raise AssertionError((name, "broadcast dtype", other))
+    return len(shapes)**2, valid, rejected
+
+
 SEARCH_WORD = "numpySearchsorted"
 
 
@@ -893,7 +962,8 @@ def main():
     numpy_products, rest = rest.split("float64\n")
     float64s, rest = rest.split("rounding\n")
     rounding, rest = rest.split("float64-dyad\n")
-    float64_dyads, rest = rest.split("search\n")
+    float64_dyads, rest = rest.split("broadcast\n")
+    broadcast, rest = rest.split("search\n")
     search, rest = rest.split("sort\n", 1)
     sorts, rest = rest.split("extrema\n")
     extrema, rest = rest.split("remainders\n")
@@ -963,6 +1033,7 @@ def main():
     )
     float64_count, float64_exclusions = check_float64(float64s)
     rounded, rounding_exclusions = check_rounding(rounding)
+    shape_pairs, broadcast_pairs, incompatible = check_broadcast(broadcast)
     searches, search_exclusions = check_search(search)
     sort_count, sort_exclusions = check_sorts(sorts)
     arg_count, arg_exclusions = check_args(extrema)
@@ -994,6 +1065,7 @@ def main():
         f" {rounded} nouns for each of {len(ROUNDING_WORDS)} rounding rules, {rounding_exclusions} exclusions,"
         f" {float64_dyad_count} pairs for each of {len(FLOAT64_DYAD_WORDS)} binary64 dyads,"
         f" {float64_dyad_exclusions} binary64 dyad domain exclusions,"
+        f" {shape_pairs} shape pairs, {broadcast_pairs} broadcasts and {incompatible} shape rejections per dyad,"
         f" {searches} insertion cases and {search_exclusions} exclusions,"
         f" {sort_count} vectors for each sort and {sort_exclusions} exclusions per sort,"
         f" {arg_count} nouns for each first extremum and {arg_exclusions} exclusions per word,"
