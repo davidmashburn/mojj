@@ -345,3 +345,32 @@ numpyTrunc = roundFloat roundTowardZero
 numpyFloor = roundFloat roundDown
 numpyCeil = roundFloat roundUp
 numpyRint = roundFloat roundEven
+
+# Left insertion counts the rows strictly before a key. All NaNs tie
+# at the end, and the two signed zeros tie in either input order.
+bothZero x y = and (floatLogicalNot x) (floatLogicalNot y)
+floatBefore x y = (floatIsnan x) false ((floatIsnan y) true ((bothZero x y) false (floatLessBit x y)))
+beforeKey before key row = before row key
+leftIndex before rows key = fold countTrue zeros (map (beforeKey before key) rows)
+ascending before rows = not (fold or false (zipWith before (tail rows) rows))
+searchKeys accepts before rows tag dims keys = (accepts tag) (single (noun zero dims (map (leftIndex before rows) keys))) nil
+searchRows accepts before keys rows = (ascending before rows) (keys (searchKeys accepts before rows)) nil
+searchVector keys tag rows = (isNil tag) (searchRows isNil lessBit keys rows) ((isFloatTag tag) (searchRows isFloatTag floatBefore keys rows) nil)
+searchInput keys tag dims rows = (isVector dims) (searchVector keys tag rows) nil
+numpySearchsorted rows keys = rows (searchInput keys)
+
+# Pair each key with its original position. Insert from the right, so
+# the earlier position goes first on a tie. Project either column.
+entry key position use = use key position
+entryKey pair = pair first
+entryIndex pair = intBits (pair rest)
+insertStep recur before new old more = (before (entryKey old) (entryKey new)) (cons old (recur before new more)) (cons new (cons old more))
+insertBody recur before new sorted = sorted (single new) (insertStep recur before new)
+insertEntry = fix insertBody
+stableOrder before atoms = fold (insertEntry before) nil (zipWith entry atoms (iota atoms))
+boolBefore x y = and (not (head x)) (head y)
+beforeFor tag = (isNil tag) lessBit ((isFloatTag tag) floatBefore boolBefore)
+ordered column resultTag tag atoms = vector (resultTag tag) (map column (stableOrder (beforeFor tag) atoms))
+unchanged x = x
+numpySort = vectorVerb (K true) (ordered entryKey unchanged)
+numpyArgsort = vectorVerb (K true) (ordered entryIndex (K zero))

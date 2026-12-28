@@ -5,6 +5,7 @@ from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
 from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag, numpy_nan_to_num
+from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
 from mojj.arrays import RavelAppend, ShapeReshape
@@ -568,6 +569,72 @@ def float64_dyad_fixtures() raises:
     float64_shaped_dyad([2, 2, 2, 2], raw)
 
 
+def search_case(rows: Noun, keys: Noun) raises:
+    emit(rows)
+    emit(keys)
+    emit(numpy_searchsorted(rows, keys))
+
+
+def search_fixtures() raises:
+    print("search")
+    var rows = Noun(List[Int]([Int.MIN, -1, -1, 0, 2**53, 2**53 + 1, Int.MAX]))
+    var keys = Noun(List[Int]([Int.MIN, -1, 1, 2**53 + 1, Int.MAX, Int.MAX - 1]))
+    search_case(rows, keys.copy().with_shape([2, 1, 3]))
+    search_case(rows, Noun(-1))
+    search_case(rows, Noun(List[Int]()).with_shape([2, 0]))
+    search_case(Noun(List[Int]()), keys)
+    search_case(Noun(List[Int]([-1])), keys)
+    search_case(Noun(List[Int]([2**53 + 1, Int.MAX])), keys)
+
+    var inf = bitcast[DType.float64](UInt64(0x7ff0000000000000))
+    var tiny = bitcast[DType.float64](UInt64(1))
+    var quiet = bitcast[DType.float64](UInt64(0x7ff8000000000001))
+    var signaling = bitcast[DType.float64](UInt64(0xfff0000000000001))
+    var floats = Noun(List[Float64]([-inf, 0.0, -0.0, tiny, inf, quiet, signaling]))
+    var probes = Noun(List[Float64]([-tiny, -0.0, 0.0, tiny, inf, -quiet]))
+    search_case(floats, probes.copy().with_shape([2, 1, 3]))
+    search_case(floats, Noun(-0.0))
+    search_case(floats, Noun(List[Float64]()).with_shape([2, 0]))
+    search_case(Noun(List[Float64]()), probes)
+    search_case(Noun(List[Float64]([0.0])), probes)
+    search_case(Noun(List[Float64]([quiet, signaling])), probes)
+
+
+def sort_case(y: Noun) raises:
+    emit(y)
+    emit(numpy_sort(y))
+    emit(numpy_argsort(y))
+
+
+def sort_fixtures() raises:
+    print("sort")
+    sort_case(Noun(List[Int]()))
+    sort_case(Noun(List[Int]([Int.MIN])))
+    sort_case(Noun(List[Int]([Int.MAX, 0, Int.MIN, 0, Int.MAX, -1])))
+    sort_case(Noun(List[Int]([2**53 + 1, 2**53, 2**53 + 1])))
+    sort_case(Noun(List[Int]([-1, 0, 1])))
+    sort_case(Noun(List[Int]([2, 1, 0, -1])))
+    print("end sort")
+
+    var inf = bitcast[DType.float64](UInt64(0x7ff0000000000000))
+    var tiny = bitcast[DType.float64](UInt64(1))
+    var quiet = bitcast[DType.float64](UInt64(0x7ff8000000000001))
+    var signaling = bitcast[DType.float64](UInt64(0xfff0000000000001))
+    sort_case(Noun(List[Float64]()))
+    sort_case(Noun(List[Float64]([signaling])))
+    sort_case(Noun(List[Float64]([quiet, -0.0, tiny, signaling, 0.0, -tiny, inf, -inf])))
+    sort_case(Noun(List[Float64]([0.0, -0.0, 0.0, -0.0])))
+    sort_case(Noun(List[Float64]([signaling, quiet, signaling])))
+    sort_case(Noun(List[Float64]([-tiny, 0.0, tiny])))
+    print("end sort")
+
+    sort_case(Noun(List[Bool]()))
+    sort_case(Noun(List[Bool]([True])))
+    sort_case(Noun(List[Bool]([False, True, False, True, False])))
+    sort_case(Noun(List[Bool]([True, True, False, False])))
+    print("end sort")
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -601,3 +668,5 @@ def main() raises:
     float64_fixtures()
     rounding_fixtures()
     float64_dyad_fixtures()
+    search_fixtures()
+    sort_fixtures()

@@ -10,7 +10,9 @@ Bool vector diff/any/all/count_nonzero, and shape-preserving binary64
 isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not and
 absolute/negative/sign/imag/nan_to_num, finite binary64
 trunc/floor/ceil/rint, plus equal-shape binary64
-minimum/maximum/copysign/heaviside/nextafter. The
+minimum/maximum/copysign/heaviside/nextafter. Left insertion into a sorted
+Int64 or Float64 vector accepts matching keys of any shape. Stable sort
+and its index permutation accept vectors of all three dtypes. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -346,6 +348,40 @@ there are no fractional bits. The [arithmetic](../../lean-rewrite-checks/Roundin
 and [bit decisions](../../lean-rewrite-checks/RoundingBits.lean) are
 checked separately in Lean.
 
+## Left insertion by counting
+
+For each key, `leftIndex` counts how many rows come before it. Repeated
+values therefore give the index of the first tie. The result has the
+shape of the keys and Int64 atoms. The same order checks the rows in
+pairs by zipping them with their tail. A descent rejects the entire
+input, even when there are no keys. For binary64 we put all NaNs last
+and tie the two signs of zero. The [insertion proof](../../copy-search-proof/README.md)
+shows why this count agrees with binary search on ascending inputs.
+
+Twelve fixtures compare against `numpy_searchsorted`. They include
+singletons, empty rows and keys, scalar and rank-three keys, duplicates,
+Int64 endpoints, adjacent integers above the exact Float64 range,
+subnormals, infinities and both quiet and signaling NaNs. Nine domain
+checks reject incompatible tags, non-vector rows and descending steps.
+
+## Sorting keys and positions together
+
+Pair each atom with its zero-based position. Fold from the right,
+inserting the next pair before the first key that is greater than or
+tied with it. When keys tie, the incoming pair came earlier in the
+input and belongs first. Projecting the keys gives `numpySort`.
+Projecting the positions as Int64 gives `numpyArgsort`. The two words
+share `stableOrder`, down to the choice of comparison. It orders False
+before True and reuses the insertion comparisons for Int64 and Float64.
+
+The [Lean list proof](../../copy-search-proof/StableSort.lean) shows
+why insertion preserves the original order within each tie. Sixteen
+vector fixtures check both projections against the native words,
+including duplicate integers above 2⁵³, both signs of zero, NaN payloads,
+infinities, subnormals and empty vectors. Nine non-vector inputs per
+word must produce the empty result list. The construction covers the
+default vector axis. It does not implement general axis selection.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
@@ -518,14 +554,15 @@ Int64 atom range, as do subtraction, negation, decrement and all eight signed
 order operations and the wrapping NumPy Int64 words. The finite fixtures do
 not exhaust it. Product fixtures have at most four elements and stay
 separate from the larger sum/difference sweep because bitwise multiplication
-costs more evaluator steps. The one-million-step observation limit is
-unchanged. Other Int64 vector fixtures have at most eight elements and Bool
+costs more evaluator steps. Only the first observation of a checked scalar product
+uses the larger budget described above. Other Int64 vector fixtures have at most eight elements and Bool
 fixtures at most sixteen. General array arithmetic, Float64 addition and
 multiplication, Bool arithmetic beyond differences and truth reductions, higher-rank
 scans/reductions/differences, explicit axes, `keepdims` and diagnostic text
 remain outside this extension.
-The binary64 definitions accept arbitrary well-formed bit patterns and
-shapes (equal shapes for dyads), subject to the same native shape limits
-and observation budget. The finite fixtures do not exhaust either domain.
+The elementwise binary64 definitions accept arbitrary well-formed bit
+patterns and shapes (equal shapes for dyads), subject to the same native
+shape limits and observation budget. The finite fixtures do not exhaust
+either domain.
 The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 asks a separate question about replacing a verb inside existing phrases.

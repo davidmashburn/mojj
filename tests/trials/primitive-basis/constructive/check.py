@@ -640,6 +640,91 @@ def check_float64_dyads(output):
     return len(seen), len(excluded_pairs) * len(FLOAT64_DYAD_WORDS)
 
 
+SEARCH_WORD = "numpySearchsorted"
+
+
+def search_cases():
+    inf, neg = FLOAT64_EXPONENT, FLOAT64_SIGN
+    qnan = inf | (1 << 51) | 1
+    for tag, rows, keys in (
+        ("Int", [INT_MIN, -1, -1, 0, 2**53, 2**53 + 1, INT_MAX],
+         [INT_MIN, -1, 1, 2**53 + 1, INT_MAX, INT_MAX - 1]),
+        ("Float64", [neg | inf, 0, neg, 1, inf, qnan, neg | (inf + 1)],
+         [neg | 1, neg, 0, 1, inf, neg | qnan]),
+    ):
+        rows = [x & INT_MASK for x in rows]
+        keys = [x & INT_MASK for x in keys]
+        vector = tag, [len(rows)], rows
+        yield vector, (tag, [2, 1, 3], keys)
+        yield vector, (tag, [], [keys[1]])
+        yield vector, (tag, [2, 0], [])
+        yield (tag, [0], []), (tag, [6], keys)
+        yield (tag, [1], [rows[1]]), (tag, [6], keys)
+        yield (tag, [2], rows[-2:]), (tag, [6], keys)
+
+
+def check_search(output):
+    lines = iter(output.splitlines())
+    seen = set()
+    for rows, keys in search_cases():
+        case = tuple((tag, tuple(dims), tuple(bits)) for tag, dims, bits in (rows, keys))
+        if case in seen or (read_noun(next(lines)), read_noun(next(lines))) != (rows, keys):
+            raise AssertionError(("search fixture or duplicate", rows, keys))
+        seen.add(case)
+        expected = read_noun(next(lines))
+        result = apply(WORDS[SEARCH_WORD], encode_noun(rows), encode_noun(keys))
+        actual = list(map(decode_noun, items(result)))
+        if actual != [expected]:
+            raise AssertionError((SEARCH_WORD, rows, keys, actual, expected))
+    if len(seen) != 12 or next(lines, None) is not None:
+        raise AssertionError("search fixture coverage")
+    i, f, b = ("Int", [1], [0]), ("Float64", [1], [0]), ("Bool", [1], [0])
+    excluded = (
+        (i, f), (f, i), (i, b), (b, b), (("Int", [], [1]), i),
+        (("Float64", [1, 1], [1]), f), (("Int", [3], [1, 2, 0]), ("Int", [0], [])),
+        (("Float64", [2], [FLOAT64_EXPONENT | 1, 0]), f),
+        (("Float64", [3], [0, 1, FLOAT64_SIGN]), f),
+    )
+    for rows, keys in excluded:
+        if list(items(apply(WORDS[SEARCH_WORD], encode_noun(rows), encode_noun(keys)))):
+            raise AssertionError((SEARCH_WORD, "domain", rows, keys))
+    return len(seen), len(excluded)
+
+
+SORT_WORDS = ("numpySort", "numpyArgsort")
+
+
+def sort_cases():
+    inf, neg = FLOAT64_EXPONENT, FLOAT64_SIGN
+    quiet = inf | (1 << 51) | 1
+    signaling = neg | (inf + 1)
+    return (
+        ("Int", [(), (INT_MIN,), (INT_MAX, 0, INT_MIN, 0, INT_MAX, -1),
+                 (2**53 + 1, 2**53, 2**53 + 1), (-1, 0, 1), (2, 1, 0, -1)]),
+        ("Float64", [(), (signaling,), (quiet, neg, 1, signaling, 0, neg | 1, inf, neg | inf),
+                     (0, neg, 0, neg), (signaling, quiet, signaling), (neg | 1, 0, 1)]),
+        ("Bool", [(), (1,), (0, 1, 0, 1, 0), (1, 1, 0, 0)]),
+    )
+
+
+def check_sorts(output):
+    count = 0
+    for tag, cases in sort_cases():
+        section, boundary, output = output.partition("end sort\n")
+        if not boundary:
+            raise AssertionError(("missing sort fixtures", tag))
+        count += check_numpy_cases(section, SORT_WORDS, tag, cases)
+    if output:
+        raise AssertionError("unexpected sort fixtures")
+    excluded = [(tag, dims, bits) for tag in TAGS
+                for dims, bits in (([], [1]), ([1, 1], [1]), ([0, 2], []))]
+    for source in excluded:
+        for name in SORT_WORDS:
+            if list(items(apply(WORDS[name], encode_noun(source)))):
+                raise AssertionError((name, "domain", source))
+    return count, len(excluded)
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -672,7 +757,9 @@ def main():
     numpy_bools, rest = rest.split("numpy-product\n")
     numpy_products, rest = rest.split("float64\n")
     float64s, rest = rest.split("rounding\n")
-    rounding, float64_dyads = rest.split("float64-dyad\n")
+    rounding, rest = rest.split("float64-dyad\n")
+    float64_dyads, rest = rest.split("search\n")
+    search, sorts = rest.split("sort\n", 1)
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -738,6 +825,8 @@ def main():
     )
     float64_count, float64_exclusions = check_float64(float64s)
     rounded, rounding_exclusions = check_rounding(rounding)
+    searches, search_exclusions = check_search(search)
+    sort_count, sort_exclusions = check_sorts(sorts)
     float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
@@ -763,7 +852,9 @@ def main():
         f" {float64_exclusions} binary64 domain exclusions,"
         f" {rounded} nouns for each of {len(ROUNDING_WORDS)} rounding rules, {rounding_exclusions} exclusions,"
         f" {float64_dyad_count} pairs for each of {len(FLOAT64_DYAD_WORDS)} binary64 dyads,"
-        f" {float64_dyad_exclusions} binary64 dyad domain exclusions passed"
+        f" {float64_dyad_exclusions} binary64 dyad domain exclusions,"
+        f" {searches} insertion cases and {search_exclusions} exclusions,"
+        f" {sort_count} vectors for each sort and {sort_exclusions} exclusions per sort passed"
     )
 
 
