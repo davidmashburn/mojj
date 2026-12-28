@@ -1,0 +1,131 @@
+growth is numpy.exp of numpy.absolute
+i0FromScaled is growth times scipy.special.i0e
+i1FromScaled is growth times scipy.special.i1e
+
+leastStep is 0.0 numpy.nextafter 1.0
+normalEdge is 2.2250738585072014e_308
+normalNeighbors is (normalEdge numpy.nextafter 0.0) append normalEdge append (normalEdge numpy.nextafter 1.0)
+eightNeighbors is (8.0 numpy.nextafter 0.0) append 8.0 append (8.0 numpy.nextafter 9.0)
+expEdge is 709.782712893384
+overflowNeighbors is (expEdge numpy.nextafter 0.0) append expEdge append (expEdge numpy.nextafter 1000.0)
+
+source is _0.0
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+1.0
+
+source is _0.0
+i1FromScaled source
+scipy.special.i1 source
+0.0
+
+source is _0.0 0.0
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+1.0 1.0
+
+source is _0.0 0.0
+1.0 divide i1FromScaled source
+1.0 divide scipy.special.i1 source
+1.0 1.0 divide 0.0
+
+source is _100.0 _8.0 _1.0 _1.0e_16 0.0 1.0e_16 1.0 8.0 100.0
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+
+source is _100.0 _8.0 _1.0 _1.0e_16 0.0 1.0e_16 1.0 8.0 100.0
+i1FromScaled source
+scipy.special.i1 source
+
+source is _5.0 _3.0 _2.0 _1.0 1.0 2.0 3.0 5.0 times leastStep
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
+
+source is _5.0 _3.0 _2.0 _1.0 1.0 2.0 3.0 5.0 times leastStep
+i1FromScaled source
+scipy.special.i1 source
+_3.0 _2.0 _1.0 _1.0 1.0 1.0 2.0 3.0 times leastStep
+
+source is (numpy.negative normalNeighbors) append normalNeighbors
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+
+source is (numpy.negative normalNeighbors) append normalNeighbors
+i1FromScaled source
+scipy.special.i1 source
+
+source is (numpy.negative eightNeighbors) append eightNeighbors
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+
+source is (numpy.negative eightNeighbors) append eightNeighbors
+i1FromScaled source
+scipy.special.i1 source
+
+source is (numpy.negative overflowNeighbors) append overflowNeighbors
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+
+source is (numpy.negative overflowNeighbors) append overflowNeighbors
+i1FromScaled source
+scipy.special.i1 source
+
+source is _1.7976931348623157e308 _1000.0 _710.0 710.0 1000.0 1.7976931348623157e308
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+1.0 1.0 1.0 1.0 1.0 1.0 divide 0.0
+
+source is _1.7976931348623157e308 _1000.0 _710.0 710.0 1000.0 1.7976931348623157e308
+i1FromScaled source
+scipy.special.i1 source
+_1.0 _1.0 _1.0 1.0 1.0 1.0 divide 0.0
+
+source is 2 3 reshape _710.0 _0.0 0.0 0.5 8.0 710.0
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+
+source is 2 3 reshape _710.0 _0.0 0.0 0.5 8.0 710.0
+i1FromScaled source
+scipy.special.i1 source
+
+source is 0 reshape 0.0
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+i1FromScaled source
+scipy.special.i1 source
+0 reshape 0.0
+
+source is 2 0 3 reshape 0.0
+i0FromScaled source
+numpy.i0 source
+scipy.special.i0 source
+i1FromScaled source
+scipy.special.i1 source
+2 0 3 reshape 0.0
+
+source is _1.0 1.0 divide 0.0
+numpy.isnan i0FromScaled source
+numpy.isnan numpy.i0 source
+numpy.isnan scipy.special.i0 source
+numpy.isnan i1FromScaled source
+numpy.isnan scipy.special.i1 source
+1 1 equal 1
+
+source is 0.0 divide 0.0
+numpy.isnan i0FromScaled source
+numpy.isnan numpy.i0 source
+numpy.isnan scipy.special.i0 source
+numpy.isnan i1FromScaled source
+numpy.isnan scipy.special.i1 source
+0 equal 0
