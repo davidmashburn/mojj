@@ -165,9 +165,10 @@ The proof checks all six comparisons and both min and max selectors at
 every bit width, including pairs whose difference would overflow. It
 derives inequality by testing strict order in both directions.
 
-The proof starts with two equal-width bit vectors. The executable SK trial
-separately checks the list representation, translation, evaluator and
-comparison with native Mojj on finite fixtures.
+This model starts with two equal-width bit vectors. The
+[linked proofs](#what-the-compiled-words-compute) connect those vectors
+to the lists of bits in the compiled S/K expressions. The executable
+trial compares the Python reducer with native Mojj on finite fixtures.
 
 ## Signed binary text
 
@@ -607,6 +608,43 @@ arbitrary arguments of matching arity. Substitution uses the environment
 in scope at that definition. The theorem permits reduction anywhere in a
 tree. It does not verify parsing, the Python code that quotes the graph,
 sharing, lazy execution order, termination or the observation limit.
+
+## What the compiled words compute
+
+Compiling a definition faithfully leaves open whether the definition
+itself is right. For example, changing the outer XOR in `sumBit` to AND
+still gives a valid translation. It fails the equation for the sum bit
+in [LinkedBits](LinkedBits.lean).
+
+The same `check_bracket.py` run checks both properties. Each model states
+the equations it uses in a `Laws` structure. The checker builds a lookup
+table from word names to the actual roots of the linked graph. It applies
+each word's substitution theorem at full arity to fill in those structures.
+Lean checks that the resulting right sides match the model equations.
+A shared word keeps the same root across models.
+
+The following results hold for canonical inputs of the indicated kind.
+
+* [LinkedLists](LinkedLists.lean) reduces the recursive fold on finite
+  lists by induction. This gives append, map, reverse, length, ravel and
+  itemize. [LinkedExtent](LinkedExtent.lean) converts a unary extent to its
+  low 64 bits. [LinkedShape](LinkedShape.lean) uses it for shape and tally.
+* [LinkedBits](LinkedBits.lean) derives the full adder from two-way
+  selection. [LinkedAdder](LinkedAdder.lean) follows the carry through
+  equal-length, low-bit-first lists. [LinkedSign](LinkedSign.lean) reads
+  the last bit, and [LinkedScalar](LinkedScalar.lean) handles noun tags,
+  ranks and scalar results.
+* [LinkedArithmetic](LinkedArithmetic.lean) reduces checked Int64 addition
+  and subtraction to the bit-vector model. [LinkedOrder](LinkedOrder.lean)
+  gives the six signed comparisons and the two extrema.
+* [LinkedSum](LinkedSum.lean) reduces a finite Int64 vector from the right.
+  Every nonempty suffix sum must fit, even when the total fits. For example,
+  `[-1, Int.MAX, 1]` fails on the last two items, while
+  `[Int.MAX, 1, -1]` succeeds.
+
+The graph check covers translation of every definition. The results above
+cover only the named operations. They do not specify malformed inputs,
+native error messages or the execution of Mojo code.
 
 ## Seeded matrix products
 

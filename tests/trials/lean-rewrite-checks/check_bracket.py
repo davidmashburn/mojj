@@ -35,20 +35,60 @@ def linked_term(node, previous):
     return f"(app {linked_term(node.function, previous)} {linked_term(node.argument, previous)})"
 
 
+MODELS = (
+    "LinkedLists", "LinkedBits", "LinkedSign", "LinkedScalar", "LinkedAdder",
+    "LinkedArithmetic", "LinkedOrder", "LinkedExtent", "LinkedShape", "LinkedSum",
+)
+
+
+def witnesses(graph):
+    """Name the actual compiled roots used by the models in one shallow environment."""
+    laws = {}
+    for model in MODELS:
+        source = (HERE / f"{model}.lean").read_text()
+        laws[model] = re.findall(r"^  r_(\w+)\s*:", source, re.M)
+    names = sorted({name for fields in laws.values() for name in fields})
+    # A lookup through several hundred nested binds per field exhausts Lean's
+    # recursion limit. Keep the original environments for compile_correct.
+    entries = ["def library : Env := fun name => match name with"]
+    for name in names:
+        index, _ = graph[name]
+        entries.append(f"  | {quoted(name)} => graph{index}")
+    entries.append("  | _ => atom name")
+    return ["\n".join(entries) + "\n"] + [
+        witness(model, fields, graph) for model, fields in laws.items()
+    ]
+
+
+def witness(model, fields, graph):
+    """Discharge each model equation by applying its compiled word at full arity."""
+    if not fields:
+        raise ValueError(f"no reduction laws in {model}")
+    lines = [f"theorem check{model} : {model}.Laws library where"]
+    for name in fields:
+        index, arity = graph[name]
+        args = [f"x{i}" for i in range(arity)]
+        binder = f"fun {' '.join(args)} => " if args else ""
+        lines.append(f"  r_{name} := {binder}apply{index} [{', '.join(args)}] rfl")
+    return "\n".join(lines) + "\n"
+
+
 def comparisons(path):
     words = compile_words(path)
     previous = {"S": "S", "K": "K"}
     checks = []
+    indices = {}
     for i, (name, parameters, body, translated) in enumerate(definitions(path.read_text().splitlines())):
         arguments = "[" + ", ".join(map(quoted, parameters)) + "]"
         graph = linked_term(words[name], previous)
         n = i + 1
+        indices[name] = (n, len(parameters))
         checks.append(
             f"-- {quoted(name)}\n"
             f"def graph{n} := {graph}\n"
             f"example : compile {arguments} {term(body)} = {term(translated)} := by rfl\n"
             f"theorem linked{n} : instantiate env{i} {term(translated)} = graph{n} := by rfl\n"
-            f"example (args : List Term) (arity : ({arguments} : List String).length = args.length) :\n"
+            f"theorem apply{n} (args : List Term) (arity : ({arguments} : List String).length = args.length) :\n"
             f"    Reduces (supply graph{n} args) (instantiate (assign env{i} {arguments} args) {term(body)}) := by\n"
             f"  rw [← linked{n}]\n"
             f"  exact compile_correct env{i} fixed{i} {arguments} {term(body)} args arity (by simp <;> decide)\n"
@@ -59,26 +99,29 @@ def comparisons(path):
         previous[words[name]] = f"graph{n}"
     if not checks or len(checks) + 2 != len(words):
         raise ValueError("expected one comparison per definition plus two primitives")
-    return checks
+    return checks, witnesses(indices)
 
 
 def main():
-    checks = comparisons(TRIAL / "arrays.sk")
+    checks, witnesses = comparisons(TRIAL / "arrays.sk")
 
     with TemporaryDirectory() as directory:
         work = Path(directory)
         source = work / "Compare.lean"
         source.write_text(
-            "import Bracket\nopen Bracket Bracket.Term\nset_option maxRecDepth 4096\n"
+            "".join(f"import {model}\n" for model in MODELS)
+            + "open Bracket Bracket.Term\nset_option maxRecDepth 4096\n"
             "def env0 : Env := atom\ntheorem fixed0 : Fixed env0 := by constructor <;> rfl\n"
-            + "".join(checks)
+            + "".join(checks + witnesses)
         )
         lean = ["lean", "-DwarningAsError=true"]
-        subprocess.run([*lean, "-o", work / "Bracket.olean", "Bracket.lean"],
-                       cwd=HERE, check=True)
-        subprocess.run([*lean, source], cwd=HERE, check=True,
-                       env={**os.environ, "LEAN_PATH": str(work)})
+        environment = {**os.environ, "LEAN_PATH": str(work)}
+        for model in ("Bracket", "CheckedAddition", *MODELS):
+            subprocess.run([*lean, "-o", work / f"{model}.olean", f"{model}.lean"],
+                           cwd=HERE, env=environment, check=True)
+        subprocess.run([*lean, source], cwd=HERE, env=environment, check=True)
     print(f"Checked bracket abstraction and linked graphs for {len(checks)} definitions.")
+    print(f"Verified compiled equations for {', '.join(MODELS)}.")
 
 
 if __name__ == "__main__":

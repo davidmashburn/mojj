@@ -52,7 +52,9 @@ parameter lists so a binding cannot capture a combinator introduced
 while translating another argument. The
 [bracket abstraction proof](../../lean-rewrite-checks/README.md#eliminating-named-arguments)
 checks translation and name resolution for every definition, then
-applies the substitution theorem to the linked terms.
+applies the substitution theorem to the linked terms. The
+[linked models](../../lean-rewrite-checks/README.md#what-the-compiled-words-compute)
+also check what selected words compute on canonical inputs.
 
 A misspelled or recursively referenced name
 fails at link time. When a saturated S or K application reduces, every
@@ -274,8 +276,9 @@ the result has the other sign. The input and result sign bits are selected
 by a linear traversal of each bit list. No decoded integer enters addition.
 The [Lean arithmetic model](../../lean-rewrite-checks/CheckedAddition.lean)
 proves the ripple and overflow equations for every pair of Int64 inputs.
-It assumes well-formed bit vectors and leaves the SK translation and
-evaluation to the executable checks below.
+[LinkedArithmetic](../../lean-rewrite-checks/LinkedArithmetic.lean)
+connects those equations to the compiled S/K words on encoded scalars.
+The executable checks exercise the Python reducer and native Mojj.
 
 `sum` right-folds that checked adder over the encoded atoms, with a successful
 zero as its initial result. This gives zero for the empty vector. Adding

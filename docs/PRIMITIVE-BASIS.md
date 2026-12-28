@@ -7,6 +7,9 @@ A minimum is meaningful once we fix what a definition may use. If a single primi
 Two combinators suffice for an executable slice. The [constructive trial](../tests/trials/primitive-basis/constructive/README.md) builds NAND, shape, tally, ravel, axis-reversing transpose and checked Int64 increment from S, K and application. It generates transpose indices from dimensions and checks overflow from atom bits. The same two rules implement item reshape for small, nonnegative Int64 shape vectors, including cycling and trailing empty axes. A full adder built from bit selectors gives checked Int64 scalar addition and a right-to-left vector sum. Each step checks overflow before the next addition, so even a total that would fit can fail. Subtraction uses the same adder with the second operand complemented and the carry set to one. Negation subtracts from zero. Decrement subtracts one. Signed comparison uses the sign of the difference only when the input signs agree. Otherwise the negative input is smaller. Selecting one of the two arguments then gives minimum or maximum.
 
 The [Lean arithmetic model](../tests/trials/lean-rewrite-checks/CheckedAddition.lean) proves the adder, signed range checks and ordering rules.
+[Linked proofs](../tests/trials/lean-rewrite-checks/README.md#what-the-compiled-words-compute)
+connect the compiled S/K expressions to these rules and to the requirement
+that every nonempty suffix sum fit in Int64.
 
 The same bit operations also give wrapping Int64 sums, products, running
 totals and adjacent differences. To multiply by a run of ones, subtract
