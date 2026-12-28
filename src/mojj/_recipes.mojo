@@ -15,6 +15,11 @@ struct _Recipe(ImplicitlyCopyable):
         var target = parse(String(self.word))
         return target.nodes[target.root].kind
 
+    def uses_panels(self) -> Bool:
+        return self.target_kind() in (
+            Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID,
+        )
+
 
 # Each entry is an agreement about a monadic call. Neither the dyadic
 # meaning nor the rank of a fork can be inferred from this table.
@@ -28,6 +33,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe("numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
     _Recipe("numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
     _Recipe("numpy.ptp", "numpy.max minus numpy.min"),
+    _Recipe("numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)"),
+    _Recipe("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
 ])
 
 
@@ -87,13 +94,14 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         return True
     # Forward the optional axis. Generic reductions must still match by name.
     if expected.kind in (
-        Kind.NUMPY_VAR, Kind.NUMPY_SUM, Kind.SCIENTIFIC_REDUCTION, Kind.NUMPY_MIN, Kind.NUMPY_MAX,
+        Kind.NUMPY_VAR, Kind.NUMPY_SUM, Kind.NUMPY_CUMSUM, Kind.SCIENTIFIC_REDUCTION, Kind.NUMPY_MIN, Kind.NUMPY_MAX,
     ):
         return ast.name_at(actual.position) == pattern.name_at(expected.position)
     # Other leaves are named and unmodified. Scientific words
     # share a kind, so compare their complete spellings as well.
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
+        Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0
@@ -133,15 +141,29 @@ def _match_calls(ast: Syntax, var call: Int, pattern: Syntax, stages: List[Int])
     return 0
 
 
+def _first_stage(ast: Syntax, var index: Int) -> Int:
+    while ast.nodes[index].kind == Kind.COMPOSE:
+        index = ast.nodes[index].a
+    return index
+
+
+def _candidate(ast: Syntax, first: Int, head: Kind, panels: Bool) -> Bool:
+    # Reject unrelated verbs before materializing the whole pattern. A panel
+    # phrase always uses adjacent items, independent of the reduction axis.
+    var node = ast.nodes[first]
+    return node.kind == head and (not panels or not node.a)
+
+
 def _recipe_call_end(ast: Syntax, index: Int) -> Int:
     """Return the innermost call of a complete recipe, or zero on a miss."""
-    var outer = ast.nodes[ast.nodes[index].a]
+    var first = _first_stage(ast, ast.nodes[index].a)
     comptime for i in range(len(_RECIPES)):
         comptime pattern = parse(String(_RECIPES[i].phrase))
         comptime stages = _recipe_stages(pattern)
         comptime if len(stages) > 1:
             comptime head = pattern.nodes[stages[0]].kind
-            if outer.kind == head or outer.kind == Kind.COMPOSE:
+            comptime panels = _RECIPES[i].uses_panels()
+            if _candidate(ast, first, head, panels):
                 var end = _match_calls(ast, index, materialize[pattern](), materialize[stages]())
                 if end:
                     return end
@@ -152,13 +174,16 @@ def _recipe_index(ast: Syntax, index: Int) -> Int:
     var node = ast.nodes[index]
     if ast.error or node.bad_monad or node.kind not in (Kind.FORK, Kind.COMPOSE):
         return -1
+    var first = _first_stage(ast, index)
     comptime for i in range(len(_RECIPES)):
         comptime pattern = parse(String(_RECIPES[i].phrase))
         comptime assert pattern.error == ""
         comptime stages = _recipe_stages(pattern)
         comptime size = len(stages)
         comptime kind = pattern.nodes[pattern.root].kind
-        if node.kind == kind:
+        comptime head = pattern.nodes[stages[0]].kind
+        comptime panels = _RECIPES[i].uses_panels()
+        if node.kind == kind and _candidate(ast, first, head, panels):
             var cursor = 0
             if (_consume_stages(ast, index, materialize[pattern](), materialize[stages](), cursor)
                 and cursor == size):

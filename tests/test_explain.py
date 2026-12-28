@@ -41,6 +41,10 @@ class ExplainTest(unittest.TestCase):
     def test_recipe_lookup_in_both_directions(self):
         for name, phrase, domain in [
             ("numpy.isfinite", "numpy.isinf nor numpy.isnan", "One Bool, Int64 or Float64 argument."),
+            ("numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)",
+             "One finite Float64 vector. Add panel areas with a pairwise sum."),
+            ("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)",
+             "One nonempty finite Float64 vector. Accumulate panel areas from left to right."),
             ("numpy.ptp", "numpy.max minus numpy.min",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.ptp axis _1", "numpy.max axis _1 minus numpy.min axis _1",
@@ -68,6 +72,8 @@ class ExplainTest(unittest.TestCase):
 
     def test_recipe_lookup_for_nested_calls(self):
         for call, phrase in [
+            ("numpy.sum halve (behead plus curtail) samples", "numpy.sum of halve of (behead plus curtail)"),
+            ("numpy.cumsum halve (behead plus curtail) samples", "numpy.cumsum of halve of (behead plus curtail)"),
             ("numpy.any numpy.isnan samples", "numpy.logical_not of numpy.all of numpy.logical_not"),
             ("numpy.sqrt numpy.var axis _1 samples", "numpy.sqrt of numpy.var axis _1"),
             ("numpy.logical_not numpy.all axis 0 numpy.logical_not samples",
@@ -84,6 +90,9 @@ class ExplainTest(unittest.TestCase):
     def test_recipe_lookup_keeps_arity_and_outer_verb(self):
         for phrase in ["numpy.isinf and numpy.isnan", "numpy.isinf nor numpy.isnan rank 0",
                        "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3",
+                       "numpy.trapezoid axis 0", "scipy.integrate.cumulative_trapezoid axis _1",
+                       "numpy.sum axis 0 of halve of (behead plus curtail)",
+                       "numpy.cumsum axis _1 halve (behead plus curtail) samples",
                        "numpy.max axis 0 minus numpy.min axis _1",
                        "numpy.sqrt of numpy.mean axis 0", "numpy.var axis 1"]:
             result = subprocess.run(

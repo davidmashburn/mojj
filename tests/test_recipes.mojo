@@ -10,11 +10,13 @@ from mojj._recipes import _RECIPES, _recipe_index
 from mojj._session import Session
 from mojj._optimizer import _Syntax
 from mojj._syntax import Kind, parse
-from mojj.strings import _Verb
+from mojj.strings import _Verb, _panel_input
 from test_reference_expr import compare, compare_session, compare_session_error, same
-from test_composed_folds import compare_error
+from test_composed_folds import compare_error, diagnostic
 
 
+comptime AREA = "numpy.sum of halve of (behead plus curtail)"
+comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
 
 
@@ -49,6 +51,8 @@ def check_calls() raises:
     check_call["numpy.sum axis _1 numpy.logical_not numpy.logical_not samples", 7]()
     check_call["numpy.sum (numpy.logical_not of numpy.logical_not) samples", 7]()
     check_call["(numpy.reciprocal of increment) numpy.exp numpy.negative samples", 3]()
+    check_call["numpy.sum halve (behead plus curtail) samples", 9]()
+    check_call["numpy.cumsum halve (behead plus curtail) samples", 10]()
     comptime mask = _Syntax["numpy.sum numpy.isfinite samples", True].lowered
     comptime assert _composed_truth_kind(mask, mask.nodes[mask.root].a).value() == _Truth.COUNT
     comptime miss = _Syntax["numpy.sqrt numpy.mean samples", True].lowered
@@ -70,7 +74,7 @@ def check_calls() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 9
+    comptime assert len(_RECIPES) == 11
     check_entry["numpy.isinf nor numpy.isnan", 0]()
     check_entry["numpy.isinf and numpy.signbit", 1]()
     check_entry["numpy.isinf and (numpy.logical_not of numpy.signbit)", 2]()
@@ -80,6 +84,8 @@ def check_lookup():
     check_entry["numpy.logical_not of numpy.any of numpy.logical_not", 6]()
     check_entry["numpy.sum of numpy.logical_not of numpy.logical_not", 7]()
     check_entry[RANGE, 8]()
+    check_entry[AREA, 9]()
+    check_entry[PREFIX_AREA, 10]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
     comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
@@ -87,6 +93,11 @@ def check_lookup():
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
+        "numpy.sum axis 0 of halve of (behead plus curtail)",
+        "numpy.cumsum axis _1 of halve of (behead plus curtail)",
+        "sum of halve of (behead plus curtail)",
+        "numpy.sum of halve of (curtail plus behead)",
+        "numpy.cumsum of halve of (behead minus curtail)",
         "numpy.min minus numpy.max",
         "numpy.max plus numpy.min",
         "numpy.nanmax minus numpy.nanmin",
@@ -183,6 +194,49 @@ def check_range(data: jj.Noun) raises:
     compare_error[RANGE, True](data, data)
 
 
+def check_panel_fallback[phrase: StringLiteral](y: jj.Noun) raises:
+    if diagnostic[phrase, False, False](y, y):
+        compare_error[phrase, False](y, y)
+    else:
+        compare[phrase](y)
+
+
+def check_panels(nonfinite: jj.Noun) raises:
+    for n in [0, 1, 2, 8, 9, 10, 128, 129, 130, 258]:
+        var values = List[Float64]()
+        for i in range(n):
+            values.append(Float64(i % 7 - 3) / Float64(i + 1))
+        var samples = jj.Noun(values^)
+        assert_equal(_panel_input(samples, False), True)
+        assert_equal(_panel_input(samples, True), n > 0)
+        compare[AREA](samples)
+        compare[PREFIX_AREA](samples)
+    var cancellation = jj.Noun(List[Float64]([2e16, 0., 2., 0., 2., 0., 2., 0., -2e16]))
+    assert_equal(jj.Expr[AREA].monad(cancellation).as_float(), 4.)
+    assert_equal(jj.Expr[PREFIX_AREA].monad(cancellation).float_values[7], 0.)
+    for y in [
+        cancellation^, jj.Noun(List[Float64]([-0., -0.])),
+        jj.Noun(List[Float64]([1e308, 1e308, -1e308, -1e308])),
+    ]:
+        compare[AREA](y)
+        compare[PREFIX_AREA](y)
+    for y in [
+        nonfinite.copy(), jj.Noun(List[Int]([1, 2, 3])),
+        jj.Noun(List[Float64]([1., 2., 4., 8., 16., 32.])).with_shape([2, 3]),
+    ]:
+        assert_equal(_panel_input(y, False), False)
+        compare[AREA](y)
+        compare[PREFIX_AREA](y)
+    var malformed = jj.Noun(List[Float64]([1., 2.]))
+    malformed.int_values.append(0)
+    var extra_shape = jj.Noun(List[Float64]([2., 3.]))
+    extra_shape._dimensions.append(2)
+    for y in [malformed^, extra_shape^, jj.Noun(1.), jj.Noun(List[Bool]([False, True]))]:
+        assert_equal(_panel_input(y, False), False)
+        check_panel_fallback[AREA](y)
+        check_panel_fallback[PREFIX_AREA](y)
+
+
 def main() raises:
     check_lookup()
     check_calls()
@@ -198,6 +252,7 @@ def main() raises:
     values.extend([-710., -1., 1., 710.])
     var data = jj.Noun(values^)
     check_range(data)
+    check_panels(data)
     var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])
     for y in [data.copy(), data.with_shape([2, 7]), empty^]:
         classifiers(y)

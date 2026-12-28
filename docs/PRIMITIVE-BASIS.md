@@ -189,6 +189,8 @@ tree still supplies the description. No input values or answers are cached.
 | `numpy.logical_not of numpy.all of numpy.logical_not` | `numpy.any` | Bool, Int64, Float64, same optional axis |
 | `numpy.logical_not of numpy.any of numpy.logical_not` | `numpy.all` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
+| `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
+| `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
 
 The [truth recipes](../tests/trials/primitive-basis/truth-reductions.mojj)
 use De Morgan’s laws. A lane contains a true value exactly when its
@@ -251,6 +253,19 @@ Each panel averages neighboring heights. The total uses a pairwise summation alg
 while the running total adds them from left to right. With the trial's
 cancellation example, the total is `4.0` and the last running total is
 `0.0`. Replacing one by the other would change the result.
+
+On a finite Float64 vector the compiler can stream the panels into
+`numpy.trapezoid` or `scipy.integrate.cumulative_trapezoid`. For an empty
+vector only the total qualifies. The written cumulative phrase returns
+an empty vector where the native word would raise an error. On matrices
+the written fork pairs rows and the native words pair columns, so both
+phrases keep their written behavior. An explicit axis disables either
+substitution.
+
+A [Lean model](../tests/trials/lean-rewrite-checks/Panels.lean) checks
+the order of the panel operands and the prefix additions. It assumes
+that multiplication by one preserves each rounded adjacent sum and
+that halving it agrees with division by two.
 
 Run these [numerical trials](../tests/trials/primitive-basis/README.md#ordering-float64-and-numerical-methods)
 one file at a time. Here `--exact` compares the results in each example

@@ -223,13 +223,15 @@ def explain_recipe(var syntax: Syntax):
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime target = entry.target_kind()
+        comptime panels = entry.uses_panels()
         if matched == i or (
             node.kind == target
             and syntax.name_at(node.position) == entry.word
+            and (not panels or not node.a)
         ):
             var suffix = String()
             var phrase = String(entry.phrase)
-            comptime if target.accepts_axis():
+            comptime if target.accepts_axis() and not panels:
                 comptime pattern = parse(String(entry.phrase))
                 comptime reduction = _recipe_reduction(pattern, pattern.root)
                 comptime assert reduction >= 0
@@ -243,7 +245,11 @@ def explain_recipe(var syntax: Syntax):
             print(String(entry.word) + suffix + " can evaluate")
             print("  " + phrase)
             comptime index = reduction_index(scientific_name(String(entry.word)))
-            comptime if target != Kind.SCIENTIFIC_PREDICATE and (index < 0 or not REDUCTIONS[index].truth_kind):
+            comptime if target == Kind.NUMPY_TRAPEZOID:
+                print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
+            elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
+                print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
+            elif target != Kind.SCIENTIFIC_PREDICATE and (index < 0 or not REDUCTIONS[index].truth_kind):
                 print("  One Float64 argument. The phrase keeps its own errors on other inputs.")
             else:
                 print("  One Bool, Int64 or Float64 argument.")

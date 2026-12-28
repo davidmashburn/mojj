@@ -178,6 +178,12 @@ numpy.ptp axis _1 can evaluate
   numpy.max axis _1 minus numpy.min axis _1
   One Float64 argument. The phrase keeps its own errors on other inputs.
   No input was evaluated.
+$ bin/mojj explain --recipe 'numpy.sum halve (behead plus curtail) samples'
+numpy.trapezoid can evaluate
+  numpy.sum of halve of (behead plus curtail)
+  One finite Float64 vector. Add panel areas with a pairwise sum.
+  No input was evaluated.
+
 $ bin/mojj explain --recipe scipy.special.expit
 scipy.special.expit can evaluate
   numpy.reciprocal of increment of numpy.exp of numpy.negative

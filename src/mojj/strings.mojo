@@ -1,6 +1,6 @@
 """Compile literal J phrases into the same typed verbs used by Mojo callers."""
 from std.collections import List
-from std.math import isnan
+from std.math import isfinite, isnan
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _Syntax, _is_sum_product, _is_sum, _is_pair_mean, _suffix_sum,
@@ -44,6 +44,20 @@ from .verbs import (
     Left, Right, Tally, Insert, Hook, Fork, ComposeAll, Atop,
     BindLeftNoun, BindRightNoun, ConstantNoun,
 )
+
+
+def _panel_input(y: Noun, cumulative: Bool) -> Bool:
+    # The written verbs pair leading items. The kernels integrate the last
+    # axis. They agree on vectors, except the prefix kernel rejects empty input.
+    if not y.is_float64() or not y.is_vector() or (cumulative and not y.length()):
+        return False
+    if len(y._dimensions) or len(y.int_values) or len(y.bool_values):
+        return False
+    # Preserve operand-dependent NaN bits and invalid infinity operations.
+    for value in y.float_values:
+        if not isfinite(value):
+            return False
+    return True
 
 
 struct _Value[source: StringLiteral, node: Int, session: Bool = False, optimize: Bool = True](NounProvider):
@@ -319,6 +333,11 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                         return Self._generic_monad(y)
                 comptime kernel = REDUCTIONS[index].kernel
                 return kernel(y, axis, keepdims=False)
+            elif entry.uses_panels():
+                comptime target = entry.target_kind()
+                if _panel_input(y, target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID):
+                    return NumpyVerb[target].monad(y)
+                return Self._generic_monad(y)
             elif entry.target_kind() == Kind.NUMPY_STD:
                 comptime assert Self.B.current.kind == Kind.NUMPY_VAR
                 if y.is_float64():
