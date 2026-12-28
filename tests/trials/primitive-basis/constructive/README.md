@@ -43,6 +43,9 @@ the same application. This is eta contraction. For instance, `shape y = y shapeO
 must keep its argument wiring, but `heads xs = map head xs` would reduce to `map head`.
 Eliminating innermost bindings first therefore represents every closed
 untyped lambda term. This gives the idealized model its universality.
+The [nested lambda proof](../../lean-rewrite-checks/README.md#from-lambda-terms-to-s-and-k)
+checks that each successful call-by-name evaluation has a corresponding
+S/K reduction. It also checks a zero test on every Church numeral.
 In particular, `fix f` expands to `f (fix f)` by self-application.
 Lazy evaluation lets a fold on an empty list ignore the recursive call.
 

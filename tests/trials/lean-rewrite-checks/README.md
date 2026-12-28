@@ -620,6 +620,48 @@ in scope at that definition. The theorem permits reduction anywhere in a
 tree. It does not verify parsing, the Python code that quotes the graph,
 sharing, lazy execution order, termination or the observation limit.
 
+## From lambda terms to S and K
+
+[Lambda.lean](Lambda.lean) starts with variables, application and nested
+functions. For example, in `(λx. λy. x) a`, the result remembers where
+to find `a`. Applying it later ignores the new argument. The call-by-name
+rules store each argument with its caller’s environment. Looking up a
+name uses the nearest binding, so an inner function can shadow a name
+or refer back to an outer one.
+
+The translation eliminates the innermost function first. It prefixes
+source names so even variables called S and K cannot capture the two
+combinators. Two theorems connect the languages.
+
+- `only_sk` shows that a closed term translates to a tree with just S
+  and K at the leaves.
+- `from_source` shows that whenever the source evaluates to a function,
+  the translated tree reduces to the translation of that function with
+  its captured arguments substituted.
+
+[LambdaPredicates.lean](LambdaPredicates.lean) makes the answer observable.
+A Church numeral takes a step and a starting value, then applies the step
+that many times. To test for zero, start at true and use a step that
+ignores its argument and returns false. In lambda notation this is
+`λn. n (λignored. false) true`. Here true and false select the first
+and second argument respectively. The theorem `zero_sk` checks that
+the translated program selects the correct answer for every natural
+number, including zero.
+
+More generally, `transfer` applies to any closed program that evaluates
+on each Church numeral to `λyes. λno. yes` or `λyes. λno. no` with
+those exact binder names. A matching S/K reduction exists and
+[confluence](Confluence.lean) rules out a different bit on any other
+successful read using the same two probes. The probes
+come from the observer. Neither the program nor the numeral needs
+them as primitives.
+
+These are results about unrestricted trees. They establish forward
+simulation of successful evaluation. They leave divergence, resource
+limits and the Python reducer’s strategy open. The nested lambda syntax
+belongs to this model. The trial compiler takes named definitions, and
+the public Mojj parser has its own grammar.
+
 ## What the compiled words compute
 
 Compiling a definition faithfully leaves open whether the definition
