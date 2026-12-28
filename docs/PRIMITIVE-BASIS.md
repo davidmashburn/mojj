@@ -214,7 +214,16 @@ the ordinary evaluation path. Regrouping preserves stage order, stops
 at other combinators such as `atop`, and passes a second argument only
 to the innermost stage. The [composition model](../tests/trials/lean-rewrite-checks/Composition.lean)
 checks that regrouping preserves results and early errors given the same
-stage behavior. Each native substitution still needs its own evidence.
+stage behavior. The [span proof](../tests/trials/lean-rewrite-checks/RecipeSpan.lean)
+shows why the bounded windows suffice for these checks. A match crosses
+the join, so it consumes at most three of the four slots on either side.
+A fourth slot reveals any remaining context. Each native substitution
+still needs its own evidence.
+
+The [native sweep](../tests/trials/lean-rewrite-checks/check_spans.mojo)
+checks every parenthesization of four eight-stage chains against the
+original stage order and the expected recipe location. Run it with
+`pixi run mojo run -I src tests/trials/lean-rewrite-checks/check_spans.mojo`.
 
 | Written phrase | Native word | One-argument domain |
 | --- | --- | --- |

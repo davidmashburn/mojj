@@ -20,11 +20,10 @@ a flattened recipe stage.
 Manual boundaries: this does not verify the Mojo arena/index implementation,
 sentinel zero, traversal bounds, recipe recognition, kernel equivalence, rank
 metadata, descriptions, allocation/resource failures, or external concurrency.
-The matcher must establish `ValidSelection`, a nonempty matched phrase, and
-at least one remaining outside context. The latter is its partial-span guard.
-The functional window is the prefix of the depth-limited traversal; connecting
-it to the mutable bounded collector remains a code-review obligation. The
-effect model covers sequential state and short-circuit errors, not all IO.
+RecipeSpan.lean connects the bounded accumulator to the functional window.
+It derives valid selections, a nonempty phrase and remaining context from
+the span guards. The effect model covers sequential state and short-circuit
+errors, not all IO.
 -/
 
 namespace Composition
