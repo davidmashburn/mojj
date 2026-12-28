@@ -9,11 +9,13 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_raises, assert_true
 
 import mojj as jj
+from mojj.spatial_distance import _sqeuclidean
 
 
 comptime CITYBLOCK = "numpy.sum of numpy.absolute of minus"
 comptime BRAYCURTIS = "(numpy.sum of numpy.absolute of minus) divide (numpy.sum of numpy.absolute of plus)"
 comptime CANBERRA = "numpy.nansum of ((numpy.absolute of minus) divide (plus bind numpy.absolute))"
+comptime SQUARED = "numpy.sum of square of minus"
 comptime EUCLIDEAN = "sqrt of numpy.sum of square of minus"
 comptime CHEBYSHEV = "numpy.max of numpy.absolute of minus"
 
@@ -99,6 +101,36 @@ def _finite_fixtures() raises:
             _finite_pair("pairwise " + String(count) + " offset " + String(offset), u, v)
 
 
+def _squared_fixtures() raises:
+    # All squares and partial totals fit exactly, regardless of the dot order.
+    for n in [0, 1, 2, 7, 8, 127, 128, 129, 1024]:
+        var u = List[Float64](capacity=n)
+        var v = List[Float64](capacity=n)
+        var expected = 0
+        for i in range(n):
+            var a = (i % 31) - 15
+            var b = 8 - (i % 17)
+            u.append(Float64(a))
+            v.append(Float64(b))
+            expected += (a - b) * (a - b)
+        _pair[SQUARED, jj.scipy_spatial_distance_sqeuclidean]("integer grid", u, v)
+        assert_equal(jj.scipy_spatial_distance_sqeuclidean(u, v), Float64(expected))
+        assert_equal(_sqeuclidean(u, v, "/missing-mojj-sqeuclidean-library"), Float64(expected))
+
+    var limit = List[Float64]([67108864.0, -67108864.0])
+    var zeros = List[Float64]([0.0, -0.0])
+    _pair[SQUARED, jj.scipy_spatial_distance_sqeuclidean]("2^53", limit, zeros)
+    assert_equal(jj.scipy_spatial_distance_sqeuclidean(limit, zeros), 9007199254740992.0)
+
+    # At t = 1 + 9 * 2^-28 the second FMA keeps a bit lost by square.
+    var x = List[Float64]([1.0, 1.0000000335276127])
+    var fused = _sqeuclidean(x, zeros, "/missing-mojj-sqeuclidean-library")
+    assert_equal(bitcast[DType.uint64](fused), UInt64(0x4000000009000003))
+    var split = bitcast[DType.float64](UInt64(0x4000000009000002))
+    _exact(jj.Expr[SQUARED].dyad(jj.Noun(x), jj.Noun(zeros)), split, "split")
+    _exact(jj.Expr[SQUARED, False].dyad(jj.Noun(x), jj.Noun(zeros)), split, "recursive split")
+
+
 def _canberra_nonfinites() raises:
     var infinity = bitcast[DType.float64](UInt64(0x7ff0000000000000))
     var nan = bitcast[DType.float64](UInt64(0x7ff8000000001234))
@@ -149,13 +181,15 @@ def _domain_witnesses() raises:
     _length_error[jj.scipy_spatial_distance_cityblock]()
     _length_error[jj.scipy_spatial_distance_braycurtis]()
     _length_error[jj.scipy_spatial_distance_canberra]()
+    _length_error[jj.scipy_spatial_distance_sqeuclidean]()
     _length_error[jj.scipy_spatial_distance_euclidean]()
     _length_error[jj.scipy_spatial_distance_chebyshev]()
 
 
 def main() raises:
     _finite_fixtures()
+    _squared_fixtures()
     _canberra_nonfinites()
     _domain_witnesses()
     print("Spatial phrases: optimized and recursive results match typed Float64 bits on the stated domains.")
-    print("Checked Euclidean, Chebyshev and vector-length domain boundaries; sqeuclidean is excluded.")
+    print("Checked Euclidean, Chebyshev and vector-length boundaries and the squared-distance FMA difference.")

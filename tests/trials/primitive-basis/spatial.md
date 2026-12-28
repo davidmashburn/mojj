@@ -1,6 +1,6 @@
 # Spatial distances as dyadic phrases
 
-[spatial.mojo](spatial.mojo) compares five point-free phrases directly with
+[spatial.mojo](spatial.mojo) compares six point-free phrases directly with
 the corresponding public `jj.scipy_spatial_distance_*` functions in
 [spatial_distance.mojo](../../../src/mojj/spatial_distance.mojo). Each
 comparison evaluates `jj.Expr[phrase]` and
@@ -13,6 +13,7 @@ signed zero, infinities and NaNs produced by division.
 | `cityblock` | `numpy.sum of numpy.absolute of minus` | Equal-length finite Float64 vectors, including empty vectors. |
 | `braycurtis` | `(numpy.sum of numpy.absolute of minus) divide (numpy.sum of numpy.absolute of plus)` | Same; zero and overflowing denominators retain IEEE division. |
 | `canberra` | `numpy.nansum of ((numpy.absolute of minus) divide (plus bind numpy.absolute))` | Equal-length Float64 vectors containing finite values, infinities or quiet NaNs; zero denominators are included. |
+| `sqeuclidean` | `numpy.sum of square of minus` | Equal-length vectors with integer differences and squared distance at most 2^53. |
 | `euclidean` | `sqrt of numpy.sum of square of minus` | Equal-length vectors whose coordinate differences are finite; empty vectors and overflow while squaring or summing are included. |
 | `chebyshev` | `numpy.max of numpy.absolute of minus` | Nonempty equal-length finite Float64 vectors; differences may overflow to infinity. |
 
@@ -53,7 +54,7 @@ substitutions. The executable pins three boundaries:
 - For `[1, NaN, 7]` against zero, native Chebyshev ignores the later NaN
   and returns 7. Its phrase propagates NaN. Both reject empty vectors,
   with different error text.
-- All five typed entry points reject unequal vector lengths before
+- All six typed entry points reject unequal vector lengths before
   arithmetic. The phrases do not reproduce that shared guard or its
   error text. Higher-rank nouns, other dtypes, malformed storage and
   resource limits are outside this trial.
@@ -63,12 +64,22 @@ finite input coordinates. No equality claim is made for their NaN
 payloads or signaling NaNs. The nonfinite Canberra fixture uses quiet
 NaNs; this is not an exhaustive bit-pattern sweep.
 
-`sqeuclidean` remains excluded. Its native implementation uses
-Accelerate `ddot` when available and otherwise accumulates with
-sequential FMA. A separately rounded square followed by pairwise sum
-does not reproduce either strategy in general. The square-sum inside
-the Euclidean phrase does not establish a `sqeuclidean` replacement.
-The trial makes no performance or smallest-basis claim.
+## Why the squared distance has a smaller domain
+
+The public operation can choose Accelerate `ddot` or a sequential loop
+using fused multiply-add. If each difference is an exactly represented
+integer and the sum of squares is at most 2^53, every square and every
+partial total is an exactly represented integer. All terms are nonnegative,
+so reordering them cannot move an intermediate total above that bound.
+The trial checks the public entry point and the portable loop against
+independent integer totals. Two differences of magnitude 2^26 reach the
+bound exactly.
+
+For differences `[1, 1 + 9 × 2^-28]`, the portable loop returns the bit
+pattern `0x4000000009000003`. Rounding the second square before adding
+one gives `0x4000000009000002` in both phrase evaluations. This one-bit
+difference rules out a general substitution. The test forces the portable
+loop for this counterexample so it makes no assumption about the provider.
 
 Run the standalone native trial from the repository root.
 
