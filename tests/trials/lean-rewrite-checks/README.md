@@ -305,6 +305,28 @@ The models assume valid shapes, representable buffers and immutable
 Int64 indices. They leave the evaluator, compiler, allocation failures,
 native diagnostics and other control types to separate tests.
 
+## Numbering and rotating a grid
+
+[RotateBits](RotateBits.lean) reduces a signed 64-bit shift modulo a
+positive extent. Read the magnitude from the high bit down. Doubling
+the remainder and adding one bit needs at most one subtraction to
+return to range. The sign correction agrees with the signed remainder
+and adjustment in `_rotate`, even for the most negative word. The
+wrapped coordinate stays in bounds and has an inverse.
+
+[GridAxes](GridAxes.lean) connects ordered sums of per-axis contributions
+to the last-axis-first division loop in `_iota` and `_rotate`. Each axis
+can run forward, backward or from a cyclic shift. The two methods visit
+the same offsets in the same order, and every position occurs once.
+For signed iota the magnitude check rejects precisely a control list
+containing Int64's minimum, even after a zero extent.
+
+These are models of the index calculations with valid controls and
+representable sizes. The rotation proof starts after matching controls
+to axes. Scalar extension, rank checks, allocation, reduction of the
+[S/K definitions](../primitive-basis/constructive/arrays.sk) and
+execution of compiled code are outside these theorems.
+
 ## Repeating items and changing axis order
 
 [CopyItems.lean](CopyItems.lean) starts with valid source positions and
