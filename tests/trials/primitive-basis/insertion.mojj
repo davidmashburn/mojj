@@ -1,0 +1,156 @@
+integerInsertion is (plus insert) of (plus bind 0) of (less insert)
+strictFloatLess is (less bind 0.0) of minus
+nanAfterNumber is (numpy.logical_not of numpy.isnan of left) and (numpy.isnan of right)
+orderedFloatLess is (strictFloatLess or nanAfterNumber) rank 0
+floatInsertion is (plus insert) of (plus bind 0) of (orderedFloatLess insert)
+
+orderedInts is _5 _1 _1 0 4
+oneInt is 1 reshape 7
+emptyInts is 0 reshape 2
+extremeInts is _9223372036854775808 _9223372036854775808 _1 0 9223372036854775807
+quietNan is 0.0 numpy.divide 0.0
+negativeInfinity is _1.0 numpy.divide 0.0
+positiveInfinity is 1.0 numpy.divide 0.0
+orderedFloats is negativeInfinity append _2.0 _0.0 0.0 1.0 1.0000000000000002 1.0000000000000004 append positiveInfinity append quietNan append quietNan
+oneFloat is 1 reshape 0.0
+oneNan is 1 reshape quietNan
+nanFloats is 2 reshape quietNan
+emptyFloats is 0 reshape 0.0
+farFloats is negativeInfinity append _1.0e308 1.0e308 append positiveInfinity
+
+tinyStep is 0.0 numpy.nextafter 1.0
+
+source is _1
+orderedInts integerInsertion source
+orderedInts numpy.searchsorted source
+0 plus 1
+
+source is _9 _5 _1 0 3 4 9
+orderedInts integerInsertion source
+orderedInts numpy.searchsorted source
+0 0 1 3 4 4 5
+
+source is 2 3 reshape _5 _1 0 3 4 9
+orderedInts integerInsertion source
+orderedInts numpy.searchsorted source
+2 3 reshape 0 1 3 4 4 5
+
+source is 6 7 8
+oneInt integerInsertion source
+oneInt numpy.searchsorted source
+0 plus 0 0 1
+
+source is 7
+oneInt integerInsertion source
+oneInt numpy.searchsorted source
+0 plus 0
+
+source is 2 minus 2
+emptyInts integerInsertion source
+emptyInts numpy.searchsorted source
+0 plus 0
+
+source is _1 0 1
+emptyInts integerInsertion source
+emptyInts numpy.searchsorted source
+0 plus 0 0 0
+
+source is 0 2 reshape 2
+emptyInts integerInsertion source
+emptyInts numpy.searchsorted source
+0 2 reshape 2
+
+source is 0 reshape 2
+orderedInts integerInsertion source
+orderedInts numpy.searchsorted source
+0 reshape 2
+
+source is 0 0 reshape 2
+orderedInts integerInsertion source
+orderedInts numpy.searchsorted source
+0 0 reshape 2
+
+source is 2 0 3 reshape 2
+orderedInts integerInsertion source
+orderedInts numpy.searchsorted source
+2 0 3 reshape 2
+
+source is 3 2 reshape _9223372036854775808 _2 _1 0 1 9223372036854775807
+extremeInts integerInsertion source
+extremeInts numpy.searchsorted source
+3 2 reshape 0 2 2 3 4 4
+
+source is 1.0 1.0000000000000002 1.0000000000000004 1.0000000000000007
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+4 5 6 7
+
+source is _0.0 0.0
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+2 2
+
+source is quietNan
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+8
+
+source is positiveInfinity
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+7
+
+source is negativeInfinity
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+0 plus 0
+
+source is 2 3 reshape (negativeInfinity append _0.0 0.0 1.0000000000000002 append positiveInfinity append quietNan)
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+2 3 reshape 0 2 2 5 7 8
+
+source is (numpy.negative tinyStep) append _0.0 0.0 append tinyStep
+oneFloat floatInsertion source
+oneFloat numpy.searchsorted source
+0 plus 0 0 0 1
+
+source is negativeInfinity append _1.0 0.0 append positiveInfinity append quietNan
+oneNan floatInsertion source
+oneNan numpy.searchsorted source
+0 plus 0 0 0 0 0
+
+source is negativeInfinity append _1.0 0.0 append positiveInfinity append quietNan
+nanFloats floatInsertion source
+nanFloats numpy.searchsorted source
+0 plus 0 0 0 0 0
+
+source is quietNan
+emptyFloats floatInsertion source
+emptyFloats numpy.searchsorted source
+0 plus 0
+
+source is 2 2 reshape _1.0 0.0 1.0 2.0
+emptyFloats floatInsertion source
+emptyFloats numpy.searchsorted source
+2 2 reshape (2 minus 2)
+
+source is 0 reshape 0.0
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+0 reshape 2
+
+source is 0 0 reshape 0.0
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+0 0 reshape 2
+
+source is 2 0 3 reshape 0.0
+orderedFloats floatInsertion source
+orderedFloats numpy.searchsorted source
+2 0 3 reshape 2
+
+source is negativeInfinity append _1.0e308 0.0 1.0e308 append positiveInfinity
+farFloats floatInsertion source
+farFloats numpy.searchsorted source
+0 1 2 2 3
