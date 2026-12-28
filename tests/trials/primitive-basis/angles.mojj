@@ -1,0 +1,94 @@
+radians is times bind 0.017453292519943295
+degrees is times bind 57.29577951308232
+
+leastStep is 0.0 numpy.nextafter 1.0
+
+source is _0.0
+radians source
+numpy.deg2rad source
+
+source is _0.0
+degrees source
+numpy.rad2deg source
+
+source is 0.0
+radians source
+numpy.deg2rad source
+
+source is 0.0
+degrees source
+numpy.rad2deg source
+
+source is _360.0 _180.0 _90.0 _1.0 1.0 90.0 180.0 360.0
+radians source
+numpy.deg2rad source
+
+source is _6.283185307179586 _3.141592653589793 _1.5707963267948966 _1.0 1.0 1.5707963267948966 3.141592653589793 6.283185307179586
+degrees source
+numpy.rad2deg source
+
+source is _2.0 _1.0 1.0 2.0 times leastStep
+radians source
+numpy.deg2rad source
+
+source is _2.0 _1.0 1.0 2.0 times leastStep
+degrees source
+numpy.rad2deg source
+
+source is _29.0 _28.0 28.0 29.0 times leastStep
+radians source
+numpy.deg2rad source
+
+source is _2.2250738585072014e_308 _2.225073858507201e_308 _1.0e_308 1.0e_308 2.225073858507201e_308 2.2250738585072014e_308
+radians source
+numpy.deg2rad source
+
+source is _2.2250738585072014e_308 _2.225073858507201e_308 _1.0e_308 1.0e_308 2.225073858507201e_308 2.2250738585072014e_308
+degrees source
+numpy.rad2deg source
+
+source is _1.7976931348623157e308 _1.0e307 _1.0e306 1.0e306 1.0e307 1.7976931348623157e308
+radians source
+numpy.deg2rad source
+
+source is _1.7976931348623157e308 _1.0e307 _1.0e306 1.0e306 1.0e307 1.7976931348623157e308
+degrees source
+numpy.rad2deg source
+
+source is _3.137566414384587e306 _3.1375664143845866e306 3.1375664143845866e306 3.137566414384587e306
+degrees source
+numpy.rad2deg source
+
+source is __ _
+radians source
+numpy.deg2rad source
+
+source is __ _
+degrees source
+numpy.rad2deg source
+
+source is 0.0 divide 0.0
+numpy.isnan radians source
+numpy.isnan numpy.deg2rad source
+0 equal 0
+
+source is 0.0 divide 0.0
+numpy.isnan degrees source
+numpy.isnan numpy.rad2deg source
+0 equal 0
+
+source is 2 3 reshape _180.0 _0.0 0.0 1.0e_308 180.0 1.0e308
+radians source
+numpy.deg2rad source
+
+source is 2 1 3 reshape _3.141592653589793 _0.0 0.0 1.0e_308 3.141592653589793 1.0e308
+degrees source
+numpy.rad2deg source
+
+source is 2 0 3 reshape 0.0
+radians source
+numpy.deg2rad source
+
+source is 0 3 reshape 0.0
+degrees source
+numpy.rad2deg source

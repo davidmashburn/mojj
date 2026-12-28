@@ -1,0 +1,192 @@
+# All four replacements use finite Float64 nouns only.
+fraction is numpy.fmod bind 1.0
+whole is right minus fraction
+negativeFraction is (less bind 0.0) of fraction
+positiveFraction is (greater bind 0.0) of fraction
+truncByRemainder is whole numpy.copysign right
+floorByRemainder is (whole minus (1.0: times negativeFraction)) numpy.copysign right
+ceilByRemainder is (whole plus (1.0: times positiveFraction)) numpy.copysign right
+
+pairRemainder is numpy.fmod bind 2.0
+aboveHalf is (greater bind 0.0) of (minus bind 0.5) of pairRemainder
+atLeastThreeHalves is (greater_equal bind 0.0) of (minus bind 1.5) of pairRemainder
+nearestEvenMagnitude is (right minus pairRemainder) plus (1.0: times (aboveHalf plus atLeastThreeHalves))
+rintByRemainder is (nearestEvenMagnitude of numpy.absolute) numpy.copysign right
+
+# Ordinary fractions, both zero signs and even/odd halfway cases.
+ordinary is _3.75 _3.5 _3.25 _2.5 _1.5 _0.75 _0.5 _0.25 _0.0 0.0 0.25 0.5 0.75 1.5 2.5 3.25 3.5 3.75
+
+source is ordinary
+floorByRemainder source
+numpy.floor source
+_4.0 _4.0 _4.0 _3.0 _2.0 _1.0 _1.0 _1.0 _0.0 0.0 0.0 0.0 0.0 1.0 2.0 3.0 3.0 3.0
+
+source is ordinary
+ceilByRemainder source
+numpy.ceil source
+_3.0 _3.0 _3.0 _2.0 _1.0 _0.0 _0.0 _0.0 _0.0 0.0 1.0 1.0 1.0 2.0 3.0 4.0 4.0 4.0
+
+source is ordinary
+truncByRemainder source
+numpy.trunc source
+_3.0 _3.0 _3.0 _2.0 _1.0 _0.0 _0.0 _0.0 _0.0 0.0 0.0 0.0 0.0 1.0 2.0 3.0 3.0 3.0
+
+source is ordinary
+rintByRemainder source
+numpy.rint source
+_4.0 _4.0 _3.0 _2.0 _2.0 _1.0 _0.0 _0.0 _0.0 0.0 0.0 0.0 1.0 2.0 2.0 3.0 4.0 4.0
+
+# Immediate Float64 neighbors on both sides of the rounding boundaries.
+centers is 0.5 1.0 1.5 2.0 2.5 3.5
+below is centers numpy.nextafter 0.0
+above is centers numpy.nextafter 4.0
+boundaries is below append centers append above
+signedBoundaries is (numpy.negative boundaries) append boundaries
+
+source is signedBoundaries
+floorByRemainder source
+numpy.floor source
+
+source is signedBoundaries
+ceilByRemainder source
+numpy.ceil source
+
+source is signedBoundaries
+truncByRemainder source
+numpy.trunc source
+
+source is signedBoundaries
+rintByRemainder source
+numpy.rint source
+
+# Smallest subnormal, normal/subnormal boundary, fractional precision limit,
+# odd/even integral precision limit and both largest finite signs.
+leastStep is 0.0 numpy.nextafter 1.0
+leastNormal is 2.2250738585072014e_308
+lastSubnormal is leastNormal numpy.nextafter 0.0
+large is 2251799813685247.5 2251799813685248.5 4503599627370495.5 4503599627370496.0 4503599627370497.0 9007199254740991.0 9007199254740992.0 1.7976931348623157e308
+positiveLimits is leastStep append lastSubnormal append leastNormal append large
+limits is (numpy.negative positiveLimits) append _0.0 0.0 append positiveLimits
+
+source is limits
+floorByRemainder source
+numpy.floor source
+
+source is limits
+ceilByRemainder source
+numpy.ceil source
+
+source is limits
+truncByRemainder source
+numpy.trunc source
+
+source is limits
+rintByRemainder source
+numpy.rint source
+
+# Rank-zero inputs must retain Float64 and their zero sign.
+source is _0.0
+floorByRemainder source
+numpy.floor source
+_0.0
+
+source is _0.0
+ceilByRemainder source
+numpy.ceil source
+_0.0
+
+source is _0.0
+truncByRemainder source
+numpy.trunc source
+_0.0
+
+source is _0.0
+rintByRemainder source
+numpy.rint source
+_0.0
+
+source is 0.0
+floorByRemainder source
+numpy.floor source
+0.0
+
+source is 0.0
+ceilByRemainder source
+numpy.ceil source
+0.0
+
+source is 0.0
+truncByRemainder source
+numpy.trunc source
+0.0
+
+source is 0.0
+rintByRemainder source
+numpy.rint source
+0.0
+
+# A matrix and a cube preserve every axis without atomwise rank machinery.
+source is 3 6 reshape ordinary
+floorByRemainder source
+numpy.floor source
+
+source is 3 6 reshape ordinary
+ceilByRemainder source
+numpy.ceil source
+
+source is 3 6 reshape ordinary
+truncByRemainder source
+numpy.trunc source
+
+source is 3 6 reshape ordinary
+rintByRemainder source
+numpy.rint source
+
+source is 2 3 6 reshape signedBoundaries
+floorByRemainder source
+numpy.floor source
+
+source is 2 3 6 reshape signedBoundaries
+ceilByRemainder source
+numpy.ceil source
+
+source is 2 3 6 reshape signedBoundaries
+truncByRemainder source
+numpy.trunc source
+
+source is 2 3 6 reshape signedBoundaries
+rintByRemainder source
+numpy.rint source
+
+# Empty leading and internal axes retain their Float64 dtype and shape.
+source is 0 3 reshape 0.0
+floorByRemainder source
+numpy.floor source
+
+source is 0 3 reshape 0.0
+ceilByRemainder source
+numpy.ceil source
+
+source is 0 3 reshape 0.0
+truncByRemainder source
+numpy.trunc source
+
+source is 0 3 reshape 0.0
+rintByRemainder source
+numpy.rint source
+
+source is 2 0 3 reshape 0.0
+floorByRemainder source
+numpy.floor source
+
+source is 2 0 3 reshape 0.0
+ceilByRemainder source
+numpy.ceil source
+
+source is 2 0 3 reshape 0.0
+truncByRemainder source
+numpy.trunc source
+
+source is 2 0 3 reshape 0.0
+rintByRemainder source
+numpy.rint source

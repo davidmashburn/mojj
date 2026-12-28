@@ -1,0 +1,94 @@
+scipyCbrt is numpy.cbrt
+scipyLog1p is numpy.log1p
+numpyI0 is scipy.special.i0
+
+leastStep is 0.0 numpy.nextafter 1.0
+
+source is _0.0
+scipyCbrt source
+scipy.special.cbrt source
+
+source is _1.7976931348623157e308 _1.0e_308 _8.0 _1.0 0.0 1.0 8.0 1.0e_308 1.7976931348623157e308
+scipyCbrt source
+scipy.special.cbrt source
+
+source is _1.0 1.0 times leastStep
+scipyCbrt source
+scipy.special.cbrt source
+
+source is __ _
+scipyCbrt source
+scipy.special.cbrt source
+
+source is 0.0 divide 0.0
+numpy.isnan scipyCbrt source
+numpy.isnan scipy.special.cbrt source
+0 equal 0
+
+source is 2 3 reshape _8.0 _0.0 0.0 1.0e_308 8.0 1.0e308
+scipyCbrt source
+scipy.special.cbrt source
+
+source is 2 0 3 reshape 0.0
+scipyCbrt source
+scipy.special.cbrt source
+
+source is _0.0
+scipyLog1p source
+scipy.special.log1p source
+
+source is _1.0 _0.9999999999999999 _0.5 _1.0e_16 0.0 1.0e_16 0.5 1.0 1.7976931348623157e308
+scipyLog1p source
+scipy.special.log1p source
+
+source is _1.0 1.0 times leastStep
+scipyLog1p source
+scipy.special.log1p source
+
+source is _1.0000000000000002 __ _
+numpy.isnan scipyLog1p source
+numpy.isnan scipy.special.log1p source
+1 1 0 equal 1
+
+source is 0.0 divide 0.0
+numpy.isnan scipyLog1p source
+numpy.isnan scipy.special.log1p source
+0 equal 0
+
+source is 2 1 3 reshape _0.9999999999999999 _0.0 0.0 1.0e_308 1.0 1.0e308
+scipyLog1p source
+scipy.special.log1p source
+
+source is 0 3 reshape 0.0
+scipyLog1p source
+scipy.special.log1p source
+
+source is _0.0
+numpyI0 source
+numpy.i0 source
+
+source is _710.0 _709.782712893384 _709.0 _8.000000000000002 _8.0 _7.999999999999999 _1.0 _1.0e_308 0.0 1.0e_308 1.0 7.999999999999999 8.0 8.000000000000002 709.0 709.782712893384 710.0
+numpyI0 source
+numpy.i0 source
+
+source is _1.0 1.0 times leastStep
+numpyI0 source
+numpy.i0 source
+
+source is __ _
+numpy.isnan numpyI0 source
+numpy.isnan numpy.i0 source
+1 1 equal 1
+
+source is 0.0 divide 0.0
+numpy.isnan numpyI0 source
+numpy.isnan numpy.i0 source
+0 equal 0
+
+source is 2 3 reshape _710.0 _8.0 _0.0 0.0 8.0 710.0
+numpyI0 source
+numpy.i0 source
+
+source is 2 0 3 reshape 0.0
+numpyI0 source
+numpy.i0 source
