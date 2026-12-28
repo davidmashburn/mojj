@@ -1,0 +1,101 @@
+rawSinc is (numpy.sin divide right) of circle
+sinc is ((equal bind 0.0) gather (rawSinc append 1.0:)) rank 0
+
+ratio is numpy.expm1 divide right
+tiny is (less bind 0.0) of (minus bind 2.220446049250313e_16) of numpy.absolute
+huge is (greater bind 0.0) of (minus bind 709.782712893384)
+saturated is (huge gather (ratio append (1.0: divide 0.0:))) rank 0
+exprel is (tiny gather (saturated append 1.0:)) rank 0
+
+nearUnity is _2.2204460492503136e_16 _2.220446049250313e_16 _2.2204460492503128e_16 _0.0 0.0 2.2204460492503128e_16 2.220446049250313e_16 2.2204460492503136e_16
+nearOverflow is 709.7827128933839 709.782712893384 709.7827128933841
+
+tinyStep is 0.0 numpy.nextafter 1.0
+
+source is 0.0
+sinc source
+numpy.sinc source
+1.0
+
+source is _0.0
+sinc source
+numpy.sinc source
+1.0
+
+source is _2.0 _1.0 _0.5 _1.0e_8 append (numpy.negative tinyStep) append _0.0 0.0 append tinyStep append 1.0e_8 0.5 1.0 2.0
+sinc source
+numpy.sinc source
+
+source is 0.9999999999999999 1.0 1.0000000000000002
+sinc source
+numpy.sinc source
+
+source is 2 3 reshape _0.5 _0.0 0.0 0.5 1.0 2.0
+sinc source
+numpy.sinc source
+
+source is 2 0 reshape 0.0
+sinc source
+numpy.sinc source
+
+source is 0 3 reshape 0.0
+sinc source
+numpy.sinc source
+
+source is 0.0
+exprel source
+scipy.special.exprel source
+1.0
+
+source is _0.0
+exprel source
+scipy.special.exprel source
+1.0
+
+source is nearUnity
+tiny source
+0 0 1 1 1 1 0 0 equal 1
+
+source is nearUnity
+exprel source
+scipy.special.exprel source
+
+source is nearOverflow
+huge source
+0 0 1 equal 1
+
+source is nearOverflow
+exprel source
+scipy.special.exprel source
+
+source is 709.782712893384
+exprel source
+scipy.special.exprel source
+
+source is 709.7827128933841
+exprel source
+scipy.special.exprel source
+
+source is _1.0e3 _745.0 _1.0 _1.0e_16 1.0e_16 1.0 40.0 1.0e3
+exprel source
+scipy.special.exprel source
+
+source is _1.0 1.0 numpy.divide 0.0
+exprel source
+scipy.special.exprel source
+
+source is 2 4 reshape nearUnity
+exprel source
+scipy.special.exprel source
+
+source is 2 3 reshape nearOverflow
+exprel source
+scipy.special.exprel source
+
+source is 2 0 reshape 0.0
+exprel source
+scipy.special.exprel source
+
+source is 0 3 reshape 0.0
+exprel source
+scipy.special.exprel source

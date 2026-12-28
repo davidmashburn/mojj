@@ -1,0 +1,289 @@
+negativeInfinity is _1.0: divide 0.0:
+padded is identity append negativeInfinity
+peakIndex is numpy.argmax of padded
+peak is peakIndex gather padded
+others is ((iota of tally) unequal peakIndex) copy identity
+splitPeak is peak append others
+gaps is right minus (head of left)
+tailWeight is numpy.sum of numpy.exp of (behead minus head)
+probabilities is (numpy.exp of gaps) divide (increment of tailWeight of left)
+
+tailShift is 512.0: times ((less bind 0.0) of (plus bind 512.0) of numpy.max of padded)
+shiftedSum is (numpy.sum of numpy.exp of plus) times (numpy.exp of negate of left)
+scaledWeight is tailShift shiftedSum identity
+logWeight is numpy.log1p of scaledWeight of (behead minus head)
+logProbabilities is gaps minus (logWeight of left)
+
+nearZero is (less_equal bind 0.0) of (minus bind 0.5) of abs of head
+origin is nearZero gather (head append 0.0:)
+summarize is head append (scaledWeight of (behead minus origin))
+aroundPeak is head plus (numpy.log1p of tail)
+aroundZero is numpy.log1p of ((numpy.expm1 of head) plus tail)
+useZero is nearZero and ((unequal bind 0.0) of tail)
+finiteLogTotal is useZero gather (aroundPeak append aroundZero)
+logTotal is (numpy.isfinite of head) gather ((0.0: plus head) append finiteLogTotal)
+
+source is 1 reshape _0.0
+parts is splitPeak source
+parts probabilities source
+scipy.special.softmax source
+
+source is _0.0 0.0
+parts is splitPeak source
+parts probabilities source
+scipy.special.softmax source
+
+source is 0.0 1.0 2.0
+parts is splitPeak source
+parts probabilities source
+scipy.special.softmax source
+
+source is 1000.0 1001.0 1002.0
+parts is splitPeak source
+parts probabilities source
+scipy.special.softmax source
+
+source is 0.0 _40.0
+parts is splitPeak source
+parts probabilities source
+scipy.special.softmax source
+
+source is 0.0 _745.5 _745.5
+parts is splitPeak source
+parts probabilities source
+scipy.special.softmax source
+
+source is _1.0 0.0 _1.0 numpy.divide 0.0 1.0 1.0
+parts is splitPeak source
+parts probabilities source
+scipy.special.softmax source
+
+source is 1 reshape _0.0
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is _0.0 0.0
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is 0.0 1.0 2.0
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is _1000.0 _1001.0 _1002.0
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is 0.0 _40.0
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is 0.0 _745.5 _745.5
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is 0.0 append (_512.0 numpy.nextafter _1.0e3)
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is 0.0 _512.0
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is 0.0 append (_512.0 numpy.nextafter 0.0)
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is _1.0 0.0 _1.0 numpy.divide 0.0 1.0 1.0
+parts is splitPeak source
+parts logProbabilities source
+scipy.special.log_softmax source
+
+source is 0 reshape 0.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 1 reshape _0.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 1 reshape 3.25
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is _0.0 0.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 0.0 1.0 2.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 1000.0 1001.0 1002.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is _0.25 _1.5
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is _1.0e_16 _40.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 0.5 _3.0 _4.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is (0.5 numpy.nextafter 0.0) append _3.0 _4.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is (0.5 numpy.nextafter 1.0) append _3.0 _4.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is (_0.5 numpy.nextafter _1.0) append _3.0 _4.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is _0.5 _3.0 _4.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is (_0.5 numpy.nextafter 0.0) append _3.0 _4.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 0.0 _40.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 0.0 _745.5 _745.5
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 0.0 append (_512.0 numpy.nextafter _1.0e3)
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 0.0 _512.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 0.0 append (_512.0 numpy.nextafter 0.0)
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 1.0e308 _1.0e308 0.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is _1.0 0.0 _1.0 numpy.divide 0.0 1.0 1.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is _1.0 0.0 _1.0 numpy.divide 0.0 1.0 0.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 2 reshape (_1.0 divide 0.0)
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is _1.0 1.0 numpy.divide 0.0
+parts is splitPeak source
+weights is summarize parts
+logTotal weights
+scipy.special.logsumexp source
+
+source is 1 reshape (_512.0 numpy.nextafter _1.0e3)
+tailShift source
+512.0
+
+source is 1 reshape _512.0
+tailShift source
+0.0
+
+source is 1 reshape (_512.0 numpy.nextafter 0.0)
+tailShift source
+0.0
+
+source is 1 reshape (0.5 numpy.nextafter 1.0)
+nearZero source
+0
+
+source is 1 reshape 0.5
+nearZero source
+1
+
+source is 1 reshape (0.5 numpy.nextafter 0.0)
+nearZero source
+1
+
+source is 1 reshape (_0.5 numpy.nextafter _1.0)
+nearZero source
+0
+
+source is 1 reshape _0.5
+nearZero source
+1
+
+source is 1 reshape (_0.5 numpy.nextafter 0.0)
+nearZero source
+1
