@@ -58,6 +58,60 @@ pixi run --locked mojo precompile "$dir/src/mojj" -o "$dir/build/mojj.mojoc"
 Record the macOS `maximum resident set size` field. Linux uses different
 reporting units. A hosted runner needs its own measurements.
 
+## Fold-plan compilation probe
+
+[`fold_plans.py`](fold_plans.py) compares two source or precompiled-package
+include roots using the current checkout's locked Pixi environment. It builds
+four small programs. They cover a shallow control, map-only `halve of ... of halve`
+chains, `sum of` those chains and a shared composition. The two chain
+programs each contain 4, 12 and 28 maps. The 28-map phrase composes two 14-map groups to fit the 16-level
+nesting limit. Every phrase also fits the 64-node and 512-byte limits.
+The control uses one map and one sum/map phrase. The shared case uses
+`modifier twice f is f of f` six times on `halve`, then sums the result.
+Expanding that phrase would create 65 stages, one over the fold planner's
+limit.
+
+Preview just the control, writing generated sources and a manifest without
+invoking Pixi, Mojo, or any build:
+
+```sh
+python3 tests/perf/compile-memory/fold_plans.py \
+  --before /tmp/mojj-before/src --after /tmp/mojj-after/src \
+  --output /tmp/fold-preview.csv --case shallow --pairs 1 --dry-run
+```
+
+Run all four paired batches on macOS with the following command.
+
+```sh
+python3 tests/perf/compile-memory/fold_plans.py \
+  --before /tmp/mojj-before/src --after /tmp/mojj-after/src \
+  --output /tmp/fold-results.csv --pairs 3
+```
+
+The script creates fresh, separate `MODULAR_CACHE_DIR` locations for the two
+arms, builds and runs the shallow control once per arm outside the timer,
+then reuses each cache throughout the measurements. It preserves OS caches.
+Each pair runs baseline then candidate, reversing that order for even pairs.
+Every build runs in a fresh process; later pairs can benefit from previously
+compiled case inputs. Keep the first pair identifiable when interpreting
+the CSV. Source generation, warmup, binary execution, and output validation
+are outside the compile timer. Wall time includes the Pixi launcher;
+peak RSS is the macOS `/usr/bin/time -l` reading in bytes.
+
+Every generated program calls public `Expr.monad` on a three-element
+Float64 noun constructed from a runtime argument. The script executes each
+binary with `3` and `-5` and checks all output lanes or the reduced scalar
+against independently computed powers of two. Result printing keeps the
+calls observable. This tests successful compilation and numerical results,
+not CLI latency, kernel throughput, or all optimizer fallback paths.
+
+The sibling `fold-results.artifacts/` directory retains sources, build logs,
+binaries, runtime output, isolated compiler caches, toolchain information,
+and include-root hashes. Existing output paths are rejected; use a new path
+for another run. Both includes must remain unchanged during measurement.
+Run on an otherwise idle machine and compare paired time/RSS readings;
+the script makes no performance claim from a single observation.
+
 ## Linux package jobs under x86-64 emulation
 
 On December 23 the two jobs at `4c67cbd` completed sequentially in the same
