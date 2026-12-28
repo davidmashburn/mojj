@@ -99,7 +99,18 @@ row becomes endpoint zero and a false row becomes one, so the loop's
 test against zero advances exactly on the true rows.
 
 `count_le` bounds every suffix sum by the suffix length. Consequently
-the construction fits when the row count fits in signed Int64. This
-model assumes the comparator produces the stated partition. It does
-not check sorting, Float64 operations, table layout, allocation,
-or the parser. Run `sh check.sh` here to check it with the copy proofs.
+the construction fits when the row count fits in signed Int64.
+
+The optimizer checks that no row is smaller than the one before it.
+`ascending_true_prefix` proves this local test gives the required
+partition for every key under a strict weak order. Ties are allowed.
+`int_search_eq_count` discharges the order laws for signed integers.
+[FloatInsertion.lean](../lean-rewrite-checks/FloatInsertion.lean)
+discharges them for a separate binary64 model. It assigns every NaN a
+single key above positive infinity and assigns both zeros the same key.
+This is the order used in the [S/K construction](../primitive-basis/constructive/arrays.sk).
+The compiler shortcut currently accepts only Int64.
+
+The models do not check the floating subtraction in the Mojj spelling,
+hardware comparisons, table layout, allocations or parser behavior.
+Run `sh check.sh` here to check both comparators with the copy proofs.
