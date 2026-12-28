@@ -411,6 +411,38 @@ Six empty inputs per operation return the empty result list. Axis
 selection, retained dimensions and native error messages are outside
 this comparison.
 
+## Finite remainders
+
+For finite Float64 scalars and a nonzero divisor, `numpyFmod` computes
+the remainder after truncating the quotient toward zero. Work on
+magnitudes and keep the sign of the dividend, even if the result is zero.
+If the dividend is smaller, return its original bits.
+
+The calculation is long division in base two. At each step, subtract the
+divisor if it fits and bring down the next bit. A normal divisor already
+has a leading one, so the dividend's 53-bit significand needs at most
+one subtraction to start. For a subnormal divisor, feed those 53 bits
+one by one instead. Then bring down a zero for each unit of exponent
+difference. Restore the leading one by shifting the remainder left and
+lowering the exponent together. At the smallest exponent, a missing
+leading one means a subnormal result.
+
+The [Lean models](../../copy-search-proof/README.md#finite-floating-point-remainders)
+prove the integer recurrence, working bounds, normalization and sign.
+The executable trial checks twelve pairs against the native Float64
+bits and explicit expectations. Seven small cases run directly as well
+as through the following observation protocol. Twelve excluded pairs
+must return the empty list.
+
+`remainderRuns` exposes the calculation as a lazy list of work states
+followed by the answer. Each state holds 55 significand bits and an
+11-bit counter. Reading them shares reductions without doing any part
+of the arithmetic in Python. The final `remainderResult` selects the
+last item with a left fold. The five longer tests use this protocol
+to keep each observation within the step budget. In the longest case,
+the largest finite magnitude divided by three minimum subnormal units
+leaves two units after 2,100 work states, including normalization.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are

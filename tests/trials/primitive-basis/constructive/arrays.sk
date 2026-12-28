@@ -385,3 +385,49 @@ winningIndex better initial more = single (scalar (entryIndex (winner better ini
 argInput direction tag dims atoms = (zipWith entry atoms (iota atoms)) nil (winningIndex (argOrder direction tag))
 numpyArgmin y = y (argInput unchanged)
 numpyArgmax y = y (argInput swap)
+
+# For finite Float64 scalars, the significand counts units of 2^(e-1075).
+# Subnormals use e = 1 and have no hidden bit. Work in 55 bits so that a
+# doubled remainder and a signed difference both fit.
+exponentZero = take exponentWidth zeros
+subnormalOrZero atom = not (fold or false (floatExponent atom))
+effectiveExponent atom = (subnormalOrZero atom) (inc exponentZero) (floatExponent atom)
+significand atom = append (floatFraction atom) (cons (not (subnormalOrZero atom)) (cons false (single false)))
+workWidth = succ (succ (succ fractionWidth))
+shiftIn bit bits = take workWidth (cons bit bits)
+shiftUp = shiftIn false
+restore original difference = (sign difference) original difference
+reduceOnce x y = restore x (wrapSubtract x y)
+
+# A run is a list of 66-bit work states followed by one 64-bit answer.
+# The observer may read the intermediate states to share their reductions.
+recordStep bits counter = cons (append bits counter)
+packRemainder negative exponent bits = append (take fractionWidth bits) (append exponent (single negative))
+normalized negative exponent bits = single (packRemainder negative exponent bits)
+normalizeStep recur negative exponent bits = (at bits fractionWidth) (normalized negative exponent bits) ((fold or false (tail exponent)) (recur negative (dec exponent) (shiftUp bits)) (normalized negative exponentZero bits))
+normalizeBody recur negative exponent bits = recordStep bits exponent (normalizeStep recur negative exponent bits)
+normalize = fix normalizeBody
+finishRemainder negative y bits = (fold or false bits) (normalize negative (effectiveExponent y) bits) (single (floatWithSign negative zeros))
+
+# Once x < 2*y, one subtraction suffices. Double the remainder for
+# each remaining exponent step. A zero remainder can stop immediately.
+reduceNext recur negative y gap bits = (and (fold or false bits) (fold or false gap)) (recur negative y (shiftUp bits) (dec gap)) (finishRemainder negative y bits)
+reduceBody recur negative y bits gap = recordStep bits gap (reduceNext recur negative y gap (reduceOnce bits (significand y)))
+reduceGap = fix reduceBody
+
+# With a subnormal divisor, first feed the 53 dividend bits high to low.
+remainderPrefixStep recur negative y gap bits bit more = recordStep bits gap (recur negative y gap (reduceOnce (shiftIn bit bits) (significand y)) more)
+remainderPrefixBody recur negative y gap bits incoming = incoming (reduceGap negative y bits gap) (remainderPrefixStep recur negative y gap bits)
+reducePrefix = fix remainderPrefixBody
+highFirst x = reverse (take (succ fractionWidth) (significand x))
+startRemainder x y gap = (subnormalOrZero y) (reducePrefix (sign x) y gap (take workWidth zeros) (highFirst x)) (reduceGap (sign x) y (significand x) gap)
+remainderRun x y = (lessBit (floatAbsolute x) (floatAbsolute y)) (single x) (startRemainder x y (wrapSubtract (effectiveExponent x) (effectiveExponent y)))
+
+# Reject other dtypes, arrays, nonfinite atoms and either zero divisor.
+remainderAtoms x y = (and (and (floatIsfinite x) (floatIsfinite y)) (not (floatLogicalNot y))) (single (remainderRun x y)) nil
+floatScalar tag dims = and (isFloatTag tag) (isNil dims)
+remainderRight x tag dims atoms = (floatScalar tag dims) (remainderAtoms x (head atoms)) nil
+remainderLeft y tag dims atoms = (floatScalar tag dims) (y (remainderRight (head atoms))) nil
+remainderRuns x y = x (remainderLeft y)
+remainderResult run = noun one nil (single (foldLeft false nil run))
+numpyFmod x y = map remainderResult (remainderRuns x y)

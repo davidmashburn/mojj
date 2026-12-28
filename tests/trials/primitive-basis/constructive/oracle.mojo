@@ -5,7 +5,7 @@ from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
 from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag, numpy_nan_to_num
-from mojj import numpy_argmin, numpy_argmax
+from mojj import numpy_argmin, numpy_argmax, numpy_fmod
 from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
@@ -664,6 +664,30 @@ def arg_fixtures() raises:
     arg_case(Noun(List[Bool]([False, True, False, True])))
 
 
+def remainder_case(left: UInt64, right: UInt64) raises:
+    var x = Noun(bitcast[DType.float64](left))
+    var y = Noun(bitcast[DType.float64](right))
+    emit(x)
+    emit(y)
+    emit(numpy_fmod(x, y))
+
+
+def remainder_fixtures() raises:
+    print("remainders")
+    remainder_case(0, 0x4000000000000000)
+    remainder_case(0x8000000000000000, 0x4000000000000000)
+    remainder_case(0xBFF0000000000000, 0x4000000000000000)
+    remainder_case(0xC000000000000000, 0x4000000000000000)
+    remainder_case(0x4014000000000000, 0xC000000000000000)
+    remainder_case(0xC014000000000000, 0x4000000000000000)
+    remainder_case(0x4015333333333333, 0x4000000000000000)
+    remainder_case(0x4070000000000000, 0x3FF8000000000000)
+    remainder_case(0x47F0000000000000, 0x3FF8000000000000)
+    remainder_case(0x3FF0000000000001, 0x3FF0000000000000)
+    remainder_case(0x000FFFFFFFFFFFFE, 3)
+    remainder_case(0x7FEFFFFFFFFFFFFF, 3)
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -700,3 +724,4 @@ def main() raises:
     search_fixtures()
     sort_fixtures()
     arg_fixtures()
+    remainder_fixtures()

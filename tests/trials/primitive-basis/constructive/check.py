@@ -775,6 +775,68 @@ def check_args(output):
     return len(seen), len(excluded)
 
 
+# Expected raw inputs and results. The last field counts work states.
+# Small cases also run end-to-end without observing intermediate states.
+SHORT_REMAINDERS = (
+    (0, 0x4000000000000000, 0, 0),
+    (FLOAT64_SIGN, 0x4000000000000000, FLOAT64_SIGN, 0),
+    (0xBFF0000000000000, 0x4000000000000000, 0xBFF0000000000000, 0),
+    (0xC000000000000000, 0x4000000000000000, FLOAT64_SIGN, 1),
+    (0x4014000000000000, 0xC000000000000000, 0x3FF0000000000000, 4),
+    (0xC014000000000000, 0x4000000000000000, 0xBFF0000000000000, 4),
+    (0x4015333333333333, 0x4000000000000000, 0x3FF4CCCCCCCCCCCC, 4),
+)
+LONG_REMAINDERS = (
+    (0x4070000000000000, 0x3FF8000000000000, 0x3FF0000000000000, 10),
+    (0x47F0000000000000, 0x3FF8000000000000, 0x3FF0000000000000, 130),
+    (0x3FF0000000000001, 0x3FF0000000000000, 0x3CB0000000000000, 54),
+    ((1 << 52) - 2, 3, 2, 55),
+    (0x7FEFFFFFFFFFFFFF, 3, 2, 2100),
+)
+
+
+def read_run(run, checkpoints, expected):
+    # Demand each bit, including the countdown, before requesting the
+    # next state. Only the reducer can feed a value into its successor.
+    index = -1
+    for index, state in enumerate(items(run)):
+        bits = [decode_bit(bit) for bit in items(state)]
+        width = 66 if index < checkpoints else 64
+        if index > checkpoints or len(bits) != width:
+            raise AssertionError(("remainder state", index, len(bits), checkpoints))
+    if index != checkpoints or sum(b << i for i, b in enumerate(bits)) != expected:
+        raise AssertionError(("remainder trace", index, checkpoints, expected))
+
+
+def check_remainders(output):
+    lines = iter(output.splitlines())
+    cases = SHORT_REMAINDERS + LONG_REMAINDERS
+    for left, right, answer, steps in cases:
+        x, y, expected = (("Float64", [], [v]) for v in (left, right, answer))
+        if [read_noun(next(lines)) for _ in range(3)] != [x, y, expected]:
+            raise AssertionError(("native remainder", x, y, expected))
+        if (left, right, answer, steps) in SHORT_REMAINDERS:
+            direct = apply(WORDS["numpyFmod"], encode_noun(x), encode_noun(y))
+            if list(map(decode_noun, items(direct))) != [expected]:
+                raise AssertionError(("direct remainder", x, y, expected))
+        run, = items(apply(WORDS["remainderRuns"], encode_noun(x), encode_noun(y)))
+        read_run(run, steps, answer)
+        actual = decode_noun(apply(WORDS["remainderResult"], run))
+        if actual != expected:
+            raise AssertionError(("remainder", x, y, actual, expected))
+    if next(lines, None) is not None:
+        raise AssertionError("extra remainder fixtures")
+    valid = ("Float64", [], [0x3FF0000000000000])
+    invalid = [("Bool", [], [1]), ("Int", [], [1]), ("Float64", [1], [1]),
+               ("Float64", [], [FLOAT64_EXPONENT]), ("Float64", [], [FLOAT64_EXPONENT + 1])]
+    excluded = [(z, valid) for z in invalid] + [(valid, z) for z in invalid]
+    excluded.extend((valid, ("Float64", [], [zero])) for zero in (0, FLOAT64_SIGN))
+    for x, y in excluded:
+        if list(items(apply(WORDS["numpyFmod"], encode_noun(x), encode_noun(y)))):
+            raise AssertionError(("remainder domain", x, y))
+    return len(cases), len(excluded)
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -810,7 +872,8 @@ def main():
     rounding, rest = rest.split("float64-dyad\n")
     float64_dyads, rest = rest.split("search\n")
     search, rest = rest.split("sort\n", 1)
-    sorts, extrema = rest.split("extrema\n")
+    sorts, rest = rest.split("extrema\n")
+    extrema, remainders = rest.split("remainders\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -879,6 +942,7 @@ def main():
     searches, search_exclusions = check_search(search)
     sort_count, sort_exclusions = check_sorts(sorts)
     arg_count, arg_exclusions = check_args(extrema)
+    mod_count, mod_exclusions = check_remainders(remainders)
     float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
@@ -907,7 +971,8 @@ def main():
         f" {float64_dyad_exclusions} binary64 dyad domain exclusions,"
         f" {searches} insertion cases and {search_exclusions} exclusions,"
         f" {sort_count} vectors for each sort and {sort_exclusions} exclusions per sort,"
-        f" {arg_count} nouns for each first extremum and {arg_exclusions} exclusions per word passed"
+        f" {arg_count} nouns for each first extremum and {arg_exclusions} exclusions per word,"
+        f" {mod_count} scalar remainders and {mod_exclusions} exclusions passed"
     )
 
 
