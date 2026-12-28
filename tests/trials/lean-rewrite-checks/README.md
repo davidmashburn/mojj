@@ -305,6 +305,34 @@ The models assume valid shapes, representable buffers and immutable
 Int64 indices. They leave the evaluator, compiler, allocation failures,
 native diagnostics and other control types to separate tests.
 
+## Repeating items and changing axis order
+
+[CopyItems.lean](CopyItems.lean) starts with valid source positions and
+natural counts after scalar extension. Gathering repeated positions
+emits exactly the atoms of a loop over items, repetitions and columns.
+The output length is the sum of the counts times the item width.
+[CopySites.lean](CopySites.lean) connects the
+[point-free construction](../primitive-basis/copy-gather.mojj) to this
+loop for one count per leading item. At each output site, sum the
+indicators for inclusive prefix totals at or below that site. This gives
+the source index, including when several zero counts tie. The theorem
+`gather_eq_copy` composes the index result with the gather proof.
+
+[AxisOrder.lean](AxisOrder.lean) shows why a partial transpose can append
+the requested axes after all unselected axes and check the final length.
+For in-range axes the length equals the rank exactly when the request
+has no duplicates. [PermuteAxes.lean](PermuteAxes.lean) shows that any
+permutation of dense axes visits every source position exactly once.
+[TransposeLoop.lean](TransposeLoop.lean) compares the Cartesian list of
+offsets with the carry loop and its strided inner runs.
+[AxisSelection.lean](AxisSelection.lean) adds signed index normalization
+and proves agreement on rejection or the output shape and offset list,
+including rank zero and empty axes.
+
+These are list and natural-number models. They assume representable
+buffers and arithmetic. They do not check allocation, compilation, or
+the reduction budget of the S/K evaluator.
+
 ## Dropping items with signed take
 
 Run `lean DropTake.lean` here. For each valid axis width and signed Int64
