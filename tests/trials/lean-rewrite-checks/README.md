@@ -2,7 +2,29 @@
 
 This implements the first experiment in `origin/project-planning:plans/lean-rewrite-checks.md`: check **actual Mojj polynomial extractor output**, not a manually supplied identity. It depends on the separately implemented `mojj.polynomial` trial. Nothing here changes ordinary Mojj evaluation or adds Lean to Mojj's runtime dependencies.
 
-## Run
+## Check the standalone models
+
+From the repository root, run
+
+```sh
+python3 -B tests/trials/lean-rewrite-checks/test_models.py
+python3 -B tests/trials/lean-rewrite-checks/check_models.py
+```
+
+The second command compiles the top-level Lean files here and in
+[`copy-interval-proof`](../copy-interval-proof) and
+[`copy-search-proof`](../copy-search-proof). It checks the pinned version,
+orders local imports, writes build products to a temporary directory and
+treats warnings as errors. Set `LEAN` to select a compatible executable.
+
+Each model declares its checks with `#print axioms`. The runner checks
+the names and order of the reports and allows only `propext`, `Quot.sound`
+and `Classical.choice`. The polynomial support module can omit reports.
+This checks the named results in their Lean models. Correspondence with
+the Mojo implementation and generated experiments such as the polynomial
+check below require separate evidence.
+
+## Run the polynomial experiment
 
 Install the Lean toolchain named in [lean-toolchain](lean-toolchain) with Elan, then run from the repository root:
 
