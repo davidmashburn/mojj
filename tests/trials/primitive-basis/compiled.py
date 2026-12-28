@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -19,12 +20,13 @@ from tempfile import TemporaryDirectory
 from run_mojj import HERE, ROOT, check_derived_file, partition, select, trial_classifier
 
 sys.path.insert(0, str(ROOT / "bin"))
-from mojj_prompt import expand_verbs
-from mojj_worklist import ASSIGN
+from mojj_prompt import expand_verbs, with_modifiers
+from mojj_worklist import ASSIGN, NAME
 
 TARGET_LINES = 280
 MARKER = "__MOJJ_TRIAL__"
-IMPORTS = "from mojj._session import Session, assign_phrase, evaluate, display, validate_name"
+IMPORTS = "from mojj._session import Session, assign_phrase, evaluate, display, validate_name, validate_modifier"
+MODIFIER = re.compile(rf"modifier[ \t]+({NAME})[ \t]+({NAME})[ \t]+is[ \t]+(.+)")
 
 
 def classify(binary, phrase):
@@ -35,15 +37,31 @@ def classify(binary, phrase):
 
 
 def sentences(path):
+    modifiers = set()
+    leading = True
     for number, raw in enumerate(path.read_text().splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
         # This is a runner for the checked-in examples, not a second CLI.
         if (not line.isascii() or not line.isprintable() or line.startswith(":")
-                or line.split()[0] in {"import", "visit", "modifier"}
+                or line.split()[0] in {"import", "visit"}
                 or line.count("(") != line.count(")") or "=:" in line):
             raise ValueError(f"{path}:{number}: expected a one-line trial sentence")
+        if line.split()[0] == "modifier":
+            # Native validate_modifier checks the body and reserved names.
+            declaration = MODIFIER.fullmatch(line)
+            if not leading or declaration is None:
+                raise ValueError(f"{path}:{number}: expected a leading modifier declaration")
+            name = declaration[1]
+            if name in modifiers:
+                raise ValueError(f"{path}:{number}: name already bound as modifier: {name}")
+            modifiers.add(name)
+        else:
+            leading = False
+            binding = ASSIGN.fullmatch(line)
+            if binding and binding[1] in modifiers:
+                raise ValueError(f"{path}:{number}: name already bound as modifier: {binding[1]}")
         yield number, line
 
 
@@ -56,13 +74,22 @@ def comparison(actual, expected, message):
 
 def trial(path, index, is_verb, *, exact=False, reference=False):
     verbs = {}
+    modifiers = {}
     source_line = first = None
     label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
     lines = [f"def trial_{index}() raises:", "    var env = Session()"]
     for number, line in sentences(path):
+        declaration = MODIFIER.fullmatch(line)
+        if declaration:
+            name = declaration[1]
+            literal = json.dumps(line + "\nidentity " + name)
+            lines.append(f'    validate_modifier[{literal}](env, "{name}")')
+            modifiers[name] = line
+            continue
         binding = ASSIGN.fullmatch(line)
         phrase = expand_verbs(binding[2] if binding else line, verbs).strip()
-        literal = json.dumps(phrase)
+        source = with_modifiers(phrase, modifiers)
+        literal = json.dumps(source)
         if not binding:
             if not reference and (not exact or source_line is None):
                 lines.append(f"    display(evaluate[{literal}](env))")
@@ -91,7 +118,7 @@ def trial(path, index, is_verb, *, exact=False, reference=False):
         name = binding[1]
         if name == "source":
             source_line, first = number, None
-        verb = is_verb(phrase)
+        verb = is_verb(source)
         if verb:
             verbs[name] = phrase
         else:

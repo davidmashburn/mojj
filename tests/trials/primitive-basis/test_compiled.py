@@ -6,9 +6,11 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 import compiled
+
+SUFFIX_BY_PREFIX = "modifier suffixByPrefix u is reverse of ((u of reverse) prefix) of reverse"
 
 
 class CompiledTrials(unittest.TestCase):
@@ -129,9 +131,72 @@ class CompiledTrials(unittest.TestCase):
         self.assertIn("same(result_4, result_3)", source)
         self.assertIn("same(result_7, result_6)", source)
 
+    def test_leading_modifiers_follow_verb_expansion_without_becoming_part_of_verbs(self):
+        unused = "modifier unused f is f of f"
+        self.path.write_text(
+            f"# preamble\n\n{unused}\n{SUFFIX_BY_PREFIX}\n"
+            "f is minus insert suffixByPrefix\nf source\nf of increment source\n"
+        )
+        second = self.path.with_name("other.mojj")
+        second.write_text("f is minus insert suffixByPrefix\nf source\n")
+        classified = SUFFIX_BY_PREFIX + "\nminus insert suffixByPrefix"
+        is_verb = Mock(side_effect=lambda phrase: phrase == classified)
+        source = compiled.program([self.path, second], is_verb)
+        for declaration, name in ((unused, "unused"), (SUFFIX_BY_PREFIX, "suffixByPrefix")):
+            literal = json.dumps(declaration + "\nidentity " + name)
+            self.assertIn(f'validate_modifier[{literal}](env, "{name}")', source)
+        self.assertEqual(source.count("    validate_modifier["), 2)
+        self.assertIn(f'assign_phrase[{json.dumps(classified)}](env, "f") != True', source)
+        for phrase in ("(minus insert suffixByPrefix) source",
+                       "(minus insert suffixByPrefix) of increment source"):
+            literal = json.dumps(SUFFIX_BY_PREFIX + "\n" + phrase)
+            self.assertIn(f"display(evaluate[{literal}](env))", source)
+        self.assertEqual(source.count(unused), 1)
+        is_verb.assert_has_calls([call(classified), call("minus insert suffixByPrefix")])
+        second_trial = source.split("def trial_1() raises:")[1].split("def main()")[0]
+        self.assertNotIn("modifier", second_trial)
+        self.assertIn('assign_phrase["minus insert suffixByPrefix"](env, "f") != False',
+                      second_trial)
+        self.assertIn('evaluate["f source"]', second_trial)
+
+    def test_modifiers_preserve_reference_and_exact_codegen(self):
+        self.path.write_text(
+            f"{SUFFIX_BY_PREFIX}\nsource is 1 2 3\nf is minus insert suffixByPrefix\n"
+            "f source\nminus insert suffix source\n"
+        )
+        source = compiled.program(
+            [self.path], lambda phrase: phrase == SUFFIX_BY_PREFIX + "\nminus insert suffixByPrefix",
+            exact=True, reference=True,
+        )
+        self.assertEqual(source.count("    validate_modifier["), 1)
+        self.assertEqual(source.count("optimize=False"), 3)
+        self.assertEqual(source.count("        same("), 4)
+        for number, phrase in ((4, SUFFIX_BY_PREFIX + "\n(minus insert suffixByPrefix) source"),
+                               (5, "minus insert suffix source")):
+            literal = json.dumps(phrase)
+            self.assertIn(f"var result_{number} = evaluate[{literal}](env)", source)
+            self.assertIn(
+                f"same(result_{number}, evaluate[{literal}, optimize=False](env))", source,
+            )
+        self.assertIn("same(result_5, result_4)", source)
+        self.assertNotIn("var result_1", source)
+        self.assertNotIn("var reference_1", source)
+
+    def test_modifier_declarations_must_be_leading_and_cannot_be_rebound(self):
+        declaration = "modifier twice f is f of f"
+        for content in (f"{declaration}\n{declaration}\n", f"2\n{declaration}\n",
+                        f"x is increment\n{declaration}\n",
+                        f"{declaration}\ntwice is 3\n",
+                        f"{declaration}\ntwice is increment\n"):
+            with self.subTest(content=content), self.assertRaises(ValueError):
+                self.path.write_text(content)
+                compiled.program([self.path], lambda _: False)
+
     def test_unsupported_forms(self):
-        for line in (":quit", "import other", "modifier m v is v", "visit a from b by c",
-                     "a =: 1", "(plus\n) 4", "a is 𝟛"):
+        for line in (":quit", "import other", "visit a from b by c",
+                     "a =: 1", "(plus\n) 4", "a is 𝟛", "modifier", "modifier m v v",
+                     "modifier m v is", "modifier m.v u is u", "modifier m u.v is u",
+                     "modifier m 3 is 3"):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 self.path.write_text(line)
                 compiled.program([self.path], lambda _: False)

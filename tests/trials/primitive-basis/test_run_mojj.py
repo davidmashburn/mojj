@@ -204,6 +204,21 @@ class DerivedChecks(unittest.TestCase):
             self.check(trial, output[2:], 1)
             self.check(trial, output + "2\n", 1)
 
+    def test_modifier_declarations_do_not_count_as_displays(self):
+        with TemporaryDirectory() as tmp:
+            trial = Path(tmp) / "trial.mojj"
+            trial.write_text(
+                "# leading declarations\n"
+                "modifier suffixByPrefix u is reverse of ((u of reverse) prefix) of reverse\n"
+                "modifier twice f is f of f\n\n"
+                "source is 1 2 3\nminus insert suffixByPrefix source\nminus insert suffix source\n"
+            )
+            self.assertEqual(runner._displays(trial.read_text()),
+                             ([], [["minus insert suffixByPrefix source", "minus insert suffix source"]]))
+            self.check(trial, "[2, -1, 3]\n[2, -1, 3]\n", 0)
+            self.check(trial, "extra\n[2, -1, 3]\n[2, -1, 3]\n", 1)
+            self.check(trial, "[2, -1, 3]\n", 1)
+
     def test_external_trial_does_not_inherit_local_witness(self):
         with TemporaryDirectory() as tmp:
             trial = Path(tmp) / "rot90.mojj"

@@ -141,9 +141,12 @@ For a shorter feedback loop, `pixi run test-primitive-basis-compiled` builds
 groups of these files with a fresh Mojo `Session` per file. It always checks
 the derived results and witnesses below. The same path and shard options
 apply, restricted to this directory. The runtime parser identifies verb
-bindings for expansion, and each compiled assignment must agree. This runner
-only supports one-line expressions and `name is ...` bindings. Keep running
-the CLI suite for the prompt, REPL transport, and command handling.
+bindings for expansion, and each compiled assignment must agree. The compiled
+and grouped runners support one-line expressions and `name is ...` bindings.
+Declare any `modifier name operand is ...` forms at the start of the file.
+Each declaration is validated once. Later sentences receive just the
+declarations they use, including uses inside expanded verbs. Keep running
+the CLI suite for the prompt, REPL transport and command handling.
 On an M4 with Mojo 1.1.0, one run of 54 files checked 679 displays in
 369 seconds with a peak process size of 9.6 GB. On smaller machines,
 pass individual paths to reduce the size of each compilation.

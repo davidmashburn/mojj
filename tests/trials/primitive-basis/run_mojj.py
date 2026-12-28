@@ -30,6 +30,8 @@ def _is_definition(line: str) -> bool:
     stripped = line.strip()
     if not stripped or stripped.startswith("#"):
         return True
+    if stripped.split(maxsplit=1)[:1] == ["modifier"]:
+        return True
     if " is " not in stripped:
         return False
     left = stripped.split(" is ", 1)[0].strip()

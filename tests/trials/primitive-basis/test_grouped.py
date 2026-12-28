@@ -1,9 +1,10 @@
 """Exercise grouped binding prediction and REPL protocol framing."""
 
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import grouped
 import run_mojj
@@ -30,6 +31,29 @@ class GroupedTrials(unittest.TestCase):
             with self.subTest(actual=actual), self.assertRaises(ValueError):
                 grouped.run_group(None, [("a", True), ("b", False)], lambda *_: actual)
 
+    def test_leading_modifiers_validate_before_cells_and_wrap_classifier_phrases(self):
+        declaration = "modifier suffixByPrefix u is reverse of ((u of reverse) prefix) of reverse"
+        phrase = "minus insert suffixByPrefix"
+        modules = grouped.CLI["Modules"](Path.cwd())
+        program = [declaration, "f is " + phrase, "source is 1 2 3", "f source"]
+        classified = declaration + "\n" + phrase
+        is_verb = Mock(side_effect=lambda source: source == classified)
+        markers = [grouped.BOUNDARY, grouped.CLI["VERB"], grouped.BOUNDARY, grouped.BOUNDARY]
+        exchange = Mock(side_effect=[[], markers])
+        with patch.dict(grouped.CLI, exchange=exchange), \
+             patch.dict(grouped.CLI["submit"].__globals__, exchange=exchange):
+            grouped.grouped(None, enumerate(program, 1), modules, is_verb)
+            validation, cell = exchange.call_args_list
+        literal = json.dumps(declaration + "\nidentity suffixByPrefix")
+        self.assertIn(f'validate_modifier[{literal}](env, "suffixByPrefix")', validation.args[1])
+        self.assertNotIn(grouped.BOUNDARY, validation.args[1])
+        self.assertEqual(cell.args[1].count(grouped.BOUNDARY), 3)
+        self.assertIn(f'assign_phrase[{json.dumps(classified)}]', cell.args[1])
+        literal = json.dumps(declaration + "\n(" + phrase + ") source")
+        self.assertIn(f'evaluate[{literal}]', cell.args[1])
+        self.assertEqual(modules.verbs["f"], phrase)
+        is_verb.assert_has_calls([call(classified), call("1 2 3")])
+
     def test_grouping_rejects_external_paths_and_unsupported_lines_before_repl(self):
         with TemporaryDirectory() as tmp, patch.dict(grouped.CLI, run=self.fail):
             path = Path(tmp).resolve() / "test.mojj"
@@ -39,6 +63,12 @@ class GroupedTrials(unittest.TestCase):
             path.write_text("2\nimport something\n")
             with patch.object(grouped, "HERE", path.parent), self.assertRaisesRegex(ValueError, ":2:"):
                 grouped.main(path, "parser")
+            for content in ("2\nmodifier twice f is f of f\n", "modifier twice f\n",
+                            "modifier twice f is f of f\ntwice is 3\n"):
+                with self.subTest(content=content), patch.object(grouped, "HERE", path.parent):
+                    path.write_text(content)
+                    with self.assertRaises(ValueError):
+                        grouped.main(path, "parser")
 
     def test_share_classifier_across_files(self):
         with patch.object(run_mojj, "trial_classifier", return_value=Path("cached")) as build, \

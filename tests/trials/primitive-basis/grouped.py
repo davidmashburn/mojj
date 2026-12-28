@@ -36,7 +36,7 @@ def grouped(proc, source, modules, is_verb):
     def emit(action, phrase):
         # Predict only the binding needed to expand subsequent lines. Verify
         # every prediction against assign_phrase in the actual REPL cell.
-        verb = phrase is not None and is_verb(phrase)
+        verb = phrase is not None and is_verb(CLI["with_modifiers"](phrase, modules.modifiers))
         pending.append((action, verb))
         return [CLI["VERB"]] if verb else []
 
