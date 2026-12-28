@@ -255,3 +255,32 @@ numpyAbsolute = mapFloat one floatAbsolute
 numpyNegative = mapFloat one floatNegative
 numpySign = mapFloat one floatSign
 numpyImag = mapFloat one (K zeros)
+
+# Non-NaN binary64 order reverses the raw-bit order when both signs are set.
+# Distinct signs choose the negative atom, including -0 before +0.
+floatLessSigns x y a b = (xor a b) a (a (lessBit y x) (lessBit x y))
+floatLessBit x y = floatLessSigns x y (sign x) (sign y)
+floatQuietNan atom = append (take (tail fractionWidth) atom) (cons true (drop fractionWidth atom))
+floatMinimumOrdered x y = (floatLessBit x y) x y
+floatMaximumOrdered x y = (floatLessBit x y) y x
+floatSelect operation x y = (floatIsnan x) (floatQuietNan x) ((floatIsnan y) (floatQuietNan y) (operation x y))
+floatMinimum = floatSelect floatMinimumOrdered
+floatMaximum = floatSelect floatMaximumOrdered
+floatCopysign x y = floatWithSign (sign y) x
+
+# Equal shapes include scalars and empty axes; broadcasting is outside this trial.
+listsEqualY recur relation x xs y ys = and (relation x y) (recur relation xs ys)
+listsEqualX recur relation ys x xs = ys false (listsEqualY recur relation x xs)
+listsEqualBody recur relation xs ys = xs (isNil ys) (listsEqualX recur relation ys)
+listsEqual = fix listsEqualBody
+sameShape = listsEqual (listsEqual and)
+zipY recur operation x xs y ys = cons (operation x y) (recur operation xs ys)
+zipX recur operation ys x xs = ys nil (zipY recur operation x xs)
+zipBody recur operation xs ys = xs nil (zipX recur operation ys)
+zipWith = fix zipBody
+mapFloatDyadRight operation xd xa tag dims atoms = (and (isFloatTag tag) (sameShape xd dims)) (single (noun one dims (zipWith operation xa atoms))) nil
+mapFloatDyadLeft operation y tag dims atoms = (isFloatTag tag) (y (mapFloatDyadRight operation dims atoms)) nil
+mapFloatDyad operation x y = x (mapFloatDyadLeft operation y)
+numpyMinimum = mapFloatDyad floatMinimum
+numpyMaximum = mapFloatDyad floatMaximum
+numpyCopysign = mapFloatDyad floatCopysign

@@ -5,6 +5,7 @@ from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
 from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag
+from mojj import numpy_minimum, numpy_maximum, numpy_copysign
 from mojj.arrays import RavelAppend, ShapeReshape
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally
@@ -427,6 +428,81 @@ def float64_fixtures() raises:
     float64_shaped_case([2, 2, 2, 2], raw)
 
 
+def float64_dyad_case(x: Noun, y: Noun) raises:
+    emit(x)
+    emit(y)
+    emit(numpy_minimum(x, y))
+    emit(numpy_maximum(x, y))
+    emit(numpy_copysign(x, y))
+
+
+def float64_scalar_dyad(left: UInt64, right: UInt64) raises:
+    float64_dyad_case(Noun(bitcast[DType.float64](left)), Noun(bitcast[DType.float64](right)))
+
+
+def float64_shaped_dyad(dims: List[Int], raw: List[UInt64]) raises:
+    var left = List[Float64]()
+    var right = List[Float64]()
+    var size = shape_size(dims)
+    for i in range(size):
+        left.append(bitcast[DType.float64](raw[i]))
+        right.append(bitcast[DType.float64](raw[len(raw) - 1 - i]))
+    var x = Noun(left^).with_shape(dims)
+    var y = Noun(right^).with_shape(dims)
+    float64_dyad_case(x, y)
+    if size:
+        float64_dyad_case(y, x)
+
+
+def float64_dyad_fixtures() raises:
+    print("float64-dyad")
+    var magnitudes: List[UInt64] = [
+        0, 1, 0x000fffffffffffff, 0x0010000000000000,
+        0x3ff0000000000000, 0x3ff0000000000001, 0x7fefffffffffffff,
+        0x7ff0000000000000, 0x7ff8000000000001, 0x7ff923456789abcd,
+        0x7ff123456789abcd,
+    ]
+    var boundary = List[UInt64]()
+    for magnitude in magnitudes:
+        boundary.append(magnitude)
+        boundary.append(magnitude | (UInt64(1) << 63))
+    for left in boundary:
+        for right in boundary:
+            float64_scalar_dyad(left, right)
+    # Both directions and signs at every raw ordering bit. The bit-52
+    # subnormal/normal boundary already occurs in the boundary cross product.
+    for bit in range(1, 63):
+        if bit == 52:
+            continue
+        for negative in range(2):
+            var sign = UInt64(negative) << 63
+            var right = (UInt64(1) << UInt64(bit)) | sign
+            var left = ((UInt64(1) << UInt64(bit)) - 1) | sign
+            float64_scalar_dyad(left, right)
+            float64_scalar_dyad(right, left)
+    var raw: List[UInt64] = [
+        0, 0x8000000000000000, 1, 0x8000000000000001,
+        0x000fffffffffffff, 0x8010000000000000,
+        0x3ff0000000000000, 0xbff0000000000000,
+        0x7fefffffffffffff, 0xffefffffffffffff,
+        0x7ff0000000000000, 0xfff0000000000000,
+        0x7ff0000000000001, 0xfff8000000000000,
+        0x7ff8000000000001, 0xfff123456789abcd,
+    ]
+    float64_shaped_dyad([0], raw)
+    float64_shaped_dyad([0, 2], raw)
+    float64_shaped_dyad([2, 0, 3], raw)
+    float64_shaped_dyad([2, 3, 0], raw)
+    float64_shaped_dyad([1], raw)
+    float64_shaped_dyad([1, 1], raw)
+    float64_shaped_dyad([16], raw)
+    float64_shaped_dyad([2, 3], raw)
+    float64_shaped_dyad([2, 1, 3], raw)
+    float64_shaped_dyad([2, 2, 2], raw)
+    float64_shaped_dyad([2, 3, 2, 1], raw)
+    float64_shaped_dyad([2, 2, 2, 2], raw)
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -457,3 +533,4 @@ def main() raises:
     numpy_vector_fixtures()
     numpy_product_fixtures()
     float64_fixtures()
+    float64_dyad_fixtures()

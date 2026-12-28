@@ -8,7 +8,7 @@ right-to-left Int64 vector sum, wrapping NumPy Int64 vector
 cumsum/sum/diff/cumprod/prod,
 Bool vector diff/any/all/count_nonzero, and shape-preserving binary64
 isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not and
-absolute/negative/sign/imag. The
+absolute/negative/sign/imag, plus equal-shape binary64 minimum/maximum/copysign. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -207,7 +207,7 @@ from true, returning Bool scalars with the usual empty identities.
 atom and returns an Int64 scalar. Counts fit for native-sized input vectors.
 All traversals, accumulators, choices and result dimensions are SK terms.
 
-## Binary64 classification and transforms from fields
+## Binary64 classification, transforms and dyads from fields
 
 `numpyIsinf`, `numpyIsnan`, `numpySignbit`, `numpyIsfinite`,
 `numpyIsposinf`, `numpyIsneginf` and `numpyLogicalNot` accept Float64 nouns
@@ -242,9 +242,28 @@ bits, one false exponent bit, and the selected sign. `floatSign` selects the
 original atom when `floatIsnan` or `floatLogicalNot` holds; otherwise it
 selects that constructed signed one. Imag reuses the existing 64 false bits.
 
+`numpyMinimum`, `numpyMaximum` and `numpyCopysign` accept two Float64 nouns
+with exactly equal dimensions, returning `[Float64 noun]` with those dimensions.
+This includes scalars and empty axes. Other dtypes or unequal shapes return
+`[]`. Native trailing-axis broadcasting is outside this trial's domain.
+`listsEqual` compares both the dimension lists and their unary extents, and
+`zipWith` pairs the atoms after that shape check.
+
+For non-NaNs, `floatLessBit` compares the raw representations using the
+existing signed Int64 order. When signs differ it chooses the negative
+operand. For two negative operands it reverses the raw-bit comparison.
+This orders negative zero before positive zero, so minimum always selects
+negative zero and maximum positive zero when the two zero signs differ,
+in either operand order. Equal nonzero values already have identical bits.
+When either input is NaN, both operations select the first NaN in
+argument order. `floatQuietNan` sets fraction bit 51,
+retaining the chosen NaN's sign and every other payload bit. This also
+quiets signaling NaNs. Copysign reuses `floatWithSign` to retain the left
+fraction and exponent and copy the right sign, preserving signaling payloads.
+
 These are compositions of the existing list, Boolean and shape-preserving
 noun constructors, compiled to closed S/K applications. Field extraction,
-classification, transforms and result construction require no host bit
+classification, transforms, ordering and result construction require no host bit
 tests or floating-point arithmetic. The existing one-million-step observation
 cap is unchanged. This does not add native Mojj phrase primitives or establish
 a usable Float64 arithmetic basis.
@@ -374,6 +393,20 @@ scalar and shaped fixtures, including both zeros and the sampled NaN payloads.
 Another 110 checks reject ten Int/Bool nouns across scalar, vector, matrix
 and empty shapes. These deliberately excluded dtypes have no native comparison.
 
+The three binary64 dyads compare 748 ordered noun pairs directly against
+`numpy_minimum`, `numpy_maximum` and `numpy_copysign` for 2,244 comparisons.
+The 728 scalar pairs include the full ordered cross product of 22 signed
+patterns including zeros, least subnormals, the subnormal/normal boundary, adjacent
+normal values, largest finite values, infinities, two quiet NaN payloads
+and a signaling NaN payload. Adjacent raw magnitudes at each bit boundary
+from 1 through 62 add both signs and operand orders. Bit 52 is already in
+the cross product. Twenty equal-shape cases reuse the twelve unary shapes,
+with reversed raw atoms and both operand orders for nonempty shapes.
+Raw-bit comparison checks quieting, payload and sign retention, both zero
+tie orders, and empty results. Ninety-six additional domain checks reject
+Int/Bool operands in either position and unequal shapes, including equal
+storage sizes, differing ranks, and empty axes with unequal extents.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.
@@ -394,7 +427,7 @@ multiplication, Bool arithmetic beyond differences and truth reductions, higher-
 scans/reductions/differences, explicit axes, `keepdims` and diagnostic text
 remain outside this extension.
 The binary64 definitions accept arbitrary well-formed bit patterns and
-shapes, subject to the same native shape limits and observation budget;
-the finite fixtures do not exhaust either domain.
+shapes (equal shapes for dyads), subject to the same native shape limits
+and observation budget. The finite fixtures do not exhaust either domain.
 The [inline substitution study](../../../../docs/PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 asks a separate question about replacing a verb inside existing phrases.

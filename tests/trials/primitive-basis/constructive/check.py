@@ -257,6 +257,7 @@ FLOAT64_CLASSIFIERS = ("numpyIsinf", "numpyIsnan", "numpySignbit", "numpyIsfinit
                        "numpyIsposinf", "numpyIsneginf", "numpyLogicalNot")
 FLOAT64_TRANSFORMS = ("numpyAbsolute", "numpyNegative", "numpySign", "numpyImag")
 FLOAT64_WORDS = FLOAT64_CLASSIFIERS + FLOAT64_TRANSFORMS
+FLOAT64_DYAD_WORDS = ("numpyMinimum", "numpyMaximum", "numpyCopysign")
 # These are unsigned UInt64 serializations of raw IEEE binary64 patterns.
 # Bit 63 retains the Float64 sign; atoms are never converted numerically to Int.
 FLOAT64_SIGN = 1 << 63
@@ -282,6 +283,12 @@ FLOAT64_SHAPED_BITS = (
 )
 FLOAT64_SHAPES = ((0,), (0, 2), (2, 0, 3), (2, 3, 0), (1,), (1, 1),
                   (16,), (2, 3), (2, 1, 3), (2, 2, 2), (2, 3, 2, 1), (2, 2, 2, 2))
+FLOAT64_DYAD_MAGNITUDES = (
+    0, 1, 0x000fffffffffffff, 0x0010000000000000,
+    0x3ff0000000000000, 0x3ff0000000000001, 0x7fefffffffffffff,
+    FLOAT64_EXPONENT, 0x7ff8000000000001, 0x7ff923456789abcd,
+    0x7ff123456789abcd,
+)
 
 
 def check_order(output):
@@ -442,6 +449,86 @@ def check_float64(output):
     return len(seen), len(excluded) * len(FLOAT64_WORDS)
 
 
+def float64_dyad_cases():
+    boundary = tuple(magnitude | sign for magnitude in FLOAT64_DYAD_MAGNITUDES
+                     for sign in (0, FLOAT64_SIGN))
+    for left in boundary:
+        for right in boundary:
+            yield ("Float64", [], [left]), ("Float64", [], [right])
+    # Adjacent raw magnitudes exercise every ordering bit, in both directions
+    # and signs. Bit 52's subnormal/normal boundary is already in the cross product.
+    for bit in range(1, 63):
+        if bit == 52:
+            continue
+        for sign in (0, FLOAT64_SIGN):
+            left, right = ((1 << bit) - 1) | sign, (1 << bit) | sign
+            yield ("Float64", [], [left]), ("Float64", [], [right])
+            yield ("Float64", [], [right]), ("Float64", [], [left])
+    for dims in FLOAT64_SHAPES:
+        size = 1
+        for extent in dims:
+            size *= extent
+        left = "Float64", list(dims), list(FLOAT64_SHAPED_BITS[:size])
+        right = "Float64", list(dims), list(reversed(FLOAT64_SHAPED_BITS))[:size]
+        yield left, right
+        if size:
+            yield right, left
+
+
+def check_float64_dyads(output):
+    def identity(source):
+        tag, dims, atoms = source
+        return tag, tuple(dims), tuple(atoms)
+
+    expected_cases = {tuple(map(identity, pair)) for pair in float64_dyad_cases()}
+    if len(expected_cases) != 748:
+        raise AssertionError(("binary64 dyad fixture count or uniqueness", len(expected_cases)))
+    seen = set()
+    rows = iter(output.splitlines())
+    for row in rows:
+        left, right = read_noun(row), read_noun(next(rows))
+        case = tuple(map(identity, (left, right)))
+        if case not in expected_cases or case in seen:
+            raise AssertionError(("binary64 dyad fixture domain or duplicate", left, right))
+        seen.add(case)
+        x, y = encode_noun(left), encode_noun(right)
+        for name in FLOAT64_DYAD_WORDS:
+            expected = [read_noun(next(rows))]
+            actual = list(map(decode_noun, items(apply(WORDS[name], x, y))))
+            if actual != expected:
+                raise AssertionError((name, left, right, actual, expected))
+    if seen != expected_cases:
+        raise AssertionError(("binary64 dyad coverage", len(seen), len(expected_cases)))
+
+    # Restrict both arguments to Float64 and exactly equal dimensions. Native
+    # broadcasting and mixed-dtype behavior are deliberately not compared here.
+    excluded = (("Int", [], [INT_MIN & INT_MASK]), ("Int", [1], [INT_MAX]),
+                ("Int", [1, 1], [INT_MASK]), ("Int", [0], []),
+                ("Int", [2, 0, 3], []), ("Bool", [], [1]),
+                ("Bool", [1], [0]), ("Bool", [1, 1], [1]),
+                ("Bool", [0], []), ("Bool", [2, 0, 3], []))
+    excluded_pairs = []
+    for source in excluded:
+        other = "Float64", source[1], [0] * len(source[2])
+        excluded_pairs.extend(((source, other), (other, source)))
+    for left, right in (
+        (([], [0]), ([1], [0])),
+        (([1], [0]), ([1, 1], [0])),
+        (([0], []), ([0, 2], [])),
+        (([2], [0, 0]), ([1], [0])),
+        (([2, 0, 3], []), ([2, 0, 4], [])),
+        (([2, 3], [0] * 6), ([3, 2], [0] * 6)),
+    ):
+        x, y = ("Float64", *left), ("Float64", *right)
+        excluded_pairs.extend(((x, y), (y, x)))
+    for left, right in excluded_pairs:
+        x, y = encode_noun(left), encode_noun(right)
+        for name in FLOAT64_DYAD_WORDS:
+            if list(items(apply(WORDS[name], x, y))):
+                raise AssertionError((name, "domain", left, right))
+    return len(seen), len(excluded_pairs) * len(FLOAT64_DYAD_WORDS)
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -471,7 +558,8 @@ def main():
     orders, rest = rest.split("numpy-int\n")
     numpy_ints, rest = rest.split("numpy-bool\n")
     numpy_bools, rest = rest.split("numpy-product\n")
-    numpy_products, float64s = rest.split("float64\n")
+    numpy_products, rest = rest.split("float64\n")
+    float64s, float64_dyads = rest.split("float64-dyad\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -535,6 +623,7 @@ def main():
         numpy_ints, numpy_bools, numpy_products
     )
     float64_count, float64_exclusions = check_float64(float64s)
+    float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
         f" {checks} increments ({rejected} rejected),"
@@ -555,7 +644,9 @@ def main():
         f" {numpy_exclusions} NumPy domain exclusions,"
         f" {float64_count} nouns for each of {len(FLOAT64_CLASSIFIERS)} binary64 classifiers"
         f" and {len(FLOAT64_TRANSFORMS)} transforms,"
-        f" {float64_exclusions} binary64 domain exclusions passed"
+        f" {float64_exclusions} binary64 domain exclusions,"
+        f" {float64_dyad_count} pairs for each of {len(FLOAT64_DYAD_WORDS)} binary64 dyads,"
+        f" {float64_dyad_exclusions} binary64 dyad domain exclusions passed"
     )
 
 
