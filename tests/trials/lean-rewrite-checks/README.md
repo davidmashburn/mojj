@@ -355,11 +355,16 @@ python3 -B ../primitive-basis/constructive/test_sk.py
 python3 -B check_bracket.py
 ```
 
-[The checker](check_bracket.py) reads both trees from the Python
-compiler before linking each definition in
-[arrays.sk](../primitive-basis/constructive/arrays.sk). Lean checks
-that its translation of the parsed body is definitionally equal to
-the emitted tree and that the parameters leave `S` and `K` available.
-The theorem permits reduction inside applications. It makes no claim
-about the parser, linker, lazy graph sharing, choice of reduction order,
-termination or observation limit.
+[The checker](check_bracket.py) follows each definition in
+[arrays.sk](../primitive-basis/constructive/arrays.sk) from its parsed
+body to the graph returned by the Python compiler. Lean compares its
+translation with the emitted tree. It then checks that substituting the
+earlier definitions into that tree gives the linked graph. The checker
+quotes each new application and refers back to earlier graph roots by
+name to avoid expanding every shared subtree.
+
+Finally, Lean applies `compile_correct` to each linked definition for
+arbitrary arguments of matching arity. Substitution uses the environment
+in scope at that definition. The theorem permits reduction anywhere in a
+tree. It does not verify parsing, the Python code that quotes the graph,
+sharing, lazy execution order, termination or the observation limit.

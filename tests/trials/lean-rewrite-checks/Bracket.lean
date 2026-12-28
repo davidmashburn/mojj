@@ -43,6 +43,10 @@ def Fixed (e : Env) := e "S" = S ∧ e "K" = K
 def bind (e : Env) (x : String) (a : Term) : Env :=
   fun y => if y == x then a else e y
 
+theorem fixed_bind (e : Env) (he : Fixed e) (x : String) (t : Term)
+    (fresh : x ≠ "S" ∧ x ≠ "K") : Fixed (bind e x t) := by
+  simp [Fixed, bind, Ne.symm fresh.1, Ne.symm fresh.2, he.1, he.2]
+
 def instantiate (e : Env) : Term → Term
   | atom y => e y
   | app f a => instantiate e f ·ₐ instantiate e a
@@ -108,8 +112,7 @@ theorem compile_correct (e : Env) (he : Fixed e) (xs : List String) (t : Term)
     | cons a args =>
       simp only [List.length_cons, Nat.succ.injEq] at arity
       simp only [List.forall_mem_cons] at fresh
-      have fixed : Fixed (bind e x a) := by
-        simp [Fixed, bind, Ne.symm fresh.1.1, Ne.symm fresh.1.2, he.1, he.2]
+      have fixed := fixed_bind e he x a fresh.1
       exact .trans (supply_reduces (apply_bracket e he x a (compile xs t)) args)
         (ih _ fixed args arity fresh.2)
 
