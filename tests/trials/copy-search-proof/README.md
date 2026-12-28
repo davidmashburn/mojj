@@ -157,3 +157,15 @@ ties between the two signs of zero and distinct NaN encodings. These
 proofs cover pure list operations. They assume the correspondence to the
 S/K definitions and leave index encoding, array traversal and native
 execution to separate checks.
+
+## Segments and complements
+
+[Segments.lean](Segments.lean) takes a leading item to be an arbitrary
+row and the operand to be any total function of a list of rows.
+`suffix_by_prefix` gives the [reversed prefix construction](../primitive-basis/suffix.md)
+in source order. `matrix_copy_eq_outfix` gives the [complement](../primitive-basis/outfix.md)
+as the prefix before a window followed by the suffix after it. That
+includes width zero and a clipped final chunk. `matrix_copy_lookup`
+connects the resulting Boolean copy counts to the earlier search model.
+The theorems stop at ordered lists of results. Array padding, dtype
+selection and prototype calls for empty frames require separate checks.

@@ -1,0 +1,70 @@
+modifier suffixByPrefix u is reverse of ((u of reverse) prefix) of reverse
+suffixDifference is (minus insert) suffixByPrefix
+suffixHead is head suffixByPrefix
+suffixReverse is reverse suffixByPrefix
+
+source is 1 2 3 4
+suffixDifference source
+minus insert suffix source
+_2 3 _1 4
+
+source is 3 2 reshape 1 2 3 4 5 6
+suffixDifference source
+minus insert suffix source
+
+source is 1.5 4.5 _2.0 8.0
+suffixDifference source
+minus insert suffix source
+
+source is 3 2 reshape 1 2 3 4 5 6
+suffixHead source
+head suffix source
+
+source is 1 2 3 4
+suffixReverse source
+reverse suffix source
+4 4 reshape 4 3 2 1 4 3 2 0 4 3 0 0 4 0 0 0
+
+source is 3 2 reshape 1 2 3 4 5 6
+suffixReverse source
+reverse suffix source
+
+source is 2 2 2 reshape 1 2 3 4 5 6 7 8
+suffixReverse source
+reverse suffix source
+
+source is 0 1 1 equal 1
+suffixReverse source
+reverse suffix source
+
+source is 2 2 reshape _0.0 1.5 _2.0 4.0
+suffixReverse source
+reverse suffix source
+
+source is 17
+suffixReverse source
+reverse suffix source
+
+source is _0.0
+suffixReverse source
+reverse suffix source
+
+source is 0 equal 1
+suffixReverse source
+reverse suffix source
+
+source is 0 reshape 0.0
+suffixReverse source
+reverse suffix source
+
+source is 0 2 reshape 2
+suffixReverse source
+reverse suffix source
+
+source is 3 0 reshape 2
+suffixReverse source
+reverse suffix source
+
+source is 2 0 3 reshape 0 equal 1
+suffixReverse source
+reverse suffix source

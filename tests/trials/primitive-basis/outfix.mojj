@@ -1,0 +1,78 @@
+modifier onKept u is (u of copy) rank 1 _
+otherRows is ((unequal insert) reflex) of iota of tally
+kept is left ((and insert) prefix) (otherRows of right)
+without is kept (identity onKept) right
+sumWithout is kept ((plus insert) onKept) right
+reverseWithout is kept (reverse onKept) right
+
+source is 1 2 3 4 5
+2 without source
+2 identity suffix source
+4 3 reshape 3 4 5 1 4 5 1 2 5 1 2 3
+
+source is 1 2 3 4 5
+_2 without source
+_2 identity suffix source
+3 4 reshape 3 4 5 0 1 2 5 0 1 2 3 4
+
+source is 1 2 3 4 5
+_2 sumWithout source
+_2 plus insert suffix source
+12 8 10
+
+source is 1 2 3 4 5
+_2 reverseWithout source
+_2 reverse suffix source
+3 4 reshape 5 4 3 0 5 2 1 0 4 3 2 1
+
+source is 4 2 reshape iota 8
+1 without source
+1 identity suffix source
+
+source is 4 2 reshape iota 8
+2 reverseWithout source
+2 reverse suffix source
+
+source is 5 2 2 reshape iota 20
+_3 sumWithout source
+_3 plus insert suffix source
+
+source is _0.0 1.5 2.0 _3.75
+2 reverseWithout source
+2 reverse suffix source
+
+source is 0 1 0 0 1 equal 1
+_3 without source
+_3 identity suffix source
+
+source is 1 2 3
+0 without source
+0 identity suffix source
+4 3 reshape 1 2 3
+
+source is 1 2 3
+3 without source
+3 identity suffix source
+1 0 reshape 2
+
+source is 1 2 3
+4 without source
+4 identity suffix source
+0 0 reshape 2
+
+source is 1 2 3
+_4 without source
+_4 identity suffix source
+1 0 reshape 2
+
+source is 0 2 reshape 1.0
+0 without source
+0 identity suffix source
+
+source is 0 2 reshape 1.0
+_2 without source
+_2 identity suffix source
+
+source is 3 0 reshape 0
+2 without source
+2 identity suffix source

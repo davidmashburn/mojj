@@ -11,6 +11,7 @@ export LEAN_PATH="$work"
 "$lean" -DwarningAsError=true -o "$work/CopySearch.olean" CopySearch.lean
 "$lean" -DwarningAsError=true -o "$work/CopyLookup.olean" CopyLookup.lean
 "$lean" -DwarningAsError=true CopyInt64.lean
+"$lean" -DwarningAsError=true Segments.lean
 "$lean" -DwarningAsError=true -o "$work/Insertion.olean" Insertion.lean
 "$lean" -DwarningAsError=true -o "$work/StableSort.olean" StableSort.lean
 "$lean" -DwarningAsError=true -o "$work/FirstExtremum.olean" FirstExtremum.lean
