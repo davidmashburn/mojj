@@ -1,8 +1,10 @@
 """Compare the count-vector gather with native copy and direct row repetition."""
 from std.collections import List
 from std.memory import bitcast
+from std.sys import size_of
 from std.testing import assert_equal, assert_true
 from mojj import Expr, Noun
+from mojj.strings import _copy_input
 
 
 comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"
@@ -55,7 +57,30 @@ def check_outside_domain(counts: List[Int], rows: List[Int], expected: Int, diag
     raise Error("native copy unexpectedly accepted invalid counts")
 
 
+def check_capacity() raises:
+    # Exercise only the guard. Zero-width rows need no backing atoms even
+    # when the hypothetical vector of sites would exhaust the address space.
+    comptime capacity = Int.MAX // size_of[Int]()
+    for rows in range(1, 65):
+        var source = Noun(List[Int]()).with_shape([rows, 0])
+        var counts = List[Int]()
+        for _ in range(rows):
+            counts.append(0)
+        assert_true(_copy_input(Noun(counts.copy()), source))
+        var limit = capacity // rows
+        for delta in range(-1, 2):
+            var total = limit + delta
+            counts[0] = total // 2
+            counts[rows - 1] = total - counts[0] if rows > 1 else total
+            assert_equal(_copy_input(Noun(counts.copy()), source), delta <= 0)
+        counts[0] = Int.MIN
+        assert_equal(_copy_input(Noun(counts.copy()), source), False)
+    var pair = Noun(List[Int]()).with_shape([2, 0])
+    assert_equal(_copy_input(Noun(List[Int]([capacity, Int.MAX])), pair), False)
+
+
 def main() raises:
+    check_capacity()
     var checks = 0
     for n in range(5):
         var patterns = 1

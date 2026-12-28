@@ -360,6 +360,17 @@ indicators for inclusive prefix totals at or below that site. This gives
 the source index, including when several zero counts tie. The theorem
 `gather_eq_copy` composes the index result with the gather proof.
 
+[CopyCapacity.lean](CopyCapacity.lean) shows that testing each signed
+count against the remaining space, then testing the row count by division,
+enforces the intended bounds on both the sites and the table. A prefix
+fold adds contiguous segments of nonnegative counts, so every partial sum
+fits as well. [CopyTable.lean](CopyTable.lean) reuses the signed column
+fold from [InsertionTable.lean](../copy-search-proof/InsertionTable.lean).
+It checks the row-major comparison offsets and connects the resulting
+numeric indices to the direct copy loop. A singleton Boolean control gets
+its numeric value at gather. The source and destination storage checks
+remain separate.
+
 [AxisOrder.lean](AxisOrder.lean) shows why a partial transpose can append
 the requested axes after all unselected axes and check the final length.
 For in-range axes the length equals the rank exactly when the request

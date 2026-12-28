@@ -34,8 +34,17 @@ source has no columns, the written expression still needs room for the
 vector of output positions.
 
 [CopySites.lean](../lean-rewrite-checks/CopySites.lean) proves equality
-for natural counts and arbitrary row width in a list model. The
-[typed replay](copy-gather.mojo) compares both compiler modes, native
+for natural counts and arbitrary row width in a list model.
+[CopyCapacity.lean](../lean-rewrite-checks/CopyCapacity.lean) checks the
+signed count guard, every intermediate prefix sum and the byte limits.
+[CopyTable.lean](../lean-rewrite-checks/CopyTable.lean) connects the
+row-major comparisons and Int64 column sums to the same gather result.
+One source row needs no addition. Its Boolean result converts to an
+integer when gather reads the index.
+
+The [typed replay](copy-gather.mojo) compares both compiler modes, native
 copy and independent row repetition for 1,089 matrices, including NaN
-payloads and zero-width rows. The proof assumes valid buffers and
-representable arithmetic. It does not certify the compiler.
+payloads and zero-width rows. For 1 through 64 source rows it also calls
+the guard just below, at and above the table limit. No large allocation
+is required. The proofs assume valid input storage and leave allocation,
+the destination size check and the compiler implementation outside the model.

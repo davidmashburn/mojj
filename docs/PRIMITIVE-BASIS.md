@@ -275,8 +275,10 @@ counts into source positions. For counts `2 0 1`, the inclusive sums are
 `2 2 3`. At output positions `0 1 2`, the numbers of runs already finished
 are `0 0 2`. Gather those rows. With one nonnegative Int64 count per leading
 item and representable intermediate sizes, native `copy` can emit the rows
-directly. The [proof](../tests/trials/lean-rewrite-checks/CopySites.lean)
-relates the computed positions to the loop over rows and repetitions.
+directly. The [table proof](../tests/trials/lean-rewrite-checks/CopyTable.lean)
+connects the signed column sums to the loop over rows and repetitions.
+The [size proof](../tests/trials/lean-rewrite-checks/CopyCapacity.lean)
+checks the count and table limits even when the source has no columns.
 
 The maximum recipe negates both arguments, picks the minimum and
 negates the result. Giving the two projections names makes their roles clear.
@@ -312,9 +314,11 @@ comparison table. It checks the rows in one pass first. On unsorted rows
 the count still makes sense, so Mojj evaluates the written phrase.
 The [proof](../tests/trials/copy-search-proof/Insertion.lean) relates binary
 search to counting and proves that the adjacent-order check suffices
-for every integer key. A [binary64 model](../tests/trials/lean-rewrite-checks/FloatInsertion.lean)
-checks the order separately for NaNs last and tied zeros. The models
-exclude machine operations, table layout and array traversal.
+for every integer key. The [Int64 table proof](../tests/trials/copy-search-proof/InsertionTable.lean)
+checks row-major offsets, signed additions and search midpoints for the
+whole key frame. A [binary64 model](../tests/trials/lean-rewrite-checks/FloatInsertion.lean)
+checks the order separately for NaNs last and tied zeros. The compiler
+only substitutes the Int64 case. These proofs model the operations by hand.
 
 The [truth recipes](../tests/trials/primitive-basis/truth-reductions.mojj)
 use De Morgan’s laws. A lane contains a true value exactly when its
