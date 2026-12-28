@@ -447,6 +447,8 @@ leading one means a subnormal result.
 
 The [Lean models](../../copy-search-proof/README.md#finite-floating-point-remainders)
 prove the integer recurrence, working bounds, normalization and sign.
+They also check the 55-bit subtract and restore step, the 11-bit
+exponent counter and the final bit packing against those models.
 The executable trial checks twelve pairs against the native Float64
 bits and explicit expectations. Seven small cases run directly as well
 as through the following observation protocol. Twelve excluded pairs

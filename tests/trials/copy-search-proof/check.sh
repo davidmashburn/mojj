@@ -13,7 +13,7 @@ export LEAN_PATH="$work"
 "$lean" -DwarningAsError=true CopyInt64.lean
 "$lean" -DwarningAsError=true Segments.lean
 "$lean" -DwarningAsError=true -o "$work/Fmod.olean" Fmod.lean
-"$lean" -DwarningAsError=true FmodPack.lean
+"$lean" -DwarningAsError=true -o "$work/FmodPack.olean" FmodPack.lean
 "$lean" -DwarningAsError=true -o "$work/Insertion.olean" Insertion.lean
 "$lean" -DwarningAsError=true -o "$work/StableSort.olean" StableSort.lean
 "$lean" -DwarningAsError=true -o "$work/FirstExtremum.olean" FirstExtremum.lean
@@ -24,3 +24,4 @@ done
 "$lean" -DwarningAsError=true -o "$work/FloatInsertion.olean" FloatInsertion.lean
 cd ../copy-search-proof
 "$lean" -DwarningAsError=true ExtremumBits.lean
+"$lean" -DwarningAsError=true FmodBits.lean

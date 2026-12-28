@@ -193,6 +193,14 @@ at the smallest effective exponent even if the leading bit is still clear.
 modulus magnitude and the original sign, including for zero. It assumes
 valid effective exponents and a nonzero finite divisor. Its early return
 repacks the magnitude, while the [S/K trial](../primitive-basis/constructive/README.md#finite-remainders)
-can reuse the input bits. The proofs cover arithmetic and field values.
-Bit-list execution, bitcasting and the native implementation have separate
-tests.
+can reuse the input bits.
+
+[FmodBits.lean](FmodBits.lean) follows the fixed-width operations. The
+trial difference fits in 55 signed bits, so its sign tells us whether
+to restore the previous value. The exponent gap uses all 11 bits as an
+unsigned number. Induction connects both reduction loops to the integer
+recurrence. A final induction connects bit tests, shifts, decrements and
+field packing to the normalized result, including the sign of zero.
+These theorems start with decoded operands and the input bits in the
+required order. S/K execution, bitcasting and the native implementation
+have separate tests.
