@@ -30,7 +30,11 @@ For opposite signs choose the negative one first, which puts negative
 zero before positive zero. The [S and K definitions](../tests/trials/primitive-basis/constructive/arrays.sk)
 use that order for minimum and maximum after handling NaNs. Copying
 a sign only replaces the last bit of the low-bit-first list. All three
-operations preserve the shape of equal-shaped Float64 inputs.
+operations preserve the shape of equal-shaped Float64 inputs. A shared
+[broadcast rule](../tests/trials/primitive-basis/constructive/README.md)
+also handles different ranks and singleton axes for these words,
+heaviside and nextafter. It constructs the two lists of input positions
+before pairing the selected atoms.
 The [binary64 proof](../tests/trials/lean-rewrite-checks/FloatOrder.lean)
 checks the three atom models for every pair of encodings.
 
@@ -136,7 +140,7 @@ the distinct behaviors.
 
 Monadic `increment` matches `plus bind 1` on successful scalar and vector inputs, but its integer overflow diagnostic names `increment`, whereas the phrase reports `addition`. [Increment example](../tests/trials/primitive-basis/increment.mojj) Halving coerces to Float64 and multiplies by 0.5. Dyadic minimum and maximum also have dtype and comparison rules: in the Float64 case a strict comparison selects the left value, otherwise the right value wins, including ties and unordered comparisons. The familiar min/max formula using the sum and absolute difference can overflow even for two equal maximum integers. [Arithmetic examples](../tests/trials/primitive-basis/arithmetic.mojj) · [Native extrema](../src/mojj/real_verbs.mojo)
 
-For **elementwise NumPy Float64** operations, reversing the order gives a smaller definition. Mojj now computes `numpy.maximum(x, y)` as `-numpy.minimum(-x, -y)` at each atom. Reversing the signs exchanges the two zero preferences. Minimum quiets the first NaN, and the outer negation restores its original sign and preserves its payload. The [Lean bit model](../tests/trials/lean-rewrite-checks/Extrema.lean) proves the identity for every pair of binary64 encodings. A [native replay](../tests/numpy/maximum/replay.mojo) checks both the public verb and the written phrase against independently ordered bit patterns. This derivation leaves integer arithmetic and Mojj’s plain extrema alone.
+For **elementwise NumPy Float64** operations, reversing the order gives a smaller definition. Mojj now computes `numpy.maximum(x, y)` as `-numpy.minimum(-x, -y)` at each atom. Reversing the signs exchanges the two zero preferences. Minimum quiets the first NaN, and the outer negation restores its original sign and preserves its payload. The [Lean bit model](../tests/trials/lean-rewrite-checks/Extrema.lean) proves the identity for every pair of binary64 encodings. A [native replay](../tests/numpy/maximum/replay.mojo) checks the public verb, the written phrase and its compiled replacement against independently ordered bit patterns. This derivation leaves integer arithmetic and Mojj’s plain extrema alone.
 
 ## Checked implementations of point-free phrases
 
@@ -176,10 +180,13 @@ example, both panel area and nonzero count begin with `numpy.sum`. A
 match still requires the operator tree, argument roles, leaf names and
 the types and values of bound literals to agree. Spacing and redundant
 parentheses do not matter.
-The compiler also checks consecutive one-argument calls. For example,
+The compiler also checks consecutive calls. For example,
 `numpy.sqrt numpy.var axis _1 samples` uses the same entry as
-`(numpy.sqrt of numpy.var axis _1) samples`. It only joins calls that
-match a recipe or another supported optimization. The original parse
+`(numpy.sqrt of numpy.var axis _1) samples`. Only the innermost call
+can take two arguments. In `(plus insert) (plus bind 0) (rows (less insert) keys)`,
+the comparison receives both `rows` and `keys`. Each outer call receives one
+result. The compiler only joins calls that match a recipe or another
+supported optimization. The original parse
 tree still supplies the description. No input values or answers are cached.
 
 An implementation can also sit inside a larger `of` chain. In
@@ -210,6 +217,24 @@ stage behavior. Each native substitution still needs its own evidence.
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
+
+The maximum recipe negates both arguments, picks the minimum and
+negates the result. Giving the two projections names makes their roles clear.
+
+```mojj
+negativeLeft is numpy.negative of left
+negativeRight is numpy.negative of right
+larger is numpy.negative of (negativeLeft numpy.minimum negativeRight)
+1.0 4.0 larger 2.0
+```
+
+The answer is `2.0 4.0`. With two Float64 nouns and compatible trailing
+dimensions, the compiler can call `numpy.maximum` for the entire phrase.
+If the kernel rejects the inputs, the written phrase supplies the result
+or error. The [position proof](../tests/trials/lean-rewrite-checks/BroadcastPaths.lean)
+connects the bit identity to the source positions visited by the modeled
+broadcast loops. The [trial](../tests/trials/primitive-basis/maximum-minimum.mojj)
+also exercises the two argument orders and empty results.
 
 The two-argument [insertion phrase](../tests/trials/primitive-basis/insertion.md)
 counts how many rows precede each key. Read it from the right.

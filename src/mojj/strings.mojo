@@ -443,10 +443,22 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
         comptime if not Self.optimize:
             return Self.Implementation.dyad(x, y)
         elif Self.dyadic_recipe >= 0:
-            comptime target = _RECIPES[Self.dyadic_recipe].target_kind()
-            comptime assert target == Kind.NUMPY_SEARCHSORTED
-            if _insertion_input(x, y):
-                return NumpyVerb[target].dyad(x, y)
+            comptime entry = _RECIPES[Self.dyadic_recipe]
+            comptime target = entry.target_kind()
+            comptime if target == Kind.NUMPY_SEARCHSORTED:
+                if _insertion_input(x, y):
+                    return NumpyVerb[target].dyad(x, y)
+            else:
+                comptime assert target == Kind.SCIENTIFIC_DYAD and entry.word == "numpy.maximum"
+                comptime index = dyad_index(scientific_name(String(entry.word)))
+                comptime assert index >= 0
+                if x.is_float64() and y.is_float64():
+                    # The kernel checks both buffers and the broadcast shape.
+                    # On failure let the original tree report its own error.
+                    try:
+                        return _ScientificDyadWord[SCIENTIFIC_DYADS[index]].dyad(x, y)
+                    except:
+                        pass
         elif _is_window_product(ast, Self.node):
             return _window_product[Self.Implementation, ast.nodes[n.c].kind != Kind.LEFT](x, y)
         elif n.kind == Kind.COMPOSE and ast.nodes[n.a].kind == Kind.DIAGONAL and _is_sum_product(ast, n.b):

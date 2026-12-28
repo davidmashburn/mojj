@@ -78,12 +78,37 @@ class ExplainTest(unittest.TestCase):
             "  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.\n"
             "  No input was evaluated.\n"
         )
-        for source in [name, phrase, f"rows ({phrase}) keys", f"rows {name} keys"]:
+        for source in [
+            name, phrase, f"rows ({phrase}) keys", f"rows {name} keys",
+            "(plus insert) (plus bind 0) (rows (less insert) keys)",
+            "(plus insert) (rows ((plus bind 0) of (less insert)) keys)",
+        ]:
             result = subprocess.run(
                 [CLI, "explain", "--recipe", source],
                 text=True, capture_output=True, check=True, timeout=60,
             )
             self.assertEqual(result.stdout, expected, source)
+
+    def test_recipe_lookup_for_broadcast_maximum(self):
+        phrase = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
+        name = "numpy.maximum"
+        expected = (
+            f"{name} can evaluate\n  {phrase}\n"
+            "  Two Float64 arguments with compatible trailing dimensions.\n"
+            "  No input was evaluated.\n"
+        )
+        nested = "numpy.negative (x ((numpy.negative of left) numpy.minimum (numpy.negative of right)) y)"
+        self.assertEqual(self.recipes(nested), expected)
+        for source in [name, phrase, f"x ({phrase}) y", f"x {name} y", nested]:
+            result = subprocess.run(
+                [CLI, "explain", "--recipe", source],
+                text=True, capture_output=True, check=True, timeout=60,
+            )
+            self.assertEqual(result.stdout, expected, source)
+        self.assertEqual(self.recipes(f"x (increment of {phrase}) y"), expected)
+        swapped = "numpy.negative of ((numpy.negative of right) numpy.minimum (numpy.negative of left))"
+        for source in [f"({phrase}) y", f"x ({swapped}) y", f"x ({phrase} of plus) y"]:
+            self.assertEqual(self.recipes(source), "No checked phrases found in compositions or calls.\n", source)
 
     def test_recipe_lookup_for_nested_calls(self):
         for call, phrase in [

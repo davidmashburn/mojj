@@ -15,6 +15,7 @@ from test_reference_expr import compare, compare_session, compare_session_error,
 from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
+comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
@@ -42,6 +43,43 @@ def check_call[source: StringLiteral, recipe: Int]():
     comptime root = ast.nodes[ast.root]
     comptime assert _recipe_index(ast, root.a) == recipe
     comptime assert ast.nodes[root.b].kind == Kind.NAME
+
+
+def check_dyadic_call[source: StringLiteral, recipe: Int]():
+    comptime raw = _Syntax[source, True].ast
+    comptime ast = _Syntax[source, True].lowered
+    comptime assert raw.error == "", raw.error
+    comptime assert raw.nodes[raw.root].kind == Kind.MONAD
+    comptime root = ast.nodes[ast.root]
+    comptime assert root.kind == Kind.DYAD
+    comptime assert _recipe_index(ast, root.a, Kind.DYAD) == recipe
+    comptime assert ast.name_at(ast.nodes[root.b].position) == "rows"
+    comptime assert ast.name_at(ast.nodes[root.c].position) == "keys"
+
+
+def check_dyadic_calls() raises:
+    comptime search = "(plus insert) (plus bind 0) (rows (less insert) keys)"
+    comptime maximum = "numpy.negative (rows ((numpy.negative of left) numpy.minimum (numpy.negative of right)) keys)"
+    check_dyadic_call[search, 11]()
+    check_dyadic_call["((plus insert) of (plus bind 0)) (rows (less insert) keys)", 11]()
+    check_dyadic_call["(plus insert) (rows ((plus bind 0) of (less insert)) keys)", 11]()
+    check_dyadic_call[maximum, 12]()
+    comptime unary = _Syntax["(plus insert) (plus bind 0) (less insert) keys", True].lowered
+    comptime assert unary.nodes[unary.root].kind == Kind.MONAD
+    var env = Session()
+    compare_session_error[search](env, "undefined name: rows")
+    env.assign("rows", jj.Noun(List[Int]([2, 2, 7])))
+    compare_session_error[search](env, "undefined name: keys")
+    env.assign("keys", jj.Noun(List[Int]([2, 3, 9])))
+    compare_session[search](env)
+    env.assign("rows", jj.Noun(List[Int]([7, 2, 2])))
+    compare_session[search](env)
+    env.assign("rows", jj.Noun(List[Float64]([-0.0, 1.0])).with_shape([2, 1]))
+    env.assign("keys", jj.Noun(List[Float64]([0.0, 2.0, -1.0])))
+    compare_session[maximum](env)
+    comptime literal = "(plus insert) (plus bind 0) (2 2 7 (less insert) 2 3 9)"
+    assert_equal(jj.Expr[literal].describe(), jj.Expr[literal, False].describe())
+    same(jj.Expr[literal].value(), jj.Expr[literal, False].value())
 
 
 def check_calls() raises:
@@ -135,7 +173,7 @@ def check_prefixes() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 12
+    comptime assert len(_RECIPES) == 13
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -353,11 +391,49 @@ def check_insertion() raises:
     assert_equal(_insertion_input(rows, malformed), False)
 
 
+def check_maximum() raises:
+    comptime root = jj.Expr[MAXIMUM].ast.root
+    comptime assert _RECIPES[12].phrase == MAXIMUM
+    comptime assert _Verb[MAXIMUM, root].dyadic_recipe == 12
+    comptime assert _Verb[MAXIMUM, root].recipe == -1
+    comptime assert _Verb[MAXIMUM, root, False, False].dyadic_recipe == -1
+    for other in [
+        "numpy.negative of ((numpy.negative of right) numpy.minimum (numpy.negative of left))",
+        "numpy.negative of ((numpy.negative of left) numpy.maximum (numpy.negative of right))",
+        "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.absolute of right))",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1)
+
+    var x = jj.Noun(List[Float64]([-1.0, -0.0, 2.0]))
+    var y = jj.Noun(List[Float64]([1.0, 0.0])).with_shape([2, 1])
+    compare_dyad[MAXIMUM](x, y)
+    compare_dyad[MAXIMUM](jj.Noun(-0.0), jj.Noun(0.0))
+    compare_dyad[MAXIMUM](jj.Noun(List[Float64]()), y)
+    compare_dyad["increment of numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"](x, y)
+    compare[MAXIMUM](x)
+    compare_error[MAXIMUM, True](x, jj.Noun(List[Float64]([1.0, 2.0])))
+    compare_error[MAXIMUM, True](jj.Noun(1), x)
+    var bad = x.copy()
+    bad.int_values.append(1)
+    # Projections copy only active storage. The native validator rejects the
+    # unused buffer, so fall back to the phrase and return its result.
+    compare_dyad[MAXIMUM](bad, x)
+    compare_dyad[MAXIMUM](y, bad)
+    var short = y.copy()
+    _ = short.float_values.pop()
+    compare_error[MAXIMUM, True](short, x)
+    compare_error[MAXIMUM, True](x, short)
+
+
 def main() raises:
+    check_maximum()
     check_insertion()
     check_lookup()
     check_prefixes()
     check_calls()
+    check_dyadic_calls()
     var values = List[Float64]()
     var words: List[UInt64] = [
         0, 0x8000000000000000, 1, 0x8000000000000001,

@@ -42,10 +42,10 @@ def check_maximum_from_minimum() raises:
     var x = noun(patterns, [n, 1])
     var y = noun(patterns, [1, n])
     var direct = Expr["numpy.maximum"].dyad(x, y)
-    var derived = Expr[
-        "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))",
-        optimize=False,
-    ].dyad(x, y)
+    comptime phrase = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
+    var derived = Expr[phrase, optimize=False].dyad(x, y)
+    var substituted = Expr[phrase].dyad(x, y)
+    assert_equal(substituted.dims(), [n, n])
     assert_equal(direct.dims(), [n, n])
     assert_equal(derived.dims(), [n, n])
     for i in range(n):
@@ -55,6 +55,7 @@ def check_maximum_from_minimum() raises:
                 expected = patterns[i if i >= numbers else j] | (UInt64(1) << 51)
             assert_equal(bitcast[DType.uint64](direct.float_values[i * n + j]), expected)
             assert_equal(bitcast[DType.uint64](derived.float_values[i * n + j]), expected)
+            assert_equal(bitcast[DType.uint64](substituted.float_values[i * n + j]), expected)
 
 
 def main() raises:

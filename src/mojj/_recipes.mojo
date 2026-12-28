@@ -37,6 +37,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)"),
     _Recipe(Kind.MONAD, "scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
     _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
+    _Recipe(Kind.DYAD, "numpy.maximum",
+            "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
 ])
 
 
@@ -117,6 +119,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL, Kind.LESS,
+        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0
@@ -142,16 +145,24 @@ def _consume_stages(
     return True
 
 
-def _match_calls(ast: Syntax, var call: Int, pattern: Syntax, stages: List[Int]) -> Int:
+def _match_calls(
+    ast: Syntax, var call: Int, pattern: Syntax, stages: List[Int], valence: Kind,
+) -> Int:
     # A nested call can already contain a composed suffix. Every iteration
     # consumes at least one stage of this fixed recipe, even on shared trees.
     var cursor = 0
-    while ast.nodes[call].kind == Kind.MONAD:
+    while ast.nodes[call].kind in (Kind.MONAD, Kind.DYAD):
         var node = ast.nodes[call]
-        if ast.nodes[node.a].bad_monad or not _consume_stages(ast, node.a, pattern, stages, cursor):
+        var verb = ast.nodes[node.a]
+        if (verb.bad_monad if node.kind == Kind.MONAD else verb.bad_dyad):
+            return 0
+        if not _consume_stages(ast, node.a, pattern, stages, cursor):
             return 0
         if cursor == len(stages):
-            return call
+            return call if node.kind == valence else 0
+        # Only the innermost verb may receive both arguments.
+        if node.kind == Kind.DYAD:
+            return 0
         call = node.b
     return 0
 
@@ -191,15 +202,14 @@ def _recipe_call_end(ast: Syntax, index: Int) -> Int:
     var name = _head_name(ast, first)
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
-        comptime if entry.call == Kind.MONAD:
-            comptime word = _first_word(entry)
-            if name == materialize[word]():
-                var pattern = parse(String(entry.phrase))
-                if (pattern.nodes[pattern.root].kind == Kind.COMPOSE
-                    and _admits_stage(entry, pattern, ast, first)):
-                    var end = _match_calls(ast, index, pattern, _recipe_stages(pattern))
-                    if end:
-                        return end
+        comptime word = _first_word(entry)
+        if name == materialize[word]():
+            var pattern = parse(String(entry.phrase))
+            if (pattern.nodes[pattern.root].kind == Kind.COMPOSE
+                and _admits_stage(entry, pattern, ast, first)):
+                var end = _match_calls(ast, index, pattern, _recipe_stages(pattern), entry.call)
+                if end:
+                    return end
     return 0
 
 

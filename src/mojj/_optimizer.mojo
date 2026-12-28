@@ -280,14 +280,14 @@ def _lower(var ast: Syntax) -> Syntax:
         else:
             map_heads[i] = Bool(_fold_map(ast, i))
             numpy_heads[i] = _mapped_numpy_producer(ast, i) >= 0
-        if n.kind == Kind.MONAD and ast.nodes[n.b].kind == Kind.MONAD:
+        if n.kind == Kind.MONAD and ast.nodes[n.b].kind in (Kind.MONAD, Kind.DYAD):
             var end = _recipe_call_end(ast, i)
-            if not end and _mapped_truth_kind(ast, n.a, ast.nodes[n.b].a):
+            if not end and ast.nodes[n.b].kind == Kind.MONAD and _mapped_truth_kind(ast, n.a, ast.nodes[n.b].a):
                 end = n.b
             if end:
-                var input = ast.nodes[end].b
+                var inner = ast.nodes[end]
                 var verb = _compose_calls(ast, i, end)
-                ast.nodes[i] = Node(Kind.MONAD, n.position, verb, input)
+                ast.nodes[i] = Node(inner.kind, n.position, verb, inner.b, inner.c)
                 continue
         if n.kind == Kind.DYAD and ast.nodes[n.a].kind == Kind.MINUS:
             var left = ast.nodes[n.b]

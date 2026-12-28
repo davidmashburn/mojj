@@ -219,8 +219,11 @@ def explain_recipe(var syntax: Syntax):
         syntax = _lower(syntax^)
         root = syntax.nodes[root].a
         # A fused mask reduction can still have a named outer definition.
-        if root != outer and _recipe_index(syntax, root) < 0:
+        var lowered = syntax.nodes[syntax.root].kind
+        if root != outer and _recipe_index(syntax, root, lowered) < 0:
             root = outer
+        else:
+            call = lowered
     if not show_recipe(syntax, root, call, include_native=True):
         print("No checked recipe for this verb or outer call.")
 
@@ -258,6 +261,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
             comptime index = reduction_index(scientific_name(String(entry.word)))
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 print("  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.")
+            elif target == Kind.SCIENTIFIC_DYAD:
+                print("  Two Float64 arguments with compatible trailing dimensions.")
             elif target == Kind.NUMPY_TRAPEZOID:
                 print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
