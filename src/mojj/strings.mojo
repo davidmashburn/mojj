@@ -561,9 +561,9 @@ struct Expr[source: StringLiteral, optimize: Bool = True]:
             comptime assert False, Self.ast.error
             return ""
         elif Self.ast.part == Part.NOUN:
-            return _Value[Self.source, Self.ast.root, False, Self.optimize].describe()
+            return _Value[Self.source, Self.ast.root, False, False].describe()
         else:
-            return _Verb[Self.source, Self.ast.root, False, Self.optimize].describe()
+            return _Verb[Self.source, Self.ast.root, False, False].describe()
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:

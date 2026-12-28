@@ -182,6 +182,21 @@ The compiler also checks consecutive one-argument calls. For example,
 match a recipe or another supported optimization. The original parse
 tree still supplies the description. No input values or answers are cached.
 
+An implementation can also sit inside a larger `of` chain. In
+`double of numpy.sqrt of numpy.var of square`, read from right to left.
+Square each input, compute the standard deviation of those squares,
+then double the result. Only the two middle stages form the recipe.
+`bin/mojj explain --recipes` shows this match.
+
+At each join the compiler looks up to four stages and four composition
+levels into either side. This covers the longest entry and limits work
+on shared expressions. Deeper subtrees can hide matches. A miss keeps
+the ordinary evaluation path. Regrouping preserves stage order, stops
+at other combinators such as `atop`, and passes a second argument only
+to the innermost stage. The [composition model](../tests/trials/lean-rewrite-checks/Composition.lean)
+checks that regrouping preserves results and early errors given the same
+stage behavior. Each native substitution still needs its own evidence.
+
 | Written phrase | Native word | One-argument domain |
 | --- | --- | --- |
 | `numpy.isinf nor numpy.isnan` | `numpy.isfinite` | Bool, Int64, Float64 |

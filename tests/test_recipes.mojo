@@ -6,9 +6,9 @@ from std.testing import assert_equal
 import mojj as jj
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
-from mojj._recipes import _RECIPES, _first_word, _head_name, _recipe_index, _recipe_predicate
+from mojj._recipes import _MAX_RECIPE_STAGES, _recipe_stages, _RECIPES, _first_word, _head_name, _recipe_index, _recipe_predicate
 from mojj._session import Session
-from mojj._optimizer import _Syntax
+from mojj._optimizer import _Syntax, _lower
 from mojj._syntax import Kind, parse
 from mojj.strings import _Verb, _insertion_input, _panel_input
 from test_reference_expr import compare, compare_session, compare_session_error, same
@@ -74,6 +74,66 @@ def check_calls() raises:
     compare_session["numpy.sum numpy.signbit samples"](env)
 
 
+def check_prefix[source: StringLiteral, recipe: Int]() raises:
+    comptime raw = jj.Expr[source].ast
+    comptime assert raw.error == "", raw.error
+    comptime V = _Verb[source, raw.root]
+    comptime assert V.recipe == -1 and V.A.recipe == recipe
+    comptime assert _recipe_index(raw, raw.nodes[raw.root].a) == -1
+    assert_equal(jj.Expr[source].describe(), jj.Expr[source, False].describe())
+
+
+def check_prefixes() raises:
+    comptime std = "numpy.sqrt of (numpy.var axis _1 of square)"
+    comptime sigmoid = "(numpy.reciprocal of increment) of (numpy.exp of (numpy.negative of halve))"
+    comptime area = "numpy.sum of (halve of ((behead plus curtail) of reverse))"
+    comptime both = "numpy.sqrt of (numpy.var of plus)"
+    check_prefix[std, 4]()
+    check_prefix[sigmoid, 3]()
+    check_prefix[area, 9]()
+    check_prefix[both, 4]()
+    var y = jj.Noun(List[Float64]([1.0, -0.0, 2.0, -4.0]))
+    compare[std](y)
+    compare[sigmoid](y)
+    compare[area](y)
+    compare_dyad[both](y, y)
+    # Reverse produces a matrix. The vector-only area guard must miss.
+    compare[area](y.with_shape([2, 2]))
+    compare_error["numpy.sqrt of (numpy.var axis 2 of square)", False](y, y)
+    comptime nested = "double of numpy.sqrt of numpy.var of square"
+    comptime assert _Verb[nested, jj.Expr[nested].ast.root].A.B.recipe == 4
+    compare[nested](y)
+    comptime sentence = "(numpy.sqrt of (numpy.var of square)) 2.0 4.0"
+    assert_equal(jj.Expr[sentence].describe(), jj.Expr[sentence, False].describe())
+    same(jj.Expr[sentence].value(), jj.Expr[sentence, False].value())
+    comptime cross = "(double of numpy.sqrt) of (numpy.var of square)"
+    comptime assert _Verb[cross, jj.Expr[cross].ast.root].B.A.recipe == 4
+    compare[cross](y)
+    comptime count = "numpy.sum of (numpy.logical_not of (numpy.logical_not of reverse))"
+    comptime cumulative = "numpy.cumsum of (halve of ((behead plus curtail) of reverse))"
+    check_prefix[count, 7]()
+    check_prefix[cumulative, 10]()
+    compare[count](y)
+    compare[cumulative](y)
+    comptime search = "increment of (plus insert) of (plus bind 0) of (less insert)"
+    comptime assert _Verb[search, jj.Expr[search].ast.root].B.dyadic_recipe == 11
+    compare_dyad[search](jj.Noun(List[Int]([1, 2, 2, 3])), jj.Noun(2))
+    comptime for miss in [
+        "numpy.sqrt of (numpy.mean of square)",
+        "numpy.sqrt of (numpy.var atop square)",
+        "numpy.sum axis 0 of (halve of ((behead plus curtail) of reverse))",
+        "(plus insert) of ((plus bind 0) of ((less insert) of reverse))",
+    ]:
+        comptime parsed = parse(String(miss))
+        comptime assert parsed.error == "", parsed.error
+        comptime assert len(_lower(parsed).nodes) == len(parsed.nodes)
+    # Two shared children double the represented length at every level.
+    comptime tree = "modifier twice f is f of f\n(numpy.var of numpy.sqrt) twice twice twice twice twice twice twice twice twice twice twice twice twice twice twice"
+    comptime raw = _Syntax[tree].ast
+    comptime assert raw.error == "", raw.error
+    comptime assert len(_Syntax[tree].lowered.nodes) <= 4 * len(raw.nodes)
+
+
 def check_lookup():
     comptime assert len(_RECIPES) == 12
     # Check the cheap lookup key against the complete parser for every
@@ -82,6 +142,7 @@ def check_lookup():
         comptime entry = _RECIPES[i]
         comptime pattern = parse(String(entry.phrase))
         comptime assert pattern.error == ""
+        comptime assert len(_recipe_stages(pattern)) <= _MAX_RECIPE_STAGES
         comptime assert _first_word(entry) != ""
         comptime assert _first_word(entry) == _head_name(pattern, pattern.root)
         comptime assert _recipe_index(pattern, pattern.root, entry.call) == i
@@ -295,6 +356,7 @@ def check_insertion() raises:
 def main() raises:
     check_insertion()
     check_lookup()
+    check_prefixes()
     check_calls()
     var values = List[Float64]()
     var words: List[UInt64] = [

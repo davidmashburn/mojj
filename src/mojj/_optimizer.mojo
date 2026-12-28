@@ -3,7 +3,7 @@
 from std.collections import List
 
 from ._float64 import _rounded_intermediate, _rounded_product
-from ._recipes import _recipe_call_end
+from ._recipes import _edge, _recipe_call_end, _recipe_span
 from ._mapped_numpy_truth import _mapped_truth_kind
 from ._syntax import Kind, MAX_AST_NODES, Node, Syntax, parse
 from .core import ScalarOp
@@ -216,6 +216,48 @@ def _compose_calls(mut ast: Syntax, index: Int, end: Int) -> Int:
     return _composed(ast, call.a, tail)
 
 
+def _outside(mut ast: Syntax, index: Int, outer: Bool, mut count: Int) -> Int:
+    # Strip the matched edge and share every untouched subtree.
+    if not count:
+        return index
+    var n = ast.nodes[index]
+    if n.kind != Kind.COMPOSE:
+        count -= 1
+        return 0
+    var near = _outside(ast, n.b if outer else n.a, outer, count)
+    var far = _outside(ast, n.a if outer else n.b, outer, count)
+    if not near:
+        return far
+    return _composed(ast, far, near) if outer else _composed(ast, near, far)
+
+
+def _group_recipe(mut ast: Syntax, index: Int):
+    var n = ast.nodes[index]
+    if ast.nodes[n.a].kind != Kind.COMPOSE and ast.nodes[n.b].kind != Kind.COMPOSE:
+        return
+    var outer = List[Int]()
+    var inner = List[Int]()
+    _edge(ast, n.a, True, outer)
+    _edge(ast, n.b, False, inner)
+    var left, right = _recipe_span(ast, outer, inner)
+    if not left:
+        return
+    var phrase = inner[right - 1]
+    for k in range(right - 2, -1, -1):
+        phrase = _composed(ast, inner[k], phrase)
+    for k in range(left):
+        phrase = _composed(ast, outer[k], phrase)
+    var before = _outside(ast, n.a, True, left)
+    var after = _outside(ast, n.b, False, right)
+    if before:
+        n.a = before
+        n.b = _composed(ast, phrase, after) if after else phrase
+    else:
+        n.a = phrase
+        n.b = after
+    ast.nodes[index] = n
+
+
 def _lower(var ast: Syntax) -> Syntax:
     # Children precede parents. Introduce ordinary whole-result compositions
     # and forks only for patterns with kernels. Runtime guard misses therefore
@@ -231,6 +273,7 @@ def _lower(var ast: Syntax) -> Syntax:
         if n.kind == Kind.COMPOSE:
             numpy_heads[i] = numpy_heads[n.a] and map_heads[n.b]
             map_heads[i] = map_heads[n.a] and map_heads[n.b]
+            _group_recipe(ast, i)
         elif n.kind == Kind.MONAD:
             map_heads[i] = map_heads[n.a]
             numpy_heads[i] = numpy_heads[n.a]

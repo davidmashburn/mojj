@@ -226,6 +226,58 @@ def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     return -1
 
 
+# A recipe spanning an "of" boundary must have at least one stage
+# on each side. One extra stage tells us if a larger context remains.
+comptime _MAX_RECIPE_STAGES = 4
+
+
+def _edge(ast: Syntax, index: Int, outer: Bool, mut stages: List[Int], depth: Int = 0):
+    if len(stages) == _MAX_RECIPE_STAGES:
+        return
+    var n = ast.nodes[index]
+    # A short window can still sit at the end of a deep shared branch.
+    # Keep deeper subtrees opaque so rebuilding an edge is bounded too.
+    if n.kind != Kind.COMPOSE or depth == _MAX_RECIPE_STAGES:
+        stages.append(index)
+        return
+    _edge(ast, n.b if outer else n.a, outer, stages, depth + 1)
+    _edge(ast, n.a if outer else n.b, outer, stages, depth + 1)
+
+
+def _recipe_span(ast: Syntax, outer: List[Int], inner: List[Int]) -> Tuple[Int, Int]:
+    # Both lists start at the join. Return how many stages match on each side.
+    for left in range(1, min(len(outer) + 1, _MAX_RECIPE_STAGES)):
+        var first = outer[left - 1]
+        if ast.nodes[first].kind == Kind.COMPOSE:
+            break
+        var name = _head_name(ast, first)
+        comptime for i in range(len(_RECIPES)):
+            comptime entry = _RECIPES[i]
+            comptime word = _first_word(entry)
+            if name != materialize[word]():
+                continue
+            var pattern = parse(String(entry.phrase))
+            if pattern.nodes[pattern.root].kind != Kind.COMPOSE or not _admits_stage(entry, pattern, ast, first):
+                continue
+            var stages = _recipe_stages(pattern)
+            var right = len(stages) - left
+            if right < 1 or right > len(inner):
+                continue
+            if left == len(outer) and right == len(inner):
+                continue  # Already exposed as the entire expression.
+            if entry.call == Kind.DYAD and right != len(inner):
+                continue  # Only the innermost verb can receive both arguments.
+            var matched = True
+            for k in range(len(stages)):
+                var actual = outer[left - 1 - k] if k < left else inner[k - left]
+                if not _matches_recipe(ast, actual, pattern, stages[k]):
+                    matched = False
+                    break
+            if matched:
+                return (left, right)
+    return (0, 0)
+
+
 def _recipe_predicate(index: Int) -> Int:
     """Only total classifiers may feed a fused truth reduction."""
     comptime for i in range(len(_RECIPES)):
