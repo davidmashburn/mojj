@@ -1,5 +1,5 @@
 #!/bin/sh
-# Check copy, left insertion and the comparators used by the insertion models.
+# Check copy, left insertion, stable sorting and their comparators.
 set -eu
 cd "$(dirname "$0")"
 lean=${LEAN:-"$HOME/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean"}
@@ -12,6 +12,7 @@ export LEAN_PATH="$work"
 "$lean" -DwarningAsError=true -o "$work/CopyLookup.olean" CopyLookup.lean
 "$lean" -DwarningAsError=true CopyInt64.lean
 "$lean" -DwarningAsError=true -o "$work/Insertion.olean" Insertion.lean
+"$lean" -DwarningAsError=true StableSort.lean
 cd ../lean-rewrite-checks
 for proof in CheckedAddition FloatPredicates Extrema FloatOrder FloatStep; do
     "$lean" -DwarningAsError=true -o "$work/$proof.olean" "$proof.lean"

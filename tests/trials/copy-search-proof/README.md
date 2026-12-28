@@ -114,3 +114,18 @@ The compiler shortcut currently accepts only Int64.
 The models do not check the floating subtraction in the Mojj spelling,
 hardware comparisons, table layout, allocations or parser behavior.
 Run `sh check.sh` here to check both comparators with the copy proofs.
+
+## Stable sort
+
+[StableSort.lean](StableSort.lean) pairs each key with a payload, such as
+its position in the original vector. A right fold inserts each pair before
+the first row whose key is greater than or tied with the new key. Earlier
+ties therefore stay earlier.
+
+`sort_correct` proves that the output is pairwise sorted, is a permutation
+of the input, and retains the exact input subsequence for each class of
+tied keys. The last condition holds even when tied keys have distinct bits.
+The proof accepts any strict weak order, including the integer and binary64
+models above and the Boolean order in this file. It covers the list
+algorithm. It leaves the S/K evaluator and the native merge implementation
+outside the proof.
