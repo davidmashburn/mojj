@@ -125,8 +125,23 @@ assumes a nonempty result. Empty outputs skip stride construction in Mojo.
 [BroadcastTrace.lean](BroadcastTrace.lean) connects these models. Starting
 from unit strides, the merged nested loops visit exactly the logical
 source offsets in row-major order. Both indices of every visit stay in
-bounds. These results leave machine overflow, memory allocation, the
-imperative carry loop and specialized fast paths to implementation checks.
+bounds.
+
+[BroadcastCarry.lean](BroadcastCarry.lean) models advancing the pair of
+source offsets between runs. It subtracts each exhausted axis's contribution,
+resets that coordinate, and increments the next available one. The last
+carry restores the starting offsets. [BroadcastLoop.lean](BroadcastLoop.lean)
+shows why the innermost strides can only be `(0,1)`, `(1,0)` or `(1,1)`.
+It proves that the three loop bodies plus that carry emit exactly the
+logical sequence, using the output element count to determine the run count.
+
+[BroadcastPaths.lean](BroadcastPaths.lean) includes the shortcuts for
+scalars, equal shapes, empty outputs and one-element outputs. The resulting
+plan visits only valid source positions for compatible shapes. At each
+position the direct maximum has the same bits as the written minimum with
+three sign reversals. All these proofs use natural-number indices. They
+leave machine overflow, allocation, validation and the correspondence
+between the model and compiled Mojo to separate checks.
 
 ## Checked arithmetic and signed ordering
 
