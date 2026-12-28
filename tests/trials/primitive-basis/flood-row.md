@@ -112,6 +112,13 @@ gathered label and distance to the incremented label over mathematical
 integers. It does not model queue operations, Int64 overflow or Mojj’s
 array implementation.
 
+[FloodWaves.lean](../lean-rewrite-checks/FloodWaves.lean) relates the scan
+to the first possible arrival from each seed. After `d` steps a seed can
+reach exactly the cells within distance `d`. Expanding parents in FIFO order
+and removing candidates without reordering preserves leftmost priority.
+This argument alone does not show that a visited-cell filter retains every
+necessary arrival.
+
 An independent Python model compared the scan formulas against FIFO
 labeling for all 8,178 nonempty marker masks of widths 1 through 12.
 All-one, ascending and descending marker labels with both child policies
