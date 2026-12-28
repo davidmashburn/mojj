@@ -9,7 +9,7 @@ from mojj import numpy_argmin, numpy_argmax, numpy_fmod, binary_repr
 from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
-from mojj.arrays import Copy, Curtail, Drop, Gather, Head, Tail, Take, Transpose
+from mojj.arrays import Copy, Curtail, Drop, Gather, Head, Iota, Tail, Take, Transpose
 from mojj.arrays import ReverseRotate, RavelAppend, ShapeReshape
 from mojj.numpy_take import numpy_take
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
@@ -806,6 +806,54 @@ def reorder(y: Noun) raises:
             print("invalid")
 
 
+def rotations(y: Noun) raises:
+    var controls: List[Noun] = [
+        Noun(0), Noun(-1), Noun(1), Noun(Int.MIN), Noun(Int.MAX),
+        Noun(True), Noun(List[Int]()), Noun(List[Int]([-2])),
+        Noun(List[Int]([1, -1])), Noun(List[Int]([Int.MIN, Int.MAX])),
+        Noun(List[Bool]([True, False])), Noun(List[Int]([-1, 0, 1])),
+        Noun(List[Int]([0, Int.MAX, Int.MIN, 1])),
+    ]
+    for i in range(len(controls)):
+        ref x = controls[i]
+        emit(y)
+        emit(x)
+        try:
+            emit(ReverseRotate.dyad(x, y))
+        except e:
+            if "rotate count has too many axes" not in String(e):
+                raise Error(String(e))
+            print("invalid")
+
+
+def grid(y: Noun) raises:
+    emit(y)
+    try:
+        emit(Iota.monad(y))
+    except e:
+        if "array extent exceeds Int64 range" not in String(e):
+            raise Error(String(e))
+        print("invalid")
+
+
+def signed_grids() raises:
+    grid(Noun(List[Int]()))
+    grid(Noun(True))
+    grid(Noun(False))
+    grid(Noun(List[Bool]([True, False])))
+    for a in range(-2, 3):
+        grid(Noun(a))
+        grid(Noun(List[Int]([a])))
+        for b in range(-2, 3):
+            grid(Noun(List[Int]([a, b])))
+    grid(Noun(List[Int]([2, -3])))
+    grid(Noun(List[Int]([-2, 1, -3])))
+    grid(Noun(List[Int]([2, 0, -3])))
+    grid(Noun(List[Int]([1, -2, -1, 2])))
+    grid(Noun(Int.MIN))
+    grid(Noun(List[Int]([0, Int.MIN])))
+
+
 def selection_fixtures() raises:
     var sources = List[Noun]()
     var shapes = List[List[Int]]([
@@ -828,6 +876,11 @@ def selection_fixtures() raises:
     print("reorder")
     for i in range(len(sources)):
         reorder(sources[i])
+    print("rotate")
+    for i in range(len(sources)):
+        rotations(sources[i])
+    print("grids")
+    signed_grids()
 
 
 def main() raises:

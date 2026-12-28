@@ -612,3 +612,31 @@ axesSelected tag dims atoms selected = map (axesResult tag dims atoms) (distinct
 axesSource controls tag dims atoms = concat (map (axesSelected tag dims atoms) (normalizeIndices (length dims) controls))
 axesInput y tag dims atoms = (and (or (isNil tag) (isBoolTag tag)) (or (isNil dims) (isVector dims))) (y (axesSource (map (controlBits tag) atoms))) nil
 transposeAxes x y = x (axesInput y)
+
+# Dyadic rotate: Int64/Bool scalar or vector controls, any dense source noun.
+# Modulo stays bounded by the unary extent, including for Int.MIN controls.
+rotateReduce extent n = (isNil (drop n extent)) (drop extent n) n
+rotateBit extent bit n = rotateReduce extent (bit (succ (double n)) (double n))
+rotateSigned extent negative n = negative ((isNil n) zero (drop n extent)) n
+rotateShift extent bits = rotateSigned extent (sign bits) (fold (rotateBit extent) zero (unsignedMagnitude bits))
+rotateList n xs = append (drop n xs) (take n xs)
+rotateAxis extent bits stride = rotateList (rotateShift extent bits) (axisContributions extent stride)
+rotateOffsets dims counts = fold combineAxis (single zero) (zipWith broadcastApplyAxis (sourceStrides dims) (zipWith rotateAxis dims counts))
+rotateResult tag dims atoms counts = noun tag dims ((isNil atoms) nil (map (at atoms) (rotateOffsets dims counts)))
+rotateNonscalar counts tag dims atoms = (isNil (drop (length dims) counts)) (single (rotateResult tag dims atoms (append counts (map (K zeros) (drop (length counts) dims))))) nil
+rotateScalarShape counts = (isNil (tail counts)) nil (map (K one) counts)
+rotateSource counts tag dims atoms = (isNil dims) (single (noun tag (rotateScalarShape counts) atoms)) (rotateNonscalar counts tag dims atoms)
+rotateInput y tag dims atoms = (and (or (isNil tag) (isBoolTag tag)) (or (isNil dims) (isVector dims))) (y (rotateSource (map (controlBits tag) atoms))) nil
+rotate x y = x (rotateInput y)
+
+# Signed multidimensional iota for well-formed Int64/Bool scalar/vector controls.
+# [] rejects the modeled domain; [noun] succeeds. Output extents/storage must
+# be representable and feasible as unary lists; Float64 and rank lifting are
+# outside this construction. Reject Int.MIN before decoding any magnitude.
+
+# Reverse an axis's stride-weighted coordinates when its control is negative.
+iotaAxis bits stride = sliceEnd bits (axisContributions (sliceExtent bits) stride)
+iotaDims counts dims = single (noun zero dims (map intBits (fold combineAxis (single zero) (zipWith iotaAxis counts (sourceStrides dims)))))
+iotaCounts counts = (fold negative false (map unsignedMagnitude counts)) nil (iotaDims counts (map sliceExtent counts))
+iotaInput tag dims atoms = (and (or (isNil tag) (isBoolTag tag)) (or (isNil dims) (isVector dims))) (iotaCounts (map (controlBits tag) atoms)) nil
+iotaGrid y = y iotaInput

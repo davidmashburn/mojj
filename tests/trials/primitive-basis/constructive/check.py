@@ -955,6 +955,26 @@ def check_selections(output, names, totals):
     return actual_totals
 
 
+def check_grids(output):
+    rows = iter(output.splitlines())
+    sources = set()
+    rejected = 0
+    for row in rows:
+        if row in sources:
+            raise AssertionError(("duplicate iota control", row))
+        sources.add(row)
+        source = read_noun(row)
+        result = next(rows)
+        expected = [] if result == "invalid" else [read_noun(result)]
+        actual = list(map(decode_noun, items(apply(WORDS["iotaGrid"], encode_noun(source)))))
+        if actual != expected:
+            raise AssertionError(("iotaGrid", source, actual, expected))
+        rejected += not actual
+    if (len(sources), rejected) != (45, 2):
+        raise AssertionError((len(sources), rejected))
+    return len(sources), rejected
+
+
 def check_control_domain():
     # Nonempty Float64 controls fall outside the modeled gather domain,
     # even when a particular value would be accepted by native tolerance.
@@ -971,9 +991,10 @@ def check_control_domain():
                 raise AssertionError((name, "control domain", source))
     # These constructions handle one scalar or vector of controls.
     # Native higher-rank controls may instead invoke rank lifting.
-    for name in ("copy", "transposeAxes"):
+    for name in ("copy", "transposeAxes", "rotate", "iotaGrid"):
         for source in (("Int", [1, 1], [0]), ("Float64", [], [0]), ("Float64", [0], [])):
-            if list(items(apply(WORDS[name], encode_noun(source), y))):
+            args = (encode_noun(source),) if name == "iotaGrid" else (encode_noun(source), y)
+            if list(items(apply(WORDS[name], *args))):
                 raise AssertionError((name, "control domain", source))
     # Dropping this many items is well-defined. A corresponding take would
     # need more storage than the model admits.
@@ -1004,7 +1025,9 @@ def main():
     structural, rest = output.split("selection\n")
     selection, rest = rest.split("slice\n")
     slicing, rest = rest.split("reorder\n")
-    reorder, rest = rest.split("increment\n")
+    reorder, rest = rest.split("rotate\n")
+    rotation, rest = rest.split("grids\n")
+    grids, rest = rest.split("increment\n")
     increments, rest = rest.split("reshape\n")
     reshapes, rest = rest.split("add\n")
     additions, rest = rest.split("sum\n")
@@ -1050,6 +1073,8 @@ def main():
     cases, gathered, taken = check_selections(selection, ("gather", "numpyTake"), (100, 50, 35))
     slices, kept, dropped = check_selections(slicing, ("takeItems", "dropItems"), (110, 77, 95))
     reorder_pairs, copied, permuted = check_selections(reorder, ("copy", "transposeAxes"), (200, 85, 108))
+    rotation_pairs, rotated = check_selections(rotation, ("rotate",), (130, 108))
+    grid_cases, grid_rejected = check_grids(grids)
     check_control_domain()
 
     rows = iter(increments.splitlines())
@@ -1111,6 +1136,8 @@ def main():
         f" {count * len(ITEM_OPERATIONS)} leading-item comparisons,"
         f" {cases} selection pairs ({gathered} gathers, {taken} flat takes accepted),"
         f" {slices} slice pairs ({kept} takes, {dropped} drops accepted),"
+        f" {rotation_pairs} rotation pairs ({rotated} accepted),"
+        f" {grid_cases} signed grids ({grid_rejected} rejected),"
         f" {reorder_pairs} reorder pairs ({copied} copies, {permuted} transposes accepted),"
         f" {checks} increments ({rejected} rejected),"
         f" {reshape_checks} reshapes ({reshape_rejected} rejected),"

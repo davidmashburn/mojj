@@ -4,6 +4,7 @@ Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 leading-item gather, flat NumPy take, reverse, head, tail,
 signed multi-axis take and drop, behead, curtail, copy, partial axis transpose,
+signed multidimensional iota, rotation,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
 subtraction, multiplication, negation, decrement, all six signed scalar comparisons, minimum, maximum,
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
@@ -128,6 +129,30 @@ item filled with the source dtype’s zero.
 `numpyTake` requires Int64 indices. `gather` also accepts Boolean indices
 as zero or one and empty Float64 indices. Nonempty Float64 controls
 require the native tolerance rule and are outside this construction.
+
+## Numbering and rotating a grid
+
+For a two-by-three grid, the first axis contributes offsets `0 3` and
+the second contributes `0 1 2`. Add each first-axis offset to all
+the second-axis offsets in turn. Both operations below reuse this
+construction at every rank.
+
+* `iotaGrid` reverses the contributions for each negative extent.
+  With `2 -3` the rows are `2 1 0` and `5 4 3`. An empty list of
+  extents gives the scalar zero. A zero extent gives an empty array.
+  Check every magnitude first because `Int.MIN` cannot be an extent.
+* `rotate` shifts the contributions cyclically, then looks up the
+  source atoms at the resulting offsets. A count of `1` for the
+  second axis changes its list to `1 2 0`. Read each count one bit
+  at a time, keeping the remainder below the extent. Even `Int.MIN`
+  works without constructing a unary list of its magnitude.
+
+Both accept scalar or vector Int64 and Bool controls. A nonscalar
+source needs at most one shift per axis. Missing shifts are zero.
+A scalar stays scalar with at most one shift, and gains one unit
+axis per shift with two or more. Shapes and storage must fit, and
+the unary calculations must be feasible. The [index proofs](../../lean-rewrite-checks/README.md#numbering-and-rotating-a-grid)
+relate the contributions to the native division loop.
 
 ## Copying items and choosing an axis order
 
@@ -592,6 +617,10 @@ Twenty scalar and vector controls crossed with the same ten sources
 give 200 pairs for each of copy and partial transpose. Native copy
 accepts 85 pairs and transpose accepts 108. Both comparisons include
 rejections. Separate checks cover the excluded control ranks and types.
+
+Thirteen controls on the ten sources give 130 rotation pairs, of
+which 108 succeed. Signed iota checks 45 grids including two rejected
+controls, `Int.MIN` alone and after a zero extent.
 
 The increment program propagates a carry through low ones. It rejects
 the whole noun if any atom has 63 low ones and a zero sign bit. Its
