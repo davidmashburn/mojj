@@ -283,6 +283,28 @@ their domain. They make no claim about floating-point exception flags.
 The [recipe tests](../../test_recipes.mojo) exercise the parser, input
 validation, array traversal and fused consumers outside this bit model.
 
+## Selecting items and flat indices
+
+[NormalizeIndex](NormalizeIndex.lean) checks three ways to interpret
+a signed index. Gather adds the extent to negative indices before the
+bounds check. NumPy take in RAISE mode checks the interval first.
+The [S/K construction](../primitive-basis/constructive/arrays.sk)
+adds the raw 64-bit words and tests their sign bits. The rules agree
+for all Int64 indices and nonnegative extents that fit Int64. Adding a
+nonnegative extent to a negative index cannot overflow.
+
+[Gather](Gather.lean) sequences those checks and concatenates contiguous
+items. It proves the result length for the index shape followed by the
+trailing source axes. Every index must be in bounds, even when the item
+width is zero. After ravel, each item has one atom. The theorem
+`flat_bits` then equates the block selection to reading individual
+atoms by NumPy’s rule, including repeated positions, negative indices
+and rejections. The atom type is arbitrary.
+
+The models assume valid shapes, representable buffers and immutable
+Int64 indices. They leave the evaluator, compiler, allocation failures,
+native diagnostics and other control types to separate tests.
+
 ## Dropping items with signed take
 
 Run `lean DropTake.lean` here. For each valid axis width and signed Int64
