@@ -641,10 +641,46 @@ The following results hold for canonical inputs of the indicated kind.
   Every nonempty suffix sum must fit, even when the total fits. For example,
   `[-1, Int.MAX, 1]` fails on the last two items, while
   `[Int.MAX, 1, -1]` succeeds.
+* [LinkedVector](LinkedVector.lean) checks the tag and rank test used by
+  [LinkedTruth](LinkedTruth.lean) and [LinkedScan](LinkedScan.lean).
+  On a Boolean vector, `numpyAny` and `numpyAll` give the disjunction and
+  conjunction, including false and true respectively on empty input.
+  On an Int64 vector, `numpySum` and every prefix returned by `numpyCumsum`
+  keep the low 64 bits of the mathematical sum.
 
 The graph check covers translation of every definition. The results above
 cover only the named operations. They do not specify malformed inputs,
 native error messages or the execution of Mojo code.
+
+## Reading lazy results
+
+Two evaluation paths can expose different expressions for the tail of a
+list. Does a decoder have to read the same values from both? In the S/K
+tree model the answer is yes, whenever both reads finish.
+
+[Confluence](Confluence.lean) proves that any two finite reduction paths
+from the same expression have a common continuation. A probe is a symbol
+with no reduction rule. Once a result starts with a probe, further
+reductions can only change its arguments. [Observations](Observations.lean)
+projects a common continuation onto those arguments and repeats the
+argument for each list item and each field of a noun.
+
+[ObservedInt](ObservedInt.lean) reads the tag, scalar shape and 64 bits
+in low-bit-first order. The empty result list means failure. The singleton
+list containing a scalar means success. [ObservedVector](ObservedVector.lean)
+also distinguishes a Boolean scalar and a vector with a specified length.
+In particular, a singleton containing an empty vector is a successful scan.
+
+[Compiled.lean.in](Compiled.lean.in) states the seven conclusions against
+the graph built by `check_bracket.py`. On canonical inputs, the indicated
+result can be read and every successful read agrees with it. Try
+`compiledSum` and `compiledWrapSum` to compare checked and wrapping sums.
+The checker uses the pinned toolchain and the standalone model checker's
+axiom allowlist for both the models and these conclusions.
+
+These theorems do not say that any particular reduction strategy finishes.
+They leave the Python decoder, graph sharing, operation budgets and
+comparison against native Mojj to executable tests.
 
 ## Seeded matrix products
 

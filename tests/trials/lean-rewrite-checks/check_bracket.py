@@ -1,11 +1,12 @@
 """Compare the trial compiler's trees and linked graph with Lean's bracket abstraction."""
 
-import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+
+import check_models as models
 
 HERE = Path(__file__).resolve().parent
 TRIAL = HERE.parent / "primitive-basis" / "constructive"
@@ -38,6 +39,7 @@ def linked_term(node, previous):
 MODELS = (
     "LinkedLists", "LinkedBits", "LinkedSign", "LinkedScalar", "LinkedAdder",
     "LinkedArithmetic", "LinkedOrder", "LinkedExtent", "LinkedShape", "LinkedSum",
+    "LinkedVector", "LinkedTruth", "LinkedScan",
 )
 
 
@@ -102,25 +104,42 @@ def comparisons(path):
     return checks, witnesses(indices)
 
 
+OBSERVERS = ("Confluence", "Observations", "ObservedInt", "ObservedVector")
+
+
+def observations():
+    """Specialize the signed decoder results to the same compiled roots."""
+    return (HERE / "Compiled.lean.in").read_text()
+
+
 def main():
+    lean, environment = models.pinned_lean()
     checks, witnesses = comparisons(TRIAL / "arrays.sk")
 
     with TemporaryDirectory() as directory:
         work = Path(directory)
         source = work / "Compare.lean"
         source.write_text(
-            "".join(f"import {model}\n" for model in MODELS)
+            "".join(f"import {model}\n" for model in (*MODELS, *OBSERVERS))
             + "open Bracket Bracket.Term\nset_option maxRecDepth 4096\n"
             "def env0 : Env := atom\ntheorem fixed0 : Fixed env0 := by constructor <;> rfl\n"
-            + "".join(checks + witnesses)
+            + "".join(checks + witnesses) + observations()
         )
-        lean = ["lean", "-DwarningAsError=true"]
-        environment = {**os.environ, "LEAN_PATH": str(work)}
-        for model in ("Bracket", "CheckedAddition", *MODELS):
-            subprocess.run([*lean, "-o", work / f"{model}.olean", f"{model}.lean"],
-                           cwd=HERE, env=environment, check=True)
-        subprocess.run([*lean, source], cwd=HERE, env=environment, check=True)
+        environment["LEAN_PATH"] = str(work)
+        for model in ("Bracket", "CheckedAddition", *MODELS, *OBSERVERS):
+            path = HERE / f"{model}.lean"
+            reports = models.expected_reports(path, models.source_code(path.read_text()))
+            models.check_model(lean, environment, path, reports)
+        reports = models.expected_reports(source, models.source_code(source.read_text()))
+        # The full linked graph takes longer than an individual model.
+        result = subprocess.run([lean, "-DwarningAsError=true", source], cwd=HERE,
+                                env=environment, stdout=subprocess.PIPE, text=True)
+        if result.returncode:
+            print(result.stdout, file=sys.stderr)
+            result.check_returncode()
+        models.check_axioms(result.stdout, reports)
     print(f"Checked bracket abstraction and linked graphs for {len(checks)} definitions.")
+    print(f"Verified decoded results for {', '.join(reports)}.")
     print(f"Verified compiled equations for {', '.join(MODELS)}.")
 
 

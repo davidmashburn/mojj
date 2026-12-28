@@ -54,7 +54,10 @@ while translating another argument. The
 checks translation and name resolution for every definition, then
 applies the substitution theorem to the linked terms. The
 [linked models](../../lean-rewrite-checks/README.md#what-the-compiled-words-compute)
-also check what selected words compute on canonical inputs.
+also check what selected words compute on canonical inputs. For seven
+operations the [observation proofs](../../lean-rewrite-checks/README.md#reading-lazy-results)
+show that every successful read in the S/K model agrees, even if different
+reduction paths produce different unevaluated tails.
 
 A misspelled or recursively referenced name
 fails at link time. When a saturated S or K application reduces, every

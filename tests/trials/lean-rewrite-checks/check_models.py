@@ -126,7 +126,7 @@ def read_models(directories: tuple[Path, ...]) -> dict[Path, str]:
     return sources
 
 
-def main() -> None:
+def pinned_lean() -> tuple[str, dict[str, str]]:
     pin = (HERE / "lean-toolchain").read_text().strip()
     version = pin.partition(":v")[2]
     if not version:
@@ -138,16 +138,26 @@ def main() -> None:
     if not actual.startswith(f"Lean (version {version},"):
         raise ValueError(f"Unexpected Lean toolchain: {actual}; expected {pin}")
     print(actual, flush=True)
+    return lean, env
+
+
+def check_model(lean: str, env: dict[str, str], path: Path, reports: list[str]) -> None:
+    target = Path(env["LEAN_PATH"]) / f"{path.stem}.olean"
+    stdout = run(
+        [lean, "-DwarningAsError=true", "-o", str(target), path.name],
+        env, path.parent,
+    )
+    check_axioms(stdout, reports)
+
+
+def main() -> None:
+    lean, env = pinned_lean()
     sources = read_models(MODEL_DIRS)
     reports = {path: expected_reports(path, text) for path, text in sources.items()}
     with tempfile.TemporaryDirectory(prefix="mojj-lean-models-") as temporary:
         env["LEAN_PATH"] = temporary
         for path in dependency_order(sources):
-            stdout = run(
-                [lean, "-DwarningAsError=true", "-o", str(Path(temporary) / f"{path.stem}.olean"), path.name],
-                env, path.parent,
-            )
-            check_axioms(stdout, reports[path])
+            check_model(lean, env, path, reports[path])
             print(f"PASS {path.name}: {len(reports[path])} axiom reports", flush=True)
     print(f"Checked {len(sources)} models and {sum(map(len, reports.values()))} axiom reports.")
 

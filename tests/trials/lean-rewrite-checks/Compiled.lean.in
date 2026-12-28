@@ -1,0 +1,55 @@
+-- Appended after the graph roots and the proof of each set of equations.
+-- The same library supplies both the program and the data constructors.
+open ObservedInt LinkedArithmetic LinkedSum
+theorem compiledAdd (x y : BitVec 64) (z : Option Int) :
+    Reads (library "add" ·ₐ int64 library x ·ₐ int64 library y) z ↔
+      z = checked (x.toInt + y.toInt) :=
+  ObservedInt.add checkLinkedLists checkLinkedBits checkLinkedSign
+    checkLinkedAdder checkLinkedScalar checkLinkedArithmetic x y z
+
+theorem compiledSubtract (x y : BitVec 64) (z : Option Int) :
+    Reads (library "subtract" ·ₐ int64 library x ·ₐ int64 library y) z ↔
+      z = checked (x.toInt - y.toInt) :=
+  ObservedInt.subtract checkLinkedLists checkLinkedBits checkLinkedSign
+    checkLinkedAdder checkLinkedScalar checkLinkedArithmetic x y z
+
+theorem compiledSum (xs : List (BitVec 64)) (z : Option Int) :
+    Reads (library "sum" ·ₐ vector library xs) z ↔
+      (z = none ∧ ¬ safe xs) ∨ (z = some (total xs) ∧ safe xs) :=
+  ObservedInt.reduce checkLinkedLists checkLinkedBits checkLinkedSign
+    checkLinkedAdder checkLinkedScalar checkLinkedArithmetic
+    checkLinkedExtent checkLinkedSum xs z
+
+open Observations
+
+theorem compiledAny (xs : List Bool) (ys : List Payload) :
+    ReadsList ReadsNoun (library "numpyAny" ·ₐ LinkedTruth.vector library xs) ys ↔
+      ys = [ObservedVector.boolean (xs.any id)] :=
+  ObservedVector.any checkLinkedLists checkLinkedBits checkLinkedSign checkLinkedScalar
+    checkLinkedOrder checkLinkedSum checkLinkedVector checkLinkedTruth xs ys
+
+theorem compiledAll (xs : List Bool) (ys : List Payload) :
+    ReadsList ReadsNoun (library "numpyAll" ·ₐ LinkedTruth.vector library xs) ys ↔
+      ys = [ObservedVector.boolean (xs.all id)] :=
+  ObservedVector.all checkLinkedLists checkLinkedBits checkLinkedSign checkLinkedScalar
+    checkLinkedOrder checkLinkedSum checkLinkedVector checkLinkedTruth xs ys
+
+theorem compiledWrapSum (xs : List (BitVec 64)) (z : Option Int) :
+    Reads (library "numpySum" ·ₐ vector library xs) z ↔
+      z = some (((xs.map BitVec.toInt).sum).bmod (2^64)) :=
+  ObservedVector.sum checkLinkedLists checkLinkedBits checkLinkedSign checkLinkedAdder
+    checkLinkedScalar checkLinkedSum checkLinkedVector checkLinkedExtent checkLinkedScan xs z
+
+theorem compiledScan (xs : List (BitVec 64)) (ys : List Payload) :
+    ReadsList ReadsNoun (library "numpyCumsum" ·ₐ vector library xs) ys ↔
+      ys = [ObservedVector.integers (LinkedScan.prefixes 0 xs)] :=
+  ObservedVector.scan checkLinkedLists checkLinkedBits checkLinkedSign checkLinkedAdder
+    checkLinkedSum checkLinkedVector checkLinkedExtent checkLinkedScan xs ys
+
+#print axioms compiledAdd
+#print axioms compiledSubtract
+#print axioms compiledSum
+#print axioms compiledAny
+#print axioms compiledAll
+#print axioms compiledWrapSum
+#print axioms compiledScan
