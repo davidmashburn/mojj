@@ -1,13 +1,23 @@
 """End-to-end coverage through one real Mojo REPL, including recovery."""
+import fcntl
 import json
 import math
+import os
 import re
+import select
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+if __package__:
+    from .cli_process import cli_process, run_cli
+else:
+    from cli_process import cli_process, run_cli
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -191,9 +201,9 @@ class HighlightTest(unittest.TestCase):
         source = (ROOT / "src/mojj/_syntax.mojo").read_text()
         reserved = {word for word in re.findall(r'word == "([a-z_]+)"', source)
                     if not word.startswith(("numpy_", "scipy_"))}
-        words = subprocess.run(
+        words = run_cli(
             ["pixi", "run", "mojo", "run", "-I", "src", "tests/registered_words.mojo"],
-            cwd=ROOT, text=True, capture_output=True, check=True,
+            cwd=ROOT, check=True,
         )
         reserved.update(words.stdout.splitlines())
         self.assertSetEqual(VERB_WORDS | MODIFIER_WORDS | GROUP_WORDS, reserved)
@@ -212,15 +222,13 @@ numpy.sum 1.0 2.0 3.0
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "retired-names.mojj"
             path.write_text(program)
-            result = subprocess.run([ROOT / "bin/mojj", "run", path], text=True,
-                                    capture_output=True, timeout=600)
+            result = run_cli([ROOT / "bin/mojj", "run", path], timeout=600)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["9", "3", "5", "6.0"])
 
     def test_xor_with_imported_layers(self):
         path = ROOT / "examples/algorithms/xor/xor.mojj"
-        result = subprocess.run([ROOT / "bin/mojj", "run", path], text=True,
-                                capture_output=True, timeout=240)
+        result = run_cli([ROOT / "bin/mojj", "run", path], timeout=240)
         self.assertEqual(result.returncode, 0, result.stderr)
         scores, labels, slope = result.stdout.splitlines()
         self.assertEqual([score > 0 for score in json.loads(scores)], [False, True, True, False])
@@ -240,8 +248,7 @@ samples
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "modifiers.mojj"
             path.write_text(program + "\n" + extra)
-            result = subprocess.run([ROOT / "bin/mojj", "run", path], text=True,
-                                    capture_output=True, timeout=240)
+            result = run_cli([ROOT / "bin/mojj", "run", path], timeout=240)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["[3.0, -2.0, 4.0]", "9.0", "9.5", "5", "7", "7", "5"])
 
@@ -272,8 +279,7 @@ modifier chosen f is f
 modifier plus f is f
 3 plus 4
 """
-        result = subprocess.run([ROOT / "bin/mojj"], input=commands, text=True,
-                                capture_output=True, timeout=240)
+        result = run_cli([ROOT / "bin/mojj"], input=commands, timeout=240)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["7", "8", "9", "5", "6", "2", "1", "7"], result.stderr)
         self.assertIn("Mojj syntax", result.stderr)
@@ -298,8 +304,7 @@ visit twice from seeds by levels
     enqueue iota 0
 increment twice 3
 """
-        result = subprocess.run([ROOT / "bin/mojj"], input=commands, text=True,
-                                capture_output=True, timeout=240)
+        result = run_cli([ROOT / "bin/mojj"], input=commands, timeout=240)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["3", "[2]", "5"], result.stderr)
         self.assertIn("visit bindings cannot replace modifiers", result.stderr)
@@ -321,8 +326,7 @@ increment twice 3
 
     def test_standalone_watershed(self):
         program = (ROOT / "examples/algorithms/watershed.mojj").read_text()
-        result = subprocess.run([ROOT / "bin" / "mojj"], input=program, text=True,
-                                capture_output=True, timeout=180)
+        result = run_cli([ROOT / "bin" / "mojj"], input=program, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["shape [1, 4] [7, 7, 7, 3]"])
 
@@ -346,8 +350,7 @@ levels is 9 1 1
 waiting chosen levels
 waiting top levels
 """
-        run = subprocess.run([ROOT / "bin/mojj"], input=program + variations,
-                             capture_output=True, text=True, timeout=240)
+        run = run_cli([ROOT / "bin/mojj"], input=program + variations, timeout=240)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.splitlines(), [
             "shape [4, 5] [7, 7, 7, 7, 3, 7, 7, 7, 3, 3, 7, 7, 9, 3, 3, 7, 9, 9, 9, 3]",
@@ -386,8 +389,7 @@ order
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "program.mojj"
             path.write_text(watershed.read_text() + "\n" + extra)
-            run = subprocess.run([ROOT / "bin/mojj", "run", path], capture_output=True,
-                                 text=True, timeout=240)
+            run = run_cli([ROOT / "bin/mojj", "run", path], timeout=240)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.splitlines(), [
             "shape [4, 5] [7, 7, 7, 7, 3, 7, 7, 7, 3, 3, 7, 7, 9, 3, 3, 7, 9, 9, 9, 3]",
@@ -417,7 +419,7 @@ diagonal M dot M
 M matmul M
 """
         cli = Path(__file__).resolve().parents[1] / "bin" / "mojj"
-        result = subprocess.run([cli], input=commands, text=True, capture_output=True, timeout=180)
+        result = run_cli([cli], input=commands, timeout=180)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
             "20", "[1, 2, 3, 4]", "shape [2, 2] [2, 4, 6, 8]", "[6, 14]", "20", "True",
@@ -435,13 +437,11 @@ numpy.count_nonzero axis 1 B
 numpy.any B
 numpy.all B
 """
-        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
-                                capture_output=True, timeout=180)
+        result = run_cli([ROOT / "bin" / "mojj"], input=commands, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["[0, 1, 0]", "[1, 2]", "[3, 3]", "True", "True"])
         phrase = "numpy.argmax axis _1 B"
-        explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
-                                 capture_output=True, check=True)
+        explain = run_cli([ROOT / "bin" / "mojj", "explain", phrase], check=True)
         self.assertEqual(json.loads(explain.stdout), {
             "source": phrase, "tokens": [["verb", 0, 12], ["conjunction", 13, 17], ["noun", 18, 20], ["noun", 21, 22]],
             "groups": [["derived-verb", 0, 20], ["monad", 0, 22]],
@@ -459,8 +459,7 @@ numpy.count_nonzero axis 0 of numpy.logical_not A
 numpy.any axis _1 of numpy.logical_not A
 numpy.logical_not _0. 0. _ __
 """
-        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
-                                capture_output=True, timeout=180)
+        result = run_cli([ROOT / "bin" / "mojj"], input=commands, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
             "shape [2, 2] [True, False, False, True]", "2", "[True, True]",
@@ -468,8 +467,7 @@ numpy.logical_not _0. 0. _ __
             "[True, True, False, False]",
         ])
         phrase = "numpy.count_nonzero of numpy.signbit A"
-        explain = subprocess.run([ROOT / "bin" / "mojj", "explain", phrase], text=True,
-                                 capture_output=True, check=True)
+        explain = run_cli([ROOT / "bin" / "mojj", "explain", phrase], check=True)
         self.assertEqual(json.loads(explain.stdout)["tokens"],
                          [["verb", 0, 19], ["conjunction", 20, 22], ["verb", 23, 36], ["noun", 37, 38]])
 
@@ -485,8 +483,7 @@ nand 5
 (times square) 3
 (double times square) 3
 """
-        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
-                                capture_output=True, timeout=180)
+        result = run_cli([ROOT / "bin" / "mojj"], input=commands, timeout=180)
         self.assertEqual(result.returncode, 1)
         self.assertIn("reserved or invalid name: sign", result.stderr)
         self.assertIn("'square' takes one argument", result.stderr)
@@ -502,8 +499,7 @@ energy is sum of (plus reflex)
 energy 2.0 _3.0
 twiceEnergy 1.0 4.0
 """
-        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
-                                capture_output=True, timeout=180)
+        result = run_cli([ROOT / "bin" / "mojj"], input=commands, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["26.0", "-2.0", "34.0"])
 
@@ -528,8 +524,7 @@ avg =: sum
 avg 3 4
 sum =: plus
 """
-        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True,
-                                capture_output=True, timeout=180)
+        result = run_cli([ROOT / "bin" / "mojj"], input=commands, timeout=180)
         self.assertEqual(result.returncode, 1)
         self.assertIn("Int overflow", result.stderr)
         output = result.stdout.splitlines()
@@ -558,7 +553,7 @@ numpy.diff A numpy.add 1.0
 sum A
 numpy.mean axis 0 numpy.prod axis _1 A
 """
-        result = subprocess.run([ROOT / "bin" / "mojj"], input=commands, text=True, capture_output=True, timeout=180)
+        result = run_cli([ROOT / "bin" / "mojj"], input=commands, timeout=180)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("numpy axis out of range", result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
@@ -569,6 +564,109 @@ numpy.mean axis 0 numpy.prod axis _1 A
             "shape [2, 2] [1.0, 2.0, 2.0, 3.0]",
             "[4.0, 7.0, 12.0]", "64.0",
         ], result.stderr)
+
+
+class CliProcessTest(unittest.TestCase):
+    def child_command(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        lock_path = Path(directory) / "child.lock"
+        child = """
+import fcntl, os, sys, time
+with open(sys.argv[1], "w") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    lock.write(str(os.getpid()))
+    lock.flush()
+    print("ready", flush=True)
+    time.sleep(60)
+"""
+        parent = """
+import subprocess, sys, time
+subprocess.Popen([sys.executable, "-c", sys.argv[1], sys.argv[2]])
+time.sleep(2)
+"""
+        command = [sys.executable, "-c", parent, child, str(lock_path)]
+        original_popen = subprocess.Popen
+
+        def locked():
+            if not lock_path.exists():
+                return False
+            with lock_path.open() as lock:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    return True
+            return False
+
+        def start(*args, **kwargs):
+            process = original_popen(*args, **kwargs)
+
+            def cleanup():
+                # Clean only this fixture's processes, including on regression failure.
+                if locked():
+                    try:
+                        os.kill(int(lock_path.read_text()), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                if process.poll() is None:
+                    process.kill()
+                process.communicate(timeout=5)
+
+            self.addCleanup(cleanup)
+            self.assertTrue(select.select([process.stdout], [], [], 10)[0], "child did not start")
+            self.assertEqual(process.stdout.readline(), "ready\n")
+            return process
+
+        # Start the timeout only after the real descendant holds its lock.
+        self.enterContext(patch.object(subprocess, "Popen", side_effect=start))
+        return command, locked
+
+    def assert_stopped(self, locked):
+        # Group signaling and a descendant's final resource release are asynchronous.
+        deadline = time.monotonic() + 2
+        while locked() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertFalse(locked(), "failed CLI left its descendant running")
+
+    def test_timeout_stops_descendants(self):
+        command, locked = self.child_command()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            run_cli(command, timeout=0.05)
+        self.assert_stopped(locked)
+
+    def test_interactive_timeout_stops_descendants(self):
+        command, locked = self.child_command()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            with cli_process(command, text=True, stdout=subprocess.PIPE) as process:
+                process.communicate(timeout=0.05)
+        self.assert_stopped(locked)
+
+    def test_interactive_assertion_stops_descendants(self):
+        command, locked = self.child_command()
+        with self.assertRaisesRegex(AssertionError, "CLI did not respond"):
+            with cli_process(command, text=True, stdout=subprocess.PIPE):
+                raise AssertionError("CLI did not respond")
+        self.assert_stopped(locked)
+
+    def test_result_preserves_input_output_and_returncode(self):
+        result = run_cli(
+            [sys.executable, "-c", "import sys; print(sys.stdin.read().upper()); "
+             "print('diagnostic', file=sys.stderr); sys.exit(3)"],
+            input="phrase", timeout=5,
+        )
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(result.stdout, "PHRASE\n")
+        self.assertEqual(result.stderr, "diagnostic\n")
+
+    def test_check_preserves_failure_output(self):
+        with self.assertRaises(subprocess.CalledProcessError) as failure:
+            run_cli(
+                [sys.executable, "-c", "import sys; print('output'); "
+                 "print('diagnostic', file=sys.stderr); sys.exit(3)"],
+                check=True, timeout=5,
+            )
+        self.assertEqual(failure.exception.returncode, 3)
+        self.assertEqual(failure.exception.stdout, "output\n")
+        self.assertEqual(failure.exception.stderr, "diagnostic\n")
 
 
 if __name__ == "__main__":

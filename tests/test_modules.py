@@ -11,6 +11,11 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+if __package__:
+    from .cli_process import cli_process, run_cli
+else:
+    from cli_process import cli_process, run_cli
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "bin/mojj"
@@ -204,12 +209,11 @@ class ModuleStateTest(unittest.TestCase):
 class ModuleTest(unittest.TestCase):
     def run_program(self, directory, program, *options, stdin=False, timeout=240):
         if stdin:
-            return subprocess.run([CLI, *options], input=program, cwd=directory,
-                                  text=True, capture_output=True, timeout=timeout)
+            return run_cli([CLI, *options], input=program, cwd=directory,
+                           timeout=timeout)
         path = Path(directory) / "main.mojj"
         path.write_text(program)
-        return subprocess.run([CLI, "run", path, *options], cwd=ROOT,
-                              text=True, capture_output=True, timeout=timeout)
+        return run_cli([CLI, "run", path, *options], cwd=ROOT, timeout=timeout)
 
     def test_compiled_evaluation_recovers_and_reads_current_bindings(self):
         program = """energy is sum of square
@@ -230,9 +234,9 @@ saved data
         self.assertIn("undefined name: data", result.stderr)
 
     def test_declarative_measures(self):
-        result = subprocess.run(
+        result = run_cli(
             [CLI, "run", ROOT / "examples/declarative/readings.mojj"],
-            cwd=ROOT, text=True, capture_output=True, timeout=240,
+            cwd=ROOT, timeout=240,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
@@ -503,30 +507,25 @@ order
             stats.write_text("value is 7\nvalue\n")
             shared.write_text("value is 10\n")
             broken.write_text("import shared\nvalue is sqrt _1\nimport neverReached\n")
-            with subprocess.Popen([CLI, "--source-root", root, "run", "-"], cwd=caller,
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                  text=True) as process:
+            with cli_process([CLI, "--source-root", root, "run", "-"], cwd=caller,
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True) as process:
                 def send(program, expected):
                     process.stdin.write(program)
                     process.stdin.flush()
                     self.assertTrue(select.select([process.stdout], [], [], 180)[0], "CLI did not respond")
                     self.assertEqual(process.stdout.readline().rstrip(), expected)
 
-                try:
-                    send("import stats\nstats.value\n", "7")
-                    stats.write_text("value is 8\n")
-                    send("import stats\nstats.value\n", "7")
-                    send("import broken\nbroken.value\n7\n", "7")
-                    shared.write_text("value is 20\n")
-                    broken.write_text("import shared\nvalue is increment shared.value\n")
-                    send("import broken\nbroken.value\n", "11")
-                    process.stdin.write(":quit\n")
-                    process.stdin.flush()
-                    output, errors = process.communicate(timeout=180)
-                except BaseException:
-                    process.kill()
-                    process.communicate()
-                    raise
+                send("import stats\nstats.value\n", "7")
+                stats.write_text("value is 8\n")
+                send("import stats\nstats.value\n", "7")
+                send("import broken\nbroken.value\n7\n", "7")
+                shared.write_text("value is 20\n")
+                broken.write_text("import shared\nvalue is increment shared.value\n")
+                send("import broken\nbroken.value\n", "11")
+                process.stdin.write(":quit\n")
+                process.stdin.flush()
+                output, errors = process.communicate(timeout=180)
         self.assertEqual(process.returncode, 1, errors)
         self.assertEqual(output, "")
         self.assertIn("broken.mojj:2:", errors)
