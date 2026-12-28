@@ -243,7 +243,7 @@ def mojj_python_prepare(
             return _fail(Status.DOMAIN_ERROR, "Mojj syntax at byte " + String(i) + ": expected ASCII", diagnostic, diagnostic_capacity)
         bytes.append(byte)
     try:
-        var steps = prepare_phrase(String(from_utf8=bytes))
+        var steps = prepare_phrase(String(from_utf8=bytes), capacity)
         if len(steps) > capacity:
             return _fail(Status.INVALID_ARGUMENT, "insufficient prepared program capacity", diagnostic, diagnostic_capacity)
         for i in range(len(steps)):

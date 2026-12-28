@@ -141,7 +141,8 @@ def _check_predicate_composition(tree: Syntax, index: Int) raises:
 
 
 def emit_array(
-    tree: Syntax, index: Int, mut steps: List[UInt8], name_step: ArrayStep = ArrayStep.NAME,
+    tree: Syntax, index: Int, mut steps: List[UInt8], capacity: Int,
+    name_step: ArrayStep = ArrayStep.NAME,
 ) raises:
     var n = tree.nodes[index]
     if n.kind == Kind.NAME:
@@ -154,7 +155,7 @@ def emit_array(
     if n.kind != Kind.MONAD and n.kind != Kind.DYAD:
         raise Error("unsupported noun sentence at byte " + String(n.position))
     var op = tree.nodes[n.a]
-    emit_array(tree, n.b, steps)
+    emit_array(tree, n.b, steps, capacity)
     if n.kind == Kind.DYAD:
         # Only a direct index binding changes input storage. Computed indices
         # retain their producer's contract (for example Float64 -> argsort).
@@ -162,9 +163,9 @@ def emit_array(
             (op.kind == Kind.NUMPY_TAKE or op.kind == Kind.NUMPY_TAKE_ALONG_AXIS)
             and tree.nodes[n.c].kind == Kind.NAME
         ):
-            emit_array(tree, n.c, steps, ArrayStep.NAME_INT64)
+            emit_array(tree, n.c, steps, capacity, ArrayStep.NAME_INT64)
         else:
-            emit_array(tree, n.c, steps)
+            emit_array(tree, n.c, steps, capacity)
         if op.kind == Kind.NUMPY_ADD:
             steps.append(ArrayStep.ADD.code)
         elif op.kind == Kind.NUMPY_SUBTRACT:
@@ -209,31 +210,37 @@ def emit_array(
             raise Error("unsupported scientific operation at byte " + String(op.position))
         return
     if n.kind == Kind.MONAD:
-        emit_array_monad(tree, n.a, steps)
+        if op.kind == Kind.COMPOSE and not _float_composition(tree, n.a):
+            _check_predicate_composition(tree, n.a)
+        emit_array_monad(tree, n.a, steps, capacity)
         return
     raise Error("unsupported scientific operation at byte " + String(op.position))
 
 
 def _float_composition(tree: Syntax, index: Int) -> Bool:
     """Each word must take and return Float64 values."""
-    var op = tree.nodes[index]
-    if op.kind == Kind.COMPOSE:
-        return _float_composition(tree, op.a) and _float_composition(tree, op.b)
-    return (
-        op.kind == Kind.SCIENTIFIC_UNARY
-        or op.kind == Kind.NUMPY_SUM
-        or op.kind == Kind.NUMPY_MEAN
-    )
+    var valid = List[Bool](length=index + 1, fill=False)
+    for i in range(1, index + 1):
+        var op = tree.nodes[i]
+        if op.kind == Kind.COMPOSE:
+            valid[i] = valid[op.a] and valid[op.b]
+        else:
+            valid[i] = op.kind in (Kind.SCIENTIFIC_UNARY, Kind.NUMPY_SUM, Kind.NUMPY_MEAN)
+    return valid[index]
 
 
-def emit_array_monad(tree: Syntax, index: Int, mut steps: List[UInt8]) raises:
-    """Emit each whole-noun operand in the authored composition order."""
+def emit_array_monad(tree: Syntax, index: Int, mut steps: List[UInt8], capacity: Int) raises:
+    """Emit the validated composition in the authored order."""
     var op = tree.nodes[index]
     if op.kind == Kind.COMPOSE:
-        if not _float_composition(tree, index):
-            _check_predicate_composition(tree, index)
-        emit_array_monad(tree, op.b, steps)
-        emit_array_monad(tree, op.a, steps)
+        # A shared verb can exceed the caller's buffer exponentially.
+        # Keep the first excess byte so the ABI reports its usual error.
+        # No prefix is returned to the caller on failure.
+        if len(steps) > capacity:
+            return
+        emit_array_monad(tree, op.b, steps, capacity)
+        if len(steps) <= capacity:
+            emit_array_monad(tree, op.a, steps, capacity)
         return
     if op.kind == Kind.SCIENTIFIC_UNARY:
         steps.append(ArrayStep.SCIENTIFIC_UNARY.code)

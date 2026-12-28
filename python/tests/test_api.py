@@ -222,6 +222,17 @@ class PreparedTests(unittest.TestCase):
         unused = jj.prepare("modifier slope u is u derivative\nsum")
         self.assertEqual(unused([1.0, 2.0, 3.0]), 6.0)
 
+    def test_shared_modifier_preparation(self):
+        twice = "modifier twice f is f of f\n"
+        with self.assertRaisesRegex(ValueError, "bounded instruction budget"):
+            jj.prepare(twice + "negate" + " twice" * 16)
+        with self.assertRaisesRegex(ValueError, "insufficient prepared program capacity"):
+            jj.prepare(twice + "(numpy.negative" + " twice" * 15 + ") x")
+        slope = jj.prepare(twice + "square derivative twice")
+        self.assertEqual(slope(3.0), 12.0)
+        with self.assertRaisesRegex(ValueError, "requires a scalar argument"):
+            slope([3.0])
+
     def test_compiled_parity(self):
         prepared = {}
         rows = REFERENCE.read_text().splitlines()
@@ -347,6 +358,30 @@ class NativeContractTests(unittest.TestCase):
                              (4, _native.Status.NATIVE_ERROR)):
             self.assertIs(_native.Status(wire), member)
             self.assertEqual(member.value, wire)
+
+    def test_shared_array_program_respects_caller_capacity(self):
+        # Prefix and name use four bytes. 94 unary operations use two
+        # bytes each, and the final reduction uses the last byte.
+        chain = " of ".join("numpy.negative" + " twice" * n for n in (6, 4, 3, 2, 1))
+        source = f"modifier twice f is f of f\n(numpy.sum of ({chain})) x".encode("ascii")
+        size = _native.PROGRAM_CAPACITY
+        oversized = ("modifier twice f is f of f\n(numpy.negative" + " twice" * 15 + ") x").encode("ascii")
+        for phrase, capacity in ((source, 0), (source, size - 1), (source, size), (oversized, 1)):
+            with self.subTest(capacity=capacity):
+                output = (ctypes.c_uint8 * size)(*([255] * size))
+                written = ctypes.c_ssize_t(-1)
+                status = _native.library.mojj_python_prepare(
+                    phrase, len(phrase), output, capacity, ctypes.byref(written),
+                    self.diagnostic, len(self.diagnostic),
+                )
+                if capacity == size:
+                    self.assertIs(_native.Status(status), _native.Status.OK)
+                    self.assertEqual(written.value, size)
+                    self.assertEqual(bytes(output[4:-1]), bytes(output[4:6]) * 94)
+                else:
+                    self.assertIs(_native.Status(status), _native.Status.INVALID_ARGUMENT)
+                    self.assertEqual(written.value, -1)
+                    self.assertEqual(bytes(output), bytes([255]) * size)
 
     def test_reflex_uses_existing_map_programs(self):
         def program(source):

@@ -193,21 +193,25 @@ def emit(
 
 def contains_derivative(tree: Syntax, index: Int) -> Bool:
     """Inspect the reachable verb, excluding unused authored definitions."""
-    var node = tree.nodes[index]
-    if node.kind == Kind.DERIVATIVE:
-        return True
-    if node.kind == Kind.FORK:
-        return contains_derivative(tree, node.a) or contains_derivative(tree, node.c)
-    if node.kind == Kind.COMPOSE or node.kind == Kind.ATOP or node.kind == Kind.BOND_VERBS or node.kind == Kind.HOOK:
-        return contains_derivative(tree, node.a) or contains_derivative(tree, node.b)
-    if node.kind == Kind.BIND_LEFT:
-        return contains_derivative(tree, node.b)
-    if node.kind == Kind.BIND_RIGHT or node.kind == Kind.REFLEX or node.kind == Kind.INSERT:
-        return contains_derivative(tree, node.a)
-    return False
+    # Children precede parents. A modifier may reuse a child on both
+    # sides, so classify each node once and consult only the root.
+    var found = List[Bool](length=index + 1, fill=False)
+    for i in range(1, index + 1):
+        var node = tree.nodes[i]
+        if node.kind == Kind.DERIVATIVE:
+            found[i] = True
+        elif node.kind == Kind.FORK:
+            found[i] = found[node.a] or found[node.c]
+        elif node.kind in (Kind.COMPOSE, Kind.ATOP, Kind.BOND_VERBS, Kind.HOOK):
+            found[i] = found[node.a] or found[node.b]
+        elif node.kind == Kind.BIND_LEFT:
+            found[i] = found[node.b]
+        elif node.kind in (Kind.BIND_RIGHT, Kind.REFLEX, Kind.INSERT):
+            found[i] = found[node.a]
+    return found[index]
 
 
-def prepare_phrase(source: String) raises -> List[UInt8]:
+def prepare_phrase(source: String, array_capacity: Int = MAX_PROGRAM) raises -> List[UInt8]:
     from array_runtime import ArrayStep, emit_array
 
     var tree = parse(source, session=True)
@@ -217,7 +221,7 @@ def prepare_phrase(source: String) raises -> List[UInt8]:
         if tree.nodes[tree.root].kind == Kind.NAME:
             raise Error("Mojj prepare expects a scientific operation in a named noun sentence")
         var program: List[UInt8] = [ArrayStep.PROGRAM.code]
-        emit_array(tree, tree.root, program)
+        emit_array(tree, tree.root, program, array_capacity)
         return program^
     tree.check_argument(tree.nodes[tree.root].bad_monad)
     if tree.error != "":
