@@ -1,0 +1,206 @@
+panelStarts is double of iota of floor of halve of decrement of tally
+sampleIndices is (0 1 2 bind (plus table)) of panelStarts
+sampleRows is sampleIndices gather identity
+simpsonPanels is ((head plus (4.0: times (head of behead))) plus tail) of sampleRows
+oddSimpson is (0.3333333333333333 bind times) of numpy.sum of simpsonPanels
+tailTerms is (0.4166666666666667 0.6666666666666666 0.08333333333333333 bind times) of (_1 _2 _3 bind gather)
+tailCorrection is (((plus insert) of curtail) minus tail) of tailTerms
+evenSimpson is 0.0: plus (oddSimpson plus tailCorrection)
+pairSimpson is 0.0: plus (halve of (tail plus head))
+rowOddSimpson is oddSimpson rank 1
+rowEvenSimpson is evenSimpson rank 1
+rowPairSimpson is pairSimpson rank 1
+
+leastStep is 1.0e_308 times 5.0e_16
+
+source is 1 reshape _0.0
+oddSimpson source
+scipy.integrate.simpson source
+0.0
+
+source is _0.0 _0.0
+pairSimpson source
+scipy.integrate.simpson source
+0.0
+
+source is 3.0 7.0
+pairSimpson source
+scipy.integrate.simpson source
+5.0
+
+source is 3 reshape _0.0
+oddSimpson source
+scipy.integrate.simpson source
+0.0
+
+source is 4 reshape _0.0
+evenSimpson source
+scipy.integrate.simpson source
+0.0
+
+source is 0.0 1.0 8.0
+oddSimpson source
+scipy.integrate.simpson source
+4.0
+
+source is 0.0 1.0 4.0
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 1.0 2.0 3.0 4.0
+evenSimpson source
+scipy.integrate.simpson source
+7.5
+
+source is 0.0 1.0 4.0 9.0
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 0.0 1.0 4.0 9.0 16.0
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 0.0 1.0 8.0 27.0 64.0
+oddSimpson source
+scipy.integrate.simpson source
+64.0
+
+source is 0.0 1.0 2.0 3.0 4.0 5.0
+evenSimpson source
+scipy.integrate.simpson source
+12.5
+
+source is 0.0 1.0 4.0 9.0 16.0 25.0
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 1.0e16 0.0 1.0 0.0 _1.0e16
+oddSimpson source
+scipy.integrate.simpson source
+0.0
+
+source is 1.0e16 0.0 1.0 _1.0e16
+evenSimpson source
+scipy.integrate.simpson source
+
+source is leastStep times _1.0 0.0 0.0
+oddSimpson source
+scipy.integrate.simpson source
+_0.0
+
+source is leastStep times _1.0 0.0
+pairSimpson source
+scipy.integrate.simpson source
+0.0
+
+source is leastStep times _1.0 0.0 0.0 0.0
+evenSimpson source
+scipy.integrate.simpson source
+0.0
+
+source is leastStep times 1.0 2.0 3.0
+oddSimpson source
+scipy.integrate.simpson source
+4.0 times leastStep
+
+source is leastStep times 0.0 1.0 2.0 3.0
+evenSimpson source
+scipy.integrate.simpson source
+4.0 times leastStep
+
+source is 1.0e_308 2.0e_308 _1.0e_308 1.0e_308
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 1.0e300 1.0e300 _1.0e300
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 1.0e300 1.0e300 _1.0e300 _1.0e300
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 15 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 16 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 17 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 18 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 257 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 258 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 259 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 260 reshape 2.0e16 0.0 2.0 0.0 2.0 0.0 2.0 0.0 _2.0e16
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 4097 reshape 1.0e300 1.0e_308 _1.0e300 0.0
+oddSimpson source
+scipy.integrate.simpson source
+
+source is 4096 reshape 1.0e300 1.0e_308 _1.0e300 0.0
+evenSimpson source
+scipy.integrate.simpson source
+
+source is 2 3 reshape 0.0 1.0 8.0 0.0 4.0 32.0
+rowOddSimpson source
+scipy.integrate.simpson source
+4.0 16.0
+
+source is 2 4 reshape 1.0 2.0 3.0 4.0 4.0 3.0 2.0 1.0
+rowEvenSimpson source
+scipy.integrate.simpson source
+7.5 7.5
+
+source is 2 2 reshape 3.0 7.0 _3.0 _7.0
+rowPairSimpson source
+scipy.integrate.simpson source
+5.0 _5.0
+
+source is 2 2 1 reshape _0.0 0.0 _3.0 4.0
+rowOddSimpson source
+scipy.integrate.simpson source
+2 2 reshape 0.0
+
+source is 2 2 5 reshape 0.0 1.0 8.0 27.0 64.0
+rowOddSimpson source
+scipy.integrate.simpson source
+2 2 reshape 64.0
+
+source is 2 2 4 reshape 1.0 2.0 3.0 4.0
+rowEvenSimpson source
+scipy.integrate.simpson source
+2 2 reshape 7.5
+
+source is 0 5 reshape 0.0
+rowOddSimpson source
+scipy.integrate.simpson source
+0 reshape 0.0
+
+source is 2 0 4 reshape 0.0
+rowEvenSimpson source
+scipy.integrate.simpson source
+2 0 reshape 0.0
+
+source is 0 2 reshape 0.0
+rowPairSimpson source
+scipy.integrate.simpson source
+0 reshape 0.0
