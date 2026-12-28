@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 TRIAL = HERE.parent / "primitive-basis" / "constructive"
 sys.path.insert(0, str(TRIAL))
-from sk import App, compile_words, definitions
+from sk import UNREDUCED, App, compile_words, definitions
 
 
 def quoted(name):
@@ -30,7 +30,7 @@ def linked_term(node, previous):
     """Quote new applications, retaining references to earlier graph roots."""
     if node in previous:
         return previous[node]
-    if not isinstance(node, App) or node.reduced is not None:
+    if not isinstance(node, App) or node.reduced is not UNREDUCED:
         raise ValueError("expected an unreduced graph over S and K")
     return f"(app {linked_term(node.function, previous)} {linked_term(node.argument, previous)})"
 

@@ -51,8 +51,15 @@ checks translation and name resolution for every definition, then
 applies the substitution theorem to the linked terms.
 
 A misspelled or recursively referenced name
-fails at link time. Graph sharing avoids repeating reductions. The test
-runner normally limits each observation to one million evaluator steps.
+fails at link time. When a saturated S or K application reduces, every
+use of that node follows the cached result. The old application can
+then release its arguments. This lets a long calculation discard earlier
+states while keeping any subterms still in use. When several cached
+results point to one another in a chain, the first link can go straight
+to the end. The shortcut stops before applying the caller's arguments,
+so a shared function still accepts different inputs.
+
+The test runner normally limits each observation to one million evaluator steps.
 The first constructor of a checked product has a separate limit below. Neither
 the finite run nor the translation establishes universality of today's
 Mojj phrase language.

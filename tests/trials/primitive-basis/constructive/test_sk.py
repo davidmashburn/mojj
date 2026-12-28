@@ -4,7 +4,62 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 
-from sk import compile_words, observe
+from sk import K, S, apply, compile_words, observe
+
+
+class SharingTest(TestCase):
+    def test_none_is_a_valid_probe(self):
+        choice = apply(K, None, S)
+        for _ in range(2):
+            self.assertEqual(observe(choice, None), (None, [None]))
+
+    def test_recursive_map_with_shared_function(self):
+        from check import WORDS, decode_bit, encode_bit, encode_list, items
+
+        negate = apply(WORDS["map"], WORDS["not"])
+        for bits in ([], [True, False], [False], []):
+            result = apply(negate, encode_list(map(encode_bit, bits)))
+            for _ in range(2):
+                self.assertEqual(list(map(decode_bit, items(result))),
+                                 [not bit for bit in bits])
+
+    def test_discarded_argument_can_be_collected(self):
+        import gc
+        import weakref
+
+        class Payload:
+            pass
+
+        data = Payload()
+        reference = weakref.ref(data)
+        choice = apply(K, K, data)
+        del data
+        self.assertEqual(observe(choice, "yes", "no"), ("yes", []))
+        gc.collect()
+        self.assertIsNone(reference())
+        self.assertEqual(observe(choice, "other", "no"), ("other", []))
+
+    def test_forwarding_chain_keeps_the_callers_arguments_separate(self):
+        # First demand follows every cached link, and the second needs
+        # just the shortcut. The result must still accept fresh probes.
+        choice = K
+        for _ in range(100):
+            link = apply(K, choice, S)
+            link.replace(choice)
+            choice = link
+        with self.assertRaisesRegex(RuntimeError, "step budget"):
+            observe(choice, "a", "b", limit=20)
+        self.assertEqual(observe(choice, "a", "b"), ("a", []))
+        self.assertEqual(observe(choice, "c", "d", limit=20), ("c", []))
+
+    def test_other_uses_of_a_partial_application_survive(self):
+        # S K K x = x. Saturating it twice must leave the shared S K K intact.
+        identity = apply(S, K, K)
+        first = apply(identity, K)
+        second = apply(identity, apply(K, identity))
+        for _ in range(2):
+            self.assertEqual(observe(first, "x", "y"), ("x", []))
+            self.assertEqual(observe(second, "x", "y"), ("y", []))
 
 
 class BindingTest(TestCase):

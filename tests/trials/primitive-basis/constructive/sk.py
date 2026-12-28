@@ -46,11 +46,21 @@ def abstract(name, tree):
     return ((S, abstract(name, left)), abstract(name, right))
 
 
+UNREDUCED = object()
+
+
 @dataclass(slots=True, eq=False)
 class App:
     function: object
     argument: object
-    reduced: object = None
+    reduced: object = UNREDUCED
+
+    def replace(self, value):
+        # All future visits follow reduced. Keeping the old application
+        # would retain discarded branches and every earlier loop state.
+        self.reduced = value
+        self.function = self.argument = None
+        return value
 
 
 def apply(term, *args):
@@ -98,23 +108,32 @@ def observe(term, *probes, limit=OBSERVATION_LIMIT):
     """
     node = apply(term, *probes)
     spine = []
+    # A shared call can forward through many earlier calls. Once we
+    # reach the end of that chain, redirect its first node there. Never
+    # skip an unreduced application or reuse the caller's arguments.
+    link = None
     for _ in range(limit):
+        if isinstance(node, App) and node.reduced is not UNREDUCED:
+            if link is None:
+                link = node
+            node = node.reduced
+            continue
+        if link is not None:
+            link.reduced = node
+            link = None
         if isinstance(node, App):
-            if node.reduced is not None:
-                node = node.reduced
-            else:
-                spine.append(node)
-                node = node.function
+            spine.append(node)
+            node = node.function
         elif node == K and len(spine) >= 2:
             x = spine.pop().argument
             redex = spine.pop()
-            redex.reduced = node = x
+            node = redex.replace(x)
         elif node == S and len(spine) >= 3:
             f = spine.pop().argument
             g = spine.pop().argument
             redex = spine.pop()
             x = redex.argument
-            redex.reduced = node = apply(f, x, App(g, x))
+            node = redex.replace(apply(f, x, App(g, x)))
         elif node in probes:
             return node, [app.argument for app in reversed(spine)]
         else:
