@@ -5,7 +5,7 @@ import subprocess
 from itertools import product
 from pathlib import Path
 
-from sk import apply, compile_words, observe
+from sk import OBSERVATION_LIMIT, apply, compile_words, observe
 
 HERE = Path(__file__).resolve().parent
 WORDS = compile_words(HERE / "arrays.sk")
@@ -68,10 +68,11 @@ def decode_bit(term):
     return choice is yes
 
 
-def items(term):
+def items(term, *, first_limit=OBSERVATION_LIMIT):
     empty, step = object(), object()
     while True:
-        choice, args = observe(term, empty, step)
+        choice, args = observe(term, empty, step, limit=first_limit)
+        first_limit = OBSERVATION_LIMIT
         if choice is empty:
             if args:
                 raise ValueError("malformed empty list")
@@ -184,6 +185,53 @@ def check_arithmetic(additions, sums):
     return len(seen_additions), add_rejected, len(seen_sums), sum_rejected
 
 
+# Checked multiplication must inspect the high half of a 128-bit result
+# before it can emit even the first constructor of its optional result.
+PRODUCT_LIMIT = 24 * OBSERVATION_LIMIT
+
+
+def multiply_pairs():
+    yield from product(BOUNDARY, repeat=2)
+    for n in (3037000499, 3037000500):
+        yield n, n
+        yield -n, n
+    for n in (1 << 31, -(1 << 31)):
+        yield n, 1 << 32
+        yield 1 << 32, n
+    # The final multiplier makes a transition at every bit.
+    yield 1, 0x5555555555555555
+    yield 3, 0x5555555555555555
+
+
+def check_multiplication(output):
+    rows = iter(output.splitlines())
+    rejected = count = 0
+    for x, y in multiply_pairs():
+        left, right = read_noun(next(rows)), read_noun(next(rows))
+        if (left, right) != (("Int", [], [x & INT_MASK]), ("Int", [], [y & INT_MASK])):
+            raise AssertionError(("multiply fixture", x, y, left, right))
+        result = next(rows)
+        expected = [] if result == "overflow" else [read_noun(result)]
+        term = apply(WORDS["multiply"], encode_noun(left), encode_noun(right))
+        actual = list(map(decode_noun, items(term, first_limit=PRODUCT_LIMIT)))
+        if actual != expected:
+            raise AssertionError(("multiply", x, y, actual, expected))
+        rejected += not actual
+        count += 1
+    if next(rows, None) is not None:
+        raise AssertionError("extra multiplication fixtures")
+
+    scalar = encode_noun(("Int", [], [7]))
+    for source in SCALAR_EXCLUDED:
+        other = encode_noun(source)
+        for left, right in ((scalar, other), (other, scalar)):
+            if list(items(apply(WORDS["multiply"], left, right))):
+                raise AssertionError(("multiply domain", source))
+    if (count, rejected) != (91, 39):
+        raise AssertionError(("multiply coverage", count, rejected))
+    return count, rejected
+
+
 def check_subtraction(subtractions, negations, decrements):
     expected_pairs = {(a & INT_MASK, b & INT_MASK)
                       for a, b in subtraction_pairs()}
@@ -255,9 +303,10 @@ NUMPY_PRODUCT_CASES = (
 )
 FLOAT64_CLASSIFIERS = ("numpyIsinf", "numpyIsnan", "numpySignbit", "numpyIsfinite",
                        "numpyIsposinf", "numpyIsneginf", "numpyLogicalNot")
-FLOAT64_TRANSFORMS = ("numpyAbsolute", "numpyNegative", "numpySign", "numpyImag")
+FLOAT64_TRANSFORMS = ("numpyAbsolute", "numpyNegative", "numpySign", "numpyImag", "numpyNanToNum")
 FLOAT64_WORDS = FLOAT64_CLASSIFIERS + FLOAT64_TRANSFORMS
-FLOAT64_DYAD_WORDS = ("numpyMinimum", "numpyMaximum", "numpyCopysign")
+NEXTAFTER = "numpyNextafter"
+FLOAT64_DYAD_WORDS = ("numpyMinimum", "numpyMaximum", "numpyCopysign", "numpyHeaviside", NEXTAFTER)
 # These are unsigned UInt64 serializations of raw IEEE binary64 patterns.
 # Bit 63 retains the Float64 sign; atoms are never converted numerically to Int.
 FLOAT64_SIGN = 1 << 63
@@ -475,6 +524,14 @@ def float64_dyad_cases():
             yield right, left
 
 
+def nextafter_results(noun):
+    # The C function may select either NaN payload. Preserve every non-NaN bit
+    # (including the sign of zero) and distinguish quiet from signaling NaNs.
+    tag, dims, bits = noun
+    quiet = FLOAT64_EXPONENT | (1 << 51)
+    return tag, dims, [quiet if x & quiet == quiet else x for x in bits]
+
+
 def check_float64_dyads(output):
     def identity(source):
         tag, dims, atoms = source
@@ -495,6 +552,9 @@ def check_float64_dyads(output):
         for name in FLOAT64_DYAD_WORDS:
             expected = [read_noun(next(rows))]
             actual = list(map(decode_noun, items(apply(WORDS[name], x, y))))
+            if name == NEXTAFTER:
+                expected = list(map(nextafter_results, expected))
+                actual = list(map(nextafter_results, actual))
             if actual != expected:
                 raise AssertionError((name, left, right, actual, expected))
     if seen != expected_cases:
@@ -555,7 +615,8 @@ def main():
     subtractions, rest = rest.split("negate\n")
     negations, rest = rest.split("decrement\n")
     decrements, rest = rest.split("order\n")
-    orders, rest = rest.split("numpy-int\n")
+    orders, rest = rest.split("multiply\n")
+    multiplications, rest = rest.split("numpy-int\n")
     numpy_ints, rest = rest.split("numpy-bool\n")
     numpy_bools, rest = rest.split("numpy-product\n")
     numpy_products, rest = rest.split("float64\n")
@@ -619,6 +680,7 @@ def main():
         subtractions, negations, decrements
     )
     order_count = check_order(orders)
+    products, overflows = check_multiplication(multiplications)
     numpy_int_count, numpy_bool_count, numpy_product_count, numpy_exclusions = check_numpy_vectors(
         numpy_ints, numpy_bools, numpy_products
     )
@@ -638,6 +700,7 @@ def main():
         " 10 subtraction and 5 each negation/decrement domain exclusions,"
         f" {order_count} pairs for each of {len(ORDER_WORDS)} order operations,"
         " 10 each order domain exclusions,"
+        f" {products} checked products ({overflows} rejected), 10 multiplication domain exclusions,"
         f" {numpy_int_count} vectors for each of {len(NUMPY_INT_WORDS)} NumPy Int64 operations,"
         f" {numpy_bool_count} vectors for each of {len(NUMPY_BOOL_WORDS)} NumPy Bool operations,"
         f" {numpy_product_count} vectors for each of {len(NUMPY_PRODUCT_WORDS)} NumPy Int64 product operations,"

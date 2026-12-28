@@ -90,7 +90,7 @@ def compile_words(path: Path):
     return words
 
 
-def observe(term, *probes):
+def observe(term, *probes, limit=OBSERVATION_LIMIT):
     """Reduce to a probe head, returning its unevaluated arguments.
 
     Probes are fresh inert symbols introduced only by the output decoder.
@@ -98,7 +98,7 @@ def observe(term, *probes):
     """
     node = apply(term, *probes)
     spine = []
-    for _ in range(OBSERVATION_LIMIT):
+    for _ in range(limit):
         if isinstance(node, App):
             if node.reduced is not None:
                 node = node.reduced

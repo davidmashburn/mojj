@@ -44,6 +44,7 @@ zeros = quadruple (quadruple (quadruple (single false)))
 carry recur bit bits = cons (not bit) (bit (recur bits) bits)
 incBody recur bits = bits nil (carry recur)
 inc = fix incBody
+dec bits = map not (inc (map not bits))
 intBits = fold (ignoreThen inc) zeros
 
 # Noun representation and whole-noun operations. Int has tag zero.
@@ -90,6 +91,7 @@ takeItem recur ns x xs = cons x (recur ns xs)
 takeCount recur xs ignored ns = xs nil (takeItem recur ns)
 takeBody recur n xs = n nil (takeCount recur xs)
 take = fix takeBody
+drop n xs = fold (ignoreThen tail) xs n
 fillItems tag dims atoms size = (isNil atoms) nil (single (noun tag dims (take size (cycle atoms))))
 reshapeResult tag dims atoms size = (isNil size) (single (noun tag dims nil)) (fillItems tag dims atoms size)
 reshapeDims tag atoms dims = reshapeResult tag dims atoms (fold times one dims)
@@ -185,6 +187,17 @@ multiplyChoice shifted total previous bit = (xor previous bit) (bit (wrapSubtrac
 multiplyStep recur shifted total previous bit bits = recur (cons false shifted) (multiplyChoice shifted total previous bit) bit bits
 multiplyBody recur shifted total previous bits = bits total (multiplyStep recur shifted total previous)
 wrapMultiply x y = fix multiplyBody x zeros false y
+
+# Sign-extend only the multiplicand. On a negative multiplier the missing
+# final transition subtracts exactly 2^64 times the multiplicand.
+widen x = append x (map (K (sign x)) zeros)
+wideProduct x = fix multiplyBody (widen x) (double zeros) false
+fitsSign bit high = not (fold or false (map (xor bit) high))
+narrow low high = (fitsSign (sign low) high) (single low) nil
+checkedProduct bits = narrow (take zeros bits) (drop zeros bits)
+multiplyAtoms x y = checkedProduct (wideProduct x y)
+multiply = scalarDyad multiplyAtoms
+
 # Preserve the first atom directly instead of expanding its identity product.
 cumprodFirst atom atoms = cons atom (prefixes wrapMultiply atom atoms)
 cumprodOf tag atoms = vector zero (atoms nil cumprodFirst)
@@ -216,7 +229,6 @@ numpyCountNonzero = vectorVerb isBoolTag countOf
 four = quadruple one
 fractionWidth = quadruple (succ (append four (double four)))
 exponentWidth = append (double four) (succ (double one))
-drop n xs = fold (ignoreThen tail) xs n
 floatFraction atom = take fractionWidth atom
 floatExponent atom = take exponentWidth (drop fractionWidth atom)
 fractionNonzero atom = fold or false (floatFraction atom)
@@ -284,3 +296,22 @@ mapFloatDyad operation x y = x (mapFloatDyadLeft operation y)
 numpyMinimum = mapFloatDyad floatMinimum
 numpyMaximum = mapFloatDyad floatMaximum
 numpyCopysign = mapFloatDyad floatCopysign
+
+# Infinity is an empty fraction, eleven set exponent bits and a clear sign.
+floatInfinity = append (take fractionWidth zeros) (append exponentWidth (single false))
+floatFinite x = (floatIsinf x) (dec x) x
+floatNanToNum x = (floatIsnan x) zeros (floatFinite x)
+floatUnitStep x = (sign x) zeros (floatSignedOne false)
+floatHeavisideOrdered x y = (floatLogicalNot x) y (floatUnitStep x)
+floatHeaviside x y = (floatIsnan x) (floatQuietNan floatInfinity) (floatHeavisideOrdered x y)
+numpyNanToNum = mapFloat one floatNanToNum
+numpyHeaviside = mapFloatDyad floatHeaviside
+
+# With nonzero source, increasing a negative encoding moves down in value.
+# Equal zeros take the target's sign. A step away from zero has magnitude 1.
+floatMove x y = (xor (floatLessBit x y) (sign x)) (inc x) (dec x)
+floatFromZero y = (floatLogicalNot y) y (floatCopysign (inc zeros) y)
+floatFromNonzero x y = (unequalBit x y) (floatMove x y) x
+floatStep x y = (floatLogicalNot x) (floatFromZero y) (floatFromNonzero x y)
+floatNextafter = floatSelect floatStep
+numpyNextafter = mapFloatDyad floatNextafter

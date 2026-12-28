@@ -4,11 +4,11 @@ from std.collections import List
 from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
-from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag
-from mojj import numpy_minimum, numpy_maximum, numpy_copysign
+from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag, numpy_nan_to_num
+from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
 from mojj.arrays import RavelAppend, ShapeReshape
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
-from mojj.verbs import Insert, Minus, Plus, Tally
+from mojj.verbs import Insert, Minus, Plus, Tally, Times
 from mojj.nouns import shape_size
 from mojj.real_verbs import FloorMin, CeilingMax
 
@@ -123,6 +123,35 @@ def addition(left: Int, right: Int) raises:
         if "Int overflow in addition" not in String(e):
             raise Error(String(e))
         print("overflow")
+
+
+def multiplication(left: Int, right: Int) raises:
+    var x = Noun(left)
+    var y = Noun(right)
+    emit(x)
+    emit(y)
+    try:
+        emit(Times.dyad(x, y))
+    except e:
+        if "Int overflow in multiplication" not in String(e):
+            raise Error(String(e))
+        print("overflow")
+
+
+def multiplication_fixtures() raises:
+    print("multiply")
+    var boundary = List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX])
+    for left in boundary:
+        for right in boundary:
+            multiplication(left, right)
+    for n in List[Int]([3037000499, 3037000500]):
+        multiplication(n, n)
+        multiplication(-n, n)
+    for n in List[Int]([1 << 31, -(1 << 31)]):
+        multiplication(n, 1 << 32)
+        multiplication(1 << 32, n)
+    multiplication(1, 0x5555555555555555)
+    multiplication(3, 0x5555555555555555)
 
 
 def total(values: List[Int]) raises:
@@ -371,6 +400,7 @@ def float64_case(y: Noun) raises:
     emit(numpy_negative(y))
     emit(numpy_sign(y))
     emit(numpy_imag(y))
+    emit(numpy_nan_to_num(y))
 
 
 def float64_shaped_case(dims: List[Int], raw: List[UInt64]) raises:
@@ -434,6 +464,8 @@ def float64_dyad_case(x: Noun, y: Noun) raises:
     emit(numpy_minimum(x, y))
     emit(numpy_maximum(x, y))
     emit(numpy_copysign(x, y))
+    emit(numpy_heaviside(x, y))
+    emit(numpy_nextafter(x, y))
 
 
 def float64_scalar_dyad(left: UInt64, right: UInt64) raises:
@@ -530,6 +562,7 @@ def main() raises:
     arithmetic_fixtures()
     subtraction_fixtures()
     order_fixtures()
+    multiplication_fixtures()
     numpy_vector_fixtures()
     numpy_product_fixtures()
     float64_fixtures()

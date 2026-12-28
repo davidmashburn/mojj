@@ -23,6 +23,12 @@ class BindingTest(TestCase):
         words = self.compile("x = K\npick x y = x\n")
         self.assertEqual(observe(words["pick"], "first", "second"), ("first", []))
 
+    def test_step_limit_applies_to_one_observation(self):
+        words = self.compile("pick x y = x")
+        with self.assertRaisesRegex(RuntimeError, "step budget"):
+            observe(words["pick"], "first", "second", limit=1)
+        self.assertEqual(observe(words["pick"], "first", "second"), ("first", []))
+
     def test_duplicate_definitions_and_parameters(self):
         for source in ("S = K", "K = S", "f = K\nf = S", "f x x = x"):
             with self.subTest(source=source), self.assertRaises(ValueError):

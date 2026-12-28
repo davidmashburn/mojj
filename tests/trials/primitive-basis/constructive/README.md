@@ -3,12 +3,13 @@
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
-subtraction, negation, decrement, all six signed scalar comparisons, minimum, maximum,
+subtraction, multiplication, negation, decrement, all six signed scalar comparisons, minimum, maximum,
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
 cumsum/sum/diff/cumprod/prod,
 Bool vector diff/any/all/count_nonzero, and shape-preserving binary64
 isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not and
-absolute/negative/sign/imag, plus equal-shape binary64 minimum/maximum/copysign. The
+absolute/negative/sign/imag/nan_to_num, plus equal-shape binary64
+minimum/maximum/copysign/heaviside/nextafter. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -47,7 +48,8 @@ applies the substitution theorem to the linked terms.
 
 A misspelled or recursively referenced name
 fails at link time. Graph sharing avoids repeating reductions. The test
-runner limits each observation to one million evaluator steps. Neither
+runner normally limits each observation to one million evaluator steps.
+The first constructor of a checked product has a separate limit below. Neither
 the finite run nor the translation establishes universality of today's
 Mojj phrase language.
 
@@ -214,6 +216,34 @@ from true, returning Bool scalars with the usual empty identities.
 atom and returns an Int64 scalar. Counts fit for native-sized input vectors.
 All traversals, accumulators, choices and result dimensions are SK terms.
 
+## Checking a signed product
+
+`multiply` accepts two Int64 scalars. It reuses the wrapping product's
+transition rule with a 128-bit total. Only the multiplicand needs sign
+extension. Keeping the multiplier at 64 bits makes the missing final
+transition do useful work. A negative multiplier ends with a run of ones,
+so omitting its closing addition subtracts exactly `2^64` times the
+multiplicand from the unsigned product. The result is the signed product.
+
+`narrow` keeps the low 64 bits only when every high bit repeats the low
+half's sign. Thus `2^31 * 2^32` overflows, while `-2^31 * 2^32` gives
+`Int.MIN`. The [arithmetic proof](../../lean-rewrite-checks/CheckedProduct.lean)
+shows that this round trip accepts exactly the products in signed range.
+The connection to the list operations and the evaluator is tested.
+
+Checking the high half forces the carry chain before the first constructor
+can say whether there is a result. That one observation has a 24 million
+step limit. In a local measurement the alternating multiplier
+`0x5555555555555555` with multiplicand one needed about 13.8 million steps before
+that decision. Later observations keep the ordinary limit. This is a
+resource bound on these fixtures, without a termination guarantee.
+
+The oracle applies `Times.dyad` to all 81 pairs of nine endpoint and
+small values, four signed squares or products around the square-root
+overflow boundary, four ordered power-of-two products and two alternating
+multipliers. Of the 91 results, 52 fit and 39 overflow. Ten separate
+checks cover excluded scalar dtypes and ranks on either side.
+
 ## Binary64 classification, transforms and dyads from fields
 
 `numpyIsinf`, `numpyIsnan`, `numpySignbit`, `numpyIsfinite`,
@@ -223,13 +253,16 @@ dimensions, including scalar shape and every empty axis. Int and Bool
 inputs return `[]`: the native words support other dtypes too, but
 this extension deliberately studies binary64 fields.
 
-`numpyAbsolute`, `numpyNegative`, `numpySign` and `numpyImag` use the same
+`numpyAbsolute`, `numpyNegative`, `numpySign`, `numpyImag` and `numpyNanToNum` use the same
 Float64 gate and dimension-preserving `mapFloat`, returning `[Float64 noun]`.
 Their Int and Bool inputs also return `[]`. Absolute clears the sign bit;
 negative toggles it. Both retain every fraction and exponent bit, including
 NaN payloads. Sign returns each original signed zero or NaN unchanged and
 signed one for every other value, including infinities. Imag returns
-positive zero for every atom.
+positive zero for every atom. NanToNum replaces NaNs with positive zero,
+returns finite encodings unchanged and takes one raw step down from either
+infinity. That clears the low exponent bit and sets all fraction bits, giving
+the largest finite magnitude with the original sign.
 
 `floatFraction` takes the first 52 low-order bits. `floatExponent` drops
 those bits and takes the next 11. Their widths are constructed from unary
@@ -248,6 +281,26 @@ bit. `floatSignedOne` constructs 52 false fraction bits, ten true exponent
 bits, one false exponent bit, and the selected sign. `floatSign` selects the
 original atom when `floatIsnan` or `floatLogicalNot` holds; otherwise it
 selects that constructed signed one. Imag reuses the existing 64 false bits.
+
+The step functions use the same equal-shape gate as the extrema below.
+`numpyHeaviside` returns the second atom unchanged at either zero.
+A negative input gives positive zero, a positive input gives one, and a
+NaN gives the native word's fixed positive quiet NaN.
+
+`numpyNextafter` takes one representable step from the first atom toward
+the second. Equal inputs return the target, including the choice of sign
+when both are zero. Leaving zero takes the target sign and the smallest
+subnormal magnitude. Away from zero, stepping toward a greater value
+increments a positive encoding and decrements a negative encoding.
+Reversing direction exchanges those steps. Decrement complements every
+bit, increments the result and complements again. The same rule moves
+from either infinity toward a finite neighbor.
+
+If either input is NaN the construction quiets the first NaN in argument
+order. The native word calls the platform's `nextafter`. For this word
+alone, comparisons identify all quiet NaNs regardless of sign and payload.
+They retain every other bit, including the sign of an underflowed zero.
+Floating-point exception flags are outside the model.
 
 `numpyMinimum`, `numpyMaximum` and `numpyCopysign` accept two Float64 nouns
 with exactly equal dimensions, returning `[Float64 noun]` with those dimensions.
@@ -382,8 +435,8 @@ those deliberately narrowed exclusions have no native comparison.
 The binary64 extension compares 288 distinct nouns against each of seven
 public classifiers (`numpy_isinf`, `numpy_isnan`, `numpy_signbit`,
 `numpy_isfinite`, `numpy_isposinf`, `numpy_isneginf`, `numpy_logical_not`)
-and four transforms (`numpy_absolute`, `numpy_negative`, `numpy_sign`,
-`numpy_imag`) directly: 3,168 comparisons. Its 276 scalar fixtures take both
+and five transforms (`numpy_absolute`, `numpy_negative`, `numpy_sign`,
+`numpy_imag`, `numpy_nan_to_num`) for 3,456 comparisons. Its 276 scalar fixtures take both
 signs of 138 magnitude patterns. They include each fraction bit alone as
 a subnormal, each exponent bit alone and omitted from an otherwise full
 exponent, and each fraction bit alone under the all-ones exponent. The
@@ -397,11 +450,12 @@ trailing positions. The largest shaped fixture has sixteen atoms. Exact
 Bool or Float64 dtype, dimensions and raw atom bits are compared; the harness
 checks fixture identities and uniqueness. The transforms use all the same
 scalar and shaped fixtures, including both zeros and the sampled NaN payloads.
-Another 110 checks reject ten Int/Bool nouns across scalar, vector, matrix
+Another 120 checks reject ten Int/Bool nouns across scalar, vector, matrix
 and empty shapes. These deliberately excluded dtypes have no native comparison.
 
-The three binary64 dyads compare 748 ordered noun pairs directly against
-`numpy_minimum`, `numpy_maximum` and `numpy_copysign` for 2,244 comparisons.
+The five binary64 dyads compare 748 ordered noun pairs directly against
+`numpy_minimum`, `numpy_maximum`, `numpy_copysign`, `numpy_heaviside` and
+`numpy_nextafter` for 3,740 comparisons.
 The 728 scalar pairs include the full ordered cross product of 22 signed
 patterns including zeros, least subnormals, the subnormal/normal boundary, adjacent
 normal values, largest finite values, infinities, two quiet NaN payloads
@@ -410,12 +464,18 @@ from 1 through 62 add both signs and operand orders. Bit 52 is already in
 the cross product. Twenty equal-shape cases reuse the twelve unary shapes,
 with reversed raw atoms and both operand orders for nonempty shapes.
 Raw-bit comparison checks quieting, payload and sign retention, both zero
-tie orders, and empty results. Ninety-six additional domain checks reject
+tie orders, and empty results. Another 160 domain checks reject
 Int/Bool operands in either position and unequal shapes, including equal
 storage sizes, differing ranks, and empty axes with unequal extents.
 
 The [Lean model](../../lean-rewrite-checks/FloatOrder.lean) proves
-the three atom results and their widths for every binary64 pair. See
+minimum, maximum, copysign and their widths for every binary64 pair.
+[FloatStep](../../lean-rewrite-checks/FloatStep.lean) proves immediate
+numeric adjacency for the step model on all non-NaN pairs. It models
+`inc` with a ripple adder and proves agreement with raw addition of one.
+[FloatStepLists](../../lean-rewrite-checks/FloatStepLists.lean) connects
+the low-bit carry recurrence, complement-based decrement and two signed
+comparisons in `unequalBit` to this result for lists of 64 bits. See
 [the proof guide](../../lean-rewrite-checks/README.md#ordering-binary64-encodings)
 for the reproduction commands and the boundary between the bit model
 and the evaluator.
