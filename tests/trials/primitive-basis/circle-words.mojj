@@ -1,0 +1,220 @@
+sine is 1 bind circle
+cosine is 2 bind circle
+tangent is 3 bind circle
+hyperbolicSine is 5 bind circle
+hyperbolicCosine is 6 bind circle
+hyperbolicTangent is 7 bind circle
+arcsine is _1 bind circle
+arccosine is _2 bind circle
+arctangent is _3 bind circle
+inverseHyperbolicSine is _5 bind circle
+inverseHyperbolicCosine is _6 bind circle
+inverseHyperbolicTangent is _7 bind circle
+
+angles is _5.9631365372958016e8 _1.0 _0.0 0.0 1.0 5.9631365372958016e8
+unitInterval is _1.0 _0.9999999999999999 _0.0 0.0 0.9999999999999999 1.0
+wide is __ _1.7976931348623157e308 _711.0 _710.0 _0.0 0.0 710.0 711.0 1.7976931348623157e308 _
+aboveOne is 1.0 1.0000000000000002 2.0 710.0 1.7976931348623157e308 _
+
+source is 2 3 reshape angles
+sine source
+numpy.sin source
+
+source is 2 3 reshape angles
+cosine source
+numpy.cos source
+
+source is 2 3 reshape angles
+tangent source
+numpy.tan source
+
+source is 2 5 reshape wide
+hyperbolicSine source
+numpy.sinh source
+
+source is 2 5 reshape wide
+hyperbolicCosine source
+numpy.cosh source
+
+source is 2 5 reshape wide
+hyperbolicTangent source
+numpy.tanh source
+
+source is 2 3 reshape unitInterval
+arcsine source
+numpy.arcsin source
+
+source is 2 3 reshape unitInterval
+arccosine source
+numpy.arccos source
+
+source is 2 5 reshape wide
+arctangent source
+numpy.arctan source
+
+source is 2 5 reshape wide
+inverseHyperbolicSine source
+numpy.asinh source
+
+source is 2 3 reshape aboveOne
+inverseHyperbolicCosine source
+numpy.acosh source
+
+source is 2 3 reshape unitInterval
+inverseHyperbolicTangent source
+numpy.atanh source
+
+source is _0.0 0.0
+sine source
+numpy.sin source
+source
+
+source is _0.0 0.0
+cosine source
+numpy.cos source
+1.0 1.0
+
+source is _0.0 0.0
+tangent source
+numpy.tan source
+source
+
+source is _0.0 0.0
+hyperbolicSine source
+numpy.sinh source
+source
+
+source is _0.0 0.0
+hyperbolicCosine source
+numpy.cosh source
+1.0 1.0
+
+source is _0.0 0.0
+hyperbolicTangent source
+numpy.tanh source
+source
+
+source is _0.0 0.0
+arcsine source
+numpy.arcsin source
+source
+
+source is 1.0
+arccosine source
+numpy.arccos source
+0.0
+
+source is _0.0 0.0
+arctangent source
+numpy.arctan source
+source
+
+source is _0.0 0.0
+inverseHyperbolicSine source
+numpy.asinh source
+source
+
+source is 1.0
+inverseHyperbolicCosine source
+numpy.acosh source
+0.0
+
+source is _0.0 0.0
+inverseHyperbolicTangent source
+numpy.atanh source
+source
+
+source is _1.0 1.0
+arcsine source
+numpy.arcsin source
+_1.5707963267948966 1.5707963267948966
+
+source is _1.0 1.0
+arccosine source
+numpy.arccos source
+3.141592653589793 0.0
+
+source is __ _
+arctangent source
+numpy.arctan source
+_1.5707963267948966 1.5707963267948966
+
+source is _1.0 1.0
+inverseHyperbolicTangent source
+numpy.atanh source
+__ _
+
+source is _711.0 711.0
+hyperbolicSine source
+numpy.sinh source
+__ _
+
+source is _711.0 711.0
+hyperbolicCosine source
+numpy.cosh source
+_ _
+
+source is _711.0 711.0
+hyperbolicTangent source
+numpy.tanh source
+_1.0 1.0
+
+source is 2 0 3 reshape 0.0
+sine source
+numpy.sin source
+source
+
+source is 0 3 reshape 0.0
+cosine source
+numpy.cos source
+source
+
+source is 2 0 3 reshape 0.0
+tangent source
+numpy.tan source
+source
+
+source is 0 3 reshape 0.0
+hyperbolicSine source
+numpy.sinh source
+source
+
+source is 2 0 3 reshape 0.0
+hyperbolicCosine source
+numpy.cosh source
+source
+
+source is 0 3 reshape 0.0
+hyperbolicTangent source
+numpy.tanh source
+source
+
+source is 2 0 3 reshape 0.0
+arcsine source
+numpy.arcsin source
+source
+
+source is 0 3 reshape 0.0
+arccosine source
+numpy.arccos source
+source
+
+source is 2 0 3 reshape 0.0
+arctangent source
+numpy.arctan source
+source
+
+source is 0 3 reshape 0.0
+inverseHyperbolicSine source
+numpy.asinh source
+source
+
+source is 2 0 3 reshape 0.0
+inverseHyperbolicCosine source
+numpy.acosh source
+source
+
+source is 0 3 reshape 0.0
+inverseHyperbolicTangent source
+numpy.atanh source
+source

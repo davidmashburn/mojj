@@ -1,0 +1,73 @@
+padding is ((decrement of tally) of right) reshape 0.0:
+padded is padding append (left append padding)
+windows is (tally of right) (identity prefix) padded
+sumFromLeft is (plus insert) of reverse
+fullCorrelation is (sumFromLeft rank 1) of (windows (times rank 1) right)
+fullConvolution is left fullCorrelation (reverse of right)
+trim is decrement of (minimum bind tally)
+validCount is increment of abs of (minus bind tally)
+validCorrelation is validCount take (trim drop fullCorrelation)
+
+ramp is 1.0 plus iota 14
+
+source is 1.0 3.0 8.0
+source fullConvolution 2.0 _1.0
+source numpy.convolve 2.0 _1.0
+2.0 5.0 13.0 _8.0
+
+source is 2.0 _1.0
+source fullConvolution 1.0 3.0 8.0
+source numpy.convolve 1.0 3.0 8.0
+2.0 5.0 13.0 _8.0
+
+source is 1.0 3.0 8.0
+source fullConvolution 2.0 _1.0 4.0
+source numpy.convolve 2.0 _1.0 4.0
+2.0 5.0 17.0 4.0 32.0
+
+source is 1.0 3.0 8.0
+source fullConvolution (1 reshape 2.0)
+source numpy.convolve (1 reshape 2.0)
+source validCorrelation (1 reshape 2.0)
+source numpy.correlate (1 reshape 2.0)
+2.0 6.0 16.0
+
+source is 1 reshape 2.0
+source fullConvolution 1.0 3.0 8.0
+source numpy.convolve 1.0 3.0 8.0
+2.0 6.0 16.0
+
+source is ramp
+source fullConvolution (12 reshape 1.0)
+source numpy.convolve (12 reshape 1.0)
+1.0 3.0 6.0 10.0 15.0 21.0 28.0 36.0 45.0 55.0 66.0 78.0 90.0 102.0 99.0 95.0 90.0 84.0 77.0 69.0 60.0 50.0 39.0 27.0 14.0
+
+source is 1.0 3.0 8.0
+source validCorrelation 2.0 _1.0
+source numpy.correlate 2.0 _1.0
+_1.0 _2.0
+
+source is 2.0 _1.0
+source validCorrelation 1.0 3.0 8.0
+source numpy.correlate 1.0 3.0 8.0
+_2.0 _1.0
+
+source is 1.0 3.0 8.0
+source validCorrelation 2.0 _1.0 4.0
+source numpy.correlate 2.0 _1.0 4.0
+1 reshape 31.0
+
+source is 1 reshape 2.0
+source validCorrelation 1.0 3.0 8.0
+source numpy.correlate 1.0 3.0 8.0
+16.0 6.0 2.0
+
+source is ramp
+source validCorrelation (12 reshape 1.0)
+source numpy.correlate (12 reshape 1.0)
+78.0 90.0 102.0
+
+source is 12 reshape 1.0
+source validCorrelation ramp
+source numpy.correlate ramp
+102.0 90.0 78.0

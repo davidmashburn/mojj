@@ -1,0 +1,110 @@
+finiteIndex is numpy.isnan plus (2: times numpy.isinf)
+finiteChoices is right append (0.0: append (1.7976931348623157e308: numpy.copysign right))
+finiteBySelection is (finiteIndex gather finiteChoices) rank 0
+
+negativeInput is (less bind 0.0) of left
+positiveInput is (0.0 bind less) of left
+nanInput is numpy.isnan of left
+stepIndex is negativeInput plus ((2: times positiveInput) plus (3: times nanInput))
+quietNan is abs of (0.0: numpy.divide 0.0:)
+stepChoices is right append (0.0 1.0 append quietNan)
+stepBySelection is (stepIndex gather stepChoices) rank 0
+
+leastStep is 0.0 numpy.nextafter 1.0
+nanPair is (quietNan 0) numpy.copysign 1.0 _1.0
+
+source is 2 4 reshape _0.0 0.0 _1.0 1.0 _1.0 1.0 0.0 _0.0 numpy.divide 1.0 1.0 1.0 1.0 0.0 0.0 0.0 0.0
+finiteBySelection source
+numpy.nan_to_num source
+2 4 reshape _0.0 0.0 _1.0 1.0 _1.7976931348623157e308 1.7976931348623157e308 0.0 0.0
+
+source is _0.0
+finiteBySelection source
+numpy.nan_to_num source
+source
+
+source is nanPair
+finiteBySelection source
+numpy.nan_to_num source
+0.0 0.0
+
+source is _2.0 _1.0 1.0 2.0 times leastStep
+finiteBySelection source
+numpy.nan_to_num source
+source
+
+source is _1.7976931348623157e308 _1.7976931348623155e308 _2.2250738585072014e_308 _2.225073858507201e_308 2.225073858507201e_308 2.2250738585072014e_308 1.7976931348623155e308 1.7976931348623157e308
+finiteBySelection source
+numpy.nan_to_num source
+source
+
+source is 2 0 3 reshape 0.0
+finiteBySelection source
+numpy.nan_to_num source
+source
+
+source is 0 3 reshape 0.0
+finiteBySelection source
+numpy.nan_to_num source
+source
+
+source is _2.0 _0.0 0.0 2.0 __ _
+source stepBySelection 0.5
+source numpy.heaviside 0.5
+0.0 0.5 0.5 1.0 0.0 1.0
+
+source is _2.0 _1.0 1.0 2.0 times leastStep
+source stepBySelection _0.0
+source numpy.heaviside _0.0
+0.0 0.0 1.0 1.0
+
+source is 2 3 reshape _0.0 0.0 _1.0 1.0 __ _
+midpoints is 2 3 reshape _0.0 0.0 _ 0.0 0.0 0.0 numpy.divide 1.0 1.0 1.0 0.0 0.0 0.0
+source stepBySelection midpoints
+source numpy.heaviside midpoints
+2 3 reshape _0.0 0.0 0.0 1.0 0.0 1.0
+
+source is 2 3 reshape _0.0 0.0 _1.0 1.0 __ _
+0.0 stepBySelection source
+0.0 numpy.heaviside source
+source
+
+source is 2 3 reshape _2.0 _1.0 0.0 1.0 2.0 3.0 times leastStep
+_0.0 stepBySelection source
+_0.0 numpy.heaviside source
+source
+
+source is nanPair
+source stepBySelection _0.0
+source numpy.heaviside _0.0
+2 reshape quietNan 0
+
+source is nanPair
+0.0 stepBySelection source
+0.0 numpy.heaviside source
+source
+
+source is 0.0 _0.0
+source stepBySelection _0.0
+source numpy.heaviside _0.0
+2 reshape _0.0
+
+source is _0.0
+source stepBySelection leastStep
+source numpy.heaviside leastStep
+leastStep
+
+source is 2 0 3 reshape 0.0
+source stepBySelection 0.5
+source numpy.heaviside 0.5
+source
+
+source is 0 3 reshape 0.0
+0.0 stepBySelection source
+0.0 numpy.heaviside source
+source
+
+source is 2 0 3 reshape 0.0
+source stepBySelection source
+source numpy.heaviside source
+source
