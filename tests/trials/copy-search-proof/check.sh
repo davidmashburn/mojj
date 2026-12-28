@@ -25,4 +25,5 @@ done
 "$lean" -DwarningAsError=true -o "$work/FloatInsertion.olean" FloatInsertion.lean
 cd ../copy-search-proof
 "$lean" -DwarningAsError=true ExtremumBits.lean
-"$lean" -DwarningAsError=true FmodBits.lean
+"$lean" -DwarningAsError=true -o "$work/FmodBits.olean" FmodBits.lean
+"$lean" -DwarningAsError=true FmodFields.lean

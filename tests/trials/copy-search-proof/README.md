@@ -209,6 +209,13 @@ to restore the previous value. The exponent gap uses all 11 bits as an
 unsigned number. Induction connects both reduction loops to the integer
 recurrence. A final induction connects bit tests, shifts, decrements and
 field packing to the normalized result, including the sign of zero.
-These theorems start with decoded operands and the input bits in the
-required order. S/K execution, bitcasting and the native implementation
-have separate tests.
+
+[FmodFields.lean](FmodFields.lean) starts from two raw 64-bit patterns.
+It extracts the fields, restores the implicit bit only for normals,
+compares magnitudes and feeds the dividend bits in descending order
+when the divisor is subnormal. For every finite pair with nonzero divisor,
+`run_correct` proves that the output is finite, carries the dividend sign
+and has exactly the scaled integer remainder as its magnitude. This
+includes the early return when the dividend is smaller. These are
+manually translated circuits. S/K execution, bitcasting and the native
+implementation have separate tests.

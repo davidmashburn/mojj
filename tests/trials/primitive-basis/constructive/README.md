@@ -449,6 +449,10 @@ The [Lean models](../../copy-search-proof/README.md#finite-floating-point-remain
 prove the integer recurrence, working bounds, normalization and sign.
 They also check the 55-bit subtract and restore step, the 11-bit
 exponent counter and the final bit packing against those models.
+[The raw-field proof](../../copy-search-proof/FmodFields.lean) connects
+two finite input patterns to the packed result, with a nonzero divisor.
+It includes the magnitude comparison and the subnormal prefix. The
+translation from S/K to the model is manual.
 The executable trial checks twelve pairs against the native Float64
 bits and explicit expectations. Seven small cases run directly as well
 as through the following observation protocol. Twelve excluded pairs
