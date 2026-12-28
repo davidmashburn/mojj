@@ -285,7 +285,16 @@ It excludes NaN handling, flags, the C library and the translation of SK
 lists to bits. The model uses a ripple adder with one as its second
 input and proves that this agrees with raw addition of one.
 
-Run both files from this directory with the pinned Lean toolchain.
+[FloatStepLists.lean](FloatStepLists.lean) connects that result to lists
+of 64 bits in low-bit-first order. The increment recurrence flips the
+first bit and recurs only on a carry. Complementing before and after it
+gives decrement. The proof also relates the two signed comparisons in
+`unequalBit` to bit inequality and checks the step's list branches.
+The width result covers all inputs of that length. Numeric adjacency
+and the result sign require two non-NaN inputs. Translating Scott lists
+into Lean lists and evaluating the SK program remain outside the proof.
+
+Run these files from this directory with the pinned Lean toolchain.
 Keep the imported modules in a temporary search path.
 
 ```sh
@@ -297,8 +306,9 @@ Keep the imported modules in a temporary search path.
     lean -DwarningAsError=true -o "$work/$proof.olean" "$proof.lean"
   done
   lean -DwarningAsError=true -o "$work/FloatOrder.olean" FloatOrder.lean
-  lean -DwarningAsError=true FloatStep.lean
-  for proof in CheckedAddition FloatPredicates Extrema FloatOrder; do
+  lean -DwarningAsError=true -o "$work/FloatStep.olean" FloatStep.lean
+  lean -DwarningAsError=true FloatStepLists.lean
+  for proof in CheckedAddition FloatPredicates Extrema FloatOrder FloatStep; do
     unlink "$work/$proof.olean"
   done
   rmdir "$work"
