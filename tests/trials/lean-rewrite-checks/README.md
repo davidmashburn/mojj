@@ -108,6 +108,20 @@ follow the modeled order. It does not verify code generation or broadcasting.
 The [maximum replay](../../numpy/maximum/replay.mojo) checks those operations
 on a 16 by 16 broadcast, including subnormals, signed zeros and signaling NaNs.
 
+[Broadcast.lean](Broadcast.lean) lifts that identity to dense arrays of
+arbitrary shapes. It aligns trailing axes, checks compatibility, proves
+both flat source indices are in bounds and shows that applying the three
+negations gives the same result as the direct maximum. Both expressions
+reject the same incompatible shapes. The theorem uses natural extents,
+including zero, and represents each array by its shape and a reader
+defined only at valid positions.
+
+[BroadcastRuns.lean](BroadcastRuns.lean) checks the two stride tests that
+allow adjacent axes to share one loop. Removing singleton axes and merging
+eligible runs preserves the ordered sequence of source index pairs,
+including repeated reads from zero strides. The repeated merge proof
+assumes a nonempty result. Empty outputs skip stride construction in Mojo.
+
 ## Checked arithmetic and signed ordering
 
 Run `lean CheckedAddition.lean` here to check the arithmetic in the
