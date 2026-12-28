@@ -122,6 +122,12 @@ eligible runs preserves the ordered sequence of source index pairs,
 including repeated reads from zero strides. The repeated merge proof
 assumes a nonempty result. Empty outputs skip stride construction in Mojo.
 
+[BroadcastTrace.lean](BroadcastTrace.lean) connects these models. Starting
+from unit strides, the merged nested loops visit exactly the logical
+source offsets in row-major order. Both indices of every visit stay in
+bounds. These results leave machine overflow, memory allocation, the
+imperative carry loop and specialized fast paths to implementation checks.
+
 ## Checked arithmetic and signed ordering
 
 Run `lean CheckedAddition.lean` here to check the arithmetic in the
