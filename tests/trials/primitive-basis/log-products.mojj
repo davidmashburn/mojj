@@ -1,0 +1,103 @@
+zeroFactor is ((equal bind 0.0) of left) and (numpy.logical_not of numpy.isnan of right)
+xlogy is (zeroFactor gather ((left times (numpy.log of right)) append 0.0:)) rank 0
+xlog1py is (zeroFactor gather ((left times (numpy.log1p of right)) append 0.0:)) rank 0
+
+infinity is 1.0 numpy.divide 0.0
+quietNan is numpy.absolute (0.0 numpy.divide 0.0)
+tiny is 5.0e_308 numpy.divide 1.0e16
+arguments is (numpy.negative infinity) append _2.0 _1.0000000000000002 _1.0 _0.9999999999999999 _0.0 0.0 append tiny append 0.5 0.9999999999999999 1.0 1.0000000000000002 2.0 append infinity append quietNan append (numpy.negative quietNan)
+factors is _2.0 _1.0 _0.0 0.0 1.0 2.0 _1.0e308 1.0e308 append (numpy.negative tiny) append tiny append (numpy.negative infinity) append infinity append quietNan append (numpy.negative quietNan) append _1.0 1.0
+
+source is arguments
+0.0 xlogy source
+0.0 scipy.special.xlogy source
+
+source is arguments
+_0.0 xlogy source
+_0.0 scipy.special.xlogy source
+
+source is arguments
+1.0 xlogy source
+1.0 scipy.special.xlogy source
+
+source is arguments
+_1.0 xlogy source
+_1.0 scipy.special.xlogy source
+
+source is arguments
+0.0 xlog1py source
+0.0 scipy.special.xlog1py source
+
+source is arguments
+_0.0 xlog1py source
+_0.0 scipy.special.xlog1py source
+
+source is arguments
+1.0 xlog1py source
+1.0 scipy.special.xlog1py source
+
+source is arguments
+_1.0 xlog1py source
+_1.0 scipy.special.xlog1py source
+
+source is 4 4 reshape arguments
+(4 4 reshape factors) xlogy source
+(4 4 reshape factors) scipy.special.xlogy source
+
+source is 4 4 reshape arguments
+(4 4 reshape factors) xlog1py source
+(4 4 reshape factors) scipy.special.xlog1py source
+
+source is factors
+source xlogy 1.0
+source scipy.special.xlogy 1.0
+
+source is factors
+source xlog1py _0.0
+source scipy.special.xlog1py _0.0
+
+source is quietNan
+factors xlogy source
+factors scipy.special.xlogy source
+
+source is numpy.negative quietNan
+factors xlogy source
+factors scipy.special.xlogy source
+
+source is quietNan
+factors xlog1py source
+factors scipy.special.xlog1py source
+
+source is numpy.negative quietNan
+factors xlog1py source
+factors scipy.special.xlog1py source
+
+source is 1.0e_16
+2.0 xlog1py source
+2.0 scipy.special.xlog1py source
+
+source is 1.0e_16 _1.0e_16
+tiny xlog1py source
+tiny scipy.special.xlog1py source
+
+source is 1.0
+_1.0 xlogy source
+_1.0 scipy.special.xlogy source
+
+source is _0.0
+1.0 xlog1py source
+1.0 scipy.special.xlog1py source
+
+source is 0 3 reshape 0.0
+0.0 xlogy source
+0.0 scipy.special.xlogy source
+source xlogy 2.0
+source scipy.special.xlogy 2.0
+source xlogy source
+source scipy.special.xlogy source
+0.0 xlog1py source
+0.0 scipy.special.xlog1py source
+source xlog1py 2.0
+source scipy.special.xlog1py 2.0
+source xlog1py source
+source scipy.special.xlog1py source
