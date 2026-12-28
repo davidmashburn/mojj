@@ -407,6 +407,12 @@ tie orders, and empty results. Ninety-six additional domain checks reject
 Int/Bool operands in either position and unequal shapes, including equal
 storage sizes, differing ranks, and empty axes with unequal extents.
 
+The [Lean model](../../lean-rewrite-checks/FloatOrder.lean) proves
+the three atom results and their widths for every binary64 pair. See
+[the proof guide](../../lean-rewrite-checks/README.md#ordering-binary64-encodings)
+for the reproduction commands and the boundary between the bit model
+and the evaluator.
+
 This is a sufficient basis for these encoded computations. It leaves
 minimum cardinality, the cost of a practical native array basis, other
 public operations, parser limits, differentiation and descriptions open.

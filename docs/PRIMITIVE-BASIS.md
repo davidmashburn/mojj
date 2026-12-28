@@ -24,6 +24,16 @@ for every encoding, including NaN payloads. These proofs cover the
 mathematical models. Executable comparisons with Mojo check the evaluator
 and the encoding on samples.
 
+The same signed integer comparison orders two binary64 representations
+with the same sign. Reverse the comparison for two negative numbers.
+For opposite signs choose the negative one first, which puts negative
+zero before positive zero. The [S and K definitions](../tests/trials/primitive-basis/constructive/arrays.sk)
+use that order for minimum and maximum after handling NaNs. Copying
+a sign only replaces the last bit of the low-bit-first list. All three
+operations preserve the shape of equal-shaped Float64 inputs.
+The [binary64 proof](../tests/trials/lean-rewrite-checks/FloatOrder.lean)
+checks the three atom models for every pair of encodings.
+
 The price is a different representation and unrestricted expression expansion in the mathematical model. The [fixed inline bound](#how-much-can-fixed-inline-substitution-remove) applies only when replacements must fit every existing parser context.
 
 ## Boolean truth functions

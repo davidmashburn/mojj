@@ -256,3 +256,39 @@ rounded sum, and division by two agrees with multiplication by one half.
 The model leaves these machine operations, the concrete pairwise tree,
 array validation and compiler dispatch to the
 [native checks](../../test_recipes.mojo).
+
+## Ordering binary64 encodings
+
+[FloatOrder.lean](FloatOrder.lean) connects the
+[constructive dyads](../primitive-basis/constructive/arrays.sk) to the
+extrema model and the sign-mask specification for `copysign`. The ripple
+comparator orders equal-sign magnitudes. Reversing that order for two
+negative operands and checking signs first places negative zero before
+positive zero. NaNs take a separate path that keeps the first NaN's
+payload and sets its quiet bit. Sign transfer preserves all 63 low bits,
+even for signaling NaNs.
+
+`Constructive.dyads_correct` covers every ordered pair of 64-bit inputs.
+Length proofs rule out losing or adding digits. The proof uses Boolean
+lists and bit vectors. As for the classifier proofs, correspondence to
+the SK program is manually reviewed. Array shapes, evaluation, and the
+native floating-point operations remain outside the model.
+
+Run from this directory with the pinned Lean toolchain. The three local
+imports need compiled modules in a temporary search path.
+
+```sh
+(
+  set -e
+  work=$(mktemp -d)
+  export LEAN_PATH="$work"
+  for proof in CheckedAddition FloatPredicates Extrema; do
+    lean -DwarningAsError=true -o "$work/$proof.olean" "$proof.lean"
+  done
+  lean -DwarningAsError=true FloatOrder.lean
+  for proof in CheckedAddition FloatPredicates Extrema; do
+    unlink "$work/$proof.olean"
+  done
+  rmdir "$work"
+)
+```
