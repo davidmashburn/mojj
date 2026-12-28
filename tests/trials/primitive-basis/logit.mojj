@@ -1,0 +1,83 @@
+belowCentral is (less bind 0.0) of (minus bind 0.3)
+aboveCentral is (greater bind 0.0) of (minus bind 0.65)
+outsideCentral is belowCentral or aboveCentral
+odds is right divide (1.0: minus right)
+centered is (times bind 2.0) of (minus bind 0.5)
+centralLogit is (numpy.log1p minus (numpy.log1p of numpy.negative)) of centered
+logit is (outsideCentral gather (centralLogit append (numpy.log of odds))) rank 0
+
+leastStep is 0.0 numpy.nextafter 1.0
+nearLow is (0.3 numpy.nextafter 0.0) append 0.3 append (0.3 numpy.nextafter 1.0)
+nearHigh is (0.65 numpy.nextafter 0.0) append 0.65 append (0.65 numpy.nextafter 1.0)
+nearHalf is (0.5 numpy.nextafter 0.0) append 0.5 append (0.5 numpy.nextafter 1.0)
+
+source is nearLow
+outsideCentral source
+1 0 0 equal 1
+
+source is nearHigh
+outsideCentral source
+0 0 1 equal 1
+
+source is nearLow
+logit source
+scipy.special.logit source
+
+source is nearHigh
+logit source
+scipy.special.logit source
+
+source is nearHalf
+logit source
+scipy.special.logit source
+
+source is 0.5
+logit source
+scipy.special.logit source
+0.0
+
+source is _0.0
+logit source
+scipy.special.logit source
+
+source is 0.0
+logit source
+scipy.special.logit source
+
+source is 1.0
+logit source
+scipy.special.logit source
+
+source is leastStep append (2.0 times leastStep) append 1.0e_308 2.2250738585072014e_308 0.125 0.25 0.75 0.875 append (1.0 numpy.nextafter 0.0)
+logit source
+scipy.special.logit source
+
+source is 2 3 reshape 0.0 0.3 0.5 0.65 0.9 1.0
+logit source
+scipy.special.logit source
+
+source is 2 1 3 reshape _0.0 0.3 0.5 0.65 0.9 1.0
+logit source
+scipy.special.logit source
+
+source is 2 0 reshape 0.0
+logit source
+scipy.special.logit source
+
+source is 0 3 reshape 0.0
+logit source
+scipy.special.logit source
+
+source is 2 0 3 reshape 0.0
+logit source
+scipy.special.logit source
+
+source is (numpy.negative leastStep) append _1.0 1.0000000000000002 __ _
+numpy.isnan logit source
+numpy.isnan scipy.special.logit source
+1 1 1 1 1 equal 1
+
+source is 0.0 divide 0.0
+numpy.isnan logit source
+numpy.isnan scipy.special.logit source
+0 equal 0

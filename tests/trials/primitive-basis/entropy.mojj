@@ -1,0 +1,214 @@
+positiveEntropy is (greater bind 0.0) gather (__: append (minus times numpy.log))
+zeroEntropy is (equal bind 0.0) gather (positiveEntropy append 0.0:)
+entr is (numpy.isnan gather (zeroEntropy append right)) rank 0
+
+nearRatio is ((greater bind 0.0) of (minus bind 0.5)) and ((less bind 0.0) of (minus bind 2.0))
+normalRatio is ((greater_equal bind 0.0) of (minus bind 2.2250738585072014e_308)) and numpy.isfinite
+ratioKind is normalRatio plus nearRatio
+logDifference is (numpy.log of left) minus (numpy.log of right)
+logChoices is logDifference append (numpy.log of divide) append (numpy.log1p of (minus divide right))
+positiveRelEntr is (left times ((ratioKind of divide) gather logChoices)) rank 0
+
+positivePair is ((greater bind 0.0) of left) and ((greater bind 0.0) of right)
+zeroPair is ((equal bind 0.0) of left) and ((greater_equal bind 0.0) of right)
+nanPair is (numpy.isnan of left) or (numpy.isnan of right)
+domainKind is (nanPair gather ((positivePair plus (double of zeroPair)) append 3:)) rank 0
+guardRelative is (left gather (_: append right append 0.0: append (abs of (0.0: divide 0.0:)))) rank 0
+
+infinity is 1.0 divide 0.0
+negativeInfinity is minus infinity
+quietNan is abs (0.0 divide 0.0)
+negativeNan is minus quietNan
+tiny is 0.0 numpy.nextafter 1.0
+normalEdge is 2.2250738585072014e_308
+halfEdges is (0.5 numpy.nextafter 0.0) append 0.5 append (0.5 numpy.nextafter 1.0)
+twoEdges is (2.0 numpy.nextafter 1.0) append 2.0 append (2.0 numpy.nextafter 3.0)
+branchEdges is halfEdges append twoEdges
+normalEdges is (normalEdge numpy.nextafter 0.0) append normalEdge append (normalEdge numpy.nextafter 1.0)
+entrValues is negativeInfinity append _2.0 _1.0 append (minus tiny) append _0.0 0.0 append tiny append normalEdge append 0.5 0.9999999999999999 1.0 1.0000000000000002 2.0 append infinity append quietNan append negativeNan
+positiveNumerators is tiny append normalEdge append (normalEdge divide 2.0) append 1.0e_308 1.0e308 1.0e308 0.9999999999999999 1.0000000000000002 1.0 2.0 3.0 5.0 0.25 4.0 append infinity append 1.0
+positiveDenominators is 1.0e308 append tiny append 1.0 1.0 1.0e_308 5.0e307 1.0 1.0 1.0000000000000002 4.0 2.0 7.0 0.5 4.0 append infinity append infinity
+domainNumerators is 1.0 0.0 _0.0 _1.0 1.0 1.0 0.0 _0.0 0.0 1.0 append quietNan append 0.0 _1.0 append quietNan append infinity append infinity
+domainDenominators is 2.0 2.0 _0.0 2.0 0.0 _0.0 _1.0 append negativeInfinity append infinity append quietNan append 1.0 append quietNan append quietNan append negativeNan append infinity append 1.0
+
+source is 0.0
+entr source
+scipy.special.entr source
+0.0
+
+source is _0.0
+entr source
+scipy.special.entr source
+0.0
+
+source is 1.0
+entr source
+scipy.special.entr source
+_0.0
+
+source is entrValues
+entr source
+scipy.special.entr source
+
+source is 4 4 reshape entrValues
+entr source
+scipy.special.entr source
+
+source is 0 3 reshape 0.0
+entr source
+scipy.special.entr source
+
+source is 2 0 3 reshape 0.0
+entr source
+scipy.special.entr source
+
+source is 1.0
+source positiveRelEntr 1.0
+source scipy.special.rel_entr 1.0
+0.0
+
+source is branchEdges
+source positiveRelEntr 1.0
+source scipy.special.rel_entr 1.0
+
+source is normalEdges
+source positiveRelEntr 1.0
+source scipy.special.rel_entr 1.0
+
+source is positiveDenominators
+positiveNumerators positiveRelEntr source
+positiveNumerators scipy.special.rel_entr source
+
+source is 4 4 reshape positiveDenominators
+(4 4 reshape positiveNumerators) positiveRelEntr source
+(4 4 reshape positiveNumerators) scipy.special.rel_entr source
+
+source is positiveDenominators
+1.0 positiveRelEntr source
+1.0 scipy.special.rel_entr source
+
+source is positiveNumerators
+source positiveRelEntr 1.0
+source scipy.special.rel_entr 1.0
+
+source is infinity
+positiveNumerators positiveRelEntr source
+positiveNumerators scipy.special.rel_entr source
+
+source is 0 3 reshape 0.0
+1.0 positiveRelEntr source
+1.0 scipy.special.rel_entr source
+source positiveRelEntr 1.0
+source scipy.special.rel_entr 1.0
+source positiveRelEntr source
+source scipy.special.rel_entr source
+
+source is 2 0 3 reshape 0.0
+1.0 positiveRelEntr source
+1.0 scipy.special.rel_entr source
+source positiveRelEntr 1.0
+source scipy.special.rel_entr 1.0
+source positiveRelEntr source
+source scipy.special.rel_entr source
+
+source is domainDenominators
+parts is domainNumerators positiveRelEntr source
+kinds is domainNumerators domainKind source
+kinds guardRelative parts
+domainNumerators scipy.special.rel_entr source
+
+source is 4 4 reshape domainDenominators
+parts is (4 4 reshape domainNumerators) positiveRelEntr source
+kinds is (4 4 reshape domainNumerators) domainKind source
+kinds guardRelative parts
+(4 4 reshape domainNumerators) scipy.special.rel_entr source
+
+source is domainDenominators
+parts is 0.0 positiveRelEntr source
+kinds is 0.0 domainKind source
+kinds guardRelative parts
+0.0 scipy.special.rel_entr source
+
+source is domainDenominators
+parts is _0.0 positiveRelEntr source
+kinds is _0.0 domainKind source
+kinds guardRelative parts
+_0.0 scipy.special.rel_entr source
+
+source is domainDenominators
+parts is _1.0 positiveRelEntr source
+kinds is _1.0 domainKind source
+kinds guardRelative parts
+_1.0 scipy.special.rel_entr source
+
+source is domainDenominators
+parts is quietNan positiveRelEntr source
+kinds is quietNan domainKind source
+kinds guardRelative parts
+quietNan scipy.special.rel_entr source
+
+source is quietNan
+parts is domainNumerators positiveRelEntr source
+kinds is domainNumerators domainKind source
+kinds guardRelative parts
+domainNumerators scipy.special.rel_entr source
+
+source is negativeNan
+parts is domainNumerators positiveRelEntr source
+kinds is domainNumerators domainKind source
+kinds guardRelative parts
+domainNumerators scipy.special.rel_entr source
+
+source is 1.0
+parts is domainNumerators positiveRelEntr source
+kinds is domainNumerators domainKind source
+kinds guardRelative parts
+domainNumerators scipy.special.rel_entr source
+
+source is 0 3 reshape 0.0
+parts is 0.0 positiveRelEntr source
+kinds is 0.0 domainKind source
+kinds guardRelative parts
+0.0 scipy.special.rel_entr source
+
+source is 2 0 3 reshape 0.0
+parts is source positiveRelEntr 0.0
+kinds is source domainKind 0.0
+kinds guardRelative parts
+source scipy.special.rel_entr 0.0
+
+source is branchEdges
+nearRatio source
+0 0 1 1 0 0 equal 1
+
+source is branchEdges
+ratioKind source
+1 1 2 2 1 1
+
+source is normalEdges
+normalRatio source
+0 1 1 equal 1
+
+source is normalEdges
+ratioKind source
+0 plus 0 1 1
+
+source is tiny append 0.0 append infinity append negativeInfinity append quietNan
+normalRatio source
+0 0 0 0 0 equal 1
+
+source is domainDenominators
+domainNumerators positivePair source
+1 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 equal 1
+
+source is domainDenominators
+domainNumerators zeroPair source
+0 1 1 0 0 0 0 0 1 0 0 0 0 0 0 0 equal 1
+
+source is domainDenominators
+domainNumerators nanPair source
+0 0 0 0 0 0 0 0 0 1 1 1 1 1 0 0 equal 1
+
+source is domainDenominators
+domainNumerators domainKind source
+1 2 2 0 0 0 0 0 2 3 3 3 3 3 1 1
