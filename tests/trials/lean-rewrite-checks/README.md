@@ -142,6 +142,28 @@ bounds. In particular, connecting SK's potentially longer shifted list and
 64-bit output to the model's wrapped doubling remains an implementation
 boundary checked by the executable constructive trial, not this theorem.
 
+[CheckedProduct.lean](CheckedProduct.lean) reuses the same recurrence
+for checked multiplication. It widens the multiplicand to 128 bits.
+The multiplier keeps its 64 digits, so the omitted closing term supplies
+the signed correction for a negative multiplier. The widened result
+equals the mathematical product. Keeping its low half succeeds exactly
+when extending that half by its sign recovers the full product. The
+proof checks acceptance, rejection and the returned integer, including
+`Int.MIN * 1` and `Int.MIN * -1`. The same implementation boundaries
+apply to the 128-bit loop and the high-bit test.
+
+```sh
+(
+  set -e
+  work=$(mktemp -d)
+  export LEAN_PATH="$work"
+  lean -DwarningAsError=true -o "$work/RunProduct.olean" RunProduct.lean
+  lean -DwarningAsError=true CheckedProduct.lean
+  unlink "$work/RunProduct.olean"
+  rmdir "$work"
+)
+```
+
 ## Binary64 classification
 
 Run `lean FloatPredicates.lean` here. The three definitions use infinity,
