@@ -8,7 +8,8 @@ right-to-left Int64 vector sum, wrapping NumPy Int64 vector
 cumsum/sum/diff/cumprod/prod,
 Bool vector diff/any/all/count_nonzero, and shape-preserving binary64
 isinf/isnan/signbit/isfinite/isposinf/isneginf/logical_not and
-absolute/negative/sign/imag/nan_to_num, plus equal-shape binary64
+absolute/negative/sign/imag/nan_to_num, finite binary64
+trunc/floor/ceil/rint, plus equal-shape binary64
 minimum/maximum/copysign/heaviside/nextafter. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
@@ -328,6 +329,23 @@ tests or floating-point arithmetic. The existing one-million-step observation
 cap is unchanged. This does not add native Mojj phrase primitives or establish
 a usable Float64 arithmetic basis.
 
+## Four ways to round a finite Float64
+
+Read `roundMagnitude` as one question. After dropping the fractional
+bits, should we add one to the magnitude? Truncation never does.
+Floor does for negative inputs with a fraction, ceiling for positive
+ones. Nearest adds one above halfway, and at exactly halfway only if
+the integer part is odd. All four preserve the input sign even on zero.
+
+Below one the only answers are signed zero and signed one. For larger
+values the exponent tells us how many fraction bits belong to the
+integer part. The first discarded bit weighs one half. OR the lower
+bits to distinguish a tie from a value just above it. For values from
+one up to two the implicit one makes the integer part odd. From 2⁵² up
+there are no fractional bits. The [arithmetic](../../lean-rewrite-checks/Rounding.lean)
+and [bit decisions](../../lean-rewrite-checks/RoundingBits.lean) are
+checked separately in Lean.
+
 ## Checks and limits
 
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
@@ -452,6 +470,13 @@ checks fixture identities and uniqueness. The transforms use all the same
 scalar and shaped fixtures, including both zeros and the sampled NaN payloads.
 Another 120 checks reject ten Int/Bool nouns across scalar, vector, matrix
 and empty shapes. These deliberately excluded dtypes have no native comparison.
+
+The four finite rounding rules each compare 145 nouns with the native
+word. Both signs of 71 magnitudes place the half-unit at all 52 fraction
+positions and probe signed zeros, subnormals, neighbors of ties, the
+2⁵² boundary and the largest finite value. A vector, rank-three noun
+and empty frame complete the 580 comparisons. Another 24 checks exclude
+Int, Bool, infinities and nouns containing NaNs.
 
 The five binary64 dyads compare 748 ordered noun pairs directly against
 `numpy_minimum`, `numpy_maximum`, `numpy_copysign`, `numpy_heaviside` and

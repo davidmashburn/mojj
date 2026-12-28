@@ -498,6 +498,57 @@ def check_float64(output):
     return len(seen), len(excluded) * len(FLOAT64_WORDS)
 
 
+ROUNDING_WORDS = ("numpyTrunc", "numpyFloor", "numpyCeil", "numpyRint")
+
+
+def rounding_cases():
+    magnitudes = (
+        0, 1, 0x000fffffffffffff, 0x0010000000000000,
+        0x3fdfffffffffffff, 0x3fe0000000000000, 0x3fe0000000000001,
+        0x3fefffffffffffff, 0x3ff0000000000000, 0x3ff0000000000001,
+        0x3ff7ffffffffffff, 0x3ff8000000000001, 0x3fffffffffffffff,
+        0x400bffffffffffff, 0x400c000000000000, 0x432fffffffffffff,
+        0x4330000000000000, 0x4330000000000001, 0x7fefffffffffffff,
+    ) + tuple(((1074 - bit) << 52) | (1 << bit) for bit in range(52))
+    for magnitude in magnitudes:
+        for sign in (0, FLOAT64_SIGN):
+            yield "Float64", [], [magnitude | sign]
+    mixed = [0xbfe0000000000000, 0x3ff8000000000000, 0xc004000000000000,
+             0x400a000000000000, 0xc00e000000000000, 0]
+    yield "Float64", [6], mixed
+    yield "Float64", [2, 1, 3], mixed
+    yield "Float64", [2, 0, 3], []
+
+
+def check_rounding(output):
+    rows = iter(output.splitlines())
+    seen = set()
+    for source in rounding_cases():
+        key = tuple(source[1]), tuple(source[2])
+        if key in seen or read_noun(next(rows)) != source:
+            raise AssertionError(("rounding fixture or duplicate", source))
+        seen.add(key)
+        encoded = encode_noun(source)
+        for name in ROUNDING_WORDS:
+            expected = [read_noun(next(rows))]
+            actual = list(map(decode_noun, items(apply(WORDS[name], encoded))))
+            if actual != expected:
+                raise AssertionError((name, source, actual, expected))
+    if len(seen) != 145 or next(rows, None) is not None:
+        raise AssertionError("rounding fixture coverage")
+    excluded = (("Int", [], [1]), ("Bool", [0], []),
+                ("Float64", [], [FLOAT64_EXPONENT]),
+                ("Float64", [], [FLOAT64_SIGN | FLOAT64_EXPONENT]),
+                ("Float64", [2], [0, FLOAT64_EXPONENT | 1]),
+                ("Float64", [1, 2], [FLOAT64_EXPONENT | (1 << 51), 0]))
+    for source in excluded:
+        encoded = encode_noun(source)
+        for name in ROUNDING_WORDS:
+            if list(items(apply(WORDS[name], encoded))):
+                raise AssertionError((name, "domain", source))
+    return len(seen), len(excluded) * len(ROUNDING_WORDS)
+
+
 def float64_dyad_cases():
     boundary = tuple(magnitude | sign for magnitude in FLOAT64_DYAD_MAGNITUDES
                      for sign in (0, FLOAT64_SIGN))
@@ -620,7 +671,8 @@ def main():
     numpy_ints, rest = rest.split("numpy-bool\n")
     numpy_bools, rest = rest.split("numpy-product\n")
     numpy_products, rest = rest.split("float64\n")
-    float64s, float64_dyads = rest.split("float64-dyad\n")
+    float64s, rest = rest.split("rounding\n")
+    rounding, float64_dyads = rest.split("float64-dyad\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -685,6 +737,7 @@ def main():
         numpy_ints, numpy_bools, numpy_products
     )
     float64_count, float64_exclusions = check_float64(float64s)
+    rounded, rounding_exclusions = check_rounding(rounding)
     float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
@@ -708,6 +761,7 @@ def main():
         f" {float64_count} nouns for each of {len(FLOAT64_CLASSIFIERS)} binary64 classifiers"
         f" and {len(FLOAT64_TRANSFORMS)} transforms,"
         f" {float64_exclusions} binary64 domain exclusions,"
+        f" {rounded} nouns for each of {len(ROUNDING_WORDS)} rounding rules, {rounding_exclusions} exclusions,"
         f" {float64_dyad_count} pairs for each of {len(FLOAT64_DYAD_WORDS)} binary64 dyads,"
         f" {float64_dyad_exclusions} binary64 dyad domain exclusions passed"
     )

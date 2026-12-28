@@ -5,6 +5,7 @@ from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
 from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag, numpy_nan_to_num
+from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
 from mojj.arrays import RavelAppend, ShapeReshape
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
@@ -458,6 +459,38 @@ def float64_fixtures() raises:
     float64_shaped_case([2, 2, 2, 2], raw)
 
 
+def rounding_case(y: Noun) raises:
+    emit(y)
+    emit(numpy_trunc(y))
+    emit(numpy_floor(y))
+    emit(numpy_ceil(y))
+    emit(numpy_rint(y))
+
+
+def rounding_fixtures() raises:
+    print("rounding")
+    var magnitudes: List[UInt64] = [
+        0, 1, 0x000fffffffffffff, 0x0010000000000000,
+        0x3fdfffffffffffff, 0x3fe0000000000000, 0x3fe0000000000001,
+        0x3fefffffffffffff, 0x3ff0000000000000, 0x3ff0000000000001,
+        0x3ff7ffffffffffff, 0x3ff8000000000001, 0x3fffffffffffffff,
+        0x400bffffffffffff, 0x400c000000000000, 0x432fffffffffffff,
+        0x4330000000000000, 0x4330000000000001, 0x7fefffffffffffff,
+    ]
+    # Place the half-unit at every possible position in the fraction.
+    for bit in range(52):
+        var exponent = UInt64(1074 - bit) << 52
+        magnitudes.append(exponent | (UInt64(1) << UInt64(bit)))
+    for magnitude in magnitudes:
+        for negative in range(2):
+            var bits = magnitude | (UInt64(negative) << 63)
+            rounding_case(Noun(bitcast[DType.float64](bits)))
+    var mixed = List[Float64]([-0.5, 1.5, -2.5, 3.25, -3.75, 0.0])
+    rounding_case(Noun(mixed.copy()))
+    rounding_case(Noun(mixed^).with_shape([2, 1, 3]))
+    rounding_case(Noun(List[Float64]()).with_shape([2, 0, 3]))
+
+
 def float64_dyad_case(x: Noun, y: Noun) raises:
     emit(x)
     emit(y)
@@ -566,4 +599,5 @@ def main() raises:
     numpy_vector_fixtures()
     numpy_product_fixtures()
     float64_fixtures()
+    rounding_fixtures()
     float64_dyad_fixtures()

@@ -315,3 +315,33 @@ floatFromNonzero x y = (unequalBit x y) (floatMove x y) x
 floatStep x y = (floatLogicalNot x) (floatFromZero y) (floatFromNonzero x y)
 floatNextafter = floatSelect floatStep
 numpyNextafter = mapFloatDyad floatNextafter
+
+# A rounding policy decides whether to increase the magnitude by one.
+# The guard bit weighs one half, sticky is the OR of all smaller bits.
+roundTowardZero negative guard sticky odd = false
+roundDown negative guard sticky odd = and negative (or guard sticky)
+roundUp negative guard sticky odd = and (not negative) (or guard sticky)
+roundEven negative guard sticky odd = and guard (or sticky odd)
+
+# Below one the integer part is even. Exactly half has exponent 1022
+# and an empty fraction. Smaller nonzero values contribute only sticky.
+halfBits = append (take fractionWidth zeros) (dec (drop fractionWidth (floatSignedOne false)))
+roundSmallResult policy x guard sticky = (policy (sign x) guard sticky false) (floatSignedOne (sign x)) (floatWithSign (sign x) zeros)
+roundSmall policy x a = roundSmallResult policy x (not (lessBit a halfBits)) (and (not (floatLogicalNot x)) (unequalBit a halfBits))
+
+# In [1,2^52) clear d fractional bits. The retained low bit is parity:
+# at exponent 1023 it is the exponent's low bit, also the implicit one.
+roundTail policy x d high guard sticky = append (take d zeros) ((policy (sign x) guard sticky (head high)) (inc high) high)
+roundSplit policy x d = roundTail policy x d (drop d x) (at x (tail d)) (fold or false (take (tail d) x))
+roundByWidth policy x d = (isNil d) x (roundSplit policy x d)
+# For biased exponents 1023..2046, adding one to their ten low bits
+# modulo 1024 gives the unbiased exponent. Clamp the shift to 52.
+floatShift x = take fractionWidth (bitsNat (inc (take (tail exponentWidth) (floatExponent x))))
+roundMagnitude policy x a = (lessBit a (floatSignedOne false)) (roundSmall policy x a) (roundByWidth policy x (drop (floatShift x) fractionWidth))
+roundAtom policy x = roundMagnitude policy x (floatAbsolute x)
+roundNoun policy tag dims atoms = (and (isFloatTag tag) (fold and true (map floatIsfinite atoms))) (single (noun one dims (map (roundAtom policy) atoms))) nil
+roundFloat policy y = y (roundNoun policy)
+numpyTrunc = roundFloat roundTowardZero
+numpyFloor = roundFloat roundDown
+numpyCeil = roundFloat roundUp
+numpyRint = roundFloat roundEven
