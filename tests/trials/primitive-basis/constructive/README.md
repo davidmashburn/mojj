@@ -3,6 +3,7 @@
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 leading-item gather, flat NumPy take, reverse, head, tail,
+signed multi-axis take and drop, behead, curtail,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
 subtraction, multiplication, negation, decrement, all six signed scalar comparisons, minimum, maximum,
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
@@ -127,6 +128,29 @@ item filled with the source dtype’s zero.
 `numpyTake` requires Int64 indices. `gather` also accepts Boolean indices
 as zero or one and empty Float64 indices. Nonempty Float64 controls
 require the native tolerance rule and are outside this construction.
+
+## Taking and dropping along several axes
+
+For a row of length three, taking five positions from the left gives
+`0 1 2 · ·`. Each dot means fill with the dtype's zero. To take from
+the right, reverse the coordinates, take five, then reverse the result.
+That gives `· · 0 1 2`. Dropping one from the left keeps the last two.
+The [coordinate proof](../../lean-rewrite-checks/SliceChoices.lean)
+covers either sign, including requests longer than the axis.
+
+Extend each existing flat position with every choice on the next axis.
+Multiply by the width of that axis and add the chosen coordinate.
+A missing coordinate makes the entire position a fill. This works for
+any number of axes. The [offset proof](../../lean-rewrite-checks/SliceOffsets.lean)
+connects these positions to a loop that copies contiguous row segments.
+
+`takeItems` and `dropItems` accept an Int64 scalar or vector of counts.
+Unspecified trailing axes keep their full width. A scalar source acquires
+one singleton axis per count. Other sources reject excess counts.
+Taking `Int.MIN` would require an unrepresentable extent and fails.
+Dropping that many simply empties the axis. As for gather, all other
+extents and storage must fit. `beheadItems` and `curtailItems` drop
+one item from the left and right respectively.
 
 ## Reshape from an encoded shape vector
 
@@ -517,7 +541,7 @@ leaves two units after 2,100 work states, including normalization.
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
 every shape of ranks zero through three with extents zero through two,
 plus (2, 3), (2, 1, 3, 2) and (1, 2, 0, 3, 1). Each of 129 nouns gets
-seven native comparisons by dtype, shape and exact atom bits, including
+nine native comparisons by dtype, shape and exact atom bits, including
 negative zero and distinct NaN payloads. NAND gets all four input pairs.
 
 A separate grid crosses ten sources with ten index nouns. It includes
@@ -526,6 +550,11 @@ indices after valid ones. Gather accepts 50 of the 100 pairs and flat
 take accepts 35. The oracle checks the other outcomes for rejection.
 Three nonempty Float64 controls separately check the construction’s
 domain boundary.
+
+The same ten sources with eleven count nouns give 110 signed slice
+pairs. Take accepts 77 and drop accepts 95. Both check all rejections.
+Separate tests exclude higher-rank and non-Int64 counts and check that
+dropping `Int.MAX` items leaves an empty vector.
 
 The increment program propagates a carry through low ones. It rejects
 the whole noun if any atom has 63 low ones and a zero sign bit. Its

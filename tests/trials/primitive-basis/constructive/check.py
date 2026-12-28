@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 WORDS = compile_words(HERE / "arrays.sk")
 TAGS = ("Int", "Float64", "Bool")
 OPERATIONS = ("shape", "tally", "ravel", "transpose")
-ITEM_OPERATIONS = ("reverseItems", "headItem", "tailItem")
+ITEM_OPERATIONS = ("reverseItems", "headItem", "tailItem", "beheadItems", "curtailItems")
 INT_MIN, INT_MAX = -(1 << 63), (1 << 63) - 1
 INT_MASK = (1 << 64) - 1
 BOUNDARY = (INT_MIN, INT_MIN + 1, -2, -1, 0, 1, 2, INT_MAX - 1, INT_MAX)
@@ -930,10 +930,10 @@ def check_binary_text(output):
     return len(cases), len(SCALAR_EXCLUDED)
 
 
-def check_selections(output):
+def check_selections(output, names, totals):
     rows = iter(output.splitlines())
     pairs = set()
-    accepted = [0, 0]
+    accepted = [0] * len(names)
     for row in rows:
         key = (row, next(rows))
         source, controls = map(read_noun, key)
@@ -941,15 +941,21 @@ def check_selections(output):
             raise AssertionError(("duplicate selection", source, controls))
         pairs.add(key)
         y, x = encode_noun(source), encode_noun(controls)
-        for i, (name, args) in enumerate((("gather", (x, y)), ("numpyTake", (y, x)))):
+        for i, name in enumerate(names):
+            args = (y, x) if name == "numpyTake" else (x, y)
             result = next(rows)
             expected = [] if result == "invalid" else [read_noun(result)]
             actual = list(map(decode_noun, items(apply(WORDS[name], *args))))
             if actual != expected:
                 raise AssertionError((name, source, controls, actual, expected))
             accepted[i] += len(actual)
-    if len(pairs) != 100 or accepted != [50, 35]:
-        raise AssertionError(("selection table", len(pairs), accepted))
+    actual_totals = (len(pairs), *accepted)
+    if actual_totals != totals:
+        raise AssertionError((names, actual_totals, totals))
+    return actual_totals
+
+
+def check_control_domain():
     # Nonempty Float64 controls fall outside the modeled gather domain,
     # even when a particular value would be accepted by native tolerance.
     for bits in (0, 0x3FE0000000000000, 0x7FF8000000000000):
@@ -957,7 +963,18 @@ def check_selections(output):
         y = encode_noun(("Int", [1], [7]))
         if list(items(apply(WORDS["gather"], x, y))):
             raise AssertionError(("gather Float64 control", bits))
-    return len(pairs), *accepted
+    y = encode_noun(("Int", [2], [5, 6]))
+    for name in ("takeItems", "dropItems"):
+        for source in (("Bool", [], [1]), ("Int", [1, 1], [1]),
+                       ("Float64", [], [0]), ("Float64", [0], [])):
+            if list(items(apply(WORDS[name], encode_noun(source), y))):
+                raise AssertionError((name, "control domain", source))
+    # Dropping this many items is well-defined. A corresponding take would
+    # need more storage than the model admits.
+    maximum = encode_noun(("Int", [], [INT_MAX]))
+    dropped = apply(WORDS["dropItems"], maximum, y)
+    if list(map(decode_noun, items(dropped))) != [("Int", [0], [])]:
+        raise AssertionError("drop at Int.MAX")
 
 
 def main():
@@ -979,7 +996,8 @@ def main():
         text=True,
     )
     structural, rest = output.split("selection\n")
-    selection, rest = rest.split("increment\n")
+    selection, rest = rest.split("slice\n")
+    slicing, rest = rest.split("increment\n")
     increments, rest = rest.split("reshape\n")
     reshapes, rest = rest.split("add\n")
     additions, rest = rest.split("sum\n")
@@ -1022,7 +1040,9 @@ def main():
     if any(len(group) != 43 or group != shapes[TAGS[0]] for group in shapes.values()):
         raise AssertionError("expected the same 43 distinct shapes for each dtype")
     count = sum(map(len, shapes.values()))
-    cases, gathered, taken = check_selections(selection)
+    cases, gathered, taken = check_selections(selection, ("gather", "numpyTake"), (100, 50, 35))
+    slices, kept, dropped = check_selections(slicing, ("takeItems", "dropItems"), (110, 77, 95))
+    check_control_domain()
 
     rows = iter(increments.splitlines())
     checks = rejected = 0
@@ -1081,7 +1101,8 @@ def main():
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
         f" {count * len(ITEM_OPERATIONS)} leading-item comparisons,"
-        f" {cases} selection pairs ({gathered} gathers, {taken} takes accepted),"
+        f" {cases} selection pairs ({gathered} gathers, {taken} flat takes accepted),"
+        f" {slices} slice pairs ({kept} takes, {dropped} drops accepted),"
         f" {checks} increments ({rejected} rejected),"
         f" {reshape_checks} reshapes ({reshape_rejected} rejected),"
         " 4 reshape domain exclusions,"

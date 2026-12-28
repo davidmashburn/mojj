@@ -524,3 +524,44 @@ nonemptyItems tag dims atoms extent = noun tag (cons ((isNil extent) one extent)
 filledItems tag dims atoms = nonemptyItems tag dims atoms (leading dims)
 headItem y = gather (scalar zeros) (y filledItems)
 tailItem y = gather (scalar (dec zeros)) (y filledItems)
+
+# Signed multi-axis take/drop, Int scalar/vector controls; all source dtypes.
+# Valid noun encodings, representable extents/storage and the existing
+# observation budget are preconditions. Take rejects Int.MIN; other infeasible
+# output sizes are outside the trial domain rather than unary-decoded tests.
+# Scalar sources acquire one singleton axis per control atom.
+
+# Reverse before and after a positive padded take to select the other end.
+# Each selected coordinate is [index]; [] marks a typed-zero fill position.
+sliceEnd bits xs = (sign bits) (reverse xs) xs
+sliceExtent bits = bitsNat (unsignedMagnitude bits)
+sliceChoices bits width = sliceEnd bits (take (sliceExtent bits) (append (sliceEnd bits (map single (iota width))) (cycle (single nil))))
+
+# Extend row-major optional offsets with one source coordinate per axis.
+# An empty output axis discards the prefix calculation before forcing it.
+sliceDigit width prefix digit ignored = map (extend width digit) prefix
+sliceCoordinate width prefix coordinate = coordinate nil (sliceDigit width prefix)
+sliceBlock width choices prefix = map (sliceCoordinate width prefix) choices
+sliceAxis width choices prefixes = (isNil choices) nil (concat (map (sliceBlock width choices) prefixes))
+sliceOffsets dims counts = foldLeft broadcastApplyAxis (single (single zero)) (zipWith sliceAxis dims (zipWith sliceChoices counts dims))
+sliceSelected atoms index ignored = at atoms index
+sliceAtom tag atoms coordinate = coordinate (fillAtom tag) (sliceSelected atoms)
+sliceNoun tag dims atoms counts = noun tag (map sliceExtent counts) (map (sliceAtom tag atoms) (sliceOffsets dims counts))
+
+# A drop keeps the opposite end. The arithmetic below cannot overflow even
+# for Int.MIN: width+negative lies in [MIN,MAX-1], nonnegative-width in [-MAX,MAX].
+dropNonnegative bits = (sign bits) zeros bits
+dropNonpositive bits = (sign bits) bits zeros
+dropKeep width bits = (sign bits) (dropNonnegative (wrapAdd bits (intBits width))) (dropNonpositive (wrapSubtract bits (intBits width)))
+takeKeep width bits = bits
+
+# Complete trailing axes with their original positive widths. The transformed
+# take counts have signed magnitudes; only MIN still has a negative magnitude.
+sliceChecked tag dims atoms counts = (fold negative false (map unsignedMagnitude counts)) nil (single (sliceNoun tag dims atoms counts))
+sliceCounts transform counts tag dims atoms = (isNil (drop (length dims) counts)) (sliceChecked tag dims atoms (append (zipWith transform dims counts) (map intBits (drop (length counts) dims)))) nil
+sliceSource transform counts tag dims atoms = sliceCounts transform counts tag ((isNil dims) (map (K one) counts) dims) atoms
+sliceInput transform y tag dims atoms = (and (isNil tag) (or (isNil dims) (isVector dims))) (y (sliceSource transform atoms)) nil
+takeItems x y = x (sliceInput takeKeep y)
+dropItems x y = x (sliceInput dropKeep y)
+beheadItems y = dropItems (scalar (inc zeros)) y
+curtailItems y = dropItems (scalar (dec zeros)) y
