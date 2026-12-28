@@ -243,6 +243,9 @@ A single plan can contain up to 64 stages including the reduction and
 outer verbs. A modifier such as `modifier twice f is f of f` can double
 the number of steps at each use. Beyond the limit Mojj keeps the written
 composition. Smaller expressions inside it may still use their own plans.
+The compiler also limits each Float64 pointwise vector pipeline to 64
+expanded stages. That limit applies separately to each pipeline, even
+when there is no reduction.
 
 To compare the two addition orders, try
 

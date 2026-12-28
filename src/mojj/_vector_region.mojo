@@ -1,7 +1,7 @@
 """Compile whole-result Float64 pointwise pipelines and vector differences."""
 
 from ._optimizer import _Syntax
-from ._syntax import Kind, NumberKind, Syntax
+from ._syntax import Kind, MAX_AST_NODES, NumberKind, Syntax
 from ._float64 import _rounded_intermediate, _rounded_product
 from ._numpy_layout import _validate_float64
 from .nouns import Noun
@@ -14,6 +14,10 @@ from .verbs import Divide, Minus, Plus
 
 
 def _collect(ast: Syntax, index: Int, mut stages: List[Int]) -> Bool:
+    # Each expanded stage generates a scalar kernel. A modifier can
+    # share both children, doubling that work with just one AST node.
+    if len(stages) >= MAX_AST_NODES:
+        return False
     var n = ast.nodes[index]
     if n.kind == Kind.COMPOSE:
         return _collect(ast, n.b, stages) and _collect(ast, n.a, stages)

@@ -104,6 +104,21 @@ def check_intermediate_rounding() raises:
     same(evaluate["sum 2 mean prefix x"](env), Noun(5e-324))
 
 
+def check_shared_region() raises:
+    comptime full = "modifier twice f is f of f\nnumpy.tanh twice twice twice twice twice twice"
+    comptime F = _Verb[full, Expr[full].ast.root]
+    comptime assert F.Region.supported and len(F.Region.stages) == 64
+    comptime extra = "modifier twice f is f of f\nnumpy.tanh of (numpy.tanh twice twice twice twice twice twice)"
+    comptime E = _Verb[extra, Expr[extra].ast.root]
+    comptime assert not E.Region.supported and len(E.Region.stages) == 0
+    var sample = Noun(List[Float64]([-0., 0.5, -1.]))
+    same(Expr[extra].monad(sample), Expr[extra, optimize=False].monad(sample))
+    # This compact source describes 32,768 stages. Only inspect the plan.
+    comptime deep = "modifier twice f is f of f\nnumpy.tanh twice twice twice twice twice twice twice twice twice twice twice twice twice twice twice"
+    comptime D = _Verb[deep, Expr[deep].ast.root]
+    comptime assert not D.Region.supported and len(D.Region.stages) == 0
+
+
 def check_vector_region() raises:
     comptime source = "numpy.diff axis 0 of (2.0 bind numpy.add)"
     comptime V = _Verb[source, Expr[source].ast.root]
@@ -388,6 +403,7 @@ def main() raises:
     check_borrowed_reductions()
     check_authored_modifiers()
     check_window_product()
+    check_shared_region()
     check_vector_region()
     check_scalar_dyad_regions()
     check(Noun(List[Float64]()))
