@@ -1,3 +1,4 @@
+import RowMajor
 import Broadcast
 import BroadcastRuns
 
@@ -50,15 +51,6 @@ theorem trace_inner (n l r a b : Nat) :
     rw [ih]
     simp [Function.comp_def, Nat.mul_succ, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
 
-theorem chunks (width count : Nat) :
-    List.range (width * count) =
-    (List.range count).flatMap (fun i => (List.range width).map (fun j => width * i + j)) := by
-  induction count with
-  | zero => simp
-  | succ count ih =>
-    rw [Nat.mul_succ, List.range_add, ih, List.range_succ, List.flatMap_append]
-    simp
-
 theorem scaled_offset (side : Axis → Nat) (p : Axis) (ps : List Axis)
     (base stride i j : Nat) (hj : j < extent p) :
     base + stride * offset side (p :: ps) (extent p * i + j) =
@@ -78,7 +70,7 @@ theorem trace_offsets (ps : List Axis) (a b l r : Nat) :
   | nil => simp [axes, trace, offset]
   | cons p ps ih =>
     rw [axes, trace_append, ih, List.flatMap_map, List.map_cons, List.prod_cons,
-        chunks, List.map_flatMap]
+        RowMajor.chunks, List.map_flatMap]
     apply congrArg (fun f => (List.range (ps.map extent).prod).flatMap f)
     funext i
     simp only [trace_inner, List.map_map, Function.comp_def]
@@ -131,7 +123,6 @@ end BroadcastTrace
 
 #print axioms BroadcastTrace.trace_append
 #print axioms BroadcastTrace.trace_inner
-#print axioms BroadcastTrace.chunks
 #print axioms BroadcastTrace.scaled_offset
 #print axioms BroadcastTrace.trace_offsets
 #print axioms BroadcastTrace.positive_axes

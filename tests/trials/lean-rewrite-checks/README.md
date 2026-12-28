@@ -333,6 +333,20 @@ Axes in these models run from fastest varying to slowest varying.
 Shape validation, scalar promotion, machine arithmetic in the copier,
 mutable memory and allocation are outside the proof.
 
+[SliceChoices](SliceChoices.lean) supplies another construction. Write
+the source coordinates in order, pad the end with missing coordinates
+and take the requested length. To take from the other end, reverse both
+the input and the result. The same list rule covers truncation and
+padding on either side.
+
+[SliceOffsets](SliceOffsets.lean) combines the choices across axes in
+row-major order. Each new digit replaces a partial offset `p` with
+`width * p + digit`. A missing digit selects fill. The theorem
+`select_eq_span` equates each atom of this selection to the modeled
+span copy above. [RowMajor](RowMajor.lean) supplies the same flat range
+decomposition used to verify the broadcast loop. These models start
+from signed counts and leave the S/K encoding and reduction unverified.
+
 ## Boolean reductions and wrapping scans
 
 Run `lean TruthReductions.lean` here. For any total test on the input

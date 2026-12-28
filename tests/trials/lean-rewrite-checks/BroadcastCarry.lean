@@ -159,7 +159,7 @@ theorem trace_addresses (axes : List Axis) (left right : Nat) :
   | cons a axes ih =>
     rw [List.reverse_cons, BroadcastTrace.trace_append, ih]
     simp only [size, List.map_cons, List.prod_cons]
-    rw [BroadcastTrace.chunks, List.flatMap_map, List.map_flatMap]
+    rw [RowMajor.chunks, List.flatMap_map, List.map_flatMap]
     apply congrArg (fun f => (List.range (axes.map Axis.extent).prod).flatMap f)
     funext i
     simp only [List.map_map, Function.comp_def]
