@@ -1,0 +1,65 @@
+"""Check compiler recipe recognition on the displays in runnable trials."""
+
+import functools
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+TRIALS = ROOT / "tests" / "trials" / "primitive-basis"
+CLI = ROOT / "bin" / "mojj"
+
+with patch.object(sys, "path", [str(TRIALS), *sys.path]):
+    import compiled
+
+# Choose a display, never its expansion. The classifier supplies the full
+# registry independently, so adding a recipe requires a runnable example.
+EXAMPLES = (
+    ("scientific-recipes", "finite source", "numpy.isfinite"),
+    ("scientific-recipes", "negativeInfinity source", "numpy.isneginf"),
+    ("scientific-recipes", "positiveInfinity source", "numpy.isposinf"),
+    ("scientific-recipes", "sigmoid source", "scipy.special.expit"),
+    ("shared-scalars", "(numpy.sqrt of numpy.var) source", "numpy.std"),
+    ("truth-reductions", "anyTrue source", "numpy.any"),
+    ("truth-reductions", "allTrue source", "numpy.all"),
+    ("truth-reductions", "countTrue source", "numpy.count_nonzero"),
+    ("scan-reductions", "floatRange source", "numpy.ptp"),
+    ("sampled", "totalArea source", "numpy.trapezoid"),
+    ("sampled", "cumulativeArea source", "scipy.integrate.cumulative_trapezoid"),
+    ("insertion", "orderedInts integerInsertion source", "numpy.searchsorted"),
+    ("maximum-minimum", "source maximumFromMinimum 0.0 _0.0 2.0 4.0", "numpy.maximum"),
+    ("flat-take", "source flatTake indices", "numpy.take"),
+    ("copy-gather", "counts copyItems source", "copy"),
+)
+
+
+def explain(mode, source):
+    return subprocess.run(
+        [CLI, "explain", mode, "--stdin"], input=source,
+        text=True, capture_output=True, check=True, timeout=60,
+    ).stdout
+
+
+class TrialRecipes(unittest.TestCase):
+    def test_written_calls_cover_registry(self):
+        binary = compiled.trial_classifier()
+        targets = subprocess.check_output([binary], text=True, timeout=60).splitlines()
+        self.assertCountEqual(targets, [target for _, _, target in EXAMPLES])
+        is_verb = functools.cache(functools.partial(compiled.classify, binary))
+
+        @functools.cache
+        def displays(trial):
+            path = TRIALS / (trial + ".mojj")
+            return [s for s in compiled.expanded(path, is_verb) if s.kind == compiled.Kind.DISPLAY]
+
+        for trial, line, target in EXAMPLES:
+            with self.subTest(trial=trial, line=line):
+                call = next((s for s in displays(trial) if s.line == line), None)
+                self.assertIsNotNone(call, "missing trial display")
+                # --recipe pins the outer call. --recipes excludes native
+                # names, so replacing the definition with its target fails.
+                outer = explain("--recipe", call.source)
+                self.assertEqual(outer.splitlines()[0], target + " can evaluate", call.source)
+                self.assertEqual(explain("--recipes", call.source), outer, call.source)

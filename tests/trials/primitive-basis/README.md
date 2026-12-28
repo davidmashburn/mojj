@@ -118,6 +118,12 @@ binary in `build/trial-classifier`. The cache key includes the machine
 architecture, classifier source, library sources and Pixi manifest and lockfile.
 A read-only checkout uses the per-user cache instead.
 
+`pixi run test-explain` also checks [one written call for every registered
+recipe](../../test_explain_trials.py). It expands aliases with the compiled
+trial runner, asks the CLI which recipe matches the outer call and checks
+that the same match appears in the full explanation. A call directly
+to the native target cannot substitute for the written derivation.
+
 The grouped driver accepts the same one-line trial subset as [compiled.py](compiled.py).
 It stops at the first error in each file. Use `test-primitive-basis-mojj` to
 exercise the ordinary line reader and command-line entry point or to isolate

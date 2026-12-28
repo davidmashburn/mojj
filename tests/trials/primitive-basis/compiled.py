@@ -14,6 +14,8 @@ import json
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
+from enum import Enum, auto
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -72,25 +74,59 @@ def comparison(actual, expected, message):
     yield f"        raise Error({json.dumps(message)} + String(error))"
 
 
-def trial(path, index, is_verb, *, exact=False, reference=False):
+class Kind(Enum):
+    MODIFIER = auto()
+    VERB = auto()
+    NOUN = auto()
+    DISPLAY = auto()
+
+
+@dataclass(frozen=True)
+class Statement:
+    number: int
+    line: str
+    source: str
+    kind: Kind
+    name: str = ""
+
+
+def expanded(path, is_verb):
+    """Resolve trial aliases once for code generation and recipe inspection."""
     verbs = {}
     modifiers = {}
-    source_line = first = None
-    label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
-    lines = [f"def trial_{index}() raises:", "    var env = Session()"]
     for number, line in sentences(path):
         declaration = MODIFIER.fullmatch(line)
         if declaration:
             name = declaration[1]
-            literal = json.dumps(line + "\nidentity " + name)
-            lines.append(f'    validate_modifier[{literal}](env, "{name}")')
             modifiers[name] = line
+            yield Statement(number, line, line + "\nidentity " + name, Kind.MODIFIER, name)
             continue
         binding = ASSIGN.fullmatch(line)
         phrase = expand_verbs(binding[2] if binding else line, verbs).strip()
         source = with_modifiers(phrase, modifiers)
-        literal = json.dumps(source)
         if not binding:
+            yield Statement(number, line, source, Kind.DISPLAY)
+            continue
+        name = binding[1]
+        if is_verb(source):
+            verbs[name] = phrase
+            yield Statement(number, line, source, Kind.VERB, name)
+        else:
+            verbs.pop(name, None)
+            yield Statement(number, line, source, Kind.NOUN, name)
+
+
+def trial(path, index, is_verb, *, exact=False, reference=False):
+    source_line = first = None
+    label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+    lines = [f"def trial_{index}() raises:", "    var env = Session()"]
+    for statement in expanded(path, is_verb):
+        name, number = statement.name, statement.number
+        literal = json.dumps(statement.source)
+        if statement.kind == Kind.MODIFIER:
+            lines.append(f'    validate_modifier[{literal}](env, "{name}")')
+            continue
+        if statement.kind == Kind.DISPLAY:
             if not reference and (not exact or source_line is None):
                 lines.append(f"    display(evaluate[{literal}](env))")
                 continue
@@ -115,14 +151,9 @@ def trial(path, index, is_verb, *, exact=False, reference=False):
                     ))
             continue
 
-        name = binding[1]
         if name == "source":
             source_line, first = number, None
-        verb = is_verb(source)
-        if verb:
-            verbs[name] = phrase
-        else:
-            verbs.pop(name, None)
+        verb = statement.kind == Kind.VERB
         lines.append(f'    validate_name("{name}")')
         if reference and not verb:
             lines.append(f"    var reference_{number} = evaluate[{literal}, optimize=False](env)")
