@@ -1,4 +1,4 @@
-"""Compare checked monadic recipes with their full, unoptimized trees."""
+"""Compare checked recipes with their full, unoptimized trees."""
 
 from std.collections import List
 from std.memory import bitcast
@@ -10,11 +10,12 @@ from mojj._recipes import _RECIPES, _recipe_index
 from mojj._session import Session
 from mojj._optimizer import _Syntax
 from mojj._syntax import Kind, parse
-from mojj.strings import _Verb, _panel_input
+from mojj.strings import _Verb, _insertion_input, _panel_input
 from test_reference_expr import compare, compare_session, compare_session_error, same
-from test_composed_folds import compare_error, diagnostic
+from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
+comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
@@ -74,7 +75,7 @@ def check_calls() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 11
+    comptime assert len(_RECIPES) == 12
     check_entry["numpy.isinf nor numpy.isnan", 0]()
     check_entry["numpy.isinf and numpy.signbit", 1]()
     check_entry["numpy.isinf and (numpy.logical_not of numpy.signbit)", 2]()
@@ -237,7 +238,52 @@ def check_panels(nonfinite: jj.Noun) raises:
         check_panel_fallback[PREFIX_AREA](y)
 
 
+def check_insertion() raises:
+    comptime root = jj.Expr[INSERTION].ast.root
+    comptime assert _RECIPES[11].phrase == INSERTION
+    comptime assert _Verb[INSERTION, root].dyadic_recipe == 11
+    comptime assert _Verb[INSERTION, root].recipe == -1
+    comptime assert _Verb[INSERTION, root, False, False].dyadic_recipe == -1
+    comptime grouped = "((plus insert) of (plus bind 0)) of (less insert)"
+    comptime assert _Verb[grouped, jj.Expr[grouped].ast.root].dyadic_recipe == 11
+    for other in [
+        "(plus insert) of (plus bind 0.0) of (less insert)",
+        "(plus insert) of (plus bind 1) of (less insert)",
+        "(plus insert) of (0 bind plus) of (less insert)",
+        "(plus insert) of (plus bind 0) of (less_equal insert)",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1)
+
+    var big = 9007199254740992
+    var rows = jj.Noun(List[Int]([Int.MIN, -2, -2, 0, big, big + 1, Int.MAX]))
+    var keys = jj.Noun(List[Int]([Int.MIN, -2, 1, big, big + 1, Int.MAX]))
+    for x in [rows.copy(), jj.Noun(List[Int]([3])), jj.Noun(List[Int]())]:
+        for y in [jj.Noun(1), keys.copy(), keys.copy().with_shape([2, 3]),
+                  jj.Noun(List[Int]()), jj.Noun(List[Int]()).with_shape([2, 0])]:
+            assert_equal(_insertion_input(x, y), True)
+            compare_dyad[INSERTION](x, y)
+    same(jj.Expr[INSERTION].dyad(rows, keys), jj.Noun(List[Int]([0, 1, 4, 4, 5, 6])))
+    var unsorted = jj.Noun(List[Int]([2, 0]))
+    same(jj.Expr[INSERTION].dyad(unsorted, jj.Noun(1)), jj.Noun(1))
+    for x in [
+        unsorted.copy(), jj.Noun(List[Bool]([False, True])),
+        jj.Noun(List[Float64]([0., 1.])), keys.copy().with_shape([2, 3]),
+    ]:
+        assert_equal(_insertion_input(x, keys), False)
+        compare_dyad[INSERTION](x, keys)
+    for y in [jj.Noun(1.), jj.Noun(True)]:
+        assert_equal(_insertion_input(rows, y), False)
+        compare_dyad[INSERTION](rows, y)
+    var malformed = rows.copy()
+    malformed.float_values.append(1.)
+    assert_equal(_insertion_input(malformed, keys), False)
+    assert_equal(_insertion_input(rows, malformed), False)
+
+
 def main() raises:
+    check_insertion()
     check_lookup()
     check_calls()
     var values = List[Float64]()
@@ -344,4 +390,4 @@ def main() raises:
         compare_error["numpy.isinf and numpy.signbit", False](bad, bad)
         compare_error["numpy.isinf and (numpy.logical_not of numpy.signbit)", False](bad, bad)
         compare_error["numpy.any of (numpy.isinf nor numpy.isnan)", False](bad, bad)
-    print("Checked monadic recipes agree with the written trees.")
+    print("Checked recipes agree with the written trees.")

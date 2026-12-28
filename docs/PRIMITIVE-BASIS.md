@@ -171,7 +171,7 @@ range recipe measured 1.95× and standard deviation showed no clear gain.
 
 The [recipe table](../src/mojj/_recipes.mojo) pairs parsed
 phrases with implementations. Matching compares the operator tree, argument
-roles and leaf names. Spacing and redundant parentheses do not matter.
+roles, leaf names and the types and values of bound literals. Spacing and redundant parentheses do not matter.
 The compiler also checks consecutive one-argument calls. For example,
 `numpy.sqrt numpy.var axis _1 samples` uses the same entry as
 `(numpy.sqrt of numpy.var axis _1) samples`. It only joins calls that
@@ -191,6 +191,26 @@ tree still supplies the description. No input values or answers are cached.
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
+
+The two-argument [insertion phrase](../tests/trials/primitive-basis/insertion.md)
+counts how many rows precede each key. Read it from the right.
+
+```mojj
+insertion is (plus insert) of (plus bind 0) of (less insert)
+2 2 7 insertion 1 2 3 9
+```
+
+Compare every row with every key, add zero to turn the Booleans into
+integers, then sum each column. The answer is `0 0 2 3`. On an ascending
+Int64 vector with Int64 keys, each column starts with all its true entries.
+The compiler can locate that boundary with `numpy.searchsorted` and skip the
+comparison table. It checks the rows in one pass first. On unsorted rows
+the count still makes sense, so Mojj evaluates the written phrase.
+The [proof](../tests/trials/copy-search-proof/Insertion.lean) relates binary
+search to counting and proves that the adjacent-order check suffices
+for every integer key. A [binary64 model](../tests/trials/lean-rewrite-checks/FloatInsertion.lean)
+checks the order separately for NaNs last and tied zeros. The models
+exclude machine operations, table layout and array traversal.
 
 The [truth recipes](../tests/trials/primitive-basis/truth-reductions.mojj)
 use De Morgan’s laws. A lane contains a true value exactly when its
@@ -224,7 +244,7 @@ bits with a separate square root of the variance.
 The guard matters. On a Bool the sigmoid phrase fails at negation, which
 accepts Int64 or Float64. The native sigmoid would report a different error.
 The optimizer keeps the written evaluation on those inputs. It also keeps
-the original rank, description and dyadic meaning of every phrase.
+the original rank, description and meaning at the other valence.
 [CLI inspection](CLI.md#find-a-checked-implementation) shows the applicable
 domain without running the expression.
 

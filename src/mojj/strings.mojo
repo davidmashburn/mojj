@@ -30,6 +30,7 @@ from .numpy_unary import UnaryRegistry
 from ._scientific_names import scientific_name
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
+from ._noun_storage import _validate_int64
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
 from .modifiers import BondVerbs, Reflex, Repeat
@@ -44,6 +45,25 @@ from .verbs import (
     Left, Right, Tally, Insert, Hook, Fork, ComposeAll, Atop,
     BindLeftNoun, BindRightNoun, ConstantNoun,
 )
+
+
+def _insertion_input(x: Noun, y: Noun) -> Bool:
+    if not x.is_vector() or not x.is_int() or not y.is_int():
+        return False
+    try:
+        _validate_int64(x)
+        _validate_int64(y)
+    except:
+        return False
+    # Preserve the table shape check even though the shortcut never builds it.
+    if y.length() and x.length() > Int.MAX // y.length():
+        return False
+    # Counting has a meaning on unsorted rows too. Binary search requires
+    # each comparison column to be a true prefix followed by a false suffix.
+    for i in range(1, x.length()):
+        if x.int_values[i] < x.int_values[i - 1]:
+            return False
+    return True
 
 
 def _panel_input(y: Noun, cumulative: Bool) -> Bool:
@@ -155,6 +175,7 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                     else _Syntax[Self.source, Self.session].ast)
     comptime current = Self.ast.nodes[Self.node]
     comptime recipe = _recipe_index(Self.ast, Self.node) if Self.optimize else -1
+    comptime dyadic_recipe = _recipe_index(Self.ast, Self.node, Kind.DYAD) if Self.optimize else -1
     comptime fold = _fold_plan(Self.ast, Self.node) if Self.optimize else _FoldPlan()
     comptime adjacent_terms = _adjacent_terms(Self.ast, Self.node)
     comptime Region = _VectorRegion[Self.source, Self.node, Self.session]
@@ -421,6 +442,11 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
         comptime ast = Self.ast
         comptime if not Self.optimize:
             return Self.Implementation.dyad(x, y)
+        elif Self.dyadic_recipe >= 0:
+            comptime target = _RECIPES[Self.dyadic_recipe].target_kind()
+            comptime assert target == Kind.NUMPY_SEARCHSORTED
+            if _insertion_input(x, y):
+                return NumpyVerb[target].dyad(x, y)
         elif _is_window_product(ast, Self.node):
             return _window_product[Self.Implementation, ast.nodes[n.c].kind != Kind.LEFT](x, y)
         elif n.kind == Kind.COMPOSE and ast.nodes[n.a].kind == Kind.DIAGONAL and _is_sum_product(ast, n.b):

@@ -211,7 +211,10 @@ def explain_folds(var syntax: Syntax) raises:
 
 def explain_recipe(var syntax: Syntax):
     var root = syntax.root
-    if syntax.nodes[root].kind == Kind.MONAD:
+    var call = syntax.nodes[root].kind
+    if call == Kind.DYAD:
+        root = syntax.nodes[root].a
+    elif call == Kind.MONAD:
         var outer = syntax.nodes[root].a
         syntax = _lower(syntax^)
         root = syntax.nodes[root].a
@@ -219,13 +222,16 @@ def explain_recipe(var syntax: Syntax):
         if root != outer and _recipe_index(syntax, root) < 0:
             root = outer
     var node = syntax.nodes[root]
-    var matched = _recipe_index(syntax, root)
+    var matched = -1 if call == Kind.DYAD else _recipe_index(syntax, root)
+    if matched < 0 and call != Kind.MONAD:
+        matched = _recipe_index(syntax, root, Kind.DYAD)
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime target = entry.target_kind()
         comptime panels = entry.uses_panels()
         if matched == i or (
-            node.kind == target
+            (call not in (Kind.MONAD, Kind.DYAD) or call == entry.call)
+            and node.kind == target
             and syntax.name_at(node.position) == entry.word
             and (not panels or not node.a)
         ):
@@ -245,7 +251,9 @@ def explain_recipe(var syntax: Syntax):
             print(String(entry.word) + suffix + " can evaluate")
             print("  " + phrase)
             comptime index = reduction_index(scientific_name(String(entry.word)))
-            comptime if target == Kind.NUMPY_TRAPEZOID:
+            comptime if target == Kind.NUMPY_SEARCHSORTED:
+                print("  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.")
+            elif target == Kind.NUMPY_TRAPEZOID:
                 print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")

@@ -70,6 +70,21 @@ class ExplainTest(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout, expected)
 
+    def test_recipe_lookup_for_insertion(self):
+        phrase = "(plus insert) of (plus bind 0) of (less insert)"
+        name = "numpy.searchsorted"
+        expected = (
+            f"{name} can evaluate\n  {phrase}\n"
+            "  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.\n"
+            "  No input was evaluated.\n"
+        )
+        for source in [name, phrase, f"rows ({phrase}) keys", f"rows {name} keys"]:
+            result = subprocess.run(
+                [CLI, "explain", "--recipe", source],
+                text=True, capture_output=True, check=True, timeout=60,
+            )
+            self.assertEqual(result.stdout, expected, source)
+
     def test_recipe_lookup_for_nested_calls(self):
         for call, phrase in [
             ("numpy.sum halve (behead plus curtail) samples", "numpy.sum of halve of (behead plus curtail)"),
@@ -90,6 +105,8 @@ class ExplainTest(unittest.TestCase):
     def test_recipe_lookup_keeps_arity_and_outer_verb(self):
         for phrase in ["numpy.isinf and numpy.isnan", "numpy.isinf nor numpy.isnan rank 0",
                        "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3",
+                       "((plus insert) of (plus bind 0) of (less insert)) keys",
+                       "rows ((plus insert) of (plus bind 0.0) of (less insert)) keys",
                        "numpy.trapezoid axis 0", "scipy.integrate.cumulative_trapezoid axis _1",
                        "numpy.sum axis 0 of halve of (behead plus curtail)",
                        "numpy.cumsum axis _1 halve (behead plus curtail) samples",

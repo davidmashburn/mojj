@@ -3,11 +3,12 @@
 from std.collections import List
 from ._predicate_words import predicate_index
 from ._scientific_names import scientific_name
-from ._syntax import Kind, Syntax, parse
+from ._syntax import Kind, NumberKind, Syntax, parse
 
 
 @fieldwise_init
 struct _Recipe(ImplicitlyCopyable):
+    var call: Kind
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
 
@@ -21,20 +22,21 @@ struct _Recipe(ImplicitlyCopyable):
         )
 
 
-# Each entry is an agreement about a monadic call. Neither the dyadic
-# meaning nor the rank of a fork can be inferred from this table.
+# Each entry covers one call form. The other valence and a verb's ranks
+# still come from its written phrase.
 comptime _RECIPES = List[_Recipe]([
-    _Recipe("numpy.isfinite", "numpy.isinf nor numpy.isnan"),
-    _Recipe("numpy.isneginf", "numpy.isinf and numpy.signbit"),
-    _Recipe("numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)"),
-    _Recipe("scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative"),
-    _Recipe("numpy.std", "numpy.sqrt of numpy.var"),
-    _Recipe("numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not"),
-    _Recipe("numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
-    _Recipe("numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
-    _Recipe("numpy.ptp", "numpy.max minus numpy.min"),
-    _Recipe("numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)"),
-    _Recipe("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
+    _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan"),
+    _Recipe(Kind.MONAD, "numpy.isneginf", "numpy.isinf and numpy.signbit"),
+    _Recipe(Kind.MONAD, "numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)"),
+    _Recipe(Kind.MONAD, "scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative"),
+    _Recipe(Kind.MONAD, "numpy.std", "numpy.sqrt of numpy.var"),
+    _Recipe(Kind.MONAD, "numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not"),
+    _Recipe(Kind.MONAD, "numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
+    _Recipe(Kind.MONAD, "numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
+    _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min"),
+    _Recipe(Kind.MONAD, "numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)"),
+    _Recipe(Kind.MONAD, "scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
+    _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
 ])
 
 
@@ -80,6 +82,19 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     var expected = pattern.nodes[root]
     if actual.kind != expected.kind or actual.role != expected.role:
         return False
+    if expected.kind == Kind.INSERT:
+        return _matches_recipe(ast, actual.a, pattern, expected.a)
+    if expected.kind == Kind.BIND_RIGHT:
+        return (_matches_recipe(ast, actual.a, pattern, expected.a)
+                and _matches_recipe(ast, actual.b, pattern, expected.b))
+    if expected.kind == Kind.LITERAL:
+        # Only scalar integer and Boolean bindings are registered. A real
+        # zero would change the promoted table and result dtype.
+        if actual.b != 1 or expected.b != 1:
+            return False
+        var x = ast.numbers[actual.a]
+        var y = pattern.numbers[expected.a]
+        return x.kind == y.kind and x.kind != NumberKind.REAL and x.integer == y.integer
     if expected.kind == Kind.COMPOSE or expected.kind == Kind.FORK:
         if not (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b)):
@@ -101,7 +116,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     # share a kind, so compare their complete spellings as well.
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
-        Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL,
+        Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL, Kind.LESS,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0
@@ -160,7 +175,7 @@ def _recipe_call_end(ast: Syntax, index: Int) -> Int:
     comptime for i in range(len(_RECIPES)):
         comptime pattern = parse(String(_RECIPES[i].phrase))
         comptime stages = _recipe_stages(pattern)
-        comptime if len(stages) > 1:
+        comptime if _RECIPES[i].call == Kind.MONAD and len(stages) > 1:
             comptime head = pattern.nodes[stages[0]].kind
             comptime panels = _RECIPES[i].uses_panels()
             if _candidate(ast, first, head, panels):
@@ -170,9 +185,11 @@ def _recipe_call_end(ast: Syntax, index: Int) -> Int:
     return 0
 
 
-def _recipe_index(ast: Syntax, index: Int) -> Int:
+def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     var node = ast.nodes[index]
-    if ast.error or node.bad_monad or node.kind not in (Kind.FORK, Kind.COMPOSE):
+    if ast.error or node.kind not in (Kind.FORK, Kind.COMPOSE):
+        return -1
+    if (node.bad_dyad if call == Kind.DYAD else node.bad_monad):
         return -1
     var first = _first_stage(ast, index)
     comptime for i in range(len(_RECIPES)):
@@ -183,7 +200,8 @@ def _recipe_index(ast: Syntax, index: Int) -> Int:
         comptime kind = pattern.nodes[pattern.root].kind
         comptime head = pattern.nodes[stages[0]].kind
         comptime panels = _RECIPES[i].uses_panels()
-        if node.kind == kind and _candidate(ast, first, head, panels):
+        comptime valence = _RECIPES[i].call
+        if call == valence and node.kind == kind and _candidate(ast, first, head, panels):
             var cursor = 0
             if (_consume_stages(ast, index, materialize[pattern](), materialize[stages](), cursor)
                 and cursor == size):

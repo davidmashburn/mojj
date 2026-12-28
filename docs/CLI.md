@@ -184,6 +184,12 @@ numpy.trapezoid can evaluate
   One finite Float64 vector. Add panel areas with a pairwise sum.
   No input was evaluated.
 
+$ bin/mojj explain --recipe 'rows ((plus insert) of (plus bind 0) of (less insert)) keys'
+numpy.searchsorted can evaluate
+  (plus insert) of (plus bind 0) of (less insert)
+  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.
+  No input was evaluated.
+
 $ bin/mojj explain --recipe scipy.special.expit
 scipy.special.expit can evaluate
   numpy.reciprocal of increment of numpy.exp of numpy.negative
@@ -193,12 +199,12 @@ scipy.special.expit can evaluate
 
 In a session, try `finite is numpy.isinf nor numpy.isnan` followed by
 `:explain --recipe finite`. The session expands the saved definition first.
-Inspection looks at the outer verb or its one-argument call. A larger phrase
+Inspection looks at the outer verb or its call with one or two arguments. A larger phrase
 may contain a recipe even when the outer verb has none.
 
 Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE-BASIS.md#checked-implementations-of-point-free-phrases)
 describes a substitution for a particular call. It leaves the phrase's
-printed form, rank and two-argument behavior intact.
+printed form, rank and meaning with the other argument count intact.
 
 ### Inspect a mapped sum or mean
 
