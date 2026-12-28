@@ -16,6 +16,9 @@ from .modifiers import MAX_REPEAT_COUNT
 from .predicates import tolerant_equal
 
 
+comptime MAX_AST_NODES = 64
+
+
 struct Part(ImplicitlyCopyable, Equatable):
     var code: Int
 
@@ -721,8 +724,8 @@ struct Syntax:
     ) -> Int:
         if self.error != "":
             return 0
-        if len(self.nodes) >= 65:
-            self.fail(position, "expression exceeds 64 AST nodes")
+        if len(self.nodes) > MAX_AST_NODES:  # Index zero is the sentinel.
+            self.fail(position, "expression exceeds " + String(MAX_AST_NODES) + " AST nodes")
             return 0
         var depth = 0
         if kind != Kind.LITERAL:

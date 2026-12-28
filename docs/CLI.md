@@ -239,6 +239,11 @@ computes the mean. The separate `sqrt` call stays outside that plan.
 The inspector stops at the first match on each branch and doesn't search
 inside verb combinators such as `rank`. Use plain `:explain` for source ranges.
 
+A single plan can contain up to 64 stages including the reduction and
+outer verbs. A modifier such as `modifier twice f is f of f` can double
+the number of steps at each use. Beyond the limit Mojj keeps the written
+composition. Smaller expressions inside it may still use their own plans.
+
 To compare the two addition orders, try
 
 ```sh

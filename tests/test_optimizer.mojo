@@ -314,6 +314,16 @@ def check_fold_plans() raises:
     expect_plan["sum atop (square of halve)", _FoldPlan.NONE]()
     expect_plan["sum of square of match", _FoldPlan.NONE]()
     expect_plan["sum of square of sqrt", _FoldPlan.NONE]()
+    # Five applications of f -> f of f of halve give 63 maps. The
+    # reduction fits too. A 64th map leaves no room for the sum.
+    comptime boundary = "modifier more f is f of f of halve\nsum of (halve more more more more more)"
+    comptime full = _Verb[boundary, Expr[boundary].ast.root].fold
+    comptime assert full.input == _FoldPlan.VALUES and len(full.maps) == 63
+    comptime shared = "modifier twice f is f of f\nsum of (halve twice twice twice twice twice twice)"
+    expect_plan[shared, _FoldPlan.NONE]()
+    var data = Noun(List[Float64]([1., -2., 5.]))
+    same(Expr[shared].monad(data), Expr[shared, optimize=False].monad(data))
+
     comptime multiple = "sqrt of mean of square of halve"
     comptime stages = _Verb[multiple, Expr[multiple].ast.root].fold
     comptime assert stages.input == _FoldPlan.VALUES and stages.mean

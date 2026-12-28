@@ -124,6 +124,13 @@ class ExplainTest(unittest.TestCase):
             text=True, capture_output=True, check=True, timeout=60,
         ).stdout
 
+    def test_shared_compositions_bound_plan_expansion(self):
+        boundary = "modifier more f is f of f of halve\nsum of (halve more more more more more)"
+        self.assertEqual(self.folds(boundary).count("Map each value"), 63)
+        for repetitions in [6, 15]:
+            source = "modifier twice f is f of f\nsum of (halve" + " twice" * repetitions + ")"
+            self.assertIn("No mapped reduction", self.folds(source))
+
     def test_fold_candidate_uses_composed_plan(self):
         output = self.folds("sqrt of mean of (times reflex)")
         self.assertIn("No input was evaluated", output)

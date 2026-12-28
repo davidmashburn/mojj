@@ -5,7 +5,7 @@ from std.collections import List
 from ._float64 import _rounded_intermediate, _rounded_product
 from ._recipes import _recipe_call_end
 from ._mapped_numpy_truth import _mapped_truth_kind
-from ._syntax import Kind, Node, Syntax, parse
+from ._syntax import Kind, MAX_AST_NODES, Node, Syntax, parse
 from .core import ScalarOp
 from .nouns import Noun
 from .numpy_unary import _MappedUnaryRegistry, _WordSquare
@@ -97,15 +97,17 @@ def _mapped_numpy_consumer(ast: Syntax, index: Int) -> Bool:
     return consumer.kind in (Kind.NUMPY_SUM, Kind.NUMPY_MEAN) and consumer.a == 0
 
 
-def _fold_stages(ast: Syntax, index: Int, mut stages: List[Int]):
-    # Only whole-result composition is associative here. Rank, atop and all
-    # other nodes stay intact; their inner expressions are not traversed.
+def _fold_stages(ast: Syntax, index: Int, mut stages: List[Int]) -> Bool:
+    # Only whole-result composition is associative here. A modifier such
+    # as "f of f" can share both children and double the expanded length
+    # at each level. Keep an unrolled plan within the source node budget.
+    if len(stages) >= MAX_AST_NODES:
+        return False
     var n = ast.nodes[index]
     if n.kind == Kind.COMPOSE:
-        _fold_stages(ast, n.b, stages)
-        _fold_stages(ast, n.a, stages)
-    else:
-        stages.append(index)
+        return _fold_stages(ast, n.b, stages) and _fold_stages(ast, n.a, stages)
+    stages.append(index)
+    return True
 
 
 def _fold_plan(ast: Syntax, index: Int) -> _FoldPlan:
@@ -113,7 +115,8 @@ def _fold_plan(ast: Syntax, index: Int) -> _FoldPlan:
     if ast.error != "" or ast.nodes[index].kind != Kind.COMPOSE:
         return none^
     var stages = List[Int]()
-    _fold_stages(ast, index, stages)
+    if not _fold_stages(ast, index, stages):
+        return none^
 
     var input = _FoldPlan.VALUES
     var first = 0
