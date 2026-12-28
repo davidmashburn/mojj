@@ -178,7 +178,7 @@ class CompiledTrials(unittest.TestCase):
             with self.subTest(flags=flags), \
                  patch.object(compiled, "HERE", self.path.parent), \
                  patch.object(compiled, "ROOT", self.path.parent), \
-                 patch.object(compiled.subprocess, "run"), \
+                 patch.object(compiled, "trial_classifier", return_value="parser"), \
                  patch.object(compiled, "classify", return_value=False), \
                  patch.object(compiled, "program", wraps=compiled.program) as program, \
                  patch.object(compiled.subprocess, "check_output", return_value=(

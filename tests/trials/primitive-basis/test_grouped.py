@@ -40,14 +40,14 @@ class GroupedTrials(unittest.TestCase):
             with patch.object(grouped, "HERE", path.parent), self.assertRaisesRegex(ValueError, ":2:"):
                 grouped.main(path, "parser")
 
-    def test_build_classifier_once_and_clean_up(self):
-        with patch.object(run_mojj.subprocess, "run") as build, \
+    def test_share_classifier_across_files(self):
+        with patch.object(run_mojj, "trial_classifier", return_value=Path("cached")) as build, \
              patch.object(run_mojj, "run_mojj", return_value=0) as run:
             self.assertEqual(run_mojj.main(["--grouped", "one.mojj", "two.mojj"]), 0)
         build.assert_called_once()
         first, second = run.call_args_list
         self.assertEqual(first.args[2], second.args[2])
-        self.assertFalse(first.args[2].parent.exists())
+        self.assertEqual(first.args[2], Path("cached"))
 
 
 if __name__ == "__main__":

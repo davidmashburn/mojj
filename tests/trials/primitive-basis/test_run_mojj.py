@@ -12,6 +12,61 @@ from unittest.mock import call, patch
 import run_mojj as runner
 
 
+class ClassifierCache(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        here = self.root / "trials"
+        for name in ("pixi.toml", "pixi.lock", "trials/classify.mojo", "src/mojj/_syntax.mojo"):
+            source = self.root / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(name)
+        roots = patch.multiple(runner, ROOT=self.root, HERE=here)
+        roots.start()
+        self.addCleanup(roots.stop)
+
+    def build(self, command, **kwargs):
+        self.assertEqual(kwargs["cwd"], self.root)
+        self.assertTrue(kwargs["check"])
+        self.assertEqual(command[-3], "trials/classify.mojo")
+        Path(command[-1]).write_bytes(b"classifier")
+
+    def test_reuse_until_entry_grammar_or_environment_changes(self):
+        with patch("subprocess.run", side_effect=self.build) as compiler:
+            binary = runner.trial_classifier()
+            self.assertEqual(binary.read_bytes(), b"classifier")
+            self.assertEqual(binary.parent, self.root / "build/trial-classifier")
+            self.assertEqual(runner.trial_classifier(), binary)
+            compiler.assert_called_once()
+            for name in ("trials/classify.mojo", "src/mojj/_syntax.mojo", "pixi.toml", "pixi.lock"):
+                (self.root / name).write_text("updated")
+                changed = runner.trial_classifier()
+                self.assertNotEqual(changed, binary)
+                binary = changed
+            self.assertEqual(compiler.call_count, 5)
+
+    def test_failed_build_never_publishes_partial_output(self):
+        def fail(command, **kwargs):
+            self.build(command, **kwargs)
+            raise subprocess.CalledProcessError(1, command)
+
+        with patch("subprocess.run", side_effect=fail), self.assertRaises(subprocess.CalledProcessError):
+            runner.trial_classifier()
+        self.assertEqual(list((self.root / "build/trial-classifier").iterdir()), [])
+        with patch("subprocess.run", side_effect=self.build):
+            self.assertEqual(runner.trial_classifier().read_bytes(), b"classifier")
+
+    def test_read_only_checkout_uses_user_cache(self):
+        with patch("os.access", return_value=False), \
+             patch.dict(os.environ, XDG_CACHE_HOME=str(self.root / "user")), \
+             patch("subprocess.run", side_effect=self.build) as compiler:
+            binary = runner.trial_classifier()
+            self.assertEqual(binary.parent, self.root / "user/mojj/trial-classifier")
+            self.assertEqual(runner.trial_classifier(), binary)
+            compiler.assert_called_once()
+
+
 class TrialSelection(unittest.TestCase):
     def test_all_files_and_boolean_once(self):
         paths, boolean = runner.select([])

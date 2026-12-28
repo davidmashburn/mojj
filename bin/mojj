@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """Evaluate or explain Mojj sentences using the pinned Mojo toolchain."""
 import argparse
-import errno
-import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
-import tempfile
 from importlib.util import find_spec
 from pathlib import Path
 from textwrap import indent
 
+from mojj_build import cached_parser
 from mojj_modules import Binding, BindingKind, Definition, Modules, may_be_verb
 from mojj_prompt import expand_verbs, with_modifiers
 from mojj_worklist import ASSIGN, REFERENCE, VISIT, lower_visit
@@ -332,33 +330,7 @@ def interact(proc, source, modules, scope=None, imported=False):
 
 
 def explain_parser():
-    # Hash the source and pinned environment so a changed grammar or toolchain
-    # can never use a binary from an earlier version of this checkout.
-    digest = hashlib.sha256(os.uname().machine.encode())
-    inputs = [ROOT / "pixi.toml", ROOT / "pixi.lock", ROOT / "bin/explain.mojo"]
-    for source in inputs + sorted((ROOT / "src").rglob("*.mojo")):
-        digest.update(str(source.relative_to(ROOT)).encode() + b"\0")
-        digest.update(hashlib.sha256(source.read_bytes()).digest())
-    cache = ROOT / "build" / "explain-parser"
-    try:
-        cache.mkdir(parents=True, exist_ok=True)
-        if not os.access(cache, os.W_OK):
-            raise PermissionError(errno.EACCES, "cache is read-only")
-    except OSError as exc:
-        if exc.errno not in (errno.EROFS, errno.EACCES):
-            raise
-        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "mojj" / "explain-parser"
-        cache.mkdir(parents=True, exist_ok=True)
-        digest.update(os.fsencode(ROOT))
-    binary = cache / digest.hexdigest()
-    if not binary.exists():
-        # Publish only a complete build, even when two editor windows start together.
-        with tempfile.TemporaryDirectory(dir=cache) as staging:
-            output = Path(staging) / "parser"
-            subprocess.run(["pixi", "run", "mojo", "build", "-I", "src", "bin/explain.mojo",
-                            "-o", str(output)], cwd=ROOT, check=True, stdout=sys.stderr)
-            output.replace(binary)
-    return binary
+    return cached_parser(ROOT, ROOT / "bin/explain.mojo", "explain-parser")
 
 
 def run_explanation(phrase, *options):

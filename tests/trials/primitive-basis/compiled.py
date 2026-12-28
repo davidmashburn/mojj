@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from run_mojj import HERE, ROOT, check_derived_file, partition, select
+from run_mojj import HERE, ROOT, check_derived_file, partition, select, trial_classifier
 
 sys.path.insert(0, str(ROOT / "bin"))
 from mojj_prompt import expand_verbs
@@ -158,10 +158,7 @@ def main(argv):
     if not paths or any(p.parent != HERE or p.suffix != ".mojj" for p in paths):
         raise ValueError("expected primitive-basis .mojj files")
     with TemporaryDirectory() as tmp:
-        binary = Path(tmp) / "classify"
-        subprocess.run(["mojo", "build", "-I", "src", HERE / "classify.mojo",
-                        "-o", binary], cwd=ROOT, check=True)
-        is_verb = functools.cache(functools.partial(classify, binary))
+        is_verb = functools.cache(functools.partial(classify, trial_classifier()))
         lines = sum(len(path.read_text().splitlines()) for path in paths)
         count = (lines + TARGET_LINES - 1) // TARGET_LINES
         groups = partition(paths, max(1, min(len(paths), count)))

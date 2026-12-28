@@ -110,6 +110,10 @@ scope, assignment and display code, with up to 24 statements per cell to
 reduce repeated compilation. The runtime parser predicts which assignments
 introduce verbs for expanding later sentences. Each cell checks the order
 and number of statement and verb markers against the compiled assignments.
+The grouped and compiled runners reuse the [classifier](classify.mojo)
+binary in `build/trial-classifier`. The cache key includes the machine
+architecture, classifier source, library sources and Pixi manifest and lockfile.
+A read-only checkout uses the per-user cache instead.
 
 The grouped driver accepts the same one-line trial subset as [compiled.py](compiled.py).
 It stops at the first error in each file. Use `test-primitive-basis-mojj` to

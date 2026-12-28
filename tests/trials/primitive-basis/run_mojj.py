@@ -17,7 +17,6 @@ import signal
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -210,11 +209,16 @@ def main(argv: list[str]) -> int:
         return 2
     if not grouped:
         return run_all(paths, check_boolean, seconds)
-    with TemporaryDirectory() as tmp:
-        classifier = Path(tmp) / "classify"
-        subprocess.run(["mojo", "build", "-I", "src", HERE / "classify.mojo",
-                        "-o", classifier], cwd=ROOT, check=True)
-        return run_all(paths, check_boolean, seconds, classifier)
+    return run_all(paths, check_boolean, seconds, trial_classifier())
+
+
+def trial_classifier() -> Path:
+    sys.path.insert(0, str(MOJJ.parent))
+    try:
+        from mojj_build import cached_parser
+    finally:
+        sys.path.pop(0)
+    return cached_parser(ROOT, HERE / "classify.mojo", "trial-classifier")
 
 
 def run_all(paths, check_boolean, seconds, classifier=None):
