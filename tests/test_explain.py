@@ -110,6 +110,25 @@ class ExplainTest(unittest.TestCase):
         for source in [f"({phrase}) y", f"x ({swapped}) y", f"x ({phrase} of plus) y"]:
             self.assertEqual(self.recipes(source), "No checked phrases found in compositions or calls.\n", source)
 
+    def test_recipe_lookup_for_copy(self):
+        phrase = ("((plus insert of ((plus insert prefix) (less_equal table) "
+                  "(iota of (plus insert)))) of left) gather right")
+        expected = (
+            f"copy can evaluate\n  {phrase}\n"
+            "  One nonnegative Int64 count per leading item of a nonscalar right argument.\n"
+            "  No input was evaluated.\n"
+        )
+        for source in ["copy", phrase, f"x ({phrase}) y", "x copy y"]:
+            result = subprocess.run(
+                [CLI, "explain", "--recipe", source],
+                text=True, capture_output=True, check=True, timeout=60,
+            )
+            self.assertEqual(result.stdout, expected, source)
+        self.assertEqual(self.recipes(f"x (increment of ({phrase})) y"), expected)
+        for other in [phrase.replace("prefix", "suffix"), phrase.replace("less_equal", "less")]:
+            self.assertEqual(self.recipes(f"x ({other}) y"),
+                             "No checked phrases found in compositions or calls.\n")
+
     def test_recipe_lookup_for_flat_take(self):
         phrase = "right gather (ravel of left)"
         name = "numpy.take"

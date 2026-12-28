@@ -10,12 +10,13 @@ from mojj._recipes import _MAX_RECIPE_STAGES, _recipe_stages, _RECIPES, _first_w
 from mojj._session import Session
 from mojj._optimizer import _Syntax, _lower
 from mojj._syntax import Kind, parse
-from mojj.strings import _Verb, _insertion_input, _panel_input
+from mojj.strings import _Verb, _copy_input, _insertion_input, _panel_input
 from test_reference_expr import compare, compare_session, compare_session_error, same
 from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
 comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
+comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
@@ -174,7 +175,7 @@ def check_prefixes() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 14
+    comptime assert len(_RECIPES) == 15
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -476,7 +477,59 @@ def check_flat_take() raises:
     compare_error[FLAT_TAKE, True](jj.Noun(List[Int]([0, 1, 2, 3])), short)
 
 
+def check_copy() raises:
+    comptime root = jj.Expr[COPY_ITEMS].ast.root
+    comptime assert _RECIPES[14].phrase == COPY_ITEMS
+    comptime assert _Verb[COPY_ITEMS, root].dyadic_recipe == 14
+    comptime assert _Verb[COPY_ITEMS, root].recipe == -1
+    comptime assert _Verb[COPY_ITEMS, root, False, False].dyadic_recipe == -1
+    for other in [
+        String(COPY_ITEMS).replace("prefix", "suffix"),
+        String(COPY_ITEMS).replace("less_equal", "less"),
+        String(COPY_ITEMS).replace("plus insert prefix", "times insert prefix"),
+        String(COPY_ITEMS).replace("of left", "of right"),
+    ]:
+        var ast = parse(other)
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1)
+    var x = jj.Noun(List[Int]([2, 0, 1]))
+    var y = jj.Noun(List[Int]([10, 20, 30]))
+    assert_equal(_copy_input(x, y), True)
+    compare_dyad[COPY_ITEMS](x, y)
+    compare_dyad[COPY_ITEMS](x, jj.Noun(List[Bool]([True, False, True])))
+    compare_dyad[COPY_ITEMS](x, jj.Noun(List[Float64]([-0.0, 1.0, 2.0])).with_shape([3, 1, 1]))
+    var empty = jj.Noun(List[Int]())
+    compare_dyad[COPY_ITEMS](empty, empty)
+    compare_dyad[COPY_ITEMS](jj.Noun(List[Int]([0, 0, 0])), y)
+    compare_dyad[COPY_ITEMS](jj.Noun(List[Int]([2])), jj.Noun(List[Int]([42])))
+    var no_columns = jj.Noun(List[Int]()).with_shape([1, 0])
+    var huge = jj.Noun(List[Int]([Int.MAX // 8 + 1]))
+    # Copy could return a huge leading extent with zero atoms. The
+    # reference first needs an Int64 site vector that cannot fit.
+    assert_equal(_copy_input(huge, no_columns), False)
+    compare_error[COPY_ITEMS, True](huge, no_columns)
+    compare_dyad[COPY_ITEMS](jj.Noun(2), y)
+    compare_dyad[COPY_ITEMS](jj.Noun(List[Float64]([0.5, 0.5])), jj.Noun(List[Int]([10, 20])))
+    compare_error[COPY_ITEMS, True](jj.Noun(List[Int]([1, 1])), jj.Noun(7))
+    assert_equal(_copy_input(x, jj.Noun(4)), False)
+    assert_equal(_copy_input(x.with_shape([1, 3]), y), False)
+    var malformed = x.copy()
+    malformed.bool_values.append(True)
+    assert_equal(_copy_input(malformed, y), False)
+    assert_equal(_copy_input(x, malformed), False)
+    for outside in [
+        jj.Noun(1), jj.Noun(List[Int]([1, 0])), jj.Noun(List[Int]([-1, 2, 0])),
+        jj.Noun(List[Bool]([True, False, True])), jj.Noun(List[Float64]([1.0, 0.0, 1.0])),
+        jj.Noun(List[Int]([Int.MAX, 0, 0])), jj.Noun(List[Int]([Int.MAX // 16, 0, 0])),
+    ]:
+        assert_equal(_copy_input(outside, y), False)
+    compare_dyad[COPY_ITEMS](jj.Noun(List[Int]([1, 0])), y)
+    compare_dyad[COPY_ITEMS](jj.Noun(List[Int]([-1, 2, 0])), y)
+    compare_error[COPY_ITEMS, True](jj.Noun(List[Int]([0, 0, 0, 1])), y)
+
+
 def main() raises:
+    check_copy()
     check_flat_take()
     check_maximum()
     check_insertion()

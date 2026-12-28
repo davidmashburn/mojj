@@ -227,6 +227,14 @@ stage behavior. Each native substitution still needs its own evidence.
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
 
+The [copy recipe](../tests/trials/primitive-basis/copy-gather.md) turns
+counts into source positions. For counts `2 0 1`, the inclusive sums are
+`2 2 3`. At output positions `0 1 2`, the numbers of runs already finished
+are `0 0 2`. Gather those rows. With one nonnegative Int64 count per leading
+item and representable intermediate sizes, native `copy` can emit the rows
+directly. The [proof](../tests/trials/lean-rewrite-checks/CopySites.lean)
+relates the computed positions to the loop over rows and repetitions.
+
 The maximum recipe negates both arguments, picks the minimum and
 negates the result. Giving the two projections names makes their roles clear.
 

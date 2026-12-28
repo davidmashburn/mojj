@@ -1,6 +1,7 @@
 """Compile literal J phrases into the same typed verbs used by Mojo callers."""
 from std.collections import List
 from std.math import isfinite, isnan
+from std.sys import size_of
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _Syntax, _is_sum_product, _is_sum, _is_pair_mean, _suffix_sum,
@@ -30,7 +31,7 @@ from .numpy_unary import UnaryRegistry
 from ._scientific_names import scientific_name
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
-from ._noun_storage import _validate_int64
+from ._noun_storage import _validate_int64, _validate_owned
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
 from .modifiers import BondVerbs, Reflex, Repeat
@@ -64,6 +65,26 @@ def _insertion_input(x: Noun, y: Noun) -> Bool:
         if x.int_values[i] < x.int_values[i - 1]:
             return False
     return True
+
+
+def _copy_input(x: Noun, y: Noun) -> Bool:
+    if not x.is_vector() or not x.is_int() or y.is_scalar():
+        return False
+    try:
+        _validate_int64(x)
+        _validate_owned(y)
+        if x.length() != y.axis_length(0):
+            return False
+    except:
+        return False
+    # Keep the written prefix sums, sites and comparison table representable.
+    comptime capacity = Int.MAX // size_of[Int]()
+    var total = 0
+    for count in x.int_values:
+        if count < 0 or count > capacity - total:
+            return False
+        total += count
+    return total == 0 or x.length() <= capacity // total
 
 
 def _panel_input(y: Noun, cumulative: Bool) -> Bool:
@@ -448,6 +469,13 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 if _insertion_input(x, y):
                     return NumpyVerb[target].dyad(x, y)
+            elif target == Kind.TALLY:
+                comptime assert entry.word == "copy"
+                if _copy_input(x, y):
+                    try:
+                        return Tally.dyad(x, y)
+                    except:
+                        pass
             elif target == Kind.NUMPY_TAKE:
                 if y.is_int():
                     # Gather also accepts Boolean and some floating controls.

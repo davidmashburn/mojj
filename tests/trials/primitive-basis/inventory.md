@@ -81,7 +81,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `mean` | MD | derived | Fork `(+/ % #)`; documented in [SYNTAX](../../../docs/SYNTAX.md). |
 | `dot` | D | derived | `+/ . *` contraction of last/first axes. |
 | `tally` | M | trial-linked | Monad leading count — [tally.mojj](tally.mojj), [reverse-1d.mojj](reverse-1d.mojj); needs capability outside SPUC — [shape-lower-bound.md](shape-lower-bound.md). |
-| `copy` | D | trial-linked | Replication or filtering — [copy-scalar.mojj](copy-scalar.mojj). |
+| `copy` | D | trial-linked | Replication or filtering — [copy-gather.mojj](copy-gather.mojj), [copy-scalar.mojj](copy-scalar.mojj). |
 
 ## Modifiers and composition
 

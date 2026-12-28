@@ -218,6 +218,8 @@ and states its input domain.
 
 ## From indices to algorithms
 
+* [Copy by counts](copy-gather.md) finds the source row for every output
+  position by counting how many runs have ended.
 * [Flat take](flat-take.md) picks individual atoms by gathering from a
   raveled array. The shape of the indices determines the result shape.
 * [Suffixes](suffix.md) keep a window. [Outfixes](outfix.md) keep its

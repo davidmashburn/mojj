@@ -9,6 +9,7 @@ comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table)
 
 
 def check(counts: List[Int], source: Noun) raises:
+    var reference = Expr[COPY_ITEMS, optimize=False].dyad(Noun(counts.copy()), source)
     var actual = Expr[COPY_ITEMS].dyad(Noun(counts.copy()), source)
     var native = Expr["copy"].dyad(Noun(counts.copy()), source)
     var dims = source.dims()
@@ -19,7 +20,7 @@ def check(counts: List[Int], source: Noun) raises:
     var width = 1
     for axis in range(1, len(dims)):
         width *= dims[axis]
-    for output in [actual^, native^]:
+    for output in [reference^, actual^, native^]:
         assert_true(output.dtype == source.dtype)
         assert_equal(output.dims(), dims)
         assert_equal(output.length(), total * width)
@@ -40,7 +41,10 @@ def check(counts: List[Int], source: Noun) raises:
 
 def check_outside_domain(counts: List[Int], rows: List[Int], expected: Int, diagnostic: String) raises:
     var source = Noun(rows.copy())
+    var reference = Expr[COPY_ITEMS, optimize=False].dyad(Noun(counts.copy()), source)
     var actual = Expr[COPY_ITEMS].dyad(Noun(counts.copy()), source)
+    assert_equal(reference.dims(), List[Int]([1]))
+    assert_equal(reference.int_values, List[Int]([expected]))
     assert_equal(actual.dims(), List[Int]([1]))
     assert_equal(actual.int_values, List[Int]([expected]))
     try:
