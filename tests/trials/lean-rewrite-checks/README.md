@@ -236,3 +236,23 @@ root, run both compiler modes.
 pixi run mojo run -I src tests/numpy/ptp/replay.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/numpy/ptp/replay.mojo
 ```
+
+## Neighboring samples
+
+Run `lean Panels.lean` from this directory. [Panels.lean](Panels.lean)
+models the [two area phrases](../primitive-basis/sampled.md) on one
+finite Float64 vector. It proves that pairing each sample with its
+predecessor gives the same panel sequence as zipping behead and curtail,
+then adding and halving. The total can pass that sequence to any shared
+consumer, here the contiguous pairwise sum with positive zero for an
+empty result. The running integral instead fuses each panel with the
+next left-to-right addition. Its first result keeps the panel's own
+sign of zero. This proof requires a nonempty input for the running
+integral because the kernel rejects an empty one.
+
+Two arithmetic assumptions apply only to the sum of adjacent finite
+inputs, which may itself overflow. Multiplication by one preserves the
+rounded sum, and division by two agrees with multiplication by one half.
+The model leaves these machine operations, the concrete pairwise tree,
+array validation and compiler dispatch to the
+[native checks](../../test_recipes.mojo).
