@@ -393,3 +393,27 @@ It does not measure compilation, unsorted inputs or other dtypes.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/insertion.mojo
 ```
+
+## Maximum from minimum
+
+The written phrase negates both inputs, takes the minimum, then
+negates the result. The recipe calls `numpy.maximum` once. Each cell
+below is the median of ten paired ratios of written to optimized time
+for a square Float64 result.
+
+| Inputs | 4 × 4 | 32 × 32 | 256 × 256 |
+| --- | ---: | ---: | ---: |
+| Two squares | 2.78× | 1.67× | 1.75× |
+| Column and row | 2.75× | 1.39× | 1.24× |
+
+The optimized call was faster in [54 of 60 pairs](maximum.csv).
+Each block switches which implementation runs first. Before timing,
+the harness checks the optimized and native results against the written
+phrase on all 17 input variations. Timings include mutating both inputs
+and consuming the result, and exclude compilation. Concurrent builds
+on the Apple M4 made individual timings noisy, especially for the
+larger broadcast. These are observations for the measured sizes.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/maximum.mojo
+```
