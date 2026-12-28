@@ -327,6 +327,25 @@ to axes. Scalar extension, rank checks, allocation, reduction of the
 [S/K definitions](../primitive-basis/constructive/arrays.sk) and
 execution of compiled code are outside these theorems.
 
+## Appending padded items
+
+[JoinShape](JoinShape.lean) aligns ranks by prepending singleton axes.
+A scalar instead supplies one whole item of the other side's shape.
+Add the leading counts and take the larger extent along each remaining
+axis. Pad each side to that common item shape and concatenate its atoms.
+
+Why can each side use its own row count? The native loop decodes a
+position relative to the start of that side, using the *combined* leading
+extent. [JoinRegion](JoinRegion.lean) proves that the leading digit is
+unchanged over the local range. For every trailing digit the padded take
+and the native decoder either select the same input offset or both use
+fill. Together the models prove equality of the two output lists and that
+their length is the product of the result shape, including zero extents.
+
+These theorems use natural sizes, total source functions, a common atom
+type and the same fill. They leave storage validation, promotion, machine
+overflow and the executable implementations outside the proof.
+
 ## Repeating items and changing axis order
 
 [CopyItems.lean](CopyItems.lean) starts with valid source positions and
