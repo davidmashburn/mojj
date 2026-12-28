@@ -1,0 +1,116 @@
+middleLast is 0 2 1 bind transpose
+integerLane is (numpy.add insert) of (0 bind append) of (plus bind 0)
+sumIntegerMiddle is (integerLane rank 1) of middleLast
+sumLaneFromLeft is (plus insert) of reverse of (0.0 bind append)
+sumFloatMiddle is (sumLaneFromLeft rank 1) of middleLast
+quietNan is abs of (0.0: divide 0.0:)
+rawMeanLane is sumLaneFromLeft divide tally
+meanLaneFromLeft is ((0 bind equal) of tally) gather (rawMeanLane append quietNan)
+meanFloatMiddle is (meanLaneFromLeft rank 1) of middleLast
+sumContiguousMiddle is (numpy.sum rank 1) of middleLast
+meanContiguousMiddle is (numpy.mean rank 1) of middleLast
+argmaxLane is (decrement of tally) minus ((_1 bind gather) of numpy.argsort of reverse)
+argmaxMiddle is (argmaxLane rank 1) of middleLast
+
+source is 2 3 2 reshape 9223372036854775807 _9223372036854775808 1 _1 1 9223372036854775807 9007199254740993 0 9007199254740993 1 _9007199254740993 1
+sumIntegerMiddle source
+numpy.sum axis 1 source
+numpy.sum axis _2 source
+2 2 reshape _9223372036854775807 _2 9007199254740993 2
+
+source is 2 3 2 reshape 1 0 1 1 0 1 0 0 1 0 1 0 equal 1
+sumIntegerMiddle source
+numpy.sum axis 1 source
+2 2 reshape 2 2 2 0
+
+source is 2 0 3 reshape 7
+sumIntegerMiddle source
+numpy.sum axis 1 source
+2 3 reshape (2 minus 2)
+
+source is 2 0 3 reshape 0 equal 0
+sumIntegerMiddle source
+numpy.sum axis 1 source
+2 3 reshape (2 minus 2)
+
+source is 1 9 2 reshape 1.0e16 4.0 1.0 8.0 _1.0e16 16.0 1.0 32.0 1.0 64.0 1.0 128.0 1.0 256.0 1.0 512.0 1.0 1024.0
+sumFloatMiddle source
+numpy.sum axis 1 source
+numpy.sum axis _2 source
+1 2 reshape 6.0 2044.0
+
+source is 1 9 2 reshape 1.0e16 4.0 1.0 8.0 _1.0e16 16.0 1.0 32.0 1.0 64.0 1.0 128.0 1.0 256.0 1.0 512.0 1.0 1024.0
+meanFloatMiddle source
+numpy.mean axis 1 source
+numpy.mean axis _2 source
+(1 2 reshape 6.0 2044.0) divide 9
+
+source is 2 3 2 reshape _0.0
+sumFloatMiddle source
+numpy.sum axis 1 source
+meanFloatMiddle source
+numpy.mean axis 1 source
+2 2 reshape 0.0
+
+source is 2 0 3 reshape 0.0
+sumFloatMiddle source
+numpy.sum axis 1 source
+2 3 reshape 0.0
+
+source is 2 0 3 reshape 0.0
+meanFloatMiddle source
+numpy.mean axis 1 source
+2 3 reshape quietNan 0
+
+source is 0 3 2 reshape 0.0
+sumFloatMiddle source
+numpy.sum axis 1 source
+meanFloatMiddle source
+numpy.mean axis 1 source
+
+source is 2 3 0 reshape 0.0
+sumFloatMiddle source
+numpy.sum axis 1 source
+meanFloatMiddle source
+numpy.mean axis 1 source
+
+source is 1 9 1 reshape 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+sumContiguousMiddle source
+numpy.sum axis 1 source
+1 1 reshape 5.0
+
+source is 1 9 1 reshape 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+meanContiguousMiddle source
+numpy.mean axis 1 source
+(1 1 reshape 5.0) divide 9
+
+source is 2 3 2 reshape 9223372036854775807 _9223372036854775808 1 _1 1 9223372036854775807 9007199254740993 0 9007199254740993 1 _9007199254740993 1
+argmaxMiddle source
+numpy.argmax axis 1 source
+numpy.argmax axis _2 source
+2 2 reshape 0 2 0 1
+
+source is 2 3 2 reshape 1 0 1 1 0 1 0 0 1 0 1 0 equal 1
+argmaxMiddle source
+numpy.argmax axis 1 source
+2 2 reshape (0 plus 0 1 1 0)
+
+source is 2 3 2 reshape 4.0 _0.0 4.0 0.0 3.0 _0.0 1.0 9.0 2.0 9.0 2.0 8.0
+argmaxMiddle source
+numpy.argmax axis 1 source
+2 2 reshape (0 plus 0 0 1 0)
+
+source is 1 4 2 reshape (_1.0 0.0 1.0 0.0 numpy.divide 0.0)
+argmaxMiddle source
+numpy.argmax axis 1 source
+1 2 reshape (0 plus 1 0)
+
+source is 0 3 2 reshape 0.0
+argmaxMiddle source
+numpy.argmax axis 1 source
+0 2 reshape (2 minus 2)
+
+source is 2 3 0 reshape 0.0
+argmaxMiddle source
+numpy.argmax axis 1 source
+2 0 reshape (2 minus 2)

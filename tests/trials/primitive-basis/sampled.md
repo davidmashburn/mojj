@@ -53,6 +53,28 @@ addition starts with the first panel and has no positive-zero seed.
 `_0.0 _0.0` therefore has cumulative area `_0.0`, although its total
 area is `0.0`.
 
+## Coordinate lists and initial values
+
+[The typed trial](sampled-list.mojo) wraps each list as a Float64 vector.
+For uniform sampling the width is the scalar `dx`. With a coordinate
+list, `behead minus curtail` gives the signed width of each interval.
+Repeated coordinates give zero width. Decreasing coordinates give
+negative width.
+
+```mojj
+panels is halve of (left times ((behead plus curtail) of right))
+area is numpy.sum of panels
+areas is numpy.cumsum of panels
+```
+
+The trial passes widths on the left and samples on the right. Multiplying
+before halving preserves the written rounding order. An initial zero is
+prepended to the cumulative result. Adding it into the running sum could
+change the sign of a zero panel. The harness checks both signs of the
+initial zero, 127 to 129 panels, and the list API's own rejection of
+empty cumulative input, a coordinate count mismatch or a nonzero initial
+value. These checks leave validation in the list API.
+
 ## Center the interior and use one-sided edges
 
 ```text
@@ -85,6 +107,7 @@ intermediate vectors.
 ## Rerun the comparisons
 
 ```sh
+pixi run mojo run -I src -I tests tests/trials/primitive-basis/sampled-list.mojo
 pixi run test-primitive-basis-compiled --exact --reference tests/trials/primitive-basis/sampled.mojj
 pixi run test-primitive-basis-grouped tests/trials/primitive-basis/sampled.mojj
 ```
