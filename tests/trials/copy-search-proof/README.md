@@ -86,3 +86,20 @@ The reported axioms were limited to `propext`, `Quot.sound` and
 `Classical.choice`. The separate Mojo 1.1.0 sweep matched 439 acceptances
 and 849 rejections, plus five anchors, 19 boundary comparisons, five rank
 comparisons, map preflight, insertion and substitution controls.
+
+## Count the rows below a key
+
+[Insertion.lean](Insertion.lean) reuses the search loop for
+[default insertion indices](../primitive-basis/insertion.md).
+Fix one key. If the rows smaller than the key form a prefix,
+`search_eq_count` proves that the left insertion point equals the
+right fold of their Boolean indicators promoted to natural numbers.
+The column can be empty, entirely true, or entirely false. A true
+row becomes endpoint zero and a false row becomes one, so the loop's
+test against zero advances exactly on the true rows.
+
+`count_le` bounds every suffix sum by the suffix length. Consequently
+the construction fits when the row count fits in signed Int64. This
+model assumes the comparator produces the stated partition. It does
+not check sorting, Float64 operations, table layout, allocation,
+or the parser. Run `sh check.sh` here to check it with the copy proofs.

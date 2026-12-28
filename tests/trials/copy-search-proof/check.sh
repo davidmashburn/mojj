@@ -11,3 +11,4 @@ export LEAN_PATH="$work"
 "$lean" -DwarningAsError=true -o "$work/CopySearch.olean" CopySearch.lean
 "$lean" -DwarningAsError=true -o "$work/CopyLookup.olean" CopyLookup.lean
 "$lean" -DwarningAsError=true CopyInt64.lean
+"$lean" -DwarningAsError=true Insertion.lean
