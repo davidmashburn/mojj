@@ -366,3 +366,30 @@ exclude compilation. For the error and fallback cases, see the
 [recipe tests](../../test_recipes.mojo).
 
 Use the build command above and run `"$work/recipes" --panels`.
+
+## Left insertion
+
+For sorted Int64 rows and a vector of keys, the written phrase counts
+the rows strictly below each key. The optimized call checks ascending
+order once, then uses binary search. The scan is included in the timings.
+
+| Rows | Keys | Median written / optimized |
+| ---: | ---: | ---: |
+| 8 | 8 | 107× |
+| 128 | 1 | 282× |
+| 128 | 8 | 709× |
+| 128 | 128 | 1,569× |
+
+All [40 paired blocks](insertion.csv) favored the optimized call. Each
+row value occurs twice. The first key changes on each call, and every
+timed input is checked for exact agreement before measurement. Blocks
+alternate which version runs first. These are medians of ten paired
+ratios per size, from one process on an Apple M4 with macOS 27.3 and
+Mojo 1.1.0 (8189361e) during concurrent builds. Short optimized blocks
+took as little as tens of microseconds, so timer granularity and
+scheduling can move the ratios. This measures warm evaluation only.
+It does not measure compilation, unsorted inputs or other dtypes.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/insertion.mojo
+```
