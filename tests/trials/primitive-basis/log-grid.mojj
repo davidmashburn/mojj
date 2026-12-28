@@ -1,0 +1,114 @@
+binaryAtMost is (2.0 power ((iota 2098) minus 1074.0)) bind less_equal
+decimalAtMost is (10.0 power iota 23) bind less_equal
+log2Grid is ((plus insert of binaryAtMost) minus 1075.0:) rank 0
+log10Grid is ((plus insert of decimalAtMost) minus 1.0:) rank 0
+
+leastStep is 0.0 numpy.nextafter 1.0
+
+# Every finite binary power, including all power-of-two subnormals.
+source is 2.0 power ((iota 2098) minus 1074.0)
+and insert 0.0 equal (log2Grid source) minus ((iota 2098) minus 1074.0)
+and insert 0.0 equal (numpy.log2 source) minus ((iota 2098) minus 1074.0)
+1 equal 1
+
+# Every exactly representable nonnegative integer power of ten.
+source is 10.0 power iota 23
+and insert 0.0 equal (log10Grid source) minus (0.0 plus iota 23)
+and insert 0.0 equal (numpy.log10 source) minus (0.0 plus iota 23)
+1 equal 1
+
+source is leastStep
+log2Grid source
+numpy.log2 source
+_1074.0
+
+source is 8.98846567431158e307
+log2Grid source
+numpy.log2 source
+1023.0
+
+source is 1.0
+log2Grid source
+numpy.log2 source
+log10Grid source
+numpy.log10 source
+0.0
+
+source is 1.0e22
+log10Grid source
+numpy.log10 source
+22.0
+
+source is leastStep times 1.0 2.0 4.0 8.0
+log2Grid source
+numpy.log2 source
+_1074.0 _1073.0 _1072.0 _1071.0
+
+source is 2 3 reshape 2.2250738585072014e_308 0.5 1.0 2.0 4503599627370496.0 8.98846567431158e307
+log2Grid source
+numpy.log2 source
+2 3 reshape _1022.0 _1.0 0.0 1.0 52.0 1023.0
+
+source is 2 1 3 reshape 1.0 10.0 100.0 1.0e10 1.0e16 1.0e22
+log10Grid source
+numpy.log10 source
+2 1 3 reshape 0.0 1.0 2.0 10.0 16.0 22.0
+
+source is 0 3 reshape 0.0
+log2Grid source
+numpy.log2 source
+log10Grid source
+numpy.log10 source
+0 3 reshape 0.0
+
+source is 2 0 3 reshape 0.0
+log2Grid source
+numpy.log2 source
+log10Grid source
+numpy.log10 source
+2 0 3 reshape 0.0
+
+# Neighbor probes specify the step function even outside its agreement domain.
+source is leastStep times 0.0 1.0 2.0 3.0 4.0
+log2Grid source
+_1075.0 _1074.0 _1073.0 _1073.0 _1072.0
+
+source is (1.0 numpy.nextafter 0.0) append 1.0 append (1.0 numpy.nextafter 2.0)
+log2Grid source
+0.0 0.0 0.0
+
+source is (10.0 numpy.nextafter 0.0) append 10.0 append (10.0 numpy.nextafter 20.0)
+log10Grid source
+1.0 1.0 1.0
+
+source is (8.98846567431158e307 numpy.nextafter 0.0) append 8.98846567431158e307 append (8.98846567431158e307 numpy.nextafter _)
+log2Grid source
+1023.0 1023.0 1023.0
+
+source is (1.0e22 numpy.nextafter 0.0) append 1.0e22 append (1.0e22 numpy.nextafter _)
+log10Grid source
+22.0 22.0 22.0
+
+# Both nearest neighbors of one differ from the corresponding native log.
+source is (1.0 numpy.nextafter 0.0) append (1.0 numpy.nextafter 2.0)
+(log2Grid unequal numpy.log2) source
+(log10Grid unequal numpy.log10) source
+1 1 equal 1
+
+# Other inputs expose gaps between powers, saturation and special values.
+source is __ _1.0 _0.0 0.0 3.0 _ append (0.0 divide 0.0)
+(log2Grid unequal numpy.log2) source
+(log10Grid unequal numpy.log10) source
+1 1 1 1 1 1 1 equal 1
+
+source is leastStep times 3.0
+(log2Grid unequal numpy.log2) source
+1 equal 1
+
+source is 1.0e23
+log10Grid source
+22.0
+
+source is 1.0e23
+numpy.log10 source
+23.0

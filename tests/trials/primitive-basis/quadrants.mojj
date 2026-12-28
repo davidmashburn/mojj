@@ -1,0 +1,107 @@
+signedOne is 1.0 bind numpy.copysign
+negativeBit is (less bind 0.0) of signedOne
+zero is equal bind 0.0
+bothZero is (zero of left) and (zero of right)
+acute is (_3 bind circle) of ((abs of left) divide ((abs of right) plus bothZero))
+unsignedAngle is ((signedOne of right) times acute) plus (3.141592653589793: times (negativeBit of right))
+quadrants is unsignedAngle numpy.copysign left
+
+leastStep is 0.0 numpy.nextafter 1.0
+stripEdge is 2.0 power _60.0
+smallBearings is _1.0 _0.9999999999999999 _0.5 _0.0 0.0 0.5 0.9999999999999999 1.0 times stripEdge
+
+# The four signed origins distinguish the sign bit of x from x < 0.
+source is _0.0 0.0 _0.0 0.0
+source quadrants 0.0 0.0 _0.0 _0.0
+source numpy.arctan2 0.0 0.0 _0.0 _0.0
+_0.0 0.0 _3.141592653589793 3.141592653589793
+
+source is _0.0 0.0 _0.0 0.0
+source quadrants 2.0 2.0 _2.0 _2.0
+source numpy.arctan2 2.0 2.0 _2.0 _2.0
+_0.0 0.0 _3.141592653589793 3.141592653589793
+
+source is _2.0 _1.0 1.0 2.0
+source quadrants 0.0
+source numpy.arctan2 0.0
+_1.5707963267948966 _1.5707963267948966 1.5707963267948966 1.5707963267948966
+
+source is _2.0 _1.0 1.0 2.0
+source quadrants _0.0
+source numpy.arctan2 _0.0
+_1.5707963267948966 _1.5707963267948966 1.5707963267948966 1.5707963267948966
+
+# Equal magnitudes supply the interiors of all four quadrants.
+source is 1.0 1.0 _1.0 _1.0
+source quadrants 1.0 _1.0 _1.0 1.0
+source numpy.arctan2 1.0 _1.0 _1.0 1.0
+0.7853981633974483 2.356194490192345 _2.356194490192345 _0.7853981633974483
+
+source is _2.0 _0.5 0.5 2.0
+source quadrants source
+source numpy.arctan2 source
+_2.356194490192345 _2.356194490192345 0.7853981633974483 0.7853981633974483
+
+source is _1.0 1.0 times leastStep
+source quadrants source
+source numpy.arctan2 source
+_2.356194490192345 0.7853981633974483
+
+# The bounded horizontal strip contains continuously varying small angles.
+source is smallBearings
+source quadrants 1.0
+source numpy.arctan2 1.0
+source
+
+source is smallBearings
+source quadrants 2.0
+source numpy.arctan2 2.0
+source divide 2.0
+
+source is smallBearings
+source quadrants 1.0000000000000002
+source numpy.arctan2 1.0000000000000002
+
+source is smallBearings
+source quadrants 1.4142135623730951
+source numpy.arctan2 1.4142135623730951
+
+source is smallBearings
+source quadrants _1.0
+source numpy.arctan2 _1.0
+3.141592653589793 numpy.copysign source
+
+source is smallBearings
+source quadrants _2.0
+source numpy.arctan2 _2.0
+3.141592653589793 numpy.copysign source
+
+# Subnormal y may round to a signed zero when divided by a finite x.
+source is _1.0 1.0 times leastStep
+source quadrants 2.0
+source numpy.arctan2 2.0
+_0.0 0.0
+
+source is _1.0 1.0 times leastStep
+source quadrants 1.5
+source numpy.arctan2 1.5
+source
+
+source is 2 4 reshape smallBearings
+source quadrants (2 4 reshape 1.0 1.25 1.5 2.0 _1.0 _1.25 _1.5 _2.0)
+source numpy.arctan2 (2 4 reshape 1.0 1.25 1.5 2.0 _1.0 _1.25 _1.5 _2.0)
+
+source is _0.0
+source quadrants _2.0 _1.0 _0.0 0.0 1.0 2.0
+source numpy.arctan2 _2.0 _1.0 _0.0 0.0 1.0 2.0
+_3.141592653589793 _3.141592653589793 _3.141592653589793 _0.0 _0.0 _0.0
+
+source is 2 0 3 reshape 0.0
+source quadrants 1.0
+source numpy.arctan2 1.0
+source
+
+source is 0 3 reshape 0.0
+1.0 quadrants source
+1.0 numpy.arctan2 source
+source
