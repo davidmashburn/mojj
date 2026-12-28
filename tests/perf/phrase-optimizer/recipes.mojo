@@ -15,15 +15,19 @@ def invoke[phrase: StringLiteral, optimize: Bool](x: Noun) raises -> Noun:
     return Expr[phrase, optimize=optimize].monad(x)
 
 
-def vary(mut x: Noun, i: Int, slot: Int):
+def vary[finite: Bool](mut x: Noun, i: Int, slot: Int):
+    # Keep the panel benchmarks inside their finite-vector domain.
+    comptime if finite:
+        x.float_values[slot] = Float64(i % 17 - 8) / 11.0
+        return
     # Change both the classifier result and the sigmoid output across calls.
     x.float_values[slot] = -inf[DType.float64]() if i % 2 == 1 else Float64(i % 17) / 11.0
 
 
-def sample[phrase: StringLiteral, optimize: Bool](mut x: Noun, reps: Int, slot: Int) raises -> Float64:
+def sample[phrase: StringLiteral, optimize: Bool, finite: Bool](mut x: Noun, reps: Int, slot: Int) raises -> Float64:
     var start = perf_counter_ns()
     for i in range(reps):
-        vary(x, i, slot)
+        vary[finite](x, i, slot)
         keep(x.float_values.unsafe_ptr())
         var result = invoke[phrase, optimize](x)
         if result.is_scalar() and result.is_bool():
@@ -41,7 +45,7 @@ def sample[phrase: StringLiteral, optimize: Bool](mut x: Noun, reps: Int, slot: 
     return Float64(perf_counter_ns() - start) / Float64(reps)
 
 
-def run[phrase: StringLiteral](
+def run[phrase: StringLiteral, finite: Bool = False](
     name: String, n: Int, fill: Optional[Float64] = None, *, minimum_reps: Int = 16,
 ) raises:
     # Vary only the last atom on uniform inputs so any/all must visit every atom.
@@ -51,29 +55,33 @@ def run[phrase: StringLiteral](
         values.append(fill.value() if fill else Float64(i % 53 - 26) / 11.0)
     var x = Noun.from_owned_float64(values^)
     for i in range(34):
-        vary(x, i, slot)
+        vary[finite](x, i, slot)
         same(invoke[phrase, True](x), invoke[phrase, False](x))
     var reps = max(minimum_reps, 262144 // n)
     for block in range(10):
         var written: Float64
         var compiled: Float64
         if block % 2 == 0:
-            written = sample[phrase, False](x, reps, slot)
-            compiled = sample[phrase, True](x, reps, slot)
+            written = sample[phrase, False, finite](x, reps, slot)
+            compiled = sample[phrase, True, finite](x, reps, slot)
         else:
-            compiled = sample[phrase, True](x, reps, slot)
-            written = sample[phrase, False](x, reps, slot)
+            compiled = sample[phrase, True, finite](x, reps, slot)
+            written = sample[phrase, False, finite](x, reps, slot)
         print(name, n, block, reps, written, compiled, sep=",")
 
 
 def main() raises:
     var args = argv()
     var reductions = len(args) == 2 and args[1] == "--reductions"
-    if len(args) > 1 and not reductions:
-        raise Error("usage: recipes [--reductions]")
+    var panels = len(args) == 2 and args[1] == "--panels"
+    if len(args) > 1 and not (reductions or panels):
+        raise Error("usage: recipes [--reductions | --panels]")
     print("case,length,block,reps,written_ns,compiled_ns")
     for n in [16, 1024, 65536]:
-        if reductions:
+        if panels:
+            run["numpy.sum of halve of (behead plus curtail)", True]("area", n)
+            run["numpy.cumsum of halve of (behead plus curtail)", True]("cumulative_area", n)
+        elif reductions:
             comptime any_true = "numpy.logical_not of numpy.all of numpy.logical_not"
             comptime all_true = "numpy.logical_not of numpy.any of numpy.logical_not"
             # Early exits take less than one clock tick for a small batch.

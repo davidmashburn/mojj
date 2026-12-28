@@ -343,3 +343,26 @@ pixi run mojo build --fp-mode contract=off -I src -I tests \
   tests/perf/phrase-optimizer/recipes.mojo -o "$work/recipes"
 "$work/recipes" --reductions
 ```
+
+## Adjacent panel areas
+
+The written fork adds each sample to its predecessor, then halves
+the sums. The compiler recognizes both consumers. Here are the median
+ratios of written time to optimized time in [ten paired blocks per
+cell](panels.csv), including the finite-input scan.
+
+| Consumer | 16 samples | 1,024 samples | 65,536 samples |
+| --- | ---: | ---: | ---: |
+| Total area | 12.84× | 52.25× | 58.35× |
+| Cumulative area | 9.66× | 12.12× | 12.76× |
+
+All 60 pairs favored the native implementation. Each case checks
+34 calls for exact agreement before timing, cycling through 17 finite
+values at one position. The same cycle runs during timing. Each block
+alternates which implementation runs first. These measurements cover
+one process on an Apple M4 with macOS 27.3 and Mojo 1.1.0 (8189361e)
+while other builds were active. The ratios describe these inputs and
+exclude compilation. For the error and fallback cases, see the
+[recipe tests](../../test_recipes.mojo).
+
+Use the build command above and run `"$work/recipes" --panels`.
