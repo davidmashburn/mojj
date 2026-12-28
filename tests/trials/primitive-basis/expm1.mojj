@@ -1,0 +1,92 @@
+halfSquare is (0.5 bind times) of square
+quadratic is right plus halfSquare
+smallExpm1 is quadratic numpy.copysign right
+
+# On the interior of the 2^-28 binade, one output ulp is 2^-80.
+correctionUnits is (8388608.0 bind times) of square of (268435456.0 bind times)
+fraction is right minus floor
+clearRounding is (greater_equal bind 0.125) of numpy.absolute of ((fraction of correctionUnits) minus 0.5:)
+interiorSmall is ((greater_equal bind 4.6566128730773926e_9) and (less_equal bind 6.51925802230835e_9)) of numpy.absolute
+tiny is (less_equal bind 5.551115123125783e_17) of numpy.absolute
+inDomain is tiny or (interiorSmall and clearRounding)
+
+# Affine input data sample intervals; the formula has no answer table.
+grid is (1.25 plus (((iota 257) times 127.0) divide 65536.0)) times 3.725290298461914e_9
+safeGrid is (clearRounding grid) copy grid
+signedGrid is safeGrid append numpy.negative safeGrid
+leastStep is 0.0 numpy.nextafter 1.0
+tinyPositive is leastStep append 2.225073858507201e_308 2.2250738585072014e_308 1.0e_200 1.0e_20 5.551115123125783e_17
+tinyValues is (numpy.negative tinyPositive) append _0.0 0.0 append tinyPositive
+
+source is _0.0
+smallExpm1 source
+numpy.expm1 source
+_0.0
+
+source is 0.0
+smallExpm1 source
+numpy.expm1 source
+0.0
+
+# Every input here rounds back to itself, including subnormals.
+source is tinyValues
+smallExpm1 source
+numpy.expm1 source
+source
+
+# The retained quadratic correction changes every generated input.
+source is signedGrid
+tally source
+386
+
+source is signedGrid
+and insert inDomain source
+and insert (smallExpm1 unequal right) source
+and insert (numpy.expm1 unequal right) source
+1 equal 1
+
+source is signedGrid
+smallExpm1 source
+numpy.expm1 source
+
+# The closed endpoints and both signs lie inside the rounding margin.
+source is _6.51925802230835e_9 _4.6566128730773926e_9 4.6566128730773926e_9 6.51925802230835e_9
+smallExpm1 source
+numpy.expm1 source
+
+source is 2 3 reshape _6.51925802230835e_9 _4.6566128730773926e_9 _0.0 0.0 4.6566128730773926e_9 6.51925802230835e_9
+smallExpm1 source
+numpy.expm1 source
+
+source is 2 2 2 reshape tinyValues
+smallExpm1 source
+numpy.expm1 source
+
+source is 0 3 reshape 0.0
+smallExpm1 source
+numpy.expm1 source
+
+source is 2 0 3 reshape 0.0
+smallExpm1 source
+numpy.expm1 source
+
+# exp(y)-1 loses this nonzero quadratic correction.
+naiveExpm1 is numpy.exp minus 1.0:
+
+source is 4.6566128730773926e_9
+(smallExpm1 unequal naiveExpm1) source
+(numpy.expm1 unequal naiveExpm1) source
+1 equal 1
+
+# An exact half-ulp quadratic correction needs the omitted cubic term.
+source is 4.6575223677791655e_9
+inDomain source
+0 equal 1
+
+source is 4.6575223677791655e_9
+smallExpm1 source
+4.657522378625422e_9
+
+source is 4.6575223677791655e_9
+0.0 unequal 4.657522378625423e_9 minus smallExpm1 source
+1 equal 1
