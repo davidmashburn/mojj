@@ -39,6 +39,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
     _Recipe(Kind.DYAD, "numpy.maximum",
             "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
+    _Recipe(Kind.DYAD, "numpy.take", "right gather (ravel of left)"),
 ])
 
 
@@ -119,7 +120,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL, Kind.LESS,
-        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD,
+        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0

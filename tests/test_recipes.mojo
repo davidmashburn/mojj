@@ -16,6 +16,7 @@ from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
 comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
+comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
@@ -173,7 +174,7 @@ def check_prefixes() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 13
+    comptime assert len(_RECIPES) == 14
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -427,7 +428,56 @@ def check_maximum() raises:
     compare_error[MAXIMUM, True](x, short)
 
 
+def check_flat_take() raises:
+    comptime root = jj.Expr[FLAT_TAKE].ast.root
+    comptime assert _RECIPES[13].phrase == FLAT_TAKE
+    comptime assert _Verb[FLAT_TAKE, root].dyadic_recipe == 13
+    comptime assert _Verb[FLAT_TAKE, root].recipe == -1
+    comptime assert _Verb[FLAT_TAKE, root, False, False].dyadic_recipe == -1
+    for other in [
+        "left gather (ravel of right)", "right gather left",
+        "right gather (reverse of left)", "right gather (ravel of right)",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1)
+    var indices = jj.Noun(List[Int]([-4, -1, 0, 2])).with_shape([2, 2])
+    var nan = bitcast[DType.float64](UInt64(0xfff8000000000042))
+    var signaling = bitcast[DType.float64](UInt64(0x7ff0000000000017))
+    var data = jj.Noun(List[Float64]([-0.0, 1.0, signaling, nan])).with_shape([2, 2])
+    var empty = jj.Noun(List[Int]()).with_shape([0, 2])
+    for x in [
+        data^, jj.Noun(List[Int]([Int.MIN, 5, 7, Int.MAX])),
+        jj.Noun(List[Bool]([True, False, False, True])),
+    ]:
+        compare_dyad[FLAT_TAKE](x, indices)
+        compare_dyad[FLAT_TAKE](x, empty)
+        compare_dyad[FLAT_TAKE](x, jj.Noun(-1))
+        compare_dyad[FLAT_TAKE](x, jj.Noun(List[Bool]([True, False])))
+        compare_dyad[FLAT_TAKE](x, jj.Noun(-1.0))
+        compare_error[FLAT_TAKE, True](x, jj.Noun(0.5))
+        compare_error[FLAT_TAKE, True](x, jj.Noun(List[Int]([0, 4])))
+        compare_error[FLAT_TAKE, True](x, jj.Noun(Int.MIN))
+        compare_error[FLAT_TAKE, True](x, jj.Noun(Int.MAX))
+    compare_dyad[FLAT_TAKE](jj.Noun(-0.0), jj.Noun(List[Int]([-1, 0])))
+    compare_dyad[FLAT_TAKE](empty, empty)
+    compare_error[FLAT_TAKE, True](empty, jj.Noun(0))
+    compare[FLAT_TAKE](jj.Noun(List[Int]([2, 0, 1])))
+    compare_dyad["increment of (right gather (ravel of left))"](indices, indices)
+    # Gather accepts more shapes than NumPy and ravel uses the active
+    # length, even if the source's stored dimensions disagree.
+    var deep = jj.Noun(0).with_shape(List[Int](length=65, fill=1))
+    var wide = jj.Noun(List[Int]()).with_shape([Int.MAX, 0])
+    compare_dyad[FLAT_TAKE](deep, deep)
+    compare_dyad[FLAT_TAKE](wide, wide)
+    var short = indices.copy()
+    _ = short.int_values.pop()
+    compare_dyad[FLAT_TAKE](short, jj.Noun(-1))
+    compare_error[FLAT_TAKE, True](jj.Noun(List[Int]([0, 1, 2, 3])), short)
+
+
 def main() raises:
+    check_flat_take()
     check_maximum()
     check_insertion()
     check_lookup()

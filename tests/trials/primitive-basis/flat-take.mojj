@@ -1,0 +1,46 @@
+flatTake is right gather (ravel of left)
+
+source is 2 3 reshape 10 11 12 20 21 22
+indices is 3 2 3 minus 2
+source flatTake indices
+source numpy.take indices
+11 10 11
+
+source is 2 3 reshape 10 11 12 20 21 22
+indices is 2 3 reshape _6 _1 5 2 _3 1
+source flatTake indices
+source numpy.take indices
+2 3 reshape 10 22 22 12 20 11
+
+source is 2 2 reshape _0.0 0.0 1.0 _2.0
+source flatTake _1
+source numpy.take _1
+_2.0
+
+source is 2 2 reshape _0.0 0.0 1.0 _2.0
+source flatTake 1 0 _4 _3
+source numpy.take 1 0 _4 _3
+0.0 _0.0 _0.0 0.0
+
+source is 2 1 2 reshape (1 1 0 1 equal 1)
+indices is 1 2 2 reshape _2 1 2 3
+source flatTake indices
+source numpy.take indices
+1 2 2 reshape (0 1 0 1 equal 1)
+
+source is 7
+source flatTake _1 0 _1
+source numpy.take _1 0 _1
+7 7 7
+
+source is 0 3 reshape 0.0
+indices is 2 0 3 reshape 2
+source flatTake indices
+source numpy.take indices
+2 0 3 reshape 0.0
+
+source is 1 0 2 reshape (1 equal 1)
+indices is 0 reshape 2
+source flatTake indices
+source numpy.take indices
+0 reshape (1 equal 1)

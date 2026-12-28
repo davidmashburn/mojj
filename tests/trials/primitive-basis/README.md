@@ -218,6 +218,8 @@ and states its input domain.
 
 ## From indices to algorithms
 
+* [Flat take](flat-take.md) picks individual atoms by gathering from a
+  raveled array. The shape of the indices determines the result shape.
 * [Suffixes](suffix.md) keep a window. [Outfixes](outfix.md) keep its
   complement. [Axes](axes.md) determine which cells a verb sees.
 * [Contraction](contraction.md) pairs cells and folds the products.

@@ -110,6 +110,24 @@ class ExplainTest(unittest.TestCase):
         for source in [f"({phrase}) y", f"x ({swapped}) y", f"x ({phrase} of plus) y"]:
             self.assertEqual(self.recipes(source), "No checked phrases found in compositions or calls.\n", source)
 
+    def test_recipe_lookup_for_flat_take(self):
+        phrase = "right gather (ravel of left)"
+        name = "numpy.take"
+        expected = (
+            f"{name} can evaluate\n  {phrase}\n"
+            "  Int64 indices on the right select atoms from the flattened left argument.\n"
+            "  No input was evaluated.\n"
+        )
+        for source in [name, phrase, f"x ({phrase}) y", f"x {name} y"]:
+            result = subprocess.run(
+                [CLI, "explain", "--recipe", source],
+                text=True, capture_output=True, check=True, timeout=60,
+            )
+            self.assertEqual(result.stdout, expected, source)
+        self.assertEqual(self.recipes(f"x (increment of ({phrase})) y"), expected)
+        for source in [f"({phrase}) y", "x (left gather (ravel of right)) y", "x (right gather left) y"]:
+            self.assertEqual(self.recipes(source), "No checked phrases found in compositions or calls.\n", source)
+
     def test_recipe_lookup_for_nested_calls(self):
         for call, phrase in [
             ("numpy.sum halve (behead plus curtail) samples", "numpy.sum of halve of (behead plus curtail)"),

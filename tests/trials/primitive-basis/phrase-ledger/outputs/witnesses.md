@@ -1,15 +1,17 @@
 # Direct dependencies of scientific trial phrases
 
-53 constructions for 46 distinct target arms across 21 trials. The combined dependency graph is acyclic.
+55 constructions for 48 distinct target arms across 23 trials. The combined dependency graph is acyclic.
 
 Each row follows one paired display in the linked trial. Read its domain note before reusing a formula. Multiple alternatives can require different input types, lengths or shapes. An edge to another target does not establish that its domain fits.
 
 The [ledger rules](../README.md) distinguish monads (M) and dyads (D), count concrete literals, and omit free wiring. A stage passes a computed noun to another verb. Fixture inputs and the reference call are outside the construction. These rows neither establish equivalence nor change the withholding experiment.
 
-Targets also used as dependencies: `numpy_expm1/M`, `numpy_sin/M`.
+Targets also used as dependencies: `numpy_expm1/M`, `numpy_maximum/D`, `numpy_sin/M`.
 
 | Target and domain | Trial verbs in evaluation order | Direct leaves after expanding local verbs |
 | --- | --- | --- |
+| [`numpy.take/D`](../../flat-take.md) | [`flatTake`](../../flat-take.mojj) | `GATHER/D`, `RAVEL_APPEND/M` |
+| [`numpy.maximum/D`](../../maximum-minimum.md) | [`maximumFromMinimum`](../../maximum-minimum.mojj) | `numpy_minimum/D`, `numpy_negative/M` |
 | [`numpy.searchsorted/D`](../../insertion.md) | [`integerInsertion`](../../insertion.mojj) | `LESS/D`, `PLUS/D`, `literal/Bool/scalar/0`, `modifier/INSERT/D`, `modifier/INSERT/M` |
 | [`numpy.searchsorted/D`](../../insertion.md) | [`floatInsertion`](../../insertion.mojj) | `AND/D`, `LESS/D`, `MINUS/D`, `OR/D`, `PLUS/D`, `literal/Bool/scalar/0`, `literal/Float64/scalar/0x0000000000000000`, `modifier/INSERT/D`, `modifier/INSERT/M`, `modifier/RANK/D`, `numpy_isnan/M`, `numpy_logical_not/M` |
 | [`scipy.special.softmax/M`](../../normalized.md) | [`splitPeak` → `probabilities`](../../normalized.mojj) | `DIVIDE/D`, `DROP/M`, `GATHER/D`, `GREATER_EQUAL/M`, `HEAD/M`, `IOTA/M`, `MINUS/D`, `NUMPY_SUM/M`, `RAVEL_APPEND/D`, `TALLY/D`, `TALLY/M`, `UNEQUAL/D`, `literal/Float64/scalar/0x0000000000000000`, `literal/Float64/scalar/0xbff0000000000000`, `numpy_argmax/M`, `numpy_exp/M` |

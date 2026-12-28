@@ -448,6 +448,14 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 if _insertion_input(x, y):
                     return NumpyVerb[target].dyad(x, y)
+            elif target == Kind.NUMPY_TAKE:
+                if y.is_int():
+                    # Gather also accepts Boolean and some floating controls.
+                    # Keep its own diagnostics for invalid positions.
+                    try:
+                        return NumpyVerb[target].dyad(x, y)
+                    except:
+                        pass
             else:
                 comptime assert target == Kind.SCIENTIFIC_DYAD and entry.word == "numpy.maximum"
                 comptime index = dyad_index(scientific_name(String(entry.word)))

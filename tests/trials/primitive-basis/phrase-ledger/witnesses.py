@@ -29,6 +29,8 @@ class Witness:
 # Each entry points at definitions in a runnable trial. No formula is copied
 # here. Separate rows preserve domain splits, such as odd/even sample counts.
 WITNESSES = (
+    Witness("flat-take", "numpy.take", "flatTake", D),
+    Witness("maximum-minimum", "numpy.maximum", "maximumFromMinimum", D),
     Witness("insertion", "numpy.searchsorted", "integerInsertion", D),
     Witness("insertion", "numpy.searchsorted", "floatInsertion", D),
     Witness("normalized", "scipy.special.softmax", "probabilities", M, ("splitPeak",)),

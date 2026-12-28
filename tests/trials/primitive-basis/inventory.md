@@ -277,7 +277,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | --- | --- | --- | --- |
 | `numpy.sort` | M | trial-linked | Gather each vector in stable index order — [order-reductions.mojj](order-reductions.mojj). |
 | `numpy.argsort` | M | trial-linked | Stable ordering leaf for sort and extremum indices — [order-reductions.mojj](order-reductions.mojj). |
-| `numpy.take` | D | trial-linked | Flat gather — [reindex.mojo](reindex.mojo). |
+| `numpy.take` | D | trial-linked | Flat gather — [flat-take.mojj](flat-take.mojj), [reindex.mojo](reindex.mojo). |
 | `numpy.take_along_axis` | D | trial-linked | Equal row counts, last axis — [take-along-rows.mojj](take-along-rows.mojj). |
 | `numpy.searchsorted` | D | trial-linked | Count smaller rows on ascending input — [insertion.mojj](insertion.mojj). |
 
