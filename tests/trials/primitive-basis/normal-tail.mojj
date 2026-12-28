@@ -1,0 +1,54 @@
+scale is 0.7071067811865476 bind times
+area is halve of scipy.special.erfc of scale of negate
+leastStep is 0.0 numpy.nextafter 1.0
+
+source is _0.0
+area source
+scipy.special.ndtr source
+0.5
+
+source is 0.0
+area source
+scipy.special.ndtr source
+0.5
+
+source is leastStep
+area source
+scipy.special.ndtr source
+0.5
+
+source is 0.125 0.25 0.5 1.0 1.5 2.0 4.0
+area source
+scipy.special.ndtr source
+
+source is 6.0 7.0 8.0 8.25 8.5 9.0 10.0
+area source
+scipy.special.ndtr source
+
+source is 30.0 1.0e308 1.7976931348623157e308 _
+area source
+scipy.special.ndtr source
+1.0 1.0 1.0 1.0
+
+source is __ _1.7976931348623157e308 _100.0 _40.0 _37.68
+area source
+scipy.special.ndtr source
+0.0 0.0 0.0 0.0 0.0
+
+source is 2 3 reshape __ _37.68 _0.0 0.0 1.0 _
+area source
+scipy.special.ndtr source
+
+source is 2 0 3 reshape 0.0
+area source
+scipy.special.ndtr source
+
+source is 0.0 divide 0.0
+numpy.isnan area source
+numpy.isnan scipy.special.ndtr source
+0 equal 0
+
+# In the corrected left tail, straightforward erfc gives a smaller answer.
+source is _10.0 _20.0 _30.0
+numpy.signbit (area source) minus scipy.special.ndtr source
+1 1 1 equal 1

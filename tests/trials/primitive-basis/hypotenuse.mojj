@@ -1,0 +1,69 @@
+xMagnitude is numpy.absolute of left
+yMagnitude is numpy.absolute of right
+short is xMagnitude numpy.minimum yMagnitude
+long is xMagnitude numpy.maximum yMagnitude
+nonzeroScale is right plus (equal bind 0.0)
+ratio is short divide (nonzeroScale of long)
+hypotenuse is long times (sqrt of increment of square of ratio)
+
+leastStep is 0.0 numpy.nextafter 1.0
+large is 2.0 power 1021.0
+small is 2.0 power _1022.0
+
+source is _0.0
+source hypotenuse 0.0
+source numpy.hypot 0.0
+0.0
+
+source is _0.0 0.0 _3.0 4.0
+source hypotenuse _0.0 _4.0 _0.0 _3.0
+source numpy.hypot _0.0 _4.0 _0.0 _3.0
+0.0 4.0 3.0 5.0
+
+source is 3.0 _3.0 4.0 _4.0
+source hypotenuse 4.0 _4.0 3.0 _3.0
+source numpy.hypot 4.0 _4.0 3.0 _3.0
+5.0 5.0 5.0 5.0
+
+source is 2 2 reshape 3.0 _3.0 0.0 _0.0
+source hypotenuse _4.0
+source numpy.hypot _4.0
+2 2 reshape 5.0 5.0 4.0 4.0
+
+source is 4.0
+source hypotenuse 0.0 _3.0 3.0
+source numpy.hypot 0.0 _3.0 3.0
+4.0 5.0 5.0
+
+source is 3.0 times leastStep
+source hypotenuse (4.0 times leastStep)
+source numpy.hypot (4.0 times leastStep)
+5.0 times leastStep
+
+source is _4.0 times small
+source hypotenuse (3.0 times small)
+source numpy.hypot (3.0 times small)
+5.0 times small
+
+source is _3.0 times large
+source hypotenuse (4.0 times large)
+source numpy.hypot (4.0 times large)
+5.0 times large
+
+source is 1.7976931348623157e308
+source hypotenuse _0.0
+source numpy.hypot _0.0
+source
+
+source is 2 0 3 reshape 0.0
+source hypotenuse 4.0
+source numpy.hypot 4.0
+
+# Squaring either extreme without scaling loses information.
+source is 3.0 times leastStep
+square source
+0.0
+
+source is 4.0 times large
+square source
+_
