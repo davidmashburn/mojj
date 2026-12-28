@@ -146,3 +146,14 @@ agrees with both full folds. This early-exit result needs no ordering
 assumption. The model abstracts over the comparator and NaN test. The
 [constructive checks](../primitive-basis/constructive/README.md#keeping-the-first-winning-position)
 test selected concrete inputs separately.
+
+[ExtremumBits.lean](ExtremumBits.lean) instantiates both directions for
+binary64. The S/K comparison checks the incumbent for NaN first. The
+reference stops at the first NaN and compares numbers by sign and
+magnitude. For any nonempty list of 64-bit atoms, both models select
+the same bits and payload. Tagging each row with its position makes the
+winning payload equal to the number of preceding rows. This includes
+ties between the two signs of zero and distinct NaN encodings. These
+proofs cover pure list operations. They assume the correspondence to the
+S/K definitions and leave index encoding, array traversal and native
+execution to separate checks.

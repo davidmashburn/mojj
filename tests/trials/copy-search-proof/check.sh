@@ -13,9 +13,11 @@ export LEAN_PATH="$work"
 "$lean" -DwarningAsError=true CopyInt64.lean
 "$lean" -DwarningAsError=true -o "$work/Insertion.olean" Insertion.lean
 "$lean" -DwarningAsError=true -o "$work/StableSort.olean" StableSort.lean
-"$lean" -DwarningAsError=true FirstExtremum.lean
+"$lean" -DwarningAsError=true -o "$work/FirstExtremum.olean" FirstExtremum.lean
 cd ../lean-rewrite-checks
 for proof in CheckedAddition FloatPredicates Extrema FloatOrder FloatStep; do
     "$lean" -DwarningAsError=true -o "$work/$proof.olean" "$proof.lean"
 done
-"$lean" -DwarningAsError=true FloatInsertion.lean
+"$lean" -DwarningAsError=true -o "$work/FloatInsertion.olean" FloatInsertion.lean
+cd ../copy-search-proof
+"$lean" -DwarningAsError=true ExtremumBits.lean
