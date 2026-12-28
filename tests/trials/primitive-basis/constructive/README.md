@@ -4,7 +4,8 @@ Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 leading-item gather, flat NumPy take, reverse, head, tail,
 signed multi-axis take and drop, behead, curtail, copy, partial axis transpose,
-signed multidimensional iota, rotation,
+signed multidimensional iota, rotation, itemize, table, same-dtype append,
+laminate and stitch,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
 subtraction, multiplication, negation, decrement, all six signed scalar comparisons, minimum, maximum,
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
@@ -153,6 +154,31 @@ A scalar stays scalar with at most one shift, and gains one unit
 axis per shift with two or more. Shapes and storage must fit, and
 the unary calculations must be feasible. The [index proofs](../../lean-rewrite-checks/README.md#numbering-and-rotating-a-grid)
 relate the contributions to the native division loop.
+
+## Appending, laminating and stitching
+
+Itemize adds a leading axis of length one. Table groups the same atoms
+into one row per leading item and one column per atom in that item. A
+scalar becomes a one-by-one table.
+
+Append treats each missing outer axis as a singleton. A scalar supplies
+a whole item by repetition. Add the leading counts and choose the larger
+extent on each trailing axis. Now each input can use the same padded
+offsets as signed take. Concatenate the two regions to finish the noun.
+For example, appending a length-two vector to a three-column matrix
+adds a row with a fill atom in its last column. The
+[append model](../../lean-rewrite-checks/README.md#appending-padded-items)
+checks the local offsets and the result size.
+
+Laminate itemizes each nonscalar before appending. Keeping a scalar
+unchanged lets it fill an entire item. Stitch applies append to pairs of
+corresponding leading cells. A scalar repeats for every cell on the
+other side. Two scalars just append. An empty frame still determines
+the result shape even though there are no cells to visit.
+
+These three dyads return a singleton on success and the empty list for
+mixed dtypes or, for stitch, unequal nonscalar leading counts. Native
+promotion of mixed dtypes is outside this construction.
 
 ## Copying items and choosing an axis order
 
@@ -598,8 +624,12 @@ leaves two units after 2,100 work states, including normalization.
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
 every shape of ranks zero through three with extents zero through two,
 plus (2, 3), (2, 1, 3, 2) and (1, 2, 0, 3, 1). Each of 129 nouns gets
-nine native comparisons by dtype, shape and exact atom bits, including
+eleven native comparisons by dtype, shape and exact atom bits, including
 negative zero and distinct NaN payloads. NAND gets all four input pairs.
+
+Eight Int64, three Bool and four Float64 sources give 89 ordered pairs
+within a dtype. All 89 append and laminate, 49 stitch and the other 40
+reject stitch. Each of the three dyads also rejects a Bool/Int64 pair.
 
 A separate grid crosses ten sources with ten index nouns. It includes
 both Int64 limits, multidimensional indices, empty axes, and invalid

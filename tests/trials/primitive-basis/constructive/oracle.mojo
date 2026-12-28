@@ -10,7 +10,7 @@ from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
 from mojj.arrays import Copy, Curtail, Drop, Gather, Head, Iota, Tail, Take, Transpose
-from mojj.arrays import ReverseRotate, RavelAppend, ShapeReshape
+from mojj.arrays import Laminate, ReverseRotate, RavelAppend, ShapeReshape, Stitch
 from mojj.numpy_take import numpy_take
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally, Times
@@ -37,6 +37,8 @@ def check(y: Noun) raises:
     emit(Tally.monad(y))
     emit(RavelAppend.monad(y))
     emit(numpy_transpose(y))
+    emit(Laminate.monad(y))
+    emit(Stitch.monad(y))
     emit(ReverseRotate.monad(y))
     emit(Head.monad(y))
     emit(Tail.monad(y))
@@ -854,6 +856,30 @@ def signed_grids() raises:
     grid(Noun(List[Int]([0, Int.MIN])))
 
 
+def joins(mut sources: List[Noun]) raises:
+    sources.append(Noun(True))
+    sources.append(Noun(List[Bool]([False, True])))
+    sources.append(Noun(-0.0))
+    sources.append(Noun(List[Float64]()))
+    sources.append(Noun(List[Float64]([1.0, -2.0])).with_shape([1, 2, 1]))
+    for i in range(len(sources)):
+        ref y = sources[i]
+        for j in range(len(sources)):
+            ref x = sources[j]
+            if x.dtype != y.dtype:
+                continue
+            emit(y)
+            emit(x)
+            emit(RavelAppend.dyad(x, y))
+            emit(Laminate.dyad(x, y))
+            try:
+                emit(Stitch.dyad(x, y))
+            except e:
+                if "stitch requires agreeing leading item counts" not in String(e):
+                    raise Error(String(e))
+                print("invalid")
+
+
 def selection_fixtures() raises:
     var sources = List[Noun]()
     var shapes = List[List[Int]]([
@@ -881,6 +907,8 @@ def selection_fixtures() raises:
         rotations(sources[i])
     print("grids")
     signed_grids()
+    print("joins")
+    joins(sources)
 
 
 def main() raises:

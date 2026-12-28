@@ -10,7 +10,7 @@ from sk import OBSERVATION_LIMIT, apply, compile_words, observe
 HERE = Path(__file__).resolve().parent
 WORDS = compile_words(HERE / "arrays.sk")
 TAGS = ("Int", "Float64", "Bool")
-OPERATIONS = ("shape", "tally", "ravel", "transpose")
+OPERATIONS = ("shape", "tally", "ravel", "transpose", "itemize", "table")
 ITEM_OPERATIONS = ("reverseItems", "headItem", "tailItem", "beheadItems", "curtailItems")
 INT_MIN, INT_MAX = -(1 << 63), (1 << 63) - 1
 INT_MASK = (1 << 64) - 1
@@ -1027,7 +1027,8 @@ def main():
     slicing, rest = rest.split("reorder\n")
     reorder, rest = rest.split("rotate\n")
     rotation, rest = rest.split("grids\n")
-    grids, rest = rest.split("increment\n")
+    grids, rest = rest.split("joins\n")
+    joins, rest = rest.split("increment\n")
     increments, rest = rest.split("reshape\n")
     reshapes, rest = rest.split("add\n")
     additions, rest = rest.split("sum\n")
@@ -1075,6 +1076,13 @@ def main():
     reorder_pairs, copied, permuted = check_selections(reorder, ("copy", "transposeAxes"), (200, 85, 108))
     rotation_pairs, rotated = check_selections(rotation, ("rotate",), (130, 108))
     grid_cases, grid_rejected = check_grids(grids)
+    join_pairs, _, _, stitched = check_selections(
+        joins, ("appendItems", "laminate", "stitch"), (89, 89, 89, 49),
+    )
+    for name in ("appendItems", "laminate", "stitch"):
+        args = (encode_noun(("Bool", [], [1])), encode_noun(("Int", [], [0])))
+        if list(items(apply(WORDS[name], *args))):
+            raise AssertionError((name, "mixed dtype"))
     check_control_domain()
 
     rows = iter(increments.splitlines())
@@ -1137,6 +1145,7 @@ def main():
         f" {cases} selection pairs ({gathered} gathers, {taken} flat takes accepted),"
         f" {slices} slice pairs ({kept} takes, {dropped} drops accepted),"
         f" {rotation_pairs} rotation pairs ({rotated} accepted),"
+        f" {join_pairs} append and laminate pairs ({stitched} stitches accepted),"
         f" {grid_cases} signed grids ({grid_rejected} rejected),"
         f" {reorder_pairs} reorder pairs ({copied} copies, {permuted} transposes accepted),"
         f" {checks} increments ({rejected} rejected),"

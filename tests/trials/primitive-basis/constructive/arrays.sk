@@ -535,7 +535,8 @@ tailItem y = gather (scalar (dec zeros)) (y filledItems)
 # Each selected coordinate is [index]; [] marks a typed-zero fill position.
 sliceEnd bits xs = (sign bits) (reverse xs) xs
 sliceExtent bits = bitsNat (unsignedMagnitude bits)
-sliceChoices bits width = sliceEnd bits (take (sliceExtent bits) (append (sliceEnd bits (map single (iota width))) (cycle (single nil))))
+padChoices size digits = take size (append digits (cycle (single nil)))
+sliceChoices bits width = sliceEnd bits (padChoices (sliceExtent bits) (sliceEnd bits (map single (iota width))))
 
 # Extend row-major optional offsets with one source coordinate per axis.
 # An empty output axis discards the prefix calculation before forcing it.
@@ -543,7 +544,8 @@ sliceDigit width prefix digit ignored = map (extend width digit) prefix
 sliceCoordinate width prefix coordinate = coordinate nil (sliceDigit width prefix)
 sliceBlock width choices prefix = map (sliceCoordinate width prefix) choices
 sliceAxis width choices prefixes = (isNil choices) nil (concat (map (sliceBlock width choices) prefixes))
-sliceOffsets dims counts = foldLeft broadcastApplyAxis (single (single zero)) (zipWith sliceAxis dims (zipWith sliceChoices counts dims))
+paddedOffsets dims choices = foldLeft broadcastApplyAxis (single (single zero)) (zipWith sliceAxis dims choices)
+sliceOffsets dims counts = paddedOffsets dims (zipWith sliceChoices counts dims)
 sliceSelected atoms index ignored = at atoms index
 sliceAtom tag atoms coordinate = coordinate (fillAtom tag) (sliceSelected atoms)
 sliceNoun tag dims atoms counts = noun tag (map sliceExtent counts) (map (sliceAtom tag atoms) (sliceOffsets dims counts))
@@ -640,3 +642,53 @@ iotaDims counts dims = single (noun zero dims (map intBits (fold combineAxis (si
 iotaCounts counts = (fold negative false (map unsignedMagnitude counts)) nil (iotaDims counts (map sliceExtent counts))
 iotaInput tag dims atoms = (and (or (isNil tag) (isBoolTag tag)) (or (isNil dims) (isVector dims))) (iotaCounts (map (controlBits tag) atoms)) nil
 iotaGrid y = y iotaInput
+
+# Pure S/K-linked definitions. Append and laminate require equal noun tags.
+# Well-formed dense nouns and representable extents/storage are preconditions.
+itemizeOf tag dims atoms = noun tag (cons one dims) atoms
+itemize y = y itemizeOf
+tableOf tag dims atoms = noun tag (cons (leading dims) (single (itemWidth dims))) atoms
+table y = y tableOf
+
+# Missing leading axes are singleton axes. Scalars extend across the other
+# noun's trailing item axes; two scalars each have temporary shape [1].
+joinMaximum x y = (isNil (drop x y)) x y
+joinLayout dims other = (isNil dims) (cons one (tail other)) (broadcastSourceShape dims other)
+joinShape xs ys = cons (append (head xs) (head ys)) (zipWith joinMaximum (tail xs) (tail ys))
+
+# Reuse padded take's optional row-major source offsets, without encoding
+# generated natural extents as Int64 controls and decoding them again.
+joinChoices width size = padChoices size (map single (iota width))
+joinOffsets dims shape = paddedOffsets dims (zipWith joinChoices dims shape)
+joinRegion tag scalar layout atoms shape = scalar (map (K (head atoms)) (volume shape)) (map (sliceAtom tag atoms) (joinOffsets layout shape))
+joinSide tag scalar layout atoms dims = joinRegion tag scalar layout atoms (cons (head layout) (tail dims))
+joinRegions tag xd xa yd ya xl yl dims = noun tag dims (append (joinSide tag (isNil xd) xl xa dims) (joinSide tag (isNil yd) yl ya dims))
+joinLayouts tag xd xa yd ya xl yl = joinRegions tag xd xa yd ya xl yl (joinShape xl yl)
+joinSame tag xd xa yd ya = joinLayouts tag xd xa yd ya (joinLayout xd yd) (joinLayout yd xd)
+joinRight xt xd xa tag yd ya = (broadcastNaturalEqual xt tag) (single (joinSame tag xd xa yd ya)) nil
+joinLeft y tag dims atoms = y (joinRight tag dims atoms)
+appendItems x y = x (joinLeft y)
+
+# Laminate itemizes nonscalars. A scalar remains an atom so append performs
+# the same atom extension as the native _as_item helper.
+asJoinItemOf tag dims atoms = (isNil dims) (noun tag dims atoms) (itemizeOf tag dims atoms)
+asJoinItem y = y asJoinItemOf
+laminate x y = appendItems (asJoinItem x) (asJoinItem y)
+
+# Stitch appends matching leading cells. Scalar arguments repeat across
+# the leading frame; vector cells are scalar and extend inside each row.
+joinAtoms tag dims atoms = atoms
+stitchJoined value ignored = value joinAtoms
+stitchCell x y = appendItems x y nil stitchJoined
+stitchCellAt tag dims atoms width index = noun tag dims (itemBlock atoms width index)
+stitchCellsOf count tag dims atoms = (isNil dims) (map (K (noun tag dims atoms)) count) (map (stitchCellAt tag (tail dims) atoms (itemWidth dims)) (iota count))
+stitchCells count y = y (stitchCellsOf count)
+stitchShape xd yd count dims = ((and (isNil xd) (isNil yd)) unchanged (cons count)) dims
+stitchDims xs ys = joinShape (joinLayout xs ys) (joinLayout ys xs)
+stitchAtoms count x y = concat (zipWith stitchCell (stitchCells count x) (stitchCells count y))
+stitchRows tag xd xa yd ya count = noun tag (stitchShape xd yd count (stitchDims (tail xd) (tail yd))) (stitchAtoms count (noun tag xd xa) (noun tag yd ya))
+stitchCount xd yd = (isNil xd) (leading yd) (leading xd)
+stitchAgree xd yd = or (or (isNil xd) (isNil yd)) (broadcastNaturalEqual (leading xd) (leading yd))
+stitchRight xt xd xa tag yd ya = (and (broadcastNaturalEqual xt tag) (stitchAgree xd yd)) (single (stitchRows tag xd xa yd ya (stitchCount xd yd))) nil
+stitchLeft y tag dims atoms = y (stitchRight tag dims atoms)
+stitch x y = x (stitchLeft y)
