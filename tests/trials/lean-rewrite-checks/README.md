@@ -274,8 +274,19 @@ lists and bit vectors. As for the classifier proofs, correspondence to
 the SK program is manually reviewed. Array shapes, evaluation, and the
 native floating-point operations remain outside the model.
 
-Run from this directory with the pinned Lean toolchain. The three local
-imports need compiled modules in a temporary search path.
+[FloatStep.lean](FloatStep.lean) takes that ordering one step further.
+For every pair of non-NaN encodings, `nextafter_bit_exact` proves that
+the raw increment or decrement agrees with a separate sign-and-magnitude
+specification. The result moves toward the target without passing it.
+No representable value lies strictly between the source and the result.
+Equal zeros take the target's sign. A step from zero takes the smallest
+subnormal magnitude with that same sign. The proof includes infinities.
+It excludes NaN handling, flags, the C library and the translation of SK
+lists to bits. The model uses a ripple adder with one as its second
+input and proves that this agrees with raw addition of one.
+
+Run both files from this directory with the pinned Lean toolchain.
+Keep the imported modules in a temporary search path.
 
 ```sh
 (
@@ -285,8 +296,9 @@ imports need compiled modules in a temporary search path.
   for proof in CheckedAddition FloatPredicates Extrema; do
     lean -DwarningAsError=true -o "$work/$proof.olean" "$proof.lean"
   done
-  lean -DwarningAsError=true FloatOrder.lean
-  for proof in CheckedAddition FloatPredicates Extrema; do
+  lean -DwarningAsError=true -o "$work/FloatOrder.olean" FloatOrder.lean
+  lean -DwarningAsError=true FloatStep.lean
+  for proof in CheckedAddition FloatPredicates Extrema FloatOrder; do
     unlink "$work/$proof.olean"
   done
   rmdir "$work"
