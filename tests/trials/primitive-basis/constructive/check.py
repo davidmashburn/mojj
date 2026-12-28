@@ -725,6 +725,56 @@ def check_sorts(output):
     return count, len(excluded)
 
 
+ARG_WORDS = ("numpyArgmin", "numpyArgmax")
+
+
+def arg_cases():
+    # Explicit first-position witnesses, independent of the native oracle.
+    inf, neg = FLOAT64_EXPONENT, FLOAT64_SIGN
+    quiet, signaling = inf | (1 << 51) | 1, neg | (inf + 1)
+    return (
+        (("Int", [], [INT_MIN & INT_MASK]), 0, 0),
+        (("Int", [2, 3], [0, INT_MAX, INT_MIN & INT_MASK, 1, INT_MIN & INT_MASK, INT_MAX]), 2, 1),
+        (("Int", [3], [2**53 + 1, 2**53, 2**53 + 1]), 1, 0),
+        (("Float64", [], [signaling]), 0, 0),
+        (("Float64", [2], [neg, 0]), 0, 0),
+        (("Float64", [2], [0, neg]), 0, 0),
+        (("Float64", [2, 2], [neg, 1, neg | 1, 0]), 2, 1),
+        (("Float64", [4], [0, inf, neg | inf, inf]), 2, 1),
+        (("Float64", [2, 1, 3], [inf, neg | inf, signaling, 1, quiet, 0]), 2, 2),
+        (("Float64", [3], [quiet, signaling, 1]), 0, 0),
+        (("Float64", [3], [1, 0, quiet]), 2, 2),
+        (("Bool", [], [0]), 0, 0),
+        (("Bool", [2, 2], [1, 1, 0, 0]), 2, 0),
+        (("Bool", [4], [0, 1, 0, 1]), 0, 1),
+    )
+
+
+def check_args(output):
+    lines = iter(output.splitlines())
+    seen = set()
+    for source, minimum, maximum in arg_cases():
+        tag, dims, bits = source
+        key = tag, tuple(dims), tuple(bits)
+        if key in seen or read_noun(next(lines)) != source:
+            raise AssertionError(("first extremum fixture or duplicate", source))
+        seen.add(key)
+        for name, index in zip(ARG_WORDS, (minimum, maximum), strict=True):
+            native = read_noun(next(lines))
+            actual = list(map(decode_noun, items(apply(WORDS[name], encode_noun(source)))))
+            expected = ("Int", [], [index])
+            if native != expected or actual != [expected]:
+                raise AssertionError((name, source, actual, native, expected))
+    if next(lines, None) is not None:
+        raise AssertionError("extra first extremum fixtures")
+    excluded = [(tag, dims, []) for tag in TAGS for dims in ([0], [2, 0, 1])]
+    for source in excluded:
+        for name in ARG_WORDS:
+            if list(items(apply(WORDS[name], encode_noun(source)))):
+                raise AssertionError((name, "empty", source))
+    return len(seen), len(excluded)
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -759,7 +809,8 @@ def main():
     float64s, rest = rest.split("rounding\n")
     rounding, rest = rest.split("float64-dyad\n")
     float64_dyads, rest = rest.split("search\n")
-    search, sorts = rest.split("sort\n", 1)
+    search, rest = rest.split("sort\n", 1)
+    sorts, extrema = rest.split("extrema\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -827,6 +878,7 @@ def main():
     rounded, rounding_exclusions = check_rounding(rounding)
     searches, search_exclusions = check_search(search)
     sort_count, sort_exclusions = check_sorts(sorts)
+    arg_count, arg_exclusions = check_args(extrema)
     float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
@@ -854,7 +906,8 @@ def main():
         f" {float64_dyad_count} pairs for each of {len(FLOAT64_DYAD_WORDS)} binary64 dyads,"
         f" {float64_dyad_exclusions} binary64 dyad domain exclusions,"
         f" {searches} insertion cases and {search_exclusions} exclusions,"
-        f" {sort_count} vectors for each sort and {sort_exclusions} exclusions per sort passed"
+        f" {sort_count} vectors for each sort and {sort_exclusions} exclusions per sort,"
+        f" {arg_count} nouns for each first extremum and {arg_exclusions} exclusions per word passed"
     )
 
 

@@ -12,7 +12,8 @@ absolute/negative/sign/imag/nan_to_num, finite binary64
 trunc/floor/ceil/rint, plus equal-shape binary64
 minimum/maximum/copysign/heaviside/nextafter. Left insertion into a sorted
 Int64 or Float64 vector accepts matching keys of any shape. Stable sort
-and its index permutation accept vectors of all three dtypes. The
+and its index permutation accept vectors of all three dtypes. First
+extremum indices use the flat storage order of any nonempty noun. The
 [definitions](arrays.sk) include all
 arithmetic, decisions, recursion, list operations and index generation.
 This is a reference calculus for encoded Mojj nouns. The Mojj parser
@@ -381,6 +382,27 @@ including duplicate integers above 2⁵³, both signs of zero, NaN payloads,
 infinities, subnormals and empty vectors. Nine non-vector inputs per
 word must produce the empty result list. The construction covers the
 default vector axis. It does not implement general axis selection.
+
+## Keeping the first winning position
+
+`numpyArgmin` and `numpyArgmax` pair each atom with its flat position,
+just as sorting does. Start with the first pair. Replace it only when
+a later atom is strictly better. Return the winning position as an
+Int64 scalar. Equal keys keep their earlier position, including the two
+signs of zero. For a maximum, reverse the numeric comparison. Give NaNs
+priority **after** choosing the direction, so the first NaN wins both
+ways. The [list proof](../../copy-search-proof/FirstExtremum.lean)
+explains why stopping there gives the same answer as scanning to the end.
+[ExtremumBits.lean](../../copy-search-proof/ExtremumBits.lean) relates the
+winning positions to the low-bit-first binary64 encoding.
+
+Fourteen examples per operation check the native result and the S/K
+result against explicit positions. They include scalars, matrices, a
+rank-three array, repeated extreme integers, adjacent large integers,
+both zero orders, subnormals, infinities, and quiet and signaling NaNs.
+Six empty inputs per operation return the empty result list. Axis
+selection, retained dimensions and native error messages are outside
+this comparison.
 
 ## Checks and limits
 

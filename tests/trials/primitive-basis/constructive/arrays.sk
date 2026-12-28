@@ -374,3 +374,14 @@ ordered column resultTag tag atoms = vector (resultTag tag) (map column (stableO
 unchanged x = x
 numpySort = vectorVerb (K true) (ordered entryKey unchanged)
 numpyArgsort = vectorVerb (K true) (ordered entryIndex (K zero))
+
+# Keep the first winner on ties. A NaN beats every number in either
+# direction and the first NaN cannot be displaced.
+nanFirst better x y = (floatIsnan y) false ((floatIsnan x) true (better x y))
+argOrder direction tag = (isFloatTag tag) (nanFirst (direction floatBefore)) (direction (beforeFor tag))
+chooseEntry better best next = (better (entryKey next) (entryKey best)) next best
+winner better initial more = foldLeft (chooseEntry better) initial more
+winningIndex better initial more = single (scalar (entryIndex (winner better initial more)))
+argInput direction tag dims atoms = (zipWith entry atoms (iota atoms)) nil (winningIndex (argOrder direction tag))
+numpyArgmin y = y (argInput unchanged)
+numpyArgmax y = y (argInput swap)

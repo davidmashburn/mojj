@@ -5,6 +5,7 @@ from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
 from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag, numpy_nan_to_num
+from mojj import numpy_argmin, numpy_argmax
 from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
@@ -635,6 +636,34 @@ def sort_fixtures() raises:
     print("end sort")
 
 
+def arg_case(y: Noun) raises:
+    emit(y)
+    emit(numpy_argmin(y))
+    emit(numpy_argmax(y))
+
+
+def arg_fixtures() raises:
+    print("extrema")
+    arg_case(Noun(Int.MIN))
+    arg_case(Noun(List[Int]([0, Int.MAX, Int.MIN, 1, Int.MIN, Int.MAX])).with_shape([2, 3]))
+    arg_case(Noun(List[Int]([2**53 + 1, 2**53, 2**53 + 1])))
+    var inf = bitcast[DType.float64](UInt64(0x7ff0000000000000))
+    var tiny = bitcast[DType.float64](UInt64(1))
+    var quiet = bitcast[DType.float64](UInt64(0x7ff8000000000001))
+    var signaling = bitcast[DType.float64](UInt64(0xfff0000000000001))
+    arg_case(Noun(signaling))
+    arg_case(Noun(List[Float64]([-0.0, 0.0])))
+    arg_case(Noun(List[Float64]([0.0, -0.0])))
+    arg_case(Noun(List[Float64]([-0.0, tiny, -tiny, 0.0])).with_shape([2, 2]))
+    arg_case(Noun(List[Float64]([0.0, inf, -inf, inf])))
+    arg_case(Noun(List[Float64]([inf, -inf, signaling, tiny, quiet, 0.0])).with_shape([2, 1, 3]))
+    arg_case(Noun(List[Float64]([quiet, signaling, tiny])))
+    arg_case(Noun(List[Float64]([tiny, 0.0, quiet])))
+    arg_case(Noun(False))
+    arg_case(Noun(List[Bool]([True, True, False, False])).with_shape([2, 2]))
+    arg_case(Noun(List[Bool]([False, True, False, True])))
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -670,3 +699,4 @@ def main() raises:
     float64_dyad_fixtures()
     search_fixtures()
     sort_fixtures()
+    arg_fixtures()
