@@ -70,6 +70,13 @@ for all keys. Lean checks the order laws for integers and the
 The latter uses raw-bit order with tied zeros, as in the
 [S/K construction](constructive/arrays.sk). The floating subtraction
 used in this trial is outside the proof.
+
+For Int64, [the table proof](../copy-search-proof/InsertionTable.lean)
+covers the entire key frame. It relates row-major comparisons, promotion
+and right-fold addition to binary search with signed midpoint arithmetic
+under the same size and ordering guards as the recipe. It assumes valid
+dense storage and models the operations by hand.
+
 For an unsorted vector the equality can fail. On `2 0` with key `1`,
 counting returns one while binary search returns two.
 

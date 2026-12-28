@@ -111,8 +111,16 @@ single key above positive infinity and assigns both zeros the same key.
 This is the order used in the [S/K construction](../primitive-basis/constructive/arrays.sk).
 The compiler shortcut currently accepts only Int64.
 
-The models do not check the floating subtraction in the Mojj spelling,
-hardware comparisons, table layout, allocations or parser behavior.
+[InsertionTable.lean](InsertionTable.lean) checks the complete Int64
+calculation on validated dense inputs. Each key indexes one column of a
+row-major table. Promoting the comparisons before summing gives Int64
+results even with zero or one row. Every partial count fits in Int64.
+The proof checks the guarded table size and offsets, as well as each
+signed midpoint and update in binary search. `recipe_eq_nativeLeft`
+gives equality of the whole result, including the key frame.
+
+The models leave the floating subtraction in the Mojj spelling, hardware
+comparisons, physical allocation and parsing to separate checks.
 Run `sh check.sh` here to check both comparators with the copy proofs.
 
 ## Stable sort

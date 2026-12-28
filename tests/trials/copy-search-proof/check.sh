@@ -15,6 +15,7 @@ export LEAN_PATH="$work"
 "$lean" -DwarningAsError=true -o "$work/Fmod.olean" Fmod.lean
 "$lean" -DwarningAsError=true -o "$work/FmodPack.olean" FmodPack.lean
 "$lean" -DwarningAsError=true -o "$work/Insertion.olean" Insertion.lean
+"$lean" -DwarningAsError=true InsertionTable.lean
 "$lean" -DwarningAsError=true -o "$work/StableSort.olean" StableSort.lean
 "$lean" -DwarningAsError=true -o "$work/FirstExtremum.olean" FirstExtremum.lean
 cd ../lean-rewrite-checks
