@@ -9,6 +9,9 @@ samples, so it is context rather than a paired baseline. A separate
 [function reuse measurement](#function-reuse-in-one-session) compares two
 ways to submit the same phrase after changing its input.
 
+A [recipe lookup comparison](recipe-lookup.md) measures three unrelated
+submissions and one matching phrase with and without the first-word filter.
+
 ## Recorded observations
 
 Captured on 2026-12-04 with an Apple M4, 10 logical CPUs, macOS 27.2.1, and
