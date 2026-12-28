@@ -312,8 +312,26 @@ count, the [point-free phrase](../primitive-basis/drop-take.mojj) and
 the native helper compute the same signed take. Native arithmetic fits
 in Int64. The resulting interval has the old clipped length and, when
 nonempty, the same first source index. This proves the axis calculation
-in a model. The parser, control conversion and slice copier are tested
-separately.
+in a model. The parser and control conversion are tested separately.
+
+Three models check how a slice maps an output atom to a source atom
+or to the dtype’s fill value.
+
+* [SliceInterval](SliceInterval.lean) intersects the last axis with the
+  readable part of the source. Copying that span into a filled row gives
+  exactly the translated values, including disjoint and empty intervals.
+* [SliceRows](SliceRows.lean) decodes each remaining coordinate by
+  quotient and remainder. It proves the running stride and origin
+  compute the same offset as translating each digit and flattening.
+  Dropping never introduces fill on a valid output coordinate.
+* [SliceCopy](SliceCopy.lean) starts the outer loop at the first covered
+  column, as the native copier does. `span_eq` proves pointwise agreement
+  with the coordinate rule at any rank with at least one axis.
+  `span_fits` bounds the end of every copied span by the source length.
+
+Axes in these models run from fastest varying to slowest varying.
+Shape validation, scalar promotion, machine arithmetic in the copier,
+mutable memory and allocation are outside the proof.
 
 ## Boolean reductions and wrapping scans
 
