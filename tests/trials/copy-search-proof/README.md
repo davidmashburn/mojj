@@ -169,3 +169,30 @@ includes width zero and a clipped final chunk. `matrix_copy_lookup`
 connects the resulting Boolean copy counts to the earlier search model.
 The theorems stop at ordered lists of results. Array padding, dtype
 selection and prototype calls for empty frames require separate checks.
+
+## Finite floating-point remainders
+
+Imagine writing both magnitudes as integer counts of the same tiny
+unit, 2⁻¹⁰⁷⁵. Integer remainder then gives the magnitude of `fmod`,
+and the dividend supplies its sign. The computation need never store
+either enormous count.
+
+[Fmod.lean](Fmod.lean) proves the recurrence. Given a working number
+below twice the divisor, subtract the divisor if it fits. The remainder
+is smaller than the divisor, so doubling it for the next exponent step
+restores the starting bound. A normal divisor already has its leading bit
+set. A subnormal divisor can be much smaller, so first feed the 53 dividend
+bits into the same reduction, most significant first. The respective
+limits are 2,046 and 2,099 trial subtractions. A signed 55-bit difference
+suffices in either case.
+
+[FmodPack.lean](FmodPack.lean) proves that restoring the leading bit takes
+at most 52 shifts and that this bound is attained. The normalization stops
+at the smallest effective exponent even if the leading bit is still clear.
+`packedFiniteFmod_correct` gives a valid finite encoding with the exact
+modulus magnitude and the original sign, including for zero. It assumes
+valid effective exponents and a nonzero finite divisor. Its early return
+repacks the magnitude, while the [S/K trial](../primitive-basis/constructive/README.md#finite-remainders)
+can reuse the input bits. The proofs cover arithmetic and field values.
+Bit-list execution, bitcasting and the native implementation have separate
+tests.

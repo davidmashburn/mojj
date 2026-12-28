@@ -1,5 +1,5 @@
 #!/bin/sh
-# Check copy, left insertion, stable sorting, first extrema and their comparators.
+# Check copy, left insertion, stable sorting, first extrema and finite remainders.
 set -eu
 cd "$(dirname "$0")"
 lean=${LEAN:-"$HOME/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean"}
@@ -12,6 +12,8 @@ export LEAN_PATH="$work"
 "$lean" -DwarningAsError=true -o "$work/CopyLookup.olean" CopyLookup.lean
 "$lean" -DwarningAsError=true CopyInt64.lean
 "$lean" -DwarningAsError=true Segments.lean
+"$lean" -DwarningAsError=true -o "$work/Fmod.olean" Fmod.lean
+"$lean" -DwarningAsError=true FmodPack.lean
 "$lean" -DwarningAsError=true -o "$work/Insertion.olean" Insertion.lean
 "$lean" -DwarningAsError=true -o "$work/StableSort.olean" StableSort.lean
 "$lean" -DwarningAsError=true -o "$work/FirstExtremum.olean" FirstExtremum.lean
