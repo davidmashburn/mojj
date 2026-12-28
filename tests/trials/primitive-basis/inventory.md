@@ -94,12 +94,12 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `reflex` | — | trial-linked | `~` — [arithmetic.mojj](arithmetic.mojj). |
 | `repeat` | — | trial-linked | Unroll zero and two applications — [wiring.mojj](wiring.mojj). |
 | `rank` | — | trial-linked | Scalar cells and corresponding items — [wiring.mojj](wiring.mojj), [assemble-items.mojj](assemble-items.mojj). |
-| `derivative` | — | native-only | Differentiate a supported scalar phrase, as in `square derivative`. |
-| `.` | — | native-only | Combine two verbs in a contraction, as in `+/ . *`. |
-| `axis` | — | native-only | Dimension selector for supported array verbs. |
-| `flood` | — | native-only | Priority region growth conjunction. |
+| `derivative` | — | trial-linked | Differentiate scalar compositions and products in evaluation order — [derivative.mojj](derivative.mojj). |
+| `.` | — | trial-linked | Contract adjacent axes by selecting and folding terms — [contraction.mojj](contraction.mojj). |
+| `axis` | — | trial-linked | Choose rows or columns using rank and reordering — [axes.mojj](axes.mojj). |
+| `flood` | — | trial-linked | Select the nearest seed on a constant-priority row, breaking ties to the left — [flood-row.mojj](flood-row.mojj). |
 | `prefix` | — | trial-linked | Leaf for inclusive scans — [scan-reductions.mojj](scan-reductions.mojj). |
-| `suffix` | — | native-only | `\.` suffixes / window complements. |
+| `suffix` | — | trial-linked | Use index windows for suffixes and their complements — [suffix.mojj](suffix.mojj) and [outfix.mojj](outfix.mojj). |
 
 ## Shape and construction
 
@@ -133,9 +133,9 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
 | `diagonal` | M | trial-linked | Main diagonal of a matrix — [diagonal-gather.mojj](diagonal-gather.mojj). |
-| `matmul` | D | native-only | Float64 matrix product; backend-dependent bits keep it outside the phrase basis — [matmul-open.md](matmul-open.md). |
-| `solve` | D | native-only | Linear solve `A x = b`. |
-| `matmul_native` | API | native-only | Explicit portable matmul kernel export. |
+| `matmul` | D | trial-linked | Seed the portable dot product with positive zero. A provider can change rounding — [matmul-seeded.mojo](matmul-seeded.mojo) and [provider boundary](matmul-open.md). |
+| `solve` | D | trial-linked | Pivot and eliminate one row in a two-equation system — [solve-two.mojo](solve-two.mojo). |
+| `matmul_native` | API | trial-linked | Follow the portable tile order with seeded dot products — [matmul-seeded.mojo](matmul-seeded.mojo). |
 | `load_openblas_matmul` | API | native-only | Optional OpenBLAS provider. |
 
 ## NumPy-style binary (broadcast)
@@ -149,77 +149,77 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.maximum` | D | trial-linked | Float64 maximum via negated minimum, with trailing broadcast — [maximum-minimum.mojj](maximum-minimum.mojj). |
 | `numpy.minimum` | D | trial-linked | Leaf selecting the negative part, with a negative-zero bound — [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `numpy.copysign` | D | trial-linked | Float64 sign transfer leaf for magnitude and signed one — [float-fields.mojj](float-fields.mojj). |
-| `numpy.arctan2` | D | native-only | Two-argument arctangent. |
-| `numpy.hypot` | D | native-only | Hypotenuse. |
+| `numpy.arctan2` | D | trial-linked | Recover signed bearings on a narrow strip, axes and diagonals — [quadrants.mojj](quadrants.mojj). |
+| `numpy.hypot` | D | trial-linked | Scale by the longer side on bounded pairs — [hypotenuse.mojj](hypotenuse.mojj). |
 | `numpy.logaddexp` | D | trial-linked | Leaf adding one in log space — [log-sigmoid.mojj](log-sigmoid.mojj). |
-| `numpy.nextafter` | D | native-only | Next representable float. |
-| `numpy.fmod` | D | native-only | Floating remainder. |
-| `numpy.heaviside` | D | native-only | Heaviside step. |
-| `numpy.power` | D | native-only | Elementwise power (NumPy semantics). |
-| `scipy.special.rel_entr` | D | native-only | Relative entropy term. |
-| `scipy.special.xlogy` | D | native-only | x log y. |
-| `scipy.special.xlog1py` | D | native-only | x log(1 + y). |
+| `numpy.nextafter` | D | trial-linked | Step between adjacent Float64 bit patterns in S/K — [constructive/arrays.sk](constructive/arrays.sk). |
+| `numpy.fmod` | D | trial-linked | Reduce finite significands by shifted subtraction in S/K — [constructive/arrays.sk](constructive/arrays.sk). |
+| `numpy.heaviside` | D | trial-linked | Heaviside step — [finitize.mojj](finitize.mojj). |
+| `numpy.power` | D | trial-linked | Elementwise power (NumPy semantics) — [elementary.mojj](elementary.mojj). |
+| `scipy.special.rel_entr` | D | trial-linked | Relative entropy term — [entropy.mojj](entropy.mojj). |
+| `scipy.special.xlogy` | D | trial-linked | x log y — [log-products.mojj](log-products.mojj). |
+| `scipy.special.xlog1py` | D | trial-linked | x log(1 + y) — [log-products.mojj](log-products.mojj). |
 
 ## NumPy-style unary (phrase words)
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
 | `numpy.absolute` | M | trial-linked | Copy a positive sign onto each Float64 atom — [float-fields.mojj](float-fields.mojj). |
-| `numpy.sqrt` | M | native-only | Square root. |
+| `numpy.sqrt` | M | trial-linked | Square root — [elementary.mojj](elementary.mojj). |
 | `numpy.square` | M | trial-linked | Same monad idea as J `square` on floats — [arithmetic.mojj](arithmetic.mojj). |
 | `numpy.exp` | M | trial-linked | Leaf evaluated only at nonpositive arguments in the correction — [log-sigmoid.mojj](log-sigmoid.mojj). |
-| `numpy.expm1` | M | native-only | exp(x) − 1. |
-| `numpy.log` | M | native-only | Natural log. |
+| `numpy.expm1` | M | trial-linked | Keep a quadratic correction on small intervals with a rounding margin — [expm1.mojj](expm1.mojj). |
+| `numpy.log` | M | trial-linked | Natural log — [elementary.mojj](elementary.mojj). |
 | `numpy.log1p` | M | trial-linked | Leaf preserving a small positive increment — [log-sigmoid.mojj](log-sigmoid.mojj). |
-| `numpy.log2` | M | native-only | Base-2 log. |
-| `numpy.log10` | M | native-only | Base-10 log. |
-| `numpy.exp2` | M | native-only | 2**x. |
-| `numpy.sin` | M | native-only | Sine. |
-| `numpy.cos` | M | native-only | Cosine. |
-| `numpy.tan` | M | native-only | Tangent. |
-| `numpy.sinh` | M | native-only | Hyperbolic sine. |
-| `numpy.cosh` | M | native-only | Hyperbolic cosine. |
-| `numpy.tanh` | M | native-only | Hyperbolic tangent. |
-| `numpy.arcsin` | M | native-only | Arcsine. |
-| `numpy.arccos` | M | native-only | Arccosine. |
-| `numpy.arctan` | M | native-only | Arctangent. |
-| `numpy.asinh` | M | native-only | Inverse hyperbolic sine. |
-| `numpy.acosh` | M | native-only | Inverse hyperbolic cosine. |
-| `numpy.atanh` | M | native-only | Inverse hyperbolic tangent. |
+| `numpy.log2` | M | trial-linked | Count thresholds on the binary power grid — [log-grid.mojj](log-grid.mojj). |
+| `numpy.log10` | M | trial-linked | Count thresholds on the exact decimal power grid — [log-grid.mojj](log-grid.mojj). |
+| `numpy.exp2` | M | trial-linked | Raise two to each exponent on the bounded domain — [elementary.mojj](elementary.mojj). |
+| `numpy.sin` | M | trial-linked | Sine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.cos` | M | trial-linked | Cosine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.tan` | M | trial-linked | Tangent — [circle-words.mojj](circle-words.mojj). |
+| `numpy.sinh` | M | trial-linked | Hyperbolic sine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.cosh` | M | trial-linked | Hyperbolic cosine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.tanh` | M | trial-linked | Hyperbolic tangent — [circle-words.mojj](circle-words.mojj). |
+| `numpy.arcsin` | M | trial-linked | Arcsine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.arccos` | M | trial-linked | Arccosine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.arctan` | M | trial-linked | Arctangent — [circle-words.mojj](circle-words.mojj). |
+| `numpy.asinh` | M | trial-linked | Inverse hyperbolic sine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.acosh` | M | trial-linked | Inverse hyperbolic cosine — [circle-words.mojj](circle-words.mojj). |
+| `numpy.atanh` | M | trial-linked | Inverse hyperbolic tangent — [circle-words.mojj](circle-words.mojj). |
 | `numpy.sign` | M | trial-linked | Select signed one except for NaNs and signed zeros — [float-fields.mojj](float-fields.mojj). |
-| `numpy.floor` | M | native-only | Floor. |
-| `numpy.ceil` | M | native-only | Ceiling. |
-| `numpy.trunc` | M | native-only | Truncate toward zero. |
-| `numpy.rint` | M | native-only | Round to even. |
-| `numpy.cbrt` | M | native-only | Cube root. |
+| `numpy.floor` | M | trial-linked | Floor — [rounding.mojj](rounding.mojj). |
+| `numpy.ceil` | M | trial-linked | Ceiling — [rounding.mojj](rounding.mojj). |
+| `numpy.trunc` | M | trial-linked | Truncate toward zero — [rounding.mojj](rounding.mojj). |
+| `numpy.rint` | M | trial-linked | Round to even — [rounding.mojj](rounding.mojj). |
+| `numpy.cbrt` | M | trial-linked | Cube root (shared kernel) — [aliases.mojj](aliases.mojj). |
 | `numpy.reciprocal` | M | trial-linked | Divide one by each Float64 atom — [float-fields.mojj](float-fields.mojj). |
 | `numpy.negative` | M | trial-linked | Negate on Float64 and representable Int64 results — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.positive` | M | trial-linked | Identity on Float64 and Int64 — [shared-scalars.mojj](shared-scalars.mojj). |
-| `numpy.deg2rad` | M | native-only | Degrees to radians. |
-| `numpy.rad2deg` | M | native-only | Radians to degrees. |
-| `numpy.sinc` | M | native-only | Normalized sinc. |
-| `numpy.spacing` | M | native-only | Distance to next float. |
-| `numpy.nan_to_num` | M | native-only | Replace NaN/inf per NumPy rules. |
+| `numpy.deg2rad` | M | trial-linked | Degrees to radians — [angles.mojj](angles.mojj). |
+| `numpy.rad2deg` | M | trial-linked | Radians to degrees — [angles.mojj](angles.mojj). |
+| `numpy.sinc` | M | trial-linked | Normalized sinc — [removable.mojj](removable.mojj). |
+| `numpy.spacing` | M | trial-linked | Distance to next float — [spacing.mojj](spacing.mojj). |
+| `numpy.nan_to_num` | M | trial-linked | Replace NaN/inf per NumPy rules — [finitize.mojj](finitize.mojj). |
 | `numpy.angle` | M | trial-linked | Multiply the sign bit by π and pass through NaNs — [float-fields.mojj](float-fields.mojj). |
 | `numpy.conjugate` | M | trial-linked | Identity on Float64 and Int64 — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.real` | M | trial-linked | Identity on Bool, Int64 and Float64 — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.imag` | M | trial-linked | Reshape Float64 zero to the input shape — [float-fields.mojj](float-fields.mojj). |
-| `numpy.i0` | M | native-only | Modified Bessel I0. |
+| `numpy.i0` | M | trial-linked | Modified Bessel I0 — [bessel.mojj](bessel.mojj). |
 | `scipy.special.expit` | M | trial-linked | Float64 sigmoid via reciprocal, increment, exp and negation — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `scipy.special.log_expit` | M | trial-linked | Negative part minus a correction shared by both signs — [log-sigmoid.mojj](log-sigmoid.mojj). |
-| `scipy.special.logit` | M | native-only | Log odds. |
-| `scipy.special.erf` | M | native-only | Error function. |
-| `scipy.special.erfc` | M | native-only | Complementary error function. |
-| `scipy.special.ndtr` | M | native-only | Normal CDF. |
-| `scipy.special.exprel` | M | native-only | (exp x − 1) / x. |
+| `scipy.special.logit` | M | trial-linked | Log odds — [logit.mojj](logit.mojj). |
+| `scipy.special.erf` | M | trial-linked | Complement the tail on a seven-magnitude grid — [error-function.mojj](error-function.mojj). |
+| `scipy.special.erfc` | M | trial-linked | Leaf for the normal distribution tail — [normal-tail.mojj](normal-tail.mojj). |
+| `scipy.special.ndtr` | M | trial-linked | Scale and reflect the argument before halving the complementary error function — [normal-tail.mojj](normal-tail.mojj). |
+| `scipy.special.exprel` | M | trial-linked | (exp x − 1) / x — [removable.mojj](removable.mojj). |
 | `scipy.special.softplus` | M | trial-linked | Reflect log sigmoid or fix the second logaddexp argument at zero — [log-sigmoid.mojj](log-sigmoid.mojj). |
-| `scipy.special.entr` | M | native-only | −x log x entropy term. |
-| `scipy.special.i0` | M | native-only | Unscaled I0. |
-| `scipy.special.i0e` | M | native-only | Scaled I0e. |
-| `scipy.special.i1` | M | native-only | Modified Bessel I1. |
-| `scipy.special.i1e` | M | native-only | Scaled I1e. |
-| `scipy.special.cbrt` | M | native-only | SciPy cube root kernel. |
-| `scipy.special.log1p` | M | native-only | SciPy log1p kernel. |
+| `scipy.special.entr` | M | trial-linked | −x log x entropy term — [entropy.mojj](entropy.mojj). |
+| `scipy.special.i0` | M | trial-linked | Unscaled I0 — [bessel.mojj](bessel.mojj). |
+| `scipy.special.i0e` | M | trial-linked | Fold polynomial coefficients on finite scalars — [clenshaw.mojo](clenshaw.mojo). |
+| `scipy.special.i1` | M | trial-linked | Modified Bessel I1 — [bessel.mojj](bessel.mojj). |
+| `scipy.special.i1e` | M | trial-linked | Fold polynomial coefficients at selected transformed coordinates — [clenshaw.mojo](clenshaw.mojo). |
+| `scipy.special.cbrt` | M | trial-linked | SciPy cube root kernel (shared kernel) — [aliases.mojj](aliases.mojj). |
+| `scipy.special.log1p` | M | trial-linked | SciPy log1p kernel (shared kernel) — [aliases.mojj](aliases.mojj). |
 
 ## NumPy-style axis reductions and scans
 
@@ -279,19 +279,19 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.argsort` | M | trial-linked | Stable ordering leaf for sort and extremum indices — [order-reductions.mojj](order-reductions.mojj). |
 | `numpy.take` | D | trial-linked | Flat gather — [reindex.mojo](reindex.mojo). |
 | `numpy.take_along_axis` | D | trial-linked | Equal row counts, last axis — [take-along-rows.mojj](take-along-rows.mojj). |
-| `numpy.searchsorted` | D | native-only | Binary search insertion indices. |
+| `numpy.searchsorted` | D | trial-linked | Count smaller rows on ascending input — [insertion.mojj](insertion.mojj). |
 
 ## Signal, interp, join, where
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `numpy.convolve` | D | native-only | 1-D full convolution. |
-| `numpy.correlate` | D | native-only | 1-D correlation (valid default). |
+| `numpy.convolve` | D | trial-linked | 1-D full convolution — [windows-products.mojj](windows-products.mojj). |
+| `numpy.correlate` | D | trial-linked | 1-D correlation (valid default) — [windows-products.mojj](windows-products.mojj). |
 | `numpy.gradient` | M | trial-linked | One-sided edge differences and centered interior differences — [sampled.mojj](sampled.mojj). |
-| `numpy_interp` | API | native-only | 1-D linear interpolation (typed). |
-| `numpy_where` | API | native-only | Ternary select (typed). |
-| `numpy_concatenate` | API | native-only | Join along axis (typed). |
-| `numpy_stack` | API | native-only | Stack with new axis (typed). |
+| `numpy_interp` | API | trial-linked | 1-D linear interpolation (typed) — [interpolation.mojo](interpolation.mojo). |
+| `numpy_where` | API | trial-linked | Ternary select (typed) — [join-select.mojo](join-select.mojo). |
+| `numpy_concatenate` | API | trial-linked | Join along axis (typed) — [join-select.mojo](join-select.mojo). |
+| `numpy_stack` | API | trial-linked | Stack with new axis (typed) — [join-select.mojo](join-select.mojo). |
 
 ## Integration and normalization
 
@@ -300,28 +300,28 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.trapezoid` | M | trial-linked | Pairwise sum of adjacent panel areas — [sampled.mojj](sampled.mojj). |
 | `scipy.integrate.trapezoid` | M | trial-linked | Same unit-spaced panels as numpy.trapezoid — [sampled.mojj](sampled.mojj). |
 | `scipy.integrate.cumulative_trapezoid` | M | trial-linked | Cumulative sum of adjacent panel areas — [sampled.mojj](sampled.mojj). |
-| `scipy.integrate.simpson` | M | native-only | Simpson rule on uniform grid. |
-| `scipy.special.logsumexp` | M | native-only | Log-sum-exp reduction. |
-| `scipy.special.softmax` | M | native-only | Softmax probabilities. |
-| `scipy.special.log_softmax` | M | native-only | Log-softmax. |
-| `trapezoid` | API | native-only | Vector/list trapezoid ([inventory](../../../docs/inventory/README.md)). |
-| `cumulative_trapezoid` | API | native-only | Vector cumulative trapezoid. |
-| `diff` | API | native-only | Vector first differences. |
+| `scipy.integrate.simpson` | M | trial-linked | Simpson rule on uniform grid — [simpson.mojj](simpson.mojj). |
+| `scipy.special.logsumexp` | M | trial-linked | Log-sum-exp reduction — [normalized.mojj](normalized.mojj). |
+| `scipy.special.softmax` | M | trial-linked | Softmax probabilities — [normalized.mojj](normalized.mojj). |
+| `scipy.special.log_softmax` | M | trial-linked | Log-softmax — [normalized.mojj](normalized.mojj). |
+| `trapezoid` | API | trial-linked | Vector/list trapezoid ([inventory](../../../docs/inventory/README.md)) — [sampled-list.mojo](sampled-list.mojo). |
+| `cumulative_trapezoid` | API | trial-linked | Vector cumulative trapezoid — [sampled-list.mojo](sampled-list.mojo). |
+| `diff` | API | trial-linked | Vector first differences — [sampled-list.mojo](sampled-list.mojo). |
 
 ## Sparse, spatial, bit utilities
 
 | Word | Valence | Status | Trial / note |
 | --- | --- | --- | --- |
-| `scipy_sparse_csr_matvec` | API | native-only | CSR matrix–vector product. |
-| `scipy_spatial_distance_cityblock` | API | native-only | L1 distance. |
-| `scipy_spatial_distance_euclidean` | API | native-only | L2 distance. |
-| `scipy_spatial_distance_sqeuclidean` | API | native-only | Squared L2 distance. |
-| `scipy_spatial_distance_chebyshev` | API | native-only | L∞ distance. |
-| `scipy_spatial_distance_canberra` | API | native-only | Canberra metric. |
-| `scipy_spatial_distance_braycurtis` | API | native-only | Bray–Curtis distance. |
-| `packbits` | API | native-only | Pack Int bits to UInt8. |
-| `unpackbits` | API | native-only | Unpack bits MSB-first. |
-| `binary_repr` | API | native-only | Signed binary string. |
+| `scipy_sparse_csr_matvec` | API | trial-linked | CSR matrix–vector product — [csr.mojo](csr.mojo). |
+| `scipy_spatial_distance_cityblock` | API | trial-linked | L1 distance — [spatial.mojo](spatial.mojo). |
+| `scipy_spatial_distance_euclidean` | API | trial-linked | L2 distance — [spatial.mojo](spatial.mojo). |
+| `scipy_spatial_distance_sqeuclidean` | API | trial-linked | Squared L2 distance — [spatial.mojo](spatial.mojo). |
+| `scipy_spatial_distance_chebyshev` | API | trial-linked | L∞ distance — [spatial.mojo](spatial.mojo). |
+| `scipy_spatial_distance_canberra` | API | trial-linked | Canberra metric — [spatial.mojo](spatial.mojo). |
+| `scipy_spatial_distance_braycurtis` | API | trial-linked | Bray–Curtis distance — [spatial.mojo](spatial.mojo). |
+| `packbits` | API | trial-linked | Pack Int bits to UInt8 — [packing.mojo](packing.mojo). |
+| `unpackbits` | API | trial-linked | Unpack bits MSB-first — [packing.mojo](packing.mojo). |
+| `binary_repr` | API | trial-linked | Emit signed binary text from magnitude bits in S/K — [constructive/arrays.sk](constructive/arrays.sk). |
 
 ## Basis-wide (not a single word)
 

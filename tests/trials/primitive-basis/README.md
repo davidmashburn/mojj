@@ -6,31 +6,34 @@ Runnable Mojj phrases that show how public array words decompose under a fixed l
 
 Parsed from [inventory.md](inventory.md) (`python3 tests/trials/primitive-basis/audit_inventory.py`).
 
-**222** rows — 5 derived, 84 native, 133 trial.
+**222** rows — 5 derived, 2 native, 215 trial.
 
 | Status | Count |
 | --- | ---: |
 | `derived` | 5 |
-| `native` | 84 |
-| `trial` | 133 |
+| `native` | 2 |
+| `trial` | 215 |
 | `open` | 0 |
 
 ### What remains without a linked trial
 
 | Kind of row | Count |
 | --- | ---: |
-| One-argument words | 45 |
-| Two-argument words | 14 |
+| One-argument words | 0 |
+| Two-argument words | 0 |
 | Words with both valences | 0 |
-| Modifiers | 5 |
-| Typed APIs | 19 |
+| Modifiers | 0 |
+| Typed APIs | 1 |
 | Basis-wide topics | 1 |
 
-Of these rows, 59 are words.
+Of these rows, 0 are words.
 
-A linked trial can use
-a word as a leaf or check a single valence. Neither column measures
-the minimum basis. Run `pixi run test-primitive-basis-inventory` to check
+The two unlinked rows cover loading OpenBLAS and comparing the upstream
+NumPy and SciPy inventories. A trial may use a word as an input to another
+construction or check just one way of calling it. For example, the normal
+tail uses `erfc` as a leaf. To see which words the constructions actually
+depend on, read the [trial dependency report](phrase-ledger/outputs/witnesses.md).
+Neither count measures the minimum basis. Run `pixi run test-primitive-basis-inventory` to check
 the counts, duplicate names and local file links.
 
 To see how the five derived words are built, try
@@ -212,6 +215,43 @@ metadata, errors and optimized execution against the written phrases.
 Run the [compiled checks](compiled.py) with both `--exact` and
 `--reference` for these files. Each note links to the executable trial
 and states its input domain.
+
+## From indices to algorithms
+
+* [Suffixes](suffix.md) keep a window. [Outfixes](outfix.md) keep its
+  complement. [Axes](axes.md) determine which cells a verb sees.
+* [Contraction](contraction.md) pairs cells and folds the products.
+  [Insertion](insertion.md) counts the rows smaller than a key.
+* [Row flooding](flood-row.md) chooses between the nearest marked cells
+  on either side. [Differentiation](derivative.md) composes product and
+  chain rules alongside the original calculation.
+
+## Scientific constructions by domain
+
+The linked notes give input restrictions and counterexamples. In particular,
+a grid check leaves the values between grid points open.
+
+| Question | Trials |
+| --- | --- |
+| Which operations share a kernel or a selector? | [Aliases](aliases.md), [circle words](circle-words.md), [angle units](angles.md) |
+| How do we handle the last bit? | [Rounding](rounding.md), [spacing](spacing.md), [nonfinite inputs](finitize.md) |
+| When can a simpler expression preserve rounding? | [Elementary functions](elementary.md), [small exponentials](expm1.md), [logarithm grids](log-grid.md) |
+| How do we preserve a sign or a small tail? | [Quadrants](quadrants.md), [hypotenuse](hypotenuse.md), [error function](error-function.md), [normal tail](normal-tail.md) |
+| When can we share intermediate values? | [Normalization](normalized.md), [log products](log-products.md), [log odds](logit.md), [entropy](entropy.md) |
+| How do we handle special points and weights? | [Removable singularities](removable.md), [Bessel functions](bessel.md), [Simpson integration](simpson.md) |
+
+## Typed checks
+
+Run `pixi run test-primitive-basis-typed` for examples that need Mojo
+types, explicit buffers or a particular order of floating-point operations.
+The task disables multiply-add contraction. Each link describes the domain
+where the comparison applies.
+
+* [Packing bits](packing.md), [joining and selecting](join-select.md),
+  [sampled lists](sampled-list.mojo) and [interpolation](interpolation.md)
+* [Pairwise distances](spatial.md), [sparse rows](csr.md),
+  [two equations](solve-two.md) and [seeded matrix products](matmul-seeded.md)
+* [Clenshaw recurrence for scaled Bessel functions](clenshaw.md)
 
 ## Scientific recipes and maximum
 
