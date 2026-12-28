@@ -431,3 +431,18 @@ remainderLeft y tag dims atoms = (floatScalar tag dims) (y (remainderRight (head
 remainderRuns x y = x (remainderLeft y)
 remainderResult run = noun one nil (single (foldLeft false nil run))
 numpyFmod x y = map remainderResult (remainderRuns x y)
+
+# Signed, unpadded binary text. Negate in the 64-bit ring and read the
+# result as unsigned, so the magnitude of Int.MIN remains representable.
+unsignedMagnitude bits = (sign bits) (wrapSubtract zeros bits) bits
+significant bit more = (or bit (not (isNil more))) (cons bit more) nil
+digits bits = reverse (fold significant nil bits)
+atLeastOne bits = (isNil bits) (single false) bits
+
+# Each output byte is low bit first. '0' and '1' differ only in bit 0.
+asciiByte b0 b1 b2 b3 b4 b5 = cons b0 (cons b1 (cons b2 (cons b3 (cons b4 (cons b5 (cons false (single false)))))))
+asciiDigit bit = asciiByte bit false false false true true
+asciiMinus = asciiByte true false true true false true
+signedText bits = (sign bits) (cons asciiMinus) unchanged (map asciiDigit (atLeastOne (digits (unsignedMagnitude bits))))
+textOf tag dims atoms = (isIntScalar tag dims) (single (signedText (head atoms))) nil
+binaryRepr y = y textOf

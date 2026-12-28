@@ -112,6 +112,26 @@ The proof starts with two equal-width bit vectors. The executable SK trial
 separately checks the list representation, translation, evaluator and
 comparison with native Mojj on finite fixtures.
 
+## Signed binary text
+
+[BinaryText.lean](BinaryText.lean) models the [S/K text operations](../primitive-basis/constructive/README.md#signed-binary-text)
+as lists of Booleans. `int64Text_canonical` gives the signed ASCII
+representation for every Int64, and `CanonicalText.unique` establishes
+uniqueness. The proof follows the low-first subtraction circuit through
+unsigned magnitude, trimming, reversal and byte construction. In particular,
+the magnitude of the minimum input has 64 digits. The model does not
+evaluate the linked combinator graph or check native string allocation.
+
+With the pinned toolchain, run these commands in this directory.
+
+```sh
+work=$(mktemp -d)
+lean -DwarningAsError=true -o "$work/CheckedAddition.olean" CheckedAddition.lean
+LEAN_PATH="$work" lean -DwarningAsError=true BinaryText.lean
+rm "$work/CheckedAddition.olean"
+rmdir "$work"
+```
+
 ## Run-boundary Int64 multiplication
 
 Run `lean RunProduct.lean` here with the pinned Lean 4.36.0 toolchain.

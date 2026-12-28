@@ -837,6 +837,29 @@ def check_remainders(output):
     return len(cases), len(excluded)
 
 
+def check_binary_text(output):
+    powers = tuple(sign * (1 << bit) for bit in range(2, 63) for sign in (1, -1))
+    cases = BOUNDARY + powers
+    for value, line in zip(cases, output.splitlines(), strict=True):
+        expected = format(value, "b")
+        if line != f"{value} {expected}":
+            raise AssertionError(("native binary text", value, line))
+        source = encode_noun(("Int", [], [value & INT_MASK]))
+        text, = items(apply(WORDS["binaryRepr"], source))
+        data = bytearray()
+        for byte in items(text):
+            bits = list(map(decode_bit, items(byte)))
+            if len(bits) != 8:
+                raise AssertionError(("byte width", value, bits))
+            data.append(sum(b << i for i, b in enumerate(bits)))
+        if data != expected.encode("ascii"):
+            raise AssertionError(("binary text", value, data, expected))
+    for source in SCALAR_EXCLUDED:
+        if list(items(apply(WORDS["binaryRepr"], encode_noun(source)))):
+            raise AssertionError(("binary text domain", source))
+    return len(cases), len(SCALAR_EXCLUDED)
+
+
 def main():
     for a in (False, True):
         for b in (False, True):
@@ -873,7 +896,8 @@ def main():
     float64_dyads, rest = rest.split("search\n")
     search, rest = rest.split("sort\n", 1)
     sorts, rest = rest.split("extrema\n")
-    extrema, remainders = rest.split("remainders\n")
+    extrema, rest = rest.split("remainders\n")
+    remainders, text = rest.split("binary text\n")
     rows = iter(structural.splitlines())
     shapes = {tag: set() for tag in TAGS}
     for row in rows:
@@ -943,6 +967,7 @@ def main():
     sort_count, sort_exclusions = check_sorts(sorts)
     arg_count, arg_exclusions = check_args(extrema)
     mod_count, mod_exclusions = check_remainders(remainders)
+    texts, text_exclusions = check_binary_text(text)
     float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
@@ -972,7 +997,8 @@ def main():
         f" {searches} insertion cases and {search_exclusions} exclusions,"
         f" {sort_count} vectors for each sort and {sort_exclusions} exclusions per sort,"
         f" {arg_count} nouns for each first extremum and {arg_exclusions} exclusions per word,"
-        f" {mod_count} scalar remainders and {mod_exclusions} exclusions passed"
+        f" {mod_count} scalar remainders and {mod_exclusions} exclusions,"
+        f" {texts} binary strings and {text_exclusions} exclusions passed"
     )
 
 

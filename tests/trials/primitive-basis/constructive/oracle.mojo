@@ -5,7 +5,7 @@ from std.memory import bitcast
 from mojj import Noun, numpy_transpose, numpy_cumsum, numpy_sum, numpy_diff, numpy_any, numpy_all, numpy_count_nonzero, numpy_cumprod, numpy_prod
 from mojj import numpy_isinf, numpy_isnan, numpy_signbit, numpy_isfinite, numpy_isposinf, numpy_isneginf, numpy_logical_not
 from mojj import numpy_absolute, numpy_negative, numpy_sign, numpy_imag, numpy_nan_to_num
-from mojj import numpy_argmin, numpy_argmax, numpy_fmod
+from mojj import numpy_argmin, numpy_argmax, numpy_fmod, binary_repr
 from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
@@ -688,6 +688,16 @@ def remainder_fixtures() raises:
     remainder_case(0x7FEFFFFFFFFFFFFF, 3)
 
 
+def binary_fixtures():
+    print("binary text")
+    for value in List[Int]([Int.MIN, Int.MIN + 1, -2, -1, 0, 1, 2, Int.MAX - 1, Int.MAX]):
+        print(value, binary_repr(value))
+    for bit in range(2, 63):
+        var power = 1 << bit
+        print(power, binary_repr(power))
+        print(-power, binary_repr(-power))
+
+
 def main() raises:
     fixtures(List[Int]())
     for a in range(3):
@@ -725,3 +735,4 @@ def main() raises:
     sort_fixtures()
     arg_fixtures()
     remainder_fixtures()
+    binary_fixtures()

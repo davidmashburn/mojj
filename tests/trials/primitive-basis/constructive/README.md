@@ -411,6 +411,24 @@ Six empty inputs per operation return the empty result list. Axis
 selection, retained dimensions and native error messages are outside
 this comparison.
 
+## Signed binary text
+
+`binaryRepr` maps an Int64 scalar to unpadded ASCII bytes. For a negative
+input, subtract its bit pattern from zero and read the result as unsigned.
+The magnitude of the most negative Int64 is then just the high bit.
+Starting at that end, ignore zeros up to the first one. Reverse the
+remaining low-bit-first list for printing, or supply one zero digit if
+the list is empty. The two digit bytes differ only in their low bit.
+Prepend the minus byte only for a negative input.
+
+The [text model](../../lean-rewrite-checks/BinaryText.lean) proves that
+every Int64 has the canonical signed spelling. The executable check
+compares the bytes with both `binary_repr` and Python's signed binary
+format for nine boundaries and both signs of powers 2² through 2⁶².
+The other five examples exclude arrays and other atom types. This
+construction produces encoded bytes. Converting them to a host string
+is separate from the spelling.
+
 ## Finite remainders
 
 For finite Float64 scalars and a nonzero divisor, `numpyFmod` computes

@@ -46,10 +46,10 @@ derived unpacking. It also compares
 those byte vectors independently. Both paths check that caller inputs retain
 their values. The explicit `177,128` witness checks bit order and padding.
 
-`binary_repr` remains open. Its public contract includes signed, unpadded
-text for every machine Int, including `Int.MIN`. The numeric byte phrases do
-not establish that contract or a full-domain signed magnitude conversion;
-this is a scope boundary, not an inexpressibility claim.
+[Signed binary text](constructive/README.md#signed-binary-text) uses a
+separate construction for `binary_repr`. It handles `Int.MIN` by reading
+a modular negation as an unsigned magnitude. Its digits are ASCII bytes,
+whereas `packbits` places up to eight input bits in one byte.
 
 Run the native comparison from the repository root.
 
