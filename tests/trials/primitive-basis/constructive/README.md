@@ -38,7 +38,14 @@ In particular, `fix f` expands to `f (fix f)` by self-application.
 Lazy evaluation lets a fold on an empty list ignore the recursive call.
 
 The [compiler and reducer](sk.py) link each definition only to earlier
-ones, starting with S and K. A misspelled or recursively referenced name
+ones, starting with S and K. These two names are reserved even in
+parameter lists so a binding cannot capture a combinator introduced
+while translating another argument. The
+[bracket abstraction proof](../../lean-rewrite-checks/README.md#eliminating-named-arguments)
+checks the translation rule and compares the compiler's input and
+output trees for every definition before linking.
+
+A misspelled or recursively referenced name
 fails at link time. Graph sharing avoids repeating reductions. The test
 runner limits each observation to one million evaluator steps. Neither
 the finite run nor the translation establishes universality of today's

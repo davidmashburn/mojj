@@ -59,6 +59,22 @@ def apply(term, *args):
     return term
 
 
+def definitions(lines):
+    """Expose the input and output of abstraction before expanding names."""
+    for line in lines:
+        line = line.partition("#")[0].strip()
+        if not line:
+            continue
+        signature, body = line.split("=")
+        name, *parameters = signature.split()
+        if S in parameters or K in parameters or len(set(parameters)) != len(parameters):
+            raise ValueError(signature)
+        source = tree = parse(body)
+        for parameter in reversed(parameters):
+            tree = abstract(parameter, tree)
+        yield name, parameters, source, tree
+
+
 def compile_words(path: Path):
     words = {S: S, K: K}
 
@@ -67,17 +83,9 @@ def compile_words(path: Path):
             return words[tree]
         return App(link(tree[0]), link(tree[1]))
 
-    for line in path.read_text().splitlines():
-        line = line.partition("#")[0].strip()
-        if not line:
-            continue
-        signature, body = line.split("=")
-        name, *parameters = signature.split()
-        if name in words or len(set(parameters)) != len(parameters):
-            raise ValueError(signature)
-        tree = parse(body)
-        for parameter in reversed(parameters):
-            tree = abstract(parameter, tree)
+    for name, _, _, tree in definitions(path.read_text().splitlines()):
+        if name in words:
+            raise ValueError(name)
         words[name] = link(tree)
     return words
 

@@ -314,3 +314,30 @@ Keep the imported modules in a temporary search path.
   rmdir "$work"
 )
 ```
+
+## Eliminating named arguments
+
+[Bracket.lean](Bracket.lean) proves the substitution rule behind the
+[trial compiler](../primitive-basis/constructive/sk.py). For example,
+applying the translation of `pick x y = x` to two terms reduces to the
+first. In general, `compile_correct` allows any number of parameters,
+any arguments of matching arity and any previous definitions that
+preserve the two primitive names. It includes the shortcut that turns
+`f x` into `f` when eliminating `x` and `f` does not mention it.
+
+From this directory, run the Python binding tests and the comparison
+with the pinned Lean toolchain.
+
+```sh
+python3 -B ../primitive-basis/constructive/test_sk.py
+python3 -B check_bracket.py
+```
+
+[The checker](check_bracket.py) reads both trees from the Python
+compiler before linking each definition in
+[arrays.sk](../primitive-basis/constructive/arrays.sk). Lean checks
+that its translation of the parsed body is definitionally equal to
+the emitted tree and that the parameters leave `S` and `K` available.
+The theorem permits reduction inside applications. It makes no claim
+about the parser, linker, lazy graph sharing, choice of reduction order,
+termination or observation limit.
