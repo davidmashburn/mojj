@@ -129,3 +129,20 @@ The proof accepts any strict weak order, including the integer and binary64
 models above and the Boolean order in this file. It covers the list
 algorithm. It leaves the S/K evaluator and the native merge implementation
 outside the proof.
+
+## First minimum and maximum
+
+[FirstExtremum.lean](FirstExtremum.lean) scans the tagged rows once.
+On a nonempty list, `winner_first_optimal` locates the result at a
+position where it strictly beats every earlier key and no later key
+strictly beats it. A payload such as the flat input position therefore
+comes from the first optimal row.
+
+Reverse the comparison for maximum, then place NaNs before all numbers
+in either direction. Given a strict weak order, both resulting orders
+satisfy the same laws. The first NaN wins regardless of the remaining
+rows. `min_max_earlyExit_eq_winner` proves that stopping at the first NaN
+agrees with both full folds. This early-exit result needs no ordering
+assumption. The model abstracts over the comparator and NaN test. The
+[constructive checks](../primitive-basis/constructive/README.md#keeping-the-first-winning-position)
+test selected concrete inputs separately.
