@@ -3,7 +3,7 @@
 Run `pixi run test-primitive-basis-constructive`. The same two reduction
 rules compute NAND, shape, tally, ravel, axis-reversing transpose,
 leading-item gather, flat NumPy take, reverse, head, tail,
-signed multi-axis take and drop, behead, curtail,
+signed multi-axis take and drop, behead, curtail, copy, partial axis transpose,
 checked Int64 increment, dyadic reshape, checked scalar Int64 addition,
 subtraction, multiplication, negation, decrement, all six signed scalar comparisons, minimum, maximum,
 right-to-left Int64 vector sum, wrapping NumPy Int64 vector
@@ -128,6 +128,38 @@ item filled with the source dtype’s zero.
 `numpyTake` requires Int64 indices. `gather` also accepts Boolean indices
 as zero or one and empty Float64 indices. Nonempty Float64 controls
 require the native tolerance rule and are outside this construction.
+
+## Copying items and choosing an axis order
+
+Both constructions accept scalar or vector Int64 and Bool controls. They
+return a singleton noun list on success and an empty list on rejection.
+Float64 controls and higher-rank controls are outside this model. The
+native verbs can lift over a frame of control vectors. Here the input
+describes just one operation on a well-formed dense source.
+
+For `copy`, write each leading index as many times as its count.
+Counts `2 0 1` give positions `0 0 2`. These natural positions are already
+in bounds, so `selectedItems` can gather whole blocks directly. A scalar
+count repeats across the leading extent. A count vector must match that
+extent, even for zero-width items. With a scalar source, every count
+selects position zero. Counts must be nonnegative and the resulting
+shape and storage must be representable. The [copy proof](../../lean-rewrite-checks/CopyItems.lean)
+compares repeated positions with a loop over runs and atoms.
+
+For `transposeAxes`, put the unselected axes first in source order, then
+append the requested axes in the order given. For shape `2 3 4`, selecting
+axis `1` gives order `0 2 1` and shape `2 4 3`. Normalize negative indices
+before testing for duplicates. Once all axes are in range, a duplicate
+makes the final order longer than the rank. Each source stride is the
+product of the extents to its right. Enumerate contributions to the
+source offset in the new order and add them, keeping the last output
+axis fastest. Empty storage needs no addresses. The [axis selection proof](../../lean-rewrite-checks/AxisSelection.lean)
+compares this construction with a traversal by strides.
+
+The reducer limits the work for each observation. In a separate stress
+case, reversing all six axes of shape `1 2 1 2 1 2` with `_1 _2 _3 _4 _5 _6`
+exceeded the default million steps. It passed with five million steps.
+The checked-in cases use the default limit.
 
 ## Taking and dropping along several axes
 
@@ -555,6 +587,11 @@ The same ten sources with eleven count nouns give 110 signed slice
 pairs. Take accepts 77 and drop accepts 95. Both check all rejections.
 Separate tests exclude higher-rank and non-Int64 counts and check that
 dropping `Int.MAX` items leaves an empty vector.
+
+Twenty scalar and vector controls crossed with the same ten sources
+give 200 pairs for each of copy and partial transpose. Native copy
+accepts 85 pairs and transpose accepts 108. Both comparisons include
+rejections. Separate checks cover the excluded control ranks and types.
 
 The increment program propagates a carry through low ones. It rejects
 the whole noun if any atom has 63 low ones and a zero sign bit. Its

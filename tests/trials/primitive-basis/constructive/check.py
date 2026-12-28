@@ -969,6 +969,12 @@ def check_control_domain():
                        ("Float64", [], [0]), ("Float64", [0], [])):
             if list(items(apply(WORDS[name], encode_noun(source), y))):
                 raise AssertionError((name, "control domain", source))
+    # These constructions handle one scalar or vector of controls.
+    # Native higher-rank controls may instead invoke rank lifting.
+    for name in ("copy", "transposeAxes"):
+        for source in (("Int", [1, 1], [0]), ("Float64", [], [0]), ("Float64", [0], [])):
+            if list(items(apply(WORDS[name], encode_noun(source), y))):
+                raise AssertionError((name, "control domain", source))
     # Dropping this many items is well-defined. A corresponding take would
     # need more storage than the model admits.
     maximum = encode_noun(("Int", [], [INT_MAX]))
@@ -997,7 +1003,8 @@ def main():
     )
     structural, rest = output.split("selection\n")
     selection, rest = rest.split("slice\n")
-    slicing, rest = rest.split("increment\n")
+    slicing, rest = rest.split("reorder\n")
+    reorder, rest = rest.split("increment\n")
     increments, rest = rest.split("reshape\n")
     reshapes, rest = rest.split("add\n")
     additions, rest = rest.split("sum\n")
@@ -1042,6 +1049,7 @@ def main():
     count = sum(map(len, shapes.values()))
     cases, gathered, taken = check_selections(selection, ("gather", "numpyTake"), (100, 50, 35))
     slices, kept, dropped = check_selections(slicing, ("takeItems", "dropItems"), (110, 77, 95))
+    reorder_pairs, copied, permuted = check_selections(reorder, ("copy", "transposeAxes"), (200, 85, 108))
     check_control_domain()
 
     rows = iter(increments.splitlines())
@@ -1103,6 +1111,7 @@ def main():
         f" {count * len(ITEM_OPERATIONS)} leading-item comparisons,"
         f" {cases} selection pairs ({gathered} gathers, {taken} flat takes accepted),"
         f" {slices} slice pairs ({kept} takes, {dropped} drops accepted),"
+        f" {reorder_pairs} reorder pairs ({copied} copies, {permuted} transposes accepted),"
         f" {checks} increments ({rejected} rejected),"
         f" {reshape_checks} reshapes ({reshape_rejected} rejected),"
         " 4 reshape domain exclusions,"

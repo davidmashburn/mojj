@@ -9,7 +9,8 @@ from mojj import numpy_argmin, numpy_argmax, numpy_fmod, binary_repr
 from mojj import numpy_searchsorted, numpy_argsort, numpy_sort
 from mojj import numpy_trunc, numpy_floor, numpy_ceil, numpy_rint
 from mojj import numpy_minimum, numpy_maximum, numpy_copysign, numpy_heaviside, numpy_nextafter
-from mojj.arrays import Curtail, Drop, Gather, Head, Tail, Take, ReverseRotate, RavelAppend, ShapeReshape
+from mojj.arrays import Copy, Curtail, Drop, Gather, Head, Tail, Take, Transpose
+from mojj.arrays import ReverseRotate, RavelAppend, ShapeReshape
 from mojj.numpy_take import numpy_take
 from mojj.predicates import Equal, Greater, GreaterEqual, Less, LessEqual, Unequal
 from mojj.verbs import Insert, Minus, Plus, Tally, Times
@@ -781,15 +782,32 @@ def selections(y: Noun) raises:
             print("invalid")
 
 
-def check_selection[slicing: Bool](y: Noun) raises:
-    comptime if slicing:
-        slices(y)
-    else:
-        selections(y)
+def reorder(y: Noun) raises:
+    var controls: List[Noun] = [
+        Noun(0), Noun(1), Noun(-1), Noun(2), Noun(-2), Noun(Int.MIN),
+        Noun(False), Noun(True), Noun(List[Int]()), Noun(List[Int]([1])),
+        Noun(List[Int]([0, 1])), Noun(List[Int]([1, 0])),
+        Noun(List[Int]([1, 1])), Noun(List[Int]([0, -1])),
+        Noun(List[Int]([1, -1])), Noun(List[Int]([-1, -2])),
+        Noun(List[Int]([1, 0, 2])), Noun(List[Int]([2, 0, 1])),
+        Noun(List[Int]([0, 1, 0])), Noun(List[Bool]([True, False])),
+    ]
+    for i in range(len(controls)):
+        ref x = controls[i]
+        emit(y)
+        emit(x)
+        try:
+            emit(Copy.dyad(x, y))
+        except:
+            print("invalid")
+        try:
+            emit(Transpose.dyad(x, y))
+        except:
+            print("invalid")
 
 
-def selection_fixtures[slicing: Bool]() raises:
-    print("slice" if slicing else "selection")
+def selection_fixtures() raises:
+    var sources = List[Noun]()
     var shapes = List[List[Int]]([
         List[Int](), [0], [2], [0, 3], [2, 0], [2, 3], [1, 2, 2], [3, 1, 0],
     ])
@@ -797,10 +815,19 @@ def selection_fixtures[slicing: Bool]() raises:
         var data = List[Int]()
         for i in range(shape_size(dims)):
             data.append(9 - i)
-        check_selection[slicing](Noun(data^).with_shape(dims))
-    check_selection[slicing](Noun(List[Bool]([True, False, False, True])).with_shape([2, 2]))
+        sources.append(Noun(data^).with_shape(dims))
+    sources.append(Noun(List[Bool]([True, False, False, True])).with_shape([2, 2]))
     var payload = bitcast[DType.float64](UInt64(0xfff8000000000001))
-    check_selection[slicing](Noun(List[Float64]([-0.0, payload, 1.0, -1.0])).with_shape([2, 2]))
+    sources.append(Noun(List[Float64]([-0.0, payload, 1.0, -1.0])).with_shape([2, 2]))
+    print("selection")
+    for i in range(len(sources)):
+        selections(sources[i])
+    print("slice")
+    for i in range(len(sources)):
+        slices(sources[i])
+    print("reorder")
+    for i in range(len(sources)):
+        reorder(sources[i])
 
 
 def main() raises:
@@ -814,8 +841,7 @@ def main() raises:
     fixtures([2, 3])
     fixtures([2, 1, 3, 2])
     fixtures([1, 2, 0, 3, 1])
-    selection_fixtures[False]()
-    selection_fixtures[True]()
+    selection_fixtures()
     print("increment")
     var value = 0
     for i in range(64):

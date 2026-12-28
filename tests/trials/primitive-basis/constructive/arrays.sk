@@ -565,3 +565,50 @@ takeItems x y = x (sliceInput takeKeep y)
 dropItems x y = x (sliceInput dropKeep y)
 beheadItems y = dropItems (scalar (inc zeros)) y
 curtailItems y = dropItems (scalar (dec zeros)) y
+
+# Dyadic copy for well-formed Int64/Bool scalar or vector counts.
+# [] rejects a domain error; [noun] succeeds, as with gather.
+# Well-formed dense nouns and representable output storage are preconditions.
+
+# Repeat each natural item index count times, then gather its whole block.
+# These indices are in range by construction; no Int64 round trip is needed.
+copyRun index count = map (K index) (bitsNat count)
+copySelected indices tag dims atoms = selectedItems tag (cons (length indices) (tail dims)) atoms (itemWidth dims) indices
+copySelect y counts indices = single (y (copySelected (concat (zipWith copyRun indices counts))))
+
+# A scalar count extends to every leading item of a nonscalar source.
+# Vector counts must agree with the leading extent, even at item width zero.
+copyItems y scalarCount counts dims = (or scalarCount (listsEqual and (length counts) (leading dims))) (copySelect y (scalarCount (map (K (head counts)) (leading dims)) counts) (iota (leading dims))) nil
+
+# For a scalar source, every count selects item zero (including no counts).
+copySource y scalarCount counts tag dims atoms = (isNil dims) (copySelect y counts (map (K zero) counts)) (copyItems y scalarCount counts dims)
+copyCounts y scalarCount counts = (fold negative false counts) nil (y (copySource y scalarCount counts))
+copyInput y tag dims atoms = (and (or (isNil tag) (isBoolTag tag)) (or (isNil dims) (isVector dims))) (copyCounts y (isNil dims) (map (controlBits tag) atoms)) nil
+copy x y = x (copyInput y)
+
+# Dyadic transpose: Int64/Bool scalar or vector controls, every dense source
+# dtype/rank. Return [] for invalid controls or [noun] for a valid permutation.
+# normalizeIndices checks bounds before decoding an Int64 into unary.
+
+# Unselected axes keep their order, then selected axes appear as requested.
+# Every normalized axis is in range, so an overlong order means duplicates.
+keepUnselected selected axis later = (fold or false (map (broadcastNaturalEqual axis) selected)) later (cons axis later)
+axesOrder rank selected = append (fold (keepUnselected selected) nil (iota rank)) selected
+checkedAxes rank order = (broadcastNaturalEqual rank (length order)) (single order) nil
+distinctAxes rank selected = checkedAxes rank (axesOrder rank selected)
+
+# Source strides are suffix volumes. In output-axis order, enumerate each
+# coordinate's source-offset contribution, then add their Cartesian product.
+strideStep extent sizes = cons (times extent (head sizes)) sizes
+sourceStrides dims = tail (fold strideStep (single one) dims)
+axisContributions extent stride = map (times stride) (iota extent)
+addContribution later digit = map (append digit) later
+combineAxis digits later = concat (map (addContribution later) digits)
+axesOffsets dims order = fold combineAxis (single zero) (map (at (zipWith axisContributions dims (sourceStrides dims))) order)
+
+# Reuse atom payloads verbatim. Empty storage skips offset generation entirely.
+axesResult tag dims atoms order = noun tag (map (at dims) order) ((isNil atoms) nil (map (at atoms) (axesOffsets dims order)))
+axesSelected tag dims atoms selected = map (axesResult tag dims atoms) (distinctAxes (length dims) selected)
+axesSource controls tag dims atoms = concat (map (axesSelected tag dims atoms) (normalizeIndices (length dims) controls))
+axesInput y tag dims atoms = (and (or (isNil tag) (isBoolTag tag)) (or (isNil dims) (isVector dims))) (y (axesSource (map (controlBits tag) atoms))) nil
+transposeAxes x y = x (axesInput y)
