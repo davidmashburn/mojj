@@ -1,0 +1,180 @@
+sites is iota of tally
+marked is unequal bind 0
+leftMarkers is (maximum insert prefix) of ((increment of sites) times marked)
+leftGap is (increment of sites) minus leftMarkers
+leftDistance is leftGap plus (tally times ((equal bind 0) of leftMarkers))
+rightDistance is reverse of leftDistance of reverse
+nearerSites is ((iota of tally of left) minus left) plus ((right less left) times (left plus right))
+fromSites is (shape of left) reshape (right gather ((plus bind 0) of ravel of left))
+
+# A plateau is a multi-source breadth-first flood. The left marker wins ties.
+source is 1 7 reshape 4 0 0 0 0 0 9
+surface is 1 7 reshape 7
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 7 reshape 4 4 4 4 9 9 9
+
+source is 1 6 reshape 9 0 0 0 0 4
+surface is 1 6 reshape 255
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 6 reshape 9 9 9 4 4 4
+
+# Tie order follows marker position, even when its label is larger.
+source is 1 9 reshape 9 0 0 0 4 0 0 0 2
+surface is 1 9 reshape 0
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 9 reshape 9 9 9 4 4 4 4 2 2
+
+# Leading and trailing unmarked cells need the absent-side sentinel.
+source is 1 10 reshape 0 0 8 0 0 0 3 0 0 0
+surface is 1 10 reshape 1
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 10 reshape 8 8 8 8 8 3 3 3 3 3
+
+# Boolean seed storage still produces integer labels, as the native flood does.
+source is 1 5 reshape 0 0 1 0 0
+surface is 1 5 reshape 0
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 5 reshape 0 plus 1
+
+source is 1 1 reshape 1
+surface is 1 1 reshape 1
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 1 reshape 0 plus 1
+
+source is 1 4 reshape 9 4 2 7
+surface is 1 4 reshape 7
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 4 reshape 9 4 2 7
+
+source is 1 4 reshape 0 9 4 0
+surface is 1 4 reshape 7
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 4 reshape 9 9 4 4
+
+# Identity child labels never participate in arithmetic.
+source is 1 5 reshape 9223372036854775807 0 0 0 2
+surface is 1 5 reshape 7
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface (identity flood identity) source
+1 5 reshape 9223372036854775807 9223372036854775807 9223372036854775807 2 2
+
+# A constant priority policy admits arbitrary byte heights.
+source is 1 7 reshape 4 0 0 0 0 0 9
+surface is 1 7 reshape 255 0 17 2 255 4 0
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is source fromSites winners
+derived
+surface ((0 bind times) flood identity) source
+1 7 reshape 4 4 4 4 9 9 9
+
+# Increment child labels add the winning marker's graph distance.
+source is 1 7 reshape 4 0 0 0 0 0 9
+surface is 1 7 reshape 255 0 17 2 255 4 0
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is (source fromSites winners) plus ((shape source) reshape (leftGaps minimum rightGaps))
+derived
+surface ((0 bind times) flood increment) source
+1 7 reshape 4 5 6 7 11 10 9
+
+source is 1 9 reshape 9 0 0 0 4 0 0 0 2
+surface is 1 9 reshape 255 0 255 0 255 0 255 0 255
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is (source fromSites winners) plus ((shape source) reshape (leftGaps minimum rightGaps))
+derived
+surface ((0 bind times) flood increment) source
+1 9 reshape 9 10 11 5 4 5 6 3 2
+
+source is 1 5 reshape 0 0 1 0 0
+surface is 1 5 reshape 0 1 0 1 0
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is (source fromSites winners) plus ((shape source) reshape (leftGaps minimum rightGaps))
+derived
+surface ((0 bind times) flood increment) source
+1 5 reshape 3 2 1 2 3
+
+source is 1 4 reshape 9 4 2 7
+surface is 1 4 reshape 255 0 17 1
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is (source fromSites winners) plus ((shape source) reshape (leftGaps minimum rightGaps))
+derived
+surface ((0 bind times) flood increment) source
+1 4 reshape 9 4 2 7
+
+source is 1 1 reshape 1
+surface is 1 1 reshape 0
+row is ravel source
+leftGaps is leftDistance row
+rightGaps is rightDistance row
+winners is leftGaps nearerSites rightGaps
+derived is (source fromSites winners) plus ((shape source) reshape (leftGaps minimum rightGaps))
+derived
+surface ((0 bind times) flood increment) source
+1 1 reshape 0 plus 1
