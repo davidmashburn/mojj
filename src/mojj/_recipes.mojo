@@ -162,26 +162,44 @@ def _first_stage(ast: Syntax, var index: Int) -> Int:
     return index
 
 
-def _candidate(ast: Syntax, first: Int, head: Kind, panels: Bool) -> Bool:
-    # Reject unrelated verbs before materializing the whole pattern. A panel
-    # phrase always uses adjacent items, independent of the reduction axis.
-    var node = ast.nodes[first]
-    return node.kind == head and (not panels or not node.a)
+# The first word is only a lookup key. A hit still has to match the
+# complete tree, including argument roles, axes and literal bindings.
+def _head_name(ast: Syntax, var index: Int) -> String:
+    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.BIND_RIGHT):
+        index = ast.nodes[index].a
+    return ast.name_at(ast.nodes[index].position)
+
+
+def _first_word(entry: _Recipe) -> String:
+    # All registered phrases begin with a name, possibly parenthesized.
+    # Use the lexer's spelling rules without constructing the pattern tree.
+    var source = Syntax(String(entry.phrase))
+    var i = 0
+    while source.byte(i) == 40 or source.byte(i) == 32:  # "(" or space
+        i += 1
+    return source.name_at(i)
+
+
+def _admits_stage(entry: _Recipe, pattern: Syntax, ast: Syntax, first: Int) -> Bool:
+    # Panels always use adjacent items, independent of the reduction axis.
+    return pattern.error == "" and (not ast.nodes[first].a or not entry.uses_panels())
 
 
 def _recipe_call_end(ast: Syntax, index: Int) -> Int:
     """Return the innermost call of a complete recipe, or zero on a miss."""
     var first = _first_stage(ast, ast.nodes[index].a)
+    var name = _head_name(ast, first)
     comptime for i in range(len(_RECIPES)):
-        comptime pattern = parse(String(_RECIPES[i].phrase))
-        comptime stages = _recipe_stages(pattern)
-        comptime if _RECIPES[i].call == Kind.MONAD and len(stages) > 1:
-            comptime head = pattern.nodes[stages[0]].kind
-            comptime panels = _RECIPES[i].uses_panels()
-            if _candidate(ast, first, head, panels):
-                var end = _match_calls(ast, index, materialize[pattern](), materialize[stages]())
-                if end:
-                    return end
+        comptime entry = _RECIPES[i]
+        comptime if entry.call == Kind.MONAD:
+            comptime word = _first_word(entry)
+            if name == materialize[word]():
+                var pattern = parse(String(entry.phrase))
+                if (pattern.nodes[pattern.root].kind == Kind.COMPOSE
+                    and _admits_stage(entry, pattern, ast, first)):
+                    var end = _match_calls(ast, index, pattern, _recipe_stages(pattern))
+                    if end:
+                        return end
     return 0
 
 
@@ -192,20 +210,19 @@ def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     if (node.bad_dyad if call == Kind.DYAD else node.bad_monad):
         return -1
     var first = _first_stage(ast, index)
+    var name = _head_name(ast, first)
     comptime for i in range(len(_RECIPES)):
-        comptime pattern = parse(String(_RECIPES[i].phrase))
-        comptime assert pattern.error == ""
-        comptime stages = _recipe_stages(pattern)
-        comptime size = len(stages)
-        comptime kind = pattern.nodes[pattern.root].kind
-        comptime head = pattern.nodes[stages[0]].kind
-        comptime panels = _RECIPES[i].uses_panels()
-        comptime valence = _RECIPES[i].call
-        if call == valence and node.kind == kind and _candidate(ast, first, head, panels):
-            var cursor = 0
-            if (_consume_stages(ast, index, materialize[pattern](), materialize[stages](), cursor)
-                and cursor == size):
-                return i
+        comptime entry = _RECIPES[i]
+        comptime word = _first_word(entry)
+        if call == entry.call and name == materialize[word]():
+            var pattern = parse(String(entry.phrase))
+            if (node.kind == pattern.nodes[pattern.root].kind
+                and _admits_stage(entry, pattern, ast, first)):
+                var cursor = 0
+                var stages = _recipe_stages(pattern)
+                if (_consume_stages(ast, index, pattern, stages, cursor)
+                    and cursor == len(stages)):
+                    return i
     return -1
 
 
@@ -213,9 +230,7 @@ def _recipe_predicate(index: Int) -> Int:
     """Only total classifiers may feed a fused truth reduction."""
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
-        comptime if entry.target_kind() == Kind.SCIENTIFIC_PREDICATE:
-            comptime predicate = predicate_index(scientific_name(String(entry.word)))
-            comptime assert predicate >= 0
-            if i == index:
-                return predicate
+        comptime predicate = predicate_index(scientific_name(String(entry.word)))
+        if i == index:
+            return predicate
     return -1

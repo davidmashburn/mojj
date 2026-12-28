@@ -6,7 +6,7 @@ from std.testing import assert_equal
 import mojj as jj
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
-from mojj._recipes import _RECIPES, _recipe_index
+from mojj._recipes import _RECIPES, _first_word, _head_name, _recipe_index, _recipe_predicate
 from mojj._session import Session
 from mojj._optimizer import _Syntax
 from mojj._syntax import Kind, parse
@@ -76,6 +76,16 @@ def check_calls() raises:
 
 def check_lookup():
     comptime assert len(_RECIPES) == 12
+    # Check the cheap lookup key against the complete parser for every
+    # definition. An unsupported leading form must not silently disable it.
+    comptime for i in range(len(_RECIPES)):
+        comptime entry = _RECIPES[i]
+        comptime pattern = parse(String(entry.phrase))
+        comptime assert pattern.error == ""
+        comptime assert _first_word(entry) != ""
+        comptime assert _first_word(entry) == _head_name(pattern, pattern.root)
+        comptime assert _recipe_index(pattern, pattern.root, entry.call) == i
+        comptime assert (_recipe_predicate(i) >= 0) == (entry.target_kind() == Kind.SCIENTIFIC_PREDICATE)
     check_entry["numpy.isinf nor numpy.isnan", 0]()
     check_entry["numpy.isinf and numpy.signbit", 1]()
     check_entry["numpy.isinf and (numpy.logical_not of numpy.signbit)", 2]()

@@ -169,9 +169,13 @@ took 46.65× as long as the direct count. Starting from
 are medians of ten paired timings in one process. At that length the
 range recipe measured 1.95× and standard deviation showed no clear gain.
 
-The [recipe table](../src/mojj/_recipes.mojo) pairs parsed
-phrases with implementations. Matching compares the operator tree, argument
-roles, leaf names and the types and values of bound literals. Spacing and redundant parentheses do not matter.
+The [recipe table](../src/mojj/_recipes.mojo) pairs written phrases with
+implementations. The compiler uses the first word and the number of
+arguments to narrow the search before parsing candidate patterns. For
+example, both panel area and nonzero count begin with `numpy.sum`. A
+match still requires the operator tree, argument roles, leaf names and
+the types and values of bound literals to agree. Spacing and redundant
+parentheses do not matter.
 The compiler also checks consecutive one-argument calls. For example,
 `numpy.sqrt numpy.var axis _1 samples` uses the same entry as
 `(numpy.sqrt of numpy.var axis _1) samples`. It only joins calls that
