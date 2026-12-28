@@ -118,6 +118,48 @@ class ExplainTest(unittest.TestCase):
             )
             self.assertEqual(result.stdout, "No checked recipe for this verb or outer call.\n")
 
+    def recipes(self, source):
+        return subprocess.run(
+            [CLI, "explain", "--recipes", "--stdin"], input=source,
+            text=True, capture_output=True, check=True, timeout=60,
+        ).stdout
+
+    def test_recipes_find_subphrases_and_independent_calls(self):
+        for phrase in [
+            "double of numpy.sqrt of numpy.var axis _1 of square",
+            "(double of numpy.sqrt) of (numpy.var axis _1 of square)",
+            "double of (numpy.sqrt of (numpy.var axis _1 of square))",
+            "(double of numpy.sqrt of numpy.var axis _1 of square) samples",
+            "double numpy.sqrt numpy.var axis _1 square samples",
+        ]:
+            with self.subTest(phrase=phrase):
+                self.assertEqual(self.recipes(phrase), (
+                    "numpy.std axis _1 can evaluate\n"
+                    "  numpy.sqrt of numpy.var axis _1\n"
+                    "  One Float64 argument. The phrase keeps its own errors on other inputs.\n"
+                    "  No input was evaluated.\n"
+                ))
+        both = self.recipes("(numpy.sqrt numpy.var values) plus ((numpy.isinf nor numpy.isnan) data)")
+        self.assertEqual([line for line in both.splitlines() if line.endswith(" can evaluate")],
+                         ["numpy.std can evaluate", "numpy.isfinite can evaluate"])
+
+    def test_recipes_respect_call_valence_and_stop_at_other_combinators(self):
+        insertion = "(plus insert) of (plus bind 0) of (less insert)"
+        for phrase in [f"increment of {insertion}", f"rows (increment of {insertion}) keys"]:
+            self.assertIn("numpy.searchsorted can evaluate", self.recipes(phrase))
+        for phrase in [
+            f"(increment of {insertion}) samples", f"({insertion}) of reverse",
+            "x (numpy.sqrt of numpy.var) y", "numpy.sqrt of (numpy.var atop square)",
+            "numpy.sqrt of numpy.mean", "numpy.std samples", "numpy.std of square",
+            "(numpy.sqrt of numpy.var) rank 1",
+        ]:
+            with self.subTest(phrase=phrase):
+                self.assertEqual(self.recipes(phrase), "No checked phrases found in compositions or calls.\n")
+
+    def test_recipes_report_shared_sites_once(self):
+        source = "modifier twice f is f of f\n(numpy.sqrt of numpy.var)" + " twice" * 15
+        self.assertEqual(self.recipes(source).count("numpy.std can evaluate"), 1)
+
     def folds(self, source):
         return subprocess.run(
             [CLI, "explain", "--folds", "--stdin"], input=source,

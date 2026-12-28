@@ -221,6 +221,11 @@ def explain_recipe(var syntax: Syntax):
         # A fused mask reduction can still have a named outer definition.
         if root != outer and _recipe_index(syntax, root) < 0:
             root = outer
+    if not show_recipe(syntax, root, call, include_native=True):
+        print("No checked recipe for this verb or outer call.")
+
+
+def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> Bool:
     var node = syntax.nodes[root]
     var matched = -1 if call == Kind.DYAD else _recipe_index(syntax, root)
     if matched < 0 and call != Kind.MONAD:
@@ -230,7 +235,7 @@ def explain_recipe(var syntax: Syntax):
         comptime target = entry.target_kind()
         comptime panels = entry.uses_panels()
         if matched == i or (
-            (call not in (Kind.MONAD, Kind.DYAD) or call == entry.call)
+            include_native and (call not in (Kind.MONAD, Kind.DYAD) or call == entry.call)
             and node.kind == target
             and syntax.name_at(node.position) == entry.word
             and (not panels or not node.a)
@@ -262,8 +267,40 @@ def explain_recipe(var syntax: Syntax):
             else:
                 print("  One Bool, Int64 or Float64 argument.")
             print("  No input was evaluated.")
-            return
-    print("No checked recipe for this verb or outer call.")
+            return True
+    return False
+
+
+def visit_recipes(syntax: Syntax, index: Int, call: Kind, mut seen: List[Bool]) -> Int:
+    # A shared verb can receive one argument in one place and two elsewhere.
+    var slot = 2 * index + Int(call == Kind.DYAD)
+    if seen[slot]:
+        return 0
+    seen[slot] = True
+    var node = syntax.nodes[index]
+    if node.kind in (Kind.MONAD, Kind.DYAD):
+        var count = visit_recipes(syntax, node.a, node.kind, seen)
+        count += visit_recipes(syntax, node.b, syntax.nodes[node.b].kind, seen)
+        if node.kind == Kind.DYAD:
+            count += visit_recipes(syntax, node.c, syntax.nodes[node.c].kind, seen)
+        return count
+    if show_recipe(syntax, index, call, include_native=False):
+        return 1
+    if node.kind == Kind.COMPOSE:
+        var count = visit_recipes(syntax, node.a, Kind.MONAD, seen)
+        count += visit_recipes(syntax, node.b, call, seen)
+        return count
+    return 0
+
+
+def explain_recipes(var syntax: Syntax):
+    syntax = _lower(syntax^)
+    var seen = List[Bool](length=2 * len(syntax.nodes), fill=False)
+    var count = visit_recipes(syntax, syntax.root, Kind.MONAD, seen)
+    if syntax.part == Part.VERB:
+        count += visit_recipes(syntax, syntax.root, Kind.DYAD, seen)
+    if not count:
+        print("No checked phrases found in compositions or calls.")
 
 
 def main() raises:
@@ -289,6 +326,9 @@ def main() raises:
         return
     if len(args) > 1 and args[1] == "--recipe":
         explain_recipe(syntax^)
+        return
+    if len(args) > 1 and args[1] == "--recipes":
+        explain_recipes(syntax^)
         return
     if len(args) > 1 and args[1] == "--folds":
         explain_folds(syntax^)

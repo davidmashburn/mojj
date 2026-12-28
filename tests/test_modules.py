@@ -287,9 +287,12 @@ measure is stats.finite
 measure is numpy.isinf and numpy.signbit
 :explain --recipe measure
 :explain --recipe stats.finite
+:explain --recipes reverse of measure of stats.finite
 """)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual([line for line in result.stdout.splitlines() if line.endswith(" can evaluate")], [
+            "numpy.isfinite can evaluate",
+            "numpy.isneginf can evaluate",
             "numpy.isfinite can evaluate",
             "numpy.isneginf can evaluate",
             "numpy.isfinite can evaluate",

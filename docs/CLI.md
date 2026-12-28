@@ -202,6 +202,26 @@ In a session, try `finite is numpy.isinf nor numpy.isnan` followed by
 Inspection looks at the outer verb or its call with one or two arguments. A larger phrase
 may contain a recipe even when the outer verb has none.
 
+Use the plural `--recipes` to find those inner phrases. For example, only
+the middle two stages of this chain form a checked implementation.
+
+```console
+$ bin/mojj explain --recipes 'double of numpy.sqrt of numpy.var axis _1 of square'
+numpy.std axis _1 can evaluate
+  numpy.sqrt of numpy.var axis _1
+  One Float64 argument. The phrase keeps its own errors on other inputs.
+  No input was evaluated.
+```
+
+The same option works with `:explain` in a session. It follows calls and
+whole-result composition (`of`) after lowering, stops at each matched phrase,
+and checks independent noun arguments separately. A bare verb permits both
+argument counts. Each shared match appears once per argument count. Other
+combinators such as `rank` can change which cells a verb receives, so the
+search stops there. Native words alone do not count as written phrases.
+A match shows a candidate. Runtime guards and other optimizations determine
+how a particular input runs.
+
 Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE-BASIS.md#checked-implementations-of-point-free-phrases)
 describes a substitution for a particular call. It leaves the phrase's
 printed form, rank and meaning with the other argument count intact.

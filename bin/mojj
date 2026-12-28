@@ -18,6 +18,12 @@ from mojj_worklist import ASSIGN, REFERENCE, VISIT, lower_visit
 ROOT = Path(__file__).resolve().parents[1]
 FOLDS_OPTION = "--folds"
 RECIPE_OPTION = "--recipe"
+RECIPES_OPTION = "--recipes"
+INSPECTIONS = {
+    FOLDS_OPTION: "describe a static fold candidate and its runtime guards",
+    RECIPE_OPTION: "look up a checked phrase or its native word",
+    RECIPES_OPTION: "find checked phrases within compositions and calls",
+}
 DEFINITION_OPTION = "--definition"
 DONE = "__MOJJ_REPL_DONE__"
 OK = "__MOJJ_REPL_OK__"
@@ -104,7 +110,7 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
             reference = phrase[len(DEFINITION_OPTION):].strip()
             print(modules.definition(reference, scope, native_definition), flush=True)
             return
-        mode = option[0] if option and option[0] in (FOLDS_OPTION, RECIPE_OPTION) else None
+        mode = option[0] if option and option[0] in INSPECTIONS else None
         if mode:
             phrase = phrase[len(mode):].lstrip()
             if not phrase:
@@ -357,8 +363,8 @@ def explain(argv):
     ))
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--html", action="store_true", help="write a self-contained HTML view to stdout")
-    output.add_argument(FOLDS_OPTION, action="store_true", help="describe a static fold candidate and its runtime guards")
-    output.add_argument(RECIPE_OPTION, action="store_true", help="look up a checked monadic phrase or its native word")
+    for option, help_text in INSPECTIONS.items():
+        output.add_argument(option, action="store_const", dest="inspection", const=option, help=help_text)
     output.add_argument(DEFINITION_OPTION, action="store_true", help="show a built-in derived verb definition")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--stdin", action="store_true", help="read the phrase from standard input")
@@ -370,8 +376,8 @@ def explain(argv):
         modules = Modules(ROOT)
         print(modules.definition(phrase.strip(), modules.main, native_definition))
         return 0
-    if args.folds or args.recipe:
-        print(run_explanation(phrase, FOLDS_OPTION if args.folds else RECIPE_OPTION), end="")
+    if args.inspection:
+        print(run_explanation(phrase, args.inspection), end="")
         return 0
     ranges = parse_explanation(phrase)
     if args.html:
@@ -388,7 +394,7 @@ def main():
         return explain(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Read stdin when FILE is '-'; omit 'run FILE' for stdin or an interactive prompt. "
-        "Also: mojj explain [--html | --folds | --recipe | --definition] (PHRASE | --stdin)."
+        "Also: mojj explain [--html | --folds | --recipe | --recipes | --definition] (PHRASE | --stdin)."
     ))
     parser.add_argument("--source-root", type=Path, help=(
         "directory containing imported NAME.mojj files; defaults to FILE's directory, "
