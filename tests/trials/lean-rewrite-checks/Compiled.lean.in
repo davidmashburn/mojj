@@ -46,6 +46,14 @@ theorem compiledScan (xs : List (BitVec 64)) (ys : List Payload) :
   ObservedVector.scan checkLinkedLists checkLinkedBits checkLinkedSign checkLinkedAdder
     checkLinkedSum checkLinkedVector checkLinkedExtent checkLinkedScan xs ys
 
+theorem compiledNand {n : Nat} (f : (Fin (n+1) → Bool) → Bool)
+    (inputs : Fin (n+1) → Bool) (answer : Bool) :
+    Observations.ReadsBit
+      (ObservedGate.network library (fun i => LinkedBits.bit library (inputs i))
+        (GateBasis.synthesize f)) answer ↔ answer = f inputs :=
+  ObservedGate.complete checkLinkedBits f inputs answer
+
+#print axioms compiledNand
 #print axioms compiledAdd
 #print axioms compiledSubtract
 #print axioms compiledSum

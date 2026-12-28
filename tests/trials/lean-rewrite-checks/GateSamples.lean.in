@@ -1,0 +1,22 @@
+import GateBasis
+open GateBasis
+
+-- Postfix instructions. A numeral selects an input and * applies NAND.
+def program {n : Nat} : Expr (Fin n) → String
+  | .input i => toString i.val
+  | .gate x y => program x ++ " " ++ program y ++ " *"
+
+-- Read the table in the order 00, 01, 10, 11 for two inputs.
+def row {n : Nat} (xs : Fin n → Bool) : Nat :=
+  (List.ofFn xs).foldl (fun r b => 2 * r + b.toNat) 0
+
+def emit (n : Nat) : IO Unit := do
+  let rows := 2 ^ (n+1)
+  for code in [:2 ^ rows] do
+    let f := fun xs : Fin (n+1) → Bool => code.testBit (rows - 1 - row xs)
+    IO.println s!"{n+1} {code} {program (synthesize f)}"
+
+def main : IO Unit := do
+  emit 0
+  emit 1
+  emit 2

@@ -58,6 +58,9 @@ also check what selected words compute on canonical inputs. For seven
 operations the [observation proofs](../../lean-rewrite-checks/README.md#reading-lazy-results)
 show that every successful read in the S/K model agrees, even if different
 reduction paths produce different unevaluated tails.
+The [NAND proof](../../lean-rewrite-checks/README.md#which-gates-suffice)
+also checks the bit selected by circuits for arbitrary truth tables with
+at least one input, using the same compiled `nand` word at every gate.
 
 A misspelled or recursively referenced name
 fails at link time. When a saturated S or K application reduces, every

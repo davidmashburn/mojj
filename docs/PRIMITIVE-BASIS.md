@@ -59,9 +59,32 @@ Read `0 0 1 1 nandFromOrder 0 1 0 1` across the four possible pairs. Its result 
 
 ### Where the lower bound changes
 
-Suppose the only free operations are selecting an argument, reusing it, and composing expressions. With zero gates, induction on expression construction leaves only projections. Neither projection can negate a bit. With one binary gate, NAND alone suffices. Tie its inputs together for NOT, negate NAND for AND, and NAND the two negated inputs for OR. Any Boolean function of finitely many inputs can be written as a disjunction of conjunctions of literals. For positive arity, constants can also be built as `x OR NOT x` and its negation.
+Suppose we can select, reuse and compose inputs for free. With no gate,
+we can only return a wire. Even if we also supply constants, no single
+wire or constant can negate its input.
 
-The exact count depends on what else is free. The checker enumerates each of the 16 possible binary gates, starts with the available truth tables, and repeatedly adds all compositions until the set stops growing. Each new table has a corresponding expression. Conversely, induction on expression depth shows that the closure contains the table of every expression. Reaching all 16 binary tables includes AND, OR and negation, so it proves completeness for positive arity.
+One gate suffices. Tie the two inputs of NAND together to negate a bit.
+For any nonempty list of input bits, build the answer by asking one
+question at a time. What should the circuit return if the first bit is
+true? What if it is false? Build each smaller circuit the same way and
+use the first bit to choose between them.
+
+```text
+choose p yes no = (p NAND yes) NAND ((p NAND p) NAND no)
+```
+
+When there are no questions left, the answer is a constant. Take any
+original wire `x`. The expression `x NAND (x NAND x)` always gives true,
+and negating it gives false. That last step explains the positive arity
+requirement. With zero wires and no supplied constants there is no way
+to start an expression.
+
+The [Lean construction](../tests/trials/lean-rewrite-checks/GateBasis.lean)
+implements this recipe for every finite truth table with at least one input.
+The [decoder proof](../tests/trials/lean-rewrite-checks/ObservedGate.lean)
+connects it to the compiled S/K definition of NAND. It proves the selected
+bit can be read and that all successful reads agree. Finite Boolean
+completeness alone says nothing about unbounded computation.
 
 | Starting operations | Minimum number of added binary gates | Complete single gates |
 | --- | ---: | --- |
@@ -69,7 +92,15 @@ The exact count depends on what else is free. The checker enumerates each of the
 | Two projections and both Boolean constants | 1 | Six, including strict less-than |
 | Two projections, integer less-than on bits, and one | 0 | AND and NOT are constructed above |
 
-With constants alone, expressions still return only a constant or one of their inputs, which proves the second lower bound. Run `python3 tests/trials/primitive-basis/boolean.py` to reproduce the classification. [Exhaustive checker](../tests/trials/primitive-basis/boolean.py)
+The [exhaustive checker](../tests/trials/primitive-basis/boolean.py)
+starts with the available two-input truth tables and adds compositions
+until the set stops growing. Run `python3 tests/trials/primitive-basis/boolean.py`
+to list the winning gates. Independently, the
+[Lean classification](../tests/trials/lean-rewrite-checks/GateClassification.lean)
+proves that each losing gate stays inside a set of tables that excludes NAND.
+For each winner it gives an explicit NAND expression.
+[Replacing every NAND](../tests/trials/lean-rewrite-checks/GateUniversality.lean)
+in the construction above then works at every positive arity.
 
 The [primitive-basis trials readme](../tests/trials/primitive-basis/README.md) records how Boolean and array derivations are run together.
 `pixi run test-primitive-basis-mojj` evaluates every checked-in `*.mojj` phrase, then runs [boolean.py](../tests/trials/primitive-basis/boolean.py) against the gate classification above.

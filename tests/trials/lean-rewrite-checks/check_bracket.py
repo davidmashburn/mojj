@@ -104,11 +104,12 @@ def comparisons(path):
     return checks, witnesses(indices)
 
 
-OBSERVERS = ("Confluence", "Observations", "ObservedInt", "ObservedVector")
+OBSERVERS = ("Confluence", "Observations", "ObservedInt", "ObservedVector",
+             "GateBasis", "ObservedGate")
 
 
 def observations():
-    """Specialize the signed decoder results to the same compiled roots."""
+    """Specialize the decoder results to the same compiled roots."""
     return (HERE / "Compiled.lean.in").read_text()
 
 

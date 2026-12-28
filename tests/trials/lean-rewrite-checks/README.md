@@ -671,7 +671,7 @@ list containing a scalar means success. [ObservedVector](ObservedVector.lean)
 also distinguishes a Boolean scalar and a vector with a specified length.
 In particular, a singleton containing an empty vector is a successful scan.
 
-[Compiled.lean.in](Compiled.lean.in) states the seven conclusions against
+[Compiled.lean.in](Compiled.lean.in) states the decoder conclusions against
 the graph built by `check_bracket.py`. On canonical inputs, the indicated
 result can be read and every successful read agrees with it. Try
 `compiledSum` and `compiledWrapSum` to compare checked and wrapping sums.
@@ -681,6 +681,41 @@ axiom allowlist for both the models and these conclusions.
 These theorems do not say that any particular reduction strategy finishes.
 They leave the Python decoder, graph sharing, operation budgets and
 comparison against native Mojj to executable tests.
+
+## Which gates suffice?
+
+[GateBasis](GateBasis.lean) splits a truth table on the first input.
+A NAND multiplexer selects the appropriate subcircuit. At a leaf, one
+original wire suffices to make either constant. The constructor therefore
+works at every positive arity. With zero wires there is no closed term.
+
+[GateClassification](GateClassification.lean) reads the outputs for
+`00, 01, 10, 11` as four binary digits. For each of the 16 gates the
+kernel checks two masks of allowed tables, one for wires and one for
+wires plus constants. Each mask contains the starting tables and is
+closed under the gate. Induction covers circuits of any depth. A mask
+that excludes `1110` rules out NAND. Explicit witnesses settle the
+remaining cases. The [Python check](../primitive-basis/boolean.py)
+computes the closures independently.
+
+[GateUniversality](GateUniversality.lean) substitutes the witness at
+every NAND and proves the resulting circuit realizes the original
+function. Only NAND and NOR suffice with wires alone. Six gates suffice
+individually with both constants. Strict less-than needs only true.
+Without true it preserves false on all-zero inputs.
+
+[ObservedGate](ObservedGate.lean) wires the synthesized circuit with
+the compiled NAND word. The `compiledNand` theorem in
+[Compiled.lean.in](Compiled.lean.in) checks existence and uniqueness
+of the decoded bit against the linked graph. Neither the size of the
+circuit nor a bound on execution time follows from this result.
+
+To exercise the Python evaluator, run
+`python3 -B tests/trials/lean-rewrite-checks/check_gates.py` from the root.
+[GateSamples.lean.in](GateSamples.lean.in) exports the synthesized circuits
+for all 276 truth tables of one, two or three inputs. The runner wires
+each circuit with the linked `nand` word and decodes all 2,120 input rows.
+This checks the evaluator and its sharing behavior on a finite sample.
 
 ## Seeded matrix products
 
