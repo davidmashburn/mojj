@@ -649,3 +649,29 @@ The timer includes moving inputs and retaining outputs in reserved lists.
 It excludes parsing the input, checking results and destroying outputs.
 This measures runtime lowering alone. The benchmark cannot establish a
 change in compilation time, interactive latency or noun evaluation.
+
+## Maximum reductions from minimum
+
+The [driver](extrema_lanes.mojo) compares two negations around `numpy.min`
+or `numpy.nanmin` with a single `numpy.max` or `numpy.nanmax` call. It
+checks the written phrase, optimized phrase and named word bit for bit
+before timing, including signed zero and NaN payloads. Inputs cover
+scalars, vectors, rows and columns with finite, mixed and all-NaN data.
+
+On an Apple M4 running the library at `72eb923`, the median ratio of
+written to optimized time across six pairs exceeded one in all 58 cases.
+The median of those 58 ratios was 2.24×.
+The [348 pairs](extrema_lanes.csv) alternate which mode runs first. Each
+block uses whole cycles of 17 input changes. The timer includes changing
+the input, evaluating the phrase and consuming and dropping its result.
+
+Treat the short timings with care. In 54 pairs at least one mode fell
+short of the 2 ms target at the repetition cap. In particular, the mixed
+and all-NaN vectors start with a NaN. The native maximum can return on
+the first atom while the written phrase negates the whole input first.
+Those ratios depend heavily on NaN position. The machine was shared
+with other work during the run.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/extrema_lanes.mojo
+```
