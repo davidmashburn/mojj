@@ -24,6 +24,21 @@ from mojj_modules import BindingKind, Modules
 
 
 class ModuleStateTest(unittest.TestCase):
+    def test_body_inspection_follows_saved_verb_without_evaluating_it(self):
+        submit = runpy.run_path(str(CLI))["submit"]
+        modules = Modules(ROOT)
+        with patch.dict(submit.__globals__, checked_verb=Mock(return_value=True)):
+            submit(None, "items is tally", modules, modules.main)
+            submit(None, "saved is items", modules, modules.main)
+            submit(None, "items is curtail", modules, modules.main)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            submit(None, ":explain --body saved", modules, modules.main)
+        self.assertIn("  tally is head of (append bind 1) of shape\n", output.getvalue())
+        self.assertNotIn("curtail", output.getvalue())
+        with self.assertRaisesRegex(ValueError, "expected a phrase after --body"):
+            submit(None, ":explain --body", modules, modules.main)
+
     def test_definition_view_reads_saved_source_after_rebinding(self):
         submit = runpy.run_path(str(CLI))["submit"]
         modules = Modules(ROOT)

@@ -261,6 +261,8 @@ may have a narrower domain than the name it calls. In particular, summing
 a truth mask can exceed an intermediate size limit on empty shapes that
 `numpy.count_nonzero` accepts. That recipe cannot define the name.
 
+Run [`bin/mojj explain --body tally`](CLI.md#read-a-named-words-reference-body)
+to see this chain for one name.
 The [dependency inventory](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
 shows each written phrase, its direct dependencies and the leaves that
 remain after expanding other named bodies.

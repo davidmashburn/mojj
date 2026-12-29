@@ -5,7 +5,7 @@ from mojj._axis_reductions import REDUCTIONS, reduction_index
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
-from mojj._recipes import _RECIPES, _recipe_index, _recipe_axis, _recipe_reduction
+from mojj._recipes import _BODIES, _RECIPES, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
@@ -209,6 +209,44 @@ def explain_folds(var syntax: Syntax) raises:
         print("No mapped reduction at the phrase root. A smaller expression may still qualify.")
 
 
+def explain_body(syntax: Syntax):
+    """Follow named monadic definitions in the original, unoptimized parse."""
+    var root = syntax.root
+    if syntax.nodes[root].kind == Kind.MONAD:
+        root = syntax.nodes[root].a
+    elif syntax.part != Part.VERB:
+        print("No reference body for this verb or outer call.")
+        return
+    var selected = _definition_index(syntax, root)
+    if selected < 0:
+        print("No reference body for this verb or outer call.")
+        return
+
+    # Each body can only call earlier definitions. Walking backwards finds
+    # the closure in one pass, even when several words use the same helper.
+    var needed = List[Bool](length=comptime(len(_BODIES)), fill=False)
+    needed[selected] = True
+    comptime for offset in range(len(_BODIES)):
+        comptime i = len(_BODIES) - 1 - offset
+        comptime entry = _BODIES[i]
+        if needed[i]:
+            var body = parse(String(entry.phrase))
+            for j in range(1, len(body.nodes)):
+                var child = _definition_index(body, j)
+                if child >= 0:
+                    needed[child] = True
+
+    print("Reference definitions for one argument")
+    comptime for i in range(len(_BODIES)):
+        comptime entry = _BODIES[i]
+        if needed[i]:
+            print("  " + String(entry.word) + " is " + String(entry.phrase))
+    var axis = _recipe_axis(syntax, root)
+    if axis:
+        print("  Each reduction uses axis " + String(axis.value()).replace("-", "_") + ".")
+    print("  No input was evaluated.")
+
+
 def explain_recipe(var syntax: Syntax):
     var root = syntax.root
     var call = syntax.nodes[root].kind
@@ -338,6 +376,9 @@ def main() raises:
             if args[2] != args[3]:
                 validate_name(args[3])
             print("verb")
+        return
+    if len(args) > 1 and args[1] == "--body":
+        explain_body(syntax)
         return
     if len(args) > 1 and args[1] == "--recipe":
         explain_recipe(syntax^)

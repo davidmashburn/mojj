@@ -16,10 +16,12 @@ from mojj_prompt import expand_verbs, with_modifiers
 from mojj_worklist import ASSIGN, REFERENCE, VISIT, lower_visit
 
 ROOT = Path(__file__).resolve().parents[1]
+BODY_OPTION = "--body"
 FOLDS_OPTION = "--folds"
 RECIPE_OPTION = "--recipe"
 RECIPES_OPTION = "--recipes"
 INSPECTIONS = {
+    BODY_OPTION: "show the reference phrase for a named monad and its dependencies",
     FOLDS_OPTION: "describe a static fold candidate and its runtime guards",
     RECIPE_OPTION: "look up a checked phrase or its native word",
     RECIPES_OPTION: "find checked phrases within compositions and calls",
@@ -359,7 +361,7 @@ def parse_explanation(phrase):
 
 def explain(argv):
     parser = argparse.ArgumentParser(prog="mojj explain", description=(
-        "Show source ranges, a fold candidate, a checked recipe or a verb definition."
+        "Show source ranges, a fold candidate, a checked recipe, a reference body or a verb definition."
     ))
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--html", action="store_true", help="write a self-contained HTML view to stdout")
@@ -394,7 +396,7 @@ def main():
         return explain(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Read stdin when FILE is '-'; omit 'run FILE' for stdin or an interactive prompt. "
-        "Also: mojj explain [--html | --folds | --recipe | --recipes | --definition] (PHRASE | --stdin)."
+        "Also: mojj explain [--html | --folds | --recipe | --recipes | --body | --definition] (PHRASE | --stdin)."
     ))
     parser.add_argument("--source-root", type=Path, help=(
         "directory containing imported NAME.mojj files; defaults to FILE's directory, "

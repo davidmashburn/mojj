@@ -153,6 +153,32 @@ roles, literal types, source positions and error targets. A word like
 `square` has no entry here. Its integer overflow message differs from
 the one for `times reflex`.
 
+### Read a named word's reference body
+
+Use `--body` to follow a name down to the phrases used in reference
+mode. The helpers come first, so each line uses words already introduced.
+
+```console
+$ bin/mojj explain --body '#'
+Reference definitions for one argument
+  behead is 1 bind drop
+  head is (behead of shape) reshape (ravel of (1 bind take))
+  tally is head of (append bind 1) of shape
+  No input was evaluated.
+$ bin/mojj explain --body 'numpy.ptp axis _1 samples'
+Reference definitions for one argument
+  numpy.ptp is numpy.max minus numpy.min
+  Each reduction uses axis _1.
+  No input was evaluated.
+```
+
+The prompt accepts `:explain --body` with a saved verb or a call.
+It prints the expanded phrase first. For a call, this view describes
+only the outer word with one argument. For example, `# samples` uses
+the body of `tally`, while `counts # samples` uses the dyad `copy`.
+See [named reference bodies](PRIMITIVE-BASIS.md#named-reference-bodies)
+for the domain and rank rules that stay with each name.
+
 ### Find a checked implementation
 
 A recipe pairs a written phrase with a native word that can evaluate it on

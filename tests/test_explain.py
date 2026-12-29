@@ -14,6 +14,56 @@ CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
 
 class ExplainTest(unittest.TestCase):
+    def body(self, phrase, *, stdin=False):
+        result = subprocess.run(
+            [CLI, "explain", "--body", "--stdin" if stdin else phrase],
+            input=phrase if stdin else None, text=True, capture_output=True,
+            check=True, timeout=60,
+        )
+        return result.stdout
+
+    def test_body_shows_helpers_before_the_name(self):
+        expected = (
+            "Reference definitions for one argument\n"
+            "  behead is 1 bind drop\n"
+            "  head is (behead of shape) reshape (ravel of (1 bind take))\n"
+            "  tally is head of (append bind 1) of shape\n"
+            "  No input was evaluated.\n"
+        )
+        for phrase in ["tally", "#", "# missing", "tally (head values)"]:
+            self.assertEqual(self.body(phrase), expected, phrase)
+        self.assertEqual(self.body("tally\n", stdin=True), expected)
+        for glyph, name in [("{.", "head"), ("{:", "tail"), ("}.", "behead"),
+                            ("}:", "curtail"), (",:", "laminate")]:
+            self.assertEqual(self.body(glyph), self.body(name))
+            self.assertIn(f"  {name} is ", self.body(glyph))
+
+    def test_body_displays_axis_without_rewriting_the_definition(self):
+        for axis in ("_1", "0"):
+            self.assertEqual(self.body(f"numpy.ptp axis {axis} values"), (
+                "Reference definitions for one argument\n"
+                "  numpy.ptp is numpy.max minus numpy.min\n"
+                f"  Each reduction uses axis {axis}.\n"
+                "  No input was evaluated.\n"
+            ))
+        self.assertNotIn("axis", self.body("numpy.std"))
+        self.assertEqual(self.body("numpy.any").count(" is "), 1)
+
+    def test_body_does_not_invert_a_recipe_or_change_valence(self):
+        for phrase in ("take", "drop", "copy", "filter", "x # y", "x ,: y", "x {. y",
+                       "ravel", "numpy.all", "numpy.count_nonzero", "numpy.trapezoid",
+                       "numpy.sqrt of numpy.var", "mean", "tally of head", "42"):
+            self.assertEqual(self.body(phrase), "No reference body for this verb or outer call.\n", phrase)
+
+    def test_body_preserves_parser_diagnostics_and_output_exclusivity(self):
+        for args in [["(head"]] + [[opt, "head"] for opt in
+                                    ("--html", "--recipe", "--recipes", "--folds", "--definition")]:
+            result = subprocess.run([CLI, "explain", "--body", *args],
+                                    text=True, capture_output=True, timeout=60)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("Mojj syntax" if len(args) == 1 else "not allowed", result.stderr)
+
     def test_builtin_definition(self):
         for args, source in [(["sum"], None), (["--stdin"], " sum\n")]:
             result = subprocess.run(
