@@ -684,9 +684,13 @@ program has a successful reading and all successful readings agree.
 
 These are results about unrestricted trees. They establish forward
 simulation of successful evaluation. They leave divergence, resource
-limits and the Python reducer’s strategy open. The nested lambda syntax
-belongs to this model. The trial compiler takes named definitions, and
-the public Mojj parser has its own grammar.
+limits and the Python reducer’s strategy open. The [executable trial](../primitive-basis/constructive/lambda_terms.py)
+translates nested functions and reduces the three example programs
+on inputs 0 through 64. For inputs 0 through 8,
+[`check_bracket.py`](check_bracket.py) quotes the actual graphs before
+evaluation and checks that Lean translates each program and numeral
+to that same tree. These are bounded checks of the implementation.
+The public Mojj parser has its own grammar.
 
 ## What the compiled words compute
 

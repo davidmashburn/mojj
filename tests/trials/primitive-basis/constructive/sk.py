@@ -85,18 +85,20 @@ def definitions(lines):
         yield name, parameters, source, tree
 
 
+def link(tree, words):
+    """Build an unreduced graph, sharing references to earlier definitions."""
+    if isinstance(tree, str):
+        return words[tree]
+    return App(link(tree[0], words), link(tree[1], words))
+
+
 def compile_words(path: Path):
     words = {S: S, K: K}
-
-    def link(tree):
-        if isinstance(tree, str):
-            return words[tree]
-        return App(link(tree[0]), link(tree[1]))
 
     for name, _, _, tree in definitions(path.read_text().splitlines()):
         if name in words:
             raise ValueError(name)
-        words[name] = link(tree)
+        words[name] = link(tree, words)
     return words
 
 

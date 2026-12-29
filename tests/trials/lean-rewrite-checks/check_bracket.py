@@ -11,6 +11,7 @@ import check_models as models
 HERE = Path(__file__).resolve().parent
 TRIAL = HERE.parent / "primitive-basis" / "constructive"
 sys.path.insert(0, str(TRIAL))
+import lambda_terms as terms
 from sk import UNREDUCED, App, compile_words, definitions
 
 
@@ -105,7 +106,24 @@ def comparisons(path):
 
 
 OBSERVERS = ("Confluence", "Observations", "ObservedInt", "ObservedVector",
-             "GateBasis", "ObservedGate")
+             "GateBasis", "ObservedGate", "Lambda", "LambdaPredicates", "LambdaNumerals")
+
+
+def lambda_checks():
+    """Quote the actual unreduced graphs before the Python reducer memoizes them."""
+    programs = [
+        ("Lambda.zeroTest", terms.closed(terms.ZERO_TEST)),
+        ("LambdaNumerals.churchToScott", terms.closed(terms.TO_SCOTT)),
+        ("LambdaNumerals.successor", terms.closed(terms.SUCCESSOR)),
+    ]
+    inputs = [(f"(Lambda.numeral {n})", terms.closed(terms.numeral(n))) for n in range(9)]
+    primitive = {"S": "S", "K": "K"}
+    checks = [
+        f"example : Lambda.translate {expr} = {linked_term(graph, primitive)} := by rfl\n"
+        for expr, graph in programs + inputs
+    ]
+    terms.check(*(graph for _, graph in programs), [graph for _, graph in inputs])
+    return "".join(checks)
 
 
 def observations():
@@ -124,7 +142,7 @@ def main():
             "".join(f"import {model}\n" for model in (*MODELS, *OBSERVERS))
             + "open Bracket Bracket.Term\nset_option maxRecDepth 4096\n"
             "def env0 : Env := atom\ntheorem fixed0 : Fixed env0 := by constructor <;> rfl\n"
-            + "".join(checks + witnesses) + observations()
+            + lambda_checks() + "".join(checks + witnesses) + observations()
         )
         environment["LEAN_PATH"] = str(work)
         for model in ("Bracket", "CheckedAddition", *MODELS, *OBSERVERS):
@@ -139,6 +157,7 @@ def main():
             print(result.stdout, file=sys.stderr)
             result.check_returncode()
         models.check_axioms(result.stdout, reports)
+    print("Checked zero test, conversion and successor graphs and their readings on Church inputs 0 through 8.")
     print(f"Checked bracket abstraction and linked graphs for {len(checks)} definitions.")
     print(f"Verified decoded results for {', '.join(reports)}.")
     print(f"Verified compiled equations for {', '.join(MODELS)}.")

@@ -4,7 +4,30 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 
+import lambda_terms as terms
 from sk import K, S, apply, compile_words, observe
+
+
+class NestedFunctionsTest(TestCase):
+    def test_church_answers(self):
+        terms.check(terms.closed(terms.ZERO_TEST), terms.closed(terms.TO_SCOTT),
+                    terms.closed(terms.SUCCESSOR),
+                    (terms.closed(terms.numeral(n)) for n in range(65)))
+
+    def test_shadowing_and_reserved_names(self):
+        for name in (S, K, "x"):
+            choose = terms.closed(terms.Lam(name, terms.Lam(name, name)))
+            self.assertEqual(observe(choose, "first", "last"), ("last", []))
+            with self.assertRaisesRegex(ValueError, "free variable"):
+                terms.closed(terms.Lam("y", name))
+
+    def test_scott_limits_and_bad_constructor(self):
+        with self.assertRaises(ValueError):
+            terms.numeral(-1)
+        with self.assertRaisesRegex(RuntimeError, "size budget"):
+            terms.read_scott(apply(terms.closed(terms.NEXT), terms.closed(terms.ZERO)), limit=0)
+        with self.assertRaisesRegex(ValueError, "malformed Scott numeral"):
+            terms.read_scott(terms.closed(terms.NO), limit=1)
 
 
 class SharingTest(TestCase):

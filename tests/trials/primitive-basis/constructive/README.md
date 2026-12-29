@@ -52,6 +52,15 @@ cells followed by zero, even when the reader has to compute the tail.
 In particular, `fix f` expands to `f (fix f)` by self-application.
 Lazy evaluation lets a fold on an empty list ignore the recursive call.
 
+Try `python3 tests/trials/primitive-basis/constructive/lambda_terms.py`
+from the repository root. In [that trial](lambda_terms.py), a string
+names a variable, a pair applies the left term to the right one, and
+`Lam("x", body)` binds `x`. The compiler gives variables a separate
+namespace so even `Lam("K", "K")` means identity. The example checks
+zero, conversion and successor on inputs 0 through 64. The
+[graph check](../../lean-rewrite-checks/check_bracket.py) compares a
+smaller sample with Lean before caching any reductions.
+
 The [compiler and reducer](sk.py) link each definition only to earlier
 ones, starting with S and K. These two names are reserved even in
 parameter lists so a binding cannot capture a combinator introduced
