@@ -16,6 +16,9 @@ struct _Recipe(ImplicitlyCopyable):
         var target = parse(String(self.word))
         return target.nodes[target.root].kind
 
+    def forwards_axis(self) -> Bool:
+        return self.target_kind().accepts_axis() and not self.uses_panels() and self.target_kind() != Kind.NUMPY_FLIP
+
     def uses_panels(self) -> Bool:
         return self.target_kind() in (
             Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID,
@@ -42,6 +45,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.DYAD, "numpy.take", "right gather (ravel of left)"),
     _Recipe(Kind.DYAD, "copy",
             "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"),
+    _Recipe(Kind.MONAD, "numpy.flip", "shape reshape (reverse of ravel)"),
 ])
 
 
@@ -123,6 +127,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND,
+        Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0

@@ -228,6 +228,9 @@ and states its input domain.
   position by counting how many runs have ended.
 * [Flat take](flat-take.md) picks individual atoms by gathering from a
   raveled array. The shape of the indices determines the result shape.
+* [All-axis flip](flip-rank3.mojj) saves the shape and reverses the flat
+  list. Compare with [reversing one axis](flip-single-axis.md), where the
+  other coordinates must stay in place.
 * [Suffixes](suffix.md) keep a window. [Outfixes](outfix.md) keep its
   complement. [Axes](axes.md) determine which cells a verb sees.
 * [Contraction](contraction.md) pairs cells and folds the products.

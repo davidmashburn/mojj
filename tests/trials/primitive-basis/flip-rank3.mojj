@@ -1,8 +1,7 @@
 flipAll is shape reshape (reverse of ravel)
 
 source is 2 1 3 reshape 0.5 1.5 2.5 3.5 4.5 5.5
-derived is flipAll source
-derived
+flipAll source
 numpy.flip source
 
 source is 2 0 3 reshape 0

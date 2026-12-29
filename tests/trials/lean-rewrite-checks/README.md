@@ -306,6 +306,17 @@ The models assume valid shapes, representable buffers and immutable
 Int64 indices. They leave the evaluator, compiler, allocation failures,
 native diagnostics and other control types to separate tests.
 
+## Reversing all axes
+
+[FlipAll](FlipAll.lean) proves that reflecting every row-major coordinate
+and swapping opposite pairs in one flat buffer give the same source
+index `n - 1 - i`. In [the phrase](../primitive-basis/flip-rank3.mojj)
+the final reshape copies exactly `n` atoms into the saved shape. A scalar
+keeps its only atom and an empty array keeps its dimensions without
+reading any atoms. This covers arbitrary atom types and valid shapes.
+The proof models the index permutation. Native validation, allocation
+and the implementation of the swap loop require separate tests.
+
 ## Numbering and rotating a grid
 
 [RotateBits](RotateBits.lean) reduces a signed 64-bit shift modulo a

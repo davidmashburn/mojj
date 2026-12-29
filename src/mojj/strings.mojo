@@ -375,6 +375,12 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                         return Self._generic_monad(y)
                 comptime kernel = REDUCTIONS[index].kernel
                 return kernel(y, axis, keepdims=False)
+            elif entry.target_kind() == Kind.NUMPY_FLIP:
+                # Ravel and reshape admit shapes beyond NumPy's layout limits.
+                try:
+                    return NumpyVerb[Kind.NUMPY_FLIP].monad(y)
+                except:
+                    return Self._generic_monad(y)
             elif entry.uses_panels():
                 comptime target = entry.target_kind()
                 if _panel_input(y, target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID):

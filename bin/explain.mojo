@@ -236,16 +236,16 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime target = entry.target_kind()
-        comptime panels = entry.uses_panels()
+        comptime forwards_axis = entry.forwards_axis()
         if matched == i or (
             include_native and (call not in (Kind.MONAD, Kind.DYAD) or call == entry.call)
             and node.kind == target
             and syntax.name_at(node.position) == entry.word
-            and (not panels or not node.a)
+            and (not node.a or forwards_axis)
         ):
             var suffix = String()
             var phrase = String(entry.phrase)
-            comptime if target.accepts_axis() and not panels:
+            comptime if forwards_axis:
                 comptime pattern = parse(String(entry.phrase))
                 comptime reduction = _recipe_reduction(pattern, pattern.root)
                 comptime assert reduction >= 0
@@ -263,6 +263,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.")
             elif target == Kind.TALLY:
                 print("  One nonnegative Int64 count per leading item of a nonscalar right argument.")
+            elif target == Kind.NUMPY_FLIP:
+                print("  Reverse all axes by reversing the flattened atoms and restoring the shape.")
             elif target == Kind.NUMPY_TAKE:
                 print("  Int64 indices on the right select atoms from the flattened left argument.")
             elif target == Kind.SCIENTIFIC_DYAD:

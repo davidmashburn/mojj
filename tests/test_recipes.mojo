@@ -17,6 +17,7 @@ from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
 comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"
+comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
@@ -175,7 +176,7 @@ def check_prefixes() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 15
+    comptime assert len(_RECIPES) == 16
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -198,6 +199,7 @@ def check_lookup():
     check_entry[RANGE, 8]()
     check_entry[AREA, 9]()
     check_entry[PREFIX_AREA, 10]()
+    check_entry[FLIP_ALL, 15]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
     comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
@@ -429,6 +431,25 @@ def check_maximum() raises:
     compare_error[MAXIMUM, True](x, short)
 
 
+def check_flip_all(data: jj.Noun) raises:
+    for other in ["shape reshape (ravel of reverse)", "shape reshape reverse", "shape reshape (reverse of shape)"]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root), -1)
+    for y in [
+        data.with_shape([2, 1, 7]), data.at(6), jj.Noun(True), jj.Noun(Int.MIN),
+        jj.Noun(List[Int]([Int.MIN, 5, 7, Int.MAX])).with_shape([2, 2]),
+        jj.Noun(List[Bool]([True, True, False, True])).with_shape([1, 2, 2]),
+        jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+        jj.Noun(0).with_shape(List[Int](length=65, fill=1)),
+        jj.Noun(List[Int]()).with_shape([Int.MAX, 0]),
+    ]:
+        compare[FLIP_ALL](y)
+    var short = data.with_shape([2, 7])
+    _ = short.float_values.pop()
+    compare[FLIP_ALL](short)
+
+
 def check_flat_take() raises:
     comptime root = jj.Expr[FLAT_TAKE].ast.root
     comptime assert _RECIPES[13].phrase == FLAT_TAKE
@@ -548,6 +569,7 @@ def main() raises:
         values.append(bitcast[DType.float64](bits))
     values.extend([-710., -1., 1., 710.])
     var data = jj.Noun(values^)
+    check_flip_all(data)
     check_range(data)
     check_panels(data)
     var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])

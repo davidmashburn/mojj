@@ -41,6 +41,8 @@ class ExplainTest(unittest.TestCase):
     def test_recipe_lookup_in_both_directions(self):
         for name, phrase, domain in [
             ("numpy.isfinite", "numpy.isinf nor numpy.isnan", "One Bool, Int64 or Float64 argument."),
+            ("numpy.flip", "shape reshape (reverse of ravel)",
+             "Reverse all axes by reversing the flattened atoms and restoring the shape."),
             ("numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)",
              "One finite Float64 vector. Add panel areas with a pairwise sum."),
             ("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)",
@@ -169,6 +171,7 @@ class ExplainTest(unittest.TestCase):
                        "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3",
                        "((plus insert) of (plus bind 0) of (less insert)) keys",
                        "rows ((plus insert) of (plus bind 0.0) of (less insert)) keys",
+                       "numpy.flip axis 0", "shape reshape (ravel of reverse)",
                        "numpy.trapezoid axis 0", "scipy.integrate.cumulative_trapezoid axis _1",
                        "numpy.sum axis 0 of halve of (behead plus curtail)",
                        "numpy.cumsum axis _1 halve (behead plus curtail) samples",

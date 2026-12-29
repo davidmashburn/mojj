@@ -30,6 +30,7 @@ EXAMPLES = (
     ("sampled", "cumulativeArea source", "scipy.integrate.cumulative_trapezoid"),
     ("insertion", "orderedInts integerInsertion source", "numpy.searchsorted"),
     ("maximum-minimum", "source maximumFromMinimum 0.0 _0.0 2.0 4.0", "numpy.maximum"),
+    ("flip-rank3", "flipAll source", "numpy.flip"),
     ("flat-take", "source flatTake indices", "numpy.take"),
     ("copy-gather", "counts copyItems source", "copy"),
 )

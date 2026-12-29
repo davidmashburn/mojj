@@ -159,6 +159,16 @@ substitute `numpy.take`. If its native checks fail, the original gather
 decides the result or error. Boolean and Float64 controls always follow
 the written phrase.
 
+Reversing **every** axis takes a shorter route. Read
+[`shape reshape (reverse of ravel)`](../tests/trials/primitive-basis/flip-rank3.mojj)
+as “save the shape, reverse the flat list, restore the shape.” In a
+2-by-3 array the last atom of row two becomes the first atom of row
+one. In any shape with `n` atoms, output position `i` reads position
+`n - 1 - i`. The [index proof](../tests/trials/lean-rewrite-checks/FlipAll.lean)
+shows why this works across all axes. The compiler can use `numpy.flip`
+for this monad. If NumPy rejects the layout, the written phrase decides
+the outcome. A selected axis still needs a different rule.
+
 For rank-two transpose, the output shape swaps the leading and trailing axes. Each output site gets coordinates with the same `floor` and `residue` split used in the [worklist watershed](../examples/algorithms/worklist-watershed.mojj) (`rows is floor sites divide width` and `columns is width residue sites`). A valid flat source index is `outCol * srcWidth + outRow` under row-major layout. The runnable phrase matches `|:` and `numpy.transpose` on a 2-by-3 sample and on typed empty shapes `2 0` and `0 2` without supplying a pre-built index map. Under the [counting rules](PRIMITIVE-BASIS-COUNTING.md#modifiers), which bill `insert` as its own leaf, the checked-in phrase counts **thirteen** primitives: `shape`, `reverse`, `tail`, `iota`, `times`, `insert`, `floor`, `divide`, `residue`, `plus`, `ravel`, `reshape`, and `gather`. A longer variant in the trial readme sized the site grid with `tally`, `ravel`, `reshape`, and `0`, and swapped axes with `(tail stitch head) of shape`, for fifteen counted leaves. [Runnable transpose derivation](../tests/trials/primitive-basis/transpose.mojj) · [Native transpose index trial](../tests/trials/primitive-basis/transpose.mojo) · [Leaf accounting notes](../tests/trials/primitive-basis/README.md)
 
 The same transpose indices can drive either way to move atoms. For the 2-by-3 sample they are `0 3 1 4 2 5`. A runnable witness reshapes them to the output shape `3 2` and applies them with `indices gather ravel source` and with `source numpy.take indices`. Both print `1 4 2 5 3 6` in shape `3 2`, the same as `numpy.transpose source`. The words read the source differently. `numpy.take` flattens its data, so an index names an atom. `gather` selects leading items, which are the rows of a matrix, so `ravel` is what lets an index name an atom. Without it, `indices gather source` raises an out-of-range error, because the source has two rows and the map contains indices up to 5. The thirteen leaves above bill the structural definition. If `numpy.take` is billed as the single data-moving leaf, it replaces `gather` and `ravel`, and the same index construction counts **twelve** on this sample. [Runnable take-versus-gather witness](../tests/trials/primitive-basis/take-vs-gather.mojj) · [Gather tests](../tests/test_arrays.mojo)
@@ -167,7 +177,7 @@ For rank-two `numpy.fliplr`, the output shape matches the source and the flat in
 
 First-axis `numpy.flipud` reuses that gather skeleton with `((head shape source) - 1 - outRow) * width + outCol`, adding monadic `head` for **fifteen** counted leaves. The checked-in phrase matches `numpy.flipud` on the same samples and empty shapes. [Runnable flipud derivation](../tests/trials/primitive-basis/flipud.mojj) · [Native flipud index trial](../tests/trials/primitive-basis/flipud.mojo)
 
-Rank-three full reversal adds one more `floor`/`residue` split (`midWidth is head behead outShape`) and a three-term row-major index. Mojj phrases must assign each `plus` separately because parentheses are unsupported and a single chained sentence misparses sums of products. The 2-by-2-by-2 trial matches `numpy.transpose` and monadic `|:`; [transpose-rank3.mojo](../tests/trials/primitive-basis/transpose-rank3.mojo) exhausts extents 0 through 2 on every axis.
+Rank-three transpose adds one more `floor`/`residue` split (`midWidth is head behead outShape`) and a three-term row-major index. Mojj phrases must assign each `plus` separately because parentheses are unsupported and a single chained sentence misparses sums of products. The 2-by-2-by-2 trial matches `numpy.transpose` and monadic `|:`; [transpose-rank3.mojo](../tests/trials/primitive-basis/transpose-rank3.mojo) exhausts extents 0 through 2 on every axis.
 
 ### Representing dense nouns
 
