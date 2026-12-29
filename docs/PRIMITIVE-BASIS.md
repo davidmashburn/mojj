@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives thirty-three monads and
+The [body table](../src/mojj/_recipes.mojo) gives thirty-eight monads and
 nine dyads a reference phrase. Seven monads describe array structure.
 
 | Word | Reference phrase |
@@ -275,6 +275,21 @@ an integer that is too large reports overflow in `square`. Writing
 `times reflex` reports overflow in multiplication.
 [Arithmetic tests](../tests/test_arithmetic_bodies.mojo) check both
 diagnostics, Bool promotion and Float64 bits.
+
+The [NumPy arithmetic phrases](../tests/trials/primitive-basis/shared-scalars.mojj)
+use the same idea with different input rules. `numpy.square` is
+`numpy.multiply reflex`. Both wrap Int64 results, so the largest Int64
+squares to one. The name rejects Bool and has atom rank. The bare
+phrase also accepts Bool and has whole-noun rank. This matters inside
+`tally atop numpy.square`, which counts each squared atom separately.
+`numpy.reciprocal` is the one-argument form of `divide`, restricted to
+Float64. This definition also runs inside the reference for
+`scipy.special.expit`.
+
+Three [SciPy names](../tests/trials/primitive-basis/aliases.mojj) have
+direct NumPy definitions. `scipy.special.cbrt`, `scipy.special.log1p`
+and `scipy.special.i0` use `numpy.cbrt`, `numpy.log1p` and `numpy.i0`
+respectively. Each pair already shares one Float64 kernel.
 
 Four more [runnable definitions](../tests/trials/primitive-basis/selection.mojj)
 cover sign, angle, imaginary part and softplus. For example, to get

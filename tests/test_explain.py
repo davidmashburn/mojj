@@ -74,7 +74,13 @@ class ExplainTest(unittest.TestCase):
             else:
                 self.assertIn(f"  {dyad} is ", self.body(dyad))
             self.assertEqual(self.body(f"a {glyph} b"), self.body(dyad))
-        self.assertIn("  increment is plus bind 1\n", self.body("scipy.special.expit"))
+        expit = self.body("scipy.special.expit")
+        self.assertIn("  increment is plus bind 1\n", expit)
+        self.assertIn("  numpy.reciprocal is divide\n", expit)
+        self.assertIn("  numpy.square is numpy.multiply reflex\n", self.body("numpy.square"))
+        for word in ("cbrt", "log1p", "i0"):
+            self.assertIn(f"  scipy.special.{word} is numpy.{word}\n",
+                          self.body(f"scipy.special.{word}"))
         self.assertEqual(self.body("numpy.isfinite"), (
             "Reference definitions for one argument\n"
             "  and is ((less bind 1) of left) less right\n"

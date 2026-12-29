@@ -134,6 +134,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
     result.append(_Body("numpy.isnan", "unequal reflex"))
     result.append(_Body("numpy.logical_not", "equal bind 0"))
+    result.append(_Body("numpy.reciprocal", "divide"))
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))
@@ -153,6 +154,10 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("numpy.real", "right"))
     result.append(_Body("numpy.positive", "right"))
     result.append(_Body("numpy.conjugate", "right"))
+    result.append(_Body("numpy.square", "numpy.multiply reflex"))
+    result.append(_Body("scipy.special.cbrt", "numpy.cbrt"))
+    result.append(_Body("scipy.special.log1p", "numpy.log1p"))
+    result.append(_Body("scipy.special.i0", "numpy.i0"))
     return result^
 
 

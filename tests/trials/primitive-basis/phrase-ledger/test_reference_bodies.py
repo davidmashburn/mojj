@@ -25,6 +25,8 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
+            "numpy.square", "numpy.reciprocal",
+            "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
@@ -47,8 +49,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 42)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 35)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 47)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 39)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -67,7 +69,15 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
-                         ["GREATER_EQUAL/M"])
+                         ["GREATER_EQUAL/M", "numpy_reciprocal/M"])
+        expit = self.by_word["scipy.special.expit"]["terminal_leaves"]
+        self.assertIn("DIVIDE/M", expit)
+        self.assertNotIn("numpy_reciprocal/M", expit)
+        self.assertEqual(self.by_word["numpy.square"]["terminal_leaves"], ["NUMPY_MULTIPLY/D"])
+        self.assertEqual(self.by_word["numpy.reciprocal"]["terminal_leaves"], ["DIVIDE/M"])
+        for name in ("cbrt", "log1p", "i0"):
+            self.assertEqual(self.by_word[f"scipy.special.{name}"]["terminal_leaves"],
+                             [f"numpy_{name}/M"])
         self.assertEqual(self.by_word["increment"]["terminal_leaves"],
                          ["PLUS/D", "literal/Bool/scalar/1"])
         self.assertEqual(self.by_word["double"]["terminal_leaves"], ["PLUS/D"])
