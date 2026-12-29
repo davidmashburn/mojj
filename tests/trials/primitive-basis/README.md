@@ -99,6 +99,10 @@ For `laminate`, prepend a one to the shape. For `stitch`, make a table
 whose row count is the tally and whose column count is the product of
 the remaining axes. In each case reshape the ravel to the new dimensions.
 
+To extract the first or last item, take one item from that end, then
+gather index zero. The take supplies a fill item when the leading axis
+is empty. A scalar index removes the axis even for a zero-width item.
+
 The [native tests](../../test_arrays.mojo) check each dyad on 144 input
 pairs and include hand-calculated results for padding and extension.
 The phrase comparison covers successful calls with manageable cells.

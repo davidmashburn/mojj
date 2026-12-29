@@ -133,8 +133,8 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     # These six structural definitions need no reverse substitution.
     result.append(_Body("behead", "1 bind drop", Kind.DROP))
     result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
-    result.append(_Body("head", "(behead of shape) reshape (ravel of (1 bind take))", Kind.HEAD))
-    result.append(_Body("tail", "(behead of shape) reshape (ravel of (_1 bind take))", Kind.TAIL))
+    result.append(_Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD))
+    result.append(_Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL))
     result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
     result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
     # The reverse recipe above depends on the earlier tally and behead bodies.

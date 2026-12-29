@@ -1,12 +1,13 @@
 import FlipAll
 import SliceRows
+import Gather
 
 /-!
-Leading-item bodies from arrays.mojo, in FlipAll's valid shape/list model.
-`takeLeading` uses SliceRows.takeAxis/shift and fills missing rows.
-All reshapes have the exact size required by FlipAll.reshapeExact.
-The model uses mathematical indices and counts. Native validation,
-machine bounds, ownership and execution are outside its scope.
+Leading-item definitions on valid arrays. A signed one-item take
+supplies a leading axis even for scalars and fills any missing item.
+Gathering at scalar index zero checks that axis and selects one block,
+including when the block holds no atoms. The model uses mathematical
+indices. Machine limits, storage and native execution are outside it.
 -/
 namespace StructuralBodies
 open FlipAll SliceRows
@@ -115,18 +116,62 @@ def item (edge : Edge) (fill : α) (y : FlipAll.Array α) : FlipAll.Array α :=
 def nativeHeadTail (edge : Edge) (fill : α) (y : FlipAll.Array α) : FlipAll.Array α :=
   if y.shape = [] then y else item edge fill y
 
--- (behead of shape) reshape (ravel of (±1 bind take)).
--- The ravel's tail is empty, exactly as required by _reshape's item rule.
+-- `_gather` normalizes every integral control before concatenating items.
+-- Scalar controls have shape [], so their one selected item loses its
+-- leading axis. An empty item still requires a valid control.
+def gatherLeading (indices : FlipAll.Array Int) (y : FlipAll.Array α) :
+    Option (FlipAll.Array α) :=
+  match success : Gather.gather y.data (y.shape.headD 1) y.shape.tail.prod indices.data with
+  | none => none
+  | some data => some ⟨indices.shape ++ y.shape.tail, data, by
+      rw [Gather.result_length (leading_product y) indices.data success,
+        indices.valid, List.prod_append]⟩
+
+-- This block operation is the total specialization of actual gather at
+-- scalar zero, with a proof that zero is a legal leading-item position.
+def gatherZero (y : FlipAll.Array α) (positive : 0 < y.shape.headD 1) :
+    FlipAll.Array α :=
+  ⟨y.shape.tail, Gather.block y.data y.shape.tail.prod 0,
+    Gather.block_length (leading_product y) positive⟩
+
+theorem gatherLeading_zero (y : FlipAll.Array α) (positive : 0 < y.shape.headD 1) :
+    gatherLeading (scalar 0) y = some (gatherZero y positive) := by
+  have normal : NormalizeIndex.normalize (y.shape.headD 1) 0 = some 0 := by
+    simpa [NormalizeIndex.normalize] using Nat.ne_of_gt positive
+  have gathered : Gather.gather y.data (y.shape.headD 1) y.shape.tail.prod (scalar 0).data =
+      some (Gather.block y.data y.shape.tail.prod 0) := by
+    change Gather.gather y.data (y.shape.headD 1) y.shape.tail.prod [0] = _
+    rw [Gather.gather_cons, normal]
+    simp [Gather.gather]
+  unfold gatherLeading
+  split
+  · rename_i failure
+    rw [gathered] at failure
+    contradiction
+  · rename_i data success
+    apply congrArg some
+    apply FlipAll.Array.ext
+    · rfl
+    · exact Option.some.inj (success.symm.trans gathered)
+
+-- (0 bind gather) of (±1 bind take).
+-- Take always supplies leading extent one, so index zero is valid.
 def derivedHeadTail (edge : Edge) (fill : α) (y : FlipAll.Array α) : FlipAll.Array α :=
-  let flat := ravel (takeLeading (count edge) fill y)
-  reshapeExact (y.shape.tail ++ flat.shape.tail) flat.data
-    (by simpa [flat, ravel] using takeOne_length edge fill y)
+  gatherZero (takeLeading (count edge) fill y) (by simp [takeLeading])
+
+theorem derivedHeadTail_runs_gather (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    gatherLeading (scalar 0) (takeLeading (count edge) fill y) =
+      some (derivedHeadTail edge fill y) :=
+  gatherLeading_zero _ _
 
 theorem derivedHeadTail_eq_item (edge : Edge) (fill : α) (y : FlipAll.Array α) :
     derivedHeadTail edge fill y = item edge fill y := by
   apply FlipAll.Array.ext
-  · simp [derivedHeadTail, reshapeExact, ravel, item]
-  · simp only [derivedHeadTail, item, reshapeExact_data, ravel]
+  · rfl
+  · change ((takeLeading (count edge) fill y).data.drop (0 * y.shape.tail.prod)).take
+      y.shape.tail.prod = (takeLeading (count edge) fill y).data
+    simp only [Nat.zero_mul, List.drop_zero]
+    simpa only [takeOne_length] using (List.take_length (l := (takeLeading (count edge) fill y).data))
 
 theorem item_scalar (edge : Edge) (fill a : α) :
     item edge fill (scalar a) = scalar a := by
@@ -150,6 +195,25 @@ theorem headTail_eq_body (edge : Edge) (fill : α) (y : FlipAll.Array α) :
     obtain ⟨a, rfl⟩ := scalar_of_shape_nil y empty
     exact (item_scalar edge fill a).symm
   · rfl
+
+-- Full Option-valued execution statement for the actual gather model.
+-- No source-rank, nonempty-data or positive-item-width assumption is needed.
+theorem headTail_gather_body (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    gatherLeading (scalar 0) (takeLeading (count edge) fill y) =
+      some (nativeHeadTail edge fill y) := by
+  rw [derivedHeadTail_runs_gather, ← headTail_eq_body]
+
+theorem headTail_shape (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    (nativeHeadTail edge fill y).shape = y.shape.tail := by
+  rw [headTail_eq_body, derivedHeadTail_eq_item]
+  rfl
+
+theorem zero_item_atoms (edge : Edge) (fill : α) (y : FlipAll.Array α)
+    (empty : y.shape.tail.prod = 0) :
+    (derivedHeadTail edge fill y).data = [] := by
+  apply List.length_eq_zero_iff.mp
+  rw [derivedHeadTail_eq_item]
+  simpa only [item, empty] using takeOne_length edge fill y
 
 theorem empty_axis_shift (c : Int) (row : Nat) :
     shift (takeAxis 0 c) row = none := by
@@ -194,6 +258,42 @@ theorem laminate_eq_body (y : FlipAll.Array α) : nativeLaminate y = derivedLami
 example (a fill : α) : nativeHeadTail .last fill (scalar a) = scalar a := by
   simp [nativeHeadTail, scalar]
 
+example (edge : Edge) (a fill : α) :
+    gatherLeading (scalar 0) (takeLeading (count edge) fill (scalar a)) =
+      some (scalar a) := by
+  rw [headTail_gather_body]
+  simp [nativeHeadTail, scalar]
+
+example : derivedHeadTail .first 0 (⟨[3], [1, 2, 3], rfl⟩ : FlipAll.Array Nat) =
+    scalar 1 := by
+  apply FlipAll.Array.ext <;> rfl
+
+example : derivedHeadTail .last 0 (⟨[3], [1, 2, 3], rfl⟩ : FlipAll.Array Nat) =
+    scalar 3 := by
+  apply FlipAll.Array.ext <;> rfl
+
+example (fill : α) :
+    derivedHeadTail .first fill (⟨[0], [], rfl⟩ : FlipAll.Array α) = scalar fill := by
+  apply FlipAll.Array.ext <;> rfl
+
+example (fill : α) :
+    derivedHeadTail .last fill (⟨[0, 2], [], rfl⟩ : FlipAll.Array α) =
+      ⟨[2], [fill, fill], rfl⟩ := by
+  rw [← headTail_eq_body]
+  apply FlipAll.Array.ext
+  · rfl
+  · simpa using empty_headTail_fill .last fill (⟨[0, 2], [], rfl⟩ : FlipAll.Array α) rfl
+
+example (fill : α) :
+    derivedHeadTail .first fill (⟨[2, 0], [], rfl⟩ : FlipAll.Array α) =
+      ⟨[0], [], rfl⟩ := by
+  apply FlipAll.Array.ext <;> rfl
+
+example (fill : α) :
+    derivedHeadTail .last fill (⟨[0, 0], [], rfl⟩ : FlipAll.Array α) =
+      ⟨[0], [], rfl⟩ := by
+  apply FlipAll.Array.ext <;> rfl
+
 example : nativeTally (⟨[0, 2], [], rfl⟩ : FlipAll.Array α) = 0 := rfl
 
 example (a : α) : nativeTally (scalar a) = 1 := rfl
@@ -211,10 +311,15 @@ end StructuralBodies
 #print axioms StructuralBodies.drop_sample
 #print axioms StructuralBodies.leading_product
 #print axioms StructuralBodies.drop_source_inside
+#print axioms StructuralBodies.gatherLeading_zero
+#print axioms StructuralBodies.derivedHeadTail_runs_gather
 #print axioms StructuralBodies.derivedHeadTail_eq_item
 #print axioms StructuralBodies.item_scalar
 #print axioms StructuralBodies.scalar_of_shape_nil
 #print axioms StructuralBodies.headTail_eq_body
+#print axioms StructuralBodies.headTail_gather_body
+#print axioms StructuralBodies.headTail_shape
+#print axioms StructuralBodies.zero_item_atoms
 #print axioms StructuralBodies.empty_axis_shift
 #print axioms StructuralBodies.empty_headTail_fill
 #print axioms StructuralBodies.tally_eq_body

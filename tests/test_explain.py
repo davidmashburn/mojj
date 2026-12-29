@@ -34,8 +34,7 @@ class ExplainTest(unittest.TestCase):
     def test_body_shows_helpers_before_the_name(self):
         expected = (
             "Reference definitions for one argument\n"
-            "  behead is 1 bind drop\n"
-            "  head is (behead of shape) reshape (ravel of (1 bind take))\n"
+            "  head is (0 bind gather) of (1 bind take)\n"
             "  tally is head of (append bind 1) of shape\n"
             "  No input was evaluated.\n"
         )

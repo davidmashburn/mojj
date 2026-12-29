@@ -106,15 +106,20 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["scipy.special.softplus"]["terminal_leaves"],
                          ["numpy_negative/M", "scipy_special_log_expit/M"])
 
-    def test_tally_depends_on_head_through_take_and_drop(self):
+    def test_tally_depends_on_head_through_take_and_gather(self):
         tally = self.by_word["tally"]
         self.assertIn("HEAD/M", tally["body_leaves"])
-        self.assertIn("DROP/M", self.by_word["head"]["body_leaves"])
+        self.assertEqual(self.by_word["head"]["body_leaves"], [
+            "GATHER/D", "HEAD/D", "literal/Bool/scalar/0", "literal/Bool/scalar/1",
+        ])
+        self.assertEqual(self.by_word["tail"]["body_leaves"], [
+            "GATHER/D", "HEAD/D", "literal/Bool/scalar/0", "literal/Int64/scalar/-1",
+        ])
         self.assertEqual(self.by_word["behead"]["body_leaves"],
                          ["DROP/D", "literal/Bool/scalar/1"])
         self.assertEqual(tally["terminal_leaves"], [
-            "DROP/D", "HEAD/D", "RAVEL_APPEND/D", "RAVEL_APPEND/M",
-            "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "literal/Bool/scalar/1",
+            "GATHER/D", "HEAD/D", "RAVEL_APPEND/D", "SHAPE_RESHAPE/M",
+            "literal/Bool/scalar/0", "literal/Bool/scalar/1",
         ])
 
     def test_reverse_uses_signed_iota_and_the_leading_dimension(self):

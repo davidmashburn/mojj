@@ -21,8 +21,8 @@ from test_composed_folds import compare_error
 
 comptime BEHEAD_BODY = "1 bind drop"
 comptime CURTAIL_BODY = "_1 bind drop"
-comptime HEAD_BODY = "(behead of shape) reshape (ravel of (1 bind take))"
-comptime TAIL_BODY = "(behead of shape) reshape (ravel of (_1 bind take))"
+comptime HEAD_BODY = "(0 bind gather) of (1 bind take)"
+comptime TAIL_BODY = "(0 bind gather) of (_1 bind take)"
 comptime TALLY_BODY = "head of (append bind 1) of shape"
 comptime LAMINATE_BODY = "((1 bind append) of shape) reshape ravel"
 

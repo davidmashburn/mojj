@@ -407,68 +407,56 @@ N	reference:28:body	1	11	0	1	0	_1	0
 N	reference:28:body	2	49	0	0	0	drop	2
 N	reference:28:body	3	18	1	2	0	bind	0
 L	reference:28:body	0	1	-1	13830554455654793216
-R	29	M	head	0	0	(behead of shape) reshape (ravel of (1 bind take))
+R	29	M	head	0	0	(0 bind gather) of (1 bind take)
 P	reference:29:target	1	1
 T	reference:29:target	1	47	1	0
 N	reference:29:target	1	47	0	0	0	head	1
-P	reference:29:body	10	1
+P	reference:29:body	7	1
 T	reference:29:body	5	0	0	0
-T	reference:29:body	1	49	1	1
-T	reference:29:body	4	13	0	8
-T	reference:29:body	1	41	2	11
-T	reference:29:body	6	0	0	16
-T	reference:29:body	1	41	3	18
-T	reference:29:body	5	0	0	26
-T	reference:29:body	1	43	4	27
-T	reference:29:body	4	13	0	33
-T	reference:29:body	5	0	0	36
-T	reference:29:body	2	0	5	37
-T	reference:29:body	4	15	0	39
-T	reference:29:body	1	47	6	44
-T	reference:29:body	6	0	0	48
-T	reference:29:body	6	0	0	49
-N	reference:29:body	1	49	0	0	0	behead	1
-N	reference:29:body	2	41	0	0	0	shape	1
-N	reference:29:body	3	41	0	0	0	reshape	2
-N	reference:29:body	4	43	0	0	0	ravel	1
-N	reference:29:body	5	11	0	1	0	1	0
-N	reference:29:body	6	47	0	0	0	take	2
-N	reference:29:body	7	18	5	6	0	bind	0
-N	reference:29:body	8	13	4	7	0	of	0
-N	reference:29:body	9	13	1	2	0	of	0
-N	reference:29:body	10	17	9	3	8	of	0
-L	reference:29:body	0	0	1	4607182418800017408
-R	30	M	tail	0	0	(behead of shape) reshape (ravel of (_1 bind take))
+T	reference:29:body	2	0	1	1
+T	reference:29:body	4	15	0	3
+T	reference:29:body	1	46	2	8
+T	reference:29:body	6	0	0	14
+T	reference:29:body	4	13	0	16
+T	reference:29:body	5	0	0	19
+T	reference:29:body	2	0	3	20
+T	reference:29:body	4	15	0	22
+T	reference:29:body	1	47	4	27
+T	reference:29:body	6	0	0	31
+N	reference:29:body	1	11	0	1	0	0	0
+N	reference:29:body	2	46	0	0	0	gather	0
+N	reference:29:body	3	11	1	1	0	1	0
+N	reference:29:body	4	47	0	0	0	take	2
+N	reference:29:body	5	18	3	4	0	bind	0
+N	reference:29:body	6	18	1	2	0	bind	0
+N	reference:29:body	7	13	6	5	0	of	0
+L	reference:29:body	0	0	0	0
+L	reference:29:body	1	0	1	4607182418800017408
+R	30	M	tail	0	0	(0 bind gather) of (_1 bind take)
 P	reference:30:target	1	1
 T	reference:30:target	1	48	1	0
 N	reference:30:target	1	48	0	0	0	tail	0
-P	reference:30:body	10	1
+P	reference:30:body	7	1
 T	reference:30:body	5	0	0	0
-T	reference:30:body	1	49	1	1
-T	reference:30:body	4	13	0	8
-T	reference:30:body	1	41	2	11
-T	reference:30:body	6	0	0	16
-T	reference:30:body	1	41	3	18
-T	reference:30:body	5	0	0	26
-T	reference:30:body	1	43	4	27
-T	reference:30:body	4	13	0	33
-T	reference:30:body	5	0	0	36
-T	reference:30:body	2	0	5	37
-T	reference:30:body	4	15	0	40
-T	reference:30:body	1	47	6	45
-T	reference:30:body	6	0	0	49
-T	reference:30:body	6	0	0	50
-N	reference:30:body	1	49	0	0	0	behead	1
-N	reference:30:body	2	41	0	0	0	shape	1
-N	reference:30:body	3	41	0	0	0	reshape	2
-N	reference:30:body	4	43	0	0	0	ravel	1
-N	reference:30:body	5	11	0	1	0	_1	0
-N	reference:30:body	6	47	0	0	0	take	2
-N	reference:30:body	7	18	5	6	0	bind	0
-N	reference:30:body	8	13	4	7	0	of	0
-N	reference:30:body	9	13	1	2	0	of	0
-N	reference:30:body	10	17	9	3	8	of	0
-L	reference:30:body	0	1	-1	13830554455654793216
+T	reference:30:body	2	0	1	1
+T	reference:30:body	4	15	0	3
+T	reference:30:body	1	46	2	8
+T	reference:30:body	6	0	0	14
+T	reference:30:body	4	13	0	16
+T	reference:30:body	5	0	0	19
+T	reference:30:body	2	0	3	20
+T	reference:30:body	4	15	0	23
+T	reference:30:body	1	47	4	28
+T	reference:30:body	6	0	0	32
+N	reference:30:body	1	11	0	1	0	0	0
+N	reference:30:body	2	46	0	0	0	gather	0
+N	reference:30:body	3	11	1	1	0	_1	0
+N	reference:30:body	4	47	0	0	0	take	2
+N	reference:30:body	5	18	3	4	0	bind	0
+N	reference:30:body	6	18	1	2	0	bind	0
+N	reference:30:body	7	13	6	5	0	of	0
+L	reference:30:body	0	0	0	0
+L	reference:30:body	1	1	-1	13830554455654793216
 R	31	M	tally	0	0	head of (append bind 1) of shape
 P	reference:31:target	1	1
 T	reference:31:target	1	9	1	0

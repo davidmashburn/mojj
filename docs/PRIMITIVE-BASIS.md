@@ -233,15 +233,17 @@ nine dyads a reference phrase. Seven monads describe array structure.
 | --- | --- |
 | `behead` | `1 bind drop` |
 | `curtail` | `_1 bind drop` |
-| `head` | `(behead of shape) reshape (ravel of (1 bind take))` |
-| `tail` | `(behead of shape) reshape (ravel of (_1 bind take))` |
+| `head` | `(0 bind gather) of (1 bind take)` |
+| `tail` | `(0 bind gather) of (_1 bind take)` |
 | `tally` | `head of (append bind 1) of shape` |
 | `laminate` | `((1 bind append) of shape) reshape ravel` |
 | `reverse` | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/README.md#reverse-leading-items-at-any-rank) |
 
 For example, `tally` reads the first dimension. Appending a one gives
 scalars a tally of one and leaves every existing first dimension intact.
-Taking an item from an empty leading axis gives a filled item.
+For `head` and `tail`, take one item from the chosen end. Even an empty
+leading axis supplies one filled item. Gathering index zero removes the
+single leading axis and keeps the item's shape.
 Lean checks the [first six definitions](../tests/trials/lean-rewrite-checks/StructuralBodies.lean)
 and [leading reversal](../tests/trials/lean-rewrite-checks/ReverseLeading.lean)
 for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.mojo)

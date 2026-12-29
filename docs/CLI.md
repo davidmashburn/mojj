@@ -161,8 +161,7 @@ mode. The helpers come first, so each line uses words already introduced.
 ```console
 $ bin/mojj explain --body '#'
 Reference definitions for one argument
-  behead is 1 bind drop
-  head is (behead of shape) reshape (ravel of (1 bind take))
+  head is (0 bind gather) of (1 bind take)
   tally is head of (append bind 1) of shape
   No input was evaluated.
 $ bin/mojj explain --body 'numpy.ptp axis _1 samples'

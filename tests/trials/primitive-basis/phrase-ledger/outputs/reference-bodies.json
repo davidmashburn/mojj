@@ -637,61 +637,48 @@
       "word": "head",
       "valence": "M",
       "body_index": 29,
-      "phrase": "(behead of shape) reshape (ravel of (1 bind take))",
+      "phrase": "(0 bind gather) of (1 bind take)",
       "forwards_axis": false,
       "paired_bits": false,
       "body_leaves": [
-        "DROP/M",
+        "GATHER/D",
         "HEAD/D",
-        "RAVEL_APPEND/M",
-        "SHAPE_RESHAPE/D",
-        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
         "literal/Bool/scalar/1"
       ],
-      "reference_dependencies": [
-        "DROP/M"
-      ],
+      "reference_dependencies": [],
       "terminal_leaves": [
-        "DROP/D",
+        "GATHER/D",
         "HEAD/D",
-        "RAVEL_APPEND/M",
-        "SHAPE_RESHAPE/D",
-        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
         "literal/Bool/scalar/1"
       ],
-      "body_leaf_count": 6,
-      "terminal_leaf_count": 6
+      "body_leaf_count": 4,
+      "terminal_leaf_count": 4
     },
     {
       "id": "TAIL/M",
       "word": "tail",
       "valence": "M",
       "body_index": 30,
-      "phrase": "(behead of shape) reshape (ravel of (_1 bind take))",
+      "phrase": "(0 bind gather) of (_1 bind take)",
       "forwards_axis": false,
       "paired_bits": false,
       "body_leaves": [
-        "DROP/M",
+        "GATHER/D",
         "HEAD/D",
-        "RAVEL_APPEND/M",
-        "SHAPE_RESHAPE/D",
-        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
         "literal/Int64/scalar/-1"
       ],
-      "reference_dependencies": [
-        "DROP/M"
-      ],
+      "reference_dependencies": [],
       "terminal_leaves": [
-        "DROP/D",
+        "GATHER/D",
         "HEAD/D",
-        "RAVEL_APPEND/M",
-        "SHAPE_RESHAPE/D",
-        "SHAPE_RESHAPE/M",
-        "literal/Bool/scalar/1",
+        "literal/Bool/scalar/0",
         "literal/Int64/scalar/-1"
       ],
-      "body_leaf_count": 6,
-      "terminal_leaf_count": 7
+      "body_leaf_count": 4,
+      "terminal_leaf_count": 4
     },
     {
       "id": "TALLY/M",
@@ -711,16 +698,15 @@
         "HEAD/M"
       ],
       "terminal_leaves": [
-        "DROP/D",
+        "GATHER/D",
         "HEAD/D",
         "RAVEL_APPEND/D",
-        "RAVEL_APPEND/M",
-        "SHAPE_RESHAPE/D",
         "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
         "literal/Bool/scalar/1"
       ],
       "body_leaf_count": 4,
-      "terminal_leaf_count": 7
+      "terminal_leaf_count": 6
     },
     {
       "id": "LAMINATE/M",
@@ -781,10 +767,11 @@
         "RAVEL_APPEND/M",
         "SHAPE_RESHAPE/D",
         "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
         "literal/Bool/scalar/1"
       ],
       "body_leaf_count": 9,
-      "terminal_leaf_count": 10
+      "terminal_leaf_count": 11
     },
     {
       "id": "numpy_sign/M",
@@ -878,7 +865,7 @@
         "HEAD/M"
       ],
       "terminal_leaves": [
-        "DROP/D",
+        "GATHER/D",
         "HEAD/D",
         "RAVEL_APPEND/M",
         "SHAPE_RESHAPE/D",
@@ -916,11 +903,7 @@
       "used_by": [
         "CURTAIL/M",
         "DROP/M",
-        "HEAD/M",
-        "REVERSE_ROTATE/M",
-        "TAIL/M",
-        "TALLY/M",
-        "numpy_imag/M"
+        "REVERSE_ROTATE/M"
       ]
     },
     {
@@ -941,8 +924,12 @@
     {
       "id": "GATHER/D",
       "used_by": [
+        "HEAD/M",
         "REVERSE_ROTATE/M",
+        "TAIL/M",
+        "TALLY/M",
         "numpy_angle/M",
+        "numpy_imag/M",
         "numpy_sign/M"
       ]
     },
@@ -1028,32 +1015,24 @@
     {
       "id": "RAVEL_APPEND/M",
       "used_by": [
-        "HEAD/M",
         "LAMINATE/M",
         "REVERSE_ROTATE/M",
-        "TAIL/M",
-        "TALLY/M",
         "numpy_imag/M"
       ]
     },
     {
       "id": "SHAPE_RESHAPE/D",
       "used_by": [
-        "HEAD/M",
         "LAMINATE/M",
         "REVERSE_ROTATE/M",
-        "TAIL/M",
-        "TALLY/M",
         "numpy_imag/M"
       ]
     },
     {
       "id": "SHAPE_RESHAPE/M",
       "used_by": [
-        "HEAD/M",
         "LAMINATE/M",
         "REVERSE_ROTATE/M",
-        "TAIL/M",
         "TALLY/M",
         "numpy_imag/M"
       ]
@@ -1070,6 +1049,10 @@
     {
       "id": "literal/Bool/scalar/0",
       "used_by": [
+        "HEAD/M",
+        "REVERSE_ROTATE/M",
+        "TAIL/M",
+        "TALLY/M",
         "numpy_angle/M",
         "numpy_any/M",
         "numpy_imag/M",
@@ -1093,7 +1076,6 @@
         "OR/D",
         "REVERSE_ROTATE/M",
         "SQUARE/D",
-        "TAIL/M",
         "TALLY/M",
         "UNEQUAL/D",
         "numpy_angle/M",
