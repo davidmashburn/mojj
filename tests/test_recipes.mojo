@@ -7,7 +7,7 @@ import mojj as jj
 from mojj.arrays import RavelAppend
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
-from mojj._recipes import _Patterns, _recipe_call_end
+from mojj._recipes import _BODIES, _Patterns, _recipe_call_end
 from mojj._recipes import _MAX_RECIPE_STAGES, _recipe_stages, _RECIPES, _first_word, _head_name, _recipe_index, _recipe_predicate
 from mojj._session import Session
 from mojj._optimizer import _Syntax, _lower
@@ -184,25 +184,29 @@ def check_prefixes() raises:
     comptime assert len(_Syntax[tree].lowered.nodes) <= 4 * len(raw.nodes)
 
 
-def check_classifier[word: StringLiteral, definition: Int]():
+def check_classifier[word: StringLiteral, has_body: Bool]():
     comptime ast = jj.Expr[word].ast
     comptime assert ast.error == ""
     comptime assert len(ast.nodes) == 2 and ast.nodes[ast.root].depth == 0
     comptime assert ast.nodes[ast.root].kind == Kind.SCIENTIFIC_PREDICATE
     comptime assert _Verb[word, ast.root].definition == -1
-    comptime assert _Verb[word, ast.root, False, False].definition == definition
+    comptime definition = _Verb[word, ast.root, False, False].definition
+    comptime assert (definition >= 0) == has_body
+    comptime if has_body:
+        comptime assert _BODIES[definition].word == word
+        comptime assert _BODIES[definition].call == Kind.MONAD
     comptime assert _Verb[word, ast.root, False, False].recipe == -1
 
 
 def check_predicate_bodies(y: jj.Noun) raises:
-    check_classifier["numpy.isfinite", 0]()
+    check_classifier["numpy.isfinite", True]()
     comptime assert jj.Expr["numpy_isfinite"].ast.error != ""
-    check_classifier["numpy.isneginf", 1]()
-    check_classifier["numpy.isposinf", 2]()
-    check_classifier["numpy.isinf", -1]()
-    check_classifier["numpy.isnan", -1]()
-    check_classifier["numpy.signbit", -1]()
-    check_classifier["numpy.logical_not", -1]()
+    check_classifier["numpy.isneginf", True]()
+    check_classifier["numpy.isposinf", True]()
+    check_classifier["numpy.isinf", False]()
+    check_classifier["numpy.isnan", True]()
+    check_classifier["numpy.signbit", False]()
+    check_classifier["numpy.logical_not", True]()
     # The public node can occupy the last level even though its definition
     # is a fork. Its implementation has a separate depth budget.
     comptime four = "right of (right of (right of (right of ("
@@ -247,7 +251,7 @@ def check_pattern_reuse() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 24
+    comptime assert len(_RECIPES) == 26
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -267,7 +271,7 @@ def check_lookup():
     check_entry["numpy.logical_not of numpy.all of numpy.logical_not", 5]()
     check_entry["numpy.logical_not of numpy.any of numpy.logical_not", 6]()
     check_entry["numpy.sum of numpy.logical_not of numpy.logical_not", 7]()
-    check_entry[RANGE, 8]()
+    check_entry["numpy.negative of numpy.min of numpy.negative", 8]()
     check_entry[AREA, 9]()
     check_entry[PREFIX_AREA, 10]()
     check_entry[FLIP_ALL, 15]()
@@ -279,8 +283,10 @@ def check_lookup():
     check_entry[DEGREES, 21]()
     check_entry[RAVEL_ITEM, 22]()
     check_entry["shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)", 23]()
-    comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
-    comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
+    check_entry["numpy.negative of numpy.nanmin of numpy.negative", 24]()
+    check_entry[RANGE, 25]()
+    comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 25
+    comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 25
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
     comptime assert _Verb[associated, jj.Expr[associated].ast.root].recipe == 6
     comptime row = "numpy.sqrt of numpy.var axis _1"
@@ -291,6 +297,9 @@ def check_lookup():
         "sum of halve of (behead plus curtail)",
         "numpy.sum of halve of (curtail plus behead)",
         "numpy.cumsum of halve of (behead minus curtail)",
+        "numpy.negative of numpy.max of numpy.negative",
+        "numpy.negative of numpy.nanmax of numpy.negative",
+        "numpy.negative of numpy.nanmin of negate",
         "numpy.min minus numpy.max",
         "numpy.max plus numpy.min",
         "numpy.nanmax minus numpy.nanmin",

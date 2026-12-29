@@ -378,9 +378,13 @@ struct _Verb[
                 _validate_predicate_input(y)
             elif n.kind == Kind.SCIENTIFIC_UNARY:
                 UnaryRegistry.words[Self.unary_index].validate_input(y)
+            elif n.kind == Kind.NUMPY_MAX:
+                _validate_float64(y)
             elif n.kind == Kind.SCIENTIFIC_REDUCTION:
                 comptime if REDUCTIONS[Self.reduction].truth_kind:
                     _validate_truth_input(y)
+                else:
+                    _validate_float64(y)
             elif _BODIES[Self.definition].ordinary:
                 comptime if n.kind == Kind.REVERSE_ROTATE:
                     if not _fits_reverse_indices(y.length()):
@@ -419,6 +423,12 @@ struct _Verb[
             comptime predicate = _recipe_predicate(Self.recipe)
             comptime if predicate >= 0:
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
+            elif entry.target_kind() == Kind.NUMPY_MAX:
+                # Bool fails at negation, before the Float64 reduction.
+                if not y.is_float64():
+                    return Self._generic_monad(y)
+                comptime axis = _recipe_axis(ast, Self.node)
+                return NumpyVerb[Kind.NUMPY_MAX, Bool(axis), axis.value() if axis else 0].monad(y)
             elif entry.target_kind() == Kind.SCIENTIFIC_REDUCTION:
                 comptime index = reduction_index(scientific_name(String(entry.word)))
                 comptime assert index >= 0
@@ -430,8 +440,11 @@ struct _Verb[
                         if not _can_count_mask_axis(y):
                             return Self._generic_monad(y)
                 else:
-                    comptime assert Self.A.current.kind == Kind.NUMPY_MAX
-                    comptime assert Self.C.current.kind == Kind.NUMPY_MIN
+                    comptime if entry.word == "numpy.ptp":
+                        comptime assert Self.A.current.kind == Kind.NUMPY_MAX
+                        comptime assert Self.C.current.kind == Kind.NUMPY_MIN
+                    else:
+                        comptime assert entry.word == "numpy.nanmax"
                     if not y.is_float64():
                         return Self._generic_monad(y)
                 comptime kernel = REDUCTIONS[index].kernel

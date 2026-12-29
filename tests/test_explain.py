@@ -109,6 +109,7 @@ class ExplainTest(unittest.TestCase):
         for axis in ("_1", "0"):
             self.assertEqual(self.body(f"numpy.ptp axis {axis} values"), (
                 "Reference definitions for one argument\n"
+                "  numpy.max is numpy.negative of numpy.min of numpy.negative\n"
                 "  numpy.ptp is numpy.max minus numpy.min\n"
                 f"  Each reduction uses axis {axis}.\n"
                 "  No input was evaluated.\n"
@@ -181,6 +182,14 @@ class ExplainTest(unittest.TestCase):
              "One finite Float64 vector. Add panel areas with a pairwise sum."),
             ("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)",
              "One nonempty finite Float64 vector. Accumulate panel areas from left to right."),
+            ("numpy.max", "numpy.negative of numpy.min of numpy.negative",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("numpy.nanmax", "numpy.negative of numpy.nanmin of numpy.negative",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("numpy.max axis 0", "numpy.negative of numpy.min axis 0 of numpy.negative",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("numpy.nanmax axis _1", "numpy.negative of numpy.nanmin axis _1 of numpy.negative",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.ptp", "numpy.max minus numpy.min",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.ptp axis _1", "numpy.max axis _1 minus numpy.min axis _1",

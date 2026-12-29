@@ -167,6 +167,7 @@ Reference definitions for one argument
   No input was evaluated.
 $ bin/mojj explain --body 'numpy.ptp axis _1 samples'
 Reference definitions for one argument
+  numpy.max is numpy.negative of numpy.min of numpy.negative
   numpy.ptp is numpy.max minus numpy.min
   Each reduction uses axis _1.
   No input was evaluated.

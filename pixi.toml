@@ -37,7 +37,7 @@ test-array-grad = "mojo run --fp-mode contract=off -I src tests/test_array_grad.
 test-xor-network = "mojo run --fp-mode contract=off -I src tests/trials/xor-network/xor.mojo"
 test = { depends-on = ["test-foundations", "test-numpy", "test-numerics", "test-cli", "test-modules", "test-language", "test-parser", "test-primitive-basis-grouped"] }
 test-foundations = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-table-prompt"] }
-test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-reference-expr", "test-composed-folds", "test-recipes", "test-named-bodies", "test-dyadic-bodies", "test-arithmetic-bodies", "test-structural-bodies", "test-scientific", "test-scientific-fusion"] }
+test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-reference-expr", "test-composed-folds", "test-recipes", "test-named-bodies", "test-dyadic-bodies", "test-extrema-bodies", "test-arithmetic-bodies", "test-structural-bodies", "test-scientific", "test-scientific-fusion"] }
 test-language = { depends-on = ["test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-incremental"] }
 test-parser = { depends-on = ["test-syntax", "test-reference-harness", "test-primitive-basis-indexing", "test-primitive-basis-inventory"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
@@ -58,6 +58,7 @@ test-dense = "mojo run --fp-mode contract=off -I src tests/test_dense.mojo && mo
 test-numpy = "mojo run --fp-mode contract=off -I src tests/test_numpy_kernels.mojo && python3 tests/numpy/run_replays.py --mojj-root src"
 test-composed-folds = "mojo run -I src tests/test_composed_folds.mojo && mojo run --fp-mode contract=off -I src tests/test_composed_folds.mojo"
 test-arithmetic-bodies = "mojo run -I src tests/test_arithmetic_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_arithmetic_bodies.mojo"
+test-extrema-bodies = "mojo run -I src tests/test_extrema_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_extrema_bodies.mojo"
 test-dyadic-bodies = "mojo run -I src tests/test_dyadic_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_dyadic_bodies.mojo"
 test-named-bodies = "mojo run -I src tests/test_named_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_named_bodies.mojo"
 test-structural-bodies = "mojo run -I src tests/test_structural_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_structural_bodies.mojo"

@@ -21,7 +21,7 @@ class ReferenceBodies(unittest.TestCase):
     def test_selected_population_and_generated_outputs(self):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
-            "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
+            "numpy.std", "numpy.any", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve",
             "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
@@ -45,9 +45,16 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["numpy.any"]["terminal_leaves"],
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
-                         {"numpy.any", "numpy.std", "numpy.ptp"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 36)
+                         {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
+        self.assertEqual(self.data["counts"]["reference_bodies"], 38)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 35)
+
+    def test_extrema_share_negation_and_retain_distinct_nan_policies(self):
+        self.assertEqual(self.by_word["numpy.ptp"]["reference_dependencies"], ["NUMPY_MAX/M"])
+        self.assertEqual(self.by_word["numpy.ptp"]["terminal_leaves"],
+                         ["MINUS/D", "NUMPY_MIN/M", "numpy_negative/M"])
+        self.assertEqual(self.by_word["numpy.nanmax"]["terminal_leaves"],
+                         ["numpy_nanmin/M", "numpy_negative/M"])
 
     def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],

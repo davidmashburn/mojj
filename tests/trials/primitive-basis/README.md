@@ -289,9 +289,11 @@ monadic recipes make no claim about dyadic meanings or fork ranks.
 
 [maximum-minimum.mojj](maximum-minimum.mojj) negates both Float64 arguments,
 applies `numpy.minimum`, and negates the result to obtain `numpy.maximum`.
-The checks include signed zero, infinities, NaNs, empty arrays and trailing-axis
-broadcast. The CLI checks displayed results. NaN
-payload bits and invalid or malformed storage require native checks.
+For a single array, negate it before and after reducing with `numpy.min`
+to get `numpy.max`. Use `numpy.nanmin` for `numpy.nanmax`. An axis goes
+on the inner reduction. The checks include signed zero, infinities,
+NaNs, empty arrays and trailing-axis broadcast. [Native tests](../../test_extrema_bodies.mojo)
+compare payload bits and errors that the CLI displays cannot distinguish.
 
 [shared-scalars.mojj](shared-scalars.mojj) checks where several words agree.
 On Float64 and Int64 inputs, positive, real and conjugate return their

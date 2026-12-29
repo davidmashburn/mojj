@@ -28,7 +28,7 @@ struct _Recipe(ImplicitlyCopyable):
 
     def forwards_axis(self) -> Bool:
         # Only these recipes carry a matching reduction axis in the phrase.
-        return self.target_kind() in (Kind.NUMPY_STD, Kind.SCIENTIFIC_REDUCTION)
+        return self.target_kind() in (Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION)
 
     def uses_integer_atoms(self) -> Bool:
         return self.target_kind() in (Kind.NUMPY_SUM, Kind.NUMPY_PROD, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD)
@@ -81,7 +81,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not", definition=True),
     _Recipe(Kind.MONAD, "numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
     _Recipe(Kind.MONAD, "numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
-    _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min", definition=True),
+    _Recipe(Kind.MONAD, "numpy.max", "numpy.negative of numpy.min of numpy.negative", definition=True),
     _Recipe(Kind.MONAD, "numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)"),
     _Recipe(Kind.MONAD, "scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
     _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
@@ -103,6 +103,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.rad2deg", "times bind 57.29577951308232", definition=True),
     _Recipe(Kind.MONAD, "ravel", "ravel of laminate"),
     _Recipe(Kind.MONAD, _LEADING_REVERSE.word, _LEADING_REVERSE.phrase),
+    _Recipe(Kind.MONAD, "numpy.nanmax", "numpy.negative of numpy.nanmin of numpy.negative", definition=True),
+    _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min", definition=True),
 ])
 
 
@@ -435,7 +437,7 @@ def _definition_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     var name = String()
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
-        Kind.NUMPY_STD, Kind.SCIENTIFIC_REDUCTION,
+        Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):

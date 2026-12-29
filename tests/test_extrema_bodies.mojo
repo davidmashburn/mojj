@@ -1,0 +1,165 @@
+"""Named extrema and reverse substitutions preserve native bits and failures."""
+
+from std.collections import List
+from std.memory import bitcast
+from std.testing import assert_equal, assert_true
+import mojj as jj
+from mojj._recipes import _BODIES, _RECIPES
+from mojj._session import Session
+from mojj.strings import _Verb
+from test_composed_folds import diagnostic
+from test_reference_expr import compare_session, compare_session_error, same
+
+comptime MAX = "numpy.negative of numpy.min of numpy.negative"
+comptime NANMAX = "numpy.negative of numpy.nanmin of numpy.negative"
+comptime MAX0 = "numpy.negative of (numpy.min axis 0) of numpy.negative"
+comptime NANMAX0 = "numpy.negative of (numpy.nanmin axis 0) of numpy.negative"
+comptime MAX_LAST = "numpy.negative of (numpy.min axis _1) of numpy.negative"
+comptime NANMAX_LAST = "numpy.negative of (numpy.nanmin axis _1) of numpy.negative"
+
+
+def f(bits: UInt64) -> Float64:
+    return bitcast[DType.float64](bits)
+
+
+def matches[word: StringLiteral, body: StringLiteral]():
+    comptime root = jj.Expr[word].ast.root
+    comptime body_root = jj.Expr[body].ast.root
+    comptime Reference = _Verb[word, root, False, False]
+    comptime Rewritten = _Verb[body, body_root]
+    comptime assert Reference.definition >= 0
+    comptime assert _Verb[word, root].definition == -1
+    comptime assert Rewritten.recipe >= 0
+    comptime assert _BODIES[Reference.definition].word == _RECIPES[Rewritten.recipe].word
+    comptime assert _Verb[body, body_root, False, False].recipe == -1
+
+
+def check[word: StringLiteral, body: StringLiteral](y: jj.Noun) raises:
+    matches[word, body]()
+    var before = y.copy()
+    var native = jj.Expr[word].monad(y)
+    var reference = jj.Expr[word, optimize=False].monad(y)
+    same(reference, native)
+    same(jj.Expr[body, optimize=False].monad(y), native)
+    same(jj.Expr[body].monad(y), native)
+    assert_equal(jj.Expr[word].describe(), jj.Expr[word, optimize=False].describe())
+    assert_equal(jj.Expr[body].describe(), jj.Expr[body, optimize=False].describe())
+    if len(reference.float_values):
+        reference.float_values[0] = 12345.
+    same(y, before)
+
+
+def all_axes(y: jj.Noun) raises:
+    check["numpy.max", MAX](y)
+    check["numpy.nanmax", NANMAX](y)
+    check["numpy.max axis 0", MAX0](y)
+    check["numpy.nanmax axis 0", NANMAX0](y)
+    check["numpy.max axis _1", MAX_LAST](y)
+    check["numpy.nanmax axis _1", NANMAX_LAST](y)
+
+
+def failed[word: StringLiteral, body: StringLiteral, dyadic: Bool = False](
+    y: jj.Noun, contains: String,
+) raises:
+    matches[word, body]()
+    var named_error = diagnostic[word, False, dyadic](y, y)
+    var body_error = diagnostic[body, False, dyadic](y, y)
+    assert_true(named_error != "" and contains in named_error, String(word))
+    assert_true(body_error != "", String(body))
+    assert_equal(diagnostic[word, True, dyadic](y, y), named_error)
+    assert_equal(diagnostic[body, True, dyadic](y, y), body_error)
+
+
+def pinned(y: jj.Noun, expected: jj.Noun) raises:
+    same(jj.Expr["numpy.max", optimize=False].monad(y), expected)
+    same(jj.Expr["numpy.nanmax", optimize=False].monad(y), expected)
+    all_axes(y)
+
+
+def check_bits() raises:
+    var special = List[Float64]([
+        0., -0., 5e-324, -5e-324, 1e308, -1e308,
+        f(UInt64(0x7ff0000000000000)), f(UInt64(0xfff0000000000000)),
+        f(UInt64(0x7ff8000000000042)), f(UInt64(0xfff8000000001234)),
+        f(UInt64(0x7ff0000000000042)), f(UInt64(0xfff0000000001234)),
+    ])
+    for a in special:
+        pinned(jj.Noun(a), jj.Noun(a))
+        pinned(jj.Noun(List[Float64]([a])), jj.Noun(a))
+        for b in special:
+            all_axes(jj.Noun(List[Float64]([a, b, -0.])))
+    var random_bits = UInt64(0x6a09e667f3bcc909)
+    for i in range(64):
+        random_bits = random_bits ^ (random_bits << 13)
+        random_bits = random_bits ^ (random_bits >> 7)
+        random_bits = random_bits ^ (random_bits << 17)
+        var a = f(random_bits)
+        pinned(jj.Noun(a), jj.Noun(a))
+        pinned(jj.Noun(List[Float64]([a])), jj.Noun(a))
+        all_axes(jj.Noun(List[Float64]([a, -a, 0.])))
+    var first = f(UInt64(0xfff0000000001234))
+    var later = f(UInt64(0x7ff8000000000042))
+    var quiet_first = jj.Noun(f(UInt64(0xfff8000000001234)))
+    pinned(jj.Noun(List[Float64]([first, later])), quiet_first)
+    same(jj.Expr["numpy.max", optimize=False].monad(jj.Noun(List[Float64]([2., first, later]))), quiet_first)
+    same(jj.Expr["numpy.nanmax", optimize=False].monad(jj.Noun(List[Float64]([first, 2., later]))), jj.Noun(2.))
+    for y in [jj.Noun(List[Float64]([0., -0.])), jj.Noun(List[Float64]([-0., 0.]))]:
+        pinned(y, jj.Noun(0.))
+    pinned(jj.Noun(List[Float64]([-0., -0.])), jj.Noun(-0.))
+    for dims in [List[Int]([2, 3]), List[Int]([1, 6]), List[Int]([6, 1]), List[Int]([1, 2, 3])]:
+        all_axes(jj.Noun(List[Float64]([first, 1., later, -0., 0., 2.])).with_shape(dims))
+
+
+def check_empty_and_errors() raises:
+    for dims in [List[Int]([0, 2]), List[Int]([0, Int.MAX, Int.MAX])]:
+        var y = jj.Noun(List[Float64]()).with_shape(dims)
+        check["numpy.max axis _1", MAX_LAST](y)
+        check["numpy.nanmax axis _1", NANMAX_LAST](y)
+        failed["numpy.max", MAX](y, "no identity")
+        failed["numpy.nanmax", NANMAX](y, "no identity")
+        failed["numpy.max axis 0", MAX0](y, "no identity")
+        failed["numpy.nanmax axis 0", NANMAX0](y, "no identity")
+    var empty_last = jj.Noun(List[Float64]()).with_shape([2, 0])
+    check["numpy.max axis 0", MAX0](empty_last)
+    check["numpy.nanmax axis 0", NANMAX0](empty_last)
+    failed["numpy.max axis _1", MAX_LAST](empty_last, "no identity")
+    failed["numpy.nanmax axis _1", NANMAX_LAST](empty_last, "no identity")
+    for y in [jj.Noun(True), jj.Noun(List[Bool]([False, True])), jj.Noun(2),
+              jj.Noun(List[Int]([Int.MIN, 2])), jj.Noun(List[Int]()), jj.Noun(List[Bool]())]:
+        failed["numpy.max", MAX](y, "Float64")
+        failed["numpy.nanmax", NANMAX](y, "Float64")
+        failed["numpy.max axis 0", MAX0](y, "Float64")
+        failed["numpy.nanmax axis _1", NANMAX_LAST](y, "Float64")
+    for y in [jj.Noun(1.), jj.Noun(List[Float64]([1., 2.]))]:
+        failed["numpy.max axis 2", "numpy.negative of (numpy.min axis 2) of numpy.negative"](y, "axis out of range")
+        failed["numpy.nanmax axis _3", "numpy.negative of (numpy.nanmin axis _3) of numpy.negative"](y, "axis out of range")
+        failed["numpy.max", MAX, True](y, "requires one argument")
+        failed["numpy.nanmax", NANMAX, True](y, "requires one argument")
+    var malformed = jj.Noun(List[Float64]([1., 2.]))
+    malformed.rank = 3
+    failed["numpy.max", MAX](malformed, "malformed")
+    failed["numpy.nanmax", NANMAX](malformed, "malformed")
+    var foreign_storage = jj.Noun(1.)
+    foreign_storage.int_values.append(7)
+    failed["numpy.max", MAX](foreign_storage, "malformed")
+    failed["numpy.nanmax", NANMAX](foreign_storage, "malformed")
+
+
+def check_session() raises:
+    var env = Session()
+    compare_session_error["numpy.negative (numpy.min (numpy.negative x))"](env, "undefined name: x")
+    env.assign("x", jj.Noun(List[Float64]([-0., 1., -2., 3.])).with_shape([2, 2]))
+    compare_session["numpy.max x"](env)
+    compare_session["numpy.nanmax axis _1 x"](env)
+    compare_session["numpy.negative (numpy.min axis 0 (numpy.negative x))"](env)
+    compare_session["numpy.negative (numpy.nanmin axis _1 (numpy.negative x))"](env)
+    env.assign("x", jj.Noun(List[Int]([Int.MIN, 1])))
+    compare_session_error["numpy.negative (numpy.min (numpy.negative x))"](env, "require Float64")
+    env.assign("x", jj.Noun(True))
+    compare_session_error["numpy.negative (numpy.nanmin (numpy.negative x))"](env, "Int64 or Float64")
+
+
+def main() raises:
+    check_bits()
+    check_empty_and_errors()
+    check_session()

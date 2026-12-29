@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives twenty-seven monads and
+The [body table](../src/mojj/_recipes.mojo) gives twenty-nine monads and
 nine dyads a reference phrase. Seven monads describe array structure.
 
 | Word | Reference phrase |
@@ -335,9 +335,10 @@ broadcasting, both signs of zero and NaN payloads.
 [Lean proves the maximum identity](../tests/trials/lean-rewrite-checks/Extrema.lean)
 for every pair of binary64 encodings in the bit model.
 
-`numpy.maximum` and nine monads share their phrases with compiler recipes.
+`numpy.maximum` and eleven monads share their phrases with compiler recipes.
 The monads are `numpy.isfinite`, `numpy.isneginf`,
-`numpy.isposinf`, `numpy.any`, `numpy.ptp`, `numpy.std`, `numpy.deg2rad`,
+`numpy.isposinf`, `numpy.any`, `numpy.max`, `numpy.nanmax`, `numpy.ptp`,
+`numpy.std`, `numpy.deg2rad`,
 `numpy.rad2deg` and `scipy.special.expit`. The named word checks its input
 domain first. For instance, the angle conversions require Float64 even
 though multiplication accepts integers. An axis reaches every reduction
@@ -438,6 +439,8 @@ original stage order and the expected recipe location. Run it with
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
 | `times bind 0.017453292519943295` | `numpy.deg2rad` | Float64 |
 | `times bind 57.29577951308232` | `numpy.rad2deg` | Float64 |
+| `numpy.negative of numpy.min of numpy.negative` | `numpy.max` | Float64, optional axis |
+| `numpy.negative of numpy.nanmin of numpy.negative` | `numpy.nanmax` | Float64, optional axis |
 | `numpy.max minus numpy.min` | `numpy.ptp` | Float64, same optional axis on both arms |
 | `numpy.sqrt of numpy.var` | `numpy.std` | Float64, same optional axis |
 | `numpy.logical_not of numpy.all of numpy.logical_not` | `numpy.any` | Bool, Int64, Float64, same optional axis |
@@ -545,6 +548,15 @@ running total or product. The compiler can use one left-to-right pass
 on Bool or Int64 atoms because [both operations are associative modulo
 2⁶⁴](../tests/trials/lean-rewrite-checks/SeededScans.lean). Float64
 keeps the original order. These four recipes flatten the entire input.
+
+Negation reverses order, including the tie between the two signs of
+zero. To find a maximum, negate the inputs, take the minimum and negate
+the result. Use `numpy.nanmin` in the middle to skip NaNs. When every
+atom in a lane is a NaN, both versions keep the first payload. They
+quiet it only if the lane has more than one atom. [Lean checks these
+laws](../tests/trials/lean-rewrite-checks/Extrema.lean) for any finite
+lane in the bit model. The [native tests](../tests/test_extrema_bodies.mojo)
+also cover empty axes, malformed inputs and Bool rejection at negation.
 
 For [peak-to-peak range](../tests/trials/primitive-basis/scan-reductions.md),
 `numpy.max axis _1 minus numpy.min axis _1` finds both extrema in one

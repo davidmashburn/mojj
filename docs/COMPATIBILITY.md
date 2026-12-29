@@ -45,7 +45,7 @@ To check an implementation against the written definition, evaluate both
 `jj.Expr["sum of (times reflex)", optimize=False]` on the same input.
 The second form skips phrase rewriting and specialized dispatch throughout
 the expression, including nested verbs and bound nouns. It executes
-[thirty-six named words](PRIMITIVE-BASIS.md#named-reference-bodies) using
+[thirty-eight named words](PRIMITIVE-BASIS.md#named-reference-bodies) using
 their defining phrases, preserving the named word's input domain,
 rank and optional axis. Both modes share the parser and the remaining
 primitive implementations. An error in a shared primitive still needs

@@ -98,7 +98,7 @@ trial. Full core, demo and package-smoke results are tracked with the
 implementation. The [rank-two transpose pilot](../lean-transpose/README.md)
 checks coordinate and offset laws for a separate phrase.
 
-## Elementwise Float64 extrema
+## Float64 extrema
 
 Run the independent bit-vector proof from this directory with `lean Extrema.lean`.
 It models the original scalar comparison and tie rules from
@@ -108,7 +108,16 @@ follow the modeled order. It does not verify code generation or broadcasting.
 The [maximum replay](../../numpy/maximum/replay.mojo) checks those operations
 on a 16 by 16 broadcast, including subnormals, signed zeros and signaling NaNs.
 
-[Broadcast.lean](Broadcast.lean) lifts that identity to dense arrays of
+The same file proves `maximum_reduction_from_minimum` and
+`nanmaximum_reduction_from_nanminimum` by induction over lane order.
+Negating the inputs and the minimum gives the maximum, including the
+seed, signed-zero ties and both NaN policies. An empty lane has no
+result. A singleton retains its exact bits. For longer lanes, ordinary
+extrema quiet the first NaN and skipping extrema quiet it only when
+no number occurs. [Executable checks](../../test_extrema_bodies.mojo)
+cover axis selection and storage, which the list model takes as given.
+
+[Broadcast.lean](Broadcast.lean) lifts the pair identity to dense arrays of
 arbitrary shapes. It aligns trailing axes, checks compatibility, proves
 both flat source indices are in bounds and shows that applying the three
 negations gives the same result as the direct maximum. Both expressions
