@@ -711,3 +711,39 @@ storage types are Int64 and Float64.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/item_edges.mojo
 ```
+
+## Softplus from log-sigmoid
+
+Negating both the input and output of `scipy.special.log_expit` gives
+`scipy.special.softplus`. The [driver](softplus.mojo) checks the written
+phrase, compiled phrase and direct typed call before timing. It compares
+Float64 bits on 56 scalar inputs and their vector and matrix forms,
+including subnormals, infinities and signed quiet and signaling NaNs.
+This checks agreement between implementations that share the same
+scalar calculation. It gives no independent accuracy bound.
+
+On a shared Apple M4, the median written-to-compiled time ratio exceeded
+one for all 21 cases. The median across cases was 1.30×. The corresponding
+compiled-to-direct ratio was 1.00×, rounded to two decimals. The
+[measurements](softplus.csv) include nine blocks per case. Each block
+rotates the order of the three calls. Each mode uses whole cycles of 17
+mutations and reached the 2 ms target. Timing includes changing the first
+atom and consuming the result. For an empty matrix, the varying quantity
+is the column count.
+
+| Input | Median written time / compiled time |
+| --- | ---: |
+| Scalar | 1.99× |
+| Vector of 16 | 2.09× |
+| Vector of 1,024 | 1.23× |
+| 32 × 32 | 1.30× |
+| 256 × 256 | 1.18× |
+| Empty matrix | 2.99× |
+
+Each nonempty row summarizes four regions centered at 0, −700, −736
+and 700. Each region contributes the median of its nine paired ratios.
+The negative inputs exercise both normal and subnormal results.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/softplus.mojo
+```
