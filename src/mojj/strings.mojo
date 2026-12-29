@@ -417,7 +417,11 @@ struct _Verb[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = Fa
                 comptime unary = UnaryRegistry.index(scientific_name(String(entry.word)))
                 comptime assert unary >= 0 and entry.target_kind() == Kind.SCIENTIFIC_UNARY
                 if y.is_float64():
-                    return UnaryRegistry.words[unary].monad(y)
+                    try:
+                        return UnaryRegistry.words[unary].monad(y)
+                    except:
+                        # Bound arithmetic can normalize extra storage.
+                        pass
                 return Self._generic_monad(y)
         elif n.kind == Kind.REFLEX and _fold_map(ast, Self.node):
             # Checked integers must keep the dyad's overflow diagnostic.

@@ -297,6 +297,8 @@ original stage order and the expected recipe location. Run it with
 | `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
+| `times bind 0.017453292519943295` | `numpy.deg2rad` | Float64 |
+| `times bind 57.29577951308232` | `numpy.rad2deg` | Float64 |
 | `numpy.max minus numpy.min` | `numpy.ptp` | Float64, same optional axis on both arms |
 | `numpy.sqrt of numpy.var` | `numpy.std` | Float64, same optional axis |
 | `numpy.logical_not of numpy.all of numpy.logical_not` | `numpy.any` | Bool, Int64, Float64, same optional axis |

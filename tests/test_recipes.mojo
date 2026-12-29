@@ -21,6 +21,8 @@ comptime INTEGER_SUM = "(numpy.add insert) of (append bind 0) of ((plus bind 0) 
 comptime INTEGER_PRODUCT = "(numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)"
 comptime INTEGER_CUMSUM = "(((numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)) prefix) of ravel"
 comptime INTEGER_CUMPROD = "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel"
+comptime RADIANS = "times bind 0.017453292519943295"
+comptime DEGREES = "times bind 57.29577951308232"
 comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
@@ -213,7 +215,7 @@ def check_predicate_bodies(y: jj.Noun) raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 20
+    comptime assert len(_RECIPES) == 22
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -241,6 +243,8 @@ def check_lookup():
     check_entry[INTEGER_PRODUCT, 17]()
     check_entry[INTEGER_CUMSUM, 18]()
     check_entry[INTEGER_CUMPROD, 19]()
+    check_entry[RADIANS, 20]()
+    check_entry[DEGREES, 21]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
     comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
@@ -504,6 +508,47 @@ def check_integer_recipes() raises:
         compare[INTEGER_CUMPROD](y)
 
 
+def check_angle_match(phrase: String, index: Int) raises:
+    var ast = parse(phrase)
+    assert_equal(ast.error, "", phrase)
+    assert_equal(_recipe_index(ast, ast.root), index, phrase)
+    assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1)
+
+
+def check_angles(data: jj.Noun) raises:
+    # The same rounded bits are a hit, including exponent notation. A
+    # neighboring factor, reversed binding, or computed value is a miss.
+    check_angle_match("times bind 1.7453292519943295e_2", 20)
+    check_angle_match("times bind 5729577951308232.0e_14", 21)
+    check_angle_match("times bind 0.017453292519943292", -1)
+    check_angle_match("times bind 57.29577951308233", -1)
+    check_angle_match("0.017453292519943295 bind times", -1)
+    check_angle_match("* bind 57.29577951308232", -1)
+    check_angle_match("sign bind 57.29577951308232", -1)
+    check_angle_match("numpy.multiply bind 57.29577951308232", -1)
+    check_angle_match("times bind 57.29577951308232 1.0", -1)
+    check_angle_match("times bind (right 57.29577951308232)", -1)
+    var extra = jj.Noun(List[Float64]([1.0, -0.0]))
+    extra.int_values.append(1)
+    for y in [
+        data.copy(), data.with_shape([2, 1, 7]), data.at(1),
+        jj.Noun(List[Float64]([-1.79e308, 1.79e308])),
+        jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+        jj.Noun(1.0).with_shape(List[Int](length=65, fill=1)),
+        jj.Noun(List[Int]([Int.MIN, 0, 1, Int.MAX])),
+        jj.Noun(List[Bool]([True, False])), extra^,
+    ]:
+        compare[RADIANS](y)
+        compare[DEGREES](y)
+    compare_error[RADIANS, True](data, data)
+    compare_error[DEGREES, True](data, data)
+    compare["(times bind 57.29577951308232) of (times bind 0.017453292519943295)"](data)
+    var env = Session()
+    env.assign("data", data.copy())
+    compare_session["(times bind 0.017453292519943295) data"](env)
+    compare_session["(times bind 57.29577951308232) data"](env)
+
+
 def check_flip_all(data: jj.Noun) raises:
     for other in ["shape reshape (ravel of reverse)", "shape reshape reverse", "shape reshape (reverse of shape)"]:
         var ast = parse(String(other))
@@ -645,6 +690,7 @@ def main() raises:
     check_predicate_bodies(data)
     check_integer_recipes()
     check_flip_all(data)
+    check_angles(data)
     check_range(data)
     check_panels(data)
     var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])

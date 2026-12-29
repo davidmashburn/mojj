@@ -1,6 +1,7 @@
 """Closed, point-free definitions with checked native implementations."""
 
 from std.collections import List
+from std.memory import bitcast
 from ._predicate_words import predicate_index
 from ._scientific_names import scientific_name
 from ._syntax import Kind, NumberKind, Syntax, parse
@@ -58,6 +59,8 @@ comptime _RECIPES = List[_Recipe]([
             "(((numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)) prefix) of ravel"),
     _Recipe(Kind.MONAD, "numpy.cumprod",
             "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel"),
+    _Recipe(Kind.MONAD, "numpy.deg2rad", "times bind 0.017453292519943295"),
+    _Recipe(Kind.MONAD, "numpy.rad2deg", "times bind 57.29577951308232"),
 ])
 
 
@@ -109,13 +112,16 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         return (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b))
     if expected.kind == Kind.LITERAL:
-        # Only scalar integer and Boolean bindings are registered. A real
-        # zero would change the promoted table and result dtype.
+        # Match the parsed scalar, including its dtype and the sign of zero.
         if actual.b != 1 or expected.b != 1:
             return False
         var x = ast.numbers[actual.a]
         var y = pattern.numbers[expected.a]
-        return x.kind == y.kind and x.kind != NumberKind.REAL and x.integer == y.integer
+        if x.kind != y.kind:
+            return False
+        if x.kind == NumberKind.REAL:
+            return bitcast[DType.uint64](x.real) == bitcast[DType.uint64](y.real)
+        return x.integer == y.integer
     if expected.kind == Kind.COMPOSE or expected.kind == Kind.FORK:
         if not (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b)):
@@ -137,7 +143,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     # share a kind, so compare their complete spellings as well.
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
-        Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
+        Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
     ):
@@ -235,7 +241,7 @@ def _recipe_call_end(ast: Syntax, index: Int) -> Int:
 
 def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     var node = ast.nodes[index]
-    if ast.error or node.kind not in (Kind.FORK, Kind.COMPOSE):
+    if ast.error or node.kind not in (Kind.FORK, Kind.COMPOSE, Kind.BIND_RIGHT):
         return -1
     if (node.bad_dyad if call == Kind.DYAD else node.bad_monad):
         return -1
