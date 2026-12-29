@@ -406,6 +406,21 @@ in Int64. The resulting interval has the old clipped length and, when
 nonempty, the same first source index. This proves the axis calculation
 in a model. The parser and control conversion are tested separately.
 
+[StructuralBodies](StructuralBodies.lean) checks six leading-item definitions
+on valid shapes with arbitrary atoms and fill. Binding signed one to
+`drop` gives `behead` and `curtail`. A signed one-item take followed by
+removing the leading axis gives `head` and `tail`. Scalars keep their
+single atom. An empty leading axis yields a fill item, possibly with
+zero atoms. Appending one to the shape before reading its head gives
+`tally` even on a scalar. Prepending one to the shape and reshaping the
+flat data gives the monad of `laminate`.
+
+The two drop wrappers share a definition. Further theorems check retained
+lengths and source bounds. The proof uses list operations on shapes,
+`SliceRows` for signed coordinates and `FlipAll` for exact-size reshapes.
+The model leaves parsing, control conversion, machine limits, storage
+fields and native execution to separate checks.
+
 Three models check how a slice maps an output atom to a source atom
 or to the dtype’s fill value.
 
