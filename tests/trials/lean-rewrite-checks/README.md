@@ -421,6 +421,15 @@ lengths and source bounds. The proof uses list operations on shapes,
 The model leaves parsing, control conversion, machine limits, storage
 fields and native execution to separate checks.
 
+[ReverseLeading](ReverseLeading.lean) models signed iota by reading
+each row-major coordinate and reflecting it when its dimension is
+negative. Negating only the tally selects every row in reverse order
+while keeping each offset within its row. The proof checks gather bounds,
+the exact reshape, agreement with a separate leading-row formula and
+the result of reversing twice. It covers arbitrary atoms, scalars and
+every zero-product shape. Native allocation limits and malformed input
+handling are outside the model.
+
 Three models check how a slice maps an output atom to a source atom
 or to the dtype’s fill value.
 

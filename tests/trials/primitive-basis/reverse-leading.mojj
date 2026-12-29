@@ -1,0 +1,53 @@
+signedShape is (negate of tally) append (behead of shape)
+backwardSites is ravel of iota of signedShape
+backwardItems is shape reshape (backwardSites gather ravel)
+
+source is 7
+backwardItems source
+reverse source
+|. source
+
+source is _0.0
+backwardItems source
+reverse source
+|. source
+
+source is 1 2 3 4 5 6
+backwardItems source
+reverse source
+|. source
+
+source is 2 3 reshape iota 6
+backwardItems source
+reverse source
+|. source
+
+source is 2 3 2 reshape iota 12
+backwardItems source
+reverse source
+|. source
+
+source is 2 1 2 2 reshape 1 0 0 1 equal 1
+backwardItems source
+reverse source
+|. source
+
+source is 2 2 reshape 0.0 _0.0 2.5 _3.5
+backwardItems source
+reverse source
+|. source
+
+source is 0 3 reshape 1
+backwardItems source
+reverse source
+|. source
+
+source is 4 0 2 reshape 0
+backwardItems source
+reverse source
+|. source
+
+source is 2 3 0 reshape 3.5
+backwardItems source
+reverse source
+|. source

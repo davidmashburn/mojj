@@ -247,7 +247,7 @@ def check_pattern_reuse() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 23
+    comptime assert len(_RECIPES) == 24
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -278,6 +278,7 @@ def check_lookup():
     check_entry[RADIANS, 20]()
     check_entry[DEGREES, 21]()
     check_entry[RAVEL_ITEM, 22]()
+    check_entry["shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)", 23]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
     comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"

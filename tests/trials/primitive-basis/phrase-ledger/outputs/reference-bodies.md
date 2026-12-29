@@ -1,6 +1,6 @@
 # Dependencies of executable reference bodies
 
-15 named reference bodies use 27 distinct terminal leaves after expansion.
+16 named reference bodies use 30 distinct terminal leaves after expansion.
 
 Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`.
 
@@ -25,6 +25,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `tail/M` | `(behead of shape) reshape (ravel of (_1 bind take))` | no | `DROP/M`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Int64/scalar/-1` | `DROP/D`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1`, `literal/Int64/scalar/-1` |
 | `tally/M` | `head of (append bind 1) of shape` | no | `HEAD/M`, `RAVEL_APPEND/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` | `DROP/D`, `HEAD/D`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` |
 | `laminate/M` | `((1 bind append) of shape) reshape ravel` | no | `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` | `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` |
+| `reverse/M` | `shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)` | no | `DROP/M`, `GATHER/D`, `IOTA/M`, `MINUS/M`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `TALLY/M` | `DROP/D`, `GATHER/D`, `HEAD/D`, `IOTA/M`, `MINUS/M`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` |
 
 ## Terminal dependencies
 
@@ -32,19 +33,22 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | --- | --- |
 | `AND/D` | `numpy_isneginf/M`, `numpy_isposinf/M` |
 | `DOUBLE/D` | `numpy_isfinite/M` |
-| `DROP/D` | `CURTAIL/M`, `DROP/M`, `HEAD/M`, `TAIL/M`, `TALLY/M` |
+| `DROP/D` | `CURTAIL/M`, `DROP/M`, `HEAD/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M` |
+| `GATHER/D` | `REVERSE_ROTATE/M` |
 | `GREATER_EQUAL/M` | `scipy_special_expit/M` |
-| `HEAD/D` | `HEAD/M`, `TAIL/M`, `TALLY/M` |
+| `HEAD/D` | `HEAD/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M` |
+| `IOTA/M` | `REVERSE_ROTATE/M` |
 | `MINUS/D` | `numpy_ptp/M` |
+| `MINUS/M` | `REVERSE_ROTATE/M` |
 | `NUMPY_MAX/M` | `numpy_ptp/M` |
 | `NUMPY_MIN/M` | `numpy_ptp/M` |
 | `NUMPY_VAR/M` | `NUMPY_STD/M` |
-| `RAVEL_APPEND/D` | `LAMINATE/M`, `TALLY/M` |
-| `RAVEL_APPEND/M` | `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
-| `SHAPE_RESHAPE/D` | `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
-| `SHAPE_RESHAPE/M` | `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
+| `RAVEL_APPEND/D` | `LAMINATE/M`, `REVERSE_ROTATE/M`, `TALLY/M` |
+| `RAVEL_APPEND/M` | `HEAD/M`, `LAMINATE/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M` |
+| `SHAPE_RESHAPE/D` | `HEAD/M`, `LAMINATE/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M` |
+| `SHAPE_RESHAPE/M` | `HEAD/M`, `LAMINATE/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M` |
 | `TIMES/D` | `numpy_deg2rad/M`, `numpy_rad2deg/M` |
-| `literal/Bool/scalar/1` | `DROP/M`, `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
+| `literal/Bool/scalar/1` | `DROP/M`, `HEAD/M`, `LAMINATE/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M` |
 | `literal/Float64/scalar/0x3f91df46a2529d39` | `numpy_deg2rad/M` |
 | `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `numpy_rad2deg/M` |
 | `literal/Int64/scalar/-1` | `CURTAIL/M`, `TAIL/M` |

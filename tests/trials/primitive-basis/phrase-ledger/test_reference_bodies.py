@@ -22,7 +22,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
-            "behead", "curtail", "head", "tail", "tally", "laminate",
+            "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
         self.assertEqual(references.markdown(self.data),
@@ -43,8 +43,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["numpy_all/M", "numpy_logical_not/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 15)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 27)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 16)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 30)
 
     def test_tally_depends_on_head_through_take_and_drop(self):
         tally = self.by_word["tally"]
@@ -56,6 +56,12 @@ class ReferenceBodies(unittest.TestCase):
             "DROP/D", "HEAD/D", "RAVEL_APPEND/D", "RAVEL_APPEND/M",
             "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "literal/Bool/scalar/1",
         ])
+
+    def test_reverse_uses_signed_iota_and_the_leading_dimension(self):
+        reverse = self.by_word["reverse"]
+        self.assertEqual(reverse["reference_dependencies"], ["DROP/M", "TALLY/M"])
+        self.assertTrue({"MINUS/M", "IOTA/M", "GATHER/D"}.issubset(reverse["terminal_leaves"]))
+        self.assertNotIn("REVERSE_ROTATE/M", reverse["terminal_leaves"])
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}

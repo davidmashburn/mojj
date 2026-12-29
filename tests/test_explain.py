@@ -34,7 +34,7 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(phrase), expected, phrase)
         self.assertEqual(self.body("tally\n", stdin=True), expected)
         for glyph, name in [("{.", "head"), ("{:", "tail"), ("}.", "behead"),
-                            ("}:", "curtail"), (",:", "laminate")]:
+                            ("}:", "curtail"), (",:", "laminate"), ("|.", "reverse")]:
             self.assertEqual(self.body(glyph), self.body(name))
             self.assertIn(f"  {name} is ", self.body(glyph))
 
@@ -50,7 +50,7 @@ class ExplainTest(unittest.TestCase):
         self.assertEqual(self.body("numpy.any").count(" is "), 1)
 
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
-        for phrase in ("take", "drop", "copy", "filter", "x # y", "x ,: y", "x {. y",
+        for phrase in ("take", "drop", "copy", "filter", "x # y", "x ,: y", "x {. y", "x |. y",
                        "ravel", "numpy.all", "numpy.count_nonzero", "numpy.trapezoid",
                        "numpy.sqrt of numpy.var", "mean", "tally of head", "42"):
             self.assertEqual(self.body(phrase), "No reference body for this verb or outer call.\n", phrase)
@@ -105,6 +105,8 @@ class ExplainTest(unittest.TestCase):
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("ravel", "ravel of laminate",
              "Flatten a nonscalar array directly. A leading axis of length one keeps every atom in order."),
+            ("reverse", "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)",
+             "Reverse leading items using one signed iota index per atom."),
             ("numpy.flip", "shape reshape (reverse of ravel)",
              "Reverse all axes by reversing the flattened atoms and restoring the shape."),
             ("numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)",
@@ -241,6 +243,8 @@ class ExplainTest(unittest.TestCase):
                        "times bind 57.29577951308233", "sign bind 57.29577951308232",
                        "x (ravel of laminate) y", "ravel atop laminate", "ravel of ,:",
                        "numpy.flip axis 0", "shape reshape (ravel of reverse)",
+                       "shape reshape ((ravel of iota of ((negate of head) append (behead of shape))) gather ravel)",
+                       "shape reshape ((ravel of iota of ((negate of tally) append (curtail of shape))) gather ravel)",
                        "numpy.trapezoid axis 0", "scipy.integrate.cumulative_trapezoid axis _1",
                        "numpy.sum axis 0 of halve of (behead plus curtail)",
                        "numpy.cumsum axis _1 halve (behead plus curtail) samples",

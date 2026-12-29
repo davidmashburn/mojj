@@ -1,8 +1,8 @@
 {
   "counts": {
-    "reference_bodies": 15,
-    "distinct_body_leaves": 29,
-    "terminal_leaves": 27
+    "reference_bodies": 16,
+    "distinct_body_leaves": 33,
+    "terminal_leaves": 30
   },
   "definitions": [
     {
@@ -339,6 +339,43 @@
       ],
       "body_leaf_count": 5,
       "terminal_leaf_count": 5
+    },
+    {
+      "id": "REVERSE_ROTATE/M",
+      "word": "reverse",
+      "valence": "M",
+      "body_index": 15,
+      "phrase": "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)",
+      "forwards_axis": false,
+      "body_leaves": [
+        "DROP/M",
+        "GATHER/D",
+        "IOTA/M",
+        "MINUS/M",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "TALLY/M"
+      ],
+      "reference_dependencies": [
+        "DROP/M",
+        "TALLY/M"
+      ],
+      "terminal_leaves": [
+        "DROP/D",
+        "GATHER/D",
+        "HEAD/D",
+        "IOTA/M",
+        "MINUS/M",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 9,
+      "terminal_leaf_count": 10
     }
   ],
   "terminals": [
@@ -361,8 +398,15 @@
         "CURTAIL/M",
         "DROP/M",
         "HEAD/M",
+        "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M"
+      ]
+    },
+    {
+      "id": "GATHER/D",
+      "used_by": [
+        "REVERSE_ROTATE/M"
       ]
     },
     {
@@ -375,14 +419,27 @@
       "id": "HEAD/D",
       "used_by": [
         "HEAD/M",
+        "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M"
+      ]
+    },
+    {
+      "id": "IOTA/M",
+      "used_by": [
+        "REVERSE_ROTATE/M"
       ]
     },
     {
       "id": "MINUS/D",
       "used_by": [
         "numpy_ptp/M"
+      ]
+    },
+    {
+      "id": "MINUS/M",
+      "used_by": [
+        "REVERSE_ROTATE/M"
       ]
     },
     {
@@ -407,6 +464,7 @@
       "id": "RAVEL_APPEND/D",
       "used_by": [
         "LAMINATE/M",
+        "REVERSE_ROTATE/M",
         "TALLY/M"
       ]
     },
@@ -415,6 +473,7 @@
       "used_by": [
         "HEAD/M",
         "LAMINATE/M",
+        "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M"
       ]
@@ -424,6 +483,7 @@
       "used_by": [
         "HEAD/M",
         "LAMINATE/M",
+        "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M"
       ]
@@ -433,6 +493,7 @@
       "used_by": [
         "HEAD/M",
         "LAMINATE/M",
+        "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M"
       ]
@@ -450,6 +511,7 @@
         "DROP/M",
         "HEAD/M",
         "LAMINATE/M",
+        "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M"
       ]

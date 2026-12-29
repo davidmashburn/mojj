@@ -401,6 +401,22 @@ A `w` by `h` table selects cell `column + row * w` at each output position.
 Gather carries all `d` elements of that cell together, giving shape `w h d`.
 The reference is the existing dyadic transpose with axis order `1 0 2`.
 
+## Reverse leading items at any rank
+
+[reverse-leading.mojj](reverse-leading.mojj) splits the construction into three verbs.
+
+```mojj
+signedShape is (negate of tally) append (behead of shape)
+backwardSites is ravel of iota of signedShape
+backwardItems is shape reshape (backwardSites gather ravel)
+```
+
+For a two-by-three matrix, `signedShape` returns `_2 3`. Its index grid
+lists `3 4 5` before `0 1 2`. This reverses the rows while preserving
+their contents. A scalar has tally one, so its only index is zero.
+Restoring the original shape makes the result scalar again. For an empty
+array, the index grid is empty even when the first dimension is huge.
+
 ## Rank-2 monadic `reverse` / `|.` (gather)
 
 J-style monadic `reverse` on a matrix reverses the leading axis only (same values as `numpy.flipud`, not `numpy.flip`). [reverse-2d.mojj](reverse-2d.mojj) uses the flipud watershed index; chained `minus` needs parentheses like [flipud.mojj](flipud.mojj). Witnesses `reverse` and `|.` on 2-by-3 and empty shapes.

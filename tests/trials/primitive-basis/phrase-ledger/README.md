@@ -39,7 +39,9 @@ The [reference-body inventory](outputs/reference-bodies.md) lists the native
 names whose monads execute an explicit phrase through `Expr[..., optimize=False]`.
 The Mojo probe reads the ordered `_BODIES` table, checks each name against
 the reference dispatcher, and parses its target and body. The table includes
-recipes marked `definition=True` and structural phrases with no reverse rewrite. It applies the same valence and literal rules as this ledger. The report
+recipes marked `definition=True` and structural phrases. The compiler also
+recognizes the signed-iota construction of `reverse`. The report applies
+the same valence and literal rules as this ledger. It
 shows direct body leaves, the terminal union after expanding selected bodies,
 reverse dependencies, and optional axis forwarding. Its [JSON data](outputs/reference-bodies.json)
 and captured parser output have a separate source manifest.

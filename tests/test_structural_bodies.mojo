@@ -1,4 +1,4 @@
-"""Contract probes for six structural bodies; no large allocations.
+"""Contract probes for structural reference bodies; no large allocations.
 
 The written laminate body has one intentional representation discrepancy on
 scalars, asserted below. The malformed-input tests preserve the native word's
@@ -12,10 +12,11 @@ from std.testing import assert_equal, assert_true
 
 import mojj as jj
 from mojj._verb_base import Verb
-from mojj.arrays import Curtail, Drop, Head, Tail, Laminate
-from mojj.strings import _Verb
+from mojj.arrays import Curtail, Drop, Head, Tail, Laminate, ReverseRotate
+from mojj.strings import _Verb, _fits_reverse_indices
 from mojj.verbs import Tally
 from test_reference_expr import same
+from test_composed_folds import compare_error
 
 
 comptime BEHEAD_BODY = "1 bind drop"
@@ -270,7 +271,61 @@ def check_roles_and_aliases() raises:
         assert_true("takes two arguments" in diagnostic)
 
 
+comptime LEADING = "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)"
+
+
+def check_reverse(y: jj.Noun) raises:
+    var native = ReverseRotate.monad(y)
+    var written = jj.Expr[LEADING, optimize=False].monad(y)
+    same_storage(written, native)
+    same_storage(jj.Expr[LEADING].monad(y), native)
+    same_storage(jj.Expr["reverse", optimize=False].monad(y), native)
+    same_storage(jj.Expr["|.", optimize=False].monad(y), native)
+    same_storage(jj.Expr[LEADING, optimize=False].monad(written), y)
+
+
+def check_reverse_shapes() raises:
+    comptime assert _Verb[LEADING, jj.Expr[LEADING].ast.root].recipe >= 0
+    comptime assert _Verb["reverse", jj.Expr["reverse"].ast.root, False, False].definition >= 0
+    comptime assert _Verb["rotate", jj.Expr["rotate"].ast.root, False, False].definition == -1
+    comptime assert _fits_reverse_indices(Int.MAX // 8)
+    comptime assert not _fits_reverse_indices(Int.MAX // 8 + 1)
+    # Enumerate ranks zero through four, with each axis in 0...3.
+    for rank in range(5):
+        for code in range(1 << (2 * rank)):
+            var dims = List[Int]()
+            var n = 1
+            for axis in range(rank):
+                var dim = (code >> (2 * axis)) % 4
+                dims.append(dim)
+                n *= dim
+            var ints = List[Int]()
+            var floats = List[Float64]()
+            var bools = List[Bool]()
+            for i in range(n):
+                ints.append(Int.MAX - i if i % 2 else Int.MIN + i)
+                floats.append(-0. if i % 3 == 0 else bitcast[DType.float64](UInt64(0x7ff8000000000000) + UInt64(i)))
+                bools.append(i % 3 == 1)
+            check_reverse(jj.Noun(ints^).with_shape(dims))
+            check_reverse(jj.Noun(floats^).with_shape(dims))
+            check_reverse(jj.Noun(bools^).with_shape(dims))
+    check_reverse(jj.Noun(List[Int]()).with_shape([Int.MAX, 2, 0]))
+    check_reverse(jj.Noun(List[Bool]()).with_shape([0, Int.MAX, Int.MAX, 0]))
+    check_reverse(jj.Noun(List[Float64]()).with_shape([Int.MAX, 0]))
+    var stale = jj.Noun(List[Int]()).with_shape([0, 3])
+    stale._dimensions = [0, -1]
+    # The empty native operation copies these dimensions. The written
+    # reshape rejects them, so both directions must retain their own checks.
+    same_storage(jj.Expr["reverse", optimize=False].monad(stale), ReverseRotate.monad(stale))
+    compare_error[LEADING, False](stale, stale)
+    var rows = jj.Noun(List[Int]([0, 1, 2, 3])).with_shape([2, 2])
+    var one = jj.Noun(1)
+    same_storage(jj.Expr["|.", optimize=False].dyad(one, rows), ReverseRotate.dyad(one, rows))
+    same_storage(jj.Expr["rotate", optimize=False].dyad(one, rows), ReverseRotate.dyad(one, rows))
+
+
 def main() raises:
+    check_reverse_shapes()
     check_valid_inputs()
     check_malformed_inputs()
     check_roles_and_aliases()

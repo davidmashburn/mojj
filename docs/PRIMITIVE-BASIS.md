@@ -226,8 +226,8 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives fifteen monads a
-reference phrase. Six describe array structure.
+The [body table](../src/mojj/_recipes.mojo) gives sixteen monads a
+reference phrase. Seven describe array structure.
 
 | Word | Reference phrase |
 | --- | --- |
@@ -237,11 +237,13 @@ reference phrase. Six describe array structure.
 | `tail` | `(behead of shape) reshape (ravel of (_1 bind take))` |
 | `tally` | `head of (append bind 1) of shape` |
 | `laminate` | `((1 bind append) of shape) reshape ravel` |
+| `reverse` | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/README.md#reverse-leading-items-at-any-rank) |
 
 For example, `tally` reads the first dimension. Appending a one gives
 scalars a tally of one and leaves every existing first dimension intact.
 Taking an item from an empty leading axis gives a filled item.
-[Lean checks these equations](../tests/trials/lean-rewrite-checks/StructuralBodies.lean)
+Lean checks the [first six definitions](../tests/trials/lean-rewrite-checks/StructuralBodies.lean)
+and [leading reversal](../tests/trials/lean-rewrite-checks/ReverseLeading.lean)
 for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.mojo)
 also cover storage details. Itemizing a scalar preserves its old scalar slot,
 and malformed storage follows the native word's behavior. Dyadic calls
@@ -357,6 +359,7 @@ original stage order and the expected recipe location. Run it with
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
 | `ravel of laminate` | `ravel` | Nonscalar array |
+| [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/reverse-leading.mojj) | `reverse` | Leading axis, one Int64 index per atom |
 | `shape reshape (reverse of ravel)` | `numpy.flip` | Bool, Int64, Float64, all axes |
 | `(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)` | `numpy.sum` | Bool, Int64, flattened |
 | `(numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)` | `numpy.prod` | Bool, Int64, flattened |
@@ -374,6 +377,16 @@ With two arguments, `laminate` still combines both inputs before flattening.
 establishes the same observation for arbitrary payloads in the S/K model.
 [Native checks](../tests/test_recipes.mojo) test the compiler separately,
 including NaN bits and the cases that require the written evaluation.
+
+To reverse the leading items of a matrix, negate only its first
+dimension before generating the index grid. For a two-by-three matrix,
+`iota _2 3` places row `3 4 5` before row `0 1 2`. The
+[general phrase](../tests/trials/primitive-basis/reverse-leading.mojj)
+also works on scalars and empty arrays. The compiler can use `reverse`
+directly and skip the grid. If the indices would exceed the Int byte
+limit, or the input storage is malformed, each expression keeps its own
+behavior. In particular, a Bool payload may fit where Int64 indices would
+overflow. The all-axis flip recipe reverses flattened atoms instead.
 
 The [copy recipe](../tests/trials/primitive-basis/copy-gather.md) turns
 counts into source positions. For counts `2 0 1`, the inclusive sums are

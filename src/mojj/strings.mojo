@@ -48,6 +48,11 @@ from .verbs import (
 )
 
 
+def _fits_reverse_indices(atoms: Int) -> Bool:
+    # Signed iota builds Int indices even for one-byte Bool atoms.
+    return atoms <= Int.MAX // size_of[Int]()
+
+
 def _insertion_input(x: Noun, y: Noun) -> Bool:
     if not x.is_vector() or not x.is_int() or not y.is_int():
         return False
@@ -374,6 +379,9 @@ struct _Verb[
                 comptime if REDUCTIONS[Self.reduction].truth_kind:
                     _validate_truth_input(y)
             elif _BODIES[Self.definition].structural:
+                comptime if n.kind == Kind.REVERSE_ROTATE:
+                    if not _fits_reverse_indices(y.length()):
+                        return Self._generic_monad(y)
                 # Preserve the native behavior of malformed public storage.
                 try:
                     _validate_owned(y)
@@ -434,6 +442,14 @@ struct _Verb[
                     try:
                         _validate_owned(y)
                         return RavelAppend.monad(y)
+                    except:
+                        pass
+                return Self._generic_monad(y)
+            elif entry.target_kind() == Kind.REVERSE_ROTATE:
+                if _fits_reverse_indices(y.length()):
+                    try:
+                        _validate_owned(y)
+                        return ReverseRotate.monad(y)
                     except:
                         pass
                 return Self._generic_monad(y)

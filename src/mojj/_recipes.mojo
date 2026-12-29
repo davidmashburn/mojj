@@ -39,6 +39,31 @@ struct _Recipe(ImplicitlyCopyable):
         )
 
 
+struct _Body(ImplicitlyCopyable):
+    """The monad's reference meaning, independent of any reverse substitution."""
+    var word: StringSlice[ImmStaticOrigin]
+    var phrase: StringSlice[ImmStaticOrigin]
+    # Structural verbs have a distinct kind shared by their glyph and word.
+    # Scientific verbs share kinds, so look them up by spelling instead.
+    var structural: Optional[Kind]
+
+    def __init__(
+        out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
+        structural: Optional[Kind] = None,
+    ):
+        self.word = word
+        self.phrase = phrase
+        self.structural = structural
+
+
+# Negate just the leading extent. A signed iota produces one index per
+# atom, even when an enormous leading dimension precedes an empty axis.
+comptime _LEADING_REVERSE = _Body(
+    "reverse", "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)",
+    Kind.REVERSE_ROTATE,
+)
+
+
 # Each entry covers one call form. The other valence and a verb's ranks
 # still come from its written phrase.
 comptime _RECIPES = List[_Recipe]([
@@ -71,24 +96,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.deg2rad", "times bind 0.017453292519943295", definition=True),
     _Recipe(Kind.MONAD, "numpy.rad2deg", "times bind 57.29577951308232", definition=True),
     _Recipe(Kind.MONAD, "ravel", "ravel of laminate"),
+    _Recipe(Kind.MONAD, _LEADING_REVERSE.word, _LEADING_REVERSE.phrase),
 ])
-
-
-struct _Body(ImplicitlyCopyable):
-    """The monad's reference meaning, independent of any reverse substitution."""
-    var word: StringSlice[ImmStaticOrigin]
-    var phrase: StringSlice[ImmStaticOrigin]
-    # Structural verbs have a distinct kind shared by their glyph and word.
-    # Scientific verbs share kinds, so look them up by spelling instead.
-    var structural: Optional[Kind]
-
-    def __init__(
-        out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
-        structural: Optional[Kind] = None,
-    ):
-        self.word = word
-        self.phrase = phrase
-        self.structural = structural
 
 
 def _bodies(recipes: List[_Recipe]) -> List[_Body]:
@@ -96,13 +105,15 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase))
-    # These constructions supply a meaning without registering a fast path.
+    # These six structural definitions need no reverse substitution.
     result.append(_Body("behead", "1 bind drop", Kind.DROP))
     result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
     result.append(_Body("head", "(behead of shape) reshape (ravel of (1 bind take))", Kind.HEAD))
     result.append(_Body("tail", "(behead of shape) reshape (ravel of (_1 bind take))", Kind.TAIL))
     result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
     result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
+    # The reverse recipe above depends on the earlier tally and behead bodies.
+    result.append(_LEADING_REVERSE)
     return result^
 
 
@@ -190,7 +201,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND, Kind.LAMINATE,
-        Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
+        Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0

@@ -37,6 +37,7 @@ EXAMPLES = (
     ("assemble-items", "ravel laminate source", "ravel"),
     ("angles", "radians source", "numpy.deg2rad"),
     ("angles", "degrees source", "numpy.rad2deg"),
+    ("reverse-leading", "backwardItems source", "reverse"),
     ("flip-rank3", "flipAll source", "numpy.flip"),
     ("flat-take", "source flatTake indices", "numpy.take"),
     ("copy-gather", "counts copyItems source", "copy"),
