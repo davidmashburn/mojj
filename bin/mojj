@@ -29,6 +29,7 @@ DONE = "__MOJJ_REPL_DONE__"
 OK = "__MOJJ_REPL_OK__"
 ERROR = "__MOJJ_REPL_ERROR__"
 VERB = "__MOJJ_VERB__"
+RESULT = "result> "
 
 
 def exchange(proc, code, *, on_compiled=None):
@@ -55,8 +56,8 @@ def exchange(proc, code, *, on_compiled=None):
         raise ValueError(reasons[-1] if reasons else "\n".join(lines).strip())
     # LLDB also prints compiler warnings and debugger state for new variables.
     for line in lines:
-        if line.startswith("result> "):
-            print(line.removeprefix("result> "), flush=True)
+        if line.startswith(RESULT):
+            print(line.removeprefix(RESULT), flush=True)
     return lines
 
 
@@ -181,8 +182,7 @@ def submit(proc, sentence, modules, scope, show=True, *, emit=None):
                 prepared_evaluation(proc, source, modules.evaluations, show)
                 return
             value = call or f'evaluate[{literal}](env)'
-            action = (f'var value = {value}\n'
-                      'print("result> ", end="")\ndisplay(value)') if show else f'_ = {value}'
+            action = f'display({value}, "{RESULT}")' if show else f'_ = {value}'
     if assignment:
         action = f'validate_name({json.dumps(local)})\n' + action
     if emit is not None:
@@ -212,7 +212,7 @@ def prepared_evaluation(proc, source, evaluations, show):
     function = f"MojjPrepared{len(evaluations)}"
     callable_name = function + "Call"
     action = (f'var value = evaluate[{json.dumps(source)}](env)\n'
-              'if show:\n    print("result> ", end="")\n    display(value)')
+              f'if show:\n    display(value, "{RESULT}")')
     body = ('try:\n' + indent(action, "    ") +
             f'\nexcept e:\n    print("{ERROR}", e, sep="")')
     declaration = f"def {function}(env: Session, show: Bool):\n" + indent(body, "    ")

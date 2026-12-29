@@ -16,11 +16,10 @@ GROUP_SIZE = 24
 
 
 def run_group(proc, actions, exchange):
-    # Each display declares its own local value. Keep env outside those scopes.
     body = ["try:"]
     expected = []
     for action, verb in actions:
-        body += [f'    print("{BOUNDARY}")', "    if True:", indent(action, "        ")]
+        body += [f'    print("{BOUNDARY}")', indent(action, "    ")]
         expected.append(BOUNDARY)
         if verb:
             expected.append(CLI["VERB"])

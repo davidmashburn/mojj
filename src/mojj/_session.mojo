@@ -123,20 +123,16 @@ def evaluate[source: StringLiteral, optimize: Bool = True](env: Session) raises 
     return _Read[source, ast.root, optimize].value(env)
 
 
-def display(n: Noun) raises:
+def display(n: Noun, var prefix: String = "") raises:
+    """Format before printing so REPL diagnostics cannot split the tag from the value."""
     if n.rank > 1:
-        print("shape", n.dims(), end=" ")
+        prefix += "shape " + String(n.dims()) + " "
     if n.dtype == NounDType.INT:
-        if n.is_scalar():
-            print(n.as_int())
-        else:
-            print(n.as_ints())
+        prefix += String(n.as_int()) if n.is_scalar() else String(n.as_ints())
     elif n.dtype == NounDType.FLOAT64:
-        if n.is_scalar():
-            print(n.as_float())
-        else:
-            print(n.as_floats())
+        prefix += String(n.as_float()) if n.is_scalar() else String(n.as_floats())
     elif n.is_scalar():
-        print(n.as_bool())
+        prefix += String(n.as_bool())
     else:
-        print(n.as_bools())
+        prefix += String(n.as_bools())
+    print(prefix)

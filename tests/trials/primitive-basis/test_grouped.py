@@ -2,6 +2,8 @@
 
 import json
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, call, patch
@@ -23,6 +25,35 @@ class GroupedTrials(unittest.TestCase):
         self.assertIn('evaluate["(times reflex) 3"]', first_call.args[1])
         self.assertIn('evaluate["f"]', second_call.args[1])
         self.assertNotIn("f", modules.verbs)
+
+    def test_displays_share_one_cell_without_constant_branches(self):
+        cli = grouped.CLI
+        boundary = grouped.BOUNDARY
+        warning = "[User] warning: Expression [2]:3:8: 'if' condition always evaluates to 'True'"
+        value = "shape [2, 1, 3] [5.5, 4.5, 3.5, 2.5, 1.5, 0.5]"
+        stream = [boundary, cli["RESULT"] + value, warning, boundary,
+                  cli["RESULT"] + value, cli["OK"], cli["DONE"]]
+        proc = Mock(stdin=StringIO(), stdout=StringIO("\n".join(stream)))
+        output = StringIO()
+        with redirect_stdout(output):
+            grouped.grouped(proc, enumerate(["derived", "numpy.flip source"], 1),
+                            cli["Modules"](Path.cwd()), self.fail)
+        self.assertEqual(output.getvalue().splitlines(), [value, value])
+        cell = proc.stdin.getvalue()
+        self.assertNotIn("if True:", cell)
+        self.assertNotIn('end=""', cell)
+        self.assertEqual(cell.count('display(evaluate['), 2)
+
+    def test_error_in_a_later_statement_fails_the_cell(self):
+        cli = grouped.CLI
+        stream = [grouped.BOUNDARY, cli["RESULT"] + "4", grouped.BOUNDARY,
+                  cli["ERROR"] + "undefined name: missing", cli["OK"], cli["DONE"]]
+        proc = Mock(stdin=StringIO(), stdout=StringIO("\n".join(stream)))
+        output = StringIO()
+        with redirect_stdout(output), self.assertRaisesRegex(ValueError, "undefined name: missing"):
+            grouped.grouped(proc, enumerate(["4", "missing"], 1),
+                            cli["Modules"](Path.cwd()), self.fail)
+        self.assertEqual(output.getvalue(), "")
 
     def test_checked_marker_order_and_count(self):
         line, verb = grouped.BOUNDARY, grouped.CLI["VERB"]
