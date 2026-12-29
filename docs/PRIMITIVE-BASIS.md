@@ -492,6 +492,7 @@ Run it with
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
 | `numpy.negative of scipy.special.log_expit of numpy.negative` | `scipy.special.softplus` | Float64 |
+| `numpy.multiply reflex` | `numpy.square` | Int64 or Float64. Bool keeps logical AND. |
 | `times bind 0.017453292519943295` | `numpy.deg2rad` | Float64 |
 | `times bind 57.29577951308232` | `numpy.rad2deg` | Float64 |
 | `numpy.negative of numpy.min of numpy.negative` | `numpy.max` | Float64, optional axis |

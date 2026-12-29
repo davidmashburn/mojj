@@ -33,6 +33,9 @@ struct _Recipe(ImplicitlyCopyable):
     def uses_integer_atoms(self) -> Bool:
         return self.target_kind() in (Kind.NUMPY_SUM, Kind.NUMPY_PROD, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD)
 
+    def wraps_square(self) -> Bool:
+        return self.word == "numpy.square"
+
     def uses_panels(self) -> Bool:
         return self.target_kind() in (
             Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID,
@@ -112,6 +115,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, _HEAD.word, _HEAD.phrase),
     _Recipe(Kind.MONAD, _TAIL.word, _TAIL.phrase),
     _Recipe(Kind.MONAD, "scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative", definition=True),
+    _Recipe(Kind.MONAD, "numpy.square", "numpy.multiply reflex", definition=True),
 ])
 
 
@@ -157,7 +161,6 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("numpy.real", "right"))
     result.append(_Body("numpy.positive", "right"))
     result.append(_Body("numpy.conjugate", "right"))
-    result.append(_Body("numpy.square", "numpy.multiply reflex"))
     result.append(_Body("scipy.special.cbrt", "numpy.cbrt"))
     result.append(_Body("scipy.special.log1p", "numpy.log1p"))
     result.append(_Body("scipy.special.i0", "numpy.i0"))
@@ -209,7 +212,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     var expected = pattern.nodes[root]
     if actual.kind != expected.kind or actual.role != expected.role:
         return False
-    if expected.kind in (Kind.INSERT, Kind.PREFIX):
+    if expected.kind in (Kind.INSERT, Kind.PREFIX, Kind.REFLEX):
         return _matches_recipe(ast, actual.a, pattern, expected.a)
     if expected.kind in (Kind.BIND_LEFT, Kind.BIND_RIGHT):
         return (_matches_recipe(ast, actual.a, pattern, expected.a)
@@ -305,7 +308,7 @@ def _first_stage(ast: Syntax, var index: Int) -> Int:
 # The first word is only a lookup key. A hit still has to match the
 # complete tree, including argument roles, axes and literal bindings.
 def _head_name(ast: Syntax, var index: Int) -> String:
-    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.PREFIX, Kind.BIND_LEFT, Kind.BIND_RIGHT):
+    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.PREFIX, Kind.REFLEX, Kind.BIND_LEFT, Kind.BIND_RIGHT):
         index = ast.nodes[index].a
     return ast.name_at(ast.nodes[index].position)
 
@@ -371,7 +374,7 @@ def _recipe_call_end(ast: Syntax, index: Int, mut patterns: _Patterns) -> Int:
 
 def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     var node = ast.nodes[index]
-    if ast.error or node.kind not in (Kind.FORK, Kind.COMPOSE, Kind.BIND_RIGHT):
+    if ast.error or node.kind not in (Kind.FORK, Kind.COMPOSE, Kind.BIND_RIGHT, Kind.REFLEX):
         return -1
     if (node.bad_dyad if call == Kind.DYAD else node.bad_monad):
         return -1

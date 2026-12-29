@@ -516,7 +516,10 @@ struct _Verb[
             else:
                 comptime unary = UnaryRegistry.index(scientific_name(String(entry.word)))
                 comptime assert unary >= 0 and entry.target_kind() == Kind.SCIENTIFIC_UNARY
-                if y.is_float64():
+                # NumPy square also wraps Int64. On Bool the written
+                # multiplication is logical AND and must keep that dtype.
+                comptime admits_int = entry.wraps_square()
+                if y.is_float64() or (admits_int and y.is_int()):
                     try:
                         return UnaryRegistry.words[unary].monad(y)
                     except:

@@ -262,7 +262,7 @@ def check_pattern_reuse() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 29
+    comptime assert len(_RECIPES) == 30
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -299,6 +299,9 @@ def check_lookup():
     check_entry["(0 bind gather) of (1 bind take)", 26]()
     check_entry["(0 bind gather) of (_1 bind take)", 27]()
     check_entry[SOFTPLUS, 28]()
+    check_entry["numpy.multiply reflex", 29]()
+    comptime product = jj.Expr["numpy.multiply reflex"].ast
+    comptime assert _recipe_index(product, product.root, Kind.DYAD) == -1
     check_call["(0 bind gather) (1 bind take) samples", 26]()
     check_call["(0 bind gather) (_1 bind take) samples", 27]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 25
@@ -308,6 +311,7 @@ def check_lookup():
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
+        "times reflex", "numpy.add reflex", "numpy.multiply insert", "numpy.multiply reflex reflex",
         "numpy.sum axis 0 of halve of (behead plus curtail)",
         "numpy.cumsum axis _1 of halve of (behead plus curtail)",
         "sum of halve of (behead plus curtail)",

@@ -143,6 +143,7 @@ def float_words(y: jj.Noun) raises:
     classifiers(y)
     selection_words(y)
     named["numpy.square"](y, jj.numpy_square(y))
+    compare["numpy.multiply reflex"](y)
     named["numpy.reciprocal"](y, jj.numpy_reciprocal(y))
     scientific_aliases(y)
     named["numpy.std"](y, jj.numpy_std(y))
@@ -266,10 +267,12 @@ def check_square() raises:
         named[word](y, jj.numpy_square(y))
         same(Reference.monad(y), expected.at(i))
         same(Body.monad(y), expected.at(i))
+        compare[body](y)
     for y in [jj.Noun(values.copy()), jj.Noun(values.copy()).with_shape([2, 4])]:
         named[word](y, jj.numpy_square(y))
         same(Reference.monad(y), expected.with_shape(y.dims()))
         same(Body.monad(y), expected.with_shape(y.dims()))
+        compare[body](y)
     for value in [-3037000499, 3037000499]:
         named["square"](jj.Noun(value), jj.numpy_square(jj.Noun(value)))
     for value in [Int.MIN, -3037000500, 3037000500, Int.MAX]:
@@ -280,6 +283,7 @@ def check_square() raises:
     ]:
         named[word](y, jj.numpy_square(y))
         same(Body.monad(y), y)
+        compare[body](y)
     # The named input guard rejects Bool before multiplication, even when empty.
     for y in [
         jj.Noun(False), jj.Noun(True), jj.Noun(List[Bool]([False, True])),
@@ -352,6 +356,7 @@ def check_errors() raises:
         error["numpy.positive"](malformed, "malformed")
         error["numpy.conjugate"](malformed, "malformed")
         error["numpy.square"](malformed, "malformed")
+        error["numpy.multiply reflex"](malformed, "malformed")
         classifier_errors(malformed, "malformed")
         float_errors(malformed, "malformed")
         error["numpy.any"](malformed, "malformed")
@@ -449,6 +454,7 @@ def check_nested_and_session() raises:
         compare_session["numpy.positive samples"](env)
         compare_session["numpy.conjugate samples"](env)
         compare_session["numpy.square samples"](env)
+        compare_session["(numpy.multiply reflex) samples"](env)
         compare_session["numpy.reciprocal samples"](env)
         compare_session["numpy.std samples"](env)
         compare_session["numpy.ptp samples"](env)

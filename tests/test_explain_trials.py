@@ -23,6 +23,7 @@ EXAMPLES = (
     ("scientific-recipes", "sigmoid source", "scipy.special.expit"),
     ("selection", "softplus source", "scipy.special.softplus"),
     ("shared-scalars", "(numpy.sqrt of numpy.var) source", "numpy.std"),
+    ("shared-scalars", "(numpy.multiply reflex) source", "numpy.square"),
     ("truth-reductions", "anyTrue source", "numpy.any"),
     ("truth-reductions", "allTrue source", "numpy.all"),
     ("truth-reductions", "countTrue source", "numpy.count_nonzero"),

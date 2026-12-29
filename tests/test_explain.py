@@ -208,6 +208,8 @@ class ExplainTest(unittest.TestCase):
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("numpy.square", "numpy.multiply reflex",
+             "Square Float64 or wrap Int64. Boolean inputs keep the written self-AND."),
             ("head", "(0 bind gather) of (1 bind take)",
              "Select the first item. Fill one item if the leading axis is empty."),
             ("tail", "(0 bind gather) of (_1 bind take)",

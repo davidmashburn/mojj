@@ -41,6 +41,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy.nanmax/M` | `numpy.negative of numpy.nanmin of numpy.negative` | yes | no | `numpy_nanmin/M`, `numpy_negative/M` | `numpy_nanmin/M`, `numpy_negative/M` |
 | `numpy.ptp/M` | `numpy.max minus numpy.min` | yes | no | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` | `MINUS/D`, `NUMPY_MIN/M`, `numpy_negative/M` |
 | `scipy.special.softplus/M` | `numpy.negative of scipy.special.log_expit of numpy.negative` | no | no | `numpy_negative/M`, `scipy_special_log_expit/M` | `numpy_negative/M`, `scipy_special_log_expit/M` |
+| `numpy.square/M` | `numpy.multiply reflex` | no | no | `NUMPY_MULTIPLY/D` | `NUMPY_MULTIPLY/D` |
 | `behead/M` | `1 bind drop` | no | no | `DROP/D`, `literal/Bool/scalar/1` | `DROP/D`, `literal/Bool/scalar/1` |
 | `curtail/M` | `_1 bind drop` | no | no | `DROP/D`, `literal/Int64/scalar/-1` | `DROP/D`, `literal/Int64/scalar/-1` |
 | `head/M` | `(0 bind gather) of (1 bind take)` | no | no | `GATHER/D`, `HEAD/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` | `GATHER/D`, `HEAD/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` |
@@ -58,7 +59,6 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy.real/M` | `right` | no | no | none | none |
 | `numpy.positive/M` | `right` | no | no | none | none |
 | `numpy.conjugate/M` | `right` | no | no | none | none |
-| `numpy.square/M` | `numpy.multiply reflex` | no | no | `NUMPY_MULTIPLY/D` | `NUMPY_MULTIPLY/D` |
 | `scipy.special.cbrt/M` | `numpy.cbrt` | no | no | `numpy_cbrt/M` | `numpy_cbrt/M` |
 | `scipy.special.log1p/M` | `numpy.log1p` | no | no | `numpy_log1p/M` | `numpy_log1p/M` |
 | `scipy.special.i0/M` | `numpy.i0` | no | no | `numpy_i0/M` | `numpy_i0/M` |
