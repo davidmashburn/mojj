@@ -45,7 +45,10 @@ Eliminating innermost bindings first therefore represents every closed
 untyped lambda term. This gives the idealized model its universality.
 The [nested lambda proof](../../lean-rewrite-checks/README.md#from-lambda-terms-to-s-and-k)
 checks that each successful call-by-name evaluation has a corresponding
-S/K reduction. It also checks a zero test on every Church numeral.
+S/K reduction. It checks a zero test on every Church numeral.
+[Returning a number](../../lean-rewrite-checks/LambdaNumerals.lean)
+works too. The translated successor of `n` exposes `n + 1` successor
+cells followed by zero, even when the reader has to compute the tail.
 In particular, `fix f` expands to `f (fix f)` by self-application.
 Lazy evaluation lets a fold on an empty list ignore the recursive call.
 

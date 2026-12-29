@@ -667,6 +667,21 @@ successful read using the same two probes. The probes
 come from the observer. Neither the program nor the numeral needs
 them as primitives.
 
+[LambdaNumerals](LambdaNumerals.lean) also lets a program return a
+number. A Church input says how often to repeat an action. A Scott
+output lets the reader ask whether the result is zero or has a
+predecessor. For example, reading three exposes a successor three
+times, then zero. Each predecessor can be a delayed computation that
+still needs its original environment.
+
+The theorem `church_to_scott_sk` checks this conversion for every
+natural number and `successor_sk` checks the result `n + 1` on input
+`n`. More generally, `LambdaNumerals.transfer` applies to a closed
+program with a successful source reading on every Church input. The
+exposed constructors use the binder names `zero` and `succ`, and the
+translated tail must be free of both keys. The corresponding S/K
+program has a successful reading and all successful readings agree.
+
 These are results about unrestricted trees. They establish forward
 simulation of successful evaluation. They leave divergence, resource
 limits and the Python reducer’s strategy open. The nested lambda syntax
