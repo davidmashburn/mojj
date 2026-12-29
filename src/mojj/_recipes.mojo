@@ -62,6 +62,10 @@ struct _Body(ImplicitlyCopyable):
         self.call = call
 
 
+comptime _HEAD = _Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD)
+comptime _TAIL = _Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL)
+
+
 # Negate just the leading extent. A signed iota produces one index per
 # atom, even when an enormous leading dimension precedes an empty axis.
 comptime _LEADING_REVERSE = _Body(
@@ -105,6 +109,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, _LEADING_REVERSE.word, _LEADING_REVERSE.phrase),
     _Recipe(Kind.MONAD, "numpy.nanmax", "numpy.negative of numpy.nanmin of numpy.negative", definition=True),
     _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min", definition=True),
+    _Recipe(Kind.MONAD, _HEAD.word, _HEAD.phrase),
+    _Recipe(Kind.MONAD, _TAIL.word, _TAIL.phrase),
 ])
 
 
@@ -130,11 +136,10 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))
-    # These six structural definitions need no reverse substitution.
     result.append(_Body("behead", "1 bind drop", Kind.DROP))
     result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
-    result.append(_Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD))
-    result.append(_Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL))
+    result.append(_HEAD)
+    result.append(_TAIL)
     result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
     result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
     # The reverse recipe above depends on the earlier tally and behead bodies.
@@ -193,7 +198,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         return False
     if expected.kind in (Kind.INSERT, Kind.PREFIX):
         return _matches_recipe(ast, actual.a, pattern, expected.a)
-    if expected.kind == Kind.BIND_RIGHT:
+    if expected.kind in (Kind.BIND_LEFT, Kind.BIND_RIGHT):
         return (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b))
     if expected.kind == Kind.LITERAL:
@@ -229,7 +234,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
-        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND, Kind.LAMINATE,
+        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.RAVEL_APPEND, Kind.LAMINATE,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
     ):
         return (
@@ -287,13 +292,13 @@ def _first_stage(ast: Syntax, var index: Int) -> Int:
 # The first word is only a lookup key. A hit still has to match the
 # complete tree, including argument roles, axes and literal bindings.
 def _head_name(ast: Syntax, var index: Int) -> String:
-    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.PREFIX, Kind.BIND_RIGHT):
+    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.PREFIX, Kind.BIND_LEFT, Kind.BIND_RIGHT):
         index = ast.nodes[index].a
     return ast.name_at(ast.nodes[index].position)
 
 
 def _first_word(entry: _Recipe) -> String:
-    # All registered phrases begin with a name, possibly parenthesized.
+    # Registered phrases begin with a name or an integer, possibly parenthesized.
     # Use the lexer's spelling rules without constructing the pattern tree.
     var source = Syntax(String(entry.phrase))
     var i = 0

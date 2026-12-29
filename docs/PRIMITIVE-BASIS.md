@@ -337,11 +337,11 @@ broadcasting, both signs of zero and NaN payloads.
 [Lean proves the maximum identity](../tests/trials/lean-rewrite-checks/Extrema.lean)
 for every pair of binary64 encodings in the bit model.
 
-`numpy.maximum` and eleven monads share their phrases with compiler recipes.
-The monads are `numpy.isfinite`, `numpy.isneginf`,
+`head`, `tail` and `reverse` share their phrases with compiler recipes.
+The same holds for `numpy.maximum`, `numpy.isfinite`, `numpy.isneginf`,
 `numpy.isposinf`, `numpy.any`, `numpy.max`, `numpy.nanmax`, `numpy.ptp`,
-`numpy.std`, `numpy.deg2rad`,
-`numpy.rad2deg` and `scipy.special.expit`. The named word checks its input
+`numpy.std`, `numpy.deg2rad`, `numpy.rad2deg` and `scipy.special.expit`.
+The named word checks its input
 domain first. For instance, the angle conversions require Float64 even
 though multiplication accepts integers. An axis reaches every reduction
 in the body. In `numpy.ptp axis _1`, both extrema use the last axis.
@@ -387,9 +387,10 @@ are medians of ten paired timings in one process. At that length the
 range recipe measured 1.95× and standard deviation showed no clear gain.
 
 The [recipe table](../src/mojj/_recipes.mojo) pairs written phrases with
-implementations. The compiler uses the first word and the number of
-arguments to narrow the search before parsing candidate patterns. For
-example, both panel area and nonzero count begin with `numpy.sum`. A
+implementations. The compiler uses the leading name or integer and the
+number of arguments to narrow the search before parsing candidates.
+For example, both item selections start with `0 bind gather`. The sign
+of the count bound to `take` determines which end to read. A
 match still requires the operator tree, argument roles, leaf names and
 the types and values of bound literals to agree. Spacing and redundant
 parentheses do not matter.
@@ -429,7 +430,7 @@ A fourth slot reveals any remaining context. Each native substitution
 still needs its own evidence.
 
 The [native sweep](../tests/trials/lean-rewrite-checks/check_spans.mojo)
-checks every parenthesization of four eight-stage chains against the
+checks every parenthesization of six eight-stage chains against the
 original stage order and the expected recipe location. Run it with
 `pixi run mojo run -I src tests/trials/lean-rewrite-checks/check_spans.mojo`.
 
@@ -450,6 +451,8 @@ original stage order and the expected recipe location. Run it with
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
+| `(0 bind gather) of (1 bind take)` | `head` | Any valid array, including scalars |
+| `(0 bind gather) of (_1 bind take)` | `tail` | Any valid array, including scalars |
 | `ravel of laminate` | `ravel` | Nonscalar array |
 | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/reverse-leading.mojj) | `reverse` | Leading axis, one Int64 index per atom |
 | `shape reshape (reverse of ravel)` | `numpy.flip` | Bool, Int64, Float64, all axes |
@@ -469,6 +472,11 @@ With two arguments, `laminate` still combines both inputs before flattening.
 establishes the same observation for arbitrary payloads in the S/K model.
 [Native checks](../tests/test_recipes.mojo) test the compiler separately,
 including NaN bits and the cases that require the written evaluation.
+
+The compiler can select the first or last item without gathering it
+again after the take. It checks storage first. On a malformed scalar,
+the native word can copy the atom while the written take rejects its
+storage. The compiler runs the written phrase in that case.
 
 To reverse the leading items of a matrix, negate only its first
 dimension before generating the index grid. For a two-by-three matrix,

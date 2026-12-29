@@ -251,7 +251,7 @@ def check_pattern_reuse() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 26
+    comptime assert len(_RECIPES) == 28
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -285,6 +285,10 @@ def check_lookup():
     check_entry["shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)", 23]()
     check_entry["numpy.negative of numpy.nanmin of numpy.negative", 24]()
     check_entry[RANGE, 25]()
+    check_entry["(0 bind gather) of (1 bind take)", 26]()
+    check_entry["(0 bind gather) of (_1 bind take)", 27]()
+    check_call["(0 bind gather) (1 bind take) samples", 26]()
+    check_call["(0 bind gather) (_1 bind take) samples", 27]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 25
     comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 25
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
@@ -300,6 +304,13 @@ def check_lookup():
         "numpy.negative of numpy.max of numpy.negative",
         "numpy.negative of numpy.nanmax of numpy.negative",
         "numpy.negative of numpy.nanmin of negate",
+        "(1 bind gather) of (1 bind take)",
+        "(0 bind gather) of (2 bind take)",
+        "(0.0 bind gather) of (1 bind take)",
+        "(0 bind gather) of (_1.0 bind take)",
+        "(0 bind gather) of (1 bind drop)",
+        "(gather bind 0) of (1 bind take)",
+        "(0 bind gather) atop (1 bind take)",
         "numpy.min minus numpy.max",
         "numpy.max plus numpy.min",
         "numpy.nanmax minus numpy.nanmin",

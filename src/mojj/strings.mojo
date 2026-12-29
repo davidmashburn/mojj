@@ -469,6 +469,17 @@ struct _Verb[
                     except:
                         pass
                 return Self._generic_monad(y)
+            elif entry.target_kind() in (Kind.HEAD, Kind.TAIL):
+                # Native scalar selection copies without checking storage.
+                # The written take also checks the count before negative ranks.
+                try:
+                    _validate_owned(y)
+                except:
+                    return Self._generic_monad(y)
+                comptime if entry.target_kind() == Kind.HEAD:
+                    return Head.monad(y)
+                else:
+                    return Tail.monad(y)
             elif entry.target_kind() == Kind.REVERSE_ROTATE:
                 if _fits_reverse_indices(y.length()):
                     try:

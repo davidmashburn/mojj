@@ -96,6 +96,10 @@ def sweep(words: List[String], start: Int, size: Int, dyadic: Bool) raises:
 
 
 def main() raises:
+    sweep(["reverse", "double", "(0 bind gather)", "(1 bind take)",
+           "square", "reverse", "increment", "halve"], 2, 2, False)
+    sweep(["reverse", "double", "(0 bind gather)", "(_1 bind take)",
+           "square", "reverse", "increment", "halve"], 2, 2, False)
     sweep(["reverse", "double", "numpy.sqrt", "numpy.var",
            "square", "reverse", "increment", "halve"], 2, 2, False)
     sweep(["double", "reverse", "numpy.reciprocal", "increment",

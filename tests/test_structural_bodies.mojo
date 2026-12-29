@@ -54,6 +54,9 @@ def check[word: StringLiteral, body: StringLiteral, Native: Verb](y: jj.Noun) ra
     same_storage(jj.Expr[word].monad(y), native)
     assert_equal(jj.Expr[word].describe(), jj.Expr[word, optimize=False].describe())
     same(written, native)
+    comptime if word in ("head", "tail"):
+        same_storage(jj.Expr[body].monad(y), written)
+        assert_equal(jj.Expr[body].describe(), jj.Expr[body, optimize=False].describe())
     comptime if word == "laminate":
         if y.is_scalar():
             # with_shape retains the old active scalar field after itemizing;
@@ -130,9 +133,9 @@ def check_valid_inputs() raises:
     check_all(extra_scalar_fields)
 
 
-def monad_error[source: StringLiteral](y: jj.Noun) -> String:
+def monad_error[source: StringLiteral, optimize: Bool = False](y: jj.Noun) -> String:
     try:
-        _ = jj.Expr[source, optimize=False].monad(y)
+        _ = jj.Expr[source, optimize=optimize].monad(y)
     except e:
         return String(e)
     return ""
@@ -152,6 +155,8 @@ def malformed[word: StringLiteral, body: StringLiteral, Native: Verb](
     assert_equal(native_monad_error[Native](y), expected_native_error)
     assert_equal(monad_error[word](y), expected_native_error)
     assert_equal(monad_error[body](y), expected_body_error)
+    comptime if word in ("head", "tail"):
+        assert_equal(monad_error[body, True](y), expected_body_error)
     if expected_native_error == "":
         same_storage(jj.Expr[word, optimize=False].monad(y), Native.monad(y))
     if expected_body_error == "" and expected_native_error == "":

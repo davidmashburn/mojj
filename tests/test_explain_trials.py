@@ -37,6 +37,8 @@ EXAMPLES = (
     ("maximum-minimum", "maximumReduction source", "numpy.max"),
     ("maximum-minimum", "skippingMaximum source", "numpy.nanmax"),
     ("assemble-items", "ravel laminate source", "ravel"),
+    ("assemble-items", "firstItem source", "head"),
+    ("assemble-items", "lastItem source", "tail"),
     ("angles", "radians source", "numpy.deg2rad"),
     ("angles", "degrees source", "numpy.rad2deg"),
     ("reverse-leading", "backwardItems source", "reverse"),
