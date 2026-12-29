@@ -580,3 +580,45 @@ NaN payloads.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/ravel_itemize.mojo
 ```
+
+## Recipe lookup during lowering
+
+The [lowering benchmark](recipe_lowering.mojo) passes pre-parsed trees
+through the runtime optimizer. The cache keeps a candidate's parsed pattern
+and stages for one lowering pass. It helped on repeated matches and on
+near misses that reused a first word. For a single match the extra storage
+cost more than parsing the pattern once.
+
+| Case | Median time without cache / with cache | Range |
+| --- | ---: | ---: |
+| `single_hit` | 0.92× | 0.78–1.00× |
+| `repeated_hits` | 2.44× | 1.78–2.48× |
+| `same_head_miss` | 2.69× | 1.90–2.73× |
+| `colliding_head_miss` | 3.91× | 2.99–4.26× |
+| `many_matches` | 1.47× | 1.14–1.56× |
+| `no_candidate` | 1.05× | 0.84–1.10× |
+| `no_candidate_chain` | 1.04× | 0.82–1.22× |
+| `composition_hits` | 2.57× | 2.18–3.34× |
+| `shared_no_candidate` | 1.12× | 0.93–1.34× |
+| `shared_same_head_miss` | 1.74× | 1.53–2.27× |
+| `shared_hits` | 1.72× | 1.62–2.42× |
+
+[Raw measurements](recipe_lowering.csv) cover four paired runs on an
+Apple M4. Each run uses the median of eight blocks of 256 lowerings for
+each case. Each table row summarizes the four ratios of paired medians.
+Source sizes, stage counts, output sizes and structural digests matched
+between builds. Shared branches represent 65,536 stages within the
+parser's depth and node limits.
+
+To repeat, build the same driver twice using the `src` directories from
+`3f90e6f` (A) and `bc79a9a` (B). Run the binaries in order AB BA BA AB,
+saving each CSV separately.
+
+```sh
+pixi run mojo build -I "$source_root" tests/perf/phrase-optimizer/recipe_lowering.mojo -o "$binary"
+```
+
+The timer includes moving inputs and retaining outputs in reserved lists.
+It excludes parsing the input, checking results and destroying outputs.
+This measures runtime lowering alone. The benchmark cannot establish a
+change in compilation time, interactive latency or noun evaluation.
