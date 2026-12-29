@@ -106,37 +106,47 @@ def comparisons(path):
 
 
 OBSERVERS = ("Confluence", "Observations", "ObservedInt", "ObservedVector",
-             "GateBasis", "ObservedGate", "Lambda", "LambdaPredicates", "LambdaNumerals", "Observe")
+             "GateBasis", "ObservedGate", "Lambda", "LambdaPredicates", "LambdaNumerals",
+             "LambdaArithmetic", "Observe")
 
 
 def lambda_checks():
     """Quote the actual unreduced graphs before the Python reducer memoizes them."""
-    programs = [
-        ("Lambda.zeroTest", terms.closed(terms.ZERO_TEST)),
-        ("LambdaNumerals.churchToScott", terms.closed(terms.TO_SCOTT)),
-        ("LambdaNumerals.successor", terms.closed(terms.SUCCESSOR)),
-    ]
-    inputs = [(f"(Lambda.numeral {n})", terms.closed(terms.numeral(n))) for n in range(9)]
-    primitive = {"S": "S", "K": "K"}
     checks = []
-    for i, (expr, graph) in enumerate(programs + inputs):
-        checks.append(f"def root{i} := {linked_term(graph, primitive)}\n"
-                      f"example : Lambda.translate {expr} = root{i} := by rfl\n")
-    # Evaluate the quoted roots independently, with the depth bound set
-    # to exactly the required number of Scott constructors (including zero).
+
+    def quote(name, expr, source):
+        graph = terms.closed(source)
+        tree = linked_term(graph, {"S": "S", "K": "K"})
+        checks.append(f"def {name} := {tree}\n"
+                      f"example : Lambda.translate {expr} = {name} := by rfl\n")
+        return graph
+
+    zero_test = quote("zeroGraph", "Lambda.zeroTest", terms.ZERO_TEST)
+    conversion = quote("conversionGraph", "LambdaNumerals.churchToScott", terms.TO_SCOTT)
+    successor = quote("successorGraph", "LambdaNumerals.successor", terms.SUCCESSOR)
+    addition = quote("additionGraph", "LambdaArithmetic.addition", terms.ADDITION)
+    multiplication = quote("productGraph", "LambdaArithmetic.multiplication", terms.MULTIPLICATION)
+    inputs = [quote(f"input{n}", f"(Lambda.numeral {n})", terms.numeral(n)) for n in range(9)]
+
+    def number(call, expected):
+        # Allow exactly the required Scott constructors, including zero.
+        checks.append(f"example : Observe.scott {expected + 1} 512 ({call})"
+                      f" = some {expected} := by rfl\n")
+
     for n in range(len(inputs)):
-        value = f"root{len(programs) + n}"
         choice = "yes" if n == 0 else "no"
         checks.append(
-            f'example : Observe.head 512 (root0 ·ₐ {value} ·ₐ atom "yes" ·ₐ atom "no")'
+            f'example : Observe.head 512 (zeroGraph ·ₐ input{n} ·ₐ atom "yes" ·ₐ atom "no")'
             f' = some ("{choice}", []) := by rfl\n'
         )
-        for program, expected in ((1, n), (2, n + 1)):
-            checks.append(
-                f"example : Observe.scott {expected + 1} 512 (root{program} ·ₐ {value})"
-                f" = some {expected} := by rfl\n"
-            )
-    terms.check(*(graph for _, graph in programs), [graph for _, graph in inputs])
+        number(f"conversionGraph ·ₐ input{n}", n)
+        number(f"successorGraph ·ₐ input{n}", n + 1)
+    for m in range(4):
+        for n in range(4):
+            number(f"additionGraph ·ₐ input{m} ·ₐ input{n}", m + n)
+            number(f"productGraph ·ₐ input{m} ·ₐ input{n}", m * n)
+    terms.check(zero_test, conversion, successor, inputs)
+    terms.check_binary(addition, multiplication, inputs)
     return "".join(checks)
 
 
@@ -171,7 +181,7 @@ def main():
             print(result.stdout, file=sys.stderr)
             result.check_returncode()
         models.check_axioms(result.stdout, reports)
-    print("Checked zero test, conversion and successor graphs and their readings on Church inputs 0 through 8.")
+    print("Checked five lambda graphs, 27 unary readings and 32 binary readings in Lean.")
     print(f"Checked bracket abstraction and linked graphs for {len(checks)} definitions.")
     print(f"Verified decoded results for {', '.join(reports)}.")
     print(f"Verified compiled equations for {', '.join(MODELS)}.")

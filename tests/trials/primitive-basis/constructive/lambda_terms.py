@@ -45,6 +45,8 @@ ZERO = Lam("zero", Lam("succ", "zero"))
 NEXT = Lam("tail", Lam("zero", Lam("succ", ("succ", "tail"))))
 TO_SCOTT = Lam("n", (("n", NEXT), ZERO))
 SUCCESSOR = Lam("n", Lam("zero", Lam("succ", ("succ", (TO_SCOTT, "n")))))
+ADDITION = Lam("m", Lam("n", (("m", NEXT), (("n", NEXT), ZERO))))
+MULTIPLICATION = Lam("m", Lam("n", (("m", Lam("acc", (("n", NEXT), "acc"))), ZERO)))
 
 
 def read_scott(term, *, limit):
@@ -71,7 +73,21 @@ def check(zero_test, to_scott, successor, numerals):
                 raise AssertionError((n, expected, actual))
 
 
+def check_binary(addition, multiplication, numerals):
+    """Check the full Church-input grid with exact Scott output bounds."""
+    numerals = tuple(numerals)
+    for m, left in enumerate(numerals):
+        for n, right in enumerate(numerals):
+            for program, expected in ((addition, m + n), (multiplication, m * n)):
+                actual = read_scott(apply(program, left, right), limit=expected)
+                if actual != expected:
+                    raise AssertionError((m, n, expected, actual))
+
+
 if __name__ == "__main__":
     check(closed(ZERO_TEST), closed(TO_SCOTT), closed(SUCCESSOR),
           (closed(numeral(n)) for n in range(65)))
     print("Zero test, conversion and successor agree on Church inputs 0 through 64.")
+    check_binary(closed(ADDITION), closed(MULTIPLICATION),
+                 (closed(numeral(n)) for n in range(9)))
+    print("Addition and multiplication agree on every pair of Church inputs 0 through 8.")

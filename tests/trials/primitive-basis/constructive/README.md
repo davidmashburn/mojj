@@ -57,12 +57,20 @@ from the repository root. In [that trial](lambda_terms.py), a string
 names a variable, a pair applies the left term to the right one, and
 `Lam("x", body)` binds `x`. The compiler gives variables a separate
 namespace so even `Lam("K", "K")` means identity. The example checks
-zero, conversion and successor on inputs 0 through 64. The
-[graph check](../../lean-rewrite-checks/check_bracket.py) compares a
-smaller sample with Lean before caching any reductions. For inputs 0
-through 8 a [Lean observer](../../lean-rewrite-checks/Observe.lean)
+zero, conversion and successor on inputs 0 through 64.
+
+[Addition and multiplication](../../lean-rewrite-checks/LambdaArithmetic.lean)
+use only the same iterator and two result constructors. For example,
+`3 × 2` repeats a pair of successor steps three times, starting at zero.
+The trial checks both operations on all pairs from 0 through 8. Lean
+proves the result for arbitrary natural numbers in the reduction model.
+
+The [graph check](../../lean-rewrite-checks/check_bracket.py) compares a
+sample of compiled trees with Lean before caching any reductions. A
+[Lean observer](../../lean-rewrite-checks/Observe.lean)
 also runs the quoted trees. It checks the selected branch and decodes
-each number independently of the Python reducer.
+each number independently of the Python reducer on inputs 0 through 8
+for unary programs and all pairs from 0 through 3 for binary programs.
 
 The [compiler and reducer](sk.py) link each definition only to earlier
 ones, starting with S and K. These two names are reserved even in

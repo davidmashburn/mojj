@@ -747,11 +747,18 @@ exposed constructors use the binder names `zero` and `succ`, and the
 translated tail must be free of both keys. The corresponding S/K
 program has a successful reading and all successful readings agree.
 
+[LambdaArithmetic](LambdaArithmetic.lean) takes two Church inputs. For
+addition, start at `n` and apply the successor `m` times. For multiplication,
+start at zero and repeat a block of `n` successors `m` times. Each block
+captures `n` and takes the previous result as its argument. `transfer_binary`
+lifts the two source evaluations to unique Scott readings of the closed S/K
+graphs for every pair of natural numbers.
+
 These are results about unrestricted trees. They establish forward
 simulation of successful evaluation. They leave divergence, resource
 limits and the Python reducer’s strategy open. The [executable trial](../primitive-basis/constructive/lambda_terms.py)
-translates nested functions and reduces the three example programs
-on inputs 0 through 64. For inputs 0 through 8,
+runs the three unary programs on inputs 0 through 64 and both binary
+programs on all pairs from 0 through 8. For inputs 0 through 8,
 [`check_bracket.py`](check_bracket.py) quotes the actual graphs before
 evaluation and checks that Lean translates each program and numeral
 to that same tree. The public Mojj parser has its own grammar.
@@ -759,7 +766,8 @@ to that same tree. The public Mojj parser has its own grammar.
 [Observe](Observe.lean) runs those quoted trees with an argument stack.
 Each application or S/K contraction spends one step. The checker allows
 512 steps per head search and exactly enough constructors to include
-the final zero. It checks all 27 results independently of Python. The
+the final zero. It checks 27 unary results and 32 binary results (all
+pairs from 0 through 3) independently of Python. The
 soundness theorem gives a reduction to each reported head with its
 arguments still unevaluated. Every successful number agrees with any
 declarative reading of the same tree. Failure can mean an exhausted

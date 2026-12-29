@@ -14,6 +14,34 @@ class NestedFunctionsTest(TestCase):
                     terms.closed(terms.SUCCESSOR),
                     (terms.closed(terms.numeral(n)) for n in range(65)))
 
+    def test_binary_church_answers(self):
+        terms.check_binary(terms.closed(terms.ADDITION), terms.closed(terms.MULTIPLICATION),
+                           (terms.closed(terms.numeral(n)) for n in range(9)))
+
+    def test_binary_results_have_exact_scott_bounds(self):
+        left, right = (terms.closed(terms.numeral(n)) for n in (2, 3))
+        for operation, expected in ((terms.ADDITION, 5), (terms.MULTIPLICATION, 6)):
+            with self.subTest(operation=operation):
+                result = apply(terms.closed(operation), left, right)
+                with self.assertRaisesRegex(RuntimeError, "size budget"):
+                    terms.read_scott(result, limit=expected - 1)
+                self.assertEqual(terms.read_scott(result, limit=expected), expected)
+
+    def test_binary_programs_in_a_reusable_closure(self):
+        # Capture the operation and left operand, then compose the Scott
+        # result with NEXT. Every right operand uses the same closure.
+        incremented = terms.Lam("op", terms.Lam("m", terms.Lam("n",
+            (terms.NEXT, (("op", "m"), "n")))))
+        wrapper = terms.closed(incremented)
+        left = terms.closed(terms.numeral(3))
+        for operation in (terms.ADDITION, terms.MULTIPLICATION):
+            closure = apply(wrapper, terms.closed(operation), left)
+            for n in (0, 4, 1, 3, 0):
+                expected = (3 + n if operation is terms.ADDITION else 3 * n) + 1
+                result = apply(closure, terms.closed(terms.numeral(n)))
+                for _ in range(2):
+                    self.assertEqual(terms.read_scott(result, limit=expected), expected)
+
     def test_shadowing_and_reserved_names(self):
         for name in (S, K, "x"):
             choose = terms.closed(terms.Lam(name, terms.Lam(name, name)))
