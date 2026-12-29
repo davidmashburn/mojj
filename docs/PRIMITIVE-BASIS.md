@@ -423,12 +423,22 @@ Square each input, compute the standard deviation of those squares,
 then double the result. Only the two middle stages form the recipe.
 `bin/mojj explain --recipes` shows this match.
 
-At each join the compiler looks up to four stages and four composition
-levels into either side. This covers the longest entry and limits work
-on shared expressions. Deeper subtrees can hide matches. A miss keeps
-the ordinary evaluation path. Regrouping preserves stage order, stops
-at other combinators such as `atop`, and passes a second argument only
-to the innermost stage. The [composition model](../tests/trials/lean-rewrite-checks/Composition.lean)
+At each join the compiler reads up to four stages from either side.
+Two neighboring stages can sit many parentheses away from the join.
+The search follows each path up to the parser's depth limit of 16.
+Deeper subtrees built during optimization can still hide a match.
+
+Consider a modifier that doubles a verb by composing it with itself.
+Once both four-stage windows are full, doubling again repeats the
+same boundary unless the depth limit hides a stage. The compiler can
+[reuse a failed lookup](../tests/trials/lean-rewrite-checks/RepeatMiss.lean).
+A match can require new nodes along both paths, so regrouping skips a join
+if it would grow the node list past four times its original size. A
+skipped join keeps the written computation.
+
+Regrouping preserves stage order, stops at other combinators such as
+`atop`, and passes a second argument only to the innermost stage.
+The [composition model](../tests/trials/lean-rewrite-checks/Composition.lean)
 checks that regrouping preserves results and early errors given the same
 stage behavior. The [span proof](../tests/trials/lean-rewrite-checks/RecipeSpan.lean)
 shows why the bounded windows suffice for these checks. A match crosses
@@ -437,8 +447,13 @@ A fourth slot reveals any remaining context. Each native substitution
 still needs its own evidence.
 
 The [native sweep](../tests/trials/lean-rewrite-checks/check_spans.mojo)
-checks every parenthesization of six eight-stage chains against the
-original stage order and the expected recipe location. Run it with
+checks all 429 parenthesizations of each of six eight-stage chains.
+It follows the final tree to check stage order, the exact matched
+occurrence and which arguments reach it. For example, the search
+recipe takes two arguments. It can run at the inner end of a chain
+but receives only one argument in the middle. The sweep also compares
+cached and uncached grouping on shared trees with 65,536 stages.
+Run it with
 `pixi run mojo run -I src tests/trials/lean-rewrite-checks/check_spans.mojo`.
 
 | Written phrase | Native word | One-argument domain |

@@ -373,6 +373,8 @@ class ExplainTest(unittest.TestCase):
             "double of numpy.sqrt of numpy.var axis _1 of square",
             "(double of numpy.sqrt) of (numpy.var axis _1 of square)",
             "double of (numpy.sqrt of (numpy.var axis _1 of square))",
+            "(right of (right of (right of (right of (right of numpy.sqrt)))))"
+            " of (((((numpy.var axis _1 of right) of right) of right) of right) of right)",
             "(double of numpy.sqrt of numpy.var axis _1 of square) samples",
             "double numpy.sqrt numpy.var axis _1 square samples",
         ]:

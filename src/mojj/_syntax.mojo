@@ -17,6 +17,7 @@ from .predicates import tolerant_equal
 
 
 comptime MAX_AST_NODES = 64
+comptime MAX_AST_DEPTH = 16
 
 
 struct Part(ImplicitlyCopyable, Equatable):
@@ -731,8 +732,8 @@ struct Syntax:
             depth = max(self.nodes[a].depth, max(self.nodes[b].depth, self.nodes[c].depth))
             if a != 0 or b != 0 or c != 0:
                 depth += 1
-        if depth > 16:
-            self.fail(position, "expression nesting exceeds 16 levels")
+        if depth > MAX_AST_DEPTH:
+            self.fail(position, "expression nesting exceeds " + String(MAX_AST_DEPTH) + " levels")
             return 0
         var node = Node(kind, position, a, b, c, depth)
         node.role = role
@@ -1393,8 +1394,8 @@ struct Syntax:
                 var part = Part.OPEN
                 if ch == 40:
                     nesting += 1
-                    if nesting > 16:
-                        self.fail(start, "expression nesting exceeds 16 levels")
+                    if nesting > MAX_AST_DEPTH:
+                        self.fail(start, "expression nesting exceeds " + String(MAX_AST_DEPTH) + " levels")
                 else:
                     part = Part.CLOSE
                     nesting -= 1

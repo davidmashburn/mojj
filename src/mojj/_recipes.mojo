@@ -4,7 +4,7 @@ from std.collections import List
 from std.memory import bitcast
 from ._predicate_words import predicate_index
 from ._scientific_names import scientific_name
-from ._syntax import Kind, NumberKind, Syntax, parse
+from ._syntax import Kind, MAX_AST_DEPTH, NumberKind, Syntax, parse
 
 
 struct _Recipe(ImplicitlyCopyable):
@@ -393,9 +393,9 @@ def _edge(ast: Syntax, index: Int, outer: Bool, mut stages: List[Int], depth: In
     if len(stages) == _MAX_RECIPE_STAGES:
         return
     var n = ast.nodes[index]
-    # A short window can still sit at the end of a deep shared branch.
-    # Keep deeper subtrees opaque so rebuilding an edge is bounded too.
-    if n.kind != Kind.COMPOSE or depth == _MAX_RECIPE_STAGES:
+    # Even two adjacent stages can meet at the bottom of a skewed tree.
+    # Follow source-depth paths, leaving deeper compiler-built chunks opaque.
+    if n.kind != Kind.COMPOSE or depth == MAX_AST_DEPTH:
         stages.append(index)
         return
     _edge(ast, n.b if outer else n.a, outer, stages, depth + 1)

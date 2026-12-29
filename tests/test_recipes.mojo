@@ -163,6 +163,13 @@ def check_prefixes() raises:
     comptime cross = "(double of numpy.sqrt) of (numpy.var of square)"
     comptime assert _Verb[cross, jj.Expr[cross].ast.root].B.A.recipe == 4
     compare[cross](y)
+    # The matching stages meet five edges down on either side of the join.
+    comptime skew = (
+        "(right of (right of (right of (right of (right of numpy.sqrt)))))"
+        + " of (((((numpy.var of right) of right) of right) of right) of right)"
+    )
+    comptime assert _Verb[skew, jj.Expr[skew].ast.root].B.A.recipe == 4
+    compare[skew](y)
     comptime count = "numpy.sum of (numpy.logical_not of (numpy.logical_not of reverse))"
     comptime cumulative = "numpy.cumsum of (halve of ((behead plus curtail) of reverse))"
     check_prefix[count, 7]()

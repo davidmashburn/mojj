@@ -98,6 +98,25 @@ trial. Full core, demo and package-smoke results are tracked with the
 implementation. The [rank-two transpose pilot](../lean-transpose/README.md)
 checks coordinate and offset laws for a separate phrase.
 
+## Grouping repeated compositions
+
+A modifier can build `f of f` and then double the result again.
+[RepeatMiss.lean](RepeatMiss.lean) checks when the compiler can reuse
+a failed lookup at that join. Once both edge windows of `f` are full,
+doubling preserves fullness. Every candidate accepted at the next join
+was already available at the previous one. The converse can fail when
+the depth cutoff hides a stage. Three small examples show a match, a
+hidden match and a counterexample without the fullness condition.
+
+The result applies to arbitrary binary composition trees, window sizes
+and depth cutoffs in [RecipeSpan.lean](RecipeSpan.lean). It covers a
+matcher miss. The compiler also skips some joins after exceeding its
+node budget. That choice can forgo an optimization. The model does
+not cover allocation, rollback, candidate priority or native code.
+[check_spans.mojo](check_spans.mojo) separately compares cached grouping
+with visiting each join on four shared expressions and checks rollback
+with one fewer node than a match requires.
+
 ## Float64 extrema
 
 Run the independent bit-vector proof from this directory with `lean Extrema.lean`.

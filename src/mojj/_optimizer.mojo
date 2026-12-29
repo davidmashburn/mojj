@@ -3,7 +3,7 @@
 from std.collections import List
 
 from ._float64 import _rounded_intermediate, _rounded_product
-from ._recipes import _Patterns, _edge, _recipe_call_end, _recipe_span
+from ._recipes import _MAX_RECIPE_STAGES, _Patterns, _edge, _recipe_call_end, _recipe_span
 from ._mapped_numpy_truth import _mapped_truth_kind
 from ._syntax import Kind, MAX_AST_NODES, Node, Syntax, parse
 from .core import ScalarOp
@@ -231,17 +231,29 @@ def _outside(mut ast: Syntax, index: Int, outer: Bool, mut count: Int) -> Int:
     return _composed(ast, far, near) if outer else _composed(ast, near, far)
 
 
-def _group_recipe(mut ast: Syntax, index: Int, mut patterns: _Patterns):
+# Shared branches can expose a fresh match at every join. Cap the retained
+# tree even when every match needs a long path of new composition nodes.
+comptime _RECIPE_NODE_FACTOR = 4
+
+
+def _group_recipe(mut ast: Syntax, index: Int, mut patterns: _Patterns, limit: Int) -> Bool:
+    """Return whether doubling this node again cannot expose a new match."""
+    if len(ast.nodes) >= limit:
+        return False
     var n = ast.nodes[index]
     if ast.nodes[n.a].kind != Kind.COMPOSE and ast.nodes[n.b].kind != Kind.COMPOSE:
-        return
+        return False
     var outer = List[Int]()
     var inner = List[Int]()
     _edge(ast, n.a, True, outer)
     _edge(ast, n.b, False, inner)
     var left, right = _recipe_span(ast, outer, inner, patterns)
+    # With full windows, doubling f of f again presents the same join.
+    # Neither the available space nor the cost of rebuilding can improve.
+    var repeated = n.a == n.b and len(outer) == _MAX_RECIPE_STAGES and len(inner) == _MAX_RECIPE_STAGES
     if not left:
-        return
+        return repeated
+    var mark = len(ast.nodes)
     var phrase = inner[right - 1]
     for k in range(right - 2, -1, -1):
         phrase = _composed(ast, inner[k], phrase)
@@ -255,7 +267,13 @@ def _group_recipe(mut ast: Syntax, index: Int, mut patterns: _Patterns):
     else:
         n.a = phrase
         n.b = after
+    if len(ast.nodes) > limit:
+        # Only the new suffix changed. Keep the original join intact.
+        while len(ast.nodes) > mark:
+            _ = ast.nodes.pop()
+        return repeated
     ast.nodes[index] = n
+    return False
 
 
 def _lower(var ast: Syntax) -> Syntax:
@@ -267,6 +285,8 @@ def _lower(var ast: Syntax) -> Syntax:
     # Cache supported-map heads for source verbs and noun applications.
     # Each application joins its already-lowered child once, including DAGs.
     var patterns = _Patterns()
+    var recipe_limit = _RECIPE_NODE_FACTOR * len(ast.nodes)
+    var repeat_miss = 0
     var map_heads = List[Bool](length=len(ast.nodes), fill=False)
     var numpy_heads = List[Bool](length=len(ast.nodes), fill=False)
     for i in range(len(ast.nodes)):
@@ -274,7 +294,9 @@ def _lower(var ast: Syntax) -> Syntax:
         if n.kind == Kind.COMPOSE:
             numpy_heads[i] = numpy_heads[n.a] and map_heads[n.b]
             map_heads[i] = map_heads[n.a] and map_heads[n.b]
-            _group_recipe(ast, i, patterns)
+            var known_miss = n.a == n.b and n.a == repeat_miss
+            if known_miss or _group_recipe(ast, i, patterns, recipe_limit):
+                repeat_miss = i
         elif n.kind == Kind.MONAD:
             map_heads[i] = map_heads[n.a]
             numpy_heads[i] = numpy_heads[n.a]
