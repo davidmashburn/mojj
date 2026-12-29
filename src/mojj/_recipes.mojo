@@ -146,6 +146,9 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
     # The reverse recipe above depends on the earlier tally and behead bodies.
     result.append(_LEADING_REVERSE)
+    result.append(_Body("numpy.transpose", "transpose"))
+    result.append(_Body("numpy.flipud", "reverse"))
+    result.append(_Body("numpy.fliplr", "reverse rank _1"))
     result.append(_Body("numpy.sign", "((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0"))
     result.append(_Body("numpy.angle", "(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0"))
     result.append(_Body("numpy.imag", "shape reshape (head of (0 bind take) of ravel)"))
@@ -453,6 +456,7 @@ def _definition_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
         Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
+        Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):

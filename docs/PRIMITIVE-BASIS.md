@@ -226,8 +226,8 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives thirty-eight monads and
-nine dyads a reference phrase. Seven monads describe array structure.
+The [body table](../src/mojj/_recipes.mojo) gives forty-one monads and
+nine dyads a reference phrase. Ten monads describe array structure.
 
 | Word | Reference phrase |
 | --- | --- |
@@ -238,6 +238,9 @@ nine dyads a reference phrase. Seven monads describe array structure.
 | `tally` | `head of (append bind 1) of shape` |
 | `laminate` | `((1 bind append) of shape) reshape ravel` |
 | `reverse` | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/README.md#reverse-leading-items-at-any-rank) |
+| `numpy.transpose` | `transpose` |
+| `numpy.flipud` | `reverse` |
+| `numpy.fliplr` | `reverse rank _1` |
 
 For example, `tally` reads the first dimension. Appending a one gives
 scalars a tally of one and leaves every existing first dimension intact.
@@ -250,6 +253,17 @@ for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.
 also cover storage details. Itemizing a scalar preserves its old scalar slot,
 and malformed storage follows the native word's behavior. Dyadic calls
 such as `take`, `drop` and `copy` keep their own implementations.
+
+The [NumPy examples](../tests/trials/primitive-basis/scientific-structural-bodies.mojj)
+show how rank chooses the axis to reverse. On a matrix, `reverse`
+swaps the order of rows. With `rank _1` it reverses each row separately.
+On a cube the same phrase reverses the rows of each plane.
+The [rank proof](../tests/trials/lean-rewrite-checks/RankFlip.lean)
+checks this coordinate rule at every rank of two or more.
+The names keep NumPy's shape limits and require the selected axis to
+exist. After checking those conditions, both flips copy an empty array
+directly. Even with zero atoms, a shape can describe billions of empty
+rows. Transpose still reverses the dimensions of an empty array.
 
 Four names share the simplest [reference phrase](../tests/trials/primitive-basis/shared-scalars.mojj).
 With one argument, `plus`, `numpy.real`, `numpy.positive` and

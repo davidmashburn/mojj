@@ -11,8 +11,11 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
+from mojj._numpy_verbs import NumpyVerb
+from mojj._syntax import Kind
 from mojj._verb_base import Verb
 from mojj.arrays import Curtail, Drop, Head, Tail, Laminate, ReverseRotate
+from mojj.nouns import NounDType
 from mojj.strings import _Verb, _fits_reverse_indices
 from mojj.verbs import Tally
 from test_reference_expr import same
@@ -25,6 +28,9 @@ comptime HEAD_BODY = "(0 bind gather) of (1 bind take)"
 comptime TAIL_BODY = "(0 bind gather) of (_1 bind take)"
 comptime TALLY_BODY = "head of (append bind 1) of shape"
 comptime LAMINATE_BODY = "((1 bind append) of shape) reshape ravel"
+comptime NUMPY_TRANSPOSE_BODY = "transpose"
+comptime NUMPY_FLIPUD_BODY = "reverse"
+comptime NUMPY_FLIPLR_BODY = "reverse rank _1"
 
 
 def same_storage(actual: jj.Noun, expected: jj.Noun) raises:
@@ -83,6 +89,7 @@ def check_all(y: jj.Noun) raises:
     check["tail", TAIL_BODY, Tail](y)
     check["tally", TALLY_BODY, Tally](y)
     check["laminate", LAMINATE_BODY, Laminate](y)
+    check_permutations(y)
 
 
 def check_valid_inputs() raises:
@@ -331,9 +338,168 @@ def check_reverse_shapes() raises:
     same_storage(jj.Expr["rotate", optimize=False].dyad(one, rows), ReverseRotate.dyad(one, rows))
 
 
+def permutation[word: StringLiteral, body: StringLiteral, Native: Verb](
+    y: jj.Noun, check_body: Bool = True,
+) raises:
+    comptime Reference = _Verb[word, jj.Expr[word].ast.root, False, False]
+    comptime assert Reference.definition >= 0
+    comptime assert Reference.dyadic_definition == -1
+    assert_equal(Reference.monad_rank(), Native.monad_rank())
+    assert_equal(Reference.left_rank(), Native.left_rank())
+    assert_equal(Reference.right_rank(), Native.right_rank())
+    for rank in [0, 1, 3]:
+        assert_equal(Reference.monad_cell_rank(rank), Native.monad_cell_rank(rank))
+        assert_equal(Reference.left_cell_rank(rank), Native.left_cell_rank(rank))
+        assert_equal(Reference.right_cell_rank(rank), Native.right_cell_rank(rank))
+    var native = Native.monad(y)
+    same_storage(jj.Expr[word, optimize=False].monad(y), native)
+    same_storage(jj.Expr[word].monad(y), native)
+    assert_equal(jj.Expr[word].describe(), String(word))
+    assert_equal(jj.Expr[word].describe(), jj.Expr[word, optimize=False].describe())
+    if check_body:
+        var written = jj.Expr[body, optimize=False].monad(y)
+        same(written, native)
+        assert_equal(written.rank, native.rank)
+        same(jj.Expr[body].monad(y), native)
+        assert_equal(jj.Expr[body].describe(), jj.Expr[body, optimize=False].describe())
+
+
+def check_permutations(y: jj.Noun, check_body: Bool = True) raises:
+    permutation["numpy.transpose", NUMPY_TRANSPOSE_BODY, NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, check_body)
+    if y.rank >= 1:
+        permutation["numpy.flipud", NUMPY_FLIPUD_BODY, NumpyVerb[Kind.NUMPY_FLIPUD]](y, check_body)
+    if y.rank >= 2:
+        permutation["numpy.fliplr", NUMPY_FLIPLR_BODY, NumpyVerb[Kind.NUMPY_FLIPLR]](y, check_body)
+
+
+def permutation_failure[word: StringLiteral, Native: Verb](y: jj.Noun, expected: String) raises:
+    assert_true(expected != "")
+    assert_equal(native_monad_error[Native](y), expected)
+    assert_equal(monad_error[word](y), expected)
+    assert_equal(monad_error[word, True](y), expected)
+
+
+def permutation_failures(y: jj.Noun, expected: String) raises:
+    permutation_failure["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, expected)
+    permutation_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](y, expected)
+    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](y, expected)
+
+
+def permutation_valence[word: StringLiteral, Native: Verb]() raises:
+    comptime assert jj.Expr[word + " axis 0"].ast.error != ""
+    comptime assert jj.Expr[word + " axis _1", optimize=False].ast.error != ""
+    var y = jj.Noun(List[Int]([1, 2]))
+    var expected = Native.describe() + " requires one argument"
+    assert_equal(dyad_error[word](y, y), expected)
+    compare_error[word, True](y, y)
+    # These modifiers need a dyad; a monadic body must not supply one.
+    assert_equal(monad_error[word + " insert"](y), expected)
+    assert_equal(monad_error[word + " reflex"](y), expected)
+    assert_equal(dyad_error[word + " rank 1"](y, y), expected)
+    compare_error[word + " insert", False](y, y)
+    compare_error[word + " reflex", False](y, y)
+    compare_error[word + " rank 1", True](y, y)
+
+
+def check_permutation_values() raises:
+    # check_all supplies scalar, vector, special Float64 bits, Bool, and
+    # bounded empty fixtures. These nonsquare shapes distinguish the axes.
+    var matrix = jj.Noun(List[Int]([0, 1, 2, 3, 4, 5])).with_shape([2, 3])
+    check_permutations(matrix)
+    check_permutations(matrix.with_shape([1, 2, 3]))
+    check_permutations(matrix.with_shape([3, 1, 2]))
+    check_permutations(matrix.with_shape([2, 3, 1]))
+    var cube = jj.Noun(List[Int]([0, 1, 2, 3, 4, 5, 6, 7])).with_shape([2, 2, 2])
+    check_permutations(cube)
+    same_storage(jj.Expr["numpy.transpose", optimize=False].monad(cube), jj.Noun(List[Int]([0, 4, 2, 6, 1, 5, 3, 7])).with_shape([2, 2, 2]))
+    same_storage(jj.Expr["numpy.flipud", optimize=False].monad(cube), jj.Noun(List[Int]([4, 5, 6, 7, 0, 1, 2, 3])).with_shape([2, 2, 2]))
+    same_storage(jj.Expr["numpy.fliplr", optimize=False].monad(cube), jj.Noun(List[Int]([2, 3, 0, 1, 6, 7, 4, 5])).with_shape([2, 2, 2]))
+    var decorated = matrix.copy()
+    decorated.int_value = 91
+    decorated.float_value = -0.
+    decorated.bool_value = True
+    check_permutations(decorated)
+    decorated = jj.Noun(List[Bool]()).with_shape([0, 2])
+    decorated.int_value = 91
+    decorated.float_value = -0.
+    decorated.bool_value = True
+    check_permutations(decorated)
+    for y in [jj.Noun(List[Int]([7])), jj.Noun(List[Float64]([-0.])), jj.Noun(List[Bool]([True]))]:
+        check_permutations(y.with_shape(List[Int](length=64, fill=1)))
+
+    # Mutating either execution mode's owned result leaves its input intact.
+    var reference = jj.Expr["numpy.transpose", optimize=False].monad(matrix)
+    reference.int_values[0] = 99
+    reference = jj.Expr["numpy.flipud", optimize=False].monad(matrix)
+    reference.int_values[0] = 99
+    reference = jj.Expr["numpy.fliplr", optimize=False].monad(matrix)
+    reference.int_values[0] = 99
+    var optimized = jj.Expr["numpy.transpose"].monad(matrix)
+    optimized.int_values[0] = 99
+    optimized = jj.Expr["numpy.flipud"].monad(matrix)
+    optimized.int_values[0] = 99
+    optimized = jj.Expr["numpy.fliplr"].monad(matrix)
+    optimized.int_values[0] = 99
+    assert_equal(matrix.int_values, [0, 1, 2, 3, 4, 5])
+
+
+def check_permutation_boundaries() raises:
+    permutation_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](jj.Noun(7), "numpy axis out of range")
+    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(False), "numpy axis out of range")
+    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(List[Bool]()), "numpy axis out of range")
+    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(List[Int]([1, 2])), "numpy axis out of range")
+
+    # Public validation must precede both the fixed-axis check and body.
+    var malformed = jj.Noun(7)
+    malformed.int_values.append(99)
+    permutation_failures(malformed, "malformed Int64 noun storage")
+    malformed = jj.Noun(List[Float64]([1., 2.]))
+    malformed.bool_values.append(True)
+    permutation_failures(malformed, "malformed Float64 noun storage")
+    malformed = jj.Noun(List[Int]([1, 2]))
+    malformed._dimensions = [2]
+    permutation_failures(malformed, "malformed Int64 noun shape")
+    malformed = jj.Noun(List[Int]([1, 2])).with_shape([1, 2])
+    malformed._dimensions = [2, 2]
+    permutation_failures(malformed, "malformed Int64 noun shape")
+    malformed = jj.Noun(List[Bool]([True, False]))
+    malformed.rank = -1
+    permutation_failures(malformed, "malformed Bool noun rank")
+    malformed = jj.Noun(List[Bool]()).with_shape([0, 2])
+    malformed._dimensions = [0, -1]
+    permutation_failures(malformed, "shape axes must be nonnegative")
+    malformed = jj.Noun(List[Int]([1, 2])).with_shape([1, 2])
+    malformed._dimensions = [Int.MAX, 2]
+    permutation_failures(malformed, "shape atom count overflows Int")
+    malformed = jj.Noun(List[Bool]([True, False]))
+    malformed.dtype = NounDType(99)
+    permutation_failures(malformed, "numpy kernel requires a Bool noun")
+
+    var axes = List[Int](length=65, fill=1)
+    permutation_failures(jj.Noun(True).with_shape(axes), "numpy axis permutation supports at most 64 dimensions")
+    axes[0] = 0
+    permutation_failures(jj.Noun(List[Bool]()).with_shape(axes), "numpy axis permutation supports at most 64 dimensions")
+    for y in [jj.Noun(List[Int]()), jj.Noun(List[Float64]())]:
+        permutation_failures(y.with_shape([0, Int.MAX // 8 + 1]), "numpy axis permutation shape byte count overflows Int")
+        permutation_failures(y.with_shape([Int.MAX // 8 + 1, 0]), "numpy axis permutation shape byte count overflows Int")
+        check_permutations(y.with_shape([0, Int.MAX // 8]), False)
+        check_permutations(y.with_shape([Int.MAX // 8, 0]), False)
+    var bools = jj.Noun(List[Bool]())
+    permutation_failures(bools.with_shape([0, Int.MAX, 2]), "numpy axis permutation shape byte count overflows Int")
+    # Never execute raw rank bodies on these: prototype allocation or empty
+    # cell iteration would scale with a huge extent despite zero atoms.
+    check_permutations(bools.with_shape([0, Int.MAX]), False)
+    check_permutations(bools.with_shape([Int.MAX, 0]), False)
+    permutation_valence["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]]()
+    permutation_valence["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]]()
+    permutation_valence["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]]()
+
+
 def main() raises:
     check_reverse_shapes()
     check_valid_inputs()
     check_malformed_inputs()
     check_roles_and_aliases()
+    check_permutation_values()
+    check_permutation_boundaries()
     print("Structural body contracts passed: visible bits, native storage, aliases, valence, and bounded malformed inputs.")

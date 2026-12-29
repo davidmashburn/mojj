@@ -30,7 +30,9 @@ from .circle import Circle
 from .numpy_unary import UnaryRegistry
 from ._scientific_names import scientific_name
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
+from ._numpy_layout import _axis
 from ._numpy_verbs import NumpyVerb
+from .numpy_permutations import _validate as _validate_permutation
 from ._noun_storage import _validate_float64, _validate_int64, _validate_owned
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
@@ -385,6 +387,13 @@ struct _Verb[
                     _validate_truth_input(y)
                 else:
                     _validate_float64(y)
+            elif n.kind in (Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR):
+                _validate_permutation(y)
+                comptime if n.kind != Kind.NUMPY_TRANSPOSE:
+                    _ = _axis(y.rank, 0 if n.kind == Kind.NUMPY_FLIPUD else 1)
+                    # An empty frame can still have a huge cell prototype.
+                    if y.length() < 2:
+                        return y.copy()
             elif _BODIES[Self.definition].ordinary:
                 comptime if n.kind == Kind.REVERSE_ROTATE:
                     if not _fits_reverse_indices(y.length()):

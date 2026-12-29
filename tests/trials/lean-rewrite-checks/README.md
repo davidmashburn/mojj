@@ -487,6 +487,14 @@ the result of reversing twice. It covers arbitrary atoms, scalars and
 every zero-product shape. Native allocation limits and malformed input
 handling are outside the model.
 
+[RankFlip](RankFlip.lean) applies that same signed-iota definition to
+each cell with one frame axis. For any shape with at least two axes,
+`reverse rank _1` keeps the frame coordinate and all trailing offsets
+while reflecting the second coordinate. Every zero-product shape stays
+unchanged. The proof models cell extraction and assembly for a
+shape-preserving verb. NumPy's axis check, storage and allocation
+limits remain separate native obligations.
+
 Three models check how a slice maps an output atom to a source atom
 or to the dtype’s fill value.
 

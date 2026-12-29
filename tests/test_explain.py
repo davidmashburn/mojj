@@ -46,6 +46,13 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(glyph), self.body(name))
             self.assertIn(f"  {name} is ", self.body(glyph))
 
+    def test_body_reuses_reverse_at_the_selected_rank(self):
+        self.assertIn("  numpy.transpose is transpose\n", self.body("numpy.transpose"))
+        for name, phrase in (("numpy.flipud", "reverse"), ("numpy.fliplr", "reverse rank _1")):
+            body = self.body(name)
+            self.assertIn(f"  {name} is {phrase}\n", body)
+            self.assertLess(body.index("  reverse is "), body.index(f"  {name} is "))
+
     def test_body_shares_a_projection_only_for_one_argument(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
             expected = (

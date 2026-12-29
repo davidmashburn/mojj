@@ -26,6 +26,7 @@ class ReferenceBodies(unittest.TestCase):
             "increment", "decrement", "square", "double", "halve",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal",
+            "numpy.transpose", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
@@ -49,8 +50,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 47)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 39)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 50)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 40)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -146,6 +147,15 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(reverse["reference_dependencies"], ["DROP/M", "TALLY/M"])
         self.assertTrue({"MINUS/M", "IOTA/M", "GATHER/D"}.issubset(reverse["terminal_leaves"]))
         self.assertNotIn("REVERSE_ROTATE/M", reverse["terminal_leaves"])
+
+    def test_axis_flips_share_the_leading_reverse_body(self):
+        self.assertEqual(self.by_word["numpy.transpose"]["terminal_leaves"], ["TRANSPOSE/M"])
+        reverse = self.by_word["reverse"]["terminal_leaves"]
+        for word in ("numpy.flipud", "numpy.fliplr"):
+            self.assertEqual(self.by_word[word]["reference_dependencies"], ["REVERSE_ROTATE/M"])
+        self.assertEqual(self.by_word["numpy.flipud"]["terminal_leaves"], reverse)
+        self.assertEqual(set(self.by_word["numpy.fliplr"]["terminal_leaves"]),
+                         set(reverse) | {"modifier/RANK/M", "literal/Int64/scalar/-1"})
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}

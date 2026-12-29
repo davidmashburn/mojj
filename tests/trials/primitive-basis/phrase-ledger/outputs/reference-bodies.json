@@ -1,8 +1,8 @@
 {
   "counts": {
-    "reference_bodies": 47,
-    "distinct_body_leaves": 53,
-    "terminal_leaves": 39
+    "reference_bodies": 50,
+    "distinct_body_leaves": 55,
+    "terminal_leaves": 40
   },
   "definitions": [
     {
@@ -813,10 +813,92 @@
       "terminal_leaf_count": 11
     },
     {
+      "id": "NUMPY_TRANSPOSE/M",
+      "word": "numpy.transpose",
+      "valence": "M",
+      "body_index": 36,
+      "phrase": "transpose",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [
+        "TRANSPOSE/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "TRANSPOSE/M"
+      ],
+      "body_leaf_count": 1,
+      "terminal_leaf_count": 1
+    },
+    {
+      "id": "NUMPY_FLIPUD/M",
+      "word": "numpy.flipud",
+      "valence": "M",
+      "body_index": 37,
+      "phrase": "reverse",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [
+        "REVERSE_ROTATE/M"
+      ],
+      "reference_dependencies": [
+        "REVERSE_ROTATE/M"
+      ],
+      "terminal_leaves": [
+        "DROP/D",
+        "GATHER/D",
+        "HEAD/D",
+        "IOTA/M",
+        "MINUS/M",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 1,
+      "terminal_leaf_count": 11
+    },
+    {
+      "id": "NUMPY_FLIPLR/M",
+      "word": "numpy.fliplr",
+      "valence": "M",
+      "body_index": 38,
+      "phrase": "reverse rank _1",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [
+        "REVERSE_ROTATE/M",
+        "literal/Int64/scalar/-1",
+        "modifier/RANK/M"
+      ],
+      "reference_dependencies": [
+        "REVERSE_ROTATE/M"
+      ],
+      "terminal_leaves": [
+        "DROP/D",
+        "GATHER/D",
+        "HEAD/D",
+        "IOTA/M",
+        "MINUS/M",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
+        "literal/Int64/scalar/-1",
+        "modifier/RANK/M"
+      ],
+      "body_leaf_count": 3,
+      "terminal_leaf_count": 13
+    },
+    {
       "id": "numpy_sign/M",
       "word": "numpy.sign",
       "valence": "M",
-      "body_index": 36,
+      "body_index": 39,
       "phrase": "((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0",
       "forwards_axis": false,
       "paired_bits": false,
@@ -854,7 +936,7 @@
       "id": "numpy_angle/M",
       "word": "numpy.angle",
       "valence": "M",
-      "body_index": 37,
+      "body_index": 40,
       "phrase": "(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0",
       "forwards_axis": false,
       "paired_bits": false,
@@ -888,7 +970,7 @@
       "id": "numpy_imag/M",
       "word": "numpy.imag",
       "valence": "M",
-      "body_index": 38,
+      "body_index": 41,
       "phrase": "shape reshape (head of (0 bind take) of ravel)",
       "forwards_axis": false,
       "paired_bits": false,
@@ -919,7 +1001,7 @@
       "id": "PLUS/M",
       "word": "plus",
       "valence": "M",
-      "body_index": 39,
+      "body_index": 42,
       "phrase": "right",
       "forwards_axis": false,
       "paired_bits": false,
@@ -933,7 +1015,7 @@
       "id": "numpy_real/M",
       "word": "numpy.real",
       "valence": "M",
-      "body_index": 40,
+      "body_index": 43,
       "phrase": "right",
       "forwards_axis": false,
       "paired_bits": false,
@@ -947,7 +1029,7 @@
       "id": "numpy_positive/M",
       "word": "numpy.positive",
       "valence": "M",
-      "body_index": 41,
+      "body_index": 44,
       "phrase": "right",
       "forwards_axis": false,
       "paired_bits": false,
@@ -961,7 +1043,7 @@
       "id": "numpy_conjugate/M",
       "word": "numpy.conjugate",
       "valence": "M",
-      "body_index": 42,
+      "body_index": 45,
       "phrase": "right",
       "forwards_axis": false,
       "paired_bits": false,
@@ -975,7 +1057,7 @@
       "id": "numpy_square/M",
       "word": "numpy.square",
       "valence": "M",
-      "body_index": 43,
+      "body_index": 46,
       "phrase": "numpy.multiply reflex",
       "forwards_axis": false,
       "paired_bits": false,
@@ -993,7 +1075,7 @@
       "id": "scipy_special_cbrt/M",
       "word": "scipy.special.cbrt",
       "valence": "M",
-      "body_index": 44,
+      "body_index": 47,
       "phrase": "numpy.cbrt",
       "forwards_axis": false,
       "paired_bits": false,
@@ -1011,7 +1093,7 @@
       "id": "scipy_special_log1p/M",
       "word": "scipy.special.log1p",
       "valence": "M",
-      "body_index": 45,
+      "body_index": 48,
       "phrase": "numpy.log1p",
       "forwards_axis": false,
       "paired_bits": false,
@@ -1029,7 +1111,7 @@
       "id": "scipy_special_i0/M",
       "word": "scipy.special.i0",
       "valence": "M",
-      "body_index": 46,
+      "body_index": 49,
       "phrase": "numpy.i0",
       "forwards_axis": false,
       "paired_bits": false,
@@ -1057,6 +1139,8 @@
       "used_by": [
         "CURTAIL/M",
         "DROP/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M"
       ]
     },
@@ -1079,6 +1163,8 @@
       "id": "GATHER/D",
       "used_by": [
         "HEAD/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M",
@@ -1091,6 +1177,8 @@
       "id": "HEAD/D",
       "used_by": [
         "HEAD/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M",
@@ -1100,6 +1188,8 @@
     {
       "id": "IOTA/M",
       "used_by": [
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M"
       ]
     },
@@ -1132,6 +1222,8 @@
     {
       "id": "MINUS/M",
       "used_by": [
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M"
       ]
     },
@@ -1166,6 +1258,8 @@
       "id": "RAVEL_APPEND/D",
       "used_by": [
         "LAMINATE/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M",
         "TALLY/M",
         "numpy_angle/M",
@@ -1176,6 +1270,8 @@
       "id": "RAVEL_APPEND/M",
       "used_by": [
         "LAMINATE/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M",
         "numpy_imag/M"
       ]
@@ -1184,6 +1280,8 @@
       "id": "SHAPE_RESHAPE/D",
       "used_by": [
         "LAMINATE/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M",
         "numpy_imag/M"
       ]
@@ -1192,6 +1290,8 @@
       "id": "SHAPE_RESHAPE/M",
       "used_by": [
         "LAMINATE/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M",
         "TALLY/M",
         "numpy_imag/M"
@@ -1207,9 +1307,17 @@
       ]
     },
     {
+      "id": "TRANSPOSE/M",
+      "used_by": [
+        "NUMPY_TRANSPOSE/M"
+      ]
+    },
+    {
       "id": "literal/Bool/scalar/0",
       "used_by": [
         "HEAD/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M",
@@ -1233,6 +1341,8 @@
         "LAMINATE/M",
         "LESS_EQUAL/D",
         "LESS_EQUAL/M",
+        "NUMPY_FLIPLR/M",
+        "NUMPY_FLIPUD/M",
         "OR/D",
         "REVERSE_ROTATE/M",
         "SQUARE/D",
@@ -1276,6 +1386,7 @@
       "id": "literal/Int64/scalar/-1",
       "used_by": [
         "CURTAIL/M",
+        "NUMPY_FLIPLR/M",
         "TAIL/M"
       ]
     },
@@ -1288,6 +1399,7 @@
     {
       "id": "modifier/RANK/M",
       "used_by": [
+        "NUMPY_FLIPLR/M",
         "numpy_angle/M",
         "numpy_sign/M"
       ]

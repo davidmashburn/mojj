@@ -1,0 +1,35 @@
+transposed is transpose
+flippedUp is reverse
+flippedAcross is reverse rank _1
+
+source is 2 3 reshape 0 1 2 3 4 5
+transposed source
+numpy.transpose source
+
+source is 2 2 2 reshape 0 1 2 3 4 5 6 7
+transposed source
+numpy.transpose source
+
+source is 2 2 2 reshape 0 1 2 3 4 5 6 7
+flippedUp source
+numpy.flipud source
+
+source is 2 2 2 reshape 0 1 2 3 4 5 6 7
+flippedAcross source
+numpy.fliplr source
+
+source is 0 3 reshape 0
+flippedAcross source
+numpy.fliplr source
+
+source is 2 0 3 reshape 0
+flippedAcross source
+numpy.fliplr source
+
+source is 2 3 0 reshape 0
+flippedUp source
+numpy.flipud source
+
+source is 2 2 reshape 0 1 1 0 equal 1
+flippedAcross source
+numpy.fliplr source
