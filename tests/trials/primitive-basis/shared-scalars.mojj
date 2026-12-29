@@ -1,18 +1,32 @@
 source is 2 2 reshape _2.0 _0.0 0.0 3.0
 identity source
+right source
+plus source
 numpy.positive source
 numpy.real source
 numpy.conjugate source
 
 source is _3 0 2
 identity source
+right source
+plus source
 numpy.positive source
 numpy.real source
 numpy.conjugate source
 
 source is 0 1 equal 1
 identity source
+right source
+plus source
 numpy.real source
+
+source is 2 0 reshape 0.0
+identity source
+right source
+plus source
+numpy.positive source
+numpy.real source
+numpy.conjugate source
 
 source is _2.0 _0.0 0.0 3.0
 negate source

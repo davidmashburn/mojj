@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives twenty-nine monads and
+The [body table](../src/mojj/_recipes.mojo) gives thirty-three monads and
 nine dyads a reference phrase. Seven monads describe array structure.
 
 | Word | Reference phrase |
@@ -250,6 +250,13 @@ for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.
 also cover storage details. Itemizing a scalar preserves its old scalar slot,
 and malformed storage follows the native word's behavior. Dyadic calls
 such as `take`, `drop` and `copy` keep their own implementations.
+
+Four names share the simplest [reference phrase](../tests/trials/primitive-basis/shared-scalars.mojj).
+With one argument, `plus`, `numpy.real`, `numpy.positive` and
+`numpy.conjugate` all return the input unchanged using `right`.
+The first two accept Boolean values. The last two require Int64 or
+Float64. A bare `right` has no such restriction, so the compiler keeps
+it as a projection. With two arguments, `plus` still adds.
 
 Five more definitions reuse ordinary arithmetic. `reflex` gives the
 same argument to both sides of a dyad. Binding a number on the right

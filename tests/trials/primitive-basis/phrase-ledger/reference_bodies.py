@@ -127,7 +127,7 @@ def markdown(data):
         "recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. "
         "The [leaf rules](../README.md#leaf-rules-and-expansion) count each "
         "distinct valence and literal once and omit free wiring. For example, "
-        "`nor` is the dyad `DOUBLE/D`.", "",
+        "`nor` is the dyad `DOUBLE/D`. A projection like `right` needs no leaves.", "",
         "The body column gives the written phrase. Body leaves can include earlier "
         "names in this table. Terminal leaves are what remains after recursively "
         "expanding those names. For example, `numpy.any` uses `numpy.all`, "
@@ -150,7 +150,7 @@ def markdown(data):
         axis = "yes" if row["forwards_axis"] else "no"
         paired = "yes" if row["paired_bits"] else "no"
         lines.append(f"| `{row['word']}/{row['valence']}` | `{row['phrase']}` | "
-                     f"{axis} | {paired} | {display} | {terminal} |")
+                     f"{axis} | {paired} | {display or 'none'} | {terminal or 'none'} |")
     lines += ["", "## Terminal dependencies", "",
               "| Terminal leaf | Reference targets requiring it |", "| --- | --- |"]
     for row in data["terminals"]:

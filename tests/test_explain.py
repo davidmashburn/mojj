@@ -46,6 +46,19 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(glyph), self.body(name))
             self.assertIn(f"  {name} is ", self.body(glyph))
 
+    def test_body_shares_a_projection_only_for_one_argument(self):
+        for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
+            expected = (
+                "Reference definitions for one argument\n"
+                f"  {name} is right\n"
+                "  No input was evaluated.\n"
+            )
+            self.assertEqual(self.body(name), expected)
+            self.assertEqual(self.body(f"{name} samples"), expected)
+        self.assertEqual(self.body("+"), self.body("plus"))
+        self.assertIn("No reference body", self.body("x + y"))
+        self.assertIn("No reference body", self.body("right"))
+
     def test_body_distinguishes_arithmetic_and_logical_valences(self):
         for name, glyph, dyad, phrase in (
             ("square", "*:", "nand", "times reflex"),

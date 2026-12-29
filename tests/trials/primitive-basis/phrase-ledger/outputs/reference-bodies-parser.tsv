@@ -683,3 +683,31 @@ N	reference:37:body	8	13	3	7	0	of	0
 N	reference:37:body	9	13	8	6	0	of	0
 N	reference:37:body	10	17	1	2	9	shape	0
 L	reference:37:body	0	0	0	0
+R	38	M	plus	0	0	right
+P	reference:38:target	1	1
+T	reference:38:target	1	2	1	0
+N	reference:38:target	1	2	0	0	0	plus	0
+P	reference:38:body	1	1
+T	reference:38:body	1	0	1	0
+N	reference:38:body	1	0	0	0	0	right	0
+R	39	M	numpy.real	0	0	right
+P	reference:39:target	1	1
+T	reference:39:target	1	70	1	0
+N	reference:39:target	1	70	0	0	0	numpy.real	0
+P	reference:39:body	1	1
+T	reference:39:body	1	0	1	0
+N	reference:39:body	1	0	0	0	0	right	0
+R	40	M	numpy.positive	0	0	right
+P	reference:40:target	1	1
+T	reference:40:target	1	70	1	0
+N	reference:40:target	1	70	0	0	0	numpy.positive	0
+P	reference:40:body	1	1
+T	reference:40:body	1	0	1	0
+N	reference:40:body	1	0	0	0	0	right	0
+R	41	M	numpy.conjugate	0	0	right
+P	reference:41:target	1	1
+T	reference:41:target	1	70	1	0
+N	reference:41:target	1	70	0	0	0	numpy.conjugate	0
+P	reference:41:body	1	1
+T	reference:41:body	1	0	1	0
+N	reference:41:body	1	0	0	0	0	right	0

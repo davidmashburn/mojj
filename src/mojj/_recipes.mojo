@@ -148,6 +148,11 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("numpy.sign", "((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0"))
     result.append(_Body("numpy.angle", "(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0"))
     result.append(_Body("numpy.imag", "shape reshape (head of (0 bind take) of ravel)"))
+    # These names share a projection. Each name keeps its own input checks.
+    result.append(_Body("plus", "right", Kind.PLUS))
+    result.append(_Body("numpy.real", "right"))
+    result.append(_Body("numpy.positive", "right"))
+    result.append(_Body("numpy.conjugate", "right"))
     return result^
 
 

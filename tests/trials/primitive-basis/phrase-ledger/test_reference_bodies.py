@@ -24,6 +24,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve",
+            "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
@@ -46,8 +47,16 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 38)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 42)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 35)
+
+    def test_projection_bodies_add_no_terminal_leaves(self):
+        for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
+            row = self.by_word[name]
+            self.assertEqual(row["phrase"], "right")
+            self.assertEqual(row["body_leaves"], [])
+            self.assertEqual(row["reference_dependencies"], [])
+            self.assertEqual(row["terminal_leaves"], [])
 
     def test_extrema_share_negation_and_retain_distinct_nan_policies(self):
         self.assertEqual(self.by_word["numpy.ptp"]["reference_dependencies"], ["NUMPY_MAX/M"])

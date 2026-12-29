@@ -7,7 +7,7 @@
     "src/mojj/_axis_reductions.mojo": "a6608c454a2a86797ebe340b00538c7a6ff24a56a2f783dd06971a7d6e56f4c2",
     "src/mojj/_numpy_verbs.mojo": "3acb48390e671412fa9e2509590c91fab679a7f7739772cb7a90225a4782c9b2",
     "src/mojj/_predicate_words.mojo": "e57a240206bfcb722e30f81477c895fc30aeef5756e316030e200be318d41a75",
-    "src/mojj/_recipes.mojo": "cefe83b18969d1e34eca15a1d2c9865746b3c5ca44c3e1f46a3de988a0f5b15f",
+    "src/mojj/_recipes.mojo": "dad1424f32e75353d36b4bcfa5b13aee46067327fdb822bf5471ea2e893d4bc5",
     "src/mojj/_scientific_dyad_words.mojo": "b4a7deb67b4a031f7d9ffe04fb543c932e1950cd08ef17fcc392af9a78e6a33b",
     "src/mojj/_scientific_names.mojo": "d318fdcb1cfb79dd90e4025c96260763e2f61eefe967dfc56a0f243c53d22c32",
     "src/mojj/_syntax.mojo": "54c8269417ccbd1b5ae10fae83c2ac81141c17bf37ae5262544bd6a24e4414b2",
@@ -22,15 +22,15 @@
     "tests/trials/primitive-basis/phrase-ledger/README.md": "d4aa57b4a18b3d355c1e282204a80eeb20b08c903a39e6619a0686281176b888",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",
     "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "461e8ff7405c293f46b116a019f861855660770edf5b7b3d967050ced79f5112",
-    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "43cfe40dd803071a1c85406aca56789a80fcdc11658c9ddd13f691abff9a0780"
+    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "fa38bac0254b456040b571da2c7a8716c637e240dff38aa2e2fd05092684684d"
   },
   "outputs": {
-    "reference-bodies.json": "281eaae41be888955eb8aa99029a098eecefe17f1e3a8b2c9f357edff7b86b42",
-    "reference-bodies.md": "b760252ee68e3d22d7a271cd5905c365942a02d059bfa8c3717c19a5ec0d9cae",
-    "reference-bodies-parser.tsv": "c76d26ffb50036abec503a78fdd7d10319dc31d4287eb59aad2a0147784826aa"
+    "reference-bodies.json": "29cd14a8ef58ab95970c51e6ac7b808cf9fcca7703e118f6e240a9c1a9060e57",
+    "reference-bodies.md": "470933c9922cd34a30051580785b4084fe545da56b4c11cc41e4194015d94fb9",
+    "reference-bodies-parser.tsv": "cb53857fe9edf887a8cb452f3e36a1d88e1702c124f34315b8c0f54a85735521"
   },
   "counts": {
-    "reference_bodies": 38,
+    "reference_bodies": 42,
     "distinct_body_leaves": 48,
     "terminal_leaves": 35
   }

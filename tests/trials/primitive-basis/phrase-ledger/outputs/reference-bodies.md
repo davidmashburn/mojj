@@ -1,8 +1,8 @@
 # Dependencies of executable reference bodies
 
-38 named reference bodies use 35 distinct terminal leaves after expansion.
+42 named reference bodies use 35 distinct terminal leaves after expansion.
 
-Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`.
+Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`. A projection like `right` needs no leaves.
 
 The body column gives the written phrase. Body leaves can include earlier names in this table. Terminal leaves are what remains after recursively expanding those names. For example, `numpy.any` uses `numpy.all`, which stays a terminal even though the compiler also recognizes the reverse construction. A forwarded axis reaches each reduction in the body.
 
@@ -50,6 +50,10 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy.sign/M` | `((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0` | no | no | `GATHER/D`, `OR/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Int64/vector[2]/1,-1`, `modifier/RANK/M`, `numpy_isnan/M`, `numpy_logical_not/M`, `numpy_signbit/M` | `EQUAL/D`, `GATHER/D`, `LESS/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1`, `literal/Int64/vector[2]/1,-1`, `modifier/RANK/M`, `numpy_signbit/M` |
 | `numpy.angle/M` | `(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0` | no | no | `GATHER/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18`, `modifier/RANK/M`, `numpy_isnan/M`, `numpy_signbit/M` | `EQUAL/D`, `GATHER/D`, `LESS/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1`, `literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18`, `modifier/RANK/M`, `numpy_signbit/M` |
 | `numpy.imag/M` | `shape reshape (head of (0 bind take) of ravel)` | no | no | `HEAD/D`, `HEAD/M`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/0` | `GATHER/D`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` |
+| `plus/M` | `right` | no | no | none | none |
+| `numpy.real/M` | `right` | no | no | none | none |
+| `numpy.positive/M` | `right` | no | no | none | none |
+| `numpy.conjugate/M` | `right` | no | no | none | none |
 
 ## Terminal dependencies
 

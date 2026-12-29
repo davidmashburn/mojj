@@ -1,6 +1,6 @@
 {
   "counts": {
-    "reference_bodies": 38,
+    "reference_bodies": 42,
     "distinct_body_leaves": 48,
     "terminal_leaves": 35
   },
@@ -895,6 +895,62 @@
       ],
       "body_leaf_count": 6,
       "terminal_leaf_count": 7
+    },
+    {
+      "id": "PLUS/M",
+      "word": "plus",
+      "valence": "M",
+      "body_index": 38,
+      "phrase": "right",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [],
+      "reference_dependencies": [],
+      "terminal_leaves": [],
+      "body_leaf_count": 0,
+      "terminal_leaf_count": 0
+    },
+    {
+      "id": "numpy_real/M",
+      "word": "numpy.real",
+      "valence": "M",
+      "body_index": 39,
+      "phrase": "right",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [],
+      "reference_dependencies": [],
+      "terminal_leaves": [],
+      "body_leaf_count": 0,
+      "terminal_leaf_count": 0
+    },
+    {
+      "id": "numpy_positive/M",
+      "word": "numpy.positive",
+      "valence": "M",
+      "body_index": 40,
+      "phrase": "right",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [],
+      "reference_dependencies": [],
+      "terminal_leaves": [],
+      "body_leaf_count": 0,
+      "terminal_leaf_count": 0
+    },
+    {
+      "id": "numpy_conjugate/M",
+      "word": "numpy.conjugate",
+      "valence": "M",
+      "body_index": 41,
+      "phrase": "right",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [],
+      "reference_dependencies": [],
+      "terminal_leaves": [],
+      "body_leaf_count": 0,
+      "terminal_leaf_count": 0
     }
   ],
   "terminals": [
