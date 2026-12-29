@@ -265,6 +265,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  One nonnegative Int64 count per leading item of a nonscalar right argument.")
             elif entry.uses_integer_atoms():
                 print("  Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64.")
+            elif target == Kind.RAVEL_APPEND:
+                print("  Flatten a nonscalar array directly. A leading axis of length one keeps every atom in order.")
             elif target == Kind.NUMPY_FLIP:
                 print("  Reverse all axes by reversing the flattened atoms and restoring the shape.")
             elif target == Kind.NUMPY_TAKE:

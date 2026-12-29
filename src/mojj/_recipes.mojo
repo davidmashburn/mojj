@@ -70,6 +70,7 @@ comptime _RECIPES = List[_Recipe]([
             "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel"),
     _Recipe(Kind.MONAD, "numpy.deg2rad", "times bind 0.017453292519943295", definition=True),
     _Recipe(Kind.MONAD, "numpy.rad2deg", "times bind 57.29577951308232", definition=True),
+    _Recipe(Kind.MONAD, "ravel", "ravel of laminate"),
 ])
 
 
@@ -153,7 +154,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
-        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND,
+        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND, Kind.LAMINATE,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
     ):
         return (

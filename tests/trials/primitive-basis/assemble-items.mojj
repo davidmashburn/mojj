@@ -65,3 +65,19 @@ source is 2 2 3 reshape iota 12
 source is 0 3 reshape 2.0
 (0 1 reshape 1) joinRows source
 (0 1 reshape 1) stitch source
+
+source is 2 3 reshape iota 6
+ravel laminate source
+ravel source
+
+source is 2 0 3 reshape 0.0
+(ravel of laminate) source
+ravel source
+
+source is _0.0
+ravel laminate source
+ravel source
+
+source is 2 1 2 reshape 1 0 equal 1
+ravel laminate source
+ravel source

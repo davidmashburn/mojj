@@ -324,11 +324,24 @@ original stage order and the expected recipe location. Run it with
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
+| `ravel of laminate` | `ravel` | Nonscalar array |
 | `shape reshape (reverse of ravel)` | `numpy.flip` | Bool, Int64, Float64, all axes |
 | `(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)` | `numpy.sum` | Bool, Int64, flattened |
 | `(numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)` | `numpy.prod` | Bool, Int64, flattened |
 | [`(integerSum prefix) of ravel`](../tests/trials/primitive-basis/scan-reductions.md) | `numpy.cumsum` | Bool, Int64, flattened |
 | [`(integerProduct prefix) of ravel`](../tests/trials/primitive-basis/scan-reductions.md) | `numpy.cumprod` | Bool, Int64, flattened |
+
+The [itemization trial](../tests/trials/primitive-basis/assemble-items.mojj)
+adds a leading axis of length one, then flattens the result. Adding the
+axis cannot change the order or number of atoms. For a well-formed array
+the compiler skips that intermediate copy. Scalars retain the written
+storage conversion, and malformed nouns retain the original shape checks.
+With two arguments, `laminate` still combines both inputs before flattening.
+
+[The structural proof](../tests/trials/lean-rewrite-checks/README.md)
+establishes the same observation for arbitrary payloads in the S/K model.
+[Native checks](../tests/test_recipes.mojo) test the compiler separately,
+including NaN bits and the cases that require the written evaluation.
 
 The [copy recipe](../tests/trials/primitive-basis/copy-gather.md) turns
 counts into source positions. For counts `2 0 1`, the inclusive sums are

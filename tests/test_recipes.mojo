@@ -4,6 +4,7 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_equal
 import mojj as jj
+from mojj.arrays import RavelAppend
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._recipes import _MAX_RECIPE_STAGES, _recipe_stages, _RECIPES, _first_word, _head_name, _recipe_index, _recipe_predicate
@@ -23,6 +24,7 @@ comptime INTEGER_CUMSUM = "(((numpy.add insert) of (append bind 0) of ((plus bin
 comptime INTEGER_CUMPROD = "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel"
 comptime RADIANS = "times bind 0.017453292519943295"
 comptime DEGREES = "times bind 57.29577951308232"
+comptime RAVEL_ITEM = "ravel of laminate"
 comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
@@ -215,7 +217,7 @@ def check_predicate_bodies(y: jj.Noun) raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 22
+    comptime assert len(_RECIPES) == 23
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -245,6 +247,7 @@ def check_lookup():
     check_entry[INTEGER_CUMPROD, 19]()
     check_entry[RADIANS, 20]()
     check_entry[DEGREES, 21]()
+    check_entry[RAVEL_ITEM, 22]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
     comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
@@ -549,6 +552,50 @@ def check_angles(data: jj.Noun) raises:
     compare_session["(times bind 57.29577951308232) data"](env)
 
 
+def check_ravel_item(data: jj.Noun) raises:
+    check_call["ravel laminate samples", 22]()
+    comptime alias = jj.Expr["ravel @: laminate"].ast
+    comptime assert _recipe_index(alias, alias.root) == 22
+    comptime assert _recipe_index(alias, alias.root, Kind.DYAD) == -1
+    for miss in ["ravel atop laminate", "laminate of ravel", "ravel of stitch",
+                 "ravel of ,:", ", of laminate", "ravel of (laminate rank 0)"]:
+        var ast = parse(miss)
+        assert_equal(ast.error, "", miss)
+        assert_equal(_recipe_index(ast, ast.root), -1, miss)
+    for y in [
+        data.copy(), data.with_shape([2, 1, 7]),
+        jj.Noun(List[Int]([Int.MAX, 0, Int.MIN])),
+        jj.Noun(List[Bool]([True, False])).with_shape([2, 1]),
+        jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+        jj.Noun(List[Int]()).with_shape([Int.MAX, Int.MAX, 0]),
+        jj.Noun(7).with_shape(List[Int](length=65, fill=1)),
+        jj.Noun(7), jj.Noun(True), jj.Noun(-0.0),
+    ]:
+        compare[RAVEL_ITEM](y)
+        var flat = jj.Expr[RAVEL_ITEM].monad(y)
+        same(flat, RavelAppend.monad(y))
+        # Itemizing then copying also clears the inactive scalar fields.
+        assert_equal(flat.int_value, 0)
+        assert_equal(flat.bool_value, False)
+        assert_equal(bitcast[DType.uint64](flat.float_value), 0)
+    var rows = jj.Noun(List[Int]([1, 2, 3, 4])).with_shape([2, 2])
+    compare_dyad[RAVEL_ITEM](rows, rows)
+    compare["(ravel of laminate) rank 1"](rows)
+    compare["(ravel of laminate) repeat 2"](rows)
+    compare["reverse of ravel of laminate"](rows)
+    compare["ravel of laminate of reverse"](rows)
+    var env = Session()
+    env.assign("samples", rows.copy())
+    compare_session["ravel laminate samples"](env)
+    compare_session["ravel (laminate samples)"](env)
+    rows.float_values.append(1.0)
+    compare[RAVEL_ITEM](rows)
+    rows.float_values.clear()
+    for dims in [List[Int]([3, 2]), List[Int]([-1, 2]), List[Int]([Int.MAX, 2])]:
+        rows._dimensions = dims.copy()
+        compare_error[RAVEL_ITEM, False](rows, rows)
+
+
 def check_flip_all(data: jj.Noun) raises:
     for other in ["shape reshape (ravel of reverse)", "shape reshape reverse", "shape reshape (reverse of shape)"]:
         var ast = parse(String(other))
@@ -690,6 +737,7 @@ def main() raises:
     check_predicate_bodies(data)
     check_integer_recipes()
     check_flip_all(data)
+    check_ravel_item(data)
     check_angles(data)
     check_range(data)
     check_panels(data)

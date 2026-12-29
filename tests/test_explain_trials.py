@@ -34,6 +34,7 @@ EXAMPLES = (
     ("sampled", "cumulativeArea source", "scipy.integrate.cumulative_trapezoid"),
     ("insertion", "orderedInts integerInsertion source", "numpy.searchsorted"),
     ("maximum-minimum", "source maximumFromMinimum 0.0 _0.0 2.0 4.0", "numpy.maximum"),
+    ("assemble-items", "ravel laminate source", "ravel"),
     ("angles", "radians source", "numpy.deg2rad"),
     ("angles", "degrees source", "numpy.rad2deg"),
     ("flip-rank3", "flipAll source", "numpy.flip"),

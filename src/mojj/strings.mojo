@@ -410,6 +410,16 @@ struct _Verb[
                         # Ravel can normalize storage the native kernel rejects.
                         pass
                 return Self._generic_monad(y)
+            elif entry.target_kind() == Kind.RAVEL_APPEND:
+                # Adding a leading 1 preserves every atom. Itemize also
+                # checks the shape and copies scalar storage differently.
+                if not y.is_scalar():
+                    try:
+                        _validate_owned(y)
+                        return RavelAppend.monad(y)
+                    except:
+                        pass
+                return Self._generic_monad(y)
             elif entry.target_kind() == Kind.NUMPY_FLIP:
                 # Ravel and reshape admit shapes beyond NumPy's layout limits.
                 try:
