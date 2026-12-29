@@ -650,6 +650,44 @@ It excludes parsing the input, checking results and destroying outputs.
 This measures runtime lowering alone. The benchmark cannot establish a
 change in compilation time, interactive latency or noun evaluation.
 
+## Looking deeper into shared expressions
+
+The same [driver](recipe_lowering.mojo) compares the four-level search
+in `df06f68` with the deeper search, node budget and repeated-miss cache
+in `bf7e4af`. The four shared cases double a two-stage verb 15 times.
+Only `shared_crossing` puts `numpy.sqrt` next to `numpy.var` across
+the join between copies. In `shared_hits` the two words already form a
+recipe inside each copy, so the compiler can skip repeated misses at
+the joins.
+
+| Case | Median time before / after | Range |
+| --- | ---: | ---: |
+| `single_hit` | 1.10× | 0.98–1.10× |
+| `repeated_hits` | 1.10× | 1.01–1.17× |
+| `same_head_miss` | 1.11× | 1.01–1.17× |
+| `colliding_head_miss` | 1.09× | 1.01–1.18× |
+| `many_matches` | 1.07× | 1.00–1.19× |
+| `no_candidate` | 1.08× | 1.02–1.31× |
+| `no_candidate_chain` | 1.06× | 1.03–1.21× |
+| `composition_hits` | 1.11× | 1.01–1.24× |
+| `shared_no_candidate` | 4.19× | 3.84–4.92× |
+| `shared_same_head_miss` | 2.70× | 2.42–3.23× |
+| `shared_hits` | 2.73× | 2.53–3.10× |
+| `shared_crossing` | 1.10× | 0.99–1.20× |
+
+[Raw measurements](recipe_depth.csv) use the same Apple M4, build
+commands and AB BA BA AB order as above. Each ratio compares two
+medians of eight blocks of 256 lowerings. Small differences also appear
+on controls without any composition joins. Only the three repeated
+miss cases show an effect clearly larger than those differences.
+
+Every shared result still represents 65,536 stages. Only
+`shared_crossing` changed its structural digest. Its output grew from
+28 to 61 nodes excluding the sentinel. The [stage-order check](../../trials/lean-rewrite-checks/check_spans.mojo)
+compares all the original stage IDs independently of the digest.
+These timings cover runtime lowering of parsed trees. They exclude
+parsing, Mojo compilation and execution of the resulting phrase.
+
 ## Maximum reductions from minimum
 
 The [driver](extrema_lanes.mojo) compares two negations around `numpy.min`

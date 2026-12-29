@@ -134,3 +134,4 @@ def main() raises:
     run("shared_no_candidate", shared("numpy.tanh of numpy.tanh"), [], 65536, session=False)
     run("shared_same_head_miss", shared("numpy.sqrt of numpy.std"), [], 65536, session=False)
     run("shared_hits", shared("numpy.sqrt of numpy.var"), [], 65536, session=False)
+    run("shared_crossing", shared("numpy.var of numpy.sqrt"), [], 65536, session=False)
