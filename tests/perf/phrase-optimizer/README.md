@@ -492,3 +492,38 @@ and reading the first output atom. They exclude compilation.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/flip_all.mojo
 ```
+
+## Seeded integer folds and scans
+
+The written sum and product flatten the input, promote Bool to Int64,
+append the identity and reduce. Applying this to every prefix repeats
+work. The checked implementation accumulates each prefix in one pass.
+
+| Operation | Input | Scalar | 1 atom vector | 8 atoms | 32 atoms | 256 atoms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| sum | Bool | 66.43× | 59.25× | 65.08× | 77.45× | 76.20× |
+| sum | Int64 | 79.43× | 57.53× | 65.40× | 76.98× | 74.94× |
+| prod | Bool | 68.70× | 54.20× | 65.58× | 76.90× | 75.98× |
+| prod | Int64 | 76.62× | 59.42× | 67.99× | 76.30× | 70.80× |
+| cumsum | Bool | 12.73× | 8.78× | 66.08× | 372.06× | 5,095.75× |
+| cumsum | Int64 | 11.57× | 8.34× | 63.52× | 369.04× | 5,865.37× |
+| cumprod | Bool | 12.18× | 8.37× | 65.16× | 365.86× | 5,106.80× |
+| cumprod | Int64 | 12.00× | 8.46× | 62.80× | 357.71× | 5,790.02× |
+
+Each cell is the median of six paired written-to-compiled time ratios
+on an Apple M4. The compiled phrase won [all 336 pairs](seeded_scans.csv),
+including lengths 2 and 128. Direct native calls retained an advantage
+on folds. Across lengths, the median native-to-compiled ratio for each
+operation and dtype ranged from 0.79 to 0.83 for folds and 0.98 to 1.00
+for scans. These are local measurements with other builds on the machine.
+
+Each path runs first twice per shape and calibrates separately toward
+two milliseconds per batch, always completing whole mutation cycles.
+Timings include changing an input and reading the scalar or last prefix.
+Compilation and checks against an independent unsigned wrapping loop
+are excluded. The checks include empty vectors, dtype, shape, overflow
+and every intermediate prefix.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/seeded_scans.mojo
+```
