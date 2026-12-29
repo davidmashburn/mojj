@@ -17,6 +17,10 @@ from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
 comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"
+comptime INTEGER_SUM = "(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)"
+comptime INTEGER_PRODUCT = "(numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)"
+comptime INTEGER_CUMSUM = "(((numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)) prefix) of ravel"
+comptime INTEGER_CUMPROD = "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel"
 comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
@@ -176,7 +180,7 @@ def check_prefixes() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 16
+    comptime assert len(_RECIPES) == 20
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -200,6 +204,10 @@ def check_lookup():
     check_entry[AREA, 9]()
     check_entry[PREFIX_AREA, 10]()
     check_entry[FLIP_ALL, 15]()
+    check_entry[INTEGER_SUM, 16]()
+    check_entry[INTEGER_PRODUCT, 17]()
+    check_entry[INTEGER_CUMSUM, 18]()
+    check_entry[INTEGER_CUMPROD, 19]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 8
     comptime assert _Verb[RANGE_FIRST, jj.Expr[RANGE_FIRST].ast.root].recipe == 8
     comptime associated = "numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"
@@ -431,6 +439,38 @@ def check_maximum() raises:
     compare_error[MAXIMUM, True](x, short)
 
 
+def check_integer_recipes() raises:
+    for other in [
+        "(numpy.add insert) of (append bind 1) of ((plus bind 0) of ravel)",
+        "(numpy.multiply insert) of (append bind 1.0) of ((plus bind 0) of ravel)",
+        "(plus insert) of (append bind 0) of ((plus bind 0) of ravel)",
+        "(times insert) of (append bind 1) of ((plus bind 0) of ravel)",
+        "(numpy.add insert) of (append bind 0) of ravel",
+        "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) suffix) of ravel",
+        "(((numpy.add insert) of (append bind 0) of ((plus bind 0.0) of ravel)) prefix) of ravel",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root), -1)
+    var short = jj.Noun(List[Int]([7, 8, 9, 10])).with_shape([2, 2])
+    _ = short.int_values.pop()
+    var extra = jj.Noun(List[Int]([1, 2]))
+    extra.bool_values.append(True)
+    for y in [
+        jj.Noun(Int.MIN), jj.Noun(True), jj.Noun(False),
+        jj.Noun(List[Int]([Int.MAX, 1, Int.MIN, -1, 2, 3])).with_shape([2, 3]),
+        jj.Noun(List[Bool]([True, True, False, True])).with_shape([2, 1, 2]),
+        jj.Noun(List[Int]()).with_shape([1, 0, 2]), jj.Noun(List[Bool]()),
+        short^, extra^, jj.Noun(-0.0),
+        jj.Noun(List[Float64]([1e16, -1e16, 1.0])),
+        jj.Noun(List[Float64]([1e308, 1e308, 0.0])),
+    ]:
+        compare[INTEGER_SUM](y)
+        compare[INTEGER_PRODUCT](y)
+        compare[INTEGER_CUMSUM](y)
+        compare[INTEGER_CUMPROD](y)
+
+
 def check_flip_all(data: jj.Noun) raises:
     for other in ["shape reshape (ravel of reverse)", "shape reshape reverse", "shape reshape (reverse of shape)"]:
         var ast = parse(String(other))
@@ -569,6 +609,7 @@ def main() raises:
         values.append(bitcast[DType.float64](bits))
     values.extend([-710., -1., 1., 710.])
     var data = jj.Noun(values^)
+    check_integer_recipes()
     check_flip_all(data)
     check_range(data)
     check_panels(data)

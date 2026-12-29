@@ -353,6 +353,14 @@ Put the axis on the reduction inside the phrase. For example,
 `numpy.any axis 0`. For an explicit axis on an empty Bool array,
 the count recipe retains the written sum's output size checks.
 
+For a [wrapping sum or product](../tests/trials/primitive-basis/scan-reductions.md),
+ravel the argument, widen Bool by adding zero, append the identity and
+reduce from the right. Apply that phrase to each nonempty prefix for a
+running total or product. The compiler can use one left-to-right pass
+on Bool or Int64 atoms because [both operations are associative modulo
+2⁶⁴](../tests/trials/lean-rewrite-checks/SeededScans.lean). Float64
+keeps the original order. These four recipes flatten the entire input.
+
 For [peak-to-peak range](../tests/trials/primitive-basis/scan-reductions.md),
 `numpy.max axis _1 minus numpy.min axis _1` finds both extrema in one
 pass per row. Both extrema propagate the first NaN in lane order, so the

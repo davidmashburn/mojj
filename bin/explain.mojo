@@ -263,6 +263,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.")
             elif target == Kind.TALLY:
                 print("  One nonnegative Int64 count per leading item of a nonscalar right argument.")
+            elif entry.uses_integer_atoms():
+                print("  Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64.")
             elif target == Kind.NUMPY_FLIP:
                 print("  Reverse all axes by reversing the flattened atoms and restoring the shape.")
             elif target == Kind.NUMPY_TAKE:

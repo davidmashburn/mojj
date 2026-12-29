@@ -17,7 +17,11 @@ struct _Recipe(ImplicitlyCopyable):
         return target.nodes[target.root].kind
 
     def forwards_axis(self) -> Bool:
-        return self.target_kind().accepts_axis() and not self.uses_panels() and self.target_kind() != Kind.NUMPY_FLIP
+        # Only these recipes carry a matching reduction axis in the phrase.
+        return self.target_kind() in (Kind.NUMPY_STD, Kind.SCIENTIFIC_REDUCTION)
+
+    def uses_integer_atoms(self) -> Bool:
+        return self.target_kind() in (Kind.NUMPY_SUM, Kind.NUMPY_PROD, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD)
 
     def uses_panels(self) -> Bool:
         return self.target_kind() in (
@@ -46,6 +50,14 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.DYAD, "copy",
             "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"),
     _Recipe(Kind.MONAD, "numpy.flip", "shape reshape (reverse of ravel)"),
+    _Recipe(Kind.MONAD, "numpy.sum",
+            "(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)"),
+    _Recipe(Kind.MONAD, "numpy.prod",
+            "(numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)"),
+    _Recipe(Kind.MONAD, "numpy.cumsum",
+            "(((numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)) prefix) of ravel"),
+    _Recipe(Kind.MONAD, "numpy.cumprod",
+            "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel"),
 ])
 
 
@@ -127,7 +139,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.RAVEL_APPEND,
-        Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE,
+        Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0
@@ -184,7 +196,7 @@ def _first_stage(ast: Syntax, var index: Int) -> Int:
 # The first word is only a lookup key. A hit still has to match the
 # complete tree, including argument roles, axes and literal bindings.
 def _head_name(ast: Syntax, var index: Int) -> String:
-    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.BIND_RIGHT):
+    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.PREFIX, Kind.BIND_RIGHT):
         index = ast.nodes[index].a
     return ast.name_at(ast.nodes[index].position)
 

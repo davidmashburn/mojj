@@ -2,8 +2,9 @@
 
 [scan-reductions.mojj](scan-reductions.mojj) derives the bare, one-argument
 forms of `numpy.cumsum`, `numpy.cumprod`, `numpy.sum`, `numpy.prod`,
-`numpy.diff` and `numpy.ptp` on the domains below. The optimizer recognizes the range fork. The
-other constructions here are executable examples.
+`numpy.diff` and `numpy.ptp` on the domains below. The optimizer recognizes the four
+integer phrases and the range fork. The other constructions here are
+executable examples.
 
 | Word | Phrase | Domain |
 | --- | --- | --- |
@@ -34,10 +35,10 @@ integerCumsum is (integerSum prefix) of ravel
 integerCumprod is (integerProduct prefix) of ravel
 ```
 
-Read `integerSum` as “ravel, turn Bool into integers, prepend zero, and
+Read `integerSum` as “ravel, turn Bool into integers, append zero, and
 reduce by wrapping addition.” Adding zero to an Int64 is safe even at
 either extreme. The seed gives the empty reduction an identity and makes
-a singleton Bool produce Int64. For products, prepend one instead.
+a singleton Bool produce Int64. For products, append one instead.
 
 `insert` folds from the right. That is sufficient here because addition
 and multiplication modulo 2^64 are associative. `prefix` applies the
@@ -50,6 +51,19 @@ This distinction is observable. On `9223372036854775807 1`, checked
 `_9223372036854775808`. On `9223372036854775807 2`, checked `times insert`
 raises while `numpy.prod` returns `_2`. The trial checks both wrapping
 operations, Bool singleton and empty cases, and flattening across rows.
+
+The compiler recognizes the full trees above, including the widening
+step, the seed's type and value, and both ravels in a scan. For Bool or
+Int64 input it can replace repeated prefix reductions with a single pass
+over the flattened atoms. An explicit axis has different shape semantics.
+Float64 input follows the written phrase because neither reassociation
+nor an extra zero is harmless in general. For example, the right fold of
+`1e16 _1e16 1.0` gives zero and the left fold gives one.
+
+[SeededScans.lean](../lean-rewrite-checks/SeededScans.lean) proves the
+four lane identities for arbitrary lengths. [Mojo checks](../../test_recipes.mojo)
+compare written and optimized calls, including empty shapes, malformed
+storage and Float64 inputs outside the replacement domain.
 
 ## Keep floating accumulation in order
 

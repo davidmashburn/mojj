@@ -375,6 +375,16 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
                         return Self._generic_monad(y)
                 comptime kernel = REDUCTIONS[index].kernel
                 return kernel(y, axis, keepdims=False)
+            elif entry.uses_integer_atoms():
+                # Leave room for the appended Int64 identity. Floating folds
+                # can observe the seed and the order of accumulation.
+                if (y.is_int() or y.is_bool()) and y.length() < Int.MAX // size_of[Int]():
+                    try:
+                        return NumpyVerb[entry.target_kind()].monad(y)
+                    except:
+                        # Ravel can normalize storage the native kernel rejects.
+                        pass
+                return Self._generic_monad(y)
             elif entry.target_kind() == Kind.NUMPY_FLIP:
                 # Ravel and reshape admit shapes beyond NumPy's layout limits.
                 try:

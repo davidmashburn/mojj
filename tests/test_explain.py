@@ -41,6 +41,14 @@ class ExplainTest(unittest.TestCase):
     def test_recipe_lookup_in_both_directions(self):
         for name, phrase, domain in [
             ("numpy.isfinite", "numpy.isinf nor numpy.isnan", "One Bool, Int64 or Float64 argument."),
+            ("numpy.sum", "(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)",
+             "Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64."),
+            ("numpy.prod", "(numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)",
+             "Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64."),
+            ("numpy.cumsum", "(((numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)) prefix) of ravel",
+             "Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64."),
+            ("numpy.cumprod", "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel",
+             "Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64."),
             ("numpy.flip", "shape reshape (reverse of ravel)",
              "Reverse all axes by reversing the flattened atoms and restoring the shape."),
             ("numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)",
@@ -171,6 +179,8 @@ class ExplainTest(unittest.TestCase):
                        "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3",
                        "((plus insert) of (plus bind 0) of (less insert)) keys",
                        "rows ((plus insert) of (plus bind 0.0) of (less insert)) keys",
+                       "numpy.sum axis 0", "numpy.prod axis _1",
+                       "numpy.cumsum axis _1", "numpy.cumprod axis 1",
                        "numpy.flip axis 0", "shape reshape (ravel of reverse)",
                        "numpy.trapezoid axis 0", "scipy.integrate.cumulative_trapezoid axis _1",
                        "numpy.sum axis 0 of halve of (behead plus curtail)",

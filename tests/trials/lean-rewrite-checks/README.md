@@ -453,6 +453,16 @@ additions. It says nothing about regrouping checked integers or Float64.
 The [native tests](../../test_recipes.mojo) independently check dtype,
 truth conversion, shape, signed axes and errors outside the lane model.
 
+[SeededScans.lean](SeededScans.lean) models the four
+[seeded integer phrases](../primitive-basis/scan-reductions.md).
+Appending an identity makes the right fold defined even on an empty
+lane. For addition and multiplication on 64-bit words, it agrees with
+a left fold starting at the identity. Applying the same reduction to
+each nonempty prefix yields the native scan in order, with exactly one
+output per input. The proof covers widened Bool and arbitrary Int64
+bits, including wraparound. It assumes a flat sequence of atoms and
+leaves parser dispatch, storage and shape checks to the Mojo tests.
+
 ## Peak-to-peak range
 
 [Range.lean](Range.lean) compares two separate extrema scans followed by
