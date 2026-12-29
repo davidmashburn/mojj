@@ -21,6 +21,7 @@ EXAMPLES = (
     ("scientific-recipes", "negativeInfinity source", "numpy.isneginf"),
     ("scientific-recipes", "positiveInfinity source", "numpy.isposinf"),
     ("scientific-recipes", "sigmoid source", "scipy.special.expit"),
+    ("selection", "softplus source", "scipy.special.softplus"),
     ("shared-scalars", "(numpy.sqrt of numpy.var) source", "numpy.std"),
     ("truth-reductions", "anyTrue source", "numpy.any"),
     ("truth-reductions", "allTrue source", "numpy.all"),

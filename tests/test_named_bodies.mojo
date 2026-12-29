@@ -46,6 +46,11 @@ def check_definitions():
     comptime assert _definition_index(all_word, all_word.root) == -1
     comptime count = jj.Expr["numpy.count_nonzero"].ast
     comptime assert _definition_index(count, count.root) == -1
+    comptime softplus = jj.Expr["scipy.special.softplus"].ast
+    comptime softplus_body = _definition_index(softplus, softplus.root)
+    comptime assert _RECIPES[28].definition
+    comptime assert _BODIES[softplus_body].phrase == _RECIPES[28].phrase
+    comptime assert _ordered_body(parse(String(_RECIPES[28].phrase)), softplus_body)
     comptime cyclic = parse("numpy.logical_not of numpy.any of numpy.logical_not")
     comptime any_word = jj.Expr["numpy.any"].ast
     comptime assert not _ordered_body(cyclic, _definition_index(any_word, any_word.root))
@@ -266,6 +271,7 @@ def check_nested_and_session() raises:
         compare_session["numpy.logical_not samples"](env)
         compare_session["numpy.any samples"](env)
         compare_session["scipy.special.expit samples"](env)
+        compare_session["scipy.special.softplus samples"](env)
         compare_session["numpy.deg2rad samples"](env)
         compare_session["numpy.rad2deg samples"](env)
         compare_session["numpy.std scipy.special.expit samples"](env)

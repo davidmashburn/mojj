@@ -180,6 +180,8 @@ class ExplainTest(unittest.TestCase):
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.rad2deg", "times bind 57.29577951308232",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("head", "(0 bind gather) of (1 bind take)",
              "Select the first item. Fill one item if the leading axis is empty."),
             ("tail", "(0 bind gather) of (_1 bind take)",

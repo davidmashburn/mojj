@@ -111,6 +111,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min", definition=True),
     _Recipe(Kind.MONAD, _HEAD.word, _HEAD.phrase),
     _Recipe(Kind.MONAD, _TAIL.word, _TAIL.phrase),
+    _Recipe(Kind.MONAD, "scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative", definition=True),
 ])
 
 
@@ -147,7 +148,6 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("numpy.sign", "((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0"))
     result.append(_Body("numpy.angle", "(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0"))
     result.append(_Body("numpy.imag", "shape reshape (head of (0 bind take) of ravel)"))
-    result.append(_Body("scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative"))
     return result^
 
 

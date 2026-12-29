@@ -340,10 +340,10 @@ for every pair of binary64 encodings in the bit model.
 `head`, `tail` and `reverse` share their phrases with compiler recipes.
 The same holds for `numpy.maximum`, `numpy.isfinite`, `numpy.isneginf`,
 `numpy.isposinf`, `numpy.any`, `numpy.max`, `numpy.nanmax`, `numpy.ptp`,
-`numpy.std`, `numpy.deg2rad`, `numpy.rad2deg` and `scipy.special.expit`.
-The named word checks its input
-domain first. For instance, the angle conversions require Float64 even
-though multiplication accepts integers. An axis reaches every reduction
+`numpy.std`, `numpy.deg2rad`, `numpy.rad2deg`, `scipy.special.expit` and
+`scipy.special.softplus`. The named word checks its input domain first.
+For instance, the angle conversions require Float64 even though
+multiplication accepts integers. An axis reaches every reduction
 in the body. In `numpy.ptp axis _1`, both extrema use the last axis.
 
 A body can depend only on earlier definitions. For example, `numpy.any`
@@ -440,6 +440,7 @@ original stage order and the expected recipe location. Run it with
 | `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
+| `numpy.negative of scipy.special.log_expit of numpy.negative` | `scipy.special.softplus` | Float64 |
 | `times bind 0.017453292519943295` | `numpy.deg2rad` | Float64 |
 | `times bind 57.29577951308232` | `numpy.rad2deg` | Float64 |
 | `numpy.negative of numpy.min of numpy.negative` | `numpy.max` | Float64, optional axis |

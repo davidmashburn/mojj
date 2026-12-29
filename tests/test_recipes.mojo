@@ -32,6 +32,7 @@ comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
+comptime SOFTPLUS = "numpy.negative of scipy.special.log_expit of numpy.negative"
 
 
 def classifiers(y: jj.Noun) raises:
@@ -95,6 +96,9 @@ def check_dyadic_calls() raises:
 
 
 def check_calls() raises:
+    check_call["numpy.negative scipy.special.log_expit numpy.negative samples", 28]()
+    check_call["(numpy.negative of scipy.special.log_expit) numpy.negative samples", 28]()
+    check_call["numpy.negative (scipy.special.log_expit of numpy.negative) samples", 28]()
     check_call["numpy.reciprocal increment numpy.exp numpy.negative samples", 3]()
     check_call["numpy.sqrt numpy.var axis _1 samples", 4]()
     check_call["numpy.logical_not numpy.all axis 0 numpy.logical_not samples", 5]()
@@ -251,7 +255,7 @@ def check_pattern_reuse() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 28
+    comptime assert len(_RECIPES) == 29
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -287,6 +291,7 @@ def check_lookup():
     check_entry[RANGE, 25]()
     check_entry["(0 bind gather) of (1 bind take)", 26]()
     check_entry["(0 bind gather) of (_1 bind take)", 27]()
+    check_entry[SOFTPLUS, 28]()
     check_call["(0 bind gather) (1 bind take) samples", 26]()
     check_call["(0 bind gather) (_1 bind take) samples", 27]()
     comptime assert _Verb[RANGE_LAST, jj.Expr[RANGE_LAST].ast.root].recipe == 25
@@ -304,6 +309,11 @@ def check_lookup():
         "numpy.negative of numpy.max of numpy.negative",
         "numpy.negative of numpy.nanmax of numpy.negative",
         "numpy.negative of numpy.nanmin of negate",
+        "negate of scipy.special.log_expit of numpy.negative",
+        "numpy.negative of scipy.special.log_expit of negate",
+        "numpy.negative of scipy.special.logit of numpy.negative",
+        "numpy.negative atop (scipy.special.log_expit of numpy.negative)",
+        "numpy.negative of (scipy.special.log_expit rank 0) of numpy.negative",
         "(1 bind gather) of (1 bind take)",
         "(0 bind gather) of (2 bind take)",
         "(0.0 bind gather) of (1 bind take)",
@@ -405,6 +415,79 @@ def check_range(data: jj.Noun) raises:
     compare_error[RANGE_FIRST, False](empty, empty)
     compare_error[RANGE, False](empty, empty)
     compare_error[RANGE, True](data, data)
+
+
+def check_softplus(data: jj.Noun) raises:
+    comptime alias = jj.Expr["numpy.negative @: scipy.special.log_expit @: numpy.negative"].ast
+    comptime assert _recipe_index(alias, alias.root) == 28
+    comptime assert _recipe_index(alias, alias.root, Kind.DYAD) == -1
+    comptime inner = "numpy.negative of scipy.special.log_expit of (numpy.negative of numpy.square)"
+    check_prefix[inner, 28]()
+    for y in [
+        data.copy(), data.with_shape([7, 2]),
+        jj.Noun(List[Float64]()), jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+        jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX]),
+        jj.Noun(1.).with_shape(List[Int](length=65, fill=1)),
+    ]:
+        compare[SOFTPLUS](y)
+        same(jj.Expr[SOFTPLUS].monad(y), jj.scipy_special_softplus(y))
+    for i in range(data.length()):
+        compare[SOFTPLUS](data.at(i))
+        same(jj.Expr[SOFTPLUS].monad(data.at(i)), jj.scipy_special_softplus(data.at(i)))
+    compare[inner](data)
+    compare["double of numpy.negative of scipy.special.log_expit of numpy.negative"](data)
+    compare["(numpy.negative of scipy.special.log_expit of numpy.negative) rank 0"](data)
+    compare["(numpy.negative of scipy.special.log_expit of numpy.negative) rank 1"](data.with_shape([7, 2]))
+    compare_error[SOFTPLUS, True](data, data)
+    assert_equal("numpy_negative requires one argument" in diagnostic[SOFTPLUS, True, True](data, data), True)
+
+    for y in [
+        jj.Noun(Int.MIN), jj.Noun(1), jj.Noun(False),
+        jj.Noun(List[Int]([1, Int.MIN, Int.MAX])),
+        jj.Noun(List[Bool]([False, True])), jj.Noun(List[Int]()),
+        jj.Noun(List[Bool]()).with_shape([2, 0, 3]),
+    ]:
+        compare_error[SOFTPLUS, False](y, y)
+    var minimum = jj.Noun(Int.MIN)
+    assert_equal("Float64" in diagnostic[SOFTPLUS, True, False](minimum, minimum), True)
+    var ordinary = jj.Noun(1)
+    assert_equal("Float64" in diagnostic[SOFTPLUS, True, False](ordinary, ordinary), True)
+    var boolean = jj.Noun(False)
+    assert_equal("Int64 or Float64" in diagnostic[SOFTPLUS, True, False](boolean, boolean), True)
+
+    var foreign = data.copy()
+    foreign.int_values.append(1)
+    var rank = jj.Noun(1.)
+    rank.rank = -1
+    var scalar_storage = jj.Noun(1.)
+    scalar_storage.float_values.append(2.)
+    var vector_shape = data.copy()
+    vector_shape._dimensions.append(data.length())
+    var shape = data.with_shape([7, 2])
+    shape._dimensions[1] = 3
+    var integral = jj.Noun(Int.MIN)
+    integral.float_values.append(1.)
+    var bool_storage = jj.Noun(False)
+    bool_storage.int_values.append(1)
+    for y in [foreign^, rank^, scalar_storage^, vector_shape^, shape^, integral^, bool_storage^]:
+        compare_error[SOFTPLUS, False](y, y)
+
+    var original = data.with_shape([7, 2])
+    var before = original.copy()
+    var result = jj.Expr[SOFTPLUS].monad(original)
+    result.float_values[0] = 42.
+    result._dimensions[0] = 1
+    same(original, before)
+
+    var env = Session()
+    compare_session_error["numpy.negative scipy.special.log_expit numpy.negative samples"](env, "undefined name: samples")
+    env.assign("samples", data.copy())
+    compare_session["numpy.negative scipy.special.log_expit numpy.negative samples"](env)
+    compare_session["double numpy.negative scipy.special.log_expit numpy.negative samples"](env)
+    env.assign("samples", jj.Noun(Int.MIN))
+    compare_session_error["numpy.negative scipy.special.log_expit numpy.negative samples"](env, "Float64")
+    env.assign("samples", jj.Noun(False))
+    compare_session_error["numpy.negative scipy.special.log_expit numpy.negative samples"](env, "Int64 or Float64")
 
 
 def check_panel_fallback[phrase: StringLiteral](y: jj.Noun) raises:
@@ -788,6 +871,7 @@ def main() raises:
     var data = jj.Noun(values^)
     check_predicate_bodies(data)
     check_integer_recipes()
+    check_softplus(data)
     check_flip_all(data)
     check_ravel_item(data)
     check_angles(data)

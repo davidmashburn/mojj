@@ -39,6 +39,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy.rad2deg/M` | `times bind 57.29577951308232` | no | no | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` |
 | `numpy.nanmax/M` | `numpy.negative of numpy.nanmin of numpy.negative` | yes | no | `numpy_nanmin/M`, `numpy_negative/M` | `numpy_nanmin/M`, `numpy_negative/M` |
 | `numpy.ptp/M` | `numpy.max minus numpy.min` | yes | no | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` | `MINUS/D`, `NUMPY_MIN/M`, `numpy_negative/M` |
+| `scipy.special.softplus/M` | `numpy.negative of scipy.special.log_expit of numpy.negative` | no | no | `numpy_negative/M`, `scipy_special_log_expit/M` | `numpy_negative/M`, `scipy_special_log_expit/M` |
 | `behead/M` | `1 bind drop` | no | no | `DROP/D`, `literal/Bool/scalar/1` | `DROP/D`, `literal/Bool/scalar/1` |
 | `curtail/M` | `_1 bind drop` | no | no | `DROP/D`, `literal/Int64/scalar/-1` | `DROP/D`, `literal/Int64/scalar/-1` |
 | `head/M` | `(0 bind gather) of (1 bind take)` | no | no | `GATHER/D`, `HEAD/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` | `GATHER/D`, `HEAD/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` |
@@ -49,7 +50,6 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy.sign/M` | `((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0` | no | no | `GATHER/D`, `OR/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Int64/vector[2]/1,-1`, `modifier/RANK/M`, `numpy_isnan/M`, `numpy_logical_not/M`, `numpy_signbit/M` | `EQUAL/D`, `GATHER/D`, `LESS/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1`, `literal/Int64/vector[2]/1,-1`, `modifier/RANK/M`, `numpy_signbit/M` |
 | `numpy.angle/M` | `(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0` | no | no | `GATHER/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18`, `modifier/RANK/M`, `numpy_isnan/M`, `numpy_signbit/M` | `EQUAL/D`, `GATHER/D`, `LESS/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1`, `literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18`, `modifier/RANK/M`, `numpy_signbit/M` |
 | `numpy.imag/M` | `shape reshape (head of (0 bind take) of ravel)` | no | no | `HEAD/D`, `HEAD/M`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/0` | `GATHER/D`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` |
-| `scipy.special.softplus/M` | `numpy.negative of scipy.special.log_expit of numpy.negative` | no | no | `numpy_negative/M`, `scipy_special_log_expit/M` | `numpy_negative/M`, `scipy_special_log_expit/M` |
 
 ## Terminal dependencies
 
