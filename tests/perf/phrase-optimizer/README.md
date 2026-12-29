@@ -469,6 +469,33 @@ compilation. Other builds were active on the Apple M4.
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/copy_items.mojo
 ```
 
+## Reversing leading items
+
+The [leading reversal benchmark](leading_reverse.mojo) compares the
+[signed iota and gather phrase](../../trials/primitive-basis/reverse-leading.mojj)
+with and without the recipe, and with a direct call to `ReverseRotate.monad`.
+The recipe skips the index grid. The table shows median paired time
+ratios on an Apple M4. A ratio above one favors the recipe.
+
+| Input | Pairs | Written / recipe | Native / recipe |
+| --- | ---: | ---: | ---: |
+| Scalar | 18 | 121.34× | 0.89× |
+| Empty | 90 | 22.11× | 0.94× |
+| 1 to 12 atoms | 144 | 8.79× | 0.98× |
+| 32,768 atoms | 144 | 2.73× | 1.00× |
+
+The recipe beat the written phrase in [all 396 pairs](leading_reverse.csv).
+Each of 22 shapes and three dtypes used all six execution orders. Each
+method calibrated its own repetition count. All batches reached two
+milliseconds. The timings include changing nonempty inputs and consuming
+the result. Compilation and checks of dtype, shape and every atom's
+bits are outside the timed loop. The scalar figures include the cost of
+building a one-element grid in the written phrase.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/leading_reverse.mojo
+```
+
 ## Reversing all axes
 
 For `shape reshape (reverse of ravel)`, the native implementation can
