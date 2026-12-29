@@ -38,8 +38,12 @@ the counts, duplicate names and local file links.
 
 To see how the five derived words are built, try
 `bin/mojj explain --definition mean`, then replace `mean` with `sum`, `dot`,
-`sin` or `cos`. The [syntax tests](../../test_derived_definitions.mojo)
-compare the displayed definitions with the trees the parser builds.
+`sin` or `cos`. The parser compiles the same [five phrases](../../../src/mojj/_syntax.mojo)
+into templates. A definition can use earlier entries, so opening `mean`
+reveals `sum divide #` and opening `sum` reveals `plus insert`. The
+[syntax tests](../../test_derived_definitions.mojo) compare each word
+with its parenthesized expansion, including literal types and argument
+roles. Diagnostics still point to the single word in the input.
 
 [Guarded average](numpy-average-mean.md) compares two callable replacements
 for bare `numpy.average`. Run [average-guards.mojj](average-guards.mojj)

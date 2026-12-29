@@ -1,4 +1,4 @@
-"""Keep inspectable built-in phrases equal to their fast parser constructors."""
+"""Keep inspectable built-in phrases equal to their parser expansions."""
 from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 from mojj._syntax import (
@@ -72,6 +72,50 @@ def _check(word: String, phrase: String, prefix: String = "", suffix: String = "
         assert_equal(actual_count, expected_count)
 
 
+def _balanced(word: String, leaves: Int) -> String:
+    if leaves == 1:
+        return word
+    var left = leaves // 2
+    return "(" + _balanced(word, left) + " of " + _balanced("square", leaves - left) + ")"
+
+
+def _check_limits(word: String, nodes: Int, depth: Int) raises:
+    # Every additional leaf contributes itself and one composition. Balance
+    # the tree so the node check cannot encounter the depth limit first.
+    var leaves = 1 + (64 - nodes) // 2
+    var boundary = _balanced(word, leaves)
+    if (64 - nodes) % 2:
+        boundary += " reflex"
+    var admitted = parse(boundary)
+    assert_equal(admitted.error, "")
+    assert_equal(len(admitted.nodes), 65)  # Includes the index-zero sentinel.
+    var overflow = parse(boundary + " reflex")
+    assert_equal(
+        overflow.error,
+        "Mojj syntax at byte " + String(boundary.byte_length() + 1)
+        + ": expression exceeds 64 AST nodes",
+    )
+    var deepest = word
+    for _ in range(16 - depth):
+        deepest = "square of (" + deepest + ")"
+    admitted = parse(deepest)
+    assert_equal(admitted.error, "")
+    assert_equal(admitted.nodes[admitted.root].depth, 16)
+    overflow = parse("square of (" + deepest + ")")
+    assert_equal(
+        overflow.error,
+        "Mojj syntax at byte 7: expression nesting exceeds 16 levels",
+    )
+    # The source budget applies to the public spelling, not its definition.
+    var padded = word
+    for _ in range(512 - word.byte_length()):
+        padded += " "
+    admitted = parse(padded)
+    assert_equal(admitted.error, "")
+    overflow = parse(padded + " ")
+    assert_equal(overflow.error, "Mojj syntax at byte 512: expression exceeds 512 ASCII bytes")
+
+
 def main() raises:
     comptime assert len(_DERIVED_DEFINITIONS) == 5
     comptime for i in range(len(_DERIVED_DEFINITIONS)):
@@ -108,6 +152,26 @@ def main() raises:
         _check(word, phrase, "", " insert")
         _check(word, phrase, "3 4 ", " 1 2")
         _check(word, phrase, "modifier twice f is f of f\n", " twice")
+        _check(word, phrase, "modifier after f is ", " of f\n(3 bind plus) after")
+        _check(word, phrase, "", " data")
+        _check(word, phrase, "leftData ", " rightData")
+        _check_limits(word, len(phrase_ast.nodes) - 1, phrase_ast.nodes[phrase_ast.root].depth)
+        # Errors after a built-in retain positions in the original source.
+        var bad = parse("  " + word + " of nand 1")
+        assert_equal(
+            bad.error,
+            "Mojj syntax at byte " + String(word.byte_length() + 6)
+            + ": 'nand' takes two arguments",
+        )
+        # Lookup must consume an exact word, including in session mode.
+        var similar = word + "Value"
+        assert_equal(derived_definition(similar), "")
+        var named = parse("  " + similar, session=True)
+        assert_equal(named.error, "")
+        assert_true(named.nodes[named.root].kind == Kind.NAME)
+        assert_equal(named.name_at(named.nodes[named.root].position), similar)
+        bad = parse("  " + similar)
+        assert_equal(bad.error, "Mojj syntax at byte 2: unknown word '" + similar + "'")
         comptime for j in range(i):
             comptime other = _DERIVED_DEFINITIONS[j]
             assert_true(word != String(other.word))
@@ -125,4 +189,4 @@ def main() raises:
     assert_equal(dot.error, "")
     assert_equal(times_dot.error, "")
     assert_true(_node(dot, dot.root, 0, 100) != _node(times_dot, times_dot.root, 0, 100))
-    print("5 built-in definitions: 50 AST contexts checked")
+    print("5 built-in definitions: 65 AST contexts and parser limits checked")

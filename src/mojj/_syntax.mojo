@@ -374,8 +374,7 @@ struct _DerivedDefinition(ImplicitlyCopyable):
     var phrase: StringSlice[ImmStaticOrigin]
 
 
-# Inspectable ordinary phrases, checked against the fast constructors in
-# test_derived_definitions.mojo. Shared spellings preserve argument roles:
+# Built-in definitions in dependency order. Use shared spellings here:
 # English tally and times would specialize # and * differently.
 comptime _DERIVED_DEFINITIONS = List[_DerivedDefinition]([
     _DerivedDefinition("sum", "plus insert"),
@@ -944,33 +943,42 @@ struct Syntax:
         var result = self.differentiate(operand, cache)
         return self.add(Kind.DERIVATIVE, position, result)
 
-    def derived(mut self, mean: Bool, position: Int):
-        var plus = self.add(Kind.PLUS, position)
-        var insert = self.add(Kind.INSERT, position, plus)
-        var result = insert
-        if mean:
-            var divide = self.add(Kind.DIVIDE, position)
-            var tally = self.add(Kind.TALLY, position)
-            result = self.add(Kind.FORK, position, insert, divide, tally)
-        self.tokens.append(Term(Part.VERB, position, result))
-
-    def bound_circle(mut self, selector: Int, position: Int):
-        var number = len(self.numbers)
-        var kind = NumberKind.INTEGER
-        if selector == 1:
-            kind = NumberKind.BOOLEAN
-        self.numbers.append(Number(kind, selector, Float64(selector)))
-        var left = self.add(Kind.LITERAL, position, number, 1)
-        var right = self.add(Kind.CIRCLE, position)
-        var result = self.add(Kind.BIND_LEFT, position, left, right)
-        self.tokens.append(Term(Part.VERB, position, result))
-
-    def dot(mut self, position: Int):
-        var plus = self.add(Kind.PLUS, position)
-        var insert = self.add(Kind.INSERT, position, plus)
-        var times = self.add(Kind.TIMES, position)
-        var result = self.add(Kind.DOT, position, insert, times)
-        self.tokens.append(Term(Part.VERB, position, result))
+    def derived[available: Int](mut self, word: String, position: Int) -> Bool:
+        # Compile each phrase with just its predecessors in scope. Import
+        # one node per template node and retain zero as the missing child.
+        comptime for slot in range(available):
+            comptime entry = _DERIVED_DEFINITIONS[slot]
+            if word == entry.word:
+                comptime body = _definition[slot]()
+                comptime assert body.error == "", body.error
+                comptime assert body.part == Part.VERB
+                var base = len(self.nodes) - 1
+                var offset = len(self.numbers)
+                comptime for i in range(len(body.numbers)):
+                    comptime number = body.numbers[i]
+                    self.numbers.append(number)
+                comptime for i in range(1, len(body.nodes)):
+                    comptime node = body.nodes[i]
+                    # Scientific registry entries use their original spelling
+                    # for dispatch. Re-anchoring would lose that information.
+                    comptime assert node.kind not in (
+                        Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY,
+                        Kind.SCIENTIFIC_REDUCTION, Kind.SCIENTIFIC_DYAD,
+                    )
+                    comptime if node.kind == Kind.LITERAL:
+                        _ = self.add(node.kind, position, offset + node.a, node.b, node.c)
+                    else:
+                        _ = self.add(
+                            node.kind, position,
+                            base + node.a if node.a else 0,
+                            base + node.b if node.b else 0,
+                            base + node.c if node.c else 0,
+                            node.role,
+                        )
+                if self.error == "":
+                    self.tokens.append(Term(Part.VERB, position, base + body.root))
+                return True
+        return False
 
     def number_start(self) -> Bool:
         var ch = self.byte(self.position)
@@ -1104,7 +1112,7 @@ struct Syntax:
         var node = self.add(kind, start, axis)
         self.tokens.append(Term(Part.VERB, start, node, kind))
 
-    def tokenize(mut self, session: Bool):
+    def tokenize[available: Int = len(_DERIVED_DEFINITIONS)](mut self, session: Bool):
         var nesting = 0
         while self.error == "":
             self.skip()
@@ -1223,17 +1231,7 @@ struct Syntax:
                         Term(Part.ADVERB, start, kind=Kind.SUFFIX)
                     )
                     continue
-                elif word == "dot":
-                    self.dot(start)
-                    continue
-                elif word == "mean" or word == "sum":
-                    self.derived(word == "mean", start)
-                    continue
-                elif word == "sin":
-                    self.bound_circle(1, start)
-                    continue
-                elif word == "cos":
-                    self.bound_circle(2, start)
+                elif self.derived[available](word, start):
                     continue
                 else:
                     var kind = Kind.RIGHT
@@ -1822,6 +1820,14 @@ struct Syntax:
             return
         self.root = result.node
         self.part = result.part
+
+
+def _definition[slot: Int]() -> Syntax:
+    comptime entry = _DERIVED_DEFINITIONS[slot]
+    var body = Syntax(String(entry.phrase))
+    body.tokenize[slot](False)
+    body.finish()
+    return body^
 
 
 def parse(var source: String, session: Bool = False, trace: Bool = False) -> Syntax:
