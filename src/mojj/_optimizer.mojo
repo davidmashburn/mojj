@@ -3,7 +3,7 @@
 from std.collections import List
 
 from ._float64 import _rounded_intermediate, _rounded_product
-from ._recipes import _edge, _recipe_call_end, _recipe_span
+from ._recipes import _Patterns, _edge, _recipe_call_end, _recipe_span
 from ._mapped_numpy_truth import _mapped_truth_kind
 from ._syntax import Kind, MAX_AST_NODES, Node, Syntax, parse
 from .core import ScalarOp
@@ -231,7 +231,7 @@ def _outside(mut ast: Syntax, index: Int, outer: Bool, mut count: Int) -> Int:
     return _composed(ast, far, near) if outer else _composed(ast, near, far)
 
 
-def _group_recipe(mut ast: Syntax, index: Int):
+def _group_recipe(mut ast: Syntax, index: Int, mut patterns: _Patterns):
     var n = ast.nodes[index]
     if ast.nodes[n.a].kind != Kind.COMPOSE and ast.nodes[n.b].kind != Kind.COMPOSE:
         return
@@ -239,7 +239,7 @@ def _group_recipe(mut ast: Syntax, index: Int):
     var inner = List[Int]()
     _edge(ast, n.a, True, outer)
     _edge(ast, n.b, False, inner)
-    var left, right = _recipe_span(ast, outer, inner)
+    var left, right = _recipe_span(ast, outer, inner, patterns)
     if not left:
         return
     var phrase = inner[right - 1]
@@ -266,6 +266,7 @@ def _lower(var ast: Syntax) -> Syntax:
         return ast^
     # Cache supported-map heads for source verbs and noun applications.
     # Each application joins its already-lowered child once, including DAGs.
+    var patterns = _Patterns()
     var map_heads = List[Bool](length=len(ast.nodes), fill=False)
     var numpy_heads = List[Bool](length=len(ast.nodes), fill=False)
     for i in range(len(ast.nodes)):
@@ -273,7 +274,7 @@ def _lower(var ast: Syntax) -> Syntax:
         if n.kind == Kind.COMPOSE:
             numpy_heads[i] = numpy_heads[n.a] and map_heads[n.b]
             map_heads[i] = map_heads[n.a] and map_heads[n.b]
-            _group_recipe(ast, i)
+            _group_recipe(ast, i, patterns)
         elif n.kind == Kind.MONAD:
             map_heads[i] = map_heads[n.a]
             numpy_heads[i] = numpy_heads[n.a]
@@ -281,7 +282,7 @@ def _lower(var ast: Syntax) -> Syntax:
             map_heads[i] = Bool(_fold_map(ast, i))
             numpy_heads[i] = _mapped_numpy_producer(ast, i) >= 0
         if n.kind == Kind.MONAD and ast.nodes[n.b].kind in (Kind.MONAD, Kind.DYAD):
-            var end = _recipe_call_end(ast, i)
+            var end = _recipe_call_end(ast, i, patterns)
             if not end and ast.nodes[n.b].kind == Kind.MONAD and _mapped_truth_kind(ast, n.a, ast.nodes[n.b].a):
                 end = n.b
             if end:

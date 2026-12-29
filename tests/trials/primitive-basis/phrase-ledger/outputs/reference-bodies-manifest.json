@@ -7,7 +7,7 @@
     "src/mojj/_axis_reductions.mojo": "a6608c454a2a86797ebe340b00538c7a6ff24a56a2f783dd06971a7d6e56f4c2",
     "src/mojj/_numpy_verbs.mojo": "3acb48390e671412fa9e2509590c91fab679a7f7739772cb7a90225a4782c9b2",
     "src/mojj/_predicate_words.mojo": "e57a240206bfcb722e30f81477c895fc30aeef5756e316030e200be318d41a75",
-    "src/mojj/_recipes.mojo": "001715e4d7d5d755159da1eceb28582e960c111f8076face962dce64a7cf6faf",
+    "src/mojj/_recipes.mojo": "54f72dc71b5b6feec21a2b7abd5457e8eddc152896515fbcdba72c0d7cd6a8b6",
     "src/mojj/_scientific_dyad_words.mojo": "b4a7deb67b4a031f7d9ffe04fb543c932e1950cd08ef17fcc392af9a78e6a33b",
     "src/mojj/_scientific_names.mojo": "d318fdcb1cfb79dd90e4025c96260763e2f61eefe967dfc56a0f243c53d22c32",
     "src/mojj/_syntax.mojo": "54c8269417ccbd1b5ae10fae83c2ac81141c17bf37ae5262544bd6a24e4414b2",

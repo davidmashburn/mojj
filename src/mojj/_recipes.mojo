@@ -232,7 +232,33 @@ def _admits_stage(entry: _Recipe, pattern: Syntax, ast: Syntax, first: Int) -> B
     return pattern.error == "" and (not ast.nodes[first].a or not entry.uses_panels())
 
 
-def _recipe_call_end(ast: Syntax, index: Int) -> Int:
+struct _Pattern:
+    var recipe: Int
+    var tree: Syntax
+    var stages: List[Int]
+
+    def __init__(out self, index: Int, phrase: StringSlice[ImmStaticOrigin]):
+        self.recipe = index
+        self.tree = parse(String(phrase))
+        self.stages = _recipe_stages(self.tree)
+
+
+struct _Patterns:
+    """A lowering pass parses a candidate only on its first head-word hit."""
+    var seen: List[_Pattern]
+
+    def __init__(out self):
+        self.seen = List[_Pattern]()
+
+    def get(mut self, index: Int, phrase: StringSlice[ImmStaticOrigin]) -> ref[self.seen[0]] _Pattern:
+        for j in range(len(self.seen)):
+            if self.seen[j].recipe == index:
+                return self.seen[j]
+        self.seen.append(_Pattern(index, phrase))
+        return self.seen[len(self.seen) - 1]
+
+
+def _recipe_call_end(ast: Syntax, index: Int, mut patterns: _Patterns) -> Int:
     """Return the innermost call of a complete recipe, or zero on a miss."""
     var first = _first_stage(ast, ast.nodes[index].a)
     var name = _head_name(ast, first)
@@ -240,10 +266,11 @@ def _recipe_call_end(ast: Syntax, index: Int) -> Int:
         comptime entry = _RECIPES[i]
         comptime word = _first_word(entry)
         if name == materialize[word]():
-            var pattern = parse(String(entry.phrase))
+            ref candidate = patterns.get(i, entry.phrase)
+            ref pattern = candidate.tree
             if (pattern.nodes[pattern.root].kind == Kind.COMPOSE
                 and _admits_stage(entry, pattern, ast, first)):
-                var end = _match_calls(ast, index, pattern, _recipe_stages(pattern), entry.call)
+                var end = _match_calls(ast, index, pattern, candidate.stages, entry.call)
                 if end:
                     return end
     return 0
@@ -290,7 +317,9 @@ def _edge(ast: Syntax, index: Int, outer: Bool, mut stages: List[Int], depth: In
     _edge(ast, n.a if outer else n.b, outer, stages, depth + 1)
 
 
-def _recipe_span(ast: Syntax, outer: List[Int], inner: List[Int]) -> Tuple[Int, Int]:
+def _recipe_span(
+    ast: Syntax, outer: List[Int], inner: List[Int], mut patterns: _Patterns,
+) -> Tuple[Int, Int]:
     # Both lists start at the join. Return how many stages match on each side.
     for left in range(1, min(len(outer) + 1, _MAX_RECIPE_STAGES)):
         var first = outer[left - 1]
@@ -302,10 +331,11 @@ def _recipe_span(ast: Syntax, outer: List[Int], inner: List[Int]) -> Tuple[Int, 
             comptime word = _first_word(entry)
             if name != materialize[word]():
                 continue
-            var pattern = parse(String(entry.phrase))
+            ref candidate = patterns.get(i, entry.phrase)
+            ref pattern = candidate.tree
             if pattern.nodes[pattern.root].kind != Kind.COMPOSE or not _admits_stage(entry, pattern, ast, first):
                 continue
-            var stages = _recipe_stages(pattern)
+            ref stages = candidate.stages
             var right = len(stages) - left
             if right < 1 or right > len(inner):
                 continue

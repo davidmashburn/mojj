@@ -279,6 +279,13 @@ example, both panel area and nonzero count begin with `numpy.sum`. A
 match still requires the operator tree, argument roles, leaf names and
 the types and values of bound literals to agree. Spacing and redundant
 parentheses do not matter.
+
+While grouping calls and compositions, one lowering pass keeps each
+candidate's parsed tree and ordered stages after its first lookup. The
+cache key is the recipe's index, so two candidates starting with the
+same word stay distinct. Every use still checks the current source. The
+cache ends with that pass.
+
 The compiler also checks consecutive calls. For example,
 `numpy.sqrt numpy.var axis _1 samples` uses the same entry as
 `(numpy.sqrt of numpy.var axis _1) samples`. Only the innermost call

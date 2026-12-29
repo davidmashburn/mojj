@@ -3,7 +3,7 @@
 from std.collections import List
 from std.testing import assert_equal, assert_true
 from mojj._syntax import Kind, Syntax, parse
-from mojj._recipes import _edge, _MAX_RECIPE_STAGES, _recipe_span
+from mojj._recipes import _Patterns, _edge, _MAX_RECIPE_STAGES, _recipe_span
 from mojj._optimizer import _group_recipe
 
 
@@ -49,6 +49,7 @@ def sweep(words: List[String], start: Int, size: Int, dyadic: Bool) raises:
         var original = List[Int]()
         leaves(ast, ast.root, original)
         assert_equal(len(original), len(words))
+        var patterns = _Patterns()
         # Match the optimizer's child-before-parent traversal. Only original
         # nodes are visited, even when grouping allocates new nodes.
         for i in range(len(ast.nodes)):
@@ -65,7 +66,7 @@ def sweep(words: List[String], start: Int, size: Int, dyadic: Bool) raises:
             for chunk in inner:
                 if ast.nodes[chunk].kind == Kind.COMPOSE:
                     opaque += 1
-            var left, right = _recipe_span(ast, outer, inner)
+            var left, right = _recipe_span(ast, outer, inner, patterns)
             if left:
                 assert_true(right > 0)
                 var before = check_edge(ast, node.a, True, left, outer)
@@ -73,7 +74,7 @@ def sweep(words: List[String], start: Int, size: Int, dyadic: Bool) raises:
                 assert_true(before or after)
                 assert_true(not dyadic or not after)
                 assert_equal(left + right, size)
-                _group_recipe(ast, i)
+                _group_recipe(ast, i, patterns)
                 var rebuilt = ast.nodes[i]
                 var phrase = rebuilt.b if before else rebuilt.a
                 if before and after:
@@ -85,7 +86,7 @@ def sweep(words: List[String], start: Int, size: Int, dyadic: Bool) raises:
                     assert_equal(matched[k], original[start + k])
                 hits += 1
             else:
-                _group_recipe(ast, i)
+                _group_recipe(ast, i, patterns)
         var rebuilt = List[Int]()
         leaves(ast, ast.root, rebuilt)
         assert_equal(original, rebuilt)

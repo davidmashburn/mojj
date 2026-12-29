@@ -7,6 +7,7 @@ import mojj as jj
 from mojj.arrays import RavelAppend
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
+from mojj._recipes import _Patterns, _recipe_call_end
 from mojj._recipes import _MAX_RECIPE_STAGES, _recipe_stages, _RECIPES, _first_word, _head_name, _recipe_index, _recipe_predicate
 from mojj._session import Session
 from mojj._optimizer import _Syntax, _lower
@@ -214,6 +215,35 @@ def check_predicate_bodies(y: jj.Noun) raises:
     compare_session["numpy.isfinite data"](env)
     compare_session["numpy.isneginf data"](env)
     compare_session["numpy.isposinf data"](env)
+
+
+def check_pattern_reuse() raises:
+    var patterns = _Patterns()
+    var none = parse("numpy.tanh numpy.tanh data", session=True)
+    assert_equal(_recipe_call_end(none, none.root, patterns), 0)
+    assert_equal(len(patterns.seen), 0)
+
+    # The cache holds a pattern, never the answer to an earlier match.
+    var miss = parse("numpy.sqrt numpy.std data", session=True)
+    var hit = parse("numpy.sqrt numpy.var axis _1 data", session=True)
+    assert_equal(miss.error, "")
+    assert_equal(hit.error, "")
+    for _ in range(2):
+        assert_equal(_recipe_call_end(miss, miss.root, patterns), 0)
+        assert_equal(_recipe_call_end(hit, hit.root, patterns), hit.nodes[hit.root].b)
+        assert_equal(len(patterns.seen), 1)
+        assert_equal(patterns.seen[0].recipe, 4)
+        assert_equal(len(patterns.seen[0].stages), 2)
+
+    # Distinct recipes can begin with the same word.
+    var either = parse("numpy.logical_not numpy.any numpy.logical_not data", session=True)
+    assert_equal(either.error, "")
+    var inner = either.nodes[either.nodes[either.root].b].b
+    assert_equal(_recipe_call_end(either, either.root, patterns), inner)
+    assert_equal(len(patterns.seen), 3)
+    assert_equal(patterns.seen[1].recipe, 5)
+    assert_equal(patterns.seen[2].recipe, 6)
+    assert_equal(len(_Patterns().seen), 0)
 
 
 def check_lookup():
@@ -720,6 +750,7 @@ def main() raises:
     check_maximum()
     check_insertion()
     check_lookup()
+    check_pattern_reuse()
     check_prefixes()
     check_calls()
     check_dyadic_calls()
