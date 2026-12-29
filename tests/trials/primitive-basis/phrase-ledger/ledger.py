@@ -141,11 +141,13 @@ def discover():
     kinds = {int(code): name for name, code in re.findall(
         r"comptime (\w+) = Self\((\d+)\)", text.split("struct NumberKind")[0]
     ) if name not in {"MARK", "VERB", "NOUN", "ADVERB", "CONJUNCTION", "OPEN", "CLOSE"}}
-    scanner = text.split("    def tokenize(", 1)[1].split("    def top(", 1)[0]
+    scanner = text.split("    def tokenize", 1)[1].split("    def top(", 1)[0]
     names_text = (ROOT / "src/mojj/_scientific_names.mojo").read_text()
     scientific = dict(re.findall(r'_ScientificName\("([^"]+)", "([^"]+)"\)', names_text))
     operations = set(scientific.values())
     ordinary = set(re.findall(r'\bword == "([^"]+)"', scanner)) - operations
+    # Built-ins are now parsed from a definition table before leaf lookup.
+    ordinary.update(re.findall(r'_DerivedDefinition\("([^"]+)",', text))
     # Axis is consumed by verb_with_axis before normal tokenization.
     ordinary.add("axis")
     chars = {chr(int(code)) for code in re.findall(r'\bch == (\d+)', scanner)}

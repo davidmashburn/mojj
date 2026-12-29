@@ -24,6 +24,9 @@ class LedgerControls(unittest.TestCase):
         cls.recipes = {r["id"]: r for r in cls.data["recipes"]}
         cls.controls = {c["id"]: c["leaves"] for c in cls.data["controls"]}
 
+    def test_derived_word_candidates(self):
+        self.assertTrue({"sum", "mean", "sin", "cos", "dot"} <= self.ordinary)
+
     def test_parser_population_and_snapshot(self):
         requests = ledger.requests_for(self.ordinary, self.scientific, self.symbols, self.config)
         self.assertEqual(set(requests), set(self.asts))
