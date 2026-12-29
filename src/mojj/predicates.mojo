@@ -1,6 +1,7 @@
 """Scalar comparisons, whole-noun match, and Boolean operations."""
 
 from std.math import abs, isinf, isnan
+from std.memory import bitcast
 
 from ._atomic import AtomicKernel
 from ._verb_base import (
@@ -59,6 +60,26 @@ def _compare(left: Noun, right: Noun) raises -> _Relation:
         return _Relation.LESS if _integer_less(a, b) else _Relation.GREATER
     var a = left.as_float()
     var b = right.as_float()
+    # Classifying NaN, reflexive equality and either zero needs no
+    # floating-point arithmetic. Even a discarded tolerance product
+    # can raise underflow when the input is the smallest subnormal.
+    var x = bitcast[DType.uint64](a)
+    var y = bitcast[DType.uint64](b)
+    var ax = x & 0x7fffffffffffffff
+    var ay = y & 0x7fffffffffffffff
+    if ax > 0x7ff0000000000000 or ay > 0x7ff0000000000000:
+        return _Relation.UNORDERED
+    if x == y or (ax == 0 and ay == 0):
+        return _Relation.EQUAL
+    if ax == 0:
+        return _Relation.GREATER if y >> 63 else _Relation.LESS
+    if ay == 0:
+        return _Relation.LESS if x >> 63 else _Relation.GREATER
+    return _nonzero_order(a, b)
+
+
+@no_inline
+def _nonzero_order(a: Float64, b: Float64) -> _Relation:
     if tolerant_equal(a, b):
         return _Relation.EQUAL
     if a < b:

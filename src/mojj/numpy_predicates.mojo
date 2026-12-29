@@ -40,6 +40,13 @@ def _test[kind: Int](value: Float64) -> Bool:
         return bitcast[DType.int64](value) < 0
 
 
+@no_inline
+def _zero_bits(bits: UInt64) -> Bool:
+    # Keep the scalar test in integer registers. The optimizer can turn
+    # a floating input's masked comparison into fcmp, which signals on sNaN.
+    return (bits & 0x7fffffffffffffff) == 0
+
+
 @always_inline
 def _int_not(value: Int) -> Bool:
     return not _int_truth(value)
@@ -83,6 +90,9 @@ def _validate_predicate_input(y: Noun) raises:
 def _classify[kind: Int](y: Noun) raises -> Noun:
     _validate_predicate_input(y)
     if y.is_float64():
+        comptime if kind == _Predicate.LOGICAL_NOT:
+            if y.is_scalar():
+                return Noun(_zero_bits(bitcast[DType.uint64](y.float_value)))
         return _map[Float64, _test[kind]](y, y.float_value, y.float_values)
     if y.is_int():
         comptime if kind == _Predicate.SIGN:

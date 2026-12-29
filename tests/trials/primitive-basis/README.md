@@ -213,6 +213,12 @@ metadata, errors and optimized execution against the written phrases.
 
 ## Ordering, Float64 and numerical methods
 
+Run `pixi run sh tests/trials/primitive-basis/predicate-status/check.sh`
+from the repository root with a C compiler available. The [probe](predicate-status/check.mojo)
+reads all standard floating-point exception flags before and after NaN,
+zero and finiteness tests in both Mojo compiler modes. It starts with
+clear flags and repeats with invalid and inexact already raised.
+
 | Start with | See how to |
 | --- | --- |
 | [Ordering](order-reductions.md) | Sort by gathering in stable index order and break ties at the first occurrence, including NaNs. |
