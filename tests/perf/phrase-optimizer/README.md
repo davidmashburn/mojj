@@ -527,3 +527,30 @@ and every intermediate prefix.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/seeded_scans.mojo
 ```
+
+## Angle conversions
+
+The [bound multiplication benchmark](angles.mojo) compares each written
+phrase, its compiled recipe and the corresponding native angle conversion.
+Each cell gives the median written time divided by compiled time within
+nine paired blocks on an Apple M4.
+
+| Conversion | Scalar | 16 | 32 × 32 | 16 × 64 × 64 |
+| --- | ---: | ---: | ---: | ---: |
+| Degrees to radians | 1.50× | 7.88× | 39.59× | 72.81× |
+| Radians to degrees | 1.49× | 7.71× | 40.44× | 70.41× |
+
+The compiled phrase won [all 54 array pairs and 17 of 18 scalar
+pairs](angles.csv). The slowest scalar pair measured 0.62×. Across these
+eight cases, median native-to-compiled ratios ranged from 0.99 to 1.07.
+These measurements cover this machine and toolchain only.
+
+The three paths rotate through each position three times. Each batch
+runs for at least two milliseconds and completes whole cycles of 17
+mutations. Timing includes changing the input and reading the first
+output atom. Compilation, setup and comparisons of dtype, shape and
+all result bits (including exceptional inputs) are outside the timer.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/angles.mojo
+```
