@@ -554,3 +554,29 @@ all result bits (including exceptional inputs) are outside the timer.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src -I tests tests/perf/phrase-optimizer/angles.mojo
 ```
+
+## Ravel after itemize
+
+The [benchmark](ravel_itemize.mojo) times `ravel of laminate` as written,
+with the recipe enabled, and as a native call to `ravel`. Each cell is
+the median of six paired ratios of written to compiled time on an Apple M4.
+
+| Dtype | 16 | 32 × 32 | 4096 × 4 | 16384 × 4 | 4 × 32 × 32 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Int64 | 3.44× | 2.25× | 2.86× | 2.05× | 1.94× |
+| Bool | 3.12× | 2.61× | 1.96× | 3.22× | 2.44× |
+| Float64 | 3.29× | 2.31× | 2.96× | 2.04× | 1.93× |
+
+The recipe won [all 90 pairs](ravel_itemize.csv). Median native time
+divided by compiled time ranged from 0.97 to 1.03 across these cases.
+Scalars stay on the written path and are outside this comparison.
+
+Each case uses all six method orders. Batches run for at least two
+milliseconds and include whole cycles of 17 mutations, the call and
+reading the result. Setup, compilation and exact checks of shape, dtype
+and atom bits are untimed. The checks include empty arrays and Float64
+NaN payloads.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/ravel_itemize.mojo
+```
