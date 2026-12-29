@@ -16,7 +16,7 @@ CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 class ExplainTest(unittest.TestCase):
     def body(self, phrase, *, stdin=False):
         result = subprocess.run(
-            [CLI, "explain", "--body", "--stdin" if stdin else phrase],
+            [CLI, "explain", "--body", *(["--stdin"] if stdin else ["--", phrase])],
             input=phrase if stdin else None, text=True, capture_output=True,
             check=True, timeout=60,
         )
@@ -37,6 +37,21 @@ class ExplainTest(unittest.TestCase):
                             ("}:", "curtail"), (",:", "laminate"), ("|.", "reverse")]:
             self.assertEqual(self.body(glyph), self.body(name))
             self.assertIn(f"  {name} is ", self.body(glyph))
+
+    def test_body_distinguishes_arithmetic_and_logical_valences(self):
+        for name, glyph, dyad, phrase in (
+            ("square", "*:", "nand", "times reflex"),
+            ("double", "+:", "nor", "plus reflex"),
+            ("increment", ">:", "greater_equal", "plus bind 1"),
+            ("decrement", "<:", "less_equal", "minus bind 1"),
+            ("halve", "-:", "match", "times bind 0.5"),
+        ):
+            self.assertIn(f"  {name} is {phrase}\n", self.body(name))
+            self.assertEqual(self.body(glyph), self.body(name))
+            self.assertIn("No reference body", self.body(dyad))
+            self.assertIn("No reference body", self.body(f"a {glyph} b"))
+        self.assertIn("  increment is plus bind 1\n", self.body("scipy.special.expit"))
+        self.assertNotIn("double is", self.body("numpy.isfinite"))
 
     def test_body_displays_axis_without_rewriting_the_definition(self):
         for axis in ("_1", "0"):

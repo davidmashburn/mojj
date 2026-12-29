@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives sixteen monads a
+The [body table](../src/mojj/_recipes.mojo) gives twenty-one monads a
 reference phrase. Seven describe array structure.
 
 | Word | Reference phrase |
@@ -248,6 +248,24 @@ for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.
 also cover storage details. Itemizing a scalar preserves its old scalar slot,
 and malformed storage follows the native word's behavior. Dyadic calls
 such as `take`, `drop` and `copy` keep their own implementations.
+
+Five more definitions reuse ordinary arithmetic. `reflex` gives the
+same argument to both sides of a dyad. Binding a number on the right
+holds the second argument fixed.
+
+| Word | Reference phrase | With two arguments the glyph means |
+| --- | --- | --- |
+| `square` | `times reflex` | `nand` |
+| `double` | `plus reflex` | `nor` |
+| `increment` | `plus bind 1` | `greater_equal` |
+| `decrement` | `minus bind 1` | `less_equal` |
+| `halve` | `times bind 0.5` | `match` |
+
+The named call keeps its own overflow error. For example, squaring
+an integer that is too large reports overflow in `square`. Writing
+`times reflex` reports overflow in multiplication.
+[Arithmetic tests](../tests/test_arithmetic_bodies.mojo) check both
+diagnostics, Bool promotion and Float64 bits.
 
 The other nine bodies share their phrases with compiler recipes. These are `numpy.isfinite`, `numpy.isneginf`,
 `numpy.isposinf`, `numpy.any`, `numpy.ptp`, `numpy.std`, `numpy.deg2rad`,

@@ -43,17 +43,17 @@ struct _Body(ImplicitlyCopyable):
     """The monad's reference meaning, independent of any reverse substitution."""
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
-    # Structural verbs have a distinct kind shared by their glyph and word.
+    # Ordinary verbs share a distinct kind between their glyph and name.
     # Scientific verbs share kinds, so look them up by spelling instead.
-    var structural: Optional[Kind]
+    var ordinary: Optional[Kind]
 
     def __init__(
         out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
-        structural: Optional[Kind] = None,
+        ordinary: Optional[Kind] = None,
     ):
         self.word = word
         self.phrase = phrase
-        self.structural = structural
+        self.ordinary = ordinary
 
 
 # Negate just the leading extent. A signed iota produces one index per
@@ -102,6 +102,12 @@ comptime _RECIPES = List[_Recipe]([
 
 def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     var result = List[_Body]()
+    # Put increment here so the expit body can use it.
+    result.append(_Body("increment", "plus bind 1", Kind.GREATER_EQUAL))
+    result.append(_Body("decrement", "minus bind 1", Kind.LESS_EQUAL))
+    result.append(_Body("double", "plus reflex", Kind.DOUBLE))
+    result.append(_Body("square", "times reflex", Kind.SQUARE))
+    result.append(_Body("halve", "times bind 0.5", Kind.MATCH_HALVE))
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase))
@@ -412,8 +418,8 @@ def _definition_index(ast: Syntax, index: Int) -> Int:
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):
         comptime entry = _BODIES[i]
-        comptime if entry.structural:
-            if node.kind == entry.structural.value():
+        comptime if entry.ordinary:
+            if node.kind == entry.ordinary.value():
                 return i
         else:
             if name == entry.word:

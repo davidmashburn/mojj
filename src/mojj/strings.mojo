@@ -378,7 +378,7 @@ struct _Verb[
             elif n.kind == Kind.SCIENTIFIC_REDUCTION:
                 comptime if REDUCTIONS[Self.reduction].truth_kind:
                     _validate_truth_input(y)
-            elif _BODIES[Self.definition].structural:
+            elif _BODIES[Self.definition].ordinary:
                 comptime if n.kind == Kind.REVERSE_ROTATE:
                     if not _fits_reverse_indices(y.length()):
                         return Self._generic_monad(y)
@@ -390,7 +390,15 @@ struct _Verb[
             # Only reduction leaves consume the axis. Both arms of ptp
             # therefore see the same axis without rewriting the source.
             comptime axis = Optional[Int](Self.axis) if Self.has_axis else Optional[Int](None)
-            var result = _Verb[body, syntax.root, False, False, axis].monad(y)
+            comptime Body = _Verb[body, syntax.root, False, False, axis]
+            comptime if n.kind in (Kind.SQUARE, Kind.DOUBLE, Kind.GREATER_EQUAL, Kind.LESS_EQUAL):
+                # Keep the name's overflow diagnostic, including the first
+                # failing atom in an array. The written dyad has its own name.
+                try:
+                    return Body.monad(y)
+                except:
+                    return Self._generic_monad(y)
+            var result = Body.monad(y)
             comptime if n.kind == Kind.LAMINATE:
                 # with_shape keeps the formerly active scalar slot after itemizing.
                 if y.is_scalar():
@@ -608,7 +616,7 @@ struct _Verb[
 
     @staticmethod
     def float64_monad(value: Float64) raises -> Float64:
-        comptime if Self.definition >= 0 and Self.current.kind == Kind.SCIENTIFIC_UNARY:
+        comptime if Self.definition >= 0 and Self.Implementation.has_float64_monad():
             return Self.monad(Noun(value)).as_float()
         elif Self.current.role == WordRole.MULTIPLY:
             return Times.float64_dyad(1.0, value)

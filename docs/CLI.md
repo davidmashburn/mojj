@@ -176,6 +176,8 @@ The prompt accepts `:explain --body` with a saved verb or a call.
 It prints the expanded phrase first. For a call, this view describes
 only the outer word with one argument. For example, `# samples` uses
 the body of `tally`, while `counts # samples` uses the dyad `copy`.
+Use `--` before a phrase starting with a minus sign. For example,
+`bin/mojj explain --body -- '-:'` shows the definition of `halve`.
 See [named reference bodies](PRIMITIVE-BASIS.md#named-reference-bodies)
 for the domain and rank rules that stay with each name.
 

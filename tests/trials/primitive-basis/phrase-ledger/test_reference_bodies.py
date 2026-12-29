@@ -22,6 +22,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
+            "increment", "decrement", "square", "double", "halve",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
@@ -43,8 +44,17 @@ class ReferenceBodies(unittest.TestCase):
                          ["numpy_all/M", "numpy_logical_not/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 16)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 30)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 21)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 31)
+
+    def test_arithmetic_expands_only_the_monads(self):
+        self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
+                         ["GREATER_EQUAL/M"])
+        self.assertEqual(self.by_word["increment"]["terminal_leaves"],
+                         ["PLUS/D", "literal/Bool/scalar/1"])
+        self.assertEqual(self.by_word["double"]["terminal_leaves"], ["PLUS/D"])
+        self.assertEqual(self.by_word["square"]["terminal_leaves"], ["TIMES/D"])
+        self.assertIn("DOUBLE/D", self.by_word["numpy.isfinite"]["terminal_leaves"])
 
     def test_tally_depends_on_head_through_take_and_drop(self):
         tally = self.by_word["tally"]
@@ -65,7 +75,9 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
-        self.assertEqual(reverse["TIMES/D"], {"numpy_deg2rad/M", "numpy_rad2deg/M"})
+        self.assertEqual(reverse["TIMES/D"], {
+            "MATCH_HALVE/M", "SQUARE/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
+        })
         for row in self.data["definitions"]:
             self.assertEqual(set(row["terminal_leaves"]),
                              {leaf for leaf, targets in reverse.items() if row["id"] in targets})
