@@ -84,7 +84,7 @@ def _difference_count(ast: Syntax, stages: List[Int]) -> Int:
     return count
 
 
-struct _VectorRegion[source: StringLiteral, node: Int, session: Bool]:
+struct _VectorRegion[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool]:
     # Passing the tree as a type parameter embeds its storage in linker symbols.
     comptime ast = _Syntax[Self.source, Self.session].lowered
     comptime stages = _stages(Self.ast, Self.node)

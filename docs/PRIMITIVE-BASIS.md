@@ -216,6 +216,21 @@ allFinite is numpy.all of finite
 allFinite 1.0 2.0 3.0
 ```
 
+In a Mojo expression, `Expr["numpy.isfinite", optimize=False]` runs
+the same fork as `finite`. The name supplies its own argument rules
+and rank. For example, `numpy.any atop numpy.isfinite` gives a mask
+with the input shape, since the named test has atom rank. With the
+whole fork as its right operand, `atop` instead gives `numpy.any`
+the entire mask and returns one Bool. Keeping the definition separate
+also lets the name fit at the parser's depth limit.
+
+The [recipe table](../src/mojj/_recipes.mojo) supplies the bodies for
+this test and the two signed infinity tests in reference mode. The
+optimized expressions, typed functions and Python prepared evaluator
+still use native classifiers. This removes three dependencies on native
+classification in the reference evaluator. The public vocabulary and
+the count of words that can be replaced inline are unchanged.
+
 The compiler can run the finite test as one classifier and feed it straight
 to the reduction. For example, `numpy.sum of finite` counts finite atoms
 without storing a Bool for each one. The sum of any supported classifier
@@ -289,6 +304,11 @@ original stage order and the expected recipe location. Run it with
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
+| `shape reshape (reverse of ravel)` | `numpy.flip` | Bool, Int64, Float64, all axes |
+| `(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)` | `numpy.sum` | Bool, Int64, flattened |
+| `(numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)` | `numpy.prod` | Bool, Int64, flattened |
+| [`(integerSum prefix) of ravel`](../tests/trials/primitive-basis/scan-reductions.md) | `numpy.cumsum` | Bool, Int64, flattened |
+| [`(integerProduct prefix) of ravel`](../tests/trials/primitive-basis/scan-reductions.md) | `numpy.cumprod` | Bool, Int64, flattened |
 
 The [copy recipe](../tests/trials/primitive-basis/copy-gather.md) turns
 counts into source positions. For counts `2 0 1`, the inclusive sums are

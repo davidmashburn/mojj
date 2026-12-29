@@ -44,9 +44,12 @@ To check an implementation against the written definition, evaluate both
 `jj.Expr["sum of (times reflex)"]` and
 `jj.Expr["sum of (times reflex)", optimize=False]` on the same input.
 The second form skips phrase rewriting and specialized dispatch throughout
-the expression, including nested verbs and bound nouns. Both paths use the
-same parser and primitive implementations. This comparison can expose a
-bad substitution, while an error in a shared primitive needs a separate test.
+the expression, including nested verbs and bound nouns. For
+`numpy.isfinite`, `numpy.isneginf` and `numpy.isposinf`, it executes the
+[defining phrases](PRIMITIVE-BASIS.md#checked-implementations-of-point-free-phrases)
+behind the named words. Both modes share the parser and the remaining
+primitive implementations. An error in a shared primitive still needs
+an independent test.
 
 On Float64 vectors, `sum suffix` computes all suffix sums in one backward pass.
 Each element uses the right-fold result for the suffix that follows it. If the

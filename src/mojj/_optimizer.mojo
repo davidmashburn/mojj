@@ -430,6 +430,8 @@ def _sum_pair_means(y: Noun) -> Noun:
     return Noun(total)
 
 
-struct _Syntax[source: StringLiteral, session: Bool = False]:
+# The same private evaluator accepts a caller's source literal and a
+# static phrase from the definition table. Both are fixed at compile time.
+struct _Syntax[source: StringSlice[ImmStaticOrigin], session: Bool = False]:
     comptime ast = parse(String(Self.source), Self.session)
     comptime lowered = _lower(Self.ast)

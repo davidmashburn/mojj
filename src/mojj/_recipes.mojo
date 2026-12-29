@@ -308,6 +308,18 @@ def _recipe_span(ast: Syntax, outer: List[Int], inner: List[Int]) -> Tuple[Int, 
     return (0, 0)
 
 
+def _predicate_definition(predicate: Int) -> Int:
+    # Only total classifier recipes are executable in this direction.
+    # General recipes may be partial or mutually recursive (any and all).
+    comptime for i in range(len(_RECIPES)):
+        comptime entry = _RECIPES[i]
+        comptime target = predicate_index(scientific_name(String(entry.word)))
+        comptime if entry.call == Kind.MONAD and target >= 0:
+            if predicate == target:
+                return i
+    return -1
+
+
 def _recipe_predicate(index: Int) -> Int:
     """Only total classifiers may feed a fused truth reduction."""
     comptime for i in range(len(_RECIPES)):

@@ -147,10 +147,11 @@ The `*` in `dot` multiplies two inputs just like `times`, but their
 [one-input meanings differ](WORDS.md). On its own, `* _5` gives −1
 and `times _5` gives −5.
 
-The parser builds these expressions directly. The syntax tests compare
-each displayed phrase with that tree, including argument roles and error
-targets. A word like `square` has no entry here. Its integer overflow
-message differs from the one for `times reflex`.
+The parser compiles each displayed phrase once into a template, then
+copies its tree when it sees the word. The syntax tests check argument
+roles, literal types, source positions and error targets. A word like
+`square` has no entry here. Its integer overflow message differs from
+the one for `times reflex`.
 
 ### Find a checked implementation
 
@@ -225,6 +226,12 @@ how a particular input runs.
 Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE-BASIS.md#checked-implementations-of-point-free-phrases)
 describes a substitution for a particular call. It leaves the phrase's
 printed form, rank and meaning with the other argument count intact.
+
+For `numpy.isfinite`, `numpy.isneginf` and `numpy.isposinf`, the recipe
+also shows the body executed by `Expr[..., optimize=False]`. These names
+keep atom rank even though their bodies are forks. Use `--recipe` to
+inspect them, since replacing a name with its body inside `atop` can
+change the result shape.
 
 ### Inspect a mapped sum or mean
 

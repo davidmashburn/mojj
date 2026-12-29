@@ -13,7 +13,7 @@ from ._mapped_numpy_truth import (
 )
 from .numpy_predicates import _validate_predicate_input
 from .numpy_truth import _Truth
-from ._recipes import _RECIPES, _recipe_axis, _recipe_index, _recipe_predicate
+from ._recipes import _RECIPES, _predicate_definition, _recipe_axis, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_index
 from ._vector_region import _VectorRegion
@@ -101,7 +101,7 @@ def _panel_input(y: Noun, cumulative: Bool) -> Bool:
     return True
 
 
-struct _Value[source: StringLiteral, node: Int, session: Bool = False, optimize: Bool = True](NounProvider):
+struct _Value[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = False, optimize: Bool = True](NounProvider):
     @staticmethod
     def value() raises -> Noun:
         comptime ast = (
@@ -191,7 +191,7 @@ struct _VerbAt[index: Int, *candidates: Verb]:
     comptime Type = Self.candidates[Self.index]
 
 
-struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: Bool = True](Verb):
+struct _Verb[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = False, optimize: Bool = True](Verb):
     comptime ast = (_Syntax[Self.source, Self.session].lowered if Self.optimize
                     else _Syntax[Self.source, Self.session].ast)
     comptime current = Self.ast.nodes[Self.node]
@@ -205,6 +205,10 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
     comptime has_axis = Self.current.a != 0 and Self.current.kind.accepts_axis()
     comptime axis = Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0
     comptime predicate = predicate_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
+    comptime definition = (
+        _predicate_definition(Self.predicate)
+        if not Self.optimize and Self.current.kind == Kind.SCIENTIFIC_PREDICATE else -1
+    )
     comptime entropy_dyad = dyad_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_DYAD else 0
     comptime unary_index = UnaryRegistry.index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
     comptime reduction = reduction_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
@@ -351,7 +355,15 @@ struct _Verb[source: StringLiteral, node: Int, session: Bool = False, optimize: 
     def monad(y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
-        comptime if not Self.optimize:
+        comptime if Self.definition >= 0:
+            # Execute the body separately. The named word still supplies its
+            # public ranks, source location, description and dyad diagnostic.
+            comptime body = _RECIPES[Self.definition].phrase
+            comptime syntax = _Syntax[body].ast
+            comptime assert syntax.error == "", syntax.error
+            comptime assert syntax.part == Part.VERB
+            return _Verb[body, syntax.root, False, False].monad(y)
+        elif not Self.optimize:
             return Self._generic_monad(y)
         elif Self.recipe >= 0:
             comptime entry = _RECIPES[Self.recipe]
@@ -615,7 +627,7 @@ struct Expr[source: StringLiteral, optimize: Bool = True]:
     apply/map/reduce are Float64 convenience consumers with checked result rank.
     map_owned/reduce_owned accept a transferred Float64 list.
     Set optimize=False to evaluate the original tree recursively, using the
-    same primitive implementations without phrase lowering or selection.
+    registered bodies of named classifiers without lowering or selection.
     """
     comptime ast = _Syntax[Self.source].ast
 

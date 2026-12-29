@@ -13,11 +13,53 @@ from mojj._syntax import Kind, parse
 from mojj import Expr, Noun, numpy_isfinite, numpy_isinf, numpy_isnan, numpy_isneginf, numpy_isposinf, numpy_logical_not, numpy_signbit, numpy_any, numpy_all, numpy_count_nonzero
 
 
+def check_named[word: StringLiteral, typed: def(Noun) raises thin -> Noun](y: Noun) raises:
+    var expected = typed(y)
+    check(Expr[word].monad(y), expected)
+    check(Expr[word, optimize=False].monad(y), expected)
+    assert_equal(Expr[word, optimize=False].describe(), String(word))
+    comptime assert Expr[word + " axis 0", optimize=False].ast.error != ""
+    var error = String(word).replace(".", "_") + " requires one argument"
+    assert_equal(diagnostic[word, True, True](y), error)
+    assert_equal(diagnostic[word, False, True](y), error)
+
+
 def check_recipes(y: Noun) raises:
     # Recursive execution keeps the point-free recipes independent of lowering.
     check(numpy_isfinite(y), Expr["numpy.isinf nor numpy.isnan", optimize=False].monad(y))
     check(numpy_isneginf(y), Expr["numpy.isinf and numpy.signbit", optimize=False].monad(y))
     check(numpy_isposinf(y), Expr["numpy.isinf and (numpy.logical_not of numpy.signbit)", optimize=False].monad(y))
+    check_named["numpy.isfinite", numpy_isfinite](y)
+    check_named["numpy.isposinf", numpy_isposinf](y)
+    check_named["numpy.isneginf", numpy_isneginf](y)
+
+
+def diagnostic[word: StringLiteral, optimize: Bool, dyadic: Bool](y: Noun) -> String:
+    try:
+        comptime if dyadic:
+            _ = Expr[word, optimize=optimize].dyad(y, y)
+        else:
+            _ = Expr[word, optimize=optimize].monad(y)
+    except error:
+        return String(error)
+    return ""
+
+
+def check_error[word: StringLiteral, typed: def(Noun) raises thin -> Noun](y: Noun) raises:
+    var expected = String()
+    try:
+        _ = typed(y)
+    except error:
+        expected = String(error)
+    assert_true(expected != "", String(word))
+    assert_equal(diagnostic[word, True, False](y), expected, String(word))
+    assert_equal(diagnostic[word, False, False](y), expected, String(word))
+
+
+def check_errors(y: Noun) raises:
+    check_error["numpy.isfinite", numpy_isfinite](y)
+    check_error["numpy.isposinf", numpy_isposinf](y)
+    check_error["numpy.isneginf", numpy_isneginf](y)
 
 
 def check_signed(y: Noun, positive: Noun, negative: Noun) raises:
@@ -131,6 +173,12 @@ def main() raises:
     positive.bool_values[4] = True
     negative.bool_values[5] = True
     check_signed(a, positive, negative)
+    # A named predicate has atom rank even when its definition is a whole-noun fork.
+    # Inlining that fork into atop would reduce the entire mask to one scalar.
+    check(Expr["numpy.any atop numpy.isfinite"].monad(a), numpy_isfinite(a))
+    check(Expr["numpy.any atop numpy.isfinite", optimize=False].monad(a), numpy_isfinite(a))
+    check(Expr["numpy.any atop (numpy.isinf nor numpy.isnan)"].monad(a), Noun(True))
+    check(Expr["numpy.any atop (numpy.isinf nor numpy.isnan)", optimize=False].monad(a), Noun(True))
     for i in range(len(words)):
         assert_equal(bitcast[DType.uint64](a.float_values[i]), words[i])
     # Contiguous and non-contiguous axes exercise the shared consumer and fallback.
@@ -165,23 +213,31 @@ def main() raises:
     var empty = Noun(List[Bool]()).with_shape([3, 0, 4])
     check(numpy_isnan(empty), empty)
     empty._dimensions[0] = -1
+    check_errors(empty)
     with assert_raises(contains="nonnegative"):
         _ = numpy_isfinite(empty)
     var invalid = Noun(True)
     invalid.float_values.append(2.)
+    check_errors(invalid)
     with assert_raises(contains="malformed Bool noun storage"):
         _ = numpy_signbit(invalid)
     with assert_raises(contains="malformed Bool noun storage"):
         _ = numpy_logical_not(invalid)
+    var invalid_int = Noun(1)
+    invalid_int.bool_values.append(True)
+    check_errors(invalid_int)
     a.rank = 4
+    check_errors(a)
     with assert_raises(contains="malformed Float64 noun shape"):
         _ = numpy_isinf(a)
     with assert_raises(contains="malformed Float64 noun shape"):
         _ = numpy_logical_not(a)
     var rank65 = Noun(-1).with_shape(List[Int](length=65, fill=1))
+    check_errors(rank65)
     with assert_raises(contains="at most 64 dimensions"):
         _ = numpy_signbit(rank65)
     var oversized = Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1])
+    check_errors(oversized)
     with assert_raises(contains="shape byte count overflows"):
         _ = numpy_isnan(oversized)
     with assert_raises(contains="shape byte count overflows"):

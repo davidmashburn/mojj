@@ -179,6 +179,39 @@ def check_prefixes() raises:
     comptime assert len(_Syntax[tree].lowered.nodes) <= 4 * len(raw.nodes)
 
 
+def check_classifier[word: StringLiteral, definition: Int]():
+    comptime ast = jj.Expr[word].ast
+    comptime assert ast.error == ""
+    comptime assert len(ast.nodes) == 2 and ast.nodes[ast.root].depth == 0
+    comptime assert ast.nodes[ast.root].kind == Kind.SCIENTIFIC_PREDICATE
+    comptime assert _Verb[word, ast.root].definition == -1
+    comptime assert _Verb[word, ast.root, False, False].definition == definition
+    comptime assert _Verb[word, ast.root, False, False].recipe == -1
+
+
+def check_predicate_bodies(y: jj.Noun) raises:
+    check_classifier["numpy.isfinite", 0]()
+    comptime assert jj.Expr["numpy_isfinite"].ast.error != ""
+    check_classifier["numpy.isneginf", 1]()
+    check_classifier["numpy.isposinf", 2]()
+    check_classifier["numpy.isinf", -1]()
+    check_classifier["numpy.isnan", -1]()
+    check_classifier["numpy.signbit", -1]()
+    check_classifier["numpy.logical_not", -1]()
+    # The public node can occupy the last level even though its definition
+    # is a fork. Its implementation has a separate depth budget.
+    comptime four = "right of (right of (right of (right of ("
+    comptime deep = four + four + four + four + "numpy.isfinite" + "))))))))))))))))"
+    comptime ast = jj.Expr[deep].ast
+    comptime assert ast.error == "" and ast.nodes[ast.root].depth == 16
+    compare[deep](y)
+    var env = Session()
+    env.assign("data", y.copy())
+    compare_session["numpy.isfinite data"](env)
+    compare_session["numpy.isneginf data"](env)
+    compare_session["numpy.isposinf data"](env)
+
+
 def check_lookup():
     comptime assert len(_RECIPES) == 20
     # Check the cheap lookup key against the complete parser for every
@@ -609,6 +642,7 @@ def main() raises:
         values.append(bitcast[DType.float64](bits))
     values.extend([-710., -1., 1., 710.])
     var data = jj.Noun(values^)
+    check_predicate_bodies(data)
     check_integer_recipes()
     check_flip_all(data)
     check_range(data)
