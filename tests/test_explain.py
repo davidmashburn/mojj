@@ -48,7 +48,7 @@ class ExplainTest(unittest.TestCase):
         ):
             self.assertIn(f"  {name} is {phrase}\n", self.body(name))
             self.assertEqual(self.body(glyph), self.body(name))
-            if dyad in ("less_equal", "match"):
+            if dyad == "match":
                 self.assertIn("No reference body", self.body(dyad))
             else:
                 self.assertIn(f"  {dyad} is ", self.body(dyad))
@@ -60,6 +60,8 @@ class ExplainTest(unittest.TestCase):
             "  nand is (less bind 1) of and\n"
             "  or is nand bind (less bind 1)\n"
             "  nor is (less bind 1) of or\n"
+            "  unequal is (less bind 1) of equal\n"
+            "  numpy.isnan is unequal reflex\n"
             "  numpy.isfinite is numpy.isinf nor numpy.isnan\n"
             "  Boolean words check each pair of atoms first. On bits, less bind 1 means not.\n"
             "  No input was evaluated.\n"
@@ -67,9 +69,8 @@ class ExplainTest(unittest.TestCase):
 
     def test_body_shows_the_dyad_for_calls_and_binary_names(self):
         for name, alias, phrase in (
-            ("unequal", "~:", "complement of equal"),
+            ("unequal", "~:", "(less bind 1) of equal"),
             ("greater", ">", "less reflex"),
-            ("greater_equal", ">:", "less_equal reflex"),
             ("numpy.maximum", "numpy.maximum",
              "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
         ):
@@ -79,6 +80,15 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(f"missing {alias} values"), expected)
         self.assertIn("No reference body", self.body("greater values"))
         self.assertIn("No reference body", self.body("unequal values"))
+
+    def test_inclusive_comparisons_share_the_same_fork(self):
+        inclusive = self.body("less_equal")
+        self.assertEqual(self.body("x <: y"), inclusive)
+        self.assertIn("  less_equal is less or equal\n", inclusive)
+        self.assertIn("  or is nand bind (less bind 1)\n", inclusive)
+        reflected = inclusive.replace("  Boolean words", "  greater_equal is less_equal reflex\n  Boolean words")
+        self.assertEqual(self.body("greater_equal"), reflected)
+        self.assertEqual(self.body("x >: y"), reflected)
 
     def test_gate_definitions_share_comparison_and_one(self):
         lines = ["Reference definitions for two arguments"]
@@ -104,7 +114,8 @@ class ExplainTest(unittest.TestCase):
                 "  No input was evaluated.\n"
             ))
         self.assertNotIn("axis", self.body("numpy.std"))
-        self.assertEqual(self.body("numpy.any").count(" is "), 1)
+        self.assertIn("  numpy.logical_not is equal bind 0\n", self.body("numpy.any"))
+        self.assertEqual(self.body("numpy.any").count(" is "), 2)
 
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
         for phrase in ("take", "drop", "copy", "filter", "x # y", "x ,: y", "x {. y", "x |. y",

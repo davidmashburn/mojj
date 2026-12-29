@@ -374,7 +374,9 @@ struct _Verb[
             comptime assert not syntax.nodes[syntax.root].bad_monad
             comptime assert _ordered_body(syntax, Self.definition), "forward reference in definition"
             # Preserve each word's input domain and order of diagnostics.
-            comptime if n.kind == Kind.SCIENTIFIC_UNARY:
+            comptime if n.kind == Kind.SCIENTIFIC_PREDICATE:
+                _validate_predicate_input(y)
+            elif n.kind == Kind.SCIENTIFIC_UNARY:
                 UnaryRegistry.words[Self.unary_index].validate_input(y)
             elif n.kind == Kind.SCIENTIFIC_REDUCTION:
                 comptime if REDUCTIONS[Self.reduction].truth_kind:

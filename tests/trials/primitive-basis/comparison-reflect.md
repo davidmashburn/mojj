@@ -17,6 +17,14 @@ either body. Keep each public Kind and its aliases, including `<:`,
 increment and decrement monads, including checked integer overflow,
 Float64 behavior and empty result dtypes.
 
+The [executable reference bodies](phrase-ledger/outputs/reference-bodies.md)
+go one step further. `less_equal` tests `less or equal`. Both tests
+fail on unordered inputs, while flipping the result of `equal` gives
+`unequal` even for NaNs. Applying that last test to the same argument
+twice yields `numpy.isnan`. Binding zero to equality gives
+`numpy.logical_not`. The last five blocks of the trial exercise these
+constructions at the tolerance boundary and on an unordered input.
+
 ## Direct-call proof and limits
 
 The domain is well-formed dense Bool, Int and Float64 nouns and the ordinary
@@ -105,7 +113,7 @@ targets.
 
 ## Reproduce
 
-The focused CLI check matched 14 displays across six blocks. The typed
+The original six reflection blocks compare 14 displays. The typed
 replay crossed 56 nouns in both argument positions and observed 2,836
 exact successes and 300 matching rejection cases per pair. It also checked
 the asymmetric error text, empty insertion, rank, AD and prepared controls.

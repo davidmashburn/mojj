@@ -22,9 +22,9 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
-            "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
+            "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve",
-            "and", "nand", "or", "nor", "unequal", "greater", "greater_equal", "numpy.maximum",
+            "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
@@ -43,11 +43,11 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_any_stops_at_unselected_all_and_axis_policy_is_explicit(self):
         self.assertEqual(self.by_word["numpy.any"]["terminal_leaves"],
-                         ["numpy_all/M", "numpy_logical_not/M"])
+                         ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 33)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 39)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 36)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 35)
 
     def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
@@ -57,9 +57,9 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["double"]["terminal_leaves"], ["PLUS/D"])
         self.assertEqual(self.by_word["square"]["terminal_leaves"], ["TIMES/D"])
         finite = self.by_word["numpy.isfinite"]
-        self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D"])
+        self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D", "numpy_isnan/M"])
         self.assertEqual(finite["terminal_leaves"],
-                         ["LESS/D", "literal/Bool/scalar/1", "numpy_isinf/M", "numpy_isnan/M"])
+                         ["EQUAL/D", "LESS/D", "literal/Bool/scalar/1", "numpy_isinf/M"])
 
     def test_paired_gates_expand_in_dependency_order(self):
         self.assertEqual(
@@ -69,17 +69,25 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_two_argument_definitions(self):
         bits = ["LESS/D", "literal/Bool/scalar/1"]
+        comparisons = ["EQUAL/D", *bits]
         expected = {
             "and": bits, "nand": bits, "or": bits, "nor": bits,
-            "unequal": ["COMPLEMENT/M", "EQUAL/D"],
+            "unequal": comparisons, "less_equal": comparisons,
             "greater": ["LESS/D"],
-            "greater_equal": ["LESS_EQUAL/D"],
+            "greater_equal": comparisons,
             "numpy.maximum": ["numpy_minimum/D", "numpy_negative/M"],
         }
         self.assertEqual(
             {word: row["terminal_leaves"] for word, row in self.by_word.items()
              if row["valence"] == "D"}, expected)
         self.assertEqual(self.by_word["greater_equal"]["id"], "GREATER_EQUAL/D")
+
+    def test_masks_share_equality_and_order(self):
+        self.assertEqual(self.by_word["numpy.isnan"]["reference_dependencies"], ["UNEQUAL/D"])
+        self.assertEqual(self.by_word["numpy.logical_not"]["terminal_leaves"],
+                         ["EQUAL/D", "literal/Bool/scalar/0"])
+        self.assertEqual(self.by_word["greater_equal"]["reference_dependencies"], ["LESS_EQUAL/D"])
+        self.assertEqual(self.by_word["less_equal"]["reference_dependencies"], ["OR/D"])
 
     def test_selection_tables_preserve_type_and_order(self):
         sign = self.by_word["numpy.sign"]["terminal_leaves"]

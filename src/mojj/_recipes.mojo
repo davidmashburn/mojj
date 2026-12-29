@@ -119,9 +119,12 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("nand", "(less bind 1) of and", Kind.SQUARE, call=Kind.DYAD))
     result.append(_Body("or", "nand bind (less bind 1)", Kind.OR, call=Kind.DYAD))
     result.append(_Body("nor", "(less bind 1) of or", Kind.DOUBLE, call=Kind.DYAD))
-    result.append(_Body("unequal", "complement of equal", Kind.UNEQUAL, call=Kind.DYAD))
+    result.append(_Body("unequal", "(less bind 1) of equal", Kind.UNEQUAL, call=Kind.DYAD))
+    result.append(_Body("less_equal", "less or equal", Kind.LESS_EQUAL, call=Kind.DYAD))
     result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
     result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
+    result.append(_Body("numpy.isnan", "unequal reflex"))
+    result.append(_Body("numpy.logical_not", "equal bind 0"))
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))

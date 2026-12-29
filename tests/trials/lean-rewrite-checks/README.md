@@ -244,6 +244,13 @@ apply to the 128-bit loop and the high-bit test.
 
 ## Binary64 classification
 
+[ComparisonBodies](ComparisonBodies.lean) derives inclusive order,
+inequality, NaN and zero tests for Bool, integers and binary64. The model
+uses a symmetric relative tolerance with an arbitrary nonnegative bound.
+It does not verify the rounding of the tolerance product or exception
+flags. The [native probe](../primitive-basis/predicate-status/check.mojo)
+observes flags separately.
+
 [PairedGates](PairedGates.lean) derives AND, NAND, OR and NOR from
 less-than and one. The proof lifts each truth table over an ordered list
 of pairs and preserves the first conversion error. It assumes the same

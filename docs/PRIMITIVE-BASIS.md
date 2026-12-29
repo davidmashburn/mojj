@@ -226,8 +226,8 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives twenty-five monads and
-eight dyads a reference phrase. Seven monads describe array structure.
+The [body table](../src/mojj/_recipes.mojo) gives twenty-seven monads and
+nine dyads a reference phrase. Seven monads describe array structure.
 
 | Word | Reference phrase |
 | --- | --- |
@@ -300,14 +300,25 @@ Its glyph `+:` would mean `double` with one argument.
 | `nand` | `(less bind 1) of and` |
 | `or` | `nand bind (less bind 1)` |
 | `nor` | `(less bind 1) of or` |
-| `unequal` | `complement of equal` |
+| `unequal` | `(less bind 1) of equal` |
+| `less_equal` | `less or equal` |
 | `greater` | `less reflex` |
 | `greater_equal` | `less_equal reflex` |
 | `numpy.maximum` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` |
 
-With two arguments, `reflex` swaps the operands. This keeps unordered
-comparisons false even when an operand is NaN. If the shapes disagree,
-the named comparison reports the lengths in their original order.
+Read `less or equal` as two tests on the same inputs. If either input
+is NaN, neither test succeeds. With two arguments, `reflex` swaps
+the operands. If the shapes disagree, the named comparison reports the
+lengths in their original order.
+
+The same comparisons define two masks. `numpy.isnan` is `unequal reflex`
+because only NaNs differ from themselves. `numpy.logical_not` is
+`equal bind 0` because the relative tolerance cannot turn a nonzero
+number into zero. The [scalar proof](../tests/trials/lean-rewrite-checks/ComparisonBodies.lean)
+allows any nonnegative lower bound for that tolerance test.
+[Native checks](../tests/trials/primitive-basis/predicate-status/check.mojo)
+also cover signaling NaNs and the smallest subnormal. These comparisons
+check the bits before doing arithmetic that could raise a floating-point flag.
 
 The four gates start with a pair of bits. On bits, `less bind 1`
 flips its input. AND asks whether the flipped left bit is less than

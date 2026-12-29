@@ -36,7 +36,7 @@ def check_definitions():
             comptime assert Ref.dyadic_definition == i
             comptime assert Native.dyadic_definition == -1
     # The middle call is nor, even though the same glyph can mean double.
-    comptime fork = parse("numpy.isinf +: numpy.isnan")
+    comptime fork = parse("numpy.isinf +: numpy.signbit")
     comptime nor_word = parse("nor")
     comptime nor_id = _definition_index(nor_word, nor_word.root, Kind.DYAD)
     comptime assert not _ordered_body(fork, nor_id)
@@ -73,7 +73,20 @@ def selection_words(y: jj.Noun) raises:
     named["scipy.special.softplus"](y, jj.scipy_special_softplus(y))
 
 
+def classifiers(y: jj.Noun) raises:
+    named["numpy.isnan"](y, jj.numpy_isnan(y))
+    named["numpy.logical_not"](y, jj.numpy_logical_not(y))
+    named["numpy.isfinite"](y, jj.numpy_isfinite(y))
+
+
+def classifier_errors(y: jj.Noun, contains: String) raises:
+    error["numpy.isnan"](y, contains)
+    error["numpy.logical_not"](y, contains)
+    error["numpy.isfinite"](y, contains)
+
+
 def float_words(y: jj.Noun) raises:
+    classifiers(y)
     selection_words(y)
     named["numpy.std"](y, jj.numpy_std(y))
     named["numpy.any"](y, jj.numpy_any(y))
@@ -124,6 +137,7 @@ def check_values() raises:
         jj.Noun(List[Bool]([False, True, False, False])).with_shape([2, 2]),
         jj.Noun(List[Int]()), jj.Noun(List[Bool]()).with_shape([2, 0, 3]),
     ]:
+        classifiers(y)
         named["numpy.any"](y, jj.numpy_any(y))
         float_errors(y, "Float64")
         named["numpy.imag"](y, jj.numpy_imag(y))
@@ -188,15 +202,19 @@ def check_errors() raises:
     var shape = jj.Noun(List[Float64]([1., 2.])).with_shape([1, 2])
     shape._dimensions[1] = 3
     for malformed in [rank^, storage^, shape^]:
+        classifier_errors(malformed, "malformed")
         float_errors(malformed, "malformed")
         error["numpy.any"](malformed, "malformed")
         error["numpy.sign"](malformed, "malformed")
         error["numpy.imag"](malformed, "malformed")
     var bad_bool = jj.Noun(False)
     bad_bool.int_values.append(1)
+    classifier_errors(bad_bool, "malformed Bool noun storage")
     error["numpy.sign"](bad_bool, "malformed Bool noun storage")
     error["numpy.imag"](bad_bool, "malformed Bool noun storage")
     var y = jj.Noun(1.)
+    error["numpy.isnan", True](y, "one argument")
+    error["numpy.logical_not", True](y, "one argument")
     error["numpy.sign", True](y, "one argument")
     error["numpy.angle", True](y, "one argument")
     error["numpy.imag", True](y, "one argument")
@@ -210,7 +228,11 @@ def check_errors() raises:
 
 
 def check_layout_limits() raises:
-    # Empty shapes need no data. Only truth imposes a NumPy byte-width limit.
+    # NumPy truth and predicate kernels impose byte limits even without data.
+    var dims = List[Int](length=65, fill=1)
+    dims[0] = 0
+    var high = jj.Noun(List[Bool]()).with_shape(dims)
+    classifier_errors(high, "at most 64 dimensions")
     var empty = jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX, 1])
     named["numpy.std axis _1"](empty, jj.numpy_std(empty, -1))
     named["numpy.ptp axis _1"](empty, jj.numpy_ptp(empty, -1))
@@ -221,10 +243,12 @@ def check_layout_limits() raises:
     named["scipy.special.expit"](empty, jj.scipy_special_expit(empty))
     named["numpy.deg2rad"](empty, jj.numpy_deg2rad(empty))
     named["numpy.rad2deg"](empty, jj.numpy_rad2deg(empty))
+    classifier_errors(empty, "numpy predicate input shape byte count overflows")
     error["numpy.any"](empty, "numpy truth input shape byte count overflows")
     empty.int_values.append(1)
     error["numpy.any"](empty, "malformed Float64 noun storage")
     var wide = jj.Noun(List[Bool]()).with_shape([0, Int.MAX // 8 + 1, 1])
+    classifiers(wide)
     named["numpy.any axis _1"](wide, jj.numpy_any(wide, -1))
 
 
@@ -238,6 +262,8 @@ def check_nested_and_session() raises:
         env.assign("samples", samples.copy())
         compare_session["numpy.std samples"](env)
         compare_session["numpy.ptp samples"](env)
+        compare_session["numpy.isnan samples"](env)
+        compare_session["numpy.logical_not samples"](env)
         compare_session["numpy.any samples"](env)
         compare_session["scipy.special.expit samples"](env)
         compare_session["numpy.deg2rad samples"](env)

@@ -28,3 +28,28 @@ source is 2 0 3 reshape 0.0
 source is 0 3 reshape 0
 source (ge_via_le rank 1) source
 source (greater_equal rank 1) source
+
+inclusive is less or equal
+different is (less bind 1) of equal
+unordered is 0.0 numpy.divide 0.0
+boundary is _0.0 0.0 0.99999999999997 1.00000000000006 append unordered
+
+source is boundary
+source inclusive 1.0
+source less_equal 1.0
+
+source is boundary
+1.0 (inclusive reflex) source
+1.0 greater_equal source
+
+source is boundary
+source different 1.0
+source unequal 1.0
+
+source is boundary
+(different reflex) source
+numpy.isnan source
+
+source is boundary
+(equal bind 0) source
+numpy.logical_not source

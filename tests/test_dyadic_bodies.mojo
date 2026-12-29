@@ -7,7 +7,7 @@ from std.testing import assert_equal, assert_true
 
 import mojj as jj
 from mojj._verb_base import Verb, WHOLE_NOUN_RANK
-from mojj.predicates import And, Greater, GreaterEqual, Nand, Nor, Or, Unequal
+from mojj.predicates import And, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
 from mojj.strings import _Verb
 from mojj.verbs import Doubled, Squared
 
@@ -55,6 +55,7 @@ def booleans(x: jj.Noun, y: jj.Noun) raises:
 
 def comparisons(x: jj.Noun, y: jj.Noun) raises:
     check["unequal", Unequal](x, y)
+    check["less_equal", LessEqual](x, y)
     check["greater", Greater](x, y)
     check["greater_equal", GreaterEqual](x, y)
 
@@ -197,7 +198,11 @@ def check_comparisons() raises:
     named["unequal"](x, y, jj.Noun(List[Bool]([False, True, False, True, False, True])).with_shape([2, 3]))
     named["greater"](x, y, jj.Noun(List[Bool]([False, True, False, False, False, False])).with_shape([2, 3]))
     named["greater_equal"](x, y, jj.Noun(List[Bool]([True, True, True, False, True, False])).with_shape([2, 3]))
+    named["less_equal"](x, y, jj.Noun(List[Bool]([True, False, True, False, True, True])).with_shape([2, 3]))
+    named["less_equal"](jj.Noun(nan), jj.Noun(0.), jj.Noun(False))
     named["greater_equal"](jj.Noun(0.), jj.Noun(nan), jj.Noun(False))
+    var empty = jj.Noun(List[Int]())
+    same_storage(jj.Expr["less_equal insert", optimize=False].monad(empty), jj.Noun(True))
     named["unequal"](jj.Noun(large), jj.Noun(large + 1), jj.Noun(True))
 
 
@@ -256,6 +261,7 @@ def check_diagnostics() raises:
     failure["nand", Nand](short, bits, agreement)
     failure["nor", Nor](short, bits, agreement)
     failure["unequal", Unequal](short, bits, agreement)
+    failure["less_equal", LessEqual](short, bits, agreement)
     failure["greater", Greater](short, bits, agreement)
     failure["greater_equal", GreaterEqual](short, bits, agreement)
 
@@ -284,12 +290,15 @@ def check_aliases_and_valence() raises:
     check["+:", Doubled](x, y)
     check["~:", Unequal](x, y)
     check[">", Greater](x, y)
+    check["<:", LessEqual](x, y)
     check[">:", GreaterEqual](x, y)
     # The same glyph still has its original numeric monad.
     var numeric = jj.Noun(List[Int]([-2, 0, 3]))
     same_storage(jj.Expr["*:", optimize=False].monad(numeric), Squared.monad(numeric))
     same_storage(jj.Expr["+:", optimize=False].monad(numeric), Doubled.monad(numeric))
     same_storage(jj.Expr[">:", optimize=False].monad(numeric), GreaterEqual.monad(numeric))
+    same_storage(jj.Expr["<:", optimize=False].monad(numeric), LessEqual.monad(numeric))
+    assert_equal(diagnostic["less_equal", False, True](x, y), "'less_equal' takes two arguments")
     assert_equal(diagnostic["nand", False, True](x, y), "'nand' takes two arguments")
     assert_equal(diagnostic["nor", False, True](x, y), "'nor' takes two arguments")
     assert_equal(diagnostic["greater_equal", False, True](x, y), "'greater_equal' takes two arguments")

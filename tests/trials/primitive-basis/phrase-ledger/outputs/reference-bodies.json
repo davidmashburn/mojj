@@ -1,8 +1,8 @@
 {
   "counts": {
-    "reference_bodies": 33,
+    "reference_bodies": 36,
     "distinct_body_leaves": 47,
-    "terminal_leaves": 39
+    "terminal_leaves": 35
   },
   "definitions": [
     {
@@ -195,26 +195,52 @@
       "word": "unequal",
       "valence": "D",
       "body_index": 9,
-      "phrase": "complement of equal",
+      "phrase": "(less bind 1) of equal",
       "forwards_axis": false,
       "paired_bits": false,
       "body_leaves": [
-        "COMPLEMENT/M",
-        "EQUAL/D"
+        "EQUAL/D",
+        "LESS/D",
+        "literal/Bool/scalar/1"
       ],
       "reference_dependencies": [],
       "terminal_leaves": [
-        "COMPLEMENT/M",
-        "EQUAL/D"
+        "EQUAL/D",
+        "LESS/D",
+        "literal/Bool/scalar/1"
       ],
-      "body_leaf_count": 2,
-      "terminal_leaf_count": 2
+      "body_leaf_count": 3,
+      "terminal_leaf_count": 3
+    },
+    {
+      "id": "LESS_EQUAL/D",
+      "word": "less_equal",
+      "valence": "D",
+      "body_index": 10,
+      "phrase": "less or equal",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [
+        "EQUAL/D",
+        "LESS/D",
+        "OR/D"
+      ],
+      "reference_dependencies": [
+        "OR/D"
+      ],
+      "terminal_leaves": [
+        "EQUAL/D",
+        "LESS/D",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 3,
+      "terminal_leaf_count": 3
     },
     {
       "id": "GREATER/D",
       "word": "greater",
       "valence": "D",
-      "body_index": 10,
+      "body_index": 11,
       "phrase": "less reflex",
       "forwards_axis": false,
       "paired_bits": false,
@@ -232,25 +258,71 @@
       "id": "GREATER_EQUAL/D",
       "word": "greater_equal",
       "valence": "D",
-      "body_index": 11,
+      "body_index": 12,
       "phrase": "less_equal reflex",
       "forwards_axis": false,
       "paired_bits": false,
       "body_leaves": [
         "LESS_EQUAL/D"
       ],
-      "reference_dependencies": [],
-      "terminal_leaves": [
+      "reference_dependencies": [
         "LESS_EQUAL/D"
       ],
+      "terminal_leaves": [
+        "EQUAL/D",
+        "LESS/D",
+        "literal/Bool/scalar/1"
+      ],
       "body_leaf_count": 1,
-      "terminal_leaf_count": 1
+      "terminal_leaf_count": 3
+    },
+    {
+      "id": "numpy_isnan/M",
+      "word": "numpy.isnan",
+      "valence": "M",
+      "body_index": 13,
+      "phrase": "unequal reflex",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [
+        "UNEQUAL/D"
+      ],
+      "reference_dependencies": [
+        "UNEQUAL/D"
+      ],
+      "terminal_leaves": [
+        "EQUAL/D",
+        "LESS/D",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 1,
+      "terminal_leaf_count": 3
+    },
+    {
+      "id": "numpy_logical_not/M",
+      "word": "numpy.logical_not",
+      "valence": "M",
+      "body_index": 14,
+      "phrase": "equal bind 0",
+      "forwards_axis": false,
+      "paired_bits": false,
+      "body_leaves": [
+        "EQUAL/D",
+        "literal/Bool/scalar/0"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "EQUAL/D",
+        "literal/Bool/scalar/0"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
     },
     {
       "id": "numpy_isfinite/M",
       "word": "numpy.isfinite",
       "valence": "M",
-      "body_index": 12,
+      "body_index": 15,
       "phrase": "numpy.isinf nor numpy.isnan",
       "forwards_axis": false,
       "paired_bits": false,
@@ -260,13 +332,14 @@
         "numpy_isnan/M"
       ],
       "reference_dependencies": [
-        "DOUBLE/D"
+        "DOUBLE/D",
+        "numpy_isnan/M"
       ],
       "terminal_leaves": [
+        "EQUAL/D",
         "LESS/D",
         "literal/Bool/scalar/1",
-        "numpy_isinf/M",
-        "numpy_isnan/M"
+        "numpy_isinf/M"
       ],
       "body_leaf_count": 3,
       "terminal_leaf_count": 4
@@ -275,7 +348,7 @@
       "id": "numpy_isneginf/M",
       "word": "numpy.isneginf",
       "valence": "M",
-      "body_index": 13,
+      "body_index": 16,
       "phrase": "numpy.isinf and numpy.signbit",
       "forwards_axis": false,
       "paired_bits": false,
@@ -300,7 +373,7 @@
       "id": "numpy_isposinf/M",
       "word": "numpy.isposinf",
       "valence": "M",
-      "body_index": 14,
+      "body_index": 17,
       "phrase": "numpy.isinf and (numpy.logical_not of numpy.signbit)",
       "forwards_axis": false,
       "paired_bits": false,
@@ -311,23 +384,25 @@
         "numpy_signbit/M"
       ],
       "reference_dependencies": [
-        "AND/D"
+        "AND/D",
+        "numpy_logical_not/M"
       ],
       "terminal_leaves": [
+        "EQUAL/D",
         "LESS/D",
+        "literal/Bool/scalar/0",
         "literal/Bool/scalar/1",
         "numpy_isinf/M",
-        "numpy_logical_not/M",
         "numpy_signbit/M"
       ],
       "body_leaf_count": 4,
-      "terminal_leaf_count": 5
+      "terminal_leaf_count": 6
     },
     {
       "id": "scipy_special_expit/M",
       "word": "scipy.special.expit",
       "valence": "M",
-      "body_index": 15,
+      "body_index": 18,
       "phrase": "numpy.reciprocal of increment of numpy.exp of numpy.negative",
       "forwards_axis": false,
       "paired_bits": false,
@@ -354,7 +429,7 @@
       "id": "NUMPY_STD/M",
       "word": "numpy.std",
       "valence": "M",
-      "body_index": 16,
+      "body_index": 19,
       "phrase": "numpy.sqrt of numpy.var",
       "forwards_axis": true,
       "paired_bits": false,
@@ -374,7 +449,7 @@
       "id": "numpy_any/M",
       "word": "numpy.any",
       "valence": "M",
-      "body_index": 17,
+      "body_index": 20,
       "phrase": "numpy.logical_not of numpy.all of numpy.logical_not",
       "forwards_axis": true,
       "paired_bits": false,
@@ -382,19 +457,22 @@
         "numpy_all/M",
         "numpy_logical_not/M"
       ],
-      "reference_dependencies": [],
-      "terminal_leaves": [
-        "numpy_all/M",
+      "reference_dependencies": [
         "numpy_logical_not/M"
       ],
+      "terminal_leaves": [
+        "EQUAL/D",
+        "literal/Bool/scalar/0",
+        "numpy_all/M"
+      ],
       "body_leaf_count": 2,
-      "terminal_leaf_count": 2
+      "terminal_leaf_count": 3
     },
     {
       "id": "numpy_ptp/M",
       "word": "numpy.ptp",
       "valence": "M",
-      "body_index": 18,
+      "body_index": 21,
       "phrase": "numpy.max minus numpy.min",
       "forwards_axis": true,
       "paired_bits": false,
@@ -416,7 +494,7 @@
       "id": "numpy_maximum/D",
       "word": "numpy.maximum",
       "valence": "D",
-      "body_index": 19,
+      "body_index": 22,
       "phrase": "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))",
       "forwards_axis": false,
       "paired_bits": false,
@@ -436,7 +514,7 @@
       "id": "numpy_deg2rad/M",
       "word": "numpy.deg2rad",
       "valence": "M",
-      "body_index": 20,
+      "body_index": 23,
       "phrase": "times bind 0.017453292519943295",
       "forwards_axis": false,
       "paired_bits": false,
@@ -456,7 +534,7 @@
       "id": "numpy_rad2deg/M",
       "word": "numpy.rad2deg",
       "valence": "M",
-      "body_index": 21,
+      "body_index": 24,
       "phrase": "times bind 57.29577951308232",
       "forwards_axis": false,
       "paired_bits": false,
@@ -476,7 +554,7 @@
       "id": "DROP/M",
       "word": "behead",
       "valence": "M",
-      "body_index": 22,
+      "body_index": 25,
       "phrase": "1 bind drop",
       "forwards_axis": false,
       "paired_bits": false,
@@ -496,7 +574,7 @@
       "id": "CURTAIL/M",
       "word": "curtail",
       "valence": "M",
-      "body_index": 23,
+      "body_index": 26,
       "phrase": "_1 bind drop",
       "forwards_axis": false,
       "paired_bits": false,
@@ -516,7 +594,7 @@
       "id": "HEAD/M",
       "word": "head",
       "valence": "M",
-      "body_index": 24,
+      "body_index": 27,
       "phrase": "(behead of shape) reshape (ravel of (1 bind take))",
       "forwards_axis": false,
       "paired_bits": false,
@@ -546,7 +624,7 @@
       "id": "TAIL/M",
       "word": "tail",
       "valence": "M",
-      "body_index": 25,
+      "body_index": 28,
       "phrase": "(behead of shape) reshape (ravel of (_1 bind take))",
       "forwards_axis": false,
       "paired_bits": false,
@@ -577,7 +655,7 @@
       "id": "TALLY/M",
       "word": "tally",
       "valence": "M",
-      "body_index": 26,
+      "body_index": 29,
       "phrase": "head of (append bind 1) of shape",
       "forwards_axis": false,
       "paired_bits": false,
@@ -606,7 +684,7 @@
       "id": "LAMINATE/M",
       "word": "laminate",
       "valence": "M",
-      "body_index": 27,
+      "body_index": 30,
       "phrase": "((1 bind append) of shape) reshape ravel",
       "forwards_axis": false,
       "paired_bits": false,
@@ -632,7 +710,7 @@
       "id": "REVERSE_ROTATE/M",
       "word": "reverse",
       "valence": "M",
-      "body_index": 28,
+      "body_index": 31,
       "phrase": "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)",
       "forwards_axis": false,
       "paired_bits": false,
@@ -670,7 +748,7 @@
       "id": "numpy_sign/M",
       "word": "numpy.sign",
       "valence": "M",
-      "body_index": 29,
+      "body_index": 32,
       "phrase": "((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0",
       "forwards_axis": false,
       "paired_bits": false,
@@ -686,9 +764,12 @@
         "numpy_signbit/M"
       ],
       "reference_dependencies": [
-        "OR/D"
+        "OR/D",
+        "numpy_isnan/M",
+        "numpy_logical_not/M"
       ],
       "terminal_leaves": [
+        "EQUAL/D",
         "GATHER/D",
         "LESS/D",
         "RAVEL_APPEND/D",
@@ -696,18 +777,16 @@
         "literal/Bool/scalar/1",
         "literal/Int64/vector[2]/1,-1",
         "modifier/RANK/M",
-        "numpy_isnan/M",
-        "numpy_logical_not/M",
         "numpy_signbit/M"
       ],
       "body_leaf_count": 9,
-      "terminal_leaf_count": 10
+      "terminal_leaf_count": 9
     },
     {
       "id": "numpy_angle/M",
       "word": "numpy.angle",
       "valence": "M",
-      "body_index": 30,
+      "body_index": 33,
       "phrase": "(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0",
       "forwards_axis": false,
       "paired_bits": false,
@@ -720,24 +799,28 @@
         "numpy_isnan/M",
         "numpy_signbit/M"
       ],
-      "reference_dependencies": [],
+      "reference_dependencies": [
+        "numpy_isnan/M"
+      ],
       "terminal_leaves": [
+        "EQUAL/D",
         "GATHER/D",
+        "LESS/D",
         "RAVEL_APPEND/D",
         "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1",
         "literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18",
         "modifier/RANK/M",
-        "numpy_isnan/M",
         "numpy_signbit/M"
       ],
       "body_leaf_count": 7,
-      "terminal_leaf_count": 7
+      "terminal_leaf_count": 9
     },
     {
       "id": "numpy_imag/M",
       "word": "numpy.imag",
       "valence": "M",
-      "body_index": 31,
+      "body_index": 34,
       "phrase": "shape reshape (head of (0 bind take) of ravel)",
       "forwards_axis": false,
       "paired_bits": false,
@@ -768,7 +851,7 @@
       "id": "scipy_special_softplus/M",
       "word": "scipy.special.softplus",
       "valence": "M",
-      "body_index": 32,
+      "body_index": 35,
       "phrase": "numpy.negative of scipy.special.log_expit of numpy.negative",
       "forwards_axis": false,
       "paired_bits": false,
@@ -787,12 +870,6 @@
   ],
   "terminals": [
     {
-      "id": "COMPLEMENT/M",
-      "used_by": [
-        "UNEQUAL/D"
-      ]
-    },
-    {
       "id": "DROP/D",
       "used_by": [
         "CURTAIL/M",
@@ -807,7 +884,16 @@
     {
       "id": "EQUAL/D",
       "used_by": [
-        "UNEQUAL/D"
+        "GREATER_EQUAL/D",
+        "LESS_EQUAL/D",
+        "UNEQUAL/D",
+        "numpy_angle/M",
+        "numpy_any/M",
+        "numpy_isfinite/M",
+        "numpy_isnan/M",
+        "numpy_isposinf/M",
+        "numpy_logical_not/M",
+        "numpy_sign/M"
       ]
     },
     {
@@ -840,18 +926,17 @@
         "AND/D",
         "DOUBLE/D",
         "GREATER/D",
+        "GREATER_EQUAL/D",
+        "LESS_EQUAL/D",
         "OR/D",
         "SQUARE/D",
+        "UNEQUAL/D",
+        "numpy_angle/M",
         "numpy_isfinite/M",
+        "numpy_isnan/M",
         "numpy_isneginf/M",
         "numpy_isposinf/M",
         "numpy_sign/M"
-      ]
-    },
-    {
-      "id": "LESS_EQUAL/D",
-      "used_by": [
-        "GREATER_EQUAL/D"
       ]
     },
     {
@@ -949,7 +1034,10 @@
       "id": "literal/Bool/scalar/0",
       "used_by": [
         "numpy_angle/M",
+        "numpy_any/M",
         "numpy_imag/M",
+        "numpy_isposinf/M",
+        "numpy_logical_not/M",
         "numpy_sign/M"
       ]
     },
@@ -959,17 +1047,22 @@
         "AND/D",
         "DOUBLE/D",
         "DROP/M",
+        "GREATER_EQUAL/D",
         "GREATER_EQUAL/M",
         "HEAD/M",
         "LAMINATE/M",
+        "LESS_EQUAL/D",
         "LESS_EQUAL/M",
         "OR/D",
         "REVERSE_ROTATE/M",
         "SQUARE/D",
         "TAIL/M",
         "TALLY/M",
+        "UNEQUAL/D",
+        "numpy_angle/M",
         "numpy_imag/M",
         "numpy_isfinite/M",
+        "numpy_isnan/M",
         "numpy_isneginf/M",
         "numpy_isposinf/M",
         "numpy_sign/M",
@@ -1038,22 +1131,6 @@
         "numpy_isfinite/M",
         "numpy_isneginf/M",
         "numpy_isposinf/M"
-      ]
-    },
-    {
-      "id": "numpy_isnan/M",
-      "used_by": [
-        "numpy_angle/M",
-        "numpy_isfinite/M",
-        "numpy_sign/M"
-      ]
-    },
-    {
-      "id": "numpy_logical_not/M",
-      "used_by": [
-        "numpy_any/M",
-        "numpy_isposinf/M",
-        "numpy_sign/M"
       ]
     },
     {
