@@ -699,8 +699,17 @@ translates nested functions and reduces the three example programs
 on inputs 0 through 64. For inputs 0 through 8,
 [`check_bracket.py`](check_bracket.py) quotes the actual graphs before
 evaluation and checks that Lean translates each program and numeral
-to that same tree. These are bounded checks of the implementation.
-The public Mojj parser has its own grammar.
+to that same tree. The public Mojj parser has its own grammar.
+
+[Observe](Observe.lean) runs those quoted trees with an argument stack.
+Each application or S/K contraction spends one step. The checker allows
+512 steps per head search and exactly enough constructors to include
+the final zero. It checks all 27 results independently of Python. The
+soundness theorem gives a reduction to each reported head with its
+arguments still unevaluated. Every successful number agrees with any
+declarative reading of the same tree. Failure can mean an exhausted
+budget, an underapplied combinator or a malformed constructor. It
+cannot establish divergence.
 
 ## What the compiled words compute
 
@@ -768,6 +777,14 @@ In particular, a singleton containing an empty vector is a successful scan.
 the graph built by `check_bracket.py`. On canonical inputs, the indicated
 result can be read and every successful read agrees with it. Try
 `compiledSum` and `compiledWrapSum` to compare checked and wrapping sums.
+For a direct noun result, `compiledRavel`, `compiledItemize`,
+`compiledShape` and `compiledTally` determine the entire payload.
+Shape and tally encode the low 64 bits of each extent. Itemizing
+inserts a leading one without touching the atoms. As a result,
+`compiledRavelItemizeSame` proves that raveling before or after
+that insertion gives the same answer for every encoded payload,
+including the tag and every bit of every atom.
+
 The checker uses the pinned toolchain and the standalone model checker's
 axiom allowlist for both the models and these conclusions.
 

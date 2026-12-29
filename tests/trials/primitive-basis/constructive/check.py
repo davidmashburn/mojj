@@ -12,6 +12,18 @@ WORDS = compile_words(HERE / "arrays.sk")
 TAGS = ("Int", "Float64", "Bool")
 OPERATIONS = ("shape", "tally", "ravel", "transpose", "itemize", "table")
 ITEM_OPERATIONS = ("reverseItems", "headItem", "tailItem", "beheadItems", "curtailItems")
+STRUCTURAL_SHAPES = (
+    (), *(dims for rank in range(1, 4) for dims in product(range(3), repeat=rank)),
+    (2, 3), (2, 1, 3, 2), (1, 2, 0, 3, 1),
+)
+# Raw atom patterns: signed zero, both NaN classes/signs, infinities,
+# subnormal/normal boundaries, and mixed bit patterns.
+STRUCTURAL_BITS = (
+    0x8000000000000000, 0x7FF0000000000001, 0x7FF8000000000042,
+    0xFFF8000000000042, 0xFFFFFFFFFFFFFFFF, 0x0000000000000001,
+    0x7FEFFFFFFFFFFFFF, 0x0010000000000000, 0x0123456789ABCDEF,
+    0xFEDCBA9876543210, 0x7FF0000000000000, 0xFFF0000000000000,
+)
 INT_MIN, INT_MAX = -(1 << 63), (1 << 63) - 1
 INT_MASK = (1 << 64) - 1
 BOUNDARY = (INT_MIN, INT_MIN + 1, -2, -1, 0, 1, 2, INT_MAX - 1, INT_MAX)
@@ -106,6 +118,50 @@ def decode_noun(term):
 def read_noun(line):
     tag, dims, bits = line.split("|")
     return tag, json.loads(dims), json.loads(bits)
+
+
+def structural_sources():
+    for dims in STRUCTURAL_SHAPES:
+        size = 1
+        for dim in dims:
+            size *= dim
+        for tag in TAGS:
+            atoms = ([int(i % 3 == 0) for i in range(size)] if tag == "Bool"
+                     else [STRUCTURAL_BITS[i % len(STRUCTURAL_BITS)] for i in range(size)])
+            yield tag, list(dims), atoms
+
+
+def check_structural(output):
+    rows = iter(output.splitlines())
+    sources = {(tag, tuple(dims)): atoms for tag, dims, atoms in structural_sources()}
+    count = 0
+    for row in rows:
+        source = read_noun(row)
+        tag, dims, atoms = source
+        expected_atoms = sources.pop((tag, tuple(dims)), None)
+        if atoms != expected_atoms:
+            raise AssertionError(("structural fixture or duplicate", source, expected_atoms))
+        term = encode_noun(source)
+        for name in OPERATIONS:
+            actual = decode_noun(apply(WORDS[name], term))
+            expected = read_noun(next(rows))
+            if actual != expected:
+                raise AssertionError((name, source, actual, expected))
+            if name == "ravel":
+                raveled = actual
+        actual = decode_noun(apply(WORDS["ravel"], apply(WORDS["itemize"], term)))
+        expected = read_noun(next(rows))
+        if actual != expected or actual != raveled:
+            raise AssertionError(("ravel itemize", source, actual, expected, raveled))
+        for name in ITEM_OPERATIONS:
+            actual = list(map(decode_noun, items(apply(WORDS[name], term))))
+            expected = [read_noun(next(rows))]
+            if actual != expected:
+                raise AssertionError((name, source, actual, expected))
+        count += 1
+    if sources:
+        raise AssertionError(("missing structural fixtures", tuple(sources)))
+    return count
 
 
 def check_arithmetic(additions, sums):
@@ -1049,28 +1105,7 @@ def main():
     sorts, rest = rest.split("extrema\n")
     extrema, rest = rest.split("remainders\n")
     remainders, text = rest.split("binary text\n")
-    rows = iter(structural.splitlines())
-    shapes = {tag: set() for tag in TAGS}
-    for row in rows:
-        source = read_noun(row)
-        tag, dims, _ = source
-        if tuple(dims) in shapes[tag]:
-            raise AssertionError(("duplicate source", tag, dims))
-        shapes[tag].add(tuple(dims))
-        term = encode_noun(source)
-        for name in OPERATIONS:
-            actual = decode_noun(apply(WORDS[name], term))
-            expected = read_noun(next(rows))
-            if actual != expected:
-                raise AssertionError((name, source, actual, expected))
-        for name in ITEM_OPERATIONS:
-            actual = list(map(decode_noun, items(apply(WORDS[name], term))))
-            expected = [read_noun(next(rows))]
-            if actual != expected:
-                raise AssertionError((name, source, actual, expected))
-    if any(len(group) != 43 or group != shapes[TAGS[0]] for group in shapes.values()):
-        raise AssertionError("expected the same 43 distinct shapes for each dtype")
-    count = sum(map(len, shapes.values()))
+    count = check_structural(structural)
     cases, gathered, taken = check_selections(selection, ("gather", "numpyTake"), (100, 50, 35))
     slices, kept, dropped = check_selections(slicing, ("takeItems", "dropItems"), (110, 77, 95))
     reorder_pairs, copied, permuted = check_selections(reorder, ("copy", "transposeAxes"), (200, 85, 108))
@@ -1141,6 +1176,7 @@ def main():
     float64_dyad_count, float64_dyad_exclusions = check_float64_dyads(float64_dyads)
     print(
         f"SK: 4 NAND cases, 8 full-adder cases, {count * len(OPERATIONS)} structural comparisons,"
+        f" {count} ravel/itemize identities,"
         f" {count * len(ITEM_OPERATIONS)} leading-item comparisons,"
         f" {cases} selection pairs ({gathered} gathers, {taken} flat takes accepted),"
         f" {slices} slice pairs ({kept} takes, {dropped} drops accepted),"

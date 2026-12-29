@@ -39,6 +39,7 @@ def check(y: Noun) raises:
     emit(numpy_transpose(y))
     emit(Laminate.monad(y))
     emit(Stitch.monad(y))
+    emit(RavelAppend.monad(Laminate.monad(y)))
     emit(ReverseRotate.monad(y))
     emit(Head.monad(y))
     emit(Tail.monad(y))
@@ -50,10 +51,16 @@ def fixtures(dims: List[Int]) raises:
     var ints = List[Int]()
     var floats = List[Float64]()
     var bools = List[Bool]()
+    var raw: List[UInt64] = [
+        0x8000000000000000, 0x7FF0000000000001, 0x7FF8000000000042,
+        0xFFF8000000000042, 0xFFFFFFFFFFFFFFFF, 0x0000000000000001,
+        0x7FEFFFFFFFFFFFFF, 0x0010000000000000, 0x0123456789ABCDEF,
+        0xFEDCBA9876543210, 0x7FF0000000000000, 0xFFF0000000000000,
+    ]
     for i in range(shape_size(dims)):
-        ints.append(-1 - i)
-        var payload = UInt64(0x7ff8000000000000) + UInt64(i)
-        floats.append(-0.0 if i == 0 else bitcast[DType.float64](payload))
+        var bits = raw[i % len(raw)]
+        ints.append(Int(bitcast[DType.int64](bits)))
+        floats.append(bitcast[DType.float64](bits))
         bools.append(i % 3 == 0)
     check(Noun(ints^).with_shape(dims))
     check(Noun(floats^).with_shape(dims))

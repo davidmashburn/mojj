@@ -22,6 +22,33 @@ theorem compiledSum (xs : List (BitVec 64)) (z : Option Int) :
 
 open Observations
 
+theorem compiledRavel (n answer : Payload) :
+    ReadsNoun (library "ravel" ·ₐ pack library n) answer ↔ answer = n.ravel :=
+  Observations.ravel checkLinkedLists checkLinkedBits n answer
+
+theorem compiledItemize (n answer : Payload) :
+    ReadsNoun (library "itemize" ·ₐ pack library n) answer ↔ answer = n.itemize :=
+  Observations.itemize checkLinkedLists checkLinkedBits n answer
+
+theorem compiledShape (n answer : Payload) :
+    ReadsNoun (library "shape" ·ₐ pack library n) answer ↔ answer = n.shape :=
+  Observations.shape checkLinkedLists checkLinkedBits checkLinkedExtent checkLinkedShape n answer
+
+theorem compiledTally (n answer : Payload) :
+    ReadsNoun (library "tally" ·ₐ pack library n) answer ↔ answer = n.tally :=
+  Observations.tally checkLinkedLists checkLinkedBits checkLinkedExtent checkLinkedScalar
+    checkLinkedShape n answer
+
+theorem compiledRavelItemize (n answer : Payload) :
+    ReadsNoun (library "ravel" ·ₐ (library "itemize" ·ₐ pack library n)) answer ↔
+      answer = n.ravel :=
+  Observations.ravel_itemize checkLinkedLists checkLinkedBits n answer
+
+theorem compiledRavelItemizeSame (n answer : Payload) :
+    ReadsNoun (library "ravel" ·ₐ (library "itemize" ·ₐ pack library n)) answer ↔
+      ReadsNoun (library "ravel" ·ₐ pack library n) answer := by
+  rw [compiledRavelItemize, compiledRavel]
+
 theorem compiledAny (xs : List Bool) (ys : List Payload) :
     ReadsList ReadsNoun (library "numpyAny" ·ₐ LinkedTruth.vector library xs) ys ↔
       ys = [ObservedVector.boolean (xs.any id)] :=
@@ -57,6 +84,12 @@ theorem compiledNand {n : Nat} (f : (Fin (n+1) → Bool) → Bool)
 #print axioms compiledAdd
 #print axioms compiledSubtract
 #print axioms compiledSum
+#print axioms compiledRavel
+#print axioms compiledItemize
+#print axioms compiledShape
+#print axioms compiledTally
+#print axioms compiledRavelItemize
+#print axioms compiledRavelItemizeSame
 #print axioms compiledAny
 #print axioms compiledAll
 #print axioms compiledWrapSum

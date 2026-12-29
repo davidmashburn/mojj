@@ -59,7 +59,10 @@ names a variable, a pair applies the left term to the right one, and
 namespace so even `Lam("K", "K")` means identity. The example checks
 zero, conversion and successor on inputs 0 through 64. The
 [graph check](../../lean-rewrite-checks/check_bracket.py) compares a
-smaller sample with Lean before caching any reductions.
+smaller sample with Lean before caching any reductions. For inputs 0
+through 8 a [Lean observer](../../lean-rewrite-checks/Observe.lean)
+also runs the quoted trees. It checks the selected branch and decodes
+each number independently of the Python reducer.
 
 The [compiler and reducer](sk.py) link each definition only to earlier
 ones, starting with S and K. These two names are reserved even in
@@ -69,7 +72,7 @@ while translating another argument. The
 checks translation and name resolution for every definition, then
 applies the substitution theorem to the linked terms. The
 [linked models](../../lean-rewrite-checks/README.md#what-the-compiled-words-compute)
-also check what selected words compute on canonical inputs. For seven
+also check what selected words compute on canonical inputs. For eleven
 operations the [observation proofs](../../lean-rewrite-checks/README.md#reading-lazy-results)
 show that every successful read in the S/K model agrees, even if different
 reduction paths produce different unevaluated tails.
@@ -648,8 +651,12 @@ leaves two units after 2,100 work states, including normalization.
 The [Mojo oracle](oracle.mojo) supplies 43 shapes per dtype. Those are
 every shape of ranks zero through three with extents zero through two,
 plus (2, 3), (2, 1, 3, 2) and (1, 2, 0, 3, 1). Each of 129 nouns gets
-eleven native comparisons by dtype, shape and exact atom bits, including
-negative zero and distinct NaN payloads. NAND gets all four input pairs.
+twelve native comparisons by dtype, shape and exact atom bits, including
+negative zero and distinct NaN payloads. One compares two paths through
+the library. Itemizing an array adds a leading axis of length one.
+Raveling it removes that axis along with all the others, so the result
+must agree with raveling the original input. The checker compares the
+two S/K results and both native outputs. NAND gets all four input pairs.
 
 Eight Int64, three Bool and four Float64 sources give 89 ordered pairs
 within a dtype. All 89 append and laminate, 49 stitch and the other 40

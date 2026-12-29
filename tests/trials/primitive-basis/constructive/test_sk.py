@@ -30,6 +30,18 @@ class NestedFunctionsTest(TestCase):
             terms.read_scott(terms.closed(terms.NO), limit=1)
 
 
+class StructuralTest(TestCase):
+    def test_ravel_after_itemize_preserves_raw_atoms(self):
+        from check import WORDS, decode_noun, encode_noun, structural_sources
+
+        for source in structural_sources():
+            tag, dims, atoms = source
+            with self.subTest(tag=tag, dims=dims):
+                term = encode_noun(source)
+                actual = decode_noun(apply(WORDS["ravel"], apply(WORDS["itemize"], term)))
+                self.assertEqual(actual, (tag, [len(atoms)], atoms))
+
+
 class SharingTest(TestCase):
     def test_none_is_a_valid_probe(self):
         choice = apply(K, None, S)

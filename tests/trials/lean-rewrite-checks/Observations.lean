@@ -1,5 +1,6 @@
 import Confluence
 import LinkedSum
+import LinkedShape
 
 /-!
 Read a finite answer one constructor at a time. The arguments delivered by a
@@ -153,6 +154,70 @@ theorem read_noun (n : Payload) : ReadsNoun (pack w n) n :=
   ⟨_, _, _, l.r_noun _ _ _ _, read_nat l b _, read_list l (read_nat l b) _,
     read_list l (read_list l (read_bit b)) _⟩
 
+/-- Structural operations retain the dtype and every atom bit verbatim. -/
+def Payload.ravel (n : Payload) : Payload := ⟨n.tag, [n.atoms.length], n.atoms⟩
+
+def Payload.itemize (n : Payload) : Payload := ⟨n.tag, 1 :: n.dims, n.atoms⟩
+
+/-- Dimensions are converted to the same low 64 bits as the linked word encoder. -/
+def Payload.shape (n : Payload) : Payload :=
+  ⟨0, [n.dims.length], n.dims.map (fun d => bits (BitVec.ofNat 64 d))⟩
+
+def Payload.tally (n : Payload) : Payload :=
+  ⟨0, [], [bits (BitVec.ofNat 64 (n.dims.headD 1))]⟩
+
+-- A noun answer exists, and every successful observation agrees with it.
+theorem read_noun_after {t z : Term} {n : Payload} (p : t ↠ z)
+    (h : ReadsNoun z n) (answer : Payload) : ReadsNoun t answer ↔ answer = n := by
+  constructor
+  · intro observed
+    exact unique_noun ⟨_, p, .refl _⟩ observed h
+  · rintro rfl
+    obtain ⟨a, b, c, observed, tag, dims, atoms⟩ := h
+    exact ⟨a, b, c, .trans (.app p (.refl _)) observed, tag, dims, atoms⟩
+
+include l b in
+theorem read_packed {t : Term} {n : Payload} (p : t ↠ pack w n) (answer : Payload) :
+    ReadsNoun t answer ↔ answer = n :=
+  read_noun_after p (read_noun l b n) answer
+
+include l b in
+theorem ravel (n answer : Payload) :
+    ReadsNoun (w "ravel" ·ₐ pack w n) answer ↔ answer = n.ravel := by
+  apply read_packed l b (n := n.ravel) (answer := answer)
+  simpa only [pack, Payload.ravel, List.length_map] using
+    LinkedLists.ravel l (unary w n.tag) n.dims (n.atoms.map (encodeBits w))
+
+include l b in
+theorem itemize (n answer : Payload) :
+    ReadsNoun (w "itemize" ·ₐ pack w n) answer ↔ answer = n.itemize := by
+  exact read_packed l b (LinkedLists.itemize l (unary w n.tag) n.dims
+    (n.atoms.map (encodeBits w))) answer
+
+include l b in
+theorem ravel_itemize (n answer : Payload) :
+    ReadsNoun (w "ravel" ·ₐ (w "itemize" ·ₐ pack w n)) answer ↔ answer = n.ravel := by
+  apply read_packed l b (n := n.ravel) (answer := answer)
+  have p := Reduces.trans
+    (.app (.refl (w "ravel"))
+      (LinkedLists.itemize l (unary w n.tag) n.dims (n.atoms.map (encodeBits w))))
+    (LinkedLists.ravel l (unary w n.tag) (1 :: n.dims) (n.atoms.map (encodeBits w)))
+  simpa only [pack, Payload.ravel, List.length_map] using p
+
+include l b in
+theorem shape (e : LinkedExtent.Laws w) (h : LinkedShape.Laws w) (n answer : Payload) :
+    ReadsNoun (w "shape" ·ₐ pack w n) answer ↔ answer = n.shape := by
+  apply read_packed l b (n := n.shape) (answer := answer)
+  simpa only [pack, Payload.shape, List.map_map, Function.comp_def, word] using
+    LinkedShape.shape l b e h (unary w n.tag) n.dims (n.atoms.map (encodeBits w))
+
+include l b in
+theorem tally (e : LinkedExtent.Laws w) (v : LinkedScalar.Laws w)
+    (h : LinkedShape.Laws w) (n answer : Payload) :
+    ReadsNoun (w "tally" ·ₐ pack w n) answer ↔ answer = n.tally := by
+  exact read_packed l b
+    (LinkedShape.tally l b e v h (unary w n.tag) n.dims (n.atoms.map (encodeBits w))) answer
+
 def output (r : Option (BitVec 64)) : List Payload :=
   r.toList.map (fun x => ⟨0, [], [bits x]⟩)
 
@@ -183,5 +248,12 @@ end Observations
 #print axioms Observations.unique_nat
 #print axioms Observations.unique_noun
 #print axioms Observations.read_noun
+#print axioms Observations.read_noun_after
+#print axioms Observations.read_packed
+#print axioms Observations.ravel
+#print axioms Observations.itemize
+#print axioms Observations.ravel_itemize
+#print axioms Observations.shape
+#print axioms Observations.tally
 #print axioms Observations.read_after
 #print axioms Observations.read_result

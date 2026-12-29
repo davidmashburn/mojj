@@ -106,7 +106,7 @@ def comparisons(path):
 
 
 OBSERVERS = ("Confluence", "Observations", "ObservedInt", "ObservedVector",
-             "GateBasis", "ObservedGate", "Lambda", "LambdaPredicates", "LambdaNumerals")
+             "GateBasis", "ObservedGate", "Lambda", "LambdaPredicates", "LambdaNumerals", "Observe")
 
 
 def lambda_checks():
@@ -118,10 +118,24 @@ def lambda_checks():
     ]
     inputs = [(f"(Lambda.numeral {n})", terms.closed(terms.numeral(n))) for n in range(9)]
     primitive = {"S": "S", "K": "K"}
-    checks = [
-        f"example : Lambda.translate {expr} = {linked_term(graph, primitive)} := by rfl\n"
-        for expr, graph in programs + inputs
-    ]
+    checks = []
+    for i, (expr, graph) in enumerate(programs + inputs):
+        checks.append(f"def root{i} := {linked_term(graph, primitive)}\n"
+                      f"example : Lambda.translate {expr} = root{i} := by rfl\n")
+    # Evaluate the quoted roots independently, with the depth bound set
+    # to exactly the required number of Scott constructors (including zero).
+    for n in range(len(inputs)):
+        value = f"root{len(programs) + n}"
+        choice = "yes" if n == 0 else "no"
+        checks.append(
+            f'example : Observe.head 512 (root0 ·ₐ {value} ·ₐ atom "yes" ·ₐ atom "no")'
+            f' = some ("{choice}", []) := by rfl\n'
+        )
+        for program, expected in ((1, n), (2, n + 1)):
+            checks.append(
+                f"example : Observe.scott {expected + 1} 512 (root{program} ·ₐ {value})"
+                f" = some {expected} := by rfl\n"
+            )
     terms.check(*(graph for _, graph in programs), [graph for _, graph in inputs])
     return "".join(checks)
 
