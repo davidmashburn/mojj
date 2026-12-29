@@ -244,6 +244,15 @@ apply to the 128-bit loop and the high-bit test.
 
 ## Binary64 classification
 
+[Selection](Selection.lean) checks two-entry lookups for `numpy.sign`
+and `numpy.angle`. It compares the masked selection formulas with
+ordered comparisons and branches on independently decoded IEEE fields.
+For every binary64 encoding, both lookups retain NaN sign and payload.
+Sign keeps negative zero, while angle maps it to the Float64 encoding
+of π. A separate theorem covers signed 64-bit integers. These are
+bit-level value proofs. They leave native floating-point flags,
+array traversal, type promotion and parser behavior to other checks.
+
 Run `lean FloatPredicates.lean` here. The three definitions use infinity,
 NaN and sign tests. The specifications independently inspect the exponent
 field or compare all 64 bits with the relevant infinity encoding. The

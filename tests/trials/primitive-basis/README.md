@@ -216,6 +216,7 @@ metadata, errors and optimized execution against the written phrases.
 | Start with | See how to |
 | --- | --- |
 | [Ordering](order-reductions.md) | Sort by gathering in stable index order and break ties at the first occurrence, including NaNs. |
+| [Typed selection](selection.mojj) | Pick signed units or angles with two-entry tables, make the input dtype’s zero and reflect log sigmoid. |
 | [Float64 fields](float-fields.md) | Recover the sign of negative zero, identify infinities and NaNs, and construct sign and angle. |
 | [Centered data](centered.md) | Derive population variance from the mean and squared deviations while preserving the summation order. |
 | [NaN-aware reductions](nan-reductions.md) | Decide when to replace missing values in place and when to remove them. |

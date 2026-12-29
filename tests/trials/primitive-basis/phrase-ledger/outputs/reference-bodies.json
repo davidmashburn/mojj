@@ -1,8 +1,8 @@
 {
   "counts": {
-    "reference_bodies": 21,
-    "distinct_body_leaves": 35,
-    "terminal_leaves": 31
+    "reference_bodies": 25,
+    "distinct_body_leaves": 41,
+    "terminal_leaves": 37
   },
   "definitions": [
     {
@@ -470,6 +470,117 @@
       ],
       "body_leaf_count": 9,
       "terminal_leaf_count": 10
+    },
+    {
+      "id": "numpy_sign/M",
+      "word": "numpy.sign",
+      "valence": "M",
+      "body_index": 21,
+      "phrase": "((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0",
+      "forwards_axis": false,
+      "body_leaves": [
+        "GATHER/D",
+        "OR/D",
+        "RAVEL_APPEND/D",
+        "literal/Bool/scalar/0",
+        "literal/Int64/vector[2]/1,-1",
+        "modifier/RANK/M",
+        "numpy_isnan/M",
+        "numpy_logical_not/M",
+        "numpy_signbit/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "GATHER/D",
+        "OR/D",
+        "RAVEL_APPEND/D",
+        "literal/Bool/scalar/0",
+        "literal/Int64/vector[2]/1,-1",
+        "modifier/RANK/M",
+        "numpy_isnan/M",
+        "numpy_logical_not/M",
+        "numpy_signbit/M"
+      ],
+      "body_leaf_count": 9,
+      "terminal_leaf_count": 9
+    },
+    {
+      "id": "numpy_angle/M",
+      "word": "numpy.angle",
+      "valence": "M",
+      "body_index": 22,
+      "phrase": "(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0",
+      "forwards_axis": false,
+      "body_leaves": [
+        "GATHER/D",
+        "RAVEL_APPEND/D",
+        "literal/Bool/scalar/0",
+        "literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18",
+        "modifier/RANK/M",
+        "numpy_isnan/M",
+        "numpy_signbit/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "GATHER/D",
+        "RAVEL_APPEND/D",
+        "literal/Bool/scalar/0",
+        "literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18",
+        "modifier/RANK/M",
+        "numpy_isnan/M",
+        "numpy_signbit/M"
+      ],
+      "body_leaf_count": 7,
+      "terminal_leaf_count": 7
+    },
+    {
+      "id": "numpy_imag/M",
+      "word": "numpy.imag",
+      "valence": "M",
+      "body_index": 23,
+      "phrase": "shape reshape (head of (0 bind take) of ravel)",
+      "forwards_axis": false,
+      "body_leaves": [
+        "HEAD/D",
+        "HEAD/M",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0"
+      ],
+      "reference_dependencies": [
+        "HEAD/M"
+      ],
+      "terminal_leaves": [
+        "DROP/D",
+        "HEAD/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/0",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 6,
+      "terminal_leaf_count": 7
+    },
+    {
+      "id": "scipy_special_softplus/M",
+      "word": "scipy.special.softplus",
+      "valence": "M",
+      "body_index": 24,
+      "phrase": "numpy.negative of scipy.special.log_expit of numpy.negative",
+      "forwards_axis": false,
+      "body_leaves": [
+        "numpy_negative/M",
+        "scipy_special_log_expit/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "numpy_negative/M",
+        "scipy_special_log_expit/M"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
     }
   ],
   "terminals": [
@@ -494,13 +605,16 @@
         "HEAD/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
-        "TALLY/M"
+        "TALLY/M",
+        "numpy_imag/M"
       ]
     },
     {
       "id": "GATHER/D",
       "used_by": [
-        "REVERSE_ROTATE/M"
+        "REVERSE_ROTATE/M",
+        "numpy_angle/M",
+        "numpy_sign/M"
       ]
     },
     {
@@ -509,7 +623,8 @@
         "HEAD/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
-        "TALLY/M"
+        "TALLY/M",
+        "numpy_imag/M"
       ]
     },
     {
@@ -550,6 +665,12 @@
       ]
     },
     {
+      "id": "OR/D",
+      "used_by": [
+        "numpy_sign/M"
+      ]
+    },
+    {
       "id": "PLUS/D",
       "used_by": [
         "DOUBLE/M",
@@ -562,7 +683,9 @@
       "used_by": [
         "LAMINATE/M",
         "REVERSE_ROTATE/M",
-        "TALLY/M"
+        "TALLY/M",
+        "numpy_angle/M",
+        "numpy_sign/M"
       ]
     },
     {
@@ -572,7 +695,8 @@
         "LAMINATE/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
-        "TALLY/M"
+        "TALLY/M",
+        "numpy_imag/M"
       ]
     },
     {
@@ -582,7 +706,8 @@
         "LAMINATE/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
-        "TALLY/M"
+        "TALLY/M",
+        "numpy_imag/M"
       ]
     },
     {
@@ -592,7 +717,8 @@
         "LAMINATE/M",
         "REVERSE_ROTATE/M",
         "TAIL/M",
-        "TALLY/M"
+        "TALLY/M",
+        "numpy_imag/M"
       ]
     },
     {
@@ -602,6 +728,14 @@
         "SQUARE/M",
         "numpy_deg2rad/M",
         "numpy_rad2deg/M"
+      ]
+    },
+    {
+      "id": "literal/Bool/scalar/0",
+      "used_by": [
+        "numpy_angle/M",
+        "numpy_imag/M",
+        "numpy_sign/M"
       ]
     },
     {
@@ -615,6 +749,7 @@
         "REVERSE_ROTATE/M",
         "TAIL/M",
         "TALLY/M",
+        "numpy_imag/M",
         "scipy_special_expit/M"
       ]
     },
@@ -637,10 +772,29 @@
       ]
     },
     {
+      "id": "literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18",
+      "used_by": [
+        "numpy_angle/M"
+      ]
+    },
+    {
       "id": "literal/Int64/scalar/-1",
       "used_by": [
         "CURTAIL/M",
         "TAIL/M"
+      ]
+    },
+    {
+      "id": "literal/Int64/vector[2]/1,-1",
+      "used_by": [
+        "numpy_sign/M"
+      ]
+    },
+    {
+      "id": "modifier/RANK/M",
+      "used_by": [
+        "numpy_angle/M",
+        "numpy_sign/M"
       ]
     },
     {
@@ -666,20 +820,24 @@
     {
       "id": "numpy_isnan/M",
       "used_by": [
-        "numpy_isfinite/M"
+        "numpy_angle/M",
+        "numpy_isfinite/M",
+        "numpy_sign/M"
       ]
     },
     {
       "id": "numpy_logical_not/M",
       "used_by": [
         "numpy_any/M",
-        "numpy_isposinf/M"
+        "numpy_isposinf/M",
+        "numpy_sign/M"
       ]
     },
     {
       "id": "numpy_negative/M",
       "used_by": [
-        "scipy_special_expit/M"
+        "scipy_special_expit/M",
+        "scipy_special_softplus/M"
       ]
     },
     {
@@ -691,14 +849,22 @@
     {
       "id": "numpy_signbit/M",
       "used_by": [
+        "numpy_angle/M",
         "numpy_isneginf/M",
-        "numpy_isposinf/M"
+        "numpy_isposinf/M",
+        "numpy_sign/M"
       ]
     },
     {
       "id": "numpy_sqrt/M",
       "used_by": [
         "NUMPY_STD/M"
+      ]
+    },
+    {
+      "id": "scipy_special_log_expit/M",
+      "used_by": [
+        "scipy_special_softplus/M"
       ]
     }
   ]

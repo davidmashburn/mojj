@@ -34,12 +34,15 @@ def _apply_int[op: Int](value: Int) raises -> Int:
         return Int(value > 0) - Int(value < 0)
 
 
-def _apply_integral[op: Int](y: Noun) raises -> Noun:
+def _validate_integral[op: Int](y: Noun) raises:
     _validate_owned(y)
+    comptime if op not in (_Integral.IDENTITY, _Integral.ZERO, _Integral.ABSOLUTE):
+        if y.is_bool():
+            raise Error("expected an Int64 or Float64 noun")
+
+
+def _apply_integral[op: Int](y: Noun) raises -> Noun:
     comptime if op == _Integral.IDENTITY or op == _Integral.INT64_IDENTITY:
-        comptime if op == _Integral.INT64_IDENTITY:
-            if y.is_bool():
-                raise Error("expected an Int64 or Float64 noun")
         return y.copy()
     elif op == _Integral.ZERO:
         if y.is_scalar():
@@ -49,11 +52,9 @@ def _apply_integral[op: Int](y: Noun) raises -> Noun:
             zeros.set_shape(y.dims())
         return zeros^
     else:
-        if y.is_bool():
-            comptime if op == _Integral.ABSOLUTE:
+        comptime if op == _Integral.ABSOLUTE:
+            if y.is_bool():
                 return y.copy()
-            else:
-                raise Error("expected an Int64 or Float64 noun")
         if y.is_scalar():
             return Noun(_apply_int[op](y.int_value))
         var result = y.copy()
@@ -62,15 +63,29 @@ def _apply_integral[op: Int](y: Noun) raises -> Noun:
         return result^
 
 
+trait _UnaryVerb(Verb):
+    @staticmethod
+    def validate_input(y: Noun) raises:
+        ...
+
+
 struct _UnaryWord[
     word: StringLiteral, Op: ScalarOp, integral: Int = _Integral.UNSUPPORTED,
-](Verb):
+](_UnaryVerb):
+    @staticmethod
+    def validate_input(y: Noun) raises:
+        comptime if Self.integral != _Integral.UNSUPPORTED:
+            if not y.is_float64():
+                _validate_integral[Self.integral](y)
+                return
+        _validate_float64(y)
+
     @staticmethod
     def monad(y: Noun) raises -> Noun:
+        Self.validate_input(y)
         comptime if Self.integral != _Integral.UNSUPPORTED:
             if not y.is_float64():
                 return _apply_integral[Self.integral](y)
-        _validate_float64(y)
         if y.is_scalar():
             return Noun(Self.Op.apply(y.float_value))
         var result = _map_float64_vector[Self](y.float_values)

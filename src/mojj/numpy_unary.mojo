@@ -5,9 +5,8 @@ from std.math import isinf, isnan, nan
 from std.memory import bitcast
 from std.sys import llvm_intrinsic
 
-from ._unary_word import _Integral, _UnaryWord
+from ._unary_word import _Integral, _UnaryVerb, _UnaryWord
 from ._scientific_names import scientific_name
-from ._verb_base import Verb
 from .core import Add, Compose, Identity, Negate, ScalarOp, Sqrt, Square
 from .nouns import Noun
 from ._i0 import I0
@@ -221,7 +220,7 @@ comptime _WordImag = _UnaryWord["numpy_imag", _Imag, _Integral.ZERO]
 comptime _WordNumpyI0 = _UnaryWord["numpy_i0", I0]
 
 
-struct _Registry[*words: Verb]:
+struct _Registry[*words: _UnaryVerb]:
     @staticmethod
     def index(name: String) -> Int:
         var canonical = scientific_name(name)

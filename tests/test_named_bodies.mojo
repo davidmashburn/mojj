@@ -51,7 +51,15 @@ def error[word: StringLiteral, dyadic: Bool = False](y: jj.Noun, contains: Strin
     assert_equal(diagnostic[word, True, dyadic](y, y), reference, String(word))
 
 
+def selection_words(y: jj.Noun) raises:
+    named["numpy.sign"](y, jj.numpy_sign(y))
+    named["numpy.angle"](y, jj.numpy_angle(y))
+    named["numpy.imag"](y, jj.numpy_imag(y))
+    named["scipy.special.softplus"](y, jj.scipy_special_softplus(y))
+
+
 def float_words(y: jj.Noun) raises:
+    selection_words(y)
     named["numpy.std"](y, jj.numpy_std(y))
     named["numpy.any"](y, jj.numpy_any(y))
     named["scipy.special.expit"](y, jj.scipy_special_expit(y))
@@ -64,6 +72,8 @@ def float_words(y: jj.Noun) raises:
 
 
 def float_errors(y: jj.Noun, contains: String) raises:
+    error["numpy.angle"](y, contains)
+    error["scipy.special.softplus"](y, contains)
     error["numpy.std"](y, contains)
     error["numpy.ptp"](y, contains)
     error["scipy.special.expit"](y, contains)
@@ -101,6 +111,18 @@ def check_values() raises:
     ]:
         named["numpy.any"](y, jj.numpy_any(y))
         float_errors(y, "Float64")
+        named["numpy.imag"](y, jj.numpy_imag(y))
+        if y.is_int():
+            named["numpy.sign"](y, jj.numpy_sign(y))
+        else:
+            error["numpy.sign"](y, "expected an Int64 or Float64 noun")
+    for v in [Int.MIN, -1, 0, 1, Int.MAX]:
+        named["numpy.sign"](jj.Noun(v), jj.numpy_sign(jj.Noun(v)))
+    for v in values.float_values:
+        same(jj.Noun(jj.Expr["numpy.sign", optimize=False].apply(v)), jj.numpy_sign(jj.Noun(v)))
+        same(jj.Noun(jj.Expr["numpy.angle", optimize=False].apply(v)), jj.numpy_angle(jj.Noun(v)))
+        same(jj.Noun(jj.Expr["numpy.imag", optimize=False].apply(v)), jj.numpy_imag(jj.Noun(v)))
+        same(jj.Noun(jj.Expr["scipy.special.softplus", optimize=False].apply(v)), jj.scipy_special_softplus(jj.Noun(v)))
 
 
 def check_axes() raises:
@@ -153,7 +175,17 @@ def check_errors() raises:
     for malformed in [rank^, storage^, shape^]:
         float_errors(malformed, "malformed")
         error["numpy.any"](malformed, "malformed")
+        error["numpy.sign"](malformed, "malformed")
+        error["numpy.imag"](malformed, "malformed")
+    var bad_bool = jj.Noun(False)
+    bad_bool.int_values.append(1)
+    error["numpy.sign"](bad_bool, "malformed Bool noun storage")
+    error["numpy.imag"](bad_bool, "malformed Bool noun storage")
     var y = jj.Noun(1.)
+    error["numpy.sign", True](y, "one argument")
+    error["numpy.angle", True](y, "one argument")
+    error["numpy.imag", True](y, "one argument")
+    error["scipy.special.softplus", True](y, "one argument")
     error["numpy.std", True](y, "one argument")
     error["numpy.ptp", True](y, "one argument")
     error["numpy.any", True](y, "one argument")
@@ -167,6 +199,10 @@ def check_layout_limits() raises:
     var empty = jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX, 1])
     named["numpy.std axis _1"](empty, jj.numpy_std(empty, -1))
     named["numpy.ptp axis _1"](empty, jj.numpy_ptp(empty, -1))
+    selection_words(empty)
+    var ints = jj.Noun(List[Int]()).with_shape([Int.MAX, 2, 0])
+    named["numpy.sign"](ints, jj.numpy_sign(ints))
+    named["numpy.imag"](ints, jj.numpy_imag(ints))
     named["scipy.special.expit"](empty, jj.scipy_special_expit(empty))
     named["numpy.deg2rad"](empty, jj.numpy_deg2rad(empty))
     named["numpy.rad2deg"](empty, jj.numpy_rad2deg(empty))

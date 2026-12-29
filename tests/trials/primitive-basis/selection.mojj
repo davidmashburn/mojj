@@ -1,0 +1,83 @@
+signedUnit is (gather bind 1 _1) of numpy.signbit
+keepOriginal is numpy.isnan or numpy.logical_not
+selectSign is (keepOriginal gather (signedUnit append right)) rank 0
+phase is (gather bind 0.0 3.141592653589793) of numpy.signbit
+selectAngle is (numpy.isnan gather (phase append right)) rank 0
+typedZero is head of (0 bind take) of ravel
+imaginary is shape reshape typedZero
+softplus is numpy.negative of scipy.special.log_expit of numpy.negative
+
+specials is _0.0 0.0 _4.0 2.0 append (_1.0 0.0 1.0 _0.0 numpy.divide 0.0)
+samples is 2 2 2 reshape specials
+
+source is samples
+selectSign source
+numpy.sign source
+
+source is _0.0
+selectSign source
+numpy.sign source
+
+source is 0 3 reshape 0.0
+selectSign source
+numpy.sign source
+
+source is _17 0 23
+selectSign source
+numpy.sign source
+
+source is 2 2 reshape _1 0 1 2
+selectSign source
+numpy.sign source
+
+source is 3 0 2 reshape 7
+selectSign source
+numpy.sign source
+
+source is samples
+selectAngle source
+numpy.angle source
+
+source is _0.0
+selectAngle source
+numpy.angle source
+
+source is 0 3 reshape 0.0
+selectAngle source
+numpy.angle source
+
+source is samples
+imaginary source
+numpy.imag source
+
+source is _0.0
+imaginary source
+numpy.imag source
+
+source is _17 0 23
+imaginary source
+numpy.imag source
+
+source is 0 3 reshape 7
+imaginary source
+numpy.imag source
+
+source is 1 0 1 equal 0
+imaginary source
+numpy.imag source
+
+source is 0 2 reshape (1 equal 0)
+imaginary source
+numpy.imag source
+
+source is 0.0
+softplus source
+scipy.special.softplus source
+
+source is _1000.0 _710.0 _1.0 0.0 1.0 710.0 1000.0
+softplus source
+scipy.special.softplus source
+
+source is 0 2 reshape 0.0
+softplus source
+scipy.special.softplus source

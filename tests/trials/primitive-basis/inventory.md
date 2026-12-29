@@ -186,7 +186,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.asinh` | M | trial-linked | Inverse hyperbolic sine — [circle-words.mojj](circle-words.mojj). |
 | `numpy.acosh` | M | trial-linked | Inverse hyperbolic cosine — [circle-words.mojj](circle-words.mojj). |
 | `numpy.atanh` | M | trial-linked | Inverse hyperbolic tangent — [circle-words.mojj](circle-words.mojj). |
-| `numpy.sign` | M | trial-linked | Select signed one except for NaNs and signed zeros — [float-fields.mojj](float-fields.mojj). |
+| `numpy.sign` | M | trial-linked | Select a signed unit except for zeros and NaNs — [selection.mojj](selection.mojj), [float-fields.mojj](float-fields.mojj). |
 | `numpy.floor` | M | trial-linked | Floor — [rounding.mojj](rounding.mojj). |
 | `numpy.ceil` | M | trial-linked | Ceiling — [rounding.mojj](rounding.mojj). |
 | `numpy.trunc` | M | trial-linked | Truncate toward zero — [rounding.mojj](rounding.mojj). |
@@ -200,10 +200,10 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `numpy.sinc` | M | trial-linked | Normalized sinc — [removable.mojj](removable.mojj). |
 | `numpy.spacing` | M | trial-linked | Distance to next float — [spacing.mojj](spacing.mojj). |
 | `numpy.nan_to_num` | M | trial-linked | Replace NaN/inf per NumPy rules — [finitize.mojj](finitize.mojj). |
-| `numpy.angle` | M | trial-linked | Multiply the sign bit by π and pass through NaNs — [float-fields.mojj](float-fields.mojj). |
+| `numpy.angle` | M | trial-linked | Select zero or π and pass through NaNs — [selection.mojj](selection.mojj), [float-fields.mojj](float-fields.mojj). |
 | `numpy.conjugate` | M | trial-linked | Identity on Float64 and Int64 — [shared-scalars.mojj](shared-scalars.mojj). |
 | `numpy.real` | M | trial-linked | Identity on Bool, Int64 and Float64 — [shared-scalars.mojj](shared-scalars.mojj). |
-| `numpy.imag` | M | trial-linked | Reshape Float64 zero to the input shape — [float-fields.mojj](float-fields.mojj). |
+| `numpy.imag` | M | trial-linked | Reshape typed zero to the input shape — [selection.mojj](selection.mojj), [float-fields.mojj](float-fields.mojj). |
 | `numpy.i0` | M | trial-linked | Modified Bessel I0 — [bessel.mojj](bessel.mojj). |
 | `scipy.special.expit` | M | trial-linked | Float64 sigmoid via reciprocal, increment, exp and negation — [scientific-recipes.mojj](scientific-recipes.mojj). |
 | `scipy.special.log_expit` | M | trial-linked | Negative part minus a correction shared by both signs — [log-sigmoid.mojj](log-sigmoid.mojj). |
@@ -212,7 +212,7 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `scipy.special.erfc` | M | trial-linked | Leaf for the normal distribution tail — [normal-tail.mojj](normal-tail.mojj). |
 | `scipy.special.ndtr` | M | trial-linked | Scale and reflect the argument before halving the complementary error function — [normal-tail.mojj](normal-tail.mojj). |
 | `scipy.special.exprel` | M | trial-linked | (exp x − 1) / x — [removable.mojj](removable.mojj). |
-| `scipy.special.softplus` | M | trial-linked | Reflect log sigmoid or fix the second logaddexp argument at zero — [log-sigmoid.mojj](log-sigmoid.mojj). |
+| `scipy.special.softplus` | M | trial-linked | Reflect log sigmoid or fix the second logaddexp argument at zero — [selection.mojj](selection.mojj), [log-sigmoid.mojj](log-sigmoid.mojj). |
 | `scipy.special.entr` | M | trial-linked | −x log x entropy term — [entropy.mojj](entropy.mojj). |
 | `scipy.special.i0` | M | trial-linked | Unscaled I0 — [bessel.mojj](bessel.mojj). |
 | `scipy.special.i0e` | M | trial-linked | Fold polynomial coefficients on finite scalars — [clenshaw.mojo](clenshaw.mojo). |

@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives twenty-one monads a
+The [body table](../src/mojj/_recipes.mojo) gives twenty-five monads a
 reference phrase. Seven describe array structure.
 
 | Word | Reference phrase |
@@ -266,6 +266,29 @@ an integer that is too large reports overflow in `square`. Writing
 `times reflex` reports overflow in multiplication.
 [Arithmetic tests](../tests/test_arithmetic_bodies.mojo) check both
 diagnostics, Bool promotion and Float64 bits.
+
+Four more [runnable definitions](../tests/trials/primitive-basis/selection.mojj)
+cover sign, angle, imaginary part and softplus. For example, to get
+a sign, pick a unit from the table `1 _1` using the sign bit. Then
+choose between that unit and the original atom.
+
+```mojj
+signedUnit is (gather bind 1 _1) of numpy.signbit
+keepOriginal is numpy.isnan or numpy.logical_not
+selectSign is (keepOriginal gather (signedUnit append right)) rank 0
+```
+
+The second lookup preserves negative zero and NaN payloads. For angle,
+use a table of positive zero and π, and keep only NaNs unchanged.
+[Lean checks both selections](../tests/trials/lean-rewrite-checks/Selection.lean)
+on all binary64 bit patterns and sign on signed 64-bit integers.
+The proof models individual atoms. The [Mojo checks](../tests/test_named_bodies.mojo)
+cover array traversal, accepted types and errors.
+
+For a real array, the imaginary part is zero with the input dtype.
+Taking zero atoms and reading the head yields that type's fill value.
+Reshape it to the input shape. For softplus, negate the input and
+the result of `scipy.special.log_expit` to keep the stable tail behavior.
 
 The other nine bodies share their phrases with compiler recipes. These are `numpy.isfinite`, `numpy.isneginf`,
 `numpy.isposinf`, `numpy.any`, `numpy.ptp`, `numpy.std`, `numpy.deg2rad`,

@@ -22,6 +22,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
+            "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
@@ -44,8 +45,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["numpy_all/M", "numpy_logical_not/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 21)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 31)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 25)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 37)
 
     def test_arithmetic_expands_only_the_monads(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
@@ -55,6 +56,16 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["double"]["terminal_leaves"], ["PLUS/D"])
         self.assertEqual(self.by_word["square"]["terminal_leaves"], ["TIMES/D"])
         self.assertIn("DOUBLE/D", self.by_word["numpy.isfinite"]["terminal_leaves"])
+
+    def test_selection_tables_preserve_type_and_order(self):
+        sign = self.by_word["numpy.sign"]["terminal_leaves"]
+        angle = self.by_word["numpy.angle"]["terminal_leaves"]
+        self.assertIn("literal/Int64/vector[2]/1,-1", sign)
+        self.assertIn("literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18", angle)
+        self.assertTrue({"GATHER/D", "modifier/RANK/M", "numpy_signbit/M"} <= set(sign) & set(angle))
+        self.assertEqual(self.by_word["numpy.imag"]["reference_dependencies"], ["HEAD/M"])
+        self.assertEqual(self.by_word["scipy.special.softplus"]["terminal_leaves"],
+                         ["numpy_negative/M", "scipy_special_log_expit/M"])
 
     def test_tally_depends_on_head_through_take_and_drop(self):
         tally = self.by_word["tally"]

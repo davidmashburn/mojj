@@ -31,7 +31,7 @@ from .numpy_unary import UnaryRegistry
 from ._scientific_names import scientific_name
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
-from ._noun_storage import _validate_float64, _validate_int64, _validate_owned
+from ._noun_storage import _validate_int64, _validate_owned
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
 from .modifiers import BondVerbs, Reflex, Repeat
@@ -374,7 +374,7 @@ struct _Verb[
             comptime assert _ordered_body(syntax, Self.definition), "forward reference in definition"
             # Preserve each word's input domain and order of diagnostics.
             comptime if n.kind == Kind.SCIENTIFIC_UNARY:
-                _validate_float64(y)
+                UnaryRegistry.words[Self.unary_index].validate_input(y)
             elif n.kind == Kind.SCIENTIFIC_REDUCTION:
                 comptime if REDUCTIONS[Self.reduction].truth_kind:
                     _validate_truth_input(y)
