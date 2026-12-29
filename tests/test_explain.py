@@ -13,6 +13,15 @@ from unittest.mock import patch
 CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
 
+with patch.object(sys, "path", [str(CLI.parent), *sys.path]):
+    explain_parser = runpy.run_path(str(CLI))["explain_parser"]
+
+
+def setUpModule():
+    # Build once on a cold checkout. Each CLI invocation still has 60 seconds.
+    explain_parser()
+
+
 class ExplainTest(unittest.TestCase):
     def body(self, phrase, *, stdin=False):
         result = subprocess.run(
@@ -637,8 +646,7 @@ class ExplainTest(unittest.TestCase):
         return result
 
     def test_compiled_parser_reused_until_dependency_changes(self):
-        with patch.object(sys, "path", [str(CLI.parent), *sys.path]):
-            parser = runpy.run_path(str(CLI))["explain_parser"]
+        parser = explain_parser
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in ["pixi.toml", "pixi.lock", "bin/explain.mojo", "src/mojj/_syntax.mojo"]:
