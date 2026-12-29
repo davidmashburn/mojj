@@ -74,6 +74,41 @@ comptime _RECIPES = List[_Recipe]([
 ])
 
 
+struct _Body(ImplicitlyCopyable):
+    """The monad's reference meaning, independent of any reverse substitution."""
+    var word: StringSlice[ImmStaticOrigin]
+    var phrase: StringSlice[ImmStaticOrigin]
+    # Structural verbs have a distinct kind shared by their glyph and word.
+    # Scientific verbs share kinds, so look them up by spelling instead.
+    var structural: Optional[Kind]
+
+    def __init__(
+        out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
+        structural: Optional[Kind] = None,
+    ):
+        self.word = word
+        self.phrase = phrase
+        self.structural = structural
+
+
+def _bodies(recipes: List[_Recipe]) -> List[_Body]:
+    var result = List[_Body]()
+    for entry in recipes:
+        if entry.definition:
+            result.append(_Body(entry.word, entry.phrase))
+    # These constructions supply a meaning without registering a fast path.
+    result.append(_Body("behead", "1 bind drop", Kind.DROP))
+    result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
+    result.append(_Body("head", "(behead of shape) reshape (ravel of (1 bind take))", Kind.HEAD))
+    result.append(_Body("tail", "(behead of shape) reshape (ravel of (_1 bind take))", Kind.TAIL))
+    result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
+    result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
+    return result^
+
+
+comptime _BODIES = _bodies(_RECIPES)
+
+
 def _recipe_reduction(ast: Syntax, index: Int) -> Int:
     """Find the first reduction. Matched extrema share one optional axis."""
     var node = ast.nodes[index]
@@ -357,14 +392,19 @@ def _recipe_span(
 def _definition_index(ast: Syntax, index: Int) -> Int:
     """A named monad has at most one executable body, chosen explicitly."""
     var node = ast.nodes[index]
-    if node.kind not in (
+    if node.bad_monad:
+        return -1
+    var name = String()
+    if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.NUMPY_STD, Kind.SCIENTIFIC_REDUCTION,
     ):
-        return -1
-    var name = ast.name_at(node.position)
-    comptime for i in range(len(_RECIPES)):
-        comptime entry = _RECIPES[i]
-        comptime if entry.definition:
+        name = ast.name_at(node.position)
+    comptime for i in range(len(_BODIES)):
+        comptime entry = _BODIES[i]
+        comptime if entry.structural:
+            if node.kind == entry.structural.value():
+                return i
+        else:
             if name == entry.word:
                 return i
     return -1

@@ -1,15 +1,15 @@
 {
   "counts": {
-    "reference_bodies": 9,
-    "distinct_body_leaves": 19,
-    "terminal_leaves": 19
+    "reference_bodies": 15,
+    "distinct_body_leaves": 29,
+    "terminal_leaves": 27
   },
   "definitions": [
     {
       "id": "numpy_isfinite/M",
       "word": "numpy.isfinite",
       "valence": "M",
-      "recipe_index": 0,
+      "body_index": 0,
       "phrase": "numpy.isinf nor numpy.isnan",
       "forwards_axis": false,
       "body_leaves": [
@@ -30,7 +30,7 @@
       "id": "numpy_isneginf/M",
       "word": "numpy.isneginf",
       "valence": "M",
-      "recipe_index": 1,
+      "body_index": 1,
       "phrase": "numpy.isinf and numpy.signbit",
       "forwards_axis": false,
       "body_leaves": [
@@ -51,7 +51,7 @@
       "id": "numpy_isposinf/M",
       "word": "numpy.isposinf",
       "valence": "M",
-      "recipe_index": 2,
+      "body_index": 2,
       "phrase": "numpy.isinf and (numpy.logical_not of numpy.signbit)",
       "forwards_axis": false,
       "body_leaves": [
@@ -74,7 +74,7 @@
       "id": "scipy_special_expit/M",
       "word": "scipy.special.expit",
       "valence": "M",
-      "recipe_index": 3,
+      "body_index": 3,
       "phrase": "numpy.reciprocal of increment of numpy.exp of numpy.negative",
       "forwards_axis": false,
       "body_leaves": [
@@ -97,7 +97,7 @@
       "id": "NUMPY_STD/M",
       "word": "numpy.std",
       "valence": "M",
-      "recipe_index": 4,
+      "body_index": 4,
       "phrase": "numpy.sqrt of numpy.var",
       "forwards_axis": true,
       "body_leaves": [
@@ -116,7 +116,7 @@
       "id": "numpy_any/M",
       "word": "numpy.any",
       "valence": "M",
-      "recipe_index": 5,
+      "body_index": 5,
       "phrase": "numpy.logical_not of numpy.all of numpy.logical_not",
       "forwards_axis": true,
       "body_leaves": [
@@ -135,7 +135,7 @@
       "id": "numpy_ptp/M",
       "word": "numpy.ptp",
       "valence": "M",
-      "recipe_index": 8,
+      "body_index": 6,
       "phrase": "numpy.max minus numpy.min",
       "forwards_axis": true,
       "body_leaves": [
@@ -156,7 +156,7 @@
       "id": "numpy_deg2rad/M",
       "word": "numpy.deg2rad",
       "valence": "M",
-      "recipe_index": 20,
+      "body_index": 7,
       "phrase": "times bind 0.017453292519943295",
       "forwards_axis": false,
       "body_leaves": [
@@ -175,7 +175,7 @@
       "id": "numpy_rad2deg/M",
       "word": "numpy.rad2deg",
       "valence": "M",
-      "recipe_index": 21,
+      "body_index": 8,
       "phrase": "times bind 57.29577951308232",
       "forwards_axis": false,
       "body_leaves": [
@@ -189,6 +189,156 @@
       ],
       "body_leaf_count": 2,
       "terminal_leaf_count": 2
+    },
+    {
+      "id": "DROP/M",
+      "word": "behead",
+      "valence": "M",
+      "body_index": 9,
+      "phrase": "1 bind drop",
+      "forwards_axis": false,
+      "body_leaves": [
+        "DROP/D",
+        "literal/Bool/scalar/1"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "DROP/D",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
+    },
+    {
+      "id": "CURTAIL/M",
+      "word": "curtail",
+      "valence": "M",
+      "body_index": 10,
+      "phrase": "_1 bind drop",
+      "forwards_axis": false,
+      "body_leaves": [
+        "DROP/D",
+        "literal/Int64/scalar/-1"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "DROP/D",
+        "literal/Int64/scalar/-1"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
+    },
+    {
+      "id": "HEAD/M",
+      "word": "head",
+      "valence": "M",
+      "body_index": 11,
+      "phrase": "(behead of shape) reshape (ravel of (1 bind take))",
+      "forwards_axis": false,
+      "body_leaves": [
+        "DROP/M",
+        "HEAD/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "reference_dependencies": [
+        "DROP/M"
+      ],
+      "terminal_leaves": [
+        "DROP/D",
+        "HEAD/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 6,
+      "terminal_leaf_count": 6
+    },
+    {
+      "id": "TAIL/M",
+      "word": "tail",
+      "valence": "M",
+      "body_index": 12,
+      "phrase": "(behead of shape) reshape (ravel of (_1 bind take))",
+      "forwards_axis": false,
+      "body_leaves": [
+        "DROP/M",
+        "HEAD/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Int64/scalar/-1"
+      ],
+      "reference_dependencies": [
+        "DROP/M"
+      ],
+      "terminal_leaves": [
+        "DROP/D",
+        "HEAD/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1",
+        "literal/Int64/scalar/-1"
+      ],
+      "body_leaf_count": 6,
+      "terminal_leaf_count": 7
+    },
+    {
+      "id": "TALLY/M",
+      "word": "tally",
+      "valence": "M",
+      "body_index": 13,
+      "phrase": "head of (append bind 1) of shape",
+      "forwards_axis": false,
+      "body_leaves": [
+        "HEAD/M",
+        "RAVEL_APPEND/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "reference_dependencies": [
+        "HEAD/M"
+      ],
+      "terminal_leaves": [
+        "DROP/D",
+        "HEAD/D",
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 4,
+      "terminal_leaf_count": 7
+    },
+    {
+      "id": "LAMINATE/M",
+      "word": "laminate",
+      "valence": "M",
+      "body_index": 14,
+      "phrase": "((1 bind append) of shape) reshape ravel",
+      "forwards_axis": false,
+      "body_leaves": [
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "RAVEL_APPEND/D",
+        "RAVEL_APPEND/M",
+        "SHAPE_RESHAPE/D",
+        "SHAPE_RESHAPE/M",
+        "literal/Bool/scalar/1"
+      ],
+      "body_leaf_count": 5,
+      "terminal_leaf_count": 5
     }
   ],
   "terminals": [
@@ -206,9 +356,27 @@
       ]
     },
     {
+      "id": "DROP/D",
+      "used_by": [
+        "CURTAIL/M",
+        "DROP/M",
+        "HEAD/M",
+        "TAIL/M",
+        "TALLY/M"
+      ]
+    },
+    {
       "id": "GREATER_EQUAL/M",
       "used_by": [
         "scipy_special_expit/M"
+      ]
+    },
+    {
+      "id": "HEAD/D",
+      "used_by": [
+        "HEAD/M",
+        "TAIL/M",
+        "TALLY/M"
       ]
     },
     {
@@ -236,10 +404,54 @@
       ]
     },
     {
+      "id": "RAVEL_APPEND/D",
+      "used_by": [
+        "LAMINATE/M",
+        "TALLY/M"
+      ]
+    },
+    {
+      "id": "RAVEL_APPEND/M",
+      "used_by": [
+        "HEAD/M",
+        "LAMINATE/M",
+        "TAIL/M",
+        "TALLY/M"
+      ]
+    },
+    {
+      "id": "SHAPE_RESHAPE/D",
+      "used_by": [
+        "HEAD/M",
+        "LAMINATE/M",
+        "TAIL/M",
+        "TALLY/M"
+      ]
+    },
+    {
+      "id": "SHAPE_RESHAPE/M",
+      "used_by": [
+        "HEAD/M",
+        "LAMINATE/M",
+        "TAIL/M",
+        "TALLY/M"
+      ]
+    },
+    {
       "id": "TIMES/D",
       "used_by": [
         "numpy_deg2rad/M",
         "numpy_rad2deg/M"
+      ]
+    },
+    {
+      "id": "literal/Bool/scalar/1",
+      "used_by": [
+        "DROP/M",
+        "HEAD/M",
+        "LAMINATE/M",
+        "TAIL/M",
+        "TALLY/M"
       ]
     },
     {
@@ -252,6 +464,13 @@
       "id": "literal/Float64/scalar/0x404ca5dc1a63c1f8",
       "used_by": [
         "numpy_rad2deg/M"
+      ]
+    },
+    {
+      "id": "literal/Int64/scalar/-1",
+      "used_by": [
+        "CURTAIL/M",
+        "TAIL/M"
       ]
     },
     {

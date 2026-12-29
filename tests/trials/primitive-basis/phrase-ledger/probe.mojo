@@ -3,8 +3,8 @@
 Sources escape newlines as \\n. This is inspection, never a replacement evaluator.
 """
 from std.memory import bitcast
-from mojj._recipes import _RECIPES, _definition_index
-from mojj._syntax import Kind, Syntax, parse
+from mojj._recipes import _BODIES, _definition_index
+from mojj._syntax import Syntax, parse
 
 
 def dump_ast(key: StringSlice, ast: Syntax):
@@ -27,20 +27,18 @@ def dump_ast(key: StringSlice, ast: Syntax):
 def reference_bodies() raises:
     # Read the executable metadata, including its explicit direction. Other
     # recipes can be guarded substitutions or mutually recursive alternatives.
-    comptime for i in range(len(_RECIPES)):
-        comptime entry = _RECIPES[i]
-        comptime if entry.definition:
-            comptime assert entry.call == Kind.MONAD
-            var target_ast = parse(String(entry.word))
-            if _definition_index(target_ast, target_ast.root) != i:
-                raise Error("reference flag does not select an executable body: " + String(entry.word))
-            print("R", i, "M", entry.word,
-                  Int(entry.forwards_axis()), entry.phrase, sep="\t")
-            var key = "reference:" + String(i)
-            var target = key + ":target"
-            var body = key + ":body"
-            dump_ast(target, target_ast)
-            dump_ast(body, parse(String(entry.phrase)))
+    comptime for i in range(len(_BODIES)):
+        comptime entry = _BODIES[i]
+        var target_ast = parse(String(entry.word))
+        if _definition_index(target_ast, target_ast.root) != i:
+            raise Error("reference word does not select its registered body: " + String(entry.word))
+        print("R", i, "M", entry.word,
+              Int(target_ast.nodes[target_ast.root].kind.accepts_axis()), entry.phrase, sep="\t")
+        var key = "reference:" + String(i)
+        var target = key + ":target"
+        var body = key + ":body"
+        dump_ast(target, target_ast)
+        dump_ast(body, parse(String(entry.phrase)))
 
 
 def main() raises:

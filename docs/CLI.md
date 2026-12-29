@@ -227,7 +227,7 @@ Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE
 describes a substitution for a particular call. It leaves the phrase's
 printed form, rank and meaning with the other argument count intact.
 
-For [nine named words](PRIMITIVE-BASIS.md#named-reference-bodies),
+For [nine scientific words](PRIMITIVE-BASIS.md#named-reference-bodies),
 `--recipe` also shows the body executed by `Expr[..., optimize=False]`.
 For example, try `bin/mojj explain --recipe 'numpy.ptp axis _1'`. Both
 reductions in the body receive the last axis. The name keeps its own

@@ -13,7 +13,7 @@ from ._mapped_numpy_truth import (
 )
 from .numpy_predicates import _validate_predicate_input
 from .numpy_truth import _Truth, _validate_truth_input
-from ._recipes import _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
+from ._recipes import _BODIES, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_index
 from ._vector_region import _VectorRegion
@@ -361,10 +361,11 @@ struct _Verb[
         comptime if Self.definition >= 0:
             # Execute the body separately. The named word still supplies its
             # public ranks, source location, description and dyad diagnostic.
-            comptime body = _RECIPES[Self.definition].phrase
+            comptime body = _BODIES[Self.definition].phrase
             comptime syntax = _Syntax[body].ast
             comptime assert syntax.error == "", syntax.error
             comptime assert syntax.part == Part.VERB
+            comptime assert not syntax.nodes[syntax.root].bad_monad
             comptime assert _ordered_body(syntax, Self.definition), "forward reference in definition"
             # Preserve each word's input domain and order of diagnostics.
             comptime if n.kind == Kind.SCIENTIFIC_UNARY:
@@ -372,10 +373,26 @@ struct _Verb[
             elif n.kind == Kind.SCIENTIFIC_REDUCTION:
                 comptime if REDUCTIONS[Self.reduction].truth_kind:
                     _validate_truth_input(y)
+            elif _BODIES[Self.definition].structural:
+                # Preserve the native behavior of malformed public storage.
+                try:
+                    _validate_owned(y)
+                except:
+                    return Self._generic_monad(y)
             # Only reduction leaves consume the axis. Both arms of ptp
             # therefore see the same axis without rewriting the source.
             comptime axis = Optional[Int](Self.axis) if Self.has_axis else Optional[Int](None)
-            return _Verb[body, syntax.root, False, False, axis].monad(y)
+            var result = _Verb[body, syntax.root, False, False, axis].monad(y)
+            comptime if n.kind == Kind.LAMINATE:
+                # with_shape keeps the formerly active scalar slot after itemizing.
+                if y.is_scalar():
+                    if y.is_int():
+                        result.int_value = y.int_value
+                    elif y.is_float64():
+                        result.float_value = y.float_value
+                    else:
+                        result.bool_value = y.bool_value
+            return result^
         elif not Self.optimize:
             return Self._generic_monad(y)
         elif Self.recipe >= 0:

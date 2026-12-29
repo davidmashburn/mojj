@@ -1,0 +1,277 @@
+"""Contract probes for six structural bodies; no large allocations.
+
+The written laminate body has one intentional representation discrepancy on
+scalars, asserted below. The malformed-input tests preserve the native word's
+behavior and record where direct body execution needs a guard.
+"""
+
+from std.collections import List
+from std.math import inf
+from std.memory import bitcast
+from std.testing import assert_equal, assert_true
+
+import mojj as jj
+from mojj._verb_base import Verb
+from mojj.arrays import Curtail, Drop, Head, Tail, Laminate
+from mojj.strings import _Verb
+from mojj.verbs import Tally
+from test_reference_expr import same
+
+
+comptime BEHEAD_BODY = "1 bind drop"
+comptime CURTAIL_BODY = "_1 bind drop"
+comptime HEAD_BODY = "(behead of shape) reshape (ravel of (1 bind take))"
+comptime TAIL_BODY = "(behead of shape) reshape (ravel of (_1 bind take))"
+comptime TALLY_BODY = "head of (append bind 1) of shape"
+comptime LAMINATE_BODY = "((1 bind append) of shape) reshape ravel"
+
+
+def same_storage(actual: jj.Noun, expected: jj.Noun) raises:
+    """Check public storage too: visible equality alone misses scalar fields."""
+    same(actual, expected)
+    assert_equal(actual.rank, expected.rank)
+    assert_equal(actual._dimensions, expected._dimensions)
+    assert_equal(actual.int_value, expected.int_value)
+    assert_equal(bitcast[DType.uint64](actual.float_value), bitcast[DType.uint64](expected.float_value))
+    assert_equal(actual.bool_value, expected.bool_value)
+    assert_equal(actual.int_values, expected.int_values)
+    assert_equal(actual.bool_values, expected.bool_values)
+    assert_equal(len(actual.float_values), len(expected.float_values))
+    for i in range(len(actual.float_values)):
+        assert_equal(bitcast[DType.uint64](actual.float_values[i]), bitcast[DType.uint64](expected.float_values[i]))
+
+
+def check[word: StringLiteral, body: StringLiteral, Native: Verb](y: jj.Noun) raises:
+    comptime V = _Verb[word, jj.Expr[word].ast.root, False, False]
+    comptime assert V.definition >= 0
+    assert_equal(V.monad_rank(), Native.monad_rank())
+    assert_equal(V.left_rank(), Native.left_rank())
+    assert_equal(V.right_rank(), Native.right_rank())
+    var native = Native.monad(y)
+    var written = jj.Expr[body, optimize=False].monad(y)
+    same_storage(jj.Expr[word, optimize=False].monad(y), native)
+    same_storage(jj.Expr[word].monad(y), native)
+    assert_equal(jj.Expr[word].describe(), jj.Expr[word, optimize=False].describe())
+    same(written, native)
+    comptime if word == "laminate":
+        if y.is_scalar():
+            # with_shape retains the old active scalar field after itemizing;
+            # reshape builds a fresh vector whose inactive scalars are zero.
+            assert_equal(written.int_value, 0)
+            assert_equal(bitcast[DType.uint64](written.float_value), UInt64(0))
+            assert_equal(written.bool_value, False)
+            if y.is_int():
+                assert_equal(native.int_value, y.int_value)
+            elif y.is_float64():
+                assert_equal(bitcast[DType.uint64](native.float_value), bitcast[DType.uint64](y.float_value))
+            else:
+                assert_equal(native.bool_value, y.bool_value)
+        else:
+            same_storage(written, native)
+    else:
+        same_storage(written, native)
+
+
+def check_all(y: jj.Noun) raises:
+    check["behead", BEHEAD_BODY, Drop](y)
+    check["curtail", CURTAIL_BODY, Curtail](y)
+    check["head", HEAD_BODY, Head](y)
+    check["tail", TAIL_BODY, Tail](y)
+    check["tally", TALLY_BODY, Tally](y)
+    check["laminate", LAMINATE_BODY, Laminate](y)
+
+
+def check_valid_inputs() raises:
+    for y in [
+        jj.Noun(7), jj.Noun(0), jj.Noun(Int.MIN), jj.Noun(Int.MAX),
+        jj.Noun(True), jj.Noun(False), jj.Noun(-0.), jj.Noun(0.),
+        jj.Noun(bitcast[DType.float64](UInt64(0x7ff8000000000011))),
+        jj.Noun(bitcast[DType.float64](UInt64(0xfff0000000000022))),
+        jj.Noun(List[Int]()), jj.Noun(List[Float64]()), jj.Noun(List[Bool]()),
+        jj.Noun(List[Int]([7])), jj.Noun(List[Float64]([-0.])), jj.Noun(List[Bool]([True])),
+        jj.Noun(List[Int]([Int.MIN, -1, 0, Int.MAX])),
+        jj.Noun(List[Bool]([True, False, False, True])),
+        jj.Noun(List[Int]([1, 2, 3, 4])).with_shape([2, 2]),
+        jj.Noun(List[Bool]([True, False, False, True])).with_shape([2, 2]),
+        jj.Noun(List[Int]([1, 2, 3, 4])).with_shape([1, 2, 2]),
+        jj.Noun(List[Int]([7])).with_shape([1, 1, 1]),
+        jj.Noun(List[Int]()).with_shape([0, 2]),
+        jj.Noun(List[Float64]()).with_shape([2, 0]),
+        jj.Noun(List[Bool]()).with_shape([0, 0]),
+        jj.Noun(List[Float64]()).with_shape([0, 2, 3]),
+        jj.Noun(List[Int]()).with_shape([2, 0, 3]),
+        jj.Noun(List[Bool]()).with_shape([2, 3, 0]),
+    ]:
+        check_all(y)
+
+    var special = jj.Noun(List[Float64]([
+        0., -0., 5e-324, -5e-324, inf[DType.float64](), -inf[DType.float64](),
+        bitcast[DType.float64](UInt64(0x7ff8000000000011)),
+        bitcast[DType.float64](UInt64(0xfff0000000000022)),
+    ]))
+    check_all(special)
+    check_all(special.with_shape([2, 4]))
+    check_all(special.with_shape([2, 2, 2]))
+
+    # Inactive scalar slots are public and accepted by storage validation.
+    var extra_scalar_fields = jj.Noun(7)
+    extra_scalar_fields.float_value = -0.
+    extra_scalar_fields.bool_value = True
+    check_all(extra_scalar_fields)
+    extra_scalar_fields = jj.Noun(List[Int]([4, 8]))
+    extra_scalar_fields.int_value = 91
+    extra_scalar_fields.float_value = -0.
+    extra_scalar_fields.bool_value = True
+    check_all(extra_scalar_fields)
+    extra_scalar_fields = jj.Noun(-0.)
+    extra_scalar_fields.int_value = 91
+    extra_scalar_fields.bool_value = True
+    check_all(extra_scalar_fields)
+
+
+def monad_error[source: StringLiteral](y: jj.Noun) -> String:
+    try:
+        _ = jj.Expr[source, optimize=False].monad(y)
+    except e:
+        return String(e)
+    return ""
+
+
+def native_monad_error[Native: Verb](y: jj.Noun) -> String:
+    try:
+        _ = Native.monad(y)
+    except e:
+        return String(e)
+    return ""
+
+
+def malformed[word: StringLiteral, body: StringLiteral, Native: Verb](
+    y: jj.Noun, expected_native_error: String, expected_body_error: String,
+) raises:
+    assert_equal(native_monad_error[Native](y), expected_native_error)
+    assert_equal(monad_error[word](y), expected_native_error)
+    assert_equal(monad_error[body](y), expected_body_error)
+    if expected_native_error == "":
+        same_storage(jj.Expr[word, optimize=False].monad(y), Native.monad(y))
+    if expected_body_error == "" and expected_native_error == "":
+        same(jj.Expr[body, optimize=False].monad(y), Native.monad(y))
+
+
+def check_malformed_inputs() raises:
+    var empty = jj.Noun(List[Int]()).with_shape([0, Int.MAX, 2])
+    var overflow = "shape atom count overflows Int"
+    malformed["head", HEAD_BODY, Head](empty, overflow, overflow)
+    malformed["tail", TAIL_BODY, Tail](empty, overflow, overflow)
+
+    # Native scalar head/tail copy and normalize storage. Taking a scalar
+    # validates active storage, so the written bodies reject this input.
+    var y = jj.Noun(7)
+    y.int_values.append(99)
+    malformed["head", HEAD_BODY, Head](y, "", "malformed Int64 noun storage")
+    malformed["tail", TAIL_BODY, Tail](y, "", "malformed Int64 noun storage")
+    malformed["behead", BEHEAD_BODY, Drop](y, "malformed Int64 noun storage", "malformed Int64 noun storage")
+    malformed["curtail", CURTAIL_BODY, Curtail](y, "malformed Int64 noun storage", "malformed Int64 noun storage")
+    malformed["tally", TALLY_BODY, Tally](y, "", "")
+    malformed["laminate", LAMINATE_BODY, Laminate](y, "", "")
+
+    # Nonempty stale vector dimensions are ignored by dims() and by with_shape;
+    # selecting an item validates and rejects them before reading storage.
+    y = jj.Noun(List[Int]([4, 8]))
+    y._dimensions = [2]
+    malformed["behead", BEHEAD_BODY, Drop](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["curtail", CURTAIL_BODY, Curtail](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["head", HEAD_BODY, Head](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["tail", TAIL_BODY, Tail](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["tally", TALLY_BODY, Tally](y, "", "")
+    malformed["laminate", LAMINATE_BODY, Laminate](y, "", "")
+
+    # Shape and active atom count disagree, but all metadata accesses are safe.
+    y = jj.Noun(List[Int]([4, 8])).with_shape([1, 2])
+    y._dimensions = [2, 2]
+    malformed["behead", BEHEAD_BODY, Drop](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["curtail", CURTAIL_BODY, Curtail](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["head", HEAD_BODY, Head](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["tail", TAIL_BODY, Tail](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["tally", TALLY_BODY, Tally](y, "", "")
+    malformed["laminate", LAMINATE_BODY, Laminate](y, "shape does not match noun atom count", "")
+
+    y = jj.Noun(7)
+    y._dimensions = [2]
+    malformed["behead", BEHEAD_BODY, Drop](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["curtail", CURTAIL_BODY, Curtail](y, "malformed Int64 noun shape", "malformed Int64 noun shape")
+    malformed["head", HEAD_BODY, Head](y, "", "malformed Int64 noun shape")
+    malformed["tail", TAIL_BODY, Tail](y, "", "malformed Int64 noun shape")
+    malformed["laminate", LAMINATE_BODY, Laminate](y, "shape does not match noun atom count", "")
+    same_storage(jj.Expr["tally", optimize=False].monad(y), Tally.monad(y))
+    same_storage(Tally.monad(y), jj.Noun(1))
+    same_storage(jj.Expr[TALLY_BODY, optimize=False].monad(y), jj.Noun(2))
+
+    # Negative rank is safe here: buffers and dimensions are tiny, and no
+    # test permits an unchecked source access. Tally's rank shortcut differs.
+    y = jj.Noun(List[Int]([4, 8]))
+    y.rank = -1
+    same_storage(jj.Expr["tally", optimize=False].monad(y), Tally.monad(y))
+    same_storage(Tally.monad(y), jj.Noun(2))
+    same_storage(jj.Expr[TALLY_BODY, optimize=False].monad(y), jj.Noun(1))
+    malformed["laminate", LAMINATE_BODY, Laminate](y, "shape does not match noun atom count", "")
+    y._dimensions = [2]
+    malformed["behead", BEHEAD_BODY, Drop](y, "malformed Int64 noun rank", "take/drop count has too many axes")
+    malformed["curtail", CURTAIL_BODY, Curtail](y, "malformed Int64 noun rank", "take/drop count has too many axes")
+    malformed["head", HEAD_BODY, Head](y, "malformed Int64 noun rank", "take/drop count has too many axes")
+    malformed["tail", TAIL_BODY, Tail](y, "malformed Int64 noun rank", "take/drop count has too many axes")
+
+
+def dyad_error[source: StringLiteral](x: jj.Noun, y: jj.Noun) -> String:
+    try:
+        _ = jj.Expr[source, optimize=False].dyad(x, y)
+    except e:
+        return String(e)
+    return ""
+
+
+def has_body[word: StringLiteral]() -> Bool:
+    return _Verb[word, jj.Expr[word].ast.root, False, False].definition >= 0
+
+
+def check_roles_and_aliases() raises:
+    comptime assert has_body["}."]() and has_body["}:"]()
+    comptime assert has_body["{."]() and has_body["{:"]()
+    comptime assert has_body["#"]() and has_body[",:"]()
+    comptime assert not has_body["drop"]() and not has_body["take"]()
+    comptime assert not has_body["copy"]() and not has_body["filter"]()
+    var y = jj.Noun(List[Int]([4, 8, 12, 16])).with_shape([2, 2])
+    same_storage(jj.Expr["}.", optimize=False].monad(y), Drop.monad(y))
+    same_storage(jj.Expr["}:", optimize=False].monad(y), Curtail.monad(y))
+    same_storage(jj.Expr["{.", optimize=False].monad(y), Head.monad(y))
+    same_storage(jj.Expr["{:", optimize=False].monad(y), Tail.monad(y))
+    same_storage(jj.Expr["#", optimize=False].monad(y), Tally.monad(y))
+    same_storage(jj.Expr[",:", optimize=False].monad(y), Laminate.monad(y))
+    var one = jj.Noun(1)
+    var pair = jj.Noun(List[Int]([1, 2]))
+    same_storage(jj.Expr["drop", optimize=False].dyad(one, y), Drop.dyad(one, y))
+    same_storage(jj.Expr["}.", optimize=False].dyad(one, y), Drop.dyad(one, y))
+    same_storage(jj.Expr["take", optimize=False].dyad(one, y), Head.dyad(one, y))
+    same_storage(jj.Expr["{.", optimize=False].dyad(one, y), Head.dyad(one, y))
+    same_storage(jj.Expr["copy", optimize=False].dyad(pair, y), Tally.dyad(pair, y))
+    same_storage(jj.Expr["filter", optimize=False].dyad(pair, y), Tally.dyad(pair, y))
+    same_storage(jj.Expr["#", optimize=False].dyad(pair, y), Tally.dyad(pair, y))
+    same_storage(jj.Expr["laminate", optimize=False].dyad(one, y), Laminate.dyad(one, y))
+    same_storage(jj.Expr[",:", optimize=False].dyad(one, y), Laminate.dyad(one, y))
+    for diagnostic in [
+        dyad_error["behead"](one, y), dyad_error["head"](one, y),
+        dyad_error["tally"](one, y),
+    ]:
+        assert_true("takes one argument" in diagnostic)
+    assert_equal(dyad_error["tail"](one, y), "unsupported array dyad")
+    assert_equal(dyad_error["{:"](one, y), "unsupported array dyad")
+    assert_equal(dyad_error["curtail"](one, y), "unsupported array dyad")
+    assert_equal(dyad_error["}:"](one, y), "unsupported array dyad")
+    for diagnostic in [monad_error["drop"](y), monad_error["take"](y), monad_error["copy"](y)]:
+        assert_true("takes two arguments" in diagnostic)
+
+
+def main() raises:
+    check_valid_inputs()
+    check_malformed_inputs()
+    check_roles_and_aliases()
+    print("Structural body contracts passed: visible bits, native storage, aliases, valence, and bounded malformed inputs.")

@@ -1,6 +1,6 @@
 """Inventory executable reference bodies separately from primitive elimination.
 
-The Mojo probe selects _Recipe entries with definition=True and parses their
+The Mojo probe reads the ordered _BODIES table and parses the registered
 targets and bodies. The parser expands sugar before the inventory counts leaves.
 See outputs/ledger.md for the separate inventory of inline definitions.
 """
@@ -76,7 +76,7 @@ def build(definitions, asts, leaves):
         target = next(iter(targets))
         dependencies = leaves.expression(body_ast, definition.arm)
         rows.append(dict(id=target, word=definition.word, valence=definition.arm.value,
-                         recipe_index=definition.index, phrase=definition.phrase,
+                         body_index=definition.index, phrase=definition.phrase,
                          forwards_axis=definition.forwards_axis,
                          body_leaves=sorted(dependencies)))
     by_target = {row["id"]: row for row in rows}
@@ -88,7 +88,7 @@ def build(definitions, asts, leaves):
     except CycleError as error:
         raise ValueError("Cyclic reference bodies") from error
     for target, dependencies in graph.items():
-        if any(by_target[dep]["recipe_index"] >= by_target[target]["recipe_index"]
+        if any(by_target[dep]["body_index"] >= by_target[target]["body_index"]
                for dep in dependencies):
             raise ValueError("Forward reference in body of " + target)
 
@@ -122,8 +122,8 @@ def markdown(data):
         f"{counts['reference_bodies']} named reference bodies use "
         f"{counts['terminal_leaves']} distinct terminal leaves after expansion.", "",
         "Each row shows how `Expr[..., optimize=False]` evaluates one name. "
-        "The [recipe table](../../../../../src/mojj/_recipes.mojo) marks its "
-        "body with `definition=True`. The Mojo parser expands built-in sugar. "
+        "The [body table](../../../../../src/mojj/_recipes.mojo) combines selected "
+        "recipe phrases with structural definitions. The Mojo parser expands built-in sugar. "
         "The [leaf rules](../README.md#leaf-rules-and-expansion) count each "
         "distinct valence and literal once and omit free wiring. For example, "
         "`nor` is the dyad `DOUBLE/D`.", "",

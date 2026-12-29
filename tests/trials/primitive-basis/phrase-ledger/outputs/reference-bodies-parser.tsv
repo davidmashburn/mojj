@@ -85,39 +85,172 @@ N	reference:5:body	2	77	0	0	0	numpy.all	0
 N	reference:5:body	3	78	0	0	0	numpy.logical_not	0
 N	reference:5:body	4	13	1	2	0	of	0
 N	reference:5:body	5	13	4	3	0	of	0
-R	8	M	numpy.ptp	1	numpy.max minus numpy.min
+R	6	M	numpy.ptp	1	numpy.max minus numpy.min
+P	reference:6:target	1	1
+T	reference:6:target	1	77	1	0
+N	reference:6:target	1	77	0	0	0	numpy.ptp	0
+P	reference:6:body	4	1
+T	reference:6:body	1	76	1	0
+T	reference:6:body	1	3	2	10
+T	reference:6:body	1	75	3	16
+N	reference:6:body	1	76	0	0	0	numpy.max	0
+N	reference:6:body	2	3	0	0	0	minus	0
+N	reference:6:body	3	75	0	0	0	numpy.min	0
+N	reference:6:body	4	17	1	2	3	numpy.max	0
+R	7	M	numpy.deg2rad	0	times bind 0.017453292519943295
+P	reference:7:target	1	1
+T	reference:7:target	1	70	1	0
+N	reference:7:target	1	70	0	0	0	numpy.deg2rad	0
+P	reference:7:body	3	1
+T	reference:7:body	1	4	1	0
+T	reference:7:body	4	15	0	6
+T	reference:7:body	2	0	2	11
+N	reference:7:body	1	4	0	0	0	times	3
+N	reference:7:body	2	11	0	1	0	0	0
+N	reference:7:body	3	19	1	2	0	bind	0
+L	reference:7:body	0	2	0	4580687790476533049
+R	8	M	numpy.rad2deg	0	times bind 57.29577951308232
 P	reference:8:target	1	1
-T	reference:8:target	1	77	1	0
-N	reference:8:target	1	77	0	0	0	numpy.ptp	0
-P	reference:8:body	4	1
-T	reference:8:body	1	76	1	0
-T	reference:8:body	1	3	2	10
-T	reference:8:body	1	75	3	16
-N	reference:8:body	1	76	0	0	0	numpy.max	0
-N	reference:8:body	2	3	0	0	0	minus	0
-N	reference:8:body	3	75	0	0	0	numpy.min	0
-N	reference:8:body	4	17	1	2	3	numpy.max	0
-R	20	M	numpy.deg2rad	0	times bind 0.017453292519943295
-P	reference:20:target	1	1
-T	reference:20:target	1	70	1	0
-N	reference:20:target	1	70	0	0	0	numpy.deg2rad	0
-P	reference:20:body	3	1
-T	reference:20:body	1	4	1	0
-T	reference:20:body	4	15	0	6
-T	reference:20:body	2	0	2	11
-N	reference:20:body	1	4	0	0	0	times	3
-N	reference:20:body	2	11	0	1	0	0	0
-N	reference:20:body	3	19	1	2	0	bind	0
-L	reference:20:body	0	2	0	4580687790476533049
-R	21	M	numpy.rad2deg	0	times bind 57.29577951308232
-P	reference:21:target	1	1
-T	reference:21:target	1	70	1	0
-N	reference:21:target	1	70	0	0	0	numpy.rad2deg	0
-P	reference:21:body	3	1
-T	reference:21:body	1	4	1	0
-T	reference:21:body	4	15	0	6
-T	reference:21:body	2	0	2	11
-N	reference:21:body	1	4	0	0	0	times	3
-N	reference:21:body	2	11	0	1	0	57	0
-N	reference:21:body	3	19	1	2	0	bind	0
-L	reference:21:body	0	2	0	4633260481411531256
+T	reference:8:target	1	70	1	0
+N	reference:8:target	1	70	0	0	0	numpy.rad2deg	0
+P	reference:8:body	3	1
+T	reference:8:body	1	4	1	0
+T	reference:8:body	4	15	0	6
+T	reference:8:body	2	0	2	11
+N	reference:8:body	1	4	0	0	0	times	3
+N	reference:8:body	2	11	0	1	0	57	0
+N	reference:8:body	3	19	1	2	0	bind	0
+L	reference:8:body	0	2	0	4633260481411531256
+R	9	M	behead	0	1 bind drop
+P	reference:9:target	1	1
+T	reference:9:target	1	49	1	0
+N	reference:9:target	1	49	0	0	0	behead	1
+P	reference:9:body	3	1
+T	reference:9:body	2	0	1	0
+T	reference:9:body	4	15	0	2
+T	reference:9:body	1	49	2	7
+N	reference:9:body	1	11	0	1	0	1	0
+N	reference:9:body	2	49	0	0	0	drop	2
+N	reference:9:body	3	18	1	2	0	bind	0
+L	reference:9:body	0	0	1	4607182418800017408
+R	10	M	curtail	0	_1 bind drop
+P	reference:10:target	1	1
+T	reference:10:target	1	50	1	0
+N	reference:10:target	1	50	0	0	0	curtail	0
+P	reference:10:body	3	1
+T	reference:10:body	2	0	1	0
+T	reference:10:body	4	15	0	3
+T	reference:10:body	1	49	2	8
+N	reference:10:body	1	11	0	1	0	_1	0
+N	reference:10:body	2	49	0	0	0	drop	2
+N	reference:10:body	3	18	1	2	0	bind	0
+L	reference:10:body	0	1	-1	13830554455654793216
+R	11	M	head	0	(behead of shape) reshape (ravel of (1 bind take))
+P	reference:11:target	1	1
+T	reference:11:target	1	47	1	0
+N	reference:11:target	1	47	0	0	0	head	1
+P	reference:11:body	10	1
+T	reference:11:body	5	0	0	0
+T	reference:11:body	1	49	1	1
+T	reference:11:body	4	13	0	8
+T	reference:11:body	1	41	2	11
+T	reference:11:body	6	0	0	16
+T	reference:11:body	1	41	3	18
+T	reference:11:body	5	0	0	26
+T	reference:11:body	1	43	4	27
+T	reference:11:body	4	13	0	33
+T	reference:11:body	5	0	0	36
+T	reference:11:body	2	0	5	37
+T	reference:11:body	4	15	0	39
+T	reference:11:body	1	47	6	44
+T	reference:11:body	6	0	0	48
+T	reference:11:body	6	0	0	49
+N	reference:11:body	1	49	0	0	0	behead	1
+N	reference:11:body	2	41	0	0	0	shape	1
+N	reference:11:body	3	41	0	0	0	reshape	2
+N	reference:11:body	4	43	0	0	0	ravel	1
+N	reference:11:body	5	11	0	1	0	1	0
+N	reference:11:body	6	47	0	0	0	take	2
+N	reference:11:body	7	18	5	6	0	bind	0
+N	reference:11:body	8	13	4	7	0	of	0
+N	reference:11:body	9	13	1	2	0	of	0
+N	reference:11:body	10	17	9	3	8	of	0
+L	reference:11:body	0	0	1	4607182418800017408
+R	12	M	tail	0	(behead of shape) reshape (ravel of (_1 bind take))
+P	reference:12:target	1	1
+T	reference:12:target	1	48	1	0
+N	reference:12:target	1	48	0	0	0	tail	0
+P	reference:12:body	10	1
+T	reference:12:body	5	0	0	0
+T	reference:12:body	1	49	1	1
+T	reference:12:body	4	13	0	8
+T	reference:12:body	1	41	2	11
+T	reference:12:body	6	0	0	16
+T	reference:12:body	1	41	3	18
+T	reference:12:body	5	0	0	26
+T	reference:12:body	1	43	4	27
+T	reference:12:body	4	13	0	33
+T	reference:12:body	5	0	0	36
+T	reference:12:body	2	0	5	37
+T	reference:12:body	4	15	0	40
+T	reference:12:body	1	47	6	45
+T	reference:12:body	6	0	0	49
+T	reference:12:body	6	0	0	50
+N	reference:12:body	1	49	0	0	0	behead	1
+N	reference:12:body	2	41	0	0	0	shape	1
+N	reference:12:body	3	41	0	0	0	reshape	2
+N	reference:12:body	4	43	0	0	0	ravel	1
+N	reference:12:body	5	11	0	1	0	_1	0
+N	reference:12:body	6	47	0	0	0	take	2
+N	reference:12:body	7	18	5	6	0	bind	0
+N	reference:12:body	8	13	4	7	0	of	0
+N	reference:12:body	9	13	1	2	0	of	0
+N	reference:12:body	10	17	9	3	8	of	0
+L	reference:12:body	0	1	-1	13830554455654793216
+R	13	M	tally	0	head of (append bind 1) of shape
+P	reference:13:target	1	1
+T	reference:13:target	1	9	1	0
+N	reference:13:target	1	9	0	0	0	tally	1
+P	reference:13:body	7	1
+T	reference:13:body	1	47	1	0
+T	reference:13:body	4	13	0	5
+T	reference:13:body	5	0	0	8
+T	reference:13:body	1	43	2	9
+T	reference:13:body	4	15	0	16
+T	reference:13:body	2	0	3	21
+T	reference:13:body	6	0	0	22
+T	reference:13:body	4	13	0	24
+T	reference:13:body	1	41	4	27
+N	reference:13:body	1	47	0	0	0	head	1
+N	reference:13:body	2	43	0	0	0	append	2
+N	reference:13:body	3	11	0	1	0	1	0
+N	reference:13:body	4	41	0	0	0	shape	1
+N	reference:13:body	5	19	2	3	0	bind	0
+N	reference:13:body	6	13	1	5	0	of	0
+N	reference:13:body	7	13	6	4	0	of	0
+L	reference:13:body	0	0	1	4607182418800017408
+R	14	M	laminate	0	((1 bind append) of shape) reshape ravel
+P	reference:14:target	1	1
+T	reference:14:target	1	45	1	0
+N	reference:14:target	1	45	0	0	0	laminate	0
+P	reference:14:body	8	1
+T	reference:14:body	5	0	0	0
+T	reference:14:body	5	0	0	1
+T	reference:14:body	2	0	1	2
+T	reference:14:body	4	15	0	4
+T	reference:14:body	1	43	2	9
+T	reference:14:body	6	0	0	15
+T	reference:14:body	4	13	0	17
+T	reference:14:body	1	41	3	20
+T	reference:14:body	6	0	0	25
+T	reference:14:body	1	41	4	27
+T	reference:14:body	1	43	5	35
+N	reference:14:body	1	11	0	1	0	1	0
+N	reference:14:body	2	43	0	0	0	append	2
+N	reference:14:body	3	41	0	0	0	shape	1
+N	reference:14:body	4	41	0	0	0	reshape	2
+N	reference:14:body	5	43	0	0	0	ravel	1
+N	reference:14:body	6	18	1	2	0	bind	0
+N	reference:14:body	7	13	6	3	0	of	0
+N	reference:14:body	8	17	7	4	5	of	0
+L	reference:14:body	0	0	1	4607182418800017408

@@ -7,7 +7,7 @@ from std.testing import assert_equal, assert_true
 
 import mojj as jj
 from mojj._session import Session
-from mojj._recipes import _RECIPES, _definition_index, _ordered_body
+from mojj._recipes import _BODIES, _RECIPES, _definition_index, _ordered_body
 from mojj._syntax import Kind, parse
 from mojj.strings import _Verb
 from test_composed_folds import diagnostic
@@ -18,19 +18,22 @@ def check_definitions():
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime if entry.definition:
-            comptime target = parse(String(entry.word))
-            comptime body = parse(String(entry.phrase))
             comptime assert entry.call == Kind.MONAD
-            comptime assert _definition_index(target, target.root) == i
-            comptime assert _ordered_body(body, i)
-            comptime assert _Verb[entry.word, target.root, False, False].definition == i
-            comptime assert _Verb[entry.word, target.root].definition == -1
+    comptime for i in range(len(_BODIES)):
+        comptime entry = _BODIES[i]
+        comptime target = parse(String(entry.word))
+        comptime body = parse(String(entry.phrase))
+        comptime assert _definition_index(target, target.root) == i
+        comptime assert _ordered_body(body, i)
+        comptime assert _Verb[entry.word, target.root, False, False].definition == i
+        comptime assert _Verb[entry.word, target.root].definition == -1
     comptime all_word = jj.Expr["numpy.all"].ast
     comptime assert _definition_index(all_word, all_word.root) == -1
     comptime count = jj.Expr["numpy.count_nonzero"].ast
     comptime assert _definition_index(count, count.root) == -1
     comptime cyclic = parse("numpy.logical_not of numpy.any of numpy.logical_not")
-    comptime assert not _ordered_body(cyclic, 5)
+    comptime any_word = jj.Expr["numpy.any"].ast
+    comptime assert not _ordered_body(cyclic, _definition_index(any_word, any_word.root))
 
 
 def named[word: StringLiteral](y: jj.Noun, native: jj.Noun) raises:

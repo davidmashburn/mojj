@@ -1,8 +1,8 @@
 # Dependencies of executable reference bodies
 
-9 named reference bodies use 19 distinct terminal leaves after expansion.
+15 named reference bodies use 27 distinct terminal leaves after expansion.
 
-Each row shows how `Expr[..., optimize=False]` evaluates one name. The [recipe table](../../../../../src/mojj/_recipes.mojo) marks its body with `definition=True`. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`.
+Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`.
 
 The body column gives the written phrase. Body leaves can include earlier names in this table. Terminal leaves are what remains after recursively expanding those names. For example, `numpy.any` uses `numpy.all`, which stays a terminal even though the compiler also recognizes the reverse construction. A forwarded axis reaches each reduction in the body.
 
@@ -19,6 +19,12 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy.ptp/M` | `numpy.max minus numpy.min` | yes | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` |
 | `numpy.deg2rad/M` | `times bind 0.017453292519943295` | no | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` |
 | `numpy.rad2deg/M` | `times bind 57.29577951308232` | no | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` |
+| `behead/M` | `1 bind drop` | no | `DROP/D`, `literal/Bool/scalar/1` | `DROP/D`, `literal/Bool/scalar/1` |
+| `curtail/M` | `_1 bind drop` | no | `DROP/D`, `literal/Int64/scalar/-1` | `DROP/D`, `literal/Int64/scalar/-1` |
+| `head/M` | `(behead of shape) reshape (ravel of (1 bind take))` | no | `DROP/M`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` | `DROP/D`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` |
+| `tail/M` | `(behead of shape) reshape (ravel of (_1 bind take))` | no | `DROP/M`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Int64/scalar/-1` | `DROP/D`, `HEAD/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1`, `literal/Int64/scalar/-1` |
+| `tally/M` | `head of (append bind 1) of shape` | no | `HEAD/M`, `RAVEL_APPEND/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` | `DROP/D`, `HEAD/D`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` |
+| `laminate/M` | `((1 bind append) of shape) reshape ravel` | no | `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` | `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` |
 
 ## Terminal dependencies
 
@@ -26,14 +32,22 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | --- | --- |
 | `AND/D` | `numpy_isneginf/M`, `numpy_isposinf/M` |
 | `DOUBLE/D` | `numpy_isfinite/M` |
+| `DROP/D` | `CURTAIL/M`, `DROP/M`, `HEAD/M`, `TAIL/M`, `TALLY/M` |
 | `GREATER_EQUAL/M` | `scipy_special_expit/M` |
+| `HEAD/D` | `HEAD/M`, `TAIL/M`, `TALLY/M` |
 | `MINUS/D` | `numpy_ptp/M` |
 | `NUMPY_MAX/M` | `numpy_ptp/M` |
 | `NUMPY_MIN/M` | `numpy_ptp/M` |
 | `NUMPY_VAR/M` | `NUMPY_STD/M` |
+| `RAVEL_APPEND/D` | `LAMINATE/M`, `TALLY/M` |
+| `RAVEL_APPEND/M` | `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
+| `SHAPE_RESHAPE/D` | `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
+| `SHAPE_RESHAPE/M` | `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
 | `TIMES/D` | `numpy_deg2rad/M`, `numpy_rad2deg/M` |
+| `literal/Bool/scalar/1` | `DROP/M`, `HEAD/M`, `LAMINATE/M`, `TAIL/M`, `TALLY/M` |
 | `literal/Float64/scalar/0x3f91df46a2529d39` | `numpy_deg2rad/M` |
 | `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `numpy_rad2deg/M` |
+| `literal/Int64/scalar/-1` | `CURTAIL/M`, `TAIL/M` |
 | `numpy_all/M` | `numpy_any/M` |
 | `numpy_exp/M` | `scipy_special_expit/M` |
 | `numpy_isinf/M` | `numpy_isfinite/M`, `numpy_isneginf/M`, `numpy_isposinf/M` |

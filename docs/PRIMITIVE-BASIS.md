@@ -226,8 +226,28 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [recipe table](../src/mojj/_recipes.mojo) marks nine monads whose
-bodies run in reference mode. These are `numpy.isfinite`, `numpy.isneginf`,
+The [body table](../src/mojj/_recipes.mojo) gives fifteen monads a
+reference phrase. Six describe array structure.
+
+| Word | Reference phrase |
+| --- | --- |
+| `behead` | `1 bind drop` |
+| `curtail` | `_1 bind drop` |
+| `head` | `(behead of shape) reshape (ravel of (1 bind take))` |
+| `tail` | `(behead of shape) reshape (ravel of (_1 bind take))` |
+| `tally` | `head of (append bind 1) of shape` |
+| `laminate` | `((1 bind append) of shape) reshape ravel` |
+
+For example, `tally` reads the first dimension. Appending a one gives
+scalars a tally of one and leaves every existing first dimension intact.
+Taking an item from an empty leading axis gives a filled item.
+[Lean checks these equations](../tests/trials/lean-rewrite-checks/StructuralBodies.lean)
+for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.mojo)
+also cover storage details. Itemizing a scalar preserves its old scalar slot,
+and malformed storage follows the native word's behavior. Dyadic calls
+such as `take`, `drop` and `copy` keep their own implementations.
+
+The other nine bodies share their phrases with compiler recipes. These are `numpy.isfinite`, `numpy.isneginf`,
 `numpy.isposinf`, `numpy.any`, `numpy.ptp`, `numpy.std`, `numpy.deg2rad`,
 `numpy.rad2deg` and `scipy.special.expit`. The named word checks its input
 domain first. For instance, the angle conversions require Float64 even
