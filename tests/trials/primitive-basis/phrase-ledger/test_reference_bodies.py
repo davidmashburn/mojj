@@ -24,6 +24,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve",
+            "nand", "nor", "unequal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
@@ -45,17 +46,34 @@ class ReferenceBodies(unittest.TestCase):
                          ["numpy_all/M", "numpy_logical_not/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 25)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 37)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 31)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 41)
 
-    def test_arithmetic_expands_only_the_monads(self):
+    def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
                          ["GREATER_EQUAL/M"])
         self.assertEqual(self.by_word["increment"]["terminal_leaves"],
                          ["PLUS/D", "literal/Bool/scalar/1"])
         self.assertEqual(self.by_word["double"]["terminal_leaves"], ["PLUS/D"])
         self.assertEqual(self.by_word["square"]["terminal_leaves"], ["TIMES/D"])
-        self.assertIn("DOUBLE/D", self.by_word["numpy.isfinite"]["terminal_leaves"])
+        finite = self.by_word["numpy.isfinite"]
+        self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D"])
+        self.assertEqual(finite["terminal_leaves"],
+                         ["COMPLEMENT/M", "OR/D", "numpy_isinf/M", "numpy_isnan/M"])
+
+    def test_two_argument_definitions(self):
+        expected = {
+            "nand": ["AND/D", "COMPLEMENT/M"],
+            "nor": ["COMPLEMENT/M", "OR/D"],
+            "unequal": ["COMPLEMENT/M", "EQUAL/D"],
+            "greater": ["LESS/D"],
+            "greater_equal": ["LESS_EQUAL/D"],
+            "numpy.maximum": ["numpy_minimum/D", "numpy_negative/M"],
+        }
+        self.assertEqual(
+            {word: row["terminal_leaves"] for word, row in self.by_word.items()
+             if row["valence"] == "D"}, expected)
+        self.assertEqual(self.by_word["greater_equal"]["id"], "GREATER_EQUAL/D")
 
     def test_selection_tables_preserve_type_and_order(self):
         sign = self.by_word["numpy.sign"]["terminal_leaves"]

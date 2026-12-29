@@ -31,7 +31,7 @@ from .numpy_unary import UnaryRegistry
 from ._scientific_names import scientific_name
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
-from ._noun_storage import _validate_int64, _validate_owned
+from ._noun_storage import _validate_float64, _validate_int64, _validate_owned
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
 from .modifiers import BondVerbs, Reflex, Repeat
@@ -217,6 +217,7 @@ struct _Verb[
     )
     comptime predicate = predicate_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
     comptime definition = _definition_index(Self.ast, Self.node) if not Self.optimize else -1
+    comptime dyadic_definition = _definition_index(Self.ast, Self.node, Kind.DYAD) if not Self.optimize else -1
     comptime entropy_dyad = dyad_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_DYAD else 0
     comptime unary_index = UnaryRegistry.index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
     comptime reduction = reduction_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
@@ -557,7 +558,33 @@ struct _Verb[
     def dyad(x: Noun, y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
-        comptime if not Self.optimize:
+        comptime if Self.dyadic_definition >= 0:
+            comptime entry = _BODIES[Self.dyadic_definition]
+            comptime syntax = _Syntax[entry.phrase].ast
+            comptime assert syntax.error == "", syntax.error
+            comptime assert syntax.part == Part.VERB
+            comptime assert not syntax.nodes[syntax.root].bad_dyad
+            comptime assert _ordered_body(syntax, Self.dyadic_definition, Kind.DYAD), "forward reference in definition"
+            comptime Body = _Verb[entry.phrase, syntax.root, False, False]
+            comptime if n.kind == Kind.SCIENTIFIC_DYAD:
+                # A fork can read the right noun first. The public broadcast
+                # kernel always checks the left buffer before the right.
+                comptime assert entry.word == "numpy.maximum"
+                _validate_float64(x)
+                _validate_float64(y)
+            elif n.kind in (Kind.GREATER, Kind.GREATER_EQUAL):
+                # Reflex swaps operands. Keep the written order for invalid
+                # storage and for any agreement diagnostics.
+                try:
+                    _validate_owned(x)
+                    _validate_owned(y)
+                    return Body.dyad(x, y)
+                except:
+                    return Self.Implementation.dyad(x, y)
+            # Boolean validation stays inside the atomic dyad. An empty
+            # result may never inspect the other argument's scalar value.
+            return Body.dyad(x, y)
+        elif not Self.optimize:
             return Self.Implementation.dyad(x, y)
         elif Self.dyadic_recipe >= 0:
             comptime entry = _RECIPES[Self.dyadic_recipe]
@@ -628,6 +655,8 @@ struct _Verb[
 
     @staticmethod
     def float64_dyad(left: Float64, right: Float64) raises -> Float64:
+        comptime if Self.dyadic_definition >= 0 and Self.Implementation.has_float64_dyad():
+            return Self.dyad(Noun(left), Noun(right)).as_float()
         return Self.Implementation.float64_dyad(left, right)
 
     @staticmethod

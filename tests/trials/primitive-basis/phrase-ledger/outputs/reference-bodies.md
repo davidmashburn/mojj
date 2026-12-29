@@ -1,8 +1,8 @@
 # Dependencies of executable reference bodies
 
-25 named reference bodies use 37 distinct terminal leaves after expansion.
+31 named reference bodies use 41 distinct terminal leaves after expansion.
 
-Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`.
+Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`.
 
 The body column gives the written phrase. Body leaves can include earlier names in this table. Terminal leaves are what remains after recursively expanding those names. For example, `numpy.any` uses `numpy.all`, which stays a terminal even though the compiler also recognizes the reverse construction. A forwarded axis reaches each reduction in the body.
 
@@ -15,13 +15,19 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `double/M` | `plus reflex` | no | `PLUS/D` | `PLUS/D` |
 | `square/M` | `times reflex` | no | `TIMES/D` | `TIMES/D` |
 | `halve/M` | `times bind 0.5` | no | `TIMES/D`, `literal/Float64/scalar/0x3fe0000000000000` | `TIMES/D`, `literal/Float64/scalar/0x3fe0000000000000` |
-| `numpy.isfinite/M` | `numpy.isinf nor numpy.isnan` | no | `DOUBLE/D`, `numpy_isinf/M`, `numpy_isnan/M` | `DOUBLE/D`, `numpy_isinf/M`, `numpy_isnan/M` |
+| `nand/D` | `complement of and` | no | `AND/D`, `COMPLEMENT/M` | `AND/D`, `COMPLEMENT/M` |
+| `nor/D` | `complement of or` | no | `COMPLEMENT/M`, `OR/D` | `COMPLEMENT/M`, `OR/D` |
+| `unequal/D` | `complement of equal` | no | `COMPLEMENT/M`, `EQUAL/D` | `COMPLEMENT/M`, `EQUAL/D` |
+| `greater/D` | `less reflex` | no | `LESS/D` | `LESS/D` |
+| `greater_equal/D` | `less_equal reflex` | no | `LESS_EQUAL/D` | `LESS_EQUAL/D` |
+| `numpy.isfinite/M` | `numpy.isinf nor numpy.isnan` | no | `DOUBLE/D`, `numpy_isinf/M`, `numpy_isnan/M` | `COMPLEMENT/M`, `OR/D`, `numpy_isinf/M`, `numpy_isnan/M` |
 | `numpy.isneginf/M` | `numpy.isinf and numpy.signbit` | no | `AND/D`, `numpy_isinf/M`, `numpy_signbit/M` | `AND/D`, `numpy_isinf/M`, `numpy_signbit/M` |
 | `numpy.isposinf/M` | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | no | `AND/D`, `numpy_isinf/M`, `numpy_logical_not/M`, `numpy_signbit/M` | `AND/D`, `numpy_isinf/M`, `numpy_logical_not/M`, `numpy_signbit/M` |
 | `scipy.special.expit/M` | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | no | `GREATER_EQUAL/M`, `numpy_exp/M`, `numpy_negative/M`, `numpy_reciprocal/M` | `PLUS/D`, `literal/Bool/scalar/1`, `numpy_exp/M`, `numpy_negative/M`, `numpy_reciprocal/M` |
 | `numpy.std/M` | `numpy.sqrt of numpy.var` | yes | `NUMPY_VAR/M`, `numpy_sqrt/M` | `NUMPY_VAR/M`, `numpy_sqrt/M` |
 | `numpy.any/M` | `numpy.logical_not of numpy.all of numpy.logical_not` | yes | `numpy_all/M`, `numpy_logical_not/M` | `numpy_all/M`, `numpy_logical_not/M` |
 | `numpy.ptp/M` | `numpy.max minus numpy.min` | yes | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` |
+| `numpy.maximum/D` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` | no | `numpy_minimum/D`, `numpy_negative/M` | `numpy_minimum/D`, `numpy_negative/M` |
 | `numpy.deg2rad/M` | `times bind 0.017453292519943295` | no | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` |
 | `numpy.rad2deg/M` | `times bind 57.29577951308232` | no | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` |
 | `behead/M` | `1 bind drop` | no | `DROP/D`, `literal/Bool/scalar/1` | `DROP/D`, `literal/Bool/scalar/1` |
@@ -40,18 +46,21 @@ Each name still supplies its public ranks, domain checks, description and diagno
 
 | Terminal leaf | Reference targets requiring it |
 | --- | --- |
-| `AND/D` | `numpy_isneginf/M`, `numpy_isposinf/M` |
-| `DOUBLE/D` | `numpy_isfinite/M` |
+| `AND/D` | `SQUARE/D`, `numpy_isneginf/M`, `numpy_isposinf/M` |
+| `COMPLEMENT/M` | `DOUBLE/D`, `SQUARE/D`, `UNEQUAL/D`, `numpy_isfinite/M` |
 | `DROP/D` | `CURTAIL/M`, `DROP/M`, `HEAD/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M`, `numpy_imag/M` |
+| `EQUAL/D` | `UNEQUAL/D` |
 | `GATHER/D` | `REVERSE_ROTATE/M`, `numpy_angle/M`, `numpy_sign/M` |
 | `HEAD/D` | `HEAD/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M`, `numpy_imag/M` |
 | `IOTA/M` | `REVERSE_ROTATE/M` |
+| `LESS/D` | `GREATER/D` |
+| `LESS_EQUAL/D` | `GREATER_EQUAL/D` |
 | `MINUS/D` | `LESS_EQUAL/M`, `numpy_ptp/M` |
 | `MINUS/M` | `REVERSE_ROTATE/M` |
 | `NUMPY_MAX/M` | `numpy_ptp/M` |
 | `NUMPY_MIN/M` | `numpy_ptp/M` |
 | `NUMPY_VAR/M` | `NUMPY_STD/M` |
-| `OR/D` | `numpy_sign/M` |
+| `OR/D` | `DOUBLE/D`, `numpy_isfinite/M`, `numpy_sign/M` |
 | `PLUS/D` | `DOUBLE/M`, `GREATER_EQUAL/M`, `scipy_special_expit/M` |
 | `RAVEL_APPEND/D` | `LAMINATE/M`, `REVERSE_ROTATE/M`, `TALLY/M`, `numpy_angle/M`, `numpy_sign/M` |
 | `RAVEL_APPEND/M` | `HEAD/M`, `LAMINATE/M`, `REVERSE_ROTATE/M`, `TAIL/M`, `TALLY/M`, `numpy_imag/M` |
@@ -72,7 +81,8 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy_isinf/M` | `numpy_isfinite/M`, `numpy_isneginf/M`, `numpy_isposinf/M` |
 | `numpy_isnan/M` | `numpy_angle/M`, `numpy_isfinite/M`, `numpy_sign/M` |
 | `numpy_logical_not/M` | `numpy_any/M`, `numpy_isposinf/M`, `numpy_sign/M` |
-| `numpy_negative/M` | `scipy_special_expit/M`, `scipy_special_softplus/M` |
+| `numpy_minimum/D` | `numpy_maximum/D` |
+| `numpy_negative/M` | `numpy_maximum/D`, `scipy_special_expit/M`, `scipy_special_softplus/M` |
 | `numpy_reciprocal/M` | `scipy_special_expit/M` |
 | `numpy_signbit/M` | `numpy_angle/M`, `numpy_isneginf/M`, `numpy_isposinf/M`, `numpy_sign/M` |
 | `numpy_sqrt/M` | `NUMPY_STD/M` |

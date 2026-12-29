@@ -123,7 +123,7 @@ def markdown(data):
         f"{counts['terminal_leaves']} distinct terminal leaves after expansion.", "",
         "Each row shows how `Expr[..., optimize=False]` evaluates one name. "
         "The [body table](../../../../../src/mojj/_recipes.mojo) combines selected "
-        "recipe phrases with structural definitions. The Mojo parser expands built-in sugar. "
+        "recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. "
         "The [leaf rules](../README.md#leaf-rules-and-expansion) count each "
         "distinct valence and literal once and omit free wiring. For example, "
         "`nor` is the dyad `DOUBLE/D`.", "",

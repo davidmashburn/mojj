@@ -173,9 +173,13 @@ Reference definitions for one argument
 ```
 
 The prompt accepts `:explain --body` with a saved verb or a call.
-It prints the expanded phrase first. For a call, this view describes
-only the outer word with one argument. For example, `# samples` uses
-the body of `tally`, while `counts # samples` uses the dyad `copy`.
+It prints the expanded phrase first. For a call, this view follows
+the outer word using the given number of arguments. For example,
+`+: samples` shows `double` and `flags +: mask` shows `nor`.
+For a bare glyph with two definitions, the one-argument reading wins.
+Use the name `nor` to ask for its two-argument definition directly.
+A definition can use both kinds of calls. For example, `numpy.isfinite`
+takes one argument and combines two masks with `nor`.
 Use `--` before a phrase starting with a minus sign. For example,
 `bin/mojj explain --body -- '-:'` shows the definition of `halve`.
 See [named reference bodies](PRIMITIVE-BASIS.md#named-reference-bodies)
@@ -255,7 +259,7 @@ Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE
 describes a substitution for a particular call. It leaves the phrase's
 printed form, rank and meaning with the other argument count intact.
 
-For [nine scientific words and `reverse`](PRIMITIVE-BASIS.md#named-reference-bodies),
+For [ten scientific words and `reverse`](PRIMITIVE-BASIS.md#named-reference-bodies),
 `--recipe` also shows the body executed by `Expr[..., optimize=False]`.
 For example, try `bin/mojj explain --recipe 'numpy.ptp axis _1'`. Both
 reductions in the body receive the last axis. The name keeps its own

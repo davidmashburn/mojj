@@ -5,7 +5,7 @@ from mojj._axis_reductions import REDUCTIONS, reduction_index
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
-from mojj._recipes import _BODIES, _RECIPES, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction
+from mojj._recipes import _BODIES, _RECIPES, _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
@@ -210,14 +210,18 @@ def explain_folds(var syntax: Syntax) raises:
 
 
 def explain_body(syntax: Syntax):
-    """Follow named monadic definitions in the original, unoptimized parse."""
+    """Follow named definitions in the original, unoptimized parse."""
     var root = syntax.root
-    if syntax.nodes[root].kind == Kind.MONAD:
+    var call = syntax.nodes[root].kind
+    if call == Kind.MONAD or call == Kind.DYAD:
         root = syntax.nodes[root].a
-    elif syntax.part != Part.VERB:
+    elif syntax.part == Part.VERB:
+        # Bare shared glyphs keep their one-argument reading by default.
+        call = Kind.MONAD if _definition_index(syntax, root) >= 0 else Kind.DYAD
+    else:
         print("No reference body for this verb or outer call.")
         return
-    var selected = _definition_index(syntax, root)
+    var selected = _definition_index(syntax, root, call)
     if selected < 0:
         print("No reference body for this verb or outer call.")
         return
@@ -231,12 +235,14 @@ def explain_body(syntax: Syntax):
         comptime entry = _BODIES[i]
         if needed[i]:
             var body = parse(String(entry.phrase))
-            for j in range(1, len(body.nodes)):
-                var child = _definition_index(body, j)
-                if child >= 0:
-                    needed[child] = True
+            var dependencies = List[Int]()
+            if not _collect_body(body, body.root, entry.call, dependencies):
+                print("Unsupported reference construction in " + String(entry.word))
+                return
+            for child in dependencies:
+                needed[child] = True
 
-    print("Reference definitions for one argument")
+    print("Reference definitions for " + ("one argument" if call == Kind.MONAD else "two arguments"))
     comptime for i in range(len(_BODIES)):
         comptime entry = _BODIES[i]
         if needed[i]:

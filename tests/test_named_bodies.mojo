@@ -18,15 +18,30 @@ def check_definitions():
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime if entry.definition:
-            comptime assert entry.call == Kind.MONAD
+            comptime target = parse(String(entry.word))
+            comptime assert _definition_index(target, target.root, entry.call) >= 0
     comptime for i in range(len(_BODIES)):
         comptime entry = _BODIES[i]
         comptime target = parse(String(entry.word))
         comptime body = parse(String(entry.phrase))
-        comptime assert _definition_index(target, target.root) == i
-        comptime assert _ordered_body(body, i)
-        comptime assert _Verb[entry.word, target.root, False, False].definition == i
-        comptime assert _Verb[entry.word, target.root].definition == -1
+        comptime assert _definition_index(target, target.root, entry.call) == i
+        comptime assert _ordered_body(body, i, entry.call)
+        comptime Ref = _Verb[entry.word, target.root, False, False]
+        comptime Native = _Verb[entry.word, target.root]
+        comptime if entry.call == Kind.MONAD:
+            comptime assert Ref.definition == i
+            comptime assert Native.definition == -1
+        else:
+            comptime assert entry.call == Kind.DYAD
+            comptime assert Ref.dyadic_definition == i
+            comptime assert Native.dyadic_definition == -1
+    # The middle call is nor, even though the same glyph can mean double.
+    comptime fork = parse("numpy.isinf +: numpy.isnan")
+    comptime nor_word = parse("nor")
+    comptime nor_id = _definition_index(nor_word, nor_word.root, Kind.DYAD)
+    comptime assert not _ordered_body(fork, nor_id)
+    comptime assert _ordered_body(fork, nor_id + 1)
+    comptime assert not _ordered_body(parse("times bind (head 1 2)"), nor_id)
     comptime all_word = jj.Expr["numpy.all"].ast
     comptime assert _definition_index(all_word, all_word.root) == -1
     comptime count = jj.Expr["numpy.count_nonzero"].ast

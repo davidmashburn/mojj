@@ -48,10 +48,35 @@ class ExplainTest(unittest.TestCase):
         ):
             self.assertIn(f"  {name} is {phrase}\n", self.body(name))
             self.assertEqual(self.body(glyph), self.body(name))
-            self.assertIn("No reference body", self.body(dyad))
-            self.assertIn("No reference body", self.body(f"a {glyph} b"))
+            if dyad in ("less_equal", "match"):
+                self.assertIn("No reference body", self.body(dyad))
+            else:
+                self.assertIn(f"  {dyad} is ", self.body(dyad))
+            self.assertEqual(self.body(f"a {glyph} b"), self.body(dyad))
         self.assertIn("  increment is plus bind 1\n", self.body("scipy.special.expit"))
-        self.assertNotIn("double is", self.body("numpy.isfinite"))
+        self.assertEqual(self.body("numpy.isfinite"), (
+            "Reference definitions for one argument\n"
+            "  nor is complement of or\n"
+            "  numpy.isfinite is numpy.isinf nor numpy.isnan\n"
+            "  No input was evaluated.\n"
+        ))
+
+    def test_body_shows_the_dyad_for_calls_and_binary_names(self):
+        for name, alias, phrase in (
+            ("nand", "*:", "complement of and"),
+            ("nor", "+:", "complement of or"),
+            ("unequal", "~:", "complement of equal"),
+            ("greater", ">", "less reflex"),
+            ("greater_equal", ">:", "less_equal reflex"),
+            ("numpy.maximum", "numpy.maximum",
+             "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
+        ):
+            expected = (f"Reference definitions for two arguments\n"
+                        f"  {name} is {phrase}\n  No input was evaluated.\n")
+            self.assertEqual(self.body(name), expected)
+            self.assertEqual(self.body(f"missing {alias} values"), expected)
+        self.assertIn("No reference body", self.body("greater values"))
+        self.assertIn("No reference body", self.body("unequal values"))
 
     def test_body_displays_axis_without_rewriting_the_definition(self):
         for axis in ("_1", "0"):

@@ -4,7 +4,7 @@ Sources escape newlines as \\n. This is inspection, never a replacement evaluato
 """
 from std.memory import bitcast
 from mojj._recipes import _BODIES, _definition_index
-from mojj._syntax import Syntax, parse
+from mojj._syntax import Kind, Syntax, parse
 
 
 def dump_ast(key: StringSlice, ast: Syntax):
@@ -30,9 +30,9 @@ def reference_bodies() raises:
     comptime for i in range(len(_BODIES)):
         comptime entry = _BODIES[i]
         var target_ast = parse(String(entry.word))
-        if _definition_index(target_ast, target_ast.root) != i:
+        if _definition_index(target_ast, target_ast.root, entry.call) != i:
             raise Error("reference word does not select its registered body: " + String(entry.word))
-        print("R", i, "M", entry.word,
+        print("R", i, "M" if entry.call == Kind.MONAD else "D", entry.word,
               Int(target_ast.nodes[target_ast.root].kind.accepts_axis()), entry.phrase, sep="\t")
         var key = "reference:" + String(i)
         var target = key + ":target"

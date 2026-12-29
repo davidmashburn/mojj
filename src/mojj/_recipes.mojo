@@ -40,20 +40,22 @@ struct _Recipe(ImplicitlyCopyable):
 
 
 struct _Body(ImplicitlyCopyable):
-    """The monad's reference meaning, independent of any reverse substitution."""
+    """One valence's reference meaning, independent of any reverse substitution."""
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
     # Ordinary verbs share a distinct kind between their glyph and name.
     # Scientific verbs share kinds, so look them up by spelling instead.
     var ordinary: Optional[Kind]
+    var call: Kind
 
     def __init__(
         out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
-        ordinary: Optional[Kind] = None,
+        ordinary: Optional[Kind] = None, *, call: Kind = Kind.MONAD,
     ):
         self.word = word
         self.phrase = phrase
         self.ordinary = ordinary
+        self.call = call
 
 
 # Negate just the leading extent. A signed iota produces one index per
@@ -80,7 +82,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
     _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
     _Recipe(Kind.DYAD, "numpy.maximum",
-            "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
+            "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))", definition=True),
     _Recipe(Kind.DYAD, "numpy.take", "right gather (ravel of left)"),
     _Recipe(Kind.DYAD, "copy",
             "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"),
@@ -108,9 +110,14 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("double", "plus reflex", Kind.DOUBLE))
     result.append(_Body("square", "times reflex", Kind.SQUARE))
     result.append(_Body("halve", "times bind 0.5", Kind.MATCH_HALVE))
+    result.append(_Body("nand", "complement of and", Kind.SQUARE, call=Kind.DYAD))
+    result.append(_Body("nor", "complement of or", Kind.DOUBLE, call=Kind.DYAD))
+    result.append(_Body("unequal", "complement of equal", Kind.UNEQUAL, call=Kind.DYAD))
+    result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
+    result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
     for entry in recipes:
         if entry.definition:
-            result.append(_Body(entry.word, entry.phrase))
+            result.append(_Body(entry.word, entry.phrase, call=entry.call))
     # These six structural definitions need no reverse substitution.
     result.append(_Body("behead", "1 bind drop", Kind.DROP))
     result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
@@ -410,32 +417,67 @@ def _recipe_span(
     return (0, 0)
 
 
-def _definition_index(ast: Syntax, index: Int) -> Int:
-    """A named monad has at most one executable body, chosen explicitly."""
+def _definition_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
+    """A word has at most one executable body for each valence."""
     var node = ast.nodes[index]
-    if node.bad_monad:
+    if (node.bad_monad if call == Kind.MONAD else node.bad_dyad):
         return -1
     var name = String()
     if node.kind in (
-        Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.NUMPY_STD, Kind.SCIENTIFIC_REDUCTION,
+        Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
+        Kind.NUMPY_STD, Kind.SCIENTIFIC_REDUCTION,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):
         comptime entry = _BODIES[i]
         comptime if entry.ordinary:
-            if node.kind == entry.ordinary.value():
+            if call == entry.call and node.kind == entry.ordinary.value():
                 return i
         else:
-            if name == entry.word:
+            if call == entry.call and name == entry.word:
                 return i
     return -1
 
 
-def _ordered_body(ast: Syntax, index: Int) -> Bool:
+def _collect_body(ast: Syntax, index: Int, call: Kind, mut dependencies: List[Int]) -> Bool:
+    """Follow actual calls, including the middle dyad of a monadic fork."""
+    var n = ast.nodes[index]
+    if n.kind == Kind.COMPOSE or n.kind == Kind.ATOP:
+        return (_collect_body(ast, n.a, Kind.MONAD, dependencies)
+                and _collect_body(ast, n.b, call, dependencies))
+    if n.kind == Kind.FORK:
+        return (_collect_body(ast, n.a, call, dependencies)
+                and _collect_body(ast, n.b, Kind.DYAD, dependencies)
+                and _collect_body(ast, n.c, call, dependencies))
+    if n.kind == Kind.REFLEX or n.kind == Kind.INSERT:
+        return _collect_body(ast, n.a, Kind.DYAD, dependencies)
+    # The closed table only binds literal nouns and ranks. Reject new
+    # constructions until we account for the valences of their children.
+    if n.kind == Kind.BIND_LEFT:
+        return (call == Kind.MONAD and ast.nodes[n.a].kind == Kind.LITERAL
+                and _collect_body(ast, n.b, Kind.DYAD, dependencies))
+    if n.kind == Kind.BIND_RIGHT:
+        return (call == Kind.MONAD and ast.nodes[n.b].kind == Kind.LITERAL
+                and _collect_body(ast, n.a, Kind.DYAD, dependencies))
+    if n.kind == Kind.RANK:
+        return (ast.nodes[n.b].kind == Kind.LITERAL
+                and _collect_body(ast, n.a, call, dependencies))
+    if n.a or n.b or n.c or n.kind == Kind.LITERAL:
+        return False
+    var child = _definition_index(ast, index, call)
+    if child >= 0:
+        dependencies.append(child)
+    return True
+
+
+def _ordered_body(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Bool:
     # Only earlier definitions may be used. In particular, any and all
     # can both be fast paths but cannot both define one another.
-    for node in range(1, len(ast.nodes)):
-        if _definition_index(ast, node) >= index:
+    var dependencies = List[Int]()
+    if not _collect_body(ast, ast.root, call, dependencies):
+        return False
+    for child in dependencies:
+        if child >= index:
             return False
     return True
 

@@ -226,8 +226,8 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives twenty-five monads a
-reference phrase. Seven describe array structure.
+The [body table](../src/mojj/_recipes.mojo) gives twenty-five monads and
+six dyads a reference phrase. Seven monads describe array structure.
 
 | Word | Reference phrase |
 | --- | --- |
@@ -290,7 +290,31 @@ Taking zero atoms and reading the head yields that type's fill value.
 Reshape it to the input shape. For softplus, negate the input and
 the result of `scipy.special.log_expit` to keep the stable tail behavior.
 
-The other nine bodies share their phrases with compiler recipes. These are `numpy.isfinite`, `numpy.isneginf`,
+The number of arguments determines the definition. In
+`numpy.isinf nor numpy.isnan`, for example, `nor` combines two masks.
+Its glyph `+:` would mean `double` with one argument.
+
+| Two-argument word | Reference phrase |
+| --- | --- |
+| `nand` | `complement of and` |
+| `nor` | `complement of or` |
+| `unequal` | `complement of equal` |
+| `greater` | `less reflex` |
+| `greater_equal` | `less_equal reflex` |
+| `numpy.maximum` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` |
+
+With two arguments, `reflex` swaps the operands. This keeps unordered
+comparisons false even when an operand is NaN. If the shapes disagree,
+the named comparison reports the lengths in their original order.
+Boolean checks run only on atoms that actually participate. For example,
+an empty result need never inspect an invalid scalar. The
+[dyad checks](../tests/test_dyadic_bodies.mojo) also exercise NumPy
+broadcasting, both signs of zero and NaN payloads.
+[Lean proves the maximum identity](../tests/trials/lean-rewrite-checks/Extrema.lean)
+for every pair of binary64 encodings in the bit model.
+
+`numpy.maximum` and nine monads share their phrases with compiler recipes.
+The monads are `numpy.isfinite`, `numpy.isneginf`,
 `numpy.isposinf`, `numpy.any`, `numpy.ptp`, `numpy.std`, `numpy.deg2rad`,
 `numpy.rad2deg` and `scipy.special.expit`. The named word checks its input
 domain first. For instance, the angle conversions require Float64 even

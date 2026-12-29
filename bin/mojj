@@ -21,7 +21,7 @@ FOLDS_OPTION = "--folds"
 RECIPE_OPTION = "--recipe"
 RECIPES_OPTION = "--recipes"
 INSPECTIONS = {
-    BODY_OPTION: "show the reference phrase for a named monad and its dependencies",
+    BODY_OPTION: "show the reference phrase for a named verb and its dependencies",
     FOLDS_OPTION: "describe a static fold candidate and its runtime guards",
     RECIPE_OPTION: "look up a checked phrase or its native word",
     RECIPES_OPTION: "find checked phrases within compositions and calls",
