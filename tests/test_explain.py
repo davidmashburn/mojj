@@ -56,15 +56,17 @@ class ExplainTest(unittest.TestCase):
         self.assertIn("  increment is plus bind 1\n", self.body("scipy.special.expit"))
         self.assertEqual(self.body("numpy.isfinite"), (
             "Reference definitions for one argument\n"
-            "  nor is complement of or\n"
+            "  and is ((less bind 1) of left) less right\n"
+            "  nand is (less bind 1) of and\n"
+            "  or is nand bind (less bind 1)\n"
+            "  nor is (less bind 1) of or\n"
             "  numpy.isfinite is numpy.isinf nor numpy.isnan\n"
+            "  Boolean words check each pair of atoms first. On bits, less bind 1 means not.\n"
             "  No input was evaluated.\n"
         ))
 
     def test_body_shows_the_dyad_for_calls_and_binary_names(self):
         for name, alias, phrase in (
-            ("nand", "*:", "complement of and"),
-            ("nor", "+:", "complement of or"),
             ("unequal", "~:", "complement of equal"),
             ("greater", ">", "less reflex"),
             ("greater_equal", ">:", "less_equal reflex"),
@@ -77,6 +79,21 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(f"missing {alias} values"), expected)
         self.assertIn("No reference body", self.body("greater values"))
         self.assertIn("No reference body", self.body("unequal values"))
+
+    def test_gate_definitions_share_comparison_and_one(self):
+        lines = ["Reference definitions for two arguments"]
+        for name, glyph, phrase in [
+            ("and", "*.", "((less bind 1) of left) less right"),
+            ("nand", "*:", "(less bind 1) of and"),
+            ("or", "+.", "nand bind (less bind 1)"),
+            ("nor", "+:", "(less bind 1) of or"),
+        ]:
+            lines.append(f"  {name} is {phrase}")
+            expected = "\n".join([*lines,
+                                  "  Boolean words check each pair of atoms first. On bits, less bind 1 means not.",
+                                  "  No input was evaluated.", ""])
+            self.assertEqual(self.body(name), expected)
+            self.assertEqual(self.body(f"x {glyph} y"), expected)
 
     def test_body_displays_axis_without_rewriting_the_definition(self):
         for axis in ("_1", "0"):

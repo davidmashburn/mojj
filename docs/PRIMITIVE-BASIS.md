@@ -227,7 +227,7 @@ the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
 The [body table](../src/mojj/_recipes.mojo) gives twenty-five monads and
-six dyads a reference phrase. Seven monads describe array structure.
+eight dyads a reference phrase. Seven monads describe array structure.
 
 | Word | Reference phrase |
 | --- | --- |
@@ -296,8 +296,10 @@ Its glyph `+:` would mean `double` with one argument.
 
 | Two-argument word | Reference phrase |
 | --- | --- |
-| `nand` | `complement of and` |
-| `nor` | `complement of or` |
+| `and` | `((less bind 1) of left) less right` |
+| `nand` | `(less bind 1) of and` |
+| `or` | `nand bind (less bind 1)` |
+| `nor` | `(less bind 1) of or` |
 | `unequal` | `complement of equal` |
 | `greater` | `less reflex` |
 | `greater_equal` | `less_equal reflex` |
@@ -306,9 +308,18 @@ Its glyph `+:` would mean `double` with one argument.
 With two arguments, `reflex` swaps the operands. This keeps unordered
 comparisons false even when an operand is NaN. If the shapes disagree,
 the named comparison reports the lengths in their original order.
-Boolean checks run only on atoms that actually participate. For example,
-an empty result need never inspect an invalid scalar. The
-[dyad checks](../tests/test_dyadic_bodies.mojo) also exercise NumPy
+
+The four gates start with a pair of bits. On bits, `less bind 1`
+flips its input. AND asks whether the flipped left bit is less than
+the right bit. Only a pair of ones can make that true. To get OR,
+flip both inputs before NAND. [Try the truth tables](../tests/trials/primitive-basis/paired-gates.mojj).
+
+The named gate checks shape agreement, then converts each participating
+pair to bits, left first. Two numbers can each count as one even if they
+compare unequal to each other. An empty result can skip an invalid scalar.
+[Lean checks the gates](../tests/trials/lean-rewrite-checks/PairedGates.lean)
+for any finite sequence of pairs given the same conversion and agreement.
+The [dyad checks](../tests/test_dyadic_bodies.mojo) also exercise NumPy
 broadcasting, both signs of zero and NaN payloads.
 [Lean proves the maximum identity](../tests/trials/lean-rewrite-checks/Extrema.lean)
 for every pair of binary64 encodings in the bit model.

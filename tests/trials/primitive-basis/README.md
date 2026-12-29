@@ -108,7 +108,7 @@ its own error when leading counts disagree.
 
 ## Runnable Mojj checks
 
-`pixi run test-primitive-basis-mojj` evaluates every `*.mojj` file here with `bin/mojj run` (one fresh REPL per file), then runs [boolean.py](boolean.py). The script phrases in [boolean.mojj](boolean.mojj) are part of that loop; the Python checker reproduces the exhaustive two-input gate classification from the basis doc (assertions on universal gates and `less` closure). Native gather/index sweeps live under `pixi run test-primitive-basis-indexing`.
+`pixi run test-primitive-basis-mojj` evaluates every `*.mojj` file here with `bin/mojj run` (one fresh REPL per file), then runs [boolean.py](boolean.py). The script phrases in [boolean.mojj](boolean.mojj) are part of that loop; the Python checker reproduces the exhaustive two-input gate classification from the basis doc (assertions on universal gates and `less` closure). [paired-gates.mojj](paired-gates.mojj) compares all four gates built from `less` and `1` on bits, including scalar extension and empty results. Native gather/index sweeps live under `pixi run test-primitive-basis-indexing`.
 
 The aggregate `pixi run test` and the manual Linux shards use
 `pixi run test-primitive-basis-grouped`. This task checks every display and

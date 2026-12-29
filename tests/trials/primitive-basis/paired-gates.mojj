@@ -1,0 +1,69 @@
+flipBit is less bind 1
+bothBits is (flipBit of left) less right
+notBoth is flipBit of bothBits
+eitherBit is notBoth bind flipBit
+neitherBit is flipBit of eitherBit
+
+source is 0 1 0 1
+0 0 1 1 bothBits source
+0 0 1 1 and source
+
+source is 0 1 0 1
+0 0 1 1 notBoth source
+0 0 1 1 nand source
+
+source is 0 1 0 1
+0 0 1 1 eitherBit source
+0 0 1 1 or source
+
+source is 0 1 0 1
+0 0 1 1 neitherBit source
+0 0 1 1 nor source
+
+source is 0
+1 bothBits source
+1 and source
+
+source is 0
+1 notBoth source
+1 nand source
+
+source is 0
+1 eitherBit source
+1 or source
+
+source is 0
+1 neitherBit source
+1 nor source
+
+source is 2 3 reshape 0 1 1 0 1 0
+0 1 bothBits source
+0 1 and source
+
+source is 2 3 reshape 0 1 1 0 1 0
+0 1 notBoth source
+0 1 nand source
+
+source is 2 3 reshape 0 1 1 0 1 0
+0 1 eitherBit source
+0 1 or source
+
+source is 2 3 reshape 0 1 1 0 1 0
+0 1 neitherBit source
+0 1 nor source
+
+source is 2 0 reshape 0
+1 bothBits source
+1 and source
+
+source is 2 0 reshape 0
+1 notBoth source
+1 nand source
+
+source is 2 0 reshape 0
+1 eitherBit source
+1 or source
+
+source is 2 0 reshape 0
+1 neitherBit source
+1 nor source

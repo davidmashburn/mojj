@@ -180,6 +180,9 @@ For a bare glyph with two definitions, the one-argument reading wins.
 Use the name `nor` to ask for its two-argument definition directly.
 A definition can use both kinds of calls. For example, `numpy.isfinite`
 takes one argument and combines two masks with `nor`.
+When a definition uses Boolean gates, the final note explains where
+numeric inputs become bits. Try `bin/mojj explain --body nor` to see
+how the four gates use `less` and `1`.
 Use `--` before a phrase starting with a minus sign. For example,
 `bin/mojj explain --body -- '-:'` shows the definition of `halve`.
 See [named reference bodies](PRIMITIVE-BASIS.md#named-reference-bodies)

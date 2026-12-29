@@ -4,7 +4,7 @@ from std.math import abs, isinf, isnan
 
 from ._atomic import AtomicKernel
 from ._verb_base import (
-    WHOLE_NOUN_RANK,
+    Verb, WHOLE_NOUN_RANK,
     _checked_sub,
     _checked_add,
     _numeric_int,
@@ -261,6 +261,29 @@ def boolean_value(y: Noun) raises -> Bool:
     raise Error("Boolean operation requires values of 0 or 1")
 
 
+def _boolean_pair(x: Noun, y: Noun) raises -> Tuple[Bool, Bool]:
+    var left = boolean_value(x)
+    var right = boolean_value(y)
+    return (left, right)
+
+
+struct _BooleanBody[Body: Verb](AtomicKernel):
+    """Run a reference phrase on paired, validated bits only."""
+
+    @staticmethod
+    def describe() -> String:
+        return Self.Body.describe()
+
+    @staticmethod
+    def dyad_dtype(x: NounDType, y: NounDType) raises -> NounDType:
+        return NounDType.BOOL
+
+    @staticmethod
+    def scalar_dyad(x: Noun, y: Noun) raises -> Noun:
+        var left, right = _boolean_pair(x, y)
+        return Self.Body.dyad(Noun(left), Noun(right))
+
+
 struct _BooleanKind:
     comptime OR = 0
     comptime AND = 1
@@ -286,8 +309,7 @@ struct _Boolean[kind: Int](AtomicKernel):
 
     @staticmethod
     def scalar_dyad(x: Noun, y: Noun) raises -> Noun:
-        var left = boolean_value(x)
-        var right = boolean_value(y)
+        var left, right = _boolean_pair(x, y)
         comptime if Self.kind == _BooleanKind.OR:
             return Noun(_or(left, right))
         elif Self.kind == _BooleanKind.AND:

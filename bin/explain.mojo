@@ -230,10 +230,12 @@ def explain_body(syntax: Syntax):
     # the closure in one pass, even when several words use the same helper.
     var needed = List[Bool](length=comptime(len(_BODIES)), fill=False)
     needed[selected] = True
+    var paired = False
     comptime for offset in range(len(_BODIES)):
         comptime i = len(_BODIES) - 1 - offset
         comptime entry = _BODIES[i]
         if needed[i]:
+            paired = paired or entry.paired_bits()
             var body = parse(String(entry.phrase))
             var dependencies = List[Int]()
             if not _collect_body(body, body.root, entry.call, dependencies):
@@ -247,6 +249,8 @@ def explain_body(syntax: Syntax):
         comptime entry = _BODIES[i]
         if needed[i]:
             print("  " + String(entry.word) + " is " + String(entry.phrase))
+    if paired:
+        print("  Boolean words check each pair of atoms first. On bits, less bind 1 means not.")
     var axis = _recipe_axis(syntax, root)
     if axis:
         print("  Each reduction uses axis " + String(axis.value()).replace("-", "_") + ".")

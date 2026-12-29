@@ -44,11 +44,15 @@ phrases. The compiler also
 recognizes the signed-iota construction of `reverse`. The report applies
 the same valence and literal rules as this ledger. It
 shows direct body leaves, the terminal union after expanding selected bodies,
-reverse dependencies, and optional axis forwarding. Its [JSON data](outputs/reference-bodies.json)
+reverse dependencies, optional axis forwarding and the paired-bit input rule. Its [JSON data](outputs/reference-bodies.json)
 and captured parser output have a separate source manifest.
 
 The named calls still supply public ranks, input checks, descriptions and
 diagnostics. Counting their dependencies leaves these responsibilities in place.
+For the four Boolean gates, the named word first pairs atoms and converts
+each participating input to a bit. The reported leaves describe the
+truth function on those bits. Validation and array traversal still come
+from the shared [Boolean kernels](../../../../src/mojj/predicates.mojo).
 Unselected recipes remain guarded or alternative implementations. Parser sugar
 already has its own rows in the [target ledger](outputs/ledger.md), and the
 reference-body report leaves all baseline and withholding totals unchanged.

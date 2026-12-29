@@ -28,6 +28,7 @@ class Definition:
     arm: ledger.Valence
     word: str
     forwards_axis: bool
+    paired_bits: bool
     phrase: str
 
     def key(self, part):
@@ -45,10 +46,10 @@ def decode(raw):
                 line += "\t"
             ast_lines.append(line)
             continue
-        if len(fields) != 6 or fields[4] not in {"0", "1"}:
+        if len(fields) != 7 or not set(fields[4:6]) <= {"0", "1"}:
             raise ValueError("Invalid reference metadata: " + line)
-        _, index, arm, word, axis, phrase = fields
-        definitions.append(Definition(int(index), ledger.Valence(arm), word, axis == "1", phrase))
+        _, index, arm, word, axis, paired, phrase = fields
+        definitions.append(Definition(int(index), ledger.Valence(arm), word, axis == "1", paired == "1", phrase))
     if not definitions:
         raise ValueError("No executable reference bodies returned by the Mojo probe")
     if len({d.index for d in definitions}) != len(definitions):
@@ -77,7 +78,7 @@ def build(definitions, asts, leaves):
         dependencies = leaves.expression(body_ast, definition.arm)
         rows.append(dict(id=target, word=definition.word, valence=definition.arm.value,
                          body_index=definition.index, phrase=definition.phrase,
-                         forwards_axis=definition.forwards_axis,
+                         forwards_axis=definition.forwards_axis, paired_bits=definition.paired_bits,
                          body_leaves=sorted(dependencies)))
     by_target = {row["id"]: row for row in rows}
     if len(by_target) != len(rows):
@@ -132,19 +133,24 @@ def markdown(data):
         "expanding those names. For example, `numpy.any` uses `numpy.all`, "
         "which stays a terminal even though the compiler also recognizes the "
         "reverse construction. A forwarded axis reaches each reduction in the body.", "",
+        "For paired bits, the named word checks shape agreement first, then converts "
+        "each participating pair to two bits. Empty results need no bit conversions. "
+        "The four Boolean phrases reduce to less-than and one only after this conversion.", "",
         "Each name still supplies its public ranks, domain checks, description and "
         "diagnostics. Optimized calls can use native code. The [inline substitution "
         "counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. "
         "These dependencies alone establish neither irreducibility nor complete "
         "elimination of a primitive.", "",
-        "| Named target | Written body | Optional axis forwarded | Body leaves | Terminal leaves |",
-        "| --- | --- | --- | --- | --- |",
+        "| Named target | Written body | Optional axis forwarded | Paired bits | Body leaves | Terminal leaves |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for row in data["definitions"]:
         display = ", ".join(f"`{leaf}`" for leaf in row["body_leaves"])
         terminal = ", ".join(f"`{leaf}`" for leaf in row["terminal_leaves"])
         axis = "yes" if row["forwards_axis"] else "no"
-        lines.append(f"| `{row['word']}/{row['valence']}` | `{row['phrase']}` | {axis} | {display} | {terminal} |")
+        paired = "yes" if row["paired_bits"] else "no"
+        lines.append(f"| `{row['word']}/{row['valence']}` | `{row['phrase']}` | "
+                     f"{axis} | {paired} | {display} | {terminal} |")
     lines += ["", "## Terminal dependencies", "",
               "| Terminal leaf | Reference targets requiring it |", "| --- | --- |"]
     for row in data["terminals"]:
@@ -156,6 +162,7 @@ def markdown(data):
 def source_paths():
     sources = ["src/mojj/_syntax.mojo", "src/mojj/_scientific_names.mojo",
                "src/mojj/_recipes.mojo", "src/mojj/strings.mojo", "src/mojj/_atomic.mojo",
+               "src/mojj/predicates.mojo",
                *ledger.SIGNATURE_SOURCES, "pixi.toml", "pixi.lock"]
     sources.extend(str((ledger.HERE / name).relative_to(ledger.ROOT))
                    for name in ("ledger.py", "probe.mojo", "reference_bodies.py", "README.md"))

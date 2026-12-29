@@ -52,10 +52,10 @@ Structured census for [PRIMITIVE-BASIS](../../../docs/PRIMITIVE-BASIS.md) step 3
 | `match` | D | trial-linked | Dyad whole-array match, compared with `equal` on scalar integers — [scalar-derivations.mojj](scalar-derivations.mojj). |
 | `halve` | M | trial-linked | Float64 half — [arithmetic.mojj](arithmetic.mojj). |
 | `complement` | M | trial-linked | One minus (bit negation on domain) — [boolean.mojj](boolean.mojj). |
-| `and` | D | trial-linked | Boolean AND — [boolean.mojj](boolean.mojj). |
-| `or` | D | trial-linked | Boolean OR — [boolean.mojj](boolean.mojj). |
-| `nand` | D | trial-linked | Boolean NAND — [boolean.mojj](boolean.mojj). |
-| `nor` | D | trial-linked | Boolean NOR — [boolean.mojj](boolean.mojj). |
+| `and` | D | trial-linked | Boolean AND — [boolean.mojj](boolean.mojj), [paired-gates.mojj](paired-gates.mojj). |
+| `or` | D | trial-linked | Boolean OR — [boolean.mojj](boolean.mojj), [paired-gates.mojj](paired-gates.mojj). |
+| `nand` | D | trial-linked | Boolean NAND — [boolean.mojj](boolean.mojj), [paired-gates.mojj](paired-gates.mojj). |
+| `nor` | D | trial-linked | Boolean NOR — [boolean.mojj](boolean.mojj), [paired-gates.mojj](paired-gates.mojj). |
 
 ## Extrema, magnitude, exponentials (J verbs)
 

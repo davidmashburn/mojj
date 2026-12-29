@@ -48,6 +48,10 @@ struct _Body(ImplicitlyCopyable):
     var ordinary: Optional[Kind]
     var call: Kind
 
+    def paired_bits(self) -> Bool:
+        return (self.call == Kind.DYAD and self.ordinary
+                and self.ordinary.value() in (Kind.AND, Kind.SQUARE, Kind.OR, Kind.DOUBLE))
+
     def __init__(
         out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
         ordinary: Optional[Kind] = None, *, call: Kind = Kind.MONAD,
@@ -110,8 +114,11 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("double", "plus reflex", Kind.DOUBLE))
     result.append(_Body("square", "times reflex", Kind.SQUARE))
     result.append(_Body("halve", "times bind 0.5", Kind.MATCH_HALVE))
-    result.append(_Body("nand", "complement of and", Kind.SQUARE, call=Kind.DYAD))
-    result.append(_Body("nor", "complement of or", Kind.DOUBLE, call=Kind.DYAD))
+    # On the two validated bits, "less bind 1" flips its argument.
+    result.append(_Body("and", "((less bind 1) of left) less right", Kind.AND, call=Kind.DYAD))
+    result.append(_Body("nand", "(less bind 1) of and", Kind.SQUARE, call=Kind.DYAD))
+    result.append(_Body("or", "nand bind (less bind 1)", Kind.OR, call=Kind.DYAD))
+    result.append(_Body("nor", "(less bind 1) of or", Kind.DOUBLE, call=Kind.DYAD))
     result.append(_Body("unequal", "complement of equal", Kind.UNEQUAL, call=Kind.DYAD))
     result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
     result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
@@ -449,6 +456,9 @@ def _collect_body(ast: Syntax, index: Int, call: Kind, mut dependencies: List[In
         return (_collect_body(ast, n.a, call, dependencies)
                 and _collect_body(ast, n.b, Kind.DYAD, dependencies)
                 and _collect_body(ast, n.c, call, dependencies))
+    if n.kind == Kind.BOND_VERBS:
+        return (_collect_body(ast, n.a, call, dependencies)
+                and _collect_body(ast, n.b, Kind.MONAD, dependencies))
     if n.kind == Kind.REFLEX or n.kind == Kind.INSERT:
         return _collect_body(ast, n.a, Kind.DYAD, dependencies)
     # The closed table only binds literal nouns and ranks. Reject new

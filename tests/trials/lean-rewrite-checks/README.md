@@ -244,6 +244,12 @@ apply to the 128-bit loop and the high-bit test.
 
 ## Binary64 classification
 
+[PairedGates](PairedGates.lean) derives AND, NAND, OR and NOR from
+less-than and one. The proof lifts each truth table over an ordered list
+of pairs and preserves the first conversion error. It assumes the same
+pairing and conversion on both sides. The [Mojo tests](../../test_dyadic_bodies.mojo)
+exercise those boundaries, including invalid inputs paired with empty arrays.
+
 [Selection](Selection.lean) checks two-entry lookups for `numpy.sign`
 and `numpy.angle`. It compares the masked selection formulas with
 ordered comparisons and branches on independently decoded IEEE fields.

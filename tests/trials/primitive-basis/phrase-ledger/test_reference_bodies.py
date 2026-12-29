@@ -24,7 +24,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve",
-            "nand", "nor", "unequal", "greater", "greater_equal", "numpy.maximum",
+            "and", "nand", "or", "nor", "unequal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
@@ -46,8 +46,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["numpy_all/M", "numpy_logical_not/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 31)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 41)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 33)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 39)
 
     def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
@@ -59,12 +59,18 @@ class ReferenceBodies(unittest.TestCase):
         finite = self.by_word["numpy.isfinite"]
         self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D"])
         self.assertEqual(finite["terminal_leaves"],
-                         ["COMPLEMENT/M", "OR/D", "numpy_isinf/M", "numpy_isnan/M"])
+                         ["LESS/D", "literal/Bool/scalar/1", "numpy_isinf/M", "numpy_isnan/M"])
+
+    def test_paired_gates_expand_in_dependency_order(self):
+        self.assertEqual(
+            {word: row["reference_dependencies"] for word, row in self.by_word.items()
+             if row["paired_bits"]},
+            {"and": [], "nand": ["AND/D"], "or": ["SQUARE/D"], "nor": ["OR/D"]})
 
     def test_two_argument_definitions(self):
+        bits = ["LESS/D", "literal/Bool/scalar/1"]
         expected = {
-            "nand": ["AND/D", "COMPLEMENT/M"],
-            "nor": ["COMPLEMENT/M", "OR/D"],
+            "and": bits, "nand": bits, "or": bits, "nor": bits,
             "unequal": ["COMPLEMENT/M", "EQUAL/D"],
             "greater": ["LESS/D"],
             "greater_equal": ["LESS_EQUAL/D"],
@@ -157,7 +163,7 @@ class ReferenceBodies(unittest.TestCase):
     def test_reject_missing_or_duplicate_metadata(self):
         with self.assertRaisesRegex(ValueError, "No executable"):
             references.decode("")
-        raw = "R\t0\tM\tnumpy.any\t1\tnumpy.all\n"
+        raw = "R\t0\tM\tnumpy.any\t1\t0\tnumpy.all\n"
         with self.assertRaisesRegex(ValueError, "Duplicate reference index"):
             references.decode(raw + raw)
 

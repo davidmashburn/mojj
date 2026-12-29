@@ -38,7 +38,7 @@ from .modifiers import BondVerbs, Reflex, Repeat
 from .nouns import Noun, NounDType, NounProvider
 from .predicates import (
     Equal, Unequal, Less, Greater, LessEqual, GreaterEqual, MatchHalve,
-    Complement, Or, And,
+    Complement, Or, And, _BooleanBody,
 )
 from .real_verbs import FloorMin, CeilingMax, MagnitudeResidue, Power, Logarithm
 from .verbs import (
@@ -566,7 +566,10 @@ struct _Verb[
             comptime assert not syntax.nodes[syntax.root].bad_dyad
             comptime assert _ordered_body(syntax, Self.dyadic_definition, Kind.DYAD), "forward reference in definition"
             comptime Body = _Verb[entry.phrase, syntax.root, False, False]
-            comptime if n.kind == Kind.SCIENTIFIC_DYAD:
+            comptime if entry.paired_bits():
+                # An empty result never inspects an unpaired scalar.
+                return _BooleanBody[Body].dyad(x, y)
+            elif n.kind == Kind.SCIENTIFIC_DYAD:
                 # A fork can read the right noun first. The public broadcast
                 # kernel always checks the left buffer before the right.
                 comptime assert entry.word == "numpy.maximum"
@@ -581,8 +584,6 @@ struct _Verb[
                     return Body.dyad(x, y)
                 except:
                     return Self.Implementation.dyad(x, y)
-            # Boolean validation stays inside the atomic dyad. An empty
-            # result may never inspect the other argument's scalar value.
             return Body.dyad(x, y)
         elif not Self.optimize:
             return Self.Implementation.dyad(x, y)
