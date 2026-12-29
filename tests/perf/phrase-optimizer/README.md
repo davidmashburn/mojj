@@ -785,3 +785,33 @@ The negative inputs exercise both normal and subnormal results.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/softplus.mojo
 ```
+
+## Squaring by self-multiplication
+
+For one numeric argument, the compiler can evaluate `numpy.multiply reflex`
+with `numpy.square`. The [driver](multiply_reflex.mojo) checks the compiled
+and written expressions and the direct call against per-atom expectations.
+These include wrapping integer products, signed zero, subnormals and NaN
+payloads. Bool keeps the written self-AND, with direct multiplication as
+its control. Empty arrays and scalars are checked outside the timing loop.
+
+Each cell gives the median of six paired ratios of written time to compiled
+time on a shared Apple M4 at `92d3d1a`. The two numbers use the
+[default mode](multiply_reflex_default.csv) and
+[contraction disabled](multiply_reflex.csv), respectively.
+
+| Input | Int64 | Float64 | Bool |
+| --- | ---: | ---: | ---: |
+| Vector of 16 | 3.15× / 3.38× | 3.59× / 4.16× | 0.97× / 0.96× |
+| 32 × 32 | 2.55× / 2.75× | 5.04× / 4.82× | 1.00× / 0.96× |
+| Vector of 65,536 | 2.39× / 2.13× | 7.71× / 7.64× | 1.02× / 1.08× |
+
+All numeric blocks favored the shortcut. The Bool blocks varied in both
+directions. Each case covers all six orders of the three methods. Batches
+include varying the first atom and consuming the result. All 324 batches
+completed whole mutation cycles and reached the 2 ms target.
+
+```sh
+pixi run mojo run -I src tests/perf/phrase-optimizer/multiply_reflex.mojo
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/multiply_reflex.mojo
+```
