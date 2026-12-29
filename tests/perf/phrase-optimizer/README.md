@@ -468,3 +468,27 @@ compilation. Other builds were active on the Apple M4.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/copy_items.mojo
 ```
+
+## Reversing all axes
+
+For `shape reshape (reverse of ravel)`, the native implementation can
+copy the data once and swap opposite atoms. The written phrase also
+materializes a flat list and reconstructs the original shape.
+
+| Float64 atoms | Rank 1 | Rank 2 | Rank 3 | Rank 4 |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 7.41× | 6.53× | 6.27× | 6.68× |
+| 1,024 | 29.89× | 28.08× | 27.41× | 27.79× |
+| 65,536 | 31.93× | 32.00× | 31.88× | 31.82× |
+
+Each entry is the median of nine paired written-to-optimized time
+ratios. The optimized phrase was faster in [all 108 pairs](flip_all.csv).
+Median native-to-optimized ratios were within 1% of one on these inputs.
+Each path runs first three times per shape. The harness verifies all 17
+input states against reversed Float64 bits before timing, including
+signed zeros and distinct NaN payloads. Times include the input mutation
+and reading the first output atom. They exclude compilation.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/flip_all.mojo
+```
