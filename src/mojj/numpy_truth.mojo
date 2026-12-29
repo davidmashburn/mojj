@@ -131,11 +131,15 @@ def _reduce[
     return out^
 
 
-def _truth[kind: Int](y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
+def _validate_truth_input(y: Noun) raises:
     _validate_owned(y)
     if y.rank > VECTOR_RANK:
         var width = size_of[Bool]() if y.is_bool() else size_of[Float64]()
         _ = _numpy_shape_size["numpy truth input"](y._dimensions, width)
+
+
+def _truth[kind: Int](y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
+    _validate_truth_input(y)
     if y.is_float64():
         return _reduce[kind, Float64, _float_truth](y, y.float_value, y.float_values, axis, keepdims)
     if y.is_int():

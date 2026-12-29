@@ -7,11 +7,20 @@ from ._scientific_names import scientific_name
 from ._syntax import Kind, NumberKind, Syntax, parse
 
 
-@fieldwise_init
 struct _Recipe(ImplicitlyCopyable):
     var call: Kind
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
+    var definition: Bool
+
+    def __init__(
+        out self, call: Kind, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
+        *, definition: Bool = False,
+    ):
+        self.call = call
+        self.word = word
+        self.phrase = phrase
+        self.definition = definition
 
     def target_kind(self) -> Kind:
         var target = parse(String(self.word))
@@ -33,15 +42,15 @@ struct _Recipe(ImplicitlyCopyable):
 # Each entry covers one call form. The other valence and a verb's ranks
 # still come from its written phrase.
 comptime _RECIPES = List[_Recipe]([
-    _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan"),
-    _Recipe(Kind.MONAD, "numpy.isneginf", "numpy.isinf and numpy.signbit"),
-    _Recipe(Kind.MONAD, "numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)"),
-    _Recipe(Kind.MONAD, "scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative"),
-    _Recipe(Kind.MONAD, "numpy.std", "numpy.sqrt of numpy.var"),
-    _Recipe(Kind.MONAD, "numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not"),
+    _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan", definition=True),
+    _Recipe(Kind.MONAD, "numpy.isneginf", "numpy.isinf and numpy.signbit", definition=True),
+    _Recipe(Kind.MONAD, "numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)", definition=True),
+    _Recipe(Kind.MONAD, "scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative", definition=True),
+    _Recipe(Kind.MONAD, "numpy.std", "numpy.sqrt of numpy.var", definition=True),
+    _Recipe(Kind.MONAD, "numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not", definition=True),
     _Recipe(Kind.MONAD, "numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
     _Recipe(Kind.MONAD, "numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
-    _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min"),
+    _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min", definition=True),
     _Recipe(Kind.MONAD, "numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)"),
     _Recipe(Kind.MONAD, "scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
     _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
@@ -59,8 +68,8 @@ comptime _RECIPES = List[_Recipe]([
             "(((numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)) prefix) of ravel"),
     _Recipe(Kind.MONAD, "numpy.cumprod",
             "(((numpy.multiply insert) of (append bind 1) of ((plus bind 0) of ravel)) prefix) of ravel"),
-    _Recipe(Kind.MONAD, "numpy.deg2rad", "times bind 0.017453292519943295"),
-    _Recipe(Kind.MONAD, "numpy.rad2deg", "times bind 57.29577951308232"),
+    _Recipe(Kind.MONAD, "numpy.deg2rad", "times bind 0.017453292519943295", definition=True),
+    _Recipe(Kind.MONAD, "numpy.rad2deg", "times bind 57.29577951308232", definition=True),
 ])
 
 
@@ -314,16 +323,29 @@ def _recipe_span(ast: Syntax, outer: List[Int], inner: List[Int]) -> Tuple[Int, 
     return (0, 0)
 
 
-def _predicate_definition(predicate: Int) -> Int:
-    # Only total classifier recipes are executable in this direction.
-    # General recipes may be partial or mutually recursive (any and all).
+def _definition_index(ast: Syntax, index: Int) -> Int:
+    """A named monad has at most one executable body, chosen explicitly."""
+    var node = ast.nodes[index]
+    if node.kind not in (
+        Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.NUMPY_STD, Kind.SCIENTIFIC_REDUCTION,
+    ):
+        return -1
+    var name = ast.name_at(node.position)
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
-        comptime target = predicate_index(scientific_name(String(entry.word)))
-        comptime if entry.call == Kind.MONAD and target >= 0:
-            if predicate == target:
+        comptime if entry.definition:
+            if name == entry.word:
                 return i
     return -1
+
+
+def _ordered_body(ast: Syntax, index: Int) -> Bool:
+    # Only earlier definitions may be used. In particular, any and all
+    # can both be fast paths but cannot both define one another.
+    for node in range(1, len(ast.nodes)):
+        if _definition_index(ast, node) >= index:
+            return False
+    return True
 
 
 def _recipe_predicate(index: Int) -> Int:

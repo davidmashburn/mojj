@@ -12,8 +12,8 @@ from ._mapped_numpy_truth import (
     _can_count_mask_axis, _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis,
 )
 from .numpy_predicates import _validate_predicate_input
-from .numpy_truth import _Truth
-from ._recipes import _RECIPES, _predicate_definition, _recipe_axis, _recipe_index, _recipe_predicate
+from .numpy_truth import _Truth, _validate_truth_input
+from ._recipes import _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_index
 from ._vector_region import _VectorRegion
@@ -31,7 +31,7 @@ from .numpy_unary import UnaryRegistry
 from ._scientific_names import scientific_name
 from ._axis_reductions import REDUCTIONS, _AxisReduction, reduction_index
 from ._numpy_verbs import NumpyVerb
-from ._noun_storage import _validate_int64, _validate_owned
+from ._noun_storage import _validate_float64, _validate_int64, _validate_owned
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
 from .modifiers import BondVerbs, Reflex, Repeat
@@ -191,7 +191,10 @@ struct _VerbAt[index: Int, *candidates: Verb]:
     comptime Type = Self.candidates[Self.index]
 
 
-struct _Verb[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = False, optimize: Bool = True](Verb):
+struct _Verb[
+    source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = False, optimize: Bool = True,
+    body_axis: Optional[Int] = None,
+](Verb):
     comptime ast = (_Syntax[Self.source, Self.session].lowered if Self.optimize
                     else _Syntax[Self.source, Self.session].ast)
     comptime current = Self.ast.nodes[Self.node]
@@ -202,20 +205,20 @@ struct _Verb[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = Fa
     comptime Region = _VectorRegion[Self.source, Self.node, Self.session]
     comptime rank_operand = Self.current.b if Self.current.kind == Kind.RANK else 0
     comptime repeat_count = Self.ast.repeat_count(Self.current.b) if Self.current.kind == Kind.REPEAT else 0
-    comptime has_axis = Self.current.a != 0 and Self.current.kind.accepts_axis()
-    comptime axis = Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0
-    comptime predicate = predicate_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
-    comptime definition = (
-        _predicate_definition(Self.predicate)
-        if not Self.optimize and Self.current.kind == Kind.SCIENTIFIC_PREDICATE else -1
+    comptime has_axis = Self.current.kind.accepts_axis() and (Self.current.a != 0 or Bool(Self.body_axis))
+    comptime axis = (
+        Self.body_axis.value() if Self.body_axis else
+        (Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0)
     )
+    comptime predicate = predicate_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
+    comptime definition = _definition_index(Self.ast, Self.node) if not Self.optimize else -1
     comptime entropy_dyad = dyad_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_DYAD else 0
     comptime unary_index = UnaryRegistry.index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
     comptime reduction = reduction_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_REDUCTION else 0
     # These child types remain lazy: leaves do not instantiate unused children.
-    comptime A = _Verb[Self.source, Self.current.a, Self.session, Self.optimize]
-    comptime B = _Verb[Self.source, Self.current.b, Self.session, Self.optimize]
-    comptime C = _Verb[Self.source, Self.current.c, Self.session, Self.optimize]
+    comptime A = _Verb[Self.source, Self.current.a, Self.session, Self.optimize, Self.body_axis]
+    comptime B = _Verb[Self.source, Self.current.b, Self.session, Self.optimize, Self.body_axis]
+    comptime C = _Verb[Self.source, Self.current.c, Self.session, Self.optimize, Self.body_axis]
     comptime ValueA = _Value[Self.source, Self.current.a, Self.session, Self.optimize]
     comptime ValueB = _Value[Self.source, Self.current.b, Self.session, Self.optimize]
     # Match Kind's indices. Parser-only kinds occupy slots but never execute as
@@ -362,7 +365,17 @@ struct _Verb[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = Fa
             comptime syntax = _Syntax[body].ast
             comptime assert syntax.error == "", syntax.error
             comptime assert syntax.part == Part.VERB
-            return _Verb[body, syntax.root, False, False].monad(y)
+            comptime assert _ordered_body(syntax, Self.definition), "forward reference in definition"
+            # Preserve each word's input domain and order of diagnostics.
+            comptime if n.kind == Kind.SCIENTIFIC_UNARY:
+                _validate_float64(y)
+            elif n.kind == Kind.SCIENTIFIC_REDUCTION:
+                comptime if REDUCTIONS[Self.reduction].truth_kind:
+                    _validate_truth_input(y)
+            # Only reduction leaves consume the axis. Both arms of ptp
+            # therefore see the same axis without rewriting the source.
+            comptime axis = Optional[Int](Self.axis) if Self.has_axis else Optional[Int](None)
+            return _Verb[body, syntax.root, False, False, axis].monad(y)
         elif not Self.optimize:
             return Self._generic_monad(y)
         elif Self.recipe >= 0:
@@ -552,7 +565,9 @@ struct _Verb[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = Fa
 
     @staticmethod
     def float64_monad(value: Float64) raises -> Float64:
-        comptime if Self.current.role == WordRole.MULTIPLY:
+        comptime if Self.definition >= 0 and Self.current.kind == Kind.SCIENTIFIC_UNARY:
+            return Self.monad(Noun(value)).as_float()
+        elif Self.current.role == WordRole.MULTIPLY:
             return Times.float64_dyad(1.0, value)
         return Self.Implementation.float64_monad(value)
 
@@ -631,7 +646,7 @@ struct Expr[source: StringLiteral, optimize: Bool = True]:
     apply/map/reduce are Float64 convenience consumers with checked result rank.
     map_owned/reduce_owned accept a transferred Float64 list.
     Set optimize=False to evaluate the original tree recursively, using the
-    registered bodies of named classifiers without lowering or selection.
+    registered bodies of named words without lowering or selection.
     """
     comptime ast = _Syntax[Self.source].ast
 

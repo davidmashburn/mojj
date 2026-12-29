@@ -1,0 +1,209 @@
+"""Named bodies preserve native values, atom bits, shapes, and diagnostics."""
+
+from std.collections import List
+from std.math import inf
+from std.memory import bitcast
+from std.testing import assert_equal, assert_true
+
+import mojj as jj
+from mojj._session import Session
+from mojj._recipes import _RECIPES, _definition_index, _ordered_body
+from mojj._syntax import Kind, parse
+from mojj.strings import _Verb
+from test_composed_folds import diagnostic
+from test_reference_expr import compare, compare_session, compare_session_error, same
+
+
+def check_definitions():
+    comptime for i in range(len(_RECIPES)):
+        comptime entry = _RECIPES[i]
+        comptime if entry.definition:
+            comptime target = parse(String(entry.word))
+            comptime body = parse(String(entry.phrase))
+            comptime assert entry.call == Kind.MONAD
+            comptime assert _definition_index(target, target.root) == i
+            comptime assert _ordered_body(body, i)
+            comptime assert _Verb[entry.word, target.root, False, False].definition == i
+            comptime assert _Verb[entry.word, target.root].definition == -1
+    comptime all_word = jj.Expr["numpy.all"].ast
+    comptime assert _definition_index(all_word, all_word.root) == -1
+    comptime count = jj.Expr["numpy.count_nonzero"].ast
+    comptime assert _definition_index(count, count.root) == -1
+    comptime cyclic = parse("numpy.logical_not of numpy.any of numpy.logical_not")
+    comptime assert not _ordered_body(cyclic, 5)
+
+
+def named[word: StringLiteral](y: jj.Noun, native: jj.Noun) raises:
+    comptime ast = jj.Expr[word].ast
+    comptime assert _Verb[word, ast.root, False, False].definition >= 0
+    var reference = jj.Expr[word, optimize=False].monad(y)
+    same(reference, native)
+    same(jj.Expr[word].monad(y), reference)
+    assert_equal(jj.Expr[word].describe(), jj.Expr[word, optimize=False].describe())
+
+
+def error[word: StringLiteral, dyadic: Bool = False](y: jj.Noun, contains: String) raises:
+    var reference = diagnostic[word, False, dyadic](y, y)
+    assert_true(contains in reference and reference != "", String(word))
+    assert_equal(diagnostic[word, True, dyadic](y, y), reference, String(word))
+
+
+def float_words(y: jj.Noun) raises:
+    named["numpy.std"](y, jj.numpy_std(y))
+    named["numpy.any"](y, jj.numpy_any(y))
+    named["scipy.special.expit"](y, jj.scipy_special_expit(y))
+    named["numpy.deg2rad"](y, jj.numpy_deg2rad(y))
+    named["numpy.rad2deg"](y, jj.numpy_rad2deg(y))
+    if y.length() != 0:
+        named["numpy.ptp"](y, jj.numpy_ptp(y))
+    else:
+        error["numpy.ptp"](y, "zero-size array")
+
+
+def float_errors(y: jj.Noun, contains: String) raises:
+    error["numpy.std"](y, contains)
+    error["numpy.ptp"](y, contains)
+    error["scipy.special.expit"](y, contains)
+    error["numpy.deg2rad"](y, contains)
+    error["numpy.rad2deg"](y, contains)
+
+
+def check_values() raises:
+    var values = jj.Noun(List[Float64]([
+        0., -0., 5e-324, -5e-324,
+        bitcast[DType.float64](UInt64(0x7fefffffffffffff)),
+        bitcast[DType.float64](UInt64(0xffefffffffffffff)),
+        inf[DType.float64](), -inf[DType.float64](),
+        bitcast[DType.float64](UInt64(0x7ff8000000000011)),
+        bitcast[DType.float64](UInt64(0xfff8000000000022)),
+        bitcast[DType.float64](UInt64(0x7ff0000000000033)),
+        bitcast[DType.float64](UInt64(0xfff0000000000044)),
+        -180., 180., -1., 1.,
+    ]))
+    float_words(values)
+    float_words(jj.Noun(-710.0))
+    float_words(values.with_shape([4, 4]))
+    for i in range(values.length()):
+        float_words(values.at(i))
+    float_words(jj.Noun(List[Float64]([-0., 0.])))
+    float_words(jj.Noun(List[Float64]([0., -0.])))
+    float_words(jj.Noun(List[Float64]()))
+    float_words(jj.Noun(List[Float64]()).with_shape([2, 0, 3]))
+
+    for y in [
+        jj.Noun(1), jj.Noun(False),
+        jj.Noun(List[Int]([Int.MIN, 0, Int.MAX])),
+        jj.Noun(List[Bool]([False, True, False, False])).with_shape([2, 2]),
+        jj.Noun(List[Int]()), jj.Noun(List[Bool]()).with_shape([2, 0, 3]),
+    ]:
+        named["numpy.any"](y, jj.numpy_any(y))
+        float_errors(y, "Float64")
+
+
+def check_axes() raises:
+    var y = jj.Noun(List[Float64]([-0., 2., 4., -6., 8., 10.])).with_shape([2, 3])
+    named["numpy.std axis 0"](y, jj.numpy_std(y, 0))
+    named["numpy.std axis _1"](y, jj.numpy_std(y, -1))
+    named["numpy.ptp axis 0"](y, jj.numpy_ptp(y, 0))
+    named["numpy.ptp axis _1"](y, jj.numpy_ptp(y, -1))
+    named["numpy.any axis 0"](y, jj.numpy_any(y, 0))
+    named["numpy.any axis _1"](y, jj.numpy_any(y, -1))
+    for empty in [
+        jj.Noun(List[Float64]()).with_shape([0, 3]),
+        jj.Noun(List[Float64]()).with_shape([2, 0]),
+    ]:
+        named["numpy.std axis 0"](empty, jj.numpy_std(empty, 0))
+        named["numpy.std axis _1"](empty, jj.numpy_std(empty, -1))
+        named["numpy.any axis 0"](empty, jj.numpy_any(empty, 0))
+        named["numpy.any axis _1"](empty, jj.numpy_any(empty, -1))
+    var empty = jj.Noun(List[Float64]()).with_shape([0, 3])
+    named["numpy.ptp axis _1"](empty, jj.numpy_ptp(empty, -1))
+    error["numpy.ptp axis 0"](empty, "zero-size array")
+    empty = empty.with_shape([2, 0])
+    named["numpy.ptp axis 0"](empty, jj.numpy_ptp(empty, 0))
+    error["numpy.ptp axis _1"](empty, "zero-size array")
+    for source in [y.copy(), jj.Noun(1.)]:
+        error["numpy.std axis 2"](source, "axis out of range")
+        error["numpy.ptp axis _3"](source, "axis out of range")
+        error["numpy.any axis 2"](source, "axis out of range")
+    error["numpy.std axis 0"](jj.Noun(1.), "axis out of range")
+    error["numpy.std axis _1"](jj.Noun(1.), "axis out of range")
+    named["numpy.ptp axis 0"](jj.Noun(1.), jj.numpy_ptp(jj.Noun(1.), 0))
+    named["numpy.ptp axis _1"](jj.Noun(1.), jj.numpy_ptp(jj.Noun(1.), -1))
+    named["numpy.any axis 0"](jj.Noun(-0.), jj.numpy_any(jj.Noun(-0.), 0))
+    named["numpy.any axis _1"](jj.Noun(-0.), jj.numpy_any(jj.Noun(-0.), -1))
+    for truth in [
+        jj.Noun(List[Int]([0, Int.MIN, Int.MAX, 0])).with_shape([2, 2]),
+        jj.Noun(List[Bool]([False, True, False, False])).with_shape([2, 2]),
+    ]:
+        named["numpy.any axis 0"](truth, jj.numpy_any(truth, 0))
+        named["numpy.any axis _1"](truth, jj.numpy_any(truth, -1))
+
+
+def check_errors() raises:
+    var rank = jj.Noun(1.)
+    rank.rank = -1
+    var storage = jj.Noun(1.)
+    storage.float_values.append(2.)
+    var shape = jj.Noun(List[Float64]([1., 2.])).with_shape([1, 2])
+    shape._dimensions[1] = 3
+    for malformed in [rank^, storage^, shape^]:
+        float_errors(malformed, "malformed")
+        error["numpy.any"](malformed, "malformed")
+    var y = jj.Noun(1.)
+    error["numpy.std", True](y, "one argument")
+    error["numpy.ptp", True](y, "one argument")
+    error["numpy.any", True](y, "one argument")
+    error["scipy.special.expit", True](y, "one argument")
+    error["numpy.deg2rad", True](y, "one argument")
+    error["numpy.rad2deg", True](y, "one argument")
+
+
+def check_layout_limits() raises:
+    # Empty shapes need no data. Only truth imposes a NumPy byte-width limit.
+    var empty = jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX, 1])
+    named["numpy.std axis _1"](empty, jj.numpy_std(empty, -1))
+    named["numpy.ptp axis _1"](empty, jj.numpy_ptp(empty, -1))
+    named["scipy.special.expit"](empty, jj.scipy_special_expit(empty))
+    named["numpy.deg2rad"](empty, jj.numpy_deg2rad(empty))
+    named["numpy.rad2deg"](empty, jj.numpy_rad2deg(empty))
+    error["numpy.any"](empty, "numpy truth input shape byte count overflows")
+    empty.int_values.append(1)
+    error["numpy.any"](empty, "malformed Float64 noun storage")
+    var wide = jj.Noun(List[Bool]()).with_shape([0, Int.MAX // 8 + 1, 1])
+    named["numpy.any axis _1"](wide, jj.numpy_any(wide, -1))
+
+
+def check_nested_and_session() raises:
+    var env = Session()
+    var y = jj.Noun(List[Float64]([-180., -0., 1., 180.])).with_shape([2, 2])
+    compare["numpy.rad2deg of numpy.deg2rad"](y)
+    compare["numpy.std of scipy.special.expit"](y)
+    compare["numpy.any of numpy.ptp axis _1"](y)
+    for samples in [y.copy(), jj.Noun(-0.)]:
+        env.assign("samples", samples.copy())
+        compare_session["numpy.std samples"](env)
+        compare_session["numpy.ptp samples"](env)
+        compare_session["numpy.any samples"](env)
+        compare_session["scipy.special.expit samples"](env)
+        compare_session["numpy.deg2rad samples"](env)
+        compare_session["numpy.rad2deg samples"](env)
+        compare_session["numpy.std scipy.special.expit samples"](env)
+        compare_session["numpy.rad2deg numpy.deg2rad samples"](env)
+    env.assign("samples", jj.Noun(True))
+    compare_session["numpy.any samples"](env)
+    compare_session_error["scipy.special.expit samples"](env, "Float64")
+    env.assign("samples", y.copy())
+    compare_session_error["numpy.std axis 2 samples"](env, "axis out of range")
+    env.forget("samples")
+    compare_session_error["numpy.ptp samples"](env, "undefined name: samples")
+
+
+def main() raises:
+    check_definitions()
+    check_values()
+    check_layout_limits()
+    check_axes()
+    check_errors()
+    check_nested_and_session()
+    print("Named bodies preserve native atom bits, axes, dtype contracts, errors, and session behavior.")

@@ -227,11 +227,12 @@ Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE
 describes a substitution for a particular call. It leaves the phrase's
 printed form, rank and meaning with the other argument count intact.
 
-For `numpy.isfinite`, `numpy.isneginf` and `numpy.isposinf`, the recipe
-also shows the body executed by `Expr[..., optimize=False]`. These names
-keep atom rank even though their bodies are forks. Use `--recipe` to
-inspect them, since replacing a name with its body inside `atop` can
-change the result shape.
+For [nine named words](PRIMITIVE-BASIS.md#named-reference-bodies),
+`--recipe` also shows the body executed by `Expr[..., optimize=False]`.
+For example, try `bin/mojj explain --recipe 'numpy.ptp axis _1'`. Both
+reductions in the body receive the last axis. The name keeps its own
+argument rules and rank. In particular, replacing `numpy.isfinite` with
+its fork inside `atop` can change the result shape.
 
 ### Inspect a mapped sum or mean
 

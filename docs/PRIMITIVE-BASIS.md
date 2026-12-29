@@ -216,6 +216,8 @@ allFinite is numpy.all of finite
 allFinite 1.0 2.0 3.0
 ```
 
+### Named reference bodies
+
 In a Mojo expression, `Expr["numpy.isfinite", optimize=False]` runs
 the same fork as `finite`. The name supplies its own argument rules
 and rank. For example, `numpy.any atop numpy.isfinite` gives a mask
@@ -224,12 +226,28 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [recipe table](../src/mojj/_recipes.mojo) supplies the bodies for
-this test and the two signed infinity tests in reference mode. The
-optimized expressions, typed functions and Python prepared evaluator
-still use native classifiers. This removes three dependencies on native
-classification in the reference evaluator. The public vocabulary and
-the count of words that can be replaced inline are unchanged.
+The [recipe table](../src/mojj/_recipes.mojo) marks nine monads whose
+bodies run in reference mode. These are `numpy.isfinite`, `numpy.isneginf`,
+`numpy.isposinf`, `numpy.any`, `numpy.ptp`, `numpy.std`, `numpy.deg2rad`,
+`numpy.rad2deg` and `scipy.special.expit`. The named word checks its input
+domain first. For instance, the angle conversions require Float64 even
+though multiplication accepts integers. An axis reaches every reduction
+in the body. In `numpy.ptp axis _1`, both extrema use the last axis.
+
+A body can depend only on earlier definitions. For example, `numpy.any`
+uses `numpy.all` on the negated input, while `numpy.all` remains a leaf.
+The compiler can still recognize the reverse construction. A fast path
+may have a narrower domain than the name it calls. In particular, summing
+a truth mask can exceed an intermediate size limit on empty shapes that
+`numpy.count_nonzero` accepts. That recipe cannot define the name.
+
+[Contract checks](../tests/test_named_bodies.mojo) compare reference
+results, shapes, atom bits and errors against the typed implementations.
+Optimized expressions and direct typed calls retain native implementations.
+The public vocabulary and the count of words that can be replaced inline
+are unchanged.
+
+### Compiling a phrase
 
 The compiler can run the finite test as one classifier and feed it straight
 to the reduction. For example, `numpy.sum of finite` counts finite atoms
