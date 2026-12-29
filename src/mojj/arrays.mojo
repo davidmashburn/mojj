@@ -229,10 +229,23 @@ def _take_drop(counts: List[Int], y: Noun, take: Bool) raises -> Noun:
 def _head_tail(y: Noun, tail: Bool) raises -> Noun:
     if y.is_scalar():
         return y.copy()
-    var count = 1
-    if tail:
-        count = -1
-    return _take_drop([count], y, True).with_shape(_tail(y.dims()))
+    if y.is_vector() and y.length() > 0:
+        _validate_owned(y)
+        return y.at(y.length() - 1 if tail else 0)
+
+    # A leading item occupies one contiguous block in row-major storage.
+    # Keep take's error order and fill rule even when the first axis is empty.
+    var dims = y.dims()
+    if len(dims) == 0:
+        raise Error("take/drop count has too many axes")
+    var item = _tail(dims)
+    var width = _output_size(item, y.dtype)
+    _validate_owned(y)
+    var result = _zero_vector(y.dtype, width)
+    if y.length() > 0:
+        _write_block(y, y.length() - width if tail else 0, width, result, 0)
+    result.set_shape(item)
+    return result^
 
 
 def _take_drop_dyad(x: Noun, y: Noun, take: Bool) raises -> Noun:

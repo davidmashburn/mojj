@@ -446,6 +446,12 @@ zero atoms. Appending one to the shape before reading its head gives
 `tally` even on a scalar. Prepending one to the shape and reshaping the
 flat data gives the monad of `laminate`.
 
+`contiguousHeadTail_gather_body` checks that copying a single block
+produces the same array as the checked gather after take. The block
+starts at zero for `head` and at the atom count minus the item width for
+`tail`. `edgeBlock_bounds` proves both reads fit every nonempty payload.
+With no atoms, the model fills one item of the requested width.
+
 The two drop wrappers share a definition. Further theorems check retained
 lengths and source bounds. The proof uses list operations on shapes,
 `SliceRows` for signed coordinates, `Gather` for index validation and

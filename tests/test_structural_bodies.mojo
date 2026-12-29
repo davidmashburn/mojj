@@ -216,6 +216,8 @@ def check_malformed_inputs() raises:
     # test permits an unchecked source access. Tally's rank shortcut differs.
     y = jj.Noun(List[Int]([4, 8]))
     y.rank = -1
+    malformed["head", HEAD_BODY, Head](y, "take/drop count has too many axes", "take/drop count has too many axes")
+    malformed["tail", TAIL_BODY, Tail](y, "take/drop count has too many axes", "take/drop count has too many axes")
     same_storage(jj.Expr["tally", optimize=False].monad(y), Tally.monad(y))
     same_storage(Tally.monad(y), jj.Noun(2))
     same_storage(jj.Expr[TALLY_BODY, optimize=False].monad(y), jj.Noun(1))

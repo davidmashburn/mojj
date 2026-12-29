@@ -232,6 +232,110 @@ theorem empty_headTail_fill (edge : Edge) (fill : α) (y : FlipAll.Array α)
   intro i hi hj
   simp
 
+-- Independent contiguous implementation: scalars copy unchanged; otherwise
+-- an empty payload fills one item (possibly zero atoms), and a nonempty
+-- payload copies width consecutive atoms from the appropriate edge.
+def edgeBlockOffset (edge : Edge) (y : FlipAll.Array α) : Nat :=
+  match edge with
+  | .first => 0
+  | .last => y.data.length - y.shape.tail.prod
+
+theorem nonempty_leading_positive (y : FlipAll.Array α) (nonempty : y.data ≠ []) :
+    0 < y.shape.headD 1 := by
+  have positive : 0 < y.shape.headD 1 * y.shape.tail.prod := by
+    rw [← leading_product]
+    exact List.length_pos_iff.mpr nonempty
+  exact Nat.pos_of_mul_pos_right positive
+
+theorem edgeBlock_width_le (y : FlipAll.Array α) (nonempty : y.data ≠ []) :
+    y.shape.tail.prod ≤ y.data.length := by
+  rw [leading_product]
+  exact Nat.le_mul_of_pos_left _ (nonempty_leading_positive y nonempty)
+
+theorem edgeBlock_bounds (edge : Edge) (y : FlipAll.Array α) (nonempty : y.data ≠ []) :
+    edgeBlockOffset edge y + y.shape.tail.prod ≤ y.data.length := by
+  have fits := edgeBlock_width_le y nonempty
+  cases edge <;> simp [edgeBlockOffset, Nat.sub_add_cancel fits, fits]
+
+def edgeBlockData (edge : Edge) (fill : α) (y : FlipAll.Array α) : List α :=
+  if y.data = [] then List.replicate y.shape.tail.prod fill
+  else (y.data.drop (edgeBlockOffset edge y)).take y.shape.tail.prod
+
+theorem edgeBlockData_length (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    (edgeBlockData edge fill y).length = y.shape.tail.prod := by
+  unfold edgeBlockData
+  split
+  · simp
+  · rename_i nonempty
+    have fits := edgeBlock_bounds edge y nonempty
+    simp only [List.length_take, List.length_drop]
+    omega
+
+def contiguousHeadTail (edge : Edge) (fill : α) (y : FlipAll.Array α) : FlipAll.Array α :=
+  if y.shape = [] then y
+  else ⟨y.shape.tail, edgeBlockData edge fill y, edgeBlockData_length edge fill y⟩
+
+private def edgeRow (edge : Edge) (leading : Nat) : Nat :=
+  match edge with
+  | .first => 0
+  | .last => leading - 1
+
+private theorem edgeBlockOffset_row (edge : Edge) (y : FlipAll.Array α) :
+    edgeBlockOffset edge y = edgeRow edge (y.shape.headD 1) * y.shape.tail.prod := by
+  cases edge <;> simp [edgeBlockOffset, edgeRow, leading_product, Nat.sub_mul]
+
+private theorem edgeRow_shift (edge : Edge) (leading : Nat) (positive : 0 < leading) :
+    shift (takeAxis leading (count edge)) 0 = some (edgeRow edge leading) := by
+  cases edge <;> simp [edgeRow, count, takeAxis, shift] <;> omega
+
+theorem edgeBlockData_eq_take (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    edgeBlockData edge fill y = (takeLeading (count edge) fill y).data := by
+  by_cases empty : y.data = []
+  · by_cases zero : y.shape.tail.prod = 0
+    · simp [edgeBlockData, empty, takeLeading, zero]
+    · have leadingEmpty : y.shape.headD 1 = 0 := by
+        have valid := leading_product y
+        rw [empty, List.length_nil] at valid
+        exact (Nat.mul_eq_zero.mp valid.symm).resolve_right zero
+      have filled := empty_headTail_fill edge fill y leadingEmpty
+      rw [headTail_eq_body, derivedHeadTail_eq_item] at filled
+      change (takeLeading (count edge) fill y).data = _ at filled
+      simpa only [edgeBlockData, empty, ↓reduceIte] using filled.symm
+  · apply List.ext_getElem?
+    intro i
+    by_cases inside : i < y.shape.tail.prod
+    · have sourceInside : edgeBlockOffset edge y + i < y.data.length := by
+        have fits := edgeBlock_bounds edge y empty
+        omega
+      rw [takeLeading_at _ _ _ _ (by simpa using inside)]
+      simp only [edgeBlockData, ite_eq_right empty, List.getElem?_take, ite_eq_left inside,
+        List.getElem?_drop, Nat.div_eq_of_lt inside, Nat.mod_eq_of_lt inside, sample]
+      rw [edgeRow_shift edge _ (nonempty_leading_positive y empty)]
+      change y.data[edgeBlockOffset edge y + i]? =
+        some ((y.data[edgeRow edge (y.shape.headD 1) * y.shape.tail.prod + i]?).getD fill)
+      rw [← edgeBlockOffset_row]
+      simp only [List.getElem?_eq_getElem sourceInside, Option.getD_some]
+    · rw [List.getElem?_eq_none (by simpa only [edgeBlockData_length] using Nat.le_of_not_gt inside),
+        List.getElem?_eq_none (by simpa only [takeOne_length] using Nat.le_of_not_gt inside)]
+
+theorem contiguousHeadTail_eq_native (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    contiguousHeadTail edge fill y = nativeHeadTail edge fill y := by
+  unfold contiguousHeadTail nativeHeadTail
+  split
+  · rfl
+  · apply FlipAll.Array.ext
+    · rfl
+    · exact edgeBlockData_eq_take edge fill y
+
+theorem contiguousHeadTail_eq_body (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    contiguousHeadTail edge fill y = derivedHeadTail edge fill y :=
+  (contiguousHeadTail_eq_native edge fill y).trans (headTail_eq_body edge fill y)
+
+theorem contiguousHeadTail_gather_body (edge : Edge) (fill : α) (y : FlipAll.Array α) :
+    gatherLeading (scalar 0) (takeLeading (count edge) fill y) =
+      some (contiguousHeadTail edge fill y) := by
+  rw [contiguousHeadTail_eq_native, headTail_gather_body]
+
 def nativeTally (y : FlipAll.Array α) : Nat := y.shape.headD 1
 
 -- Append a scalar one to the rank-one shape vector, then take its head.
@@ -255,6 +359,28 @@ theorem laminate_eq_body (y : FlipAll.Array α) : nativeLaminate y = derivedLami
   · simp only [nativeLaminate, derivedLaminate, reshapeExact_data, ravel]
 
 -- Explicit nonvacuous boundary witnesses.
+example (edge : Edge) (a fill : α) :
+    contiguousHeadTail edge fill (scalar a) = scalar a := by
+  simp [contiguousHeadTail, scalar]
+
+example : contiguousHeadTail .first 0 (⟨[2, 2], [1, 2, 3, 4], rfl⟩ : FlipAll.Array Nat) =
+    ⟨[2], [1, 2], rfl⟩ := by
+  apply FlipAll.Array.ext <;> rfl
+
+example : contiguousHeadTail .last 0 (⟨[2, 2], [1, 2, 3, 4], rfl⟩ : FlipAll.Array Nat) =
+    ⟨[2], [3, 4], rfl⟩ := by
+  apply FlipAll.Array.ext <;> rfl
+
+example (fill : α) :
+    contiguousHeadTail .last fill (⟨[0, 2], [], rfl⟩ : FlipAll.Array α) =
+      ⟨[2], [fill, fill], rfl⟩ := by
+  apply FlipAll.Array.ext <;> rfl
+
+example (edge : Edge) (fill : α) :
+    contiguousHeadTail edge fill (⟨[2, 0], [], rfl⟩ : FlipAll.Array α) =
+      ⟨[0], [], rfl⟩ := by
+  apply FlipAll.Array.ext <;> rfl
+
 example (a fill : α) : nativeHeadTail .last fill (scalar a) = scalar a := by
   simp [nativeHeadTail, scalar]
 
@@ -322,5 +448,13 @@ end StructuralBodies
 #print axioms StructuralBodies.zero_item_atoms
 #print axioms StructuralBodies.empty_axis_shift
 #print axioms StructuralBodies.empty_headTail_fill
+#print axioms StructuralBodies.nonempty_leading_positive
+#print axioms StructuralBodies.edgeBlock_width_le
+#print axioms StructuralBodies.edgeBlock_bounds
+#print axioms StructuralBodies.edgeBlockData_length
+#print axioms StructuralBodies.edgeBlockData_eq_take
+#print axioms StructuralBodies.contiguousHeadTail_eq_native
+#print axioms StructuralBodies.contiguousHeadTail_eq_body
+#print axioms StructuralBodies.contiguousHeadTail_gather_body
 #print axioms StructuralBodies.tally_eq_body
 #print axioms StructuralBodies.laminate_eq_body

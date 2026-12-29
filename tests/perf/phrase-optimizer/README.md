@@ -675,3 +675,39 @@ with other work during the run.
 ```sh
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/extrema_lanes.mojo
 ```
+
+## Selecting the first or last item
+
+The [driver](item_edges.mojo) times the written gather after take and the
+compiler's selection of `head` or `tail`. It checks both paths and the
+native word against the expected shape and atom bits before timing.
+A vector yields a scalar. In a higher-rank array, the atoms of one item
+are contiguous. An empty leading axis yields one zero-filled item, and
+an item with a zero axis contains no atoms.
+
+On a shared Apple M4, the median written time divided by optimized time
+was greater than one in all 52 cases in both runs. The table reports
+the median of the per-case medians of six paired ratios. The
+[earlier run](item_edges_before.csv) used `42b1505`, where the native
+word still sliced and reshaped. The [second run](item_edges.csv) used
+direct indexing or a single block copy. Compare the two modes within
+each run. The runs were separate and machine load could change.
+
+| Input | Cases | Slice and reshape | Direct selection |
+| --- | ---: | ---: | ---: |
+| Scalars | 4 | 21.68× | 22.77× |
+| Nonempty vectors | 12 | 1.37× | 19.30× |
+| Empty arrays | 16 | 1.32× | 3.53× |
+| Small matrices and cubes | 12 | 1.58× | 3.62× |
+| Matrices with 1,024 or 16,384 columns | 8 | 19.59× | 41.65× |
+| All cases | 52 | 1.45× | 4.61× |
+
+Each run contains 312 pairs with alternating order and equal repetition
+counts within each pair. Both modes reached 2 ms in every pair. Timing
+includes varying the first selected atom through 17 bit patterns, calling
+the phrase and consuming the result. Empty inputs stay fixed. The two
+storage types are Int64 and Float64.
+
+```sh
+pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/item_edges.mojo
+```
