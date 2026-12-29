@@ -1,0 +1,45 @@
+# Dependencies of executable reference bodies
+
+9 named reference bodies use 19 distinct terminal leaves after expansion.
+
+Each row shows how `Expr[..., optimize=False]` evaluates one name. The [recipe table](../../../../../src/mojj/_recipes.mojo) marks its body with `definition=True`. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`.
+
+The body column gives the written phrase. Body leaves can include earlier names in this table. Terminal leaves are what remains after recursively expanding those names. For example, `numpy.any` uses `numpy.all`, which stays a terminal even though the compiler also recognizes the reverse construction. A forwarded axis reaches each reduction in the body.
+
+Each name still supplies its public ranks, domain checks, description and diagnostics. Optimized calls can use native code. The [inline substitution counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. These dependencies alone establish neither irreducibility nor complete elimination of a primitive.
+
+| Named target | Written body | Optional axis forwarded | Body leaves | Terminal leaves |
+| --- | --- | --- | --- | --- |
+| `numpy.isfinite/M` | `numpy.isinf nor numpy.isnan` | no | `DOUBLE/D`, `numpy_isinf/M`, `numpy_isnan/M` | `DOUBLE/D`, `numpy_isinf/M`, `numpy_isnan/M` |
+| `numpy.isneginf/M` | `numpy.isinf and numpy.signbit` | no | `AND/D`, `numpy_isinf/M`, `numpy_signbit/M` | `AND/D`, `numpy_isinf/M`, `numpy_signbit/M` |
+| `numpy.isposinf/M` | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | no | `AND/D`, `numpy_isinf/M`, `numpy_logical_not/M`, `numpy_signbit/M` | `AND/D`, `numpy_isinf/M`, `numpy_logical_not/M`, `numpy_signbit/M` |
+| `scipy.special.expit/M` | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | no | `GREATER_EQUAL/M`, `numpy_exp/M`, `numpy_negative/M`, `numpy_reciprocal/M` | `GREATER_EQUAL/M`, `numpy_exp/M`, `numpy_negative/M`, `numpy_reciprocal/M` |
+| `numpy.std/M` | `numpy.sqrt of numpy.var` | yes | `NUMPY_VAR/M`, `numpy_sqrt/M` | `NUMPY_VAR/M`, `numpy_sqrt/M` |
+| `numpy.any/M` | `numpy.logical_not of numpy.all of numpy.logical_not` | yes | `numpy_all/M`, `numpy_logical_not/M` | `numpy_all/M`, `numpy_logical_not/M` |
+| `numpy.ptp/M` | `numpy.max minus numpy.min` | yes | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` | `MINUS/D`, `NUMPY_MAX/M`, `NUMPY_MIN/M` |
+| `numpy.deg2rad/M` | `times bind 0.017453292519943295` | no | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` |
+| `numpy.rad2deg/M` | `times bind 57.29577951308232` | no | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` |
+
+## Terminal dependencies
+
+| Terminal leaf | Reference targets requiring it |
+| --- | --- |
+| `AND/D` | `numpy_isneginf/M`, `numpy_isposinf/M` |
+| `DOUBLE/D` | `numpy_isfinite/M` |
+| `GREATER_EQUAL/M` | `scipy_special_expit/M` |
+| `MINUS/D` | `numpy_ptp/M` |
+| `NUMPY_MAX/M` | `numpy_ptp/M` |
+| `NUMPY_MIN/M` | `numpy_ptp/M` |
+| `NUMPY_VAR/M` | `NUMPY_STD/M` |
+| `TIMES/D` | `numpy_deg2rad/M`, `numpy_rad2deg/M` |
+| `literal/Float64/scalar/0x3f91df46a2529d39` | `numpy_deg2rad/M` |
+| `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `numpy_rad2deg/M` |
+| `numpy_all/M` | `numpy_any/M` |
+| `numpy_exp/M` | `scipy_special_expit/M` |
+| `numpy_isinf/M` | `numpy_isfinite/M`, `numpy_isneginf/M`, `numpy_isposinf/M` |
+| `numpy_isnan/M` | `numpy_isfinite/M` |
+| `numpy_logical_not/M` | `numpy_any/M`, `numpy_isposinf/M` |
+| `numpy_negative/M` | `scipy_special_expit/M` |
+| `numpy_reciprocal/M` | `scipy_special_expit/M` |
+| `numpy_signbit/M` | `numpy_isneginf/M`, `numpy_isposinf/M` |
+| `numpy_sqrt/M` | `NUMPY_STD/M` |

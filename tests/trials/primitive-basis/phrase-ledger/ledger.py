@@ -877,7 +877,7 @@ def replay_source(config):
 
 
 def manifest_sources(recipes, control_evidence=()):
-    sources = ["src/mojj/_syntax.mojo", "src/mojj/_scientific_names.mojo",
+    sources = ["src/mojj/_syntax.mojo", "src/mojj/_scientific_names.mojo", "src/mojj/_recipes.mojo",
                "src/mojj/numpy_unary.mojo", "src/mojj/array_modifiers.mojo",
                "src/mojj/_verb_base.mojo", "src/mojj/_atomic.mojo", "src/mojj/nouns.mojo",
                "src/mojj/_noun_storage.mojo", "src/mojj/_numpy_layout.mojo",

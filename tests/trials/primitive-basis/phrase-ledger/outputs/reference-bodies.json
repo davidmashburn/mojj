@@ -1,0 +1,316 @@
+{
+  "counts": {
+    "reference_bodies": 9,
+    "distinct_body_leaves": 19,
+    "terminal_leaves": 19
+  },
+  "definitions": [
+    {
+      "id": "numpy_isfinite/M",
+      "word": "numpy.isfinite",
+      "valence": "M",
+      "recipe_index": 0,
+      "phrase": "numpy.isinf nor numpy.isnan",
+      "forwards_axis": false,
+      "body_leaves": [
+        "DOUBLE/D",
+        "numpy_isinf/M",
+        "numpy_isnan/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "DOUBLE/D",
+        "numpy_isinf/M",
+        "numpy_isnan/M"
+      ],
+      "body_leaf_count": 3,
+      "terminal_leaf_count": 3
+    },
+    {
+      "id": "numpy_isneginf/M",
+      "word": "numpy.isneginf",
+      "valence": "M",
+      "recipe_index": 1,
+      "phrase": "numpy.isinf and numpy.signbit",
+      "forwards_axis": false,
+      "body_leaves": [
+        "AND/D",
+        "numpy_isinf/M",
+        "numpy_signbit/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "AND/D",
+        "numpy_isinf/M",
+        "numpy_signbit/M"
+      ],
+      "body_leaf_count": 3,
+      "terminal_leaf_count": 3
+    },
+    {
+      "id": "numpy_isposinf/M",
+      "word": "numpy.isposinf",
+      "valence": "M",
+      "recipe_index": 2,
+      "phrase": "numpy.isinf and (numpy.logical_not of numpy.signbit)",
+      "forwards_axis": false,
+      "body_leaves": [
+        "AND/D",
+        "numpy_isinf/M",
+        "numpy_logical_not/M",
+        "numpy_signbit/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "AND/D",
+        "numpy_isinf/M",
+        "numpy_logical_not/M",
+        "numpy_signbit/M"
+      ],
+      "body_leaf_count": 4,
+      "terminal_leaf_count": 4
+    },
+    {
+      "id": "scipy_special_expit/M",
+      "word": "scipy.special.expit",
+      "valence": "M",
+      "recipe_index": 3,
+      "phrase": "numpy.reciprocal of increment of numpy.exp of numpy.negative",
+      "forwards_axis": false,
+      "body_leaves": [
+        "GREATER_EQUAL/M",
+        "numpy_exp/M",
+        "numpy_negative/M",
+        "numpy_reciprocal/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "GREATER_EQUAL/M",
+        "numpy_exp/M",
+        "numpy_negative/M",
+        "numpy_reciprocal/M"
+      ],
+      "body_leaf_count": 4,
+      "terminal_leaf_count": 4
+    },
+    {
+      "id": "NUMPY_STD/M",
+      "word": "numpy.std",
+      "valence": "M",
+      "recipe_index": 4,
+      "phrase": "numpy.sqrt of numpy.var",
+      "forwards_axis": true,
+      "body_leaves": [
+        "NUMPY_VAR/M",
+        "numpy_sqrt/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "NUMPY_VAR/M",
+        "numpy_sqrt/M"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
+    },
+    {
+      "id": "numpy_any/M",
+      "word": "numpy.any",
+      "valence": "M",
+      "recipe_index": 5,
+      "phrase": "numpy.logical_not of numpy.all of numpy.logical_not",
+      "forwards_axis": true,
+      "body_leaves": [
+        "numpy_all/M",
+        "numpy_logical_not/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "numpy_all/M",
+        "numpy_logical_not/M"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
+    },
+    {
+      "id": "numpy_ptp/M",
+      "word": "numpy.ptp",
+      "valence": "M",
+      "recipe_index": 8,
+      "phrase": "numpy.max minus numpy.min",
+      "forwards_axis": true,
+      "body_leaves": [
+        "MINUS/D",
+        "NUMPY_MAX/M",
+        "NUMPY_MIN/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "MINUS/D",
+        "NUMPY_MAX/M",
+        "NUMPY_MIN/M"
+      ],
+      "body_leaf_count": 3,
+      "terminal_leaf_count": 3
+    },
+    {
+      "id": "numpy_deg2rad/M",
+      "word": "numpy.deg2rad",
+      "valence": "M",
+      "recipe_index": 20,
+      "phrase": "times bind 0.017453292519943295",
+      "forwards_axis": false,
+      "body_leaves": [
+        "TIMES/D",
+        "literal/Float64/scalar/0x3f91df46a2529d39"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "TIMES/D",
+        "literal/Float64/scalar/0x3f91df46a2529d39"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
+    },
+    {
+      "id": "numpy_rad2deg/M",
+      "word": "numpy.rad2deg",
+      "valence": "M",
+      "recipe_index": 21,
+      "phrase": "times bind 57.29577951308232",
+      "forwards_axis": false,
+      "body_leaves": [
+        "TIMES/D",
+        "literal/Float64/scalar/0x404ca5dc1a63c1f8"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "TIMES/D",
+        "literal/Float64/scalar/0x404ca5dc1a63c1f8"
+      ],
+      "body_leaf_count": 2,
+      "terminal_leaf_count": 2
+    }
+  ],
+  "terminals": [
+    {
+      "id": "AND/D",
+      "used_by": [
+        "numpy_isneginf/M",
+        "numpy_isposinf/M"
+      ]
+    },
+    {
+      "id": "DOUBLE/D",
+      "used_by": [
+        "numpy_isfinite/M"
+      ]
+    },
+    {
+      "id": "GREATER_EQUAL/M",
+      "used_by": [
+        "scipy_special_expit/M"
+      ]
+    },
+    {
+      "id": "MINUS/D",
+      "used_by": [
+        "numpy_ptp/M"
+      ]
+    },
+    {
+      "id": "NUMPY_MAX/M",
+      "used_by": [
+        "numpy_ptp/M"
+      ]
+    },
+    {
+      "id": "NUMPY_MIN/M",
+      "used_by": [
+        "numpy_ptp/M"
+      ]
+    },
+    {
+      "id": "NUMPY_VAR/M",
+      "used_by": [
+        "NUMPY_STD/M"
+      ]
+    },
+    {
+      "id": "TIMES/D",
+      "used_by": [
+        "numpy_deg2rad/M",
+        "numpy_rad2deg/M"
+      ]
+    },
+    {
+      "id": "literal/Float64/scalar/0x3f91df46a2529d39",
+      "used_by": [
+        "numpy_deg2rad/M"
+      ]
+    },
+    {
+      "id": "literal/Float64/scalar/0x404ca5dc1a63c1f8",
+      "used_by": [
+        "numpy_rad2deg/M"
+      ]
+    },
+    {
+      "id": "numpy_all/M",
+      "used_by": [
+        "numpy_any/M"
+      ]
+    },
+    {
+      "id": "numpy_exp/M",
+      "used_by": [
+        "scipy_special_expit/M"
+      ]
+    },
+    {
+      "id": "numpy_isinf/M",
+      "used_by": [
+        "numpy_isfinite/M",
+        "numpy_isneginf/M",
+        "numpy_isposinf/M"
+      ]
+    },
+    {
+      "id": "numpy_isnan/M",
+      "used_by": [
+        "numpy_isfinite/M"
+      ]
+    },
+    {
+      "id": "numpy_logical_not/M",
+      "used_by": [
+        "numpy_any/M",
+        "numpy_isposinf/M"
+      ]
+    },
+    {
+      "id": "numpy_negative/M",
+      "used_by": [
+        "scipy_special_expit/M"
+      ]
+    },
+    {
+      "id": "numpy_reciprocal/M",
+      "used_by": [
+        "scipy_special_expit/M"
+      ]
+    },
+    {
+      "id": "numpy_signbit/M",
+      "used_by": [
+        "numpy_isneginf/M",
+        "numpy_isposinf/M"
+      ]
+    },
+    {
+      "id": "numpy_sqrt/M",
+      "used_by": [
+        "NUMPY_STD/M"
+      ]
+    }
+  ]
+}

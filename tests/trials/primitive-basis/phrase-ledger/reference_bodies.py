@@ -1,0 +1,207 @@
+"""Inventory executable reference bodies separately from primitive elimination.
+
+The Mojo probe selects _Recipe entries with definition=True and parses their
+targets and bodies. The parser expands sugar before the inventory counts leaves.
+See outputs/ledger.md for the separate inventory of inline definitions.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from graphlib import CycleError, TopologicalSorter
+import subprocess
+
+import ledger
+
+
+PROBE_REQUEST = "reference-bodies\treferences\t\n"
+PROBE = str(ledger.HERE.relative_to(ledger.ROOT) / "probe.mojo")
+OUTPUTS = ledger.HERE / "outputs"
+REPORT = "reference-bodies"
+REFERENCE_TAG = "R"
+
+
+@dataclass(frozen=True)
+class Definition:
+    index: int
+    arm: ledger.Valence
+    word: str
+    forwards_axis: bool
+    phrase: str
+
+    def key(self, part):
+        return f"reference:{self.index}:{part}"
+
+
+def decode(raw):
+    definitions = []
+    ast_lines = []
+    for line in raw.splitlines():
+        fields = line.split("\t")
+        if fields[0] != REFERENCE_TAG:
+            # Captured TSV omits the empty final diagnostic on successful parses.
+            if fields[0] == "P" and len(fields) == 4:
+                line += "\t"
+            ast_lines.append(line)
+            continue
+        if len(fields) != 6 or fields[4] not in {"0", "1"}:
+            raise ValueError("Invalid reference metadata: " + line)
+        _, index, arm, word, axis, phrase = fields
+        definitions.append(Definition(int(index), ledger.Valence(arm), word, axis == "1", phrase))
+    if not definitions:
+        raise ValueError("No executable reference bodies returned by the Mojo probe")
+    if len({d.index for d in definitions}) != len(definitions):
+        raise ValueError("Duplicate reference index")
+    if len({(d.word, d.arm) for d in definitions}) != len(definitions):
+        raise ValueError("Duplicate reference word and valence")
+    return definitions, ledger.decode_probe("\n".join(ast_lines))
+
+
+def build(definitions, asts, leaves):
+    expected = {d.key(part) for d in definitions for part in ("target", "body")}
+    if set(asts) != expected:
+        raise ValueError("Reference target/body ASTs differ from the metadata")
+    rows = []
+    for definition in definitions:
+        target_ast = asts[definition.key("target")]
+        body_ast = asts[definition.key("body")]
+        if target_ast.error or body_ast.error:
+            raise ValueError("Invalid reference syntax for " + definition.word)
+        if target_ast.part != 1 or body_ast.part != 1:
+            raise ValueError("Reference targets and bodies must be verbs")
+        targets = leaves.expression(target_ast, definition.arm)
+        if len(targets) != 1:
+            raise ValueError("Reference target must name one retained verb arm")
+        target = next(iter(targets))
+        dependencies = leaves.expression(body_ast, definition.arm)
+        rows.append(dict(id=target, word=definition.word, valence=definition.arm.value,
+                         recipe_index=definition.index, phrase=definition.phrase,
+                         forwards_axis=definition.forwards_axis,
+                         body_leaves=sorted(dependencies)))
+    by_target = {row["id"]: row for row in rows}
+    if len(by_target) != len(rows):
+        raise ValueError("Duplicate canonical reference target")
+    graph = {row["id"]: set(row["body_leaves"]) & by_target.keys() for row in rows}
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError as error:
+        raise ValueError("Cyclic reference bodies") from error
+    for target, dependencies in graph.items():
+        if any(by_target[dep]["recipe_index"] >= by_target[target]["recipe_index"]
+               for dep in dependencies):
+            raise ValueError("Forward reference in body of " + target)
+
+    expanded = {}
+
+    def terminals(target):
+        if target not in by_target:
+            return {target}
+        if target not in expanded:
+            expanded[target] = set().union(*(terminals(dep) for dep in by_target[target]["body_leaves"]))
+        return expanded[target]
+
+    for row in rows:
+        row["reference_dependencies"] = sorted(graph[row["id"]])
+        row["terminal_leaves"] = sorted(terminals(row["id"]))
+        row["body_leaf_count"] = len(row["body_leaves"])
+        row["terminal_leaf_count"] = len(row["terminal_leaves"])
+    union = sorted(set().union(*(set(row["terminal_leaves"]) for row in rows)))
+    reverse = [dict(id=leaf, used_by=sorted(row["id"] for row in rows
+                                          if leaf in row["terminal_leaves"])) for leaf in union]
+    return dict(counts=dict(reference_bodies=len(rows),
+                            distinct_body_leaves=len(set().union(*(set(row["body_leaves"]) for row in rows))),
+                            terminal_leaves=len(union)),
+                definitions=rows, terminals=reverse)
+
+
+def markdown(data):
+    counts = data["counts"]
+    lines = [
+        "# Dependencies of executable reference bodies", "",
+        f"{counts['reference_bodies']} named reference bodies use "
+        f"{counts['terminal_leaves']} distinct terminal leaves after expansion.", "",
+        "Each row shows how `Expr[..., optimize=False]` evaluates one name. "
+        "The [recipe table](../../../../../src/mojj/_recipes.mojo) marks its "
+        "body with `definition=True`. The Mojo parser expands built-in sugar. "
+        "The [leaf rules](../README.md#leaf-rules-and-expansion) count each "
+        "distinct valence and literal once and omit free wiring. For example, "
+        "`nor` is the dyad `DOUBLE/D`.", "",
+        "The body column gives the written phrase. Body leaves can include earlier "
+        "names in this table. Terminal leaves are what remains after recursively "
+        "expanding those names. For example, `numpy.any` uses `numpy.all`, "
+        "which stays a terminal even though the compiler also recognizes the "
+        "reverse construction. A forwarded axis reaches each reduction in the body.", "",
+        "Each name still supplies its public ranks, domain checks, description and "
+        "diagnostics. Optimized calls can use native code. The [inline substitution "
+        "counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. "
+        "These dependencies alone establish neither irreducibility nor complete "
+        "elimination of a primitive.", "",
+        "| Named target | Written body | Optional axis forwarded | Body leaves | Terminal leaves |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for row in data["definitions"]:
+        display = ", ".join(f"`{leaf}`" for leaf in row["body_leaves"])
+        terminal = ", ".join(f"`{leaf}`" for leaf in row["terminal_leaves"])
+        axis = "yes" if row["forwards_axis"] else "no"
+        lines.append(f"| `{row['word']}/{row['valence']}` | `{row['phrase']}` | {axis} | {display} | {terminal} |")
+    lines += ["", "## Terminal dependencies", "",
+              "| Terminal leaf | Reference targets requiring it |", "| --- | --- |"]
+    for row in data["terminals"]:
+        targets = ", ".join(f"`{target}`" for target in row["used_by"])
+        lines.append(f"| `{row['id']}` | {targets} |")
+    return "\n".join(lines) + "\n"
+
+
+def source_paths():
+    sources = ["src/mojj/_syntax.mojo", "src/mojj/_scientific_names.mojo",
+               "src/mojj/_recipes.mojo", "src/mojj/strings.mojo", "src/mojj/_atomic.mojo",
+               *ledger.SIGNATURE_SOURCES, "pixi.toml", "pixi.lock"]
+    sources.extend(str((ledger.HERE / name).relative_to(ledger.ROOT))
+                   for name in ("ledger.py", "probe.mojo", "reference_bodies.py", "README.md"))
+    return sorted(sources)
+
+
+def run_probe(mojo=None):
+    command = [str(mojo)] if mojo else ["pixi", "run", "mojo"]
+    command += ["run", "-I", "src", PROBE]
+    result = subprocess.run(command, input=PROBE_REQUEST, cwd=ledger.ROOT,
+                            text=True, capture_output=True, timeout=180)
+    if result.returncode:
+        raise RuntimeError("Reference parser probe failed:\n" + result.stderr[-6000:])
+    return result.stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--write", action="store_true")
+    action.add_argument("--check", action="store_true")
+    parser.add_argument("--mojo", help="use an existing Mojo executable instead of pixi run mojo")
+    args = parser.parse_args()
+    sources = source_paths()
+    hashes = ledger.source_hashes(ledger.ROOT, sources)
+    raw = run_probe(args.mojo)
+    definitions, asts = decode(raw)
+    data = build(definitions, asts, ledger.Leaves(*ledger.discover()[:2]))
+    outputs = {REPORT + ".json": ledger.encoded(data).encode(),
+               REPORT + ".md": markdown(data).encode(),
+               REPORT + "-parser.tsv": raw.replace("\t\n", "\n").encode()}
+    manifest = dict(command="python3 -B tests/trials/primitive-basis/phrase-ledger/reference_bodies.py --write",
+                    sources=hashes, outputs={name: ledger.sha(content) for name, content in outputs.items()},
+                    counts=data["counts"])
+    outputs[REPORT + "-manifest.json"] = ledger.encoded(manifest).encode()
+    if ledger.source_hashes(ledger.ROOT, sources) != hashes:
+        raise SystemExit("Reference sources changed during generation; rerun with stable inputs")
+    if args.write:
+        OUTPUTS.mkdir(exist_ok=True)
+        for name, content in outputs.items():
+            (OUTPUTS / name).write_bytes(content)
+    else:
+        ledger.check_outputs(OUTPUTS, outputs)
+    print(f"{data['counts']['reference_bodies']} reference bodies using "
+          f"{data['counts']['terminal_leaves']} terminal leaves")
+
+
+if __name__ == "__main__":
+    main()

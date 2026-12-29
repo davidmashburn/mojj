@@ -1,0 +1,123 @@
+R	0	M	numpy.isfinite	0	numpy.isinf nor numpy.isnan
+P	reference:0:target	1	1
+T	reference:0:target	1	78	1	0
+N	reference:0:target	1	78	0	0	0	numpy.isfinite	0
+P	reference:0:body	4	1
+T	reference:0:body	1	78	1	0
+T	reference:0:body	1	7	2	12
+T	reference:0:body	1	78	3	16
+N	reference:0:body	1	78	0	0	0	numpy.isinf	0
+N	reference:0:body	2	7	0	0	0	nor	2
+N	reference:0:body	3	78	0	0	0	numpy.isnan	0
+N	reference:0:body	4	17	1	2	3	numpy.isinf	0
+R	1	M	numpy.isneginf	0	numpy.isinf and numpy.signbit
+P	reference:1:target	1	1
+T	reference:1:target	1	78	1	0
+N	reference:1:target	1	78	0	0	0	numpy.isneginf	0
+P	reference:1:body	4	1
+T	reference:1:body	1	78	1	0
+T	reference:1:body	1	32	2	12
+T	reference:1:body	1	78	3	16
+N	reference:1:body	1	78	0	0	0	numpy.isinf	0
+N	reference:1:body	2	32	0	0	0	and	0
+N	reference:1:body	3	78	0	0	0	numpy.signbit	0
+N	reference:1:body	4	17	1	2	3	numpy.isinf	0
+R	2	M	numpy.isposinf	0	numpy.isinf and (numpy.logical_not of numpy.signbit)
+P	reference:2:target	1	1
+T	reference:2:target	1	78	1	0
+N	reference:2:target	1	78	0	0	0	numpy.isposinf	0
+P	reference:2:body	6	1
+T	reference:2:body	1	78	1	0
+T	reference:2:body	1	32	2	12
+T	reference:2:body	5	0	0	16
+T	reference:2:body	1	78	3	17
+T	reference:2:body	4	13	0	35
+T	reference:2:body	1	78	4	38
+T	reference:2:body	6	0	0	51
+N	reference:2:body	1	78	0	0	0	numpy.isinf	0
+N	reference:2:body	2	32	0	0	0	and	0
+N	reference:2:body	3	78	0	0	0	numpy.logical_not	0
+N	reference:2:body	4	78	0	0	0	numpy.signbit	0
+N	reference:2:body	5	13	3	4	0	of	0
+N	reference:2:body	6	17	1	2	5	numpy.isinf	0
+R	3	M	scipy.special.expit	0	numpy.reciprocal of increment of numpy.exp of numpy.negative
+P	reference:3:target	1	1
+T	reference:3:target	1	70	1	0
+N	reference:3:target	1	70	0	0	0	scipy.special.expit	0
+P	reference:3:body	7	1
+T	reference:3:body	1	70	1	0
+T	reference:3:body	4	13	0	17
+T	reference:3:body	1	28	2	20
+T	reference:3:body	4	13	0	30
+T	reference:3:body	1	70	3	33
+T	reference:3:body	4	13	0	43
+T	reference:3:body	1	70	4	46
+N	reference:3:body	1	70	0	0	0	numpy.reciprocal	0
+N	reference:3:body	2	28	0	0	0	increment	1
+N	reference:3:body	3	70	0	0	0	numpy.exp	0
+N	reference:3:body	4	70	0	0	0	numpy.negative	0
+N	reference:3:body	5	13	1	2	0	of	0
+N	reference:3:body	6	13	5	3	0	of	0
+N	reference:3:body	7	13	6	4	0	of	0
+R	4	M	numpy.std	1	numpy.sqrt of numpy.var
+P	reference:4:target	1	1
+T	reference:4:target	1	74	1	0
+N	reference:4:target	1	74	0	0	0	numpy.std	0
+P	reference:4:body	3	1
+T	reference:4:body	1	70	1	0
+T	reference:4:body	4	13	0	11
+T	reference:4:body	1	73	2	14
+N	reference:4:body	1	70	0	0	0	numpy.sqrt	0
+N	reference:4:body	2	73	0	0	0	numpy.var	0
+N	reference:4:body	3	13	1	2	0	of	0
+R	5	M	numpy.any	1	numpy.logical_not of numpy.all of numpy.logical_not
+P	reference:5:target	1	1
+T	reference:5:target	1	77	1	0
+N	reference:5:target	1	77	0	0	0	numpy.any	0
+P	reference:5:body	5	1
+T	reference:5:body	1	78	1	0
+T	reference:5:body	4	13	0	18
+T	reference:5:body	1	77	2	21
+T	reference:5:body	4	13	0	31
+T	reference:5:body	1	78	3	34
+N	reference:5:body	1	78	0	0	0	numpy.logical_not	0
+N	reference:5:body	2	77	0	0	0	numpy.all	0
+N	reference:5:body	3	78	0	0	0	numpy.logical_not	0
+N	reference:5:body	4	13	1	2	0	of	0
+N	reference:5:body	5	13	4	3	0	of	0
+R	8	M	numpy.ptp	1	numpy.max minus numpy.min
+P	reference:8:target	1	1
+T	reference:8:target	1	77	1	0
+N	reference:8:target	1	77	0	0	0	numpy.ptp	0
+P	reference:8:body	4	1
+T	reference:8:body	1	76	1	0
+T	reference:8:body	1	3	2	10
+T	reference:8:body	1	75	3	16
+N	reference:8:body	1	76	0	0	0	numpy.max	0
+N	reference:8:body	2	3	0	0	0	minus	0
+N	reference:8:body	3	75	0	0	0	numpy.min	0
+N	reference:8:body	4	17	1	2	3	numpy.max	0
+R	20	M	numpy.deg2rad	0	times bind 0.017453292519943295
+P	reference:20:target	1	1
+T	reference:20:target	1	70	1	0
+N	reference:20:target	1	70	0	0	0	numpy.deg2rad	0
+P	reference:20:body	3	1
+T	reference:20:body	1	4	1	0
+T	reference:20:body	4	15	0	6
+T	reference:20:body	2	0	2	11
+N	reference:20:body	1	4	0	0	0	times	3
+N	reference:20:body	2	11	0	1	0	0	0
+N	reference:20:body	3	19	1	2	0	bind	0
+L	reference:20:body	0	2	0	4580687790476533049
+R	21	M	numpy.rad2deg	0	times bind 57.29577951308232
+P	reference:21:target	1	1
+T	reference:21:target	1	70	1	0
+N	reference:21:target	1	70	0	0	0	numpy.rad2deg	0
+P	reference:21:body	3	1
+T	reference:21:body	1	4	1	0
+T	reference:21:body	4	15	0	6
+T	reference:21:body	2	0	2	11
+N	reference:21:body	1	4	0	0	0	times	3
+N	reference:21:body	2	11	0	1	0	57	0
+N	reference:21:body	3	19	1	2	0	bind	0
+L	reference:21:body	0	2	0	4633260481411531256

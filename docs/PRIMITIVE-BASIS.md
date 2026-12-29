@@ -241,6 +241,9 @@ may have a narrower domain than the name it calls. In particular, summing
 a truth mask can exceed an intermediate size limit on empty shapes that
 `numpy.count_nonzero` accepts. That recipe cannot define the name.
 
+The [dependency inventory](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
+shows each written phrase, its direct dependencies and the leaves that
+remain after expanding other named bodies.
 [Contract checks](../tests/test_named_bodies.mojo) compare reference
 results, shapes, atom bits and errors against the typed implementations.
 Optimized expressions and direct typed calls retain native implementations.

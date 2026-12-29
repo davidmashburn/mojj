@@ -1,0 +1,107 @@
+"""Reference-body inventory controls using a captured live Mojo parser dump."""
+
+from copy import deepcopy
+from dataclasses import replace
+import json
+import unittest
+
+import ledger
+import reference_bodies as references
+
+
+class ReferenceBodies(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raw = (references.OUTPUTS / "reference-bodies-parser.tsv").read_text()
+        cls.definitions, cls.asts = references.decode(raw)
+        cls.leaves = ledger.Leaves(*ledger.discover()[:2])
+        cls.data = references.build(cls.definitions, cls.asts, cls.leaves)
+        cls.by_word = {row["word"]: row for row in cls.data["definitions"]}
+
+    def test_selected_population_and_generated_outputs(self):
+        self.assertEqual(set(self.by_word), {
+            "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
+            "numpy.std", "numpy.any", "numpy.ptp", "numpy.deg2rad", "numpy.rad2deg",
+        })
+        self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
+        self.assertEqual(references.markdown(self.data),
+                         (references.OUTPUTS / "reference-bodies.md").read_text())
+
+    def test_body_leaves_keep_valence_and_literals(self):
+        self.assertEqual(self.by_word["numpy.isfinite"]["body_leaves"],
+                         ["DOUBLE/D", "numpy_isinf/M", "numpy_isnan/M"])
+        self.assertEqual(self.by_word["scipy.special.expit"]["body_leaves"],
+                         ["GREATER_EQUAL/M", "numpy_exp/M", "numpy_negative/M", "numpy_reciprocal/M"])
+        self.assertEqual(self.by_word["numpy.deg2rad"]["body_leaves"],
+                         ["TIMES/D", "literal/Float64/scalar/0x3f91df46a2529d39"])
+        self.assertEqual(self.by_word["numpy.rad2deg"]["body_leaves"],
+                         ["TIMES/D", "literal/Float64/scalar/0x404ca5dc1a63c1f8"])
+
+    def test_any_stops_at_unselected_all_and_axis_policy_is_explicit(self):
+        self.assertEqual(self.by_word["numpy.any"]["terminal_leaves"],
+                         ["numpy_all/M", "numpy_logical_not/M"])
+        self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
+                         {"numpy.any", "numpy.std", "numpy.ptp"})
+        self.assertEqual(self.data["counts"]["reference_bodies"], 9)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 19)
+
+    def test_reverse_dependencies_reconcile_with_terminal_union(self):
+        reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
+        self.assertEqual(reverse["TIMES/D"], {"numpy_deg2rad/M", "numpy_rad2deg/M"})
+        for row in self.data["definitions"]:
+            self.assertEqual(set(row["terminal_leaves"]),
+                             {leaf for leaf, targets in reverse.items() if row["id"] in targets})
+
+    def pair(self):
+        definitions = self.definitions[:2]
+        asts = {d.key(part): deepcopy(self.asts[d.key(part)])
+                for d in definitions for part in ("target", "body")}
+        return list(definitions), asts
+
+    def test_reference_expansion_keeps_direct_edge_and_terminal_closure(self):
+        definitions, asts = self.pair()
+        first, second = definitions
+        definitions[1] = replace(second, phrase=first.word)
+        asts[second.key("body")] = asts[first.key("target")]
+        rows = references.build(definitions, asts, self.leaves)["definitions"]
+        self.assertEqual(rows[1]["body_leaves"], [rows[0]["id"]])
+        self.assertEqual(rows[1]["reference_dependencies"], [rows[0]["id"]])
+        self.assertEqual(rows[1]["terminal_leaves"], rows[0]["terminal_leaves"])
+
+    def test_reject_self_and_indirect_cycles(self):
+        definitions, asts = self.pair()
+        first, second = definitions
+        asts[first.key("body")] = asts[first.key("target")]
+        with self.assertRaisesRegex(ValueError, "Cyclic"):
+            references.build(definitions, asts, self.leaves)
+        asts[first.key("body")] = asts[second.key("target")]
+        asts[second.key("body")] = asts[first.key("target")]
+        with self.assertRaisesRegex(ValueError, "Cyclic"):
+            references.build(definitions, asts, self.leaves)
+
+    def test_reject_forward_reference_and_missing_body(self):
+        definitions, asts = self.pair()
+        first, second = definitions
+        asts[first.key("body")] = asts[second.key("target")]
+        with self.assertRaisesRegex(ValueError, "Forward reference"):
+            references.build(definitions, asts, self.leaves)
+        del asts[first.key("body")]
+        with self.assertRaisesRegex(ValueError, "differ from the metadata"):
+            references.build(definitions, asts, self.leaves)
+
+    def test_reject_invalid_parse(self):
+        definitions, asts = self.pair()
+        asts[definitions[0].key("body")].error = "unclosed group"
+        with self.assertRaisesRegex(ValueError, "Invalid reference syntax"):
+            references.build(definitions, asts, self.leaves)
+
+    def test_reject_missing_or_duplicate_metadata(self):
+        with self.assertRaisesRegex(ValueError, "No executable"):
+            references.decode("")
+        raw = "R\t0\tM\tnumpy.any\t1\tnumpy.all\n"
+        with self.assertRaisesRegex(ValueError, "Duplicate reference index"):
+            references.decode(raw + raw)
+
+
+if __name__ == "__main__":
+    unittest.main()

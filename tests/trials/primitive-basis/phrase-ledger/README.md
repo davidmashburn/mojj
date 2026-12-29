@@ -33,6 +33,31 @@ python3 -B tests/trials/primitive-basis/phrase-ledger/test_witnesses.py
 
 Use `--write` to refresh the report after reviewing a changed construction.
 
+## Dependencies of executable reference bodies
+
+The [reference-body inventory](outputs/reference-bodies.md) lists the native
+names whose monads execute an explicit phrase through `Expr[..., optimize=False]`.
+The Mojo probe reads the recipe table's `definition=True` flags, confirms that
+each flag selects the named body's dispatcher entry, and parses its target and
+body. It applies the same valence and literal rules as this ledger. The report
+shows direct body leaves, the terminal union after expanding selected bodies,
+reverse dependencies, and optional axis forwarding. Its [JSON data](outputs/reference-bodies.json)
+and captured parser output have a separate source manifest.
+
+The named calls still supply public ranks, input checks, descriptions and
+diagnostics. Counting their dependencies leaves these responsibilities in place.
+Unselected recipes remain guarded or alternative implementations. Parser sugar
+already has its own rows in the [target ledger](outputs/ledger.md), and the
+reference-body report leaves all baseline and withholding totals unchanged.
+
+```sh
+python3 -B tests/trials/primitive-basis/phrase-ledger/reference_bodies.py --check
+python3 -B tests/trials/primitive-basis/phrase-ledger/test_reference_bodies.py
+```
+
+Use `--write` to refresh these outputs. `--mojo /path/to/mojo` uses an existing
+toolchain executable in its configured environment instead of `pixi run mojo`.
+
 ## Target and counting boundary
 
 The target population is the finite phrase vocabulary admitted by the parser
