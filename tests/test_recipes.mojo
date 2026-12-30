@@ -33,6 +33,7 @@ comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
 comptime SOFTPLUS = "numpy.negative of scipy.special.log_expit of numpy.negative"
+comptime SIGN_BIT = "(less bind 0.0) of (1.0 bind numpy.copysign)"
 
 
 def classifiers(y: jj.Noun) raises:
@@ -289,6 +290,109 @@ def check_predicate_bodies(y: jj.Noun) raises:
     compare_session["numpy.isposinf data"](env)
 
 
+def signbit_errors(y: jj.Noun) raises:
+    compare_error[SIGN_BIT, False](y, y)
+    compare_error["numpy.any of (" + SIGN_BIT + ")", False](y, y)
+    compare_error["numpy.all axis _1 of (" + SIGN_BIT + ")", False](y, y)
+    compare_error["numpy.count_nonzero of (" + SIGN_BIT + ")", False](y, y)
+    compare_error["numpy.sum axis 99 of (" + SIGN_BIT + ")", False](y, y)
+
+
+def check_signbit_recipe(data: jj.Noun) raises:
+    comptime root = jj.Expr[SIGN_BIT].ast.root
+    comptime Optimized = _Verb[SIGN_BIT, root]
+    comptime Written = _Verb[SIGN_BIT, root, False, False]
+    assert_equal(Optimized.monad_rank(), Written.monad_rank())
+    assert_equal(Optimized.left_rank(), Written.left_rank())
+    assert_equal(Optimized.right_rank(), Written.right_rank())
+    for rank in [0, 1, 3]:
+        assert_equal(Optimized.monad_cell_rank(rank), Written.monad_cell_rank(rank))
+    for other in [
+        "(less bind 0) of (1.0 bind numpy.copysign)",
+        "(less bind _0.0) of (1.0 bind numpy.copysign)",
+        "(less bind 0.0) of (1 bind numpy.copysign)",
+        "(less bind 0.0) of (_1.0 bind numpy.copysign)",
+        "(less bind 0.0) of (1.0000000000000002 bind numpy.copysign)",
+        "(0.0 bind less) of (1.0 bind numpy.copysign)",
+        "(less bind 0.0) of (numpy.copysign bind 1.0)",
+        "(less bind 0.0) atop (1.0 bind numpy.copysign)",
+        "(less bind 0.0) of ((1.0 bind numpy.copysign) rank 0)",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root), -1)
+    comptime summed = jj.Expr["numpy.sum of (" + SIGN_BIT + ")"].ast
+    comptime assert _composed_truth_kind(summed, summed.root).value() == _Truth.COUNT
+    for y in [
+        data.copy(), data.with_shape([2, 7]), jj.Noun(List[Float64]()),
+        jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+        jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1]),
+    ]:
+        compare[SIGN_BIT](y)
+        compare["numpy.any of (" + SIGN_BIT + ")"](y)
+        compare["numpy.all axis _1 of (" + SIGN_BIT + ")"](y)
+        compare["numpy.count_nonzero of (" + SIGN_BIT + ")"](y)
+        compare["numpy.sum axis _1 of (" + SIGN_BIT + ")"](y)
+    var deep = jj.Noun(-0.0).with_shape(List[Int](length=65, fill=1))
+    assert_equal(Optimized._can_classify(deep), False)
+    compare[SIGN_BIT](deep)
+    compare_error["numpy.any of (" + SIGN_BIT + ")", False](deep, deep)
+    for i in range(data.length()):
+        var atom = data.at(i)
+        compare[SIGN_BIT](atom)
+        compare["numpy.any of (" + SIGN_BIT + ")"](atom)
+        compare["numpy.sum of (" + SIGN_BIT + ")"](atom)
+        same(jj.Expr[SIGN_BIT].monad(atom), jj.Expr["numpy.signbit"].monad(atom))
+        assert_equal(jj.Expr[SIGN_BIT].apply(atom.as_float()),
+                     jj.Expr["numpy.signbit"].apply(atom.as_float()))
+    assert_equal(jj.Expr[SIGN_BIT].map(List[Float64]([-0., 0., -1., 1.])),
+                 List[Float64]([1., 0., 1., 0.]))
+    var matrix = data.with_shape([2, 7])
+    var mask = jj.Expr[SIGN_BIT].monad(matrix)
+    assert_equal(mask.is_bool(), True)
+    assert_equal(mask.rank, matrix.rank)
+    same(mask, jj.Expr["numpy.signbit"].monad(matrix))
+    compare["(" + SIGN_BIT + ") rank 0"](matrix)
+    compare["(" + SIGN_BIT + ") rank 1"](matrix)
+    compare["tally atop (" + SIGN_BIT + ")"](matrix)
+    same(jj.Expr["tally atop (" + SIGN_BIT + ")"].monad(matrix), jj.Noun(2))
+    compare_error[SIGN_BIT, True](matrix, matrix)
+    compare_error["numpy.sum axis 3 of (" + SIGN_BIT + ")", False](matrix, matrix)
+    for y in [
+        jj.Noun(Int.MIN), jj.Noun(False), jj.Noun(List[Int]()), jj.Noun(List[Bool]()),
+        jj.Noun(List[Int]([Int.MIN, 0, Int.MAX])).with_shape([1, 3]),
+        jj.Noun(List[Bool]([False, True])).with_shape([2, 1]),
+    ]:
+        assert_equal(Optimized._can_classify(y), False)
+        signbit_errors(y)
+    var foreign = data.copy()
+    foreign.int_values.append(0)
+    var rank = jj.Noun(1.)
+    rank.rank = -1
+    var scalar_storage = jj.Noun(1.)
+    scalar_storage.float_values.append(1.)
+    var scalar_shape = jj.Noun(1.)
+    scalar_shape._dimensions.append(1)
+    var vector_shape = data.copy()
+    vector_shape._dimensions.append(data.length())
+    var shape = matrix.copy()
+    shape._dimensions[1] = 8
+    var short = matrix.copy()
+    _ = short.float_values.pop()
+    var two_faults = matrix.copy()
+    two_faults._dimensions[1] = -1
+    two_faults.bool_values.append(False)
+    for y in [foreign^, rank^, scalar_storage^, scalar_shape^, vector_shape^, shape^, short^, two_faults^]:
+        assert_equal(Optimized._can_classify(y), False)
+        signbit_errors(y)
+    var env = Session()
+    env.assign("samples", matrix.copy())
+    compare_session["(less bind 0.0) (1.0 bind numpy.copysign) samples"](env)
+    compare_session["numpy.sum (less bind 0.0) (1.0 bind numpy.copysign) samples"](env)
+    env.assign("samples", jj.Noun(0))
+    compare_session_error["numpy.sum (less bind 0.0) (1.0 bind numpy.copysign) samples"](env, "Float64")
+
+
 def check_pattern_reuse() raises:
     var patterns = _Patterns()
     var none = parse("numpy.tanh numpy.tanh data", session=True)
@@ -343,7 +447,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 37
+    comptime assert len(_RECIPES) == 38
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -386,6 +490,8 @@ def check_lookup():
     check_entry["equal bind _", 34]()
     check_entry["equal bind __", 35]()
     check_entry["numpy.isposinf or numpy.isneginf", 36]()
+    check_entry[SIGN_BIT, 37]()
+    check_call["(less bind 0.0) (1.0 bind numpy.copysign) samples", 37]()
     comptime mask = parse("numpy.sum of (equal bind 0)")
     comptime assert _composed_truth_kind(mask, mask.root).value() == _Truth.COUNT
     comptime product = jj.Expr["numpy.multiply reflex"].ast
@@ -1014,6 +1120,7 @@ def main() raises:
     values.extend([-710., -1., 1., 710.])
     var data = jj.Noun(values^)
     check_predicate_bodies(data)
+    check_signbit_recipe(data)
     check_mask_recipes(data)
     check_integer_recipes()
     check_softplus(data)

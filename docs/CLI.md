@@ -276,6 +276,11 @@ shows the registered phrase `numpy.isposinf or numpy.isneginf`. Each arm
 can use its name or its comparison. The fold plan also uses the registered
 spelling when an expanded phrase matches.
 
+The sign test `(less bind 0.0) of (1.0 bind numpy.copysign)` can use
+`numpy.signbit` for Float64. The name also accepts integers, but the
+written phrase needs floats. Even inside `numpy.sum`, the phrase still
+reports the `numpy.copysign` error for an integer array.
+
 A native word can implement several phrases. Try
 `bin/mojj explain --recipe numpy.isposinf` to see both the sign test and
 `equal bind _`. Asking about the written comparison returns just its match.

@@ -397,6 +397,11 @@ struct _Verb[
         # Comparisons can produce a valid mask from storage a classifier
         # rejects, including comparisons inside an expanded fork.
         comptime if Self.recipe >= 0:
+            comptime if _RECIPES[Self.recipe].uses_float_sign():
+                # The written copysign accepts only Float64, including when
+                # a truth reduction consumes this recipe's Boolean result.
+                if not y.is_float64():
+                    return False
             try:
                 _validate_predicate_input(y)
             except:

@@ -349,7 +349,9 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
             elif entry.wraps_square():
                 print("  Square Float64 or wrap Int64. Boolean inputs keep the written self-AND.")
-            elif target != Kind.SCIENTIFIC_PREDICATE and (index < 0 or not REDUCTIONS[index].truth_kind):
+            elif entry.uses_float_sign() or (
+                target != Kind.SCIENTIFIC_PREDICATE and (index < 0 or not REDUCTIONS[index].truth_kind)
+            ):
                 print("  One Float64 argument. The phrase keeps its own errors on other inputs.")
             else:
                 print("  One Bool, Int64 or Float64 argument.")

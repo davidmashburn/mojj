@@ -617,6 +617,7 @@ Run it with
 | --- | --- | --- |
 | `unequal reflex` | `numpy.isnan` | Bool, Int64, Float64 |
 | `equal bind 0` | `numpy.logical_not` | Bool, Int64, Float64 |
+| `(less bind 0.0) of (1.0 bind numpy.copysign)` | `numpy.signbit` | Float64 |
 | `equal bind _` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `equal bind __` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isposinf or numpy.isneginf` | `numpy.isinf` | Bool, Int64, Float64 |

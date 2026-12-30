@@ -3,9 +3,22 @@ finiteByComparison is ((equal bind _) or (equal bind __)) nor (unequal reflex)
 negativeInfinity is numpy.isinf and numpy.signbit
 positiveInfinity is numpy.isinf and (numpy.logical_not of numpy.signbit)
 infinity is numpy.isposinf or numpy.isneginf
+readSign is (less bind 0.0) of (1.0 bind numpy.copysign)
 sigmoid is numpy.reciprocal of increment of numpy.exp of numpy.negative
 
 specials is 1.0 _1.0 0.0 numpy.divide 0.0
+
+source is 2 3 reshape specials append 0.0 _0.0 3.0
+readSign source
+numpy.signbit source
+
+source is 2 3 reshape specials append 0.0 _0.0 3.0
+(numpy.sum axis _1 of readSign) source
+numpy.sum axis _1 numpy.signbit source
+
+source is 2 0 reshape 0.0
+readSign source
+numpy.signbit source
 
 source is specials
 finite source

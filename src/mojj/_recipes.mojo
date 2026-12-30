@@ -40,6 +40,9 @@ struct _Recipe(ImplicitlyCopyable):
     def uses_integer_atoms(self) -> Bool:
         return self.target_kind() in (Kind.NUMPY_SUM, Kind.NUMPY_PROD, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD)
 
+    def uses_float_sign(self) -> Bool:
+        return self.word == _SIGN_BIT.word
+
     def wraps_square(self) -> Bool:
         return self.word == "numpy.square"
 
@@ -80,6 +83,10 @@ struct _Body(ImplicitlyCopyable):
         self.call = call
 
 
+comptime _SIGN_BIT = _Body(
+    "numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",
+    integral_phrase=StringSlice("less bind 0"),
+)
 comptime _IS_NAN = _Body("numpy.isnan", "unequal reflex")
 comptime _IS_ZERO = _Body("numpy.logical_not", "equal bind 0")
 comptime _POS_INF = _Body("numpy.isposinf", "equal bind _")
@@ -150,6 +157,7 @@ comptime _RECIPES = List[_Recipe]([
     _POS_INF.recipe(),
     _NEG_INF.recipe(),
     _IS_INF.recipe(),
+    _SIGN_BIT.recipe(),
 ])
 
 
@@ -182,8 +190,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     ))
     result.append(_Body("numpy.reciprocal", "divide"))
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
-    result.append(_Body("numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",
-                        integral_phrase=StringSlice("less bind 0")))
+    result.append(_SIGN_BIT)
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))

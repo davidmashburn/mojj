@@ -25,6 +25,7 @@ EXAMPLES = (
     ("scientific-recipes", "(equal bind _) source", "numpy.isposinf"),
     ("scientific-recipes", "(equal bind __) source", "numpy.isneginf"),
     ("scientific-recipes", "infinity source", "numpy.isinf"),
+    ("scientific-recipes", "readSign source", "numpy.signbit"),
     ("scientific-recipes", "sigmoid source", "scipy.special.expit"),
     ("selection", "softplus source", "scipy.special.softplus"),
     ("shared-scalars", "(numpy.sqrt of numpy.var) source", "numpy.std"),

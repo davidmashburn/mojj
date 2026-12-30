@@ -279,6 +279,8 @@ class ExplainTest(unittest.TestCase):
 
     def test_recipe_lookup_in_both_directions(self):
         for name, phrase, domain in [
+            ("numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",
+             "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.isnan", "unequal reflex", "One Bool, Int64 or Float64 argument."),
             ("numpy.logical_not", "equal bind 0", "One Bool, Int64 or Float64 argument."),
             ("numpy.isinf", "numpy.isposinf or numpy.isneginf", "One Bool, Int64 or Float64 argument."),
