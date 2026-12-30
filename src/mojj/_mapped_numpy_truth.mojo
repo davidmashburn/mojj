@@ -1,12 +1,14 @@
 """Whole-array and contiguous-axis reductions of total NumPy classifiers."""
 
 from std.collections import List
+from std.memory import bitcast
+from ._numpy_layout import _axis
 from ._axis_reductions import REDUCTIONS
 from ._recipes import _recipe_index, _recipe_predicate
 from ._scientific_names import scientific_name
 from ._syntax import Kind, Syntax
 from .nouns import Noun
-from .numpy_predicates import _bool_not, _int_not, _negative, _Predicate, _test, _validate_predicate_input
+from .numpy_predicates import _bool_not, _int_not, _negative, _Predicate, _test, _validate_predicate_input, _zero_bits
 from .numpy_truth import _bool_truth, _constant_truth, _lane, _reduce, _scalar, _Truth
 
 
@@ -85,6 +87,12 @@ def _mapped_numpy_truth[predicate: Int, kind: Int, axis: Optional[Int] = None](y
     # A valid producer shape also fits its Bool intermediate.
     _validate_predicate_input(y)
     if y.is_float64():
+        comptime if predicate == _Predicate.LOGICAL_NOT:
+            if y.is_scalar():
+                # As in _classify, keep signaling NaNs out of a float comparison.
+                comptime if axis:
+                    _ = _axis(1, axis.value())
+                return _scalar[kind](Int(_zero_bits(bitcast[DType.uint64](y.float_value))))
         return _fold[kind, Float64, _test[predicate], axis](y, y.float_value, y.float_values)
     comptime if predicate == _Predicate.SIGN:
         if y.is_int():

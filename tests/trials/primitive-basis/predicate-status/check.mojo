@@ -12,7 +12,9 @@ import mojj as jj
 def check[word: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) raises:
     var before = external_call["prepare_flags", Int32](raised)
     var z = jj.Expr[word, optimize=optimize].monad(y)
-    if z.length():
+    if z.is_int():
+        keep(z.int_value)
+    elif z.length():
         keep(z.bool_value if z.is_scalar() else z.bool_values[0])
     var after = external_call["read_flags", Int32]()
     assert_equal(after, before, String(word))
@@ -34,6 +36,12 @@ def observe(y: jj.Noun) raises:
             check["numpy.isneginf", optimize](y, raised)
             check["numpy.isinf", optimize](y, raised)
             check["numpy.isfinite", optimize](y, raised)
+            check["numpy.any of numpy.logical_not", optimize](y, raised)
+            check["numpy.all of numpy.logical_not", optimize](y, raised)
+            check["numpy.count_nonzero of numpy.logical_not", optimize](y, raised)
+            check["numpy.sum of numpy.logical_not", optimize](y, raised)
+            check["numpy.any axis _1 of numpy.logical_not", optimize](y, raised)
+            check["numpy.sum axis _1 of numpy.logical_not", optimize](y, raised)
 
 
 def main() raises:
