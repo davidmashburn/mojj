@@ -293,6 +293,15 @@ allows any nonnegative tolerance bound because infinities bypass tolerance.
 The result assumes faithful bit operations and leaves coercion, array
 metadata and exception behavior to executable tests.
 
+[MaskRecognition](MaskRecognition.lean) allows each part of a classifier
+to be named or written out. For example, `numpy.isposinf or (equal bind __)`
+can stand for infinity inside a finite test. Structural induction proves
+that each successful match preserves the Boolean for every Float64 bit
+pattern. This also preserves mapping, any, all and counts on lists.
+The model rejects reversed operands, gated code and unknown nodes. It
+assumes the parser supplies the modeled tree and leaves storage, axes,
+exception flags and the actual matcher to executable tests.
+
 [SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
 all Int64 and Float64 bit patterns, both Booleans and lists of each type.
 Subtract twice the negative bit from the nonzero bit. Both zeros give
