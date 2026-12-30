@@ -105,7 +105,11 @@ is empty. A scalar index removes the axis even for a zero-width item.
 
 The [native tests](../../test_arrays.mojo) check each dyad on 144 input
 pairs and include hand-calculated results for padding and extension.
-The phrase comparison covers successful calls with manageable cells.
+The [reference tests](../../test_dyadic_bodies.mojo) also compare the
+named joins with the written phrases on 14,400 ordered pairs of shapes
+and dtypes. They check the two different diagnostics for mismatched
+stitch frames. The raw phrases run only on manageable cells or on
+examples known to fail before allocation.
 For example, rank may allocate a prototype row for an empty frame.
 Native stitch can infer the shape without building that row and reports
 its own error when leading counts disagree.

@@ -55,6 +55,19 @@ def _fits_reverse_indices(atoms: Int) -> Bool:
     return atoms <= Int.MAX // size_of[Int]()
 
 
+def _fits_stitch_cells(x: Noun, y: Noun) -> Bool:
+    # Rank constructs prototype rows or iterates empty cells where the
+    # native kernel only computes a shape. Preserve its diagnostics too.
+    if x.length() == 0 or y.length() == 0:
+        return False
+    if not x.is_scalar() and not y.is_scalar() and x._axis_length(0) != y._axis_length(0):
+        return False
+    # On positive axes max(a, b) <= a*b. Each padded side therefore
+    # has at most x.length()*y.length() atoms. Check bytes before rank
+    # starts collecting row results, without multiplying the lengths.
+    return x.length() <= (Int.MAX // (2 * size_of[Float64]())) // y.length()
+
+
 def _insertion_input(x: Noun, y: Noun) -> Bool:
     if not x.is_vector() or not x.is_int() or not y.is_int():
         return False
@@ -618,6 +631,15 @@ struct _Verb[
                 comptime assert entry.word == "numpy.maximum"
                 _validate_float64(x)
                 _validate_float64(y)
+            elif n.kind in (Kind.STITCH, Kind.LAMINATE):
+                try:
+                    _validate_owned(x)
+                    _validate_owned(y)
+                except:
+                    return Self.Implementation.dyad(x, y)
+                comptime if n.kind == Kind.STITCH:
+                    if not _fits_stitch_cells(x, y):
+                        return Self.Implementation.dyad(x, y)
             elif n.kind in (Kind.GREATER, Kind.GREATER_EQUAL):
                 # Reflex swaps operands. Keep the written order for invalid
                 # storage and for any agreement diagnostics.

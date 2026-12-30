@@ -46,6 +46,22 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(glyph), self.body(name))
             self.assertIn(f"  {name} is ", self.body(glyph))
 
+    def test_body_selects_the_join_by_argument_count(self):
+        for name, glyph, phrase in (
+            ("stitch", ",.", "append rank _1"),
+            ("laminate", ",:", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)"),
+        ):
+            one = self.body(name)
+            self.assertIn("Reference definitions for one argument", one)
+            self.assertEqual(self.body(f"{glyph} y"), one)
+            two = self.body(f"x {name} y")
+            self.assertIn("Reference definitions for two arguments", two)
+            self.assertIn(f"  {name} is {phrase}\n", two)
+            self.assertEqual(self.body(f"x {glyph} y"), two)
+        stack = self.body("x laminate y")
+        self.assertLess(stack.index("head is "), stack.index("tally is "))
+        self.assertLess(stack.index("tally is "), stack.index("laminate is "))
+
     def test_body_reuses_reverse_at_the_selected_rank(self):
         self.assertIn("  numpy.transpose is transpose\n", self.body("numpy.transpose"))
         for name, phrase in (("numpy.flipud", "reverse"), ("numpy.fliplr", "reverse rank _1")):
@@ -153,7 +169,7 @@ class ExplainTest(unittest.TestCase):
         self.assertEqual(self.body("numpy.any").count(" is "), 2)
 
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
-        for phrase in ("take", "drop", "copy", "filter", "x # y", "x ,: y", "x {. y", "x |. y",
+        for phrase in ("take", "drop", "copy", "filter", "x # y", "x {. y", "x |. y",
                        "ravel", "numpy.all", "numpy.count_nonzero", "numpy.trapezoid",
                        "numpy.sqrt of numpy.var", "mean", "tally of head", "42"):
             self.assertEqual(self.body(phrase), "No reference body for this verb or outer call.\n", phrase)

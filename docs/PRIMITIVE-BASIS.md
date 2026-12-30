@@ -227,7 +227,8 @@ the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
 The [body table](../src/mojj/_recipes.mojo) gives forty-two monads and
-nine dyads a reference phrase. Eleven monads describe array structure.
+eleven dyads a reference phrase. Eleven monads describe array structure.
+Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
 | Word | Reference phrase |
 | --- | --- |
@@ -356,6 +357,21 @@ Its glyph `+:` would mean `double` with one argument.
 | `greater` | `less reflex` |
 | `greater_equal` | `less_equal reflex` |
 | `numpy.maximum` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` |
+| `stitch` | `append rank _1` |
+| `laminate` | `append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)` |
+
+Try [the two joins](../tests/trials/primitive-basis/assemble-items.mojj)
+on `1 2` and `3 4`. Stitch appends corresponding items, giving rows
+`1 3` and `2 4`. Laminate appends whole arguments as items, giving
+`1 2` and `3 4`. Read its body as `append bind asItem`. To make an
+item, prepend a one to the shape only when the rank is positive.
+Leaving a scalar alone lets append extend it across the other item.
+
+The named stitch uses native code for empty inputs. Rank can build an
+enormous prototype row even when the result has no rows. The name
+also keeps its leading-count diagnostic and checks that padded rows
+fit before using rank. The [frame proof](../tests/trials/lean-rewrite-checks/DyadicStitch.lean)
+covers shape and atom order for agreeing frames.
 
 Read `less or equal` as two tests on the same inputs. If either input
 is NaN, neither test succeeds. With two arguments, `reflex` swaps

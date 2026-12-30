@@ -16,7 +16,10 @@ class ReferenceBodies(unittest.TestCase):
         cls.definitions, cls.asts = references.decode(raw)
         cls.leaves = ledger.Leaves(*ledger.discover()[:2])
         cls.data = references.build(cls.definitions, cls.asts, cls.leaves)
-        cls.by_word = {row["word"]: row for row in cls.data["definitions"]}
+        rows = cls.data["definitions"]
+        cls.monads = {r["word"]: r for r in rows if r["valence"] == ledger.Valence.MONAD}
+        cls.dyads = {r["word"]: r for r in rows if r["valence"] == ledger.Valence.DYAD}
+        cls.by_word = cls.dyads | cls.monads
 
     def test_selected_population_and_generated_outputs(self):
         self.assertEqual(set(self.by_word), {
@@ -50,8 +53,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 51)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 41)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 53)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 44)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -103,10 +106,17 @@ class ReferenceBodies(unittest.TestCase):
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
             "numpy.maximum": ["numpy_minimum/D", "numpy_negative/M"],
+            "stitch": ["RAVEL_APPEND/D", "literal/Int64/scalar/-1", "modifier/RANK/D"],
+            "laminate": [
+                "GATHER/D", "HEAD/D", "RAVEL_APPEND/D", "RAVEL_APPEND/M",
+                "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "SIGN/M", "TALLY/D",
+                "literal/Bool/scalar/0", "literal/Bool/scalar/1",
+            ],
         }
         self.assertEqual(
-            {word: row["terminal_leaves"] for word, row in self.by_word.items()
-             if row["valence"] == "D"}, expected)
+            {word: row["terminal_leaves"] for word, row in self.dyads.items()}, expected)
+        self.assertEqual(self.monads.keys() & self.dyads.keys(), {"stitch", "laminate"})
+        self.assertEqual(len(self.monads) + len(self.dyads), len(self.data["definitions"]))
         self.assertEqual(self.by_word["greater_equal"]["id"], "GREATER_EQUAL/D")
 
     def test_masks_share_equality_and_order(self):

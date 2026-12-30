@@ -151,6 +151,11 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("stitch", "(tally append ((times insert) of behead of shape)) reshape ravel", Kind.STITCH))
     # The reverse recipe above depends on the earlier tally and behead bodies.
     result.append(_LEADING_REVERSE)
+    result.append(_Body("stitch", "append rank _1", Kind.STITCH, call=Kind.DYAD))
+    result.append(_Body(
+        "laminate", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
+        Kind.LAMINATE, call=Kind.DYAD,
+    ))
     result.append(_Body("numpy.transpose", "transpose"))
     result.append(_Body("numpy.flipud", "reverse"))
     result.append(_Body("numpy.fliplr", "reverse rank _1"))

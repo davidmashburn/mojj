@@ -3,12 +3,15 @@
 from std.collections import List
 from std.math import inf
 from std.memory import bitcast
+from std.sys import size_of
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
 from mojj._verb_base import Verb, WHOLE_NOUN_RANK
 from mojj.predicates import And, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
-from mojj.strings import _Verb
+from mojj.arrays import Laminate, Stitch
+from mojj.nouns import NounDType
+from mojj.strings import _Verb, _fits_stitch_cells
 from mojj.verbs import Doubled, Squared
 
 
@@ -313,7 +316,190 @@ def check_aliases_and_valence() raises:
     comptime assert _Verb["increment", jj.Expr["increment"].ast.root, False, False].dyadic_definition == -1
 
 
+comptime DYADIC_STITCH_BODY = "append rank _1"
+comptime STITCH_LEADING_ERROR = "stitch requires agreeing leading item counts"
+comptime RANK_FRAME_ERROR = "rank frame agreement failed"
+comptime SHAPE_ATOM_OVERFLOW = "shape atom count overflows Int"
+comptime STORAGE_BYTE_OVERFLOW = "array storage byte count overflows Int"
+comptime AXIS_ADD_OVERFLOW = "Int overflow in append"
+comptime NEGATIVE_AXIS_ERROR = "shape axes must be nonnegative"
+comptime SWEEP_AXIS_RADIX = 3
+comptime SWEEP_RANK_COUNT = 4
+comptime LAMINATE_BODY = "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)"
+
+
+def check_named_stitch(x: jj.Noun, y: jj.Noun) raises:
+    check["stitch", Stitch](x, y)
+    named[",."](x, y, Stitch.dyad(x, y))
+
+
+def check_join_pair(x: jj.Noun, y: jj.Noun) raises:
+    check["laminate", Laminate](x, y)
+    var stacked = Laminate.dyad(x, y)
+    named[",:"](x, y, stacked)
+    same_storage(jj.Expr[LAMINATE_BODY, optimize=False].dyad(x, y), stacked)
+    same_storage(jj.Expr[LAMINATE_BODY].dyad(x, y), stacked)
+    if not x.is_scalar() and not y.is_scalar() and x.axis_length(0) != y.axis_length(0):
+        failure["stitch", Stitch](x, y, STITCH_LEADING_ERROR)
+        assert_equal(diagnostic[",."](x, y), STITCH_LEADING_ERROR)
+        assert_equal(diagnostic[DYADIC_STITCH_BODY](x, y), RANK_FRAME_ERROR)
+        assert_true(not _fits_stitch_cells(x, y))
+        return
+    var native = Stitch.dyad(x, y)
+    same_storage(jj.Expr[DYADIC_STITCH_BODY, optimize=False].dyad(x, y), native)
+    same_storage(jj.Expr[DYADIC_STITCH_BODY].dyad(x, y), native)
+    check_named_stitch(x, y)
+    if x.is_float64() or y.is_float64():
+        assert_true(native.dtype == NounDType.FLOAT64)
+    elif x.is_int() or y.is_int():
+        assert_true(native.dtype == NounDType.INT)
+    else:
+        assert_true(native.dtype == NounDType.BOOL)
+    assert_equal(_fits_stitch_cells(x, y), x.length() != 0 and y.length() != 0)
+
+
+def append_shape_variants(mut nouns: List[jj.Noun], dims: List[Int], atoms: Int) raises:
+    var ints = List[Int]()
+    var floats = List[Float64]()
+    var bools = List[Bool]()
+    var patterns = List[UInt64]([
+        UInt64(0x8000000000000000), UInt64(0),
+        UInt64(0x7ff8000000000011), UInt64(0xfff0000000000022),
+        UInt64(0x0000000000000001), UInt64(0x8000000000000001),
+        UInt64(0x7ff0000000000000), UInt64(0xfff0000000000000),
+    ])
+    for i in range(atoms):
+        ints.append(Int.MIN + i if i % 2 == 0 else Int.MAX - i)
+        floats.append(bitcast[DType.float64](patterns[i % len(patterns)]))
+        bools.append(i % 3 == 1)
+    nouns.append(jj.Noun(ints^).with_shape(dims))
+    nouns.append(jj.Noun(floats^).with_shape(dims))
+    nouns.append(jj.Noun(bools^).with_shape(dims))
+
+
+def check_join_shapes() raises:
+    # 40 shapes: ranks 0...3, each axis 0...2. Three dtypes gives 120
+    # canonical nouns and 14,400 ordered dtype/shape pairs. A result has at
+    # most 16 atoms, so raw rank prototypes and frame loops stay bounded.
+    var nouns = List[jj.Noun]()
+    var shape_codes = 1
+    for rank in range(SWEEP_RANK_COUNT):
+        for code in range(shape_codes):
+            var pending = code
+            var dims = List[Int]()
+            var atoms = 1
+            for _ in range(rank):
+                var extent = pending % SWEEP_AXIS_RADIX
+                pending //= SWEEP_AXIS_RADIX
+                dims.append(extent)
+                atoms *= extent
+            append_shape_variants(nouns, dims, atoms)
+        shape_codes *= SWEEP_AXIS_RADIX
+    assert_equal(len(nouns), 120)
+    for i in range(len(nouns)):
+        for j in range(len(nouns)):
+            check_join_pair(nouns[i], nouns[j])
+
+
+def check_stitch_fill_and_scalars() raises:
+    var x = jj.Noun(List[Int]([1, 2])).with_shape([1, 2, 1])
+    var y = jj.Noun(List[Int]([3, 4])).with_shape([1, 1, 2])
+    var filled = jj.Noun(List[Int]([1, 0, 2, 0, 3, 4])).with_shape([1, 3, 2])
+    same_storage(Stitch.dyad(x, y), filled)
+    same_storage(jj.Expr[DYADIC_STITCH_BODY, optimize=False].dyad(x, y), filled)
+
+    y = jj.Noun(List[Int]([1, 2, 3, 4])).with_shape([1, 2, 2])
+    var extended = jj.Noun(List[Int]([9, 9, 1, 2, 3, 4])).with_shape([1, 3, 2])
+    for atom in [jj.Noun(9), jj.Noun(List[Int]([9]))]:
+        same_storage(Stitch.dyad(atom, y), extended)
+        same_storage(jj.Expr[DYADIC_STITCH_BODY, optimize=False].dyad(atom, y), extended)
+
+    # Both dyadic paths construct fresh storage; no scalar-slot repair is
+    # needed, including accepted inactive scalar fields.
+    var scalar = jj.Noun(-0.)
+    scalar.int_value = 91
+    scalar.bool_value = True
+    for other in [jj.Noun(inf[DType.float64]()), y.copy()]:
+        check_join_pair(scalar, other)
+        check_join_pair(other, scalar)
+
+
+def check_stitch_safe_counterexamples() raises:
+    var seven = jj.Noun(7)
+    # All the raw-body calls here fail before any huge allocation.
+    var empty = jj.Noun(List[Int]()).with_shape([0, Int.MAX, 2])
+    assert_true(not _fits_stitch_cells(empty, seven))
+    assert_equal(native_error[Stitch](empty, seven), AXIS_ADD_OVERFLOW)
+    assert_equal(diagnostic["stitch"](empty, seven), AXIS_ADD_OVERFLOW)
+    assert_equal(diagnostic["stitch", True](empty, seven), AXIS_ADD_OVERFLOW)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), SHAPE_ATOM_OVERFLOW)
+
+    empty = jj.Noun(List[Int]()).with_shape([0, 0, Int.MAX, 2])
+    check_named_stitch(empty, seven)
+    same_storage(Stitch.dyad(empty, seven), jj.Noun(List[Int]()).with_shape([0, 1, Int.MAX, 2]))
+    assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), SHAPE_ATOM_OVERFLOW)
+
+    var wide = Int.MAX // size_of[Int]() + 1
+    empty = jj.Noun(List[Int]()).with_shape([0, 0, wide])
+    check_named_stitch(empty, seven)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), STORAGE_BYTE_OVERFLOW)
+    empty = jj.Noun(List[Int]()).with_shape([size_of[Int]() + 1, 0, wide])
+    assert_equal(native_error[Stitch](empty, seven), SHAPE_ATOM_OVERFLOW)
+    assert_equal(diagnostic["stitch"](empty, seven), SHAPE_ATOM_OVERFLOW)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), STORAGE_BYTE_OVERFLOW)
+
+    # Native stitch returns an empty shape before inspecting this malformed
+    # negative item extent; rank tries to construct its prototype first.
+    empty = jj.Noun(List[Int]()).with_shape([0, 1])
+    empty._dimensions[1] = -1
+    assert_true(not _fits_stitch_cells(empty, seven))
+    check_named_stitch(empty, seven)
+    same_storage(Stitch.dyad(empty, seven), jj.Noun(List[Int]()).with_shape([0, 0]))
+    assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), NEGATIVE_AXIS_ERROR)
+
+
+def check_stitch_dangerous_empty_fallbacks() raises:
+    var seven = jj.Noun(7)
+    # Do not execute the raw rank body on any fixture in this function.
+    # [0, MAX-1] would allocate MAX-1 prototype atoms; [MAX, 0, 0] would
+    # iterate MAX empty source cells and retain MAX empty result cells.
+    for dims in [List[Int]([0, Int.MAX - 1]), List[Int]([Int.MAX, 0, 0])]:
+        var empty = jj.Noun(List[Bool]()).with_shape(dims)
+        assert_true(not _fits_stitch_cells(empty, seven))
+        check_named_stitch(empty, seven)
+
+    # Malformed scalar metadata can make raw append's padding-list length
+    # negative. Native stitch ignores the inaccessible scalar region here.
+    var malformed = jj.Noun(7)
+    malformed._dimensions = [2, 0]
+    check_named_stitch(malformed, seven)
+    same_storage(Stitch.dyad(malformed, seven), jj.Noun(List[Int]([7])))
+
+
+def check_laminate_extension() raises:
+    var nine = jj.Noun(9)
+    var empty = jj.Noun(List[Int]()).with_shape([0, 3])
+    var extended = jj.Noun(List[Int]()).with_shape([2, 0, 3])
+    named["laminate"](nine, empty, extended)
+    # Itemizing a scalar would pad its row instead of extending it.
+    same_storage(jj.Expr["append bind laminate", optimize=False].dyad(nine, empty),
+                 jj.Noun(List[Int]([9, 0, 0, 0, 0, 0])).with_shape([2, 1, 3]))
+
+    var huge = jj.Noun(List[Bool]()).with_shape([0, 1, Int.MAX])
+    named["laminate"](jj.Noun(False), huge, jj.Noun(List[Bool]()).with_shape([2, 0, 1, Int.MAX]))
+    var stale = jj.Noun(List[Int]([1, 2])).with_shape([1, 2])
+    stale._dimensions = [2, 2]
+    failure["laminate", Laminate](stale, nine, "shape does not match noun atom count")
+    same_storage(jj.Expr[LAMINATE_BODY, optimize=False].dyad(stale, nine),
+                 jj.Noun(List[Int]([1, 2, 1, 2, 9, 9, 9, 9])).with_shape([2, 2, 2]))
+
+
 def main() raises:
+    check_join_shapes()
+    check_stitch_fill_and_scalars()
+    check_stitch_safe_counterexamples()
+    check_stitch_dangerous_empty_fallbacks()
+    check_laminate_extension()
     check_booleans()
     check_gate_insertion()
     check_comparisons()
