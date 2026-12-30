@@ -285,6 +285,14 @@ of pairs and preserves the first conversion error. It assumes the same
 pairing and conversion on both sides. The [Mojo tests](../../test_dyadic_bodies.mojo)
 exercise those boundaries, including invalid inputs paired with empty arrays.
 
+[InfinityLaw](InfinityLaw.lean) checks equality with `_` and `__` against
+an independent decode of the Float64 exponent, fraction and sign. It proves
+both comparisons, their disjunction and the finite test for every bit
+pattern, including signed zeros and signaling NaNs. The comparison model
+allows any nonnegative tolerance bound because infinities bypass tolerance.
+The result assumes faithful bit operations and leaves coercion, array
+metadata and exception behavior to executable tests.
+
 [SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
 all Int64 and Float64 bit patterns, both Booleans and lists of each type.
 Subtract twice the negative bit from the nonzero bit. Both zeros give
