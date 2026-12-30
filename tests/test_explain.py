@@ -64,7 +64,10 @@ class ExplainTest(unittest.TestCase):
 
     def test_body_reuses_reverse_at_the_selected_rank(self):
         self.assertIn("  numpy.transpose is transpose\n", self.body("numpy.transpose"))
-        for name, phrase in (("numpy.flipud", "reverse"), ("numpy.fliplr", "reverse rank _1")):
+        self.assertIn("No reference body", self.body("numpy.flip axis 0 data"))
+        self.assertIn("No reference body", self.body("numpy.flip axis _1"))
+        for name, phrase in (("numpy.flip", "shape reshape (reverse of ravel)"),
+                             ("numpy.flipud", "reverse"), ("numpy.fliplr", "reverse rank _1")):
             body = self.body(name)
             self.assertIn(f"  {name} is {phrase}\n", body)
             self.assertLess(body.index("  reverse is "), body.index(f"  {name} is "))

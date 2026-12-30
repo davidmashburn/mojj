@@ -226,8 +226,8 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives forty-five monads and
-eleven dyads a reference phrase. Eleven monads describe array structure.
+The [body table](../src/mojj/_recipes.mojo) gives forty-six monads and
+eleven dyads a reference phrase. Twelve monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
 | Word | Reference phrase |
@@ -241,10 +241,17 @@ Two words, `stitch` and `laminate`, have definitions for both argument counts.
 | `stitch` | `(tally append ((times insert) of behead of shape)) reshape ravel` |
 | `reverse` | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/README.md#reverse-leading-items-at-any-rank) |
 | `numpy.transpose` | `transpose` |
+| `numpy.flip` without an axis | `shape reshape (reverse of ravel)` |
 | `numpy.flipud` | `reverse` |
 | `numpy.fliplr` | `reverse rank _1` |
 
-For example, `tally` reads the first dimension. Appending a one gives
+To flip every axis, reverse the atoms in row-major order and restore
+the shape. [Lean checks the index identity](../tests/trials/lean-rewrite-checks/FlipAll.lean)
+for arbitrary shapes and atoms. An explicit axis keeps the native operation
+in both modes. For example, `numpy.flip axis 0` reverses the rows of a
+matrix and preserves the order within each row.
+
+`tally` reads the first dimension. Appending a one gives
 scalars a tally of one and leaves every existing first dimension intact.
 For `head` and `tail`, take one item from the chosen end. Even an empty
 leading axis supplies one filled item. Gathering index zero removes the

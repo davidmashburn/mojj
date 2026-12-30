@@ -30,6 +30,7 @@ comptime TALLY_BODY = "head of (append bind 1) of shape"
 comptime LAMINATE_BODY = "((1 bind append) of shape) reshape ravel"
 comptime STITCH_BODY = "(tally append ((times insert) of behead of shape)) reshape ravel"
 comptime NUMPY_TRANSPOSE_BODY = "transpose"
+comptime NUMPY_FLIP_BODY = "shape reshape (reverse of ravel)"
 comptime NUMPY_FLIPUD_BODY = "reverse"
 comptime NUMPY_FLIPLR_BODY = "reverse rank _1"
 
@@ -378,12 +379,42 @@ def permutation[word: StringLiteral, body: StringLiteral, Native: Verb](
         assert_equal(jj.Expr[body].describe(), jj.Expr[body, optimize=False].describe())
 
 
+def flip_axis[word: StringLiteral, axis: Int](y: jj.Noun, expected_error: String = "") raises:
+    comptime Native = NumpyVerb[Kind.NUMPY_FLIP, True, axis]
+    comptime Explicit = _Verb[word, jj.Expr[word].ast.root, False, False]
+    comptime Inherited = _Verb["numpy.flip", jj.Expr["numpy.flip"].ast.root, False, False, Optional[Int](axis)]
+    # The all-axis body must never intercept an explicit or inherited axis.
+    comptime assert Explicit.definition == -1 and Inherited.definition == -1
+    comptime assert Explicit.dyadic_definition == -1 and Inherited.dyadic_definition == -1
+    comptime assert Explicit.has_axis and Explicit.axis == axis
+    comptime assert Inherited.has_axis and Inherited.axis == axis
+    assert_equal(native_monad_error[Native](y), expected_error)
+    assert_equal(monad_error[word](y), expected_error)
+    assert_equal(monad_error[word, True](y), expected_error)
+    assert_equal(native_monad_error[Inherited](y), expected_error)
+    if expected_error == "":
+        var native = Native.monad(y)
+        same_storage(jj.Expr[word, optimize=False].monad(y), native)
+        same_storage(jj.Expr[word].monad(y), native)
+        same_storage(Inherited.monad(y), native)
+        assert_equal(jj.Expr[word].describe(), String(word))
+        assert_equal(jj.Expr[word].describe(), jj.Expr[word, optimize=False].describe())
+
+
 def check_permutations(y: jj.Noun, check_body: Bool = True) raises:
     permutation["numpy.transpose", NUMPY_TRANSPOSE_BODY, NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, check_body)
+    permutation["numpy.flip", NUMPY_FLIP_BODY, NumpyVerb[Kind.NUMPY_FLIP]](y, check_body)
     if y.rank >= 1:
         permutation["numpy.flipud", NUMPY_FLIPUD_BODY, NumpyVerb[Kind.NUMPY_FLIPUD]](y, check_body)
+        flip_axis["numpy.flip axis 0", 0](y)
+        flip_axis["numpy.flip axis _1", -1](y)
     if y.rank >= 2:
         permutation["numpy.fliplr", NUMPY_FLIPLR_BODY, NumpyVerb[Kind.NUMPY_FLIPLR]](y, check_body)
+        flip_axis["numpy.flip axis 1", 1](y)
+        flip_axis["numpy.flip axis _2", -2](y)
+    if y.rank >= 3:
+        flip_axis["numpy.flip axis 2", 2](y)
+        flip_axis["numpy.flip axis _3", -3](y)
 
 
 def permutation_failure[word: StringLiteral, Native: Verb](y: jj.Noun, expected: String) raises:
@@ -395,13 +426,20 @@ def permutation_failure[word: StringLiteral, Native: Verb](y: jj.Noun, expected:
 
 def permutation_failures(y: jj.Noun, expected: String) raises:
     permutation_failure["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, expected)
+    permutation_failure["numpy.flip", NumpyVerb[Kind.NUMPY_FLIP]](y, expected)
     permutation_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](y, expected)
     permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](y, expected)
+    flip_axis["numpy.flip axis 0", 0](y, expected)
+    flip_axis["numpy.flip axis _1", -1](y, expected)
 
 
 def permutation_valence[word: StringLiteral, Native: Verb]() raises:
-    comptime assert jj.Expr[word + " axis 0"].ast.error != ""
-    comptime assert jj.Expr[word + " axis _1", optimize=False].ast.error != ""
+    comptime if word == "numpy.flip":
+        comptime assert jj.Expr[word + " axis 0"].ast.error == ""
+        comptime assert jj.Expr[word + " axis _1", optimize=False].ast.error == ""
+    else:
+        comptime assert jj.Expr[word + " axis 0"].ast.error != ""
+        comptime assert jj.Expr[word + " axis _1", optimize=False].ast.error != ""
     var y = jj.Noun(List[Int]([1, 2]))
     var expected = Native.describe() + " requires one argument"
     assert_equal(dyad_error[word](y, y), expected)
@@ -420,6 +458,9 @@ def check_permutation_values() raises:
     # bounded empty fixtures. These nonsquare shapes distinguish the axes.
     var matrix = jj.Noun(List[Int]([0, 1, 2, 3, 4, 5])).with_shape([2, 3])
     check_permutations(matrix)
+    same_storage(jj.Expr["numpy.flip", optimize=False].monad(matrix), jj.Noun(List[Int]([5, 4, 3, 2, 1, 0])).with_shape([2, 3]))
+    same_storage(jj.Expr["numpy.flip axis 0", optimize=False].monad(matrix), jj.Noun(List[Int]([3, 4, 5, 0, 1, 2])).with_shape([2, 3]))
+    same_storage(jj.Expr["numpy.flip axis 1", optimize=False].monad(matrix), jj.Noun(List[Int]([2, 1, 0, 5, 4, 3])).with_shape([2, 3]))
     check_permutations(matrix.with_shape([1, 2, 3]))
     check_permutations(matrix.with_shape([3, 1, 2]))
     check_permutations(matrix.with_shape([2, 3, 1]))
@@ -444,11 +485,22 @@ def check_permutation_values() raises:
     # Mutating either execution mode's owned result leaves its input intact.
     var reference = jj.Expr["numpy.transpose", optimize=False].monad(matrix)
     reference.int_values[0] = 99
+    reference = jj.Expr["numpy.flip", optimize=False].monad(matrix)
+    reference.int_values[0] = 99
+    reference = jj.Expr["numpy.flip axis 1", optimize=False].monad(matrix)
+    reference.int_values[0] = 99
+    comptime Inherited = _Verb["numpy.flip", jj.Expr["numpy.flip"].ast.root, False, False, Optional[Int](1)]
+    reference = Inherited.monad(matrix)
+    reference.int_values[0] = 99
     reference = jj.Expr["numpy.flipud", optimize=False].monad(matrix)
     reference.int_values[0] = 99
     reference = jj.Expr["numpy.fliplr", optimize=False].monad(matrix)
     reference.int_values[0] = 99
     var optimized = jj.Expr["numpy.transpose"].monad(matrix)
+    optimized.int_values[0] = 99
+    optimized = jj.Expr["numpy.flip"].monad(matrix)
+    optimized.int_values[0] = 99
+    optimized = jj.Expr["numpy.flip axis 1"].monad(matrix)
     optimized.int_values[0] = 99
     optimized = jj.Expr["numpy.flipud"].monad(matrix)
     optimized.int_values[0] = 99
@@ -458,6 +510,15 @@ def check_permutation_values() raises:
 
 
 def check_permutation_boundaries() raises:
+    for y in [jj.Noun(7), jj.Noun(False), jj.Noun(-0.)]:
+        flip_axis["numpy.flip axis 0", 0](y, "numpy axis out of range")
+        flip_axis["numpy.flip axis _1", -1](y, "numpy axis out of range")
+    var vector = jj.Noun(List[Int]([1, 2]))
+    flip_axis["numpy.flip axis 1", 1](vector, "numpy axis out of range")
+    flip_axis["numpy.flip axis _2", -2](vector, "numpy axis out of range")
+    var matrix = vector.with_shape([1, 2])
+    flip_axis["numpy.flip axis 2", 2](matrix, "numpy axis out of range")
+    flip_axis["numpy.flip axis _3", -3](matrix, "numpy axis out of range")
     permutation_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](jj.Noun(7), "numpy axis out of range")
     permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(False), "numpy axis out of range")
     permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(List[Bool]()), "numpy axis out of range")
@@ -505,6 +566,9 @@ def check_permutation_boundaries() raises:
     check_permutations(bools.with_shape([0, Int.MAX]), False)
     check_permutations(bools.with_shape([Int.MAX, 0]), False)
     permutation_valence["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]]()
+    permutation_valence["numpy.flip", NumpyVerb[Kind.NUMPY_FLIP]]()
+    permutation_valence["numpy.flip axis 0", NumpyVerb[Kind.NUMPY_FLIP, True, 0]]()
+    permutation_valence["numpy.flip axis _1", NumpyVerb[Kind.NUMPY_FLIP, True, -1]]()
     permutation_valence["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]]()
     permutation_valence["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]]()
 

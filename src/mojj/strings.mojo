@@ -246,7 +246,9 @@ struct _Verb[
         (Self.ast.numbers[Self.ast.nodes[Self.current.a].a].integer if Self.has_axis else 0)
     )
     comptime predicate = predicate_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_PREDICATE else 0
-    comptime definition = _definition_index(Self.ast, Self.node) if not Self.optimize else -1
+    comptime definition = _definition_index(
+        Self.ast, Self.node, inherited_axis=Bool(Self.body_axis),
+    ) if not Self.optimize else -1
     comptime dyadic_definition = _definition_index(Self.ast, Self.node, Kind.DYAD) if not Self.optimize else -1
     comptime entropy_dyad = dyad_index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_DYAD else 0
     comptime unary_index = UnaryRegistry.index(scientific_name(Self.ast.name_at(Self.current.position))) if Self.current.kind == Kind.SCIENTIFIC_UNARY else 0
@@ -415,9 +417,9 @@ struct _Verb[
                     _validate_truth_input(y)
                 else:
                     _validate_float64(y)
-            elif n.kind in (Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR):
+            elif n.kind in (Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR):
                 _validate_permutation(y)
-                comptime if n.kind != Kind.NUMPY_TRANSPOSE:
+                comptime if n.kind in (Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR):
                     _ = _axis(y.rank, 0 if n.kind == Kind.NUMPY_FLIPUD else 1)
                     # An empty frame can still have a huge cell prototype.
                     if y.length() < 2:

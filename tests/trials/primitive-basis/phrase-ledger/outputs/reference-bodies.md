@@ -1,6 +1,6 @@
 # Dependencies of executable reference bodies
 
-56 named reference bodies use 44 distinct terminal leaves after expansion.
+57 named reference bodies use 44 distinct terminal leaves after expansion.
 
 Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`. A projection like `right` needs no leaves.
 
@@ -53,6 +53,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `laminate/M` | `((1 bind append) of shape) reshape ravel` | no | no | `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` | `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/1` |
 | `stitch/M` | `(tally append ((times insert) of behead of shape)) reshape ravel` | no | no | `DROP/M`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `TALLY/M`, `TIMES/D`, `modifier/INSERT/M` | `DROP/D`, `GATHER/D`, `HEAD/D`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `TIMES/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1`, `modifier/INSERT/M` |
 | `reverse/M` | `shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)` | no | no | `DROP/M`, `GATHER/D`, `IOTA/M`, `MINUS/M`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `TALLY/M` | `DROP/D`, `GATHER/D`, `HEAD/D`, `IOTA/M`, `MINUS/M`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` |
+| `numpy.flip/M` | `shape reshape (reverse of ravel)` | no | no | `RAVEL_APPEND/M`, `REVERSE_ROTATE/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M` | `DROP/D`, `GATHER/D`, `HEAD/D`, `IOTA/M`, `MINUS/M`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` |
 | `stitch/D` | `append rank _1` | no | no | `RAVEL_APPEND/D`, `literal/Int64/scalar/-1`, `modifier/RANK/D` | `RAVEL_APPEND/D`, `literal/Int64/scalar/-1`, `modifier/RANK/D` |
 | `laminate/D` | `append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)` | no | no | `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `SIGN/M`, `TALLY/D`, `TALLY/M`, `literal/Bool/scalar/1` | `EQUAL/D`, `GATHER/D`, `HEAD/D`, `LESS/D`, `MINUS/D`, `PLUS/D`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `TALLY/D`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1` |
 | `numpy.transpose/M` | `transpose` | no | no | `TRANSPOSE/M` | `TRANSPOSE/M` |
@@ -74,27 +75,27 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | Terminal leaf | Reference targets requiring it |
 | --- | --- |
 | `DIVIDE/M` | `numpy_reciprocal/M`, `scipy_special_expit/M` |
-| `DROP/D` | `CURTAIL/M`, `DROP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M` |
+| `DROP/D` | `CURTAIL/M`, `DROP/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M` |
 | `EQUAL/D` | `GREATER_EQUAL/D`, `LAMINATE/D`, `LESS_EQUAL/D`, `SIGN/M`, `UNEQUAL/D`, `numpy_angle/M`, `numpy_any/M`, `numpy_isfinite/M`, `numpy_isinf/M`, `numpy_isnan/M`, `numpy_isneginf/M`, `numpy_isposinf/M`, `numpy_logical_not/M`, `numpy_sign/M` |
-| `GATHER/D` | `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_angle/M`, `numpy_imag/M`, `numpy_sign/M` |
-| `HEAD/D` | `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_imag/M` |
-| `IOTA/M` | `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M` |
+| `GATHER/D` | `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_angle/M`, `numpy_imag/M`, `numpy_sign/M` |
+| `HEAD/D` | `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_imag/M` |
+| `IOTA/M` | `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M` |
 | `LESS/D` | `AND/D`, `DOUBLE/D`, `GREATER/D`, `GREATER_EQUAL/D`, `LAMINATE/D`, `LESS_EQUAL/D`, `OR/D`, `SIGN/M`, `SQUARE/D`, `UNEQUAL/D`, `numpy_angle/M`, `numpy_isfinite/M`, `numpy_isinf/M`, `numpy_isnan/M`, `numpy_sign/M` |
 | `MINUS/D` | `LAMINATE/D`, `LESS_EQUAL/M`, `SIGN/M`, `numpy_ptp/M` |
-| `MINUS/M` | `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M` |
+| `MINUS/M` | `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M` |
 | `NUMPY_MIN/M` | `NUMPY_MAX/M`, `numpy_ptp/M` |
 | `NUMPY_MULTIPLY/D` | `numpy_square/M` |
 | `NUMPY_VAR/M` | `NUMPY_STD/M` |
 | `PLUS/D` | `DOUBLE/M`, `GREATER_EQUAL/M`, `LAMINATE/D`, `SIGN/M`, `scipy_special_expit/M` |
-| `RAVEL_APPEND/D` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/D`, `STITCH/M`, `TALLY/M`, `numpy_angle/M`, `numpy_sign/M` |
-| `RAVEL_APPEND/M` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `numpy_imag/M` |
-| `SHAPE_RESHAPE/D` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `numpy_imag/M` |
-| `SHAPE_RESHAPE/M` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `TALLY/M`, `numpy_imag/M` |
+| `RAVEL_APPEND/D` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/D`, `STITCH/M`, `TALLY/M`, `numpy_angle/M`, `numpy_sign/M` |
+| `RAVEL_APPEND/M` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `numpy_imag/M` |
+| `SHAPE_RESHAPE/D` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `numpy_imag/M` |
+| `SHAPE_RESHAPE/M` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `TALLY/M`, `numpy_imag/M` |
 | `TALLY/D` | `LAMINATE/D` |
 | `TIMES/D` | `MATCH_HALVE/M`, `SQUARE/M`, `STITCH/M`, `TIMES/M`, `numpy_deg2rad/M`, `numpy_rad2deg/M` |
 | `TRANSPOSE/M` | `NUMPY_TRANSPOSE/M` |
-| `literal/Bool/scalar/0` | `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_angle/M`, `numpy_any/M`, `numpy_imag/M`, `numpy_logical_not/M`, `numpy_sign/M` |
-| `literal/Bool/scalar/1` | `AND/D`, `DOUBLE/D`, `DROP/M`, `GREATER_EQUAL/D`, `GREATER_EQUAL/M`, `HEAD/M`, `LAMINATE/D`, `LAMINATE/M`, `LESS_EQUAL/D`, `LESS_EQUAL/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `OR/D`, `REVERSE_ROTATE/M`, `SIGN/M`, `SQUARE/D`, `STITCH/M`, `TALLY/M`, `TIMES/M`, `UNEQUAL/D`, `numpy_angle/M`, `numpy_imag/M`, `numpy_isfinite/M`, `numpy_isinf/M`, `numpy_isnan/M`, `numpy_sign/M`, `scipy_special_expit/M` |
+| `literal/Bool/scalar/0` | `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_angle/M`, `numpy_any/M`, `numpy_imag/M`, `numpy_logical_not/M`, `numpy_sign/M` |
+| `literal/Bool/scalar/1` | `AND/D`, `DOUBLE/D`, `DROP/M`, `GREATER_EQUAL/D`, `GREATER_EQUAL/M`, `HEAD/M`, `LAMINATE/D`, `LAMINATE/M`, `LESS_EQUAL/D`, `LESS_EQUAL/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `OR/D`, `REVERSE_ROTATE/M`, `SIGN/M`, `SQUARE/D`, `STITCH/M`, `TALLY/M`, `TIMES/M`, `UNEQUAL/D`, `numpy_angle/M`, `numpy_imag/M`, `numpy_isfinite/M`, `numpy_isinf/M`, `numpy_isnan/M`, `numpy_sign/M`, `scipy_special_expit/M` |
 | `literal/Float64/scalar/0x3f91df46a2529d39` | `numpy_deg2rad/M` |
 | `literal/Float64/scalar/0x3fe0000000000000` | `MATCH_HALVE/M` |
 | `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `numpy_rad2deg/M` |

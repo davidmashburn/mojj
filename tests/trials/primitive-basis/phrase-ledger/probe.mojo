@@ -3,7 +3,7 @@
 Sources escape newlines as \\n. This is inspection, never a replacement evaluator.
 """
 from std.memory import bitcast
-from mojj._recipes import _BODIES, _definition_index
+from mojj._recipes import _BODIES, _definition_index, _forwards_axis
 from mojj._syntax import Kind, Syntax, parse
 
 
@@ -33,7 +33,7 @@ def reference_bodies() raises:
         if _definition_index(target_ast, target_ast.root, entry.call) != i:
             raise Error("reference word does not select its registered body: " + String(entry.word))
         print("R", i, "M" if entry.call == Kind.MONAD else "D", entry.word,
-              Int(target_ast.nodes[target_ast.root].kind.accepts_axis()), Int(entry.paired_bits()), entry.phrase, sep="\t")
+              Int(_forwards_axis(target_ast.nodes[target_ast.root].kind)), Int(entry.paired_bits()), entry.phrase, sep="\t")
         var key = "reference:" + String(i)
         var target = key + ":target"
         var body = key + ":body"

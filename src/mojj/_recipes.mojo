@@ -7,6 +7,11 @@ from ._scientific_names import scientific_name
 from ._syntax import Kind, MAX_AST_DEPTH, NumberKind, Syntax, WordRole, parse
 
 
+def _forwards_axis(kind: Kind) -> Bool:
+    """Only reductions can pass an optional axis into a defining phrase."""
+    return kind in (Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION)
+
+
 struct _Recipe(ImplicitlyCopyable):
     var call: Kind
     var word: StringSlice[ImmStaticOrigin]
@@ -27,8 +32,7 @@ struct _Recipe(ImplicitlyCopyable):
         return target.nodes[target.root].kind
 
     def forwards_axis(self) -> Bool:
-        # Only these recipes carry a matching reduction axis in the phrase.
-        return self.target_kind() in (Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION)
+        return _forwards_axis(self.target_kind())
 
     def uses_integer_atoms(self) -> Bool:
         return self.target_kind() in (Kind.NUMPY_SUM, Kind.NUMPY_PROD, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD)
@@ -67,6 +71,7 @@ struct _Body(ImplicitlyCopyable):
 
 comptime _HEAD = _Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD)
 comptime _TAIL = _Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL)
+comptime _FLIP_ALL = _Body("numpy.flip", "shape reshape (reverse of ravel)")
 comptime _JOIN_ROWS = _Body("stitch", "append rank _1", Kind.STITCH, call=Kind.DYAD)
 comptime _STACK = _Body(
     "laminate", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
@@ -102,7 +107,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.DYAD, "numpy.take", "right gather (ravel of left)"),
     _Recipe(Kind.DYAD, "copy",
             "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"),
-    _Recipe(Kind.MONAD, "numpy.flip", "shape reshape (reverse of ravel)"),
+    _Recipe(_FLIP_ALL.call, _FLIP_ALL.word, _FLIP_ALL.phrase),
     _Recipe(Kind.MONAD, "numpy.sum",
             "(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)"),
     _Recipe(Kind.MONAD, "numpy.prod",
@@ -163,6 +168,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("stitch", "(tally append ((times insert) of behead of shape)) reshape ravel", Kind.STITCH))
     # The reverse recipe above depends on the earlier tally and behead bodies.
     result.append(_LEADING_REVERSE)
+    result.append(_FLIP_ALL)
     result.append(_JOIN_ROWS)
     result.append(_STACK)
     result.append(_Body("numpy.transpose", "transpose"))
@@ -470,16 +476,21 @@ def _recipe_span(
     return (0, 0)
 
 
-def _definition_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
+def _definition_index(
+    ast: Syntax, index: Int, call: Kind = Kind.MONAD, *, inherited_axis: Bool = False,
+) -> Int:
     """A word has at most one executable body for each valence."""
     var node = ast.nodes[index]
     if (node.bad_monad if call == Kind.MONAD else node.bad_dyad):
+        return -1
+    # A selected axis changes the meaning of all-axis flip.
+    if (node.a != 0 or inherited_axis) and node.kind.accepts_axis() and not _forwards_axis(node.kind):
         return -1
     var name = String()
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
         Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
-        Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
+        Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):

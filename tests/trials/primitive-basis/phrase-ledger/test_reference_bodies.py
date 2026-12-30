@@ -29,7 +29,7 @@ class ReferenceBodies(unittest.TestCase):
             "increment", "decrement", "square", "double", "halve", "sign", "times",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal",
-            "numpy.transpose", "numpy.flipud", "numpy.fliplr",
+            "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
@@ -53,7 +53,7 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 56)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 57)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 44)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
@@ -172,8 +172,10 @@ class ReferenceBodies(unittest.TestCase):
     def test_axis_flips_share_the_leading_reverse_body(self):
         self.assertEqual(self.by_word["numpy.transpose"]["terminal_leaves"], ["TRANSPOSE/M"])
         reverse = self.by_word["reverse"]["terminal_leaves"]
-        for word in ("numpy.flipud", "numpy.fliplr"):
+        for word in ("numpy.flip", "numpy.flipud", "numpy.fliplr"):
             self.assertEqual(self.by_word[word]["reference_dependencies"], ["REVERSE_ROTATE/M"])
+        self.assertFalse(self.by_word["numpy.flip"]["forwards_axis"])
+        self.assertEqual(self.by_word["numpy.flip"]["terminal_leaves"], reverse)
         self.assertEqual(self.by_word["numpy.flipud"]["terminal_leaves"], reverse)
         self.assertEqual(set(self.by_word["numpy.fliplr"]["terminal_leaves"]),
                          set(reverse) | {"modifier/RANK/M", "literal/Int64/scalar/-1"})
