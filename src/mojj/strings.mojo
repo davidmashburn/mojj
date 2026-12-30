@@ -685,8 +685,8 @@ struct _Verb[
             elif n.kind in (Kind.STITCH, Kind.LAMINATE):
                 if not _join_input[n.kind](x, y):
                     return Self.Implementation.dyad(x, y)
-            elif n.kind in (Kind.GREATER, Kind.GREATER_EQUAL):
-                # Reflex swaps operands. Keep the written order for invalid
+            elif n.kind in (Kind.EQUAL, Kind.GREATER, Kind.GREATER_EQUAL):
+                # The body can swap operands. Keep the written order for invalid
                 # storage and for any agreement diagnostics.
                 try:
                     _validate_owned(x)

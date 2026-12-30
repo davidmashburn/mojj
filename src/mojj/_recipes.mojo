@@ -174,9 +174,13 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("nand", "(less bind 1) of and", Kind.SQUARE, call=Kind.DYAD))
     result.append(_Body("or", "nand bind (less bind 1)", Kind.OR, call=Kind.DYAD))
     result.append(_Body("nor", "(less bind 1) of or", Kind.DOUBLE, call=Kind.DYAD))
+    result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
+    result.append(_Body(
+        "equal", "(less nor greater) and (and bind ((less bind _) or (__ bind less)))",
+        Kind.EQUAL, call=Kind.DYAD,
+    ))
     result.append(_Body("unequal", "(less bind 1) of equal", Kind.UNEQUAL, call=Kind.DYAD))
     result.append(_Body("less_equal", "less or equal", Kind.LESS_EQUAL, call=Kind.DYAD))
-    result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
     result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
     result.append(_IS_NAN)
     result.append(_IS_ZERO)

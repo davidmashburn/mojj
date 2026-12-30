@@ -29,6 +29,8 @@ def observe(y: jj.Noun) raises:
         check["__ bind equal", False](y, raised)
         comptime for mode in range(2):
             comptime optimize = Bool(mode)
+            check["equal reflex", optimize](y, raised)
+            check["(less bind _) or (__ bind less)", optimize](y, raised)
             check["unequal reflex", optimize](y, raised)
             check["numpy.any of (unequal reflex)", optimize](y, raised)
             check["equal bind 0", optimize](y, raised)

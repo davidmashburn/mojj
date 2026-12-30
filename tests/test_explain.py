@@ -12,6 +12,17 @@ from unittest.mock import patch
 
 CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
+GATE_LINES = (
+    "  and is ((less bind 1) of left) less right\n"
+    "  nand is (less bind 1) of and\n"
+    "  or is nand bind (less bind 1)\n"
+    "  nor is (less bind 1) of or\n"
+)
+EQUAL_LINES = GATE_LINES + (
+    "  greater is less reflex\n"
+    "  equal is (less nor greater) and (and bind ((less bind _) or (__ bind less)))\n"
+)
+GATE_NOTE = "  Boolean words check each pair of atoms first. On bits, less bind 1 means not.\n"
 NEGATE_LINES = (
     "  negate is right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign)) for Float64\n"
     "  negate is 0 bind minus for other accepted inputs\n"
@@ -134,18 +145,14 @@ class ExplainTest(unittest.TestCase):
                           self.body(f"scipy.special.{word}"))
         self.assertEqual(self.body("numpy.isfinite"), (
             "Reference definitions for one argument\n"
-            "  and is ((less bind 1) of left) less right\n"
-            "  nand is (less bind 1) of and\n"
-            "  or is nand bind (less bind 1)\n"
-            "  nor is (less bind 1) of or\n"
+            + EQUAL_LINES +
             "  unequal is (less bind 1) of equal\n"
             "  numpy.isnan is unequal reflex\n"
             "  numpy.isposinf is equal bind _\n"
             "  numpy.isneginf is equal bind __\n"
             "  numpy.isinf is numpy.isposinf or numpy.isneginf\n"
             "  numpy.isfinite is numpy.isinf nor numpy.isnan\n"
-            "  Boolean words check each pair of atoms first. On bits, less bind 1 means not.\n"
-            "  No input was evaluated.\n"
+            + GATE_NOTE + "  No input was evaluated.\n"
         ))
 
     def test_typed_bodies_show_both_phrases_without_evaluating_inputs(self):
@@ -184,7 +191,6 @@ class ExplainTest(unittest.TestCase):
 
     def test_body_shows_the_dyad_for_calls_and_binary_names(self):
         for name, alias, phrase in (
-            ("unequal", "~:", "(less bind 1) of equal"),
             ("greater", ">", "less reflex"),
             ("numpy.maximum", "numpy.maximum",
              "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
@@ -195,7 +201,15 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(name), expected)
             self.assertEqual(self.body(f"missing {alias} values"), expected)
         self.assertIn("No reference body", self.body("greater values"))
-        self.assertIn("No reference body", self.body("unequal values"))
+        for name, alias, lines in (
+            ("equal", "=", EQUAL_LINES),
+            ("unequal", "~:", EQUAL_LINES + "  unequal is (less bind 1) of equal\n"),
+        ):
+            expected = (f"Reference definitions for two arguments\n{lines}"
+                        f"{GATE_NOTE}  No input was evaluated.\n")
+            self.assertEqual(self.body(name), expected)
+            self.assertEqual(self.body(f"missing {alias} values"), expected)
+            self.assertIn("No reference body", self.body(f"{name} values"))
 
     def test_inclusive_comparisons_share_the_same_fork(self):
         inclusive = self.body("less_equal")
@@ -232,8 +246,14 @@ class ExplainTest(unittest.TestCase):
                 "  No input was evaluated.\n"
             ))
         self.assertNotIn("axis", self.body("numpy.std"))
-        self.assertIn("  numpy.logical_not is equal bind 0\n", self.body("numpy.any"))
-        self.assertEqual(self.body("numpy.any").count(" is "), 2)
+        self.assertEqual(self.body("numpy.any"), (
+            "Reference definitions for one argument\n"
+            f"{EQUAL_LINES}"
+            "  numpy.logical_not is equal bind 0\n"
+            "  numpy.any is numpy.logical_not of numpy.all of numpy.logical_not\n"
+            f"{GATE_NOTE}"
+            "  No input was evaluated.\n"
+        ))
 
     def test_body_shares_trapezoid_and_forwards_the_selected_axis(self):
         for axis in (None, "0", "_1", "_2"):

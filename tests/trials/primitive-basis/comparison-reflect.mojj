@@ -29,10 +29,36 @@ source is 0 3 reshape 0
 source (ge_via_le rank 1) source
 source (greater_equal rank 1) source
 
+ordered is (less bind _) or (__ bind less)
+bothOrdered is and bind ordered
+sameByOrder is (less nor greater) and bothOrdered
 inclusive is less or equal
 different is (less bind 1) of equal
 unordered is 0.0 numpy.divide 0.0
 boundary is _0.0 0.0 0.99999999999997 1.00000000000006 append unordered
+
+source is boundary
+source sameByOrder 1.0
+source equal 1.0
+0 0 1 0 0
+
+source is __ _0.0 0.0 _ append unordered
+(sameByOrder reflex) source
+(equal reflex) source
+1 1 1 1 0
+
+source is 2 3 reshape 0 2 4 1 3 5
+0 3 sameByOrder source
+0 3 equal source
+
+source is 9007199254740992 9007199254740993
+source sameByOrder 9007199254740992
+source equal 9007199254740992
+1 0
+
+source is 2 0 3 reshape 0.0
+1 2 sameByOrder source
+1 2 equal source
 
 source is boundary
 source inclusive 1.0

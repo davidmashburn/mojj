@@ -33,7 +33,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "scipy.integrate.trapezoid",
-            "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
+            "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
@@ -52,14 +52,14 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_any_stops_at_unselected_all_and_axis_policy_is_explicit(self):
         self.assertEqual(self.by_word["numpy.any"]["terminal_leaves"],
-                         ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
+                         sorted([*self.monads["numpy.logical_not"]["terminal_leaves"], "numpy_all/M"]))
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax",
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 65)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 48)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 66)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 47)
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -147,7 +147,7 @@ class ReferenceBodies(unittest.TestCase):
         finite = self.by_word["numpy.isfinite"]
         self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D", "numpy_isinf/M", "numpy_isnan/M"])
         self.assertEqual(finite["terminal_leaves"],
-                         ["EQUAL/D", "LESS/D", "literal/Bool/scalar/1",
+                         ["LESS/D", "literal/Bool/scalar/1",
                           "literal/Float64/scalar/0x7ff0000000000000",
                           "literal/Float64/scalar/0xfff0000000000000"])
 
@@ -168,18 +168,19 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_two_argument_definitions(self):
         bits = ["LESS/D", "literal/Bool/scalar/1"]
-        comparisons = ["EQUAL/D", *bits]
+        infinities = ["literal/Float64/scalar/0x7ff0000000000000", "literal/Float64/scalar/0xfff0000000000000"]
+        comparisons = [*bits, *infinities]
         expected = {
             "and": bits, "nand": bits, "or": bits, "nor": bits,
-            "unequal": comparisons, "less_equal": comparisons,
+            "equal": comparisons, "unequal": comparisons, "less_equal": comparisons,
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
             "numpy.maximum": sorted([*self.monads["numpy.negative"]["terminal_leaves"], "numpy_minimum/D"]),
             "stitch": ["RAVEL_APPEND/D", "literal/Int64/scalar/-1", "modifier/RANK/D"],
             "laminate": [
-                "EQUAL/D", "GATHER/D", "HEAD/D", "LESS/D", "MINUS/D", "PLUS/D",
+                "GATHER/D", "HEAD/D", "LESS/D", "MINUS/D", "PLUS/D",
                 "RAVEL_APPEND/D", "RAVEL_APPEND/M", "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "TALLY/D",
-                "literal/Bool/scalar/0", "literal/Bool/scalar/1",
+                "literal/Bool/scalar/0", "literal/Bool/scalar/1", *infinities,
             ],
         }
         self.assertEqual(
@@ -191,9 +192,11 @@ class ReferenceBodies(unittest.TestCase):
     def test_masks_share_equality_and_order(self):
         self.assertEqual(self.by_word["numpy.isnan"]["reference_dependencies"], ["UNEQUAL/D"])
         self.assertEqual(self.by_word["numpy.logical_not"]["terminal_leaves"],
-                         ["EQUAL/D", "literal/Bool/scalar/0"])
+                         sorted([*self.dyads["equal"]["terminal_leaves"], "literal/Bool/scalar/0"]))
+        self.assertEqual(self.dyads["equal"]["reference_dependencies"],
+                         ["AND/D", "DOUBLE/D", "GREATER/D", "OR/D"])
         self.assertEqual(self.by_word["greater_equal"]["reference_dependencies"], ["LESS_EQUAL/D"])
-        self.assertEqual(self.by_word["less_equal"]["reference_dependencies"], ["OR/D"])
+        self.assertEqual(self.by_word["less_equal"]["reference_dependencies"], ["EQUAL/D", "OR/D"])
 
     def test_selection_tables_preserve_type_and_order(self):
         sign = self.by_word["numpy.sign"]["terminal_leaves"]
@@ -249,6 +252,7 @@ class ReferenceBodies(unittest.TestCase):
         })
         self.assertTrue({"numpy_signbit/M", "numpy_sign/M", "numpy_angle/M", "MINUS/M",
                          "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])
+        self.assertNotIn("EQUAL/D", reverse)
         self.assertNotIn("MINUS/M", reverse)
         self.assertNotIn("DIVIDE/M", reverse)
         self.assertNotIn("numpy_negative/M", reverse)

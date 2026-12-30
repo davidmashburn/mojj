@@ -227,7 +227,7 @@ the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
 The [body table](../src/mojj/_recipes.mojo) gives fifty-four monads and
-eleven dyads a reference phrase. Twelve monads describe array structure.
+twelve dyads a reference phrase. Twelve monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
 | Word | Reference phrase |
@@ -441,9 +441,10 @@ Its glyph `+:` would mean `double` with one argument.
 | `nand` | `(less bind 1) of and` |
 | `or` | `nand bind (less bind 1)` |
 | `nor` | `(less bind 1) of or` |
+| `greater` | `less reflex` |
+| `equal` | `(less nor greater) and bothOrdered` |
 | `unequal` | `(less bind 1) of equal` |
 | `less_equal` | `less or equal` |
-| `greater` | `less reflex` |
 | `greater_equal` | `less_equal reflex` |
 | `numpy.maximum` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` |
 | `stitch` | `append rank _1` |
@@ -461,6 +462,23 @@ enormous prototype row even when the result has no rows. The name
 also keeps its leading-count diagnostic and checks that padded rows
 fit before using rank. The [frame proof](../tests/trials/lean-rewrite-checks/DyadicStitch.lean)
 covers shape and atom order for agreeing frames.
+
+[Equality](../tests/trials/primitive-basis/comparison-reflect.mojj)
+needs two questions. Does either argument come before the other? Can
+both be ordered at all?
+
+```mojj
+ordered is (less bind _) or (__ bind less)
+bothOrdered is and bind ordered
+sameByOrder is (less nor greater) and bothOrdered
+```
+
+Every number is below positive infinity or above negative infinity,
+including the infinities themselves. A NaN passes neither test.
+Without `bothOrdered`, two NaNs would compare equal because neither is
+less than the other. The [proof](../tests/trials/lean-rewrite-checks/EqualityFromLess.lean)
+uses the same tolerance as the underlying comparison in each direction.
+It never assumes that approximate equality is transitive.
 
 Read `less or equal` as two tests on the same inputs. If either input
 is NaN, neither test succeeds. With two arguments, `reflex` swaps

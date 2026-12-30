@@ -8,11 +8,12 @@ from std.testing import assert_equal, assert_true
 
 import mojj as jj
 from mojj._verb_base import Verb, WHOLE_NOUN_RANK
-from mojj.predicates import And, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
+from mojj.array_modifiers import Prefix, Rank
+from mojj.predicates import And, Equal, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
 from mojj.arrays import Laminate, RavelAppend, Stitch
 from mojj.nouns import NounDType
 from mojj.strings import _Verb, _fits_stitch_cells
-from mojj.verbs import Doubled, Squared
+from mojj.verbs import Doubled, Insert, Squared
 
 
 def same_storage(actual: jj.Noun, expected: jj.Noun) raises:
@@ -57,6 +58,7 @@ def booleans(x: jj.Noun, y: jj.Noun) raises:
 
 
 def comparisons(x: jj.Noun, y: jj.Noun) raises:
+    check["equal", Equal](x, y)
     check["unequal", Unequal](x, y)
     check["less_equal", LessEqual](x, y)
     check["greater", Greater](x, y)
@@ -198,6 +200,7 @@ def check_comparisons() raises:
     comparisons(jj.Noun(9), jj.Noun(List[Float64]()))
 
     # Pin the tolerance boundary and unordered relation independently.
+    named["equal"](x, y, jj.Noun(List[Bool]([True, False, True, False, True, False])).with_shape([2, 3]))
     named["unequal"](x, y, jj.Noun(List[Bool]([False, True, False, True, False, True])).with_shape([2, 3]))
     named["greater"](x, y, jj.Noun(List[Bool]([False, True, False, False, False, False])).with_shape([2, 3]))
     named["greater_equal"](x, y, jj.Noun(List[Bool]([True, True, True, False, True, False])).with_shape([2, 3]))
@@ -207,6 +210,24 @@ def check_comparisons() raises:
     var empty = jj.Noun(List[Int]())
     same_storage(jj.Expr["less_equal insert", optimize=False].monad(empty), jj.Noun(True))
     named["unequal"](jj.Noun(large), jj.Noun(large + 1), jj.Noun(True))
+    named["equal"](jj.Noun(large), jj.Noun(large + 1), jj.Noun(False))
+
+    for raw in [UInt64(0x7ff0000000000001), UInt64(0xfff0000000000011)]:
+        var signaling = jj.Noun(bitcast[DType.float64](raw))
+        named["equal"](signaling, signaling, jj.Noun(False))
+        check["equal", Equal](signaling, y)
+        check["equal", Equal](x, signaling)
+    var wide = jj.Noun(List[Int]()).with_shape([Int.MAX, Int.MAX, 0])
+    check["equal", Equal](wide, jj.Noun(Int.MAX))
+    check["equal", Equal](jj.Noun(Int.MIN), wide)
+
+    # The registered name retains Equal's ranks and empty insertion identity.
+    for data in [x.copy(), jj.Noun(List[Int]()).with_shape([0, 3]), empty.copy()]:
+        same_storage(jj.Expr["equal rank 1", optimize=False].dyad(data, data),
+                     Rank[Equal, 1].dyad(data, data))
+        same_storage(jj.Expr["equal insert", optimize=False].monad(data), Insert[Equal].monad(data))
+        same_storage(jj.Expr["(equal insert) prefix", optimize=False].monad(data),
+                     Prefix[Insert[Equal]].monad(data))
 
 
 def check_maximum_bits() raises:
@@ -263,6 +284,12 @@ def check_diagnostics() raises:
     failure["or", Or](short, bits, agreement)
     failure["nand", Nand](short, bits, agreement)
     failure["nor", Nor](short, bits, agreement)
+    failure["equal", Equal](short, bits, agreement)
+    failure["equal", Equal](bits, short, "shape agreement failed: vector lengths 2 and 1 differ")
+    failure["equal", Equal](
+        jj.Noun(List[Int]()).with_shape([0, 3]), jj.Noun(List[Int]()).with_shape([0, 2]),
+        "shape agreement failed: axis 1 has lengths 3 and 2",
+    )
     failure["unequal", Unequal](short, bits, agreement)
     failure["less_equal", LessEqual](short, bits, agreement)
     failure["greater", Greater](short, bits, agreement)
@@ -291,6 +318,7 @@ def check_aliases_and_valence() raises:
     check["+.", Or](x, y)
     check["*:", Squared](x, y)
     check["+:", Doubled](x, y)
+    check["=", Equal](x, y)
     check["~:", Unequal](x, y)
     check[">", Greater](x, y)
     check["<:", LessEqual](x, y)
@@ -305,6 +333,7 @@ def check_aliases_and_valence() raises:
     assert_equal(diagnostic["nand", False, True](x, y), "'nand' takes two arguments")
     assert_equal(diagnostic["nor", False, True](x, y), "'nor' takes two arguments")
     assert_equal(diagnostic["greater_equal", False, True](x, y), "'greater_equal' takes two arguments")
+    assert_equal(diagnostic["equal", False, True](x, y), "equal monad is unsupported")
     assert_equal(diagnostic["unequal", False, True](x, y), "unequal monad is unsupported")
     assert_equal(diagnostic["greater", False, True](x, y), "greater monad is unsupported")
     assert_equal(diagnostic["numpy.maximum", False, True](x, y), "numpy_maximum requires two arguments")
