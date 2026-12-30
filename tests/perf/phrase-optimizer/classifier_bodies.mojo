@@ -2,8 +2,11 @@
 
 From the Mojj repository root:
     pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/classifier_bodies.mojo
-Add --fold for the separate written/optimized infinity-count fold; --check
-performs preflight only. Each run writes one machine-readable CSV table.
+Add --fold for the separate written/optimized infinity-count fold.
+Use --signbit for the Float64 sign-bit body, or --signbit --fold for its
+three-way sum comparison. The native sum reads a materialized signbit mask.
+--check performs preflight only. Existing modes and CSV columns are unchanged.
+Each run writes one machine-readable CSV table.
 
 Preflight checks dtype, rank, shape, storage lengths and every output atom
 against an independently invoked direct predicate. All timed mutation states
@@ -12,7 +15,7 @@ FP exception flags and external NumPy agreement are outside this check.
 Timings include mutation, invocation, consumption and output destruction.
 Construction, checks and printing are untimed. Every method uses full mutation
 cycles, independent 4 ms calibration, a 2 ms sample target and a fixed cap.
-Six blocks cover all three-method permutations; fold pairs alternate order.
+Six blocks cover all three-method permutations. Infinity-fold pairs alternate order.
 These are warm-process measurements; this driver makes no performance claim.
 """
 
@@ -34,6 +37,8 @@ struct Case:
     comptime NAN = "unequal reflex"
     comptime INF = "numpy.isposinf or numpy.isneginf"
     comptime FOLD = "numpy.sum of (numpy.isposinf or numpy.isneginf)"
+    comptime SIGNBIT = "(less bind 0.0) of (1.0 bind numpy.copysign)"
+    comptime SIGNBIT_FOLD = "numpy.sum of ((less bind 0.0) of (1.0 bind numpy.copysign))"
 
 
 
@@ -48,6 +53,10 @@ def label[recipe: StringLiteral]() -> String:
         return "isnan"
     elif recipe == Case.INF:
         return "isinf"
+    elif recipe == Case.SIGNBIT:
+        return "signbit"
+    elif recipe == Case.SIGNBIT_FOLD:
+        return "sum_signbit"
     else:
         return "sum_isinf"
 
@@ -72,8 +81,13 @@ def native[recipe: StringLiteral](source: jj.Noun) raises -> jj.Noun:
         return jj.numpy_isnan(source)
     elif recipe == Case.INF:
         return jj.numpy_isinf(source)
+    elif recipe == Case.SIGNBIT:
+        return jj.numpy_signbit(source)
+    elif recipe == Case.SIGNBIT_FOLD:
+        # Materializing native control for the optimized fused sum.
+        return jj.numpy_sum(jj.numpy_signbit(source))
     else:
-        # An untimed fold oracle; no native fold timings are reported.
+        # The direct infinity count is an untimed control.
         return jj.numpy_sum(jj.numpy_isinf(source))
 
 
@@ -108,8 +122,10 @@ def same_storage(actual: jj.Noun, expected: jj.Noun) raises:
 
 
 def preflight[recipe: StringLiteral](source: jj.Noun) raises -> UInt64:
+    comptime if recipe == Case.SIGNBIT or recipe == Case.SIGNBIT_FOLD:
+        assert_true(source.is_float64())
     var expected = native[recipe](source)
-    comptime if recipe == Case.FOLD:
+    comptime if recipe == Case.FOLD or recipe == Case.SIGNBIT_FOLD:
         assert_true(expected.is_int() and expected.is_scalar())
     else:
         assert_true(expected.is_bool())
@@ -281,6 +297,9 @@ def suite[recipe: StringLiteral](timed: Bool) raises:
     assert_equal(jj.Expr[recipe].describe(),
                  jj.Expr[recipe, optimize=False].describe())
     for dtype in [NounDType.INT, NounDType.BOOL, NounDType.FLOAT64]:
+        comptime if recipe == Case.SIGNBIT or recipe == Case.SIGNBIT_FOLD:
+            if dtype != NounDType.FLOAT64:
+                continue
         var states = mutation_values(dtype)
         for dims in [List[Int]([0]), List[Int]([0, 3]), List[Int]([2, 0])]:
             _ = preflight[recipe](make_source(states, dims))
@@ -293,16 +312,24 @@ def main() raises:
     comptime assert size_of[Int]() == size_of[Int64]()
     var args = argv()
     var fold = False
+    var signbit = False
     var timed = True
     for i in range(1, len(args)):
         if args[i] == "--fold":
             fold = True
+        elif args[i] == "--signbit":
+            signbit = True
         elif args[i] == "--check":
             timed = False
         else:
-            raise Error("usage: classifier_bodies [--fold] [--check]")
+            raise Error("usage: classifier_bodies [--signbit] [--fold] [--check]")
     print("case,dtype,shape,rank,atoms,mutation_states,block,order,method,reps,elapsed_ns,ns_per_call,target_met")
-    if fold:
+    if signbit:
+        if fold:
+            suite[Case.SIGNBIT_FOLD](timed)
+        else:
+            suite[Case.SIGNBIT](timed)
+    elif fold:
         suite[Case.FOLD](timed)
     else:
         suite[Case.POSINF](timed)

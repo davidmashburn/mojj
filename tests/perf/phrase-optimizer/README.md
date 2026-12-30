@@ -904,3 +904,33 @@ The median optimized base / atom ratio across 24 paired blocks was
 ranged from 1.00× to 1.11× despite using the same array algorithm. This
 small experiment on a shared machine supports the scalar choice but
 leaves the magnitude uncertain.
+
+### Reading and counting sign bits
+
+The written test copies each Float64 sign onto one and compares that
+number with zero. The optimized test reads the sign bit directly. Under
+`numpy.sum`, it counts those bits without storing the Boolean array.
+The direct control calls `numpy_signbit` and, for the count, passes its
+materialized result to `numpy_sum`.
+
+| Float64 input | Written / optimized sign test | Direct / optimized sign test | Written / optimized count | Direct / optimized count |
+| --- | ---: | ---: | ---: | ---: |
+| Scalar | 1.75× | 0.92× | 2.85× | 1.75× |
+| 16 | 6.72× | 0.99× | 34.16× | 5.58× |
+| 16,384 | 99.60× | 1.00× | 44.92× | 1.44× |
+| 32 × 32 | 66.27× | 0.99× | 44.69× | 1.67× |
+
+These [576 batches](classifier_signbit.csv.gz) use the evaluator at
+`cdd43dd` on a shared Apple M4 with contraction off. Build the driver
+as above. Run `build/classifiers --signbit` and
+`build/classifiers --signbit --fold` in four pairs, reversing the order
+in pairs two and three. Prepend the pair number as `run`. Each process
+checks all 16 mutations before timing and cycles through them in each
+batch. All batches reached 2 ms.
+
+Each entry is the median of 24 within-block time ratios across the four
+runs and six permutations of method order. The optimized count beat the
+materialized count in all 96 blocks. The direct scalar sign test took
+about 25 ns versus 27 ns optimized. These timings include input mutation
+and result consumption and exclude compilation. Small differences can
+vary with machine load.
