@@ -398,6 +398,11 @@ struct _Verb[
                 comptime if n.kind == Kind.REVERSE_ROTATE:
                     if not _fits_reverse_indices(y.length()):
                         return Self._generic_monad(y)
+                elif n.kind == Kind.STITCH:
+                    # The tail can contain a zero to the left of a product
+                    # that overflows before the right fold reaches that zero.
+                    if y.length() == 0:
+                        return Self._generic_monad(y)
                 # Preserve the native behavior of malformed public storage.
                 try:
                     _validate_owned(y)
@@ -415,8 +420,8 @@ struct _Verb[
                 except:
                     return Self._generic_monad(y)
             var result = Body.monad(y)
-            comptime if n.kind == Kind.LAMINATE:
-                # with_shape keeps the formerly active scalar slot after itemizing.
+            comptime if n.kind in (Kind.LAMINATE, Kind.STITCH):
+                # with_shape keeps the formerly active scalar slot after reshaping.
                 if y.is_scalar():
                     if y.is_int():
                         result.int_value = y.int_value

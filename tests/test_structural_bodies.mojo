@@ -1,7 +1,7 @@
 """Contract probes for structural reference bodies; no large allocations.
 
-The written laminate body has one intentional representation discrepancy on
-scalars, asserted below. The malformed-input tests preserve the native word's
+The written laminate and stitch bodies construct fresh scalar slots.
+The names preserve the active scalar slot when reshaping a scalar. The malformed-input tests preserve the native word's
 behavior and record where direct body execution needs a guard.
 """
 
@@ -14,7 +14,7 @@ import mojj as jj
 from mojj._numpy_verbs import NumpyVerb
 from mojj._syntax import Kind
 from mojj._verb_base import Verb
-from mojj.arrays import Curtail, Drop, Head, Tail, Laminate, ReverseRotate
+from mojj.arrays import Curtail, Drop, Head, Tail, Laminate, ReverseRotate, Stitch
 from mojj.nouns import NounDType
 from mojj.strings import _Verb, _fits_reverse_indices
 from mojj.verbs import Tally
@@ -28,6 +28,7 @@ comptime HEAD_BODY = "(0 bind gather) of (1 bind take)"
 comptime TAIL_BODY = "(0 bind gather) of (_1 bind take)"
 comptime TALLY_BODY = "head of (append bind 1) of shape"
 comptime LAMINATE_BODY = "((1 bind append) of shape) reshape ravel"
+comptime STITCH_BODY = "(tally append ((times insert) of behead of shape)) reshape ravel"
 comptime NUMPY_TRANSPOSE_BODY = "transpose"
 comptime NUMPY_FLIPUD_BODY = "reverse"
 comptime NUMPY_FLIPLR_BODY = "reverse rank _1"
@@ -63,7 +64,7 @@ def check[word: StringLiteral, body: StringLiteral, Native: Verb](y: jj.Noun) ra
     comptime if word in ("head", "tail"):
         same_storage(jj.Expr[body].monad(y), written)
         assert_equal(jj.Expr[body].describe(), jj.Expr[body, optimize=False].describe())
-    comptime if word == "laminate":
+    comptime if word in ("laminate", "stitch"):
         if y.is_scalar():
             # with_shape retains the old active scalar field after itemizing;
             # reshape builds a fresh vector whose inactive scalars are zero.
@@ -89,6 +90,7 @@ def check_all(y: jj.Noun) raises:
     check["tail", TAIL_BODY, Tail](y)
     check["tally", TALLY_BODY, Tally](y)
     check["laminate", LAMINATE_BODY, Laminate](y)
+    check["stitch", STITCH_BODY, Stitch](y)
     check_permutations(y)
 
 
@@ -173,6 +175,15 @@ def malformed[word: StringLiteral, body: StringLiteral, Native: Verb](
 def check_malformed_inputs() raises:
     var empty = jj.Noun(List[Int]()).with_shape([0, Int.MAX, 2])
     var overflow = "shape atom count overflows Int"
+    var product = "Int overflow in multiplication"
+    malformed["stitch", STITCH_BODY, Stitch](empty, overflow, product)
+    # The trailing zero factor saves the native product, but comes too
+    # late for the right fold. No allocation depends on the large extent.
+    for rows in [0, 1, Int.MAX]:
+        var matrix = jj.Noun(List[Int]()).with_shape([rows, 0, Int.MAX, 2])
+        malformed["stitch", STITCH_BODY, Stitch](matrix, "", product)
+        same_storage(jj.Expr[",.", optimize=False].monad(matrix),
+                     jj.Noun(List[Int]()).with_shape([rows, 0]))
     malformed["head", HEAD_BODY, Head](empty, overflow, overflow)
     malformed["tail", TAIL_BODY, Tail](empty, overflow, overflow)
 
@@ -261,6 +272,9 @@ def check_roles_and_aliases() raises:
     same_storage(jj.Expr["{:", optimize=False].monad(y), Tail.monad(y))
     same_storage(jj.Expr["#", optimize=False].monad(y), Tally.monad(y))
     same_storage(jj.Expr[",:", optimize=False].monad(y), Laminate.monad(y))
+    same_storage(jj.Expr[",.", optimize=False].monad(y), Stitch.monad(y))
+    same_storage(jj.Expr[",.", optimize=False].dyad(y, y), Stitch.dyad(y, y))
+    same_storage(jj.Expr["stitch", optimize=False].dyad(y, y), Stitch.dyad(y, y))
     var one = jj.Noun(1)
     var pair = jj.Noun(List[Int]([1, 2]))
     same_storage(jj.Expr["drop", optimize=False].dyad(one, y), Drop.dyad(one, y))
@@ -495,7 +509,21 @@ def check_permutation_boundaries() raises:
     permutation_valence["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]]()
 
 
+def check_reshape_storage() raises:
+    for y in [jj.Noun(7), jj.Noun(List[Int]([4, 8]))]:
+        var original = y.copy()
+        original.int_value = 91
+        original.float_value = -0.
+        original.bool_value = True
+        same_storage(jj.Expr["stitch", optimize=False].monad(original), Stitch.monad(original))
+        same_storage(jj.Expr["laminate", optimize=False].monad(original), Laminate.monad(original))
+    var wrong = jj.Noun(List[Int]([4, 8])).with_shape([1, 2])
+    wrong._dimensions = [2, 2]
+    malformed["stitch", STITCH_BODY, Stitch](wrong, "shape does not match noun atom count", "")
+
+
 def main() raises:
+    check_reshape_storage()
     check_reverse_shapes()
     check_valid_inputs()
     check_malformed_inputs()

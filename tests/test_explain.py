@@ -42,7 +42,7 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(phrase), expected, phrase)
         self.assertEqual(self.body("tally\n", stdin=True), expected)
         for glyph, name in [("{.", "head"), ("{:", "tail"), ("}.", "behead"),
-                            ("}:", "curtail"), (",:", "laminate"), ("|.", "reverse")]:
+                            ("}:", "curtail"), (",:", "laminate"), (",.", "stitch"), ("|.", "reverse")]:
             self.assertEqual(self.body(glyph), self.body(name))
             self.assertIn(f"  {name} is ", self.body(glyph))
 

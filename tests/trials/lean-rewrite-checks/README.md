@@ -487,6 +487,13 @@ the result of reversing twice. It covers arbitrary atoms, scalars and
 every zero-product shape. Native allocation limits and malformed input
 handling are outside the model.
 
+[StitchTable](StitchTable.lean) checks the shape and flat atom order of
+monadic `stitch` for arbitrary valid arrays. It models the right fold in
+`times insert` separately from the native shape product, which looks
+for a zero first. Shape `[1, 0, 2^62, 2]` distinguishes them.
+`guarded_eq_native` proves agreement of the shape calculations for
+representable atom counts when empty arrays reuse the native check.
+
 [RankFlip](RankFlip.lean) applies that same signed-iota definition to
 each cell with one frame axis. For any shape with at least two axes,
 `reverse rank _1` keeps the frame coordinate and all trailing offsets

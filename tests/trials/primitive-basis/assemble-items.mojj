@@ -5,7 +5,7 @@ leadingAxis is (copy bind 1) of sign of tally of shape
 asItem is (leadingAxis append shape) reshape ravel
 stack is (asItem of left) append (asItem of right)
 joinRows is append rank _1
-rowWidth is (times insert) of (1 bind drop) of shape
+rowWidth is (times insert) of behead of shape
 asTable is (tally append rowWidth) reshape ravel
 
 source is 2 3 reshape iota 6
@@ -73,6 +73,19 @@ source is 2 0 3 reshape 1
 9 laminate source
 
 source is 7
+asTable source
+stitch source
+
+source is 3 4 5
+asTable source
+stitch source
+,. source
+
+source is 2 2 2 reshape 0 1 1 0 equal 1
+asTable source
+stitch source
+
+source is 2 0 3 reshape 0.0
 asTable source
 stitch source
 

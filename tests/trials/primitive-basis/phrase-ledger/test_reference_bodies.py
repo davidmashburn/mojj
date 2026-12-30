@@ -29,7 +29,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.transpose", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
-            "behead", "curtail", "head", "tail", "tally", "laminate", "reverse",
+            "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
         self.assertEqual(references.markdown(self.data),
@@ -50,8 +50,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 50)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 40)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 51)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 41)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -159,8 +159,9 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
+        self.assertEqual(reverse["modifier/INSERT/M"], {"STITCH/M"})
         self.assertEqual(reverse["TIMES/D"], {
-            "MATCH_HALVE/M", "SQUARE/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
+            "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
         })
         for row in self.data["definitions"]:
             self.assertEqual(set(row["terminal_leaves"]),

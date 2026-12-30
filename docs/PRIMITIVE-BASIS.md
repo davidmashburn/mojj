@@ -226,8 +226,8 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives forty-one monads and
-nine dyads a reference phrase. Ten monads describe array structure.
+The [body table](../src/mojj/_recipes.mojo) gives forty-two monads and
+nine dyads a reference phrase. Eleven monads describe array structure.
 
 | Word | Reference phrase |
 | --- | --- |
@@ -237,6 +237,7 @@ nine dyads a reference phrase. Ten monads describe array structure.
 | `tail` | `(0 bind gather) of (_1 bind take)` |
 | `tally` | `head of (append bind 1) of shape` |
 | `laminate` | `((1 bind append) of shape) reshape ravel` |
+| `stitch` | `(tally append ((times insert) of behead of shape)) reshape ravel` |
 | `reverse` | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/README.md#reverse-leading-items-at-any-rank) |
 | `numpy.transpose` | `transpose` |
 | `numpy.flipud` | `reverse` |
@@ -253,6 +254,18 @@ for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.
 also cover storage details. Itemizing a scalar preserves its old scalar slot,
 and malformed storage follows the native word's behavior. Dyadic calls
 such as `take`, `drop` and `copy` keep their own implementations.
+
+To make a [table](../tests/trials/primitive-basis/assemble-items.mojj),
+`stitch` gives each item a row. Multiply the dimensions after the first
+to get the row width. A vector has no trailing dimensions, so the empty
+product gives one column. A scalar produces a one-by-one table.
+
+The [table proof](../tests/trials/lean-rewrite-checks/StitchTable.lean)
+checks atom order and shows why empty arrays need a separate width check.
+With shape `1 0 4611686018427387904 2`, the row is empty. A right fold
+would multiply the last two dimensions first and overflow Int64.
+The name uses the native shape check on empty arrays, which finds the
+zero before multiplying. The bare phrase keeps its overflow error.
 
 The [NumPy examples](../tests/trials/primitive-basis/scientific-structural-bodies.mojj)
 show how rank chooses the axis to reverse. On a matrix, `reverse`
