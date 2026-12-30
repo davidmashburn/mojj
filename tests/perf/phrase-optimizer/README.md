@@ -936,3 +936,51 @@ materialized count in all 96 blocks. The direct scalar sign test took
 about 25 ns versus 27 ns optimized. These timings include input mutation
 and result consumption and exclude compilation. Small differences can
 vary with machine load.
+
+### Equality from ordered comparisons
+
+The written phrase checks both directions of order and excludes unordered
+arguments. The optimized expression checks storage and calls the same
+`Equal.dyad` as the direct control. The three paths agreed on result bits
+and storage for every input checked by the [driver](equal_bodies.mojo).
+
+| Left and right shapes | Type pairs | Written / optimized | Direct / optimized |
+| --- | ---: | ---: | ---: |
+| Two scalars | 9 | 16.46–17.67× | 0.82–0.87× |
+| Two 32-element vectors | 9 | 25.02–25.89× | 1.21–1.25× |
+| 4 and 4 × 2 × 3 | 9 | 17.39–17.82× | 1.04–1.05× |
+| 4 × 2 × 3 and 4 | 9 | 17.07–17.67× | 1.02–1.03× |
+| Scalar and 8 × 8 | 3 | 20.05–20.75× | 1.06–1.08× |
+| 8 × 8 and scalar | 3 | 20.52–20.98× | 1.09–1.10× |
+| Two 32 × 32 matrices | 3 | 31.85–33.22× | 1.35–1.42× |
+| Two 64 × 256 matrices | 3 | 32.62–34.77× | 1.36–1.44× |
+
+Each range spans the medians for the tested type pairs. Nine pairs cover
+all ordered combinations of Bool, Int64 and Float64. Three pairs use
+matching types. Each median uses 24 within-block ratios from four runs
+and six method orders. The optimized expression took less time than the
+written tree in all 1,152 blocks. Direct scalar calls were faster still.
+For two Float64 scalars the medians were 1,260 ns written, 76 ns optimized
+and 64 ns direct. The array timings also varied between the two callers
+of the same kernel. These measurements do not explain why.
+
+The [3,456 batches](equal_bodies.csv.gz) used the evaluator at `4716ce2`
+on a shared Apple M4 with Mojo 1.1.0 and contraction off. Build once
+and run the binary four times, saving each CSV with a leading `run`
+column numbered 1 through 4.
+
+```sh
+mkdir -p build
+pixi run mojo build --fp-mode contract=off -I src \
+  tests/perf/phrase-optimizer/equal_bodies.mojo -o build/equality
+build/equality --check
+build/equality
+```
+
+Each process checks 32 paired mutations per case before timing, including
+values around the Float64 tolerance boundary, integer precision limits,
+infinities and NaNs. Empty shapes and mismatched frames get separate
+untimed checks. Timed batches repeat whole mutation cycles, change the
+first atom of each argument and consume three output positions. All
+batches reached 2 ms and reproduced the expected observation totals.
+Compilation, preflight and CSV output are excluded.
