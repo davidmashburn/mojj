@@ -241,6 +241,11 @@ def explain_body(syntax: Syntax):
             if not _collect_body(body, body.root, entry.call, dependencies):
                 print("Unsupported reference construction in " + String(entry.word))
                 return
+            comptime if entry.integral_phrase:
+                var integral = parse(String(entry.integral_phrase.value()))
+                if not _collect_body(integral, integral.root, entry.call, dependencies):
+                    print("Unsupported reference construction in " + String(entry.word))
+                    return
             for child in dependencies:
                 needed[child] = True
 
@@ -248,7 +253,12 @@ def explain_body(syntax: Syntax):
     comptime for i in range(len(_BODIES)):
         comptime entry = _BODIES[i]
         if needed[i]:
-            print("  " + String(entry.word) + " is " + String(entry.phrase))
+            var prefix = "  " + String(entry.word) + " is "
+            comptime if entry.integral_phrase:
+                print(prefix + String(entry.phrase) + " for Float64")
+                print(prefix + String(entry.integral_phrase.value()) + " for other accepted inputs")
+            else:
+                print(prefix + String(entry.phrase))
     if paired:
         print("  Boolean words check each pair of atoms first. On bits, less bind 1 means not.")
     var axis = _recipe_axis(syntax, root)

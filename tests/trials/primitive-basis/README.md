@@ -224,7 +224,8 @@ metadata, errors and optimized execution against the written phrases.
 Run `pixi run sh tests/trials/primitive-basis/predicate-status/check.sh`
 from the repository root with a C compiler available. The [probe](predicate-status/check.mojo)
 reads all standard floating-point exception flags before and after NaN,
-zero and finiteness tests in both Mojo compiler modes. It starts with
+zero, finiteness and sign-bit tests, plus Float64 negation, in both
+Mojo compiler modes. It starts with
 clear flags and repeats with invalid and inexact already raised.
 
 | Start with | See how to |
@@ -312,7 +313,9 @@ compare payload bits and errors that the CLI displays cannot distinguish.
 On Float64 and Int64 inputs, positive, real and conjugate return their
 argument. Only real also accepts Bool. On Float64 and ordinary Int64
 inputs, negative acts like negate. At the Int64 minimum, NumPy wraps
-and Mojj negate rejects overflow. Each public word keeps its dtype rules.
+and Mojj negate rejects overflow. Multiplying by negative one with
+`numpy.multiply` covers the full Int64 range. For Int64 and Bool,
+`less bind 0` reads the sign bit. Each public word keeps its dtype rules.
 For standard deviation, take the square root of variance over the same
 axis. This fifth recipe passes the axis through to `numpy.std`.
 The [statistics replay](../../numpy/statistics/checks.mojo) checks

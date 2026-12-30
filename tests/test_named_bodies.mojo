@@ -30,6 +30,10 @@ def check_definitions():
         comptime body = parse(String(entry.phrase))
         comptime assert _definition_index(target, target.root, entry.call) == i
         comptime assert _ordered_body(body, i, entry.call)
+        comptime if entry.integral_phrase:
+            comptime assert entry.call == Kind.MONAD
+            comptime integral = parse(String(entry.integral_phrase.value()))
+            comptime assert _ordered_body(integral, i, entry.call)
         comptime Ref = _Verb[entry.word, target.root, False, False]
         comptime Native = _Verb[entry.word, target.root]
         comptime if entry.call == Kind.MONAD:
@@ -40,7 +44,7 @@ def check_definitions():
             comptime assert Ref.dyadic_definition == i
             comptime assert Native.dyadic_definition == -1
     # The middle call is nor, even though the same glyph can mean double.
-    comptime fork = parse("numpy.signbit +: numpy.signbit")
+    comptime fork = parse("right +: right")
     comptime nor_word = parse("nor")
     comptime nor_id = _definition_index(nor_word, nor_word.root, Kind.DYAD)
     comptime assert not _ordered_body(fork, nor_id)
@@ -79,7 +83,7 @@ def error[word: StringLiteral, dyadic: Bool = False](y: jj.Noun, contains: Strin
     assert_equal(diagnostic[word, True, dyadic](y, y), reference, String(word))
 
 
-def alias_contract[word: StringLiteral, target: StringLiteral]() raises:
+def monad_contract[word: StringLiteral, target: StringLiteral]() raises:
     comptime ast = jj.Expr[word].ast
     comptime Reference = _Verb[word, ast.root, False, False]
     comptime Native = _Verb[word, ast.root]
@@ -93,6 +97,10 @@ def alias_contract[word: StringLiteral, target: StringLiteral]() raises:
         assert_equal(Reference.monad_cell_rank(rank), Native.monad_cell_rank(rank))
         assert_equal(Reference.left_cell_rank(rank), Native.left_cell_rank(rank))
         assert_equal(Reference.right_cell_rank(rank), Native.right_cell_rank(rank))
+
+
+def alias_contract[word: StringLiteral, target: StringLiteral]() raises:
+    monad_contract[word, target]()
     var unknown = jj.Noun(1)
     unknown.dtype = NounDType(99)
     error[word](unknown, "Float64")
@@ -166,6 +174,7 @@ def selection_words(y: jj.Noun) raises:
 
 
 def classifiers(y: jj.Noun) raises:
+    named["numpy.signbit", True](y, jj.numpy_signbit(y))
     named["numpy.isnan"](y, jj.numpy_isnan(y))
     named["numpy.logical_not"](y, jj.numpy_logical_not(y))
     named["numpy.isposinf"](y, jj.numpy_isposinf(y))
@@ -175,6 +184,7 @@ def classifiers(y: jj.Noun) raises:
 
 
 def classifier_errors(y: jj.Noun, contains: String) raises:
+    error["numpy.signbit"](y, contains)
     error["numpy.isnan"](y, contains)
     error["numpy.logical_not"](y, contains)
     error["numpy.isposinf"](y, contains)
@@ -187,6 +197,7 @@ def float_words(y: jj.Noun) raises:
     identity_words(y)
     classifiers(y)
     selection_words(y)
+    named["numpy.negative", True](y, jj.numpy_negative(y))
     named["numpy.square"](y, jj.numpy_square(y))
     compare["numpy.multiply reflex"](y)
     named["numpy.reciprocal"](y, jj.numpy_reciprocal(y))
@@ -255,6 +266,10 @@ def check_values() raises:
     ]:
         identity_words(y)
         classifiers(y)
+        if y.is_int():
+            named["numpy.negative", True](y, jj.numpy_negative(y))
+        else:
+            error["numpy.negative"](y, "expected an Int64 or Float64 noun")
         var never = jj.Noun(False)
         if not y.is_scalar():
             never = jj.Noun(List[Bool](length=y.length(), fill=False)).with_shape(y.dims())
@@ -269,6 +284,8 @@ def check_values() raises:
         else:
             error["numpy.sign"](y, "expected an Int64 or Float64 noun")
     for v in [Int.MIN, -1, 0, 1, Int.MAX]:
+        named["numpy.negative", True](jj.Noun(v), jj.numpy_negative(jj.Noun(v)))
+        named["numpy.signbit", True](jj.Noun(v), jj.numpy_signbit(jj.Noun(v)))
         named["numpy.sign"](jj.Noun(v), jj.numpy_sign(jj.Noun(v)))
     # Native identity kernels and copies both clear inactive scalar slots.
     for source in [
@@ -285,7 +302,18 @@ def check_values() raises:
         if not y.is_scalar() or not y.is_bool():
             y.bool_value = True
         identity_words(y)
+        # Typed bodies must not evaluate unused Int.MIN or signaling NaN slots.
+        if not y.is_scalar() or not y.is_int():
+            y.int_value = Int.MIN
+        if not y.is_scalar() or not y.is_float64():
+            y.float_value = bitcast[DType.float64](UInt64(0xfff0000000000321))
+        named["numpy.signbit", True](y, jj.numpy_signbit(y))
+        if y.is_bool():
+            error["numpy.negative"](y, "expected an Int64 or Float64 noun")
+        else:
+            named["numpy.negative", True](y, jj.numpy_negative(y))
     for v in values.float_values:
+        same(jj.Noun(jj.Expr["numpy.negative", optimize=False].apply(v)), jj.numpy_negative(jj.Noun(v)))
         same(jj.Noun(jj.Expr["plus", optimize=False].apply(v)), jj.Noun(v))
         same(jj.Noun(jj.Expr["numpy.real", optimize=False].apply(v)), jj.Noun(v))
         same(jj.Noun(jj.Expr["numpy.positive", optimize=False].apply(v)), jj.Noun(v))
@@ -299,6 +327,16 @@ def check_values() raises:
         same(jj.Noun(jj.Expr["scipy.special.cbrt", optimize=False].apply(v)), jj.numpy_cbrt(jj.Noun(v)))
         same(jj.Noun(jj.Expr["scipy.special.log1p", optimize=False].apply(v)), jj.numpy_log1p(jj.Noun(v)))
         same(jj.Noun(jj.Expr["scipy.special.i0", optimize=False].apply(v)), jj.numpy_i0(jj.Noun(v)))
+
+
+def check_typed_unary() raises:
+    monad_contract["numpy.negative", "negate"]()
+    monad_contract["numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)"]()
+    # NumPy negation wraps Int.MIN; ordinary negate rejects the same value.
+    same(jj.Expr["numpy.negative", optimize=False].monad(jj.Noun(Int.MIN)), jj.Noun(Int.MIN))
+    same(jj.Expr["numpy.multiply bind _1", optimize=False].monad(jj.Noun(Int.MIN)), jj.Noun(Int.MIN))
+    error["negate"](jj.Noun(Int.MIN), "Int overflow")
+    error["numpy.negative"](jj.Noun(True), "expected an Int64 or Float64 noun")
 
 
 def check_square() raises:
@@ -416,6 +454,7 @@ def check_errors() raises:
         error["numpy.positive"](malformed, "malformed")
         error["numpy.conjugate"](malformed, "malformed")
         error["numpy.square"](malformed, "malformed")
+        error["numpy.negative"](malformed, "malformed")
         error["numpy.multiply reflex"](malformed, "malformed")
         classifier_errors(malformed, "malformed")
         float_errors(malformed, "malformed")
@@ -429,6 +468,7 @@ def check_errors() raises:
     error["numpy.positive"](bad_bool, "malformed Bool noun storage")
     error["numpy.conjugate"](bad_bool, "malformed Bool noun storage")
     error["numpy.square"](bad_bool, "malformed Bool noun storage")
+    error["numpy.negative"](bad_bool, "malformed Bool noun storage")
     classifier_errors(bad_bool, "malformed Bool noun storage")
     error["numpy.sign"](bad_bool, "malformed Bool noun storage")
     error["numpy.imag"](bad_bool, "malformed Bool noun storage")
@@ -439,12 +479,17 @@ def check_errors() raises:
     error["numpy.positive"](unknown, "numpy kernel requires a Bool noun")
     error["numpy.conjugate"](unknown, "numpy kernel requires a Bool noun")
     error["numpy.square"](unknown, "numpy kernel requires a Bool noun")
+    error["numpy.negative"](unknown, "numpy kernel requires a Bool noun")
     classifier_errors(unknown, "numpy kernel requires a Bool noun")
     var y = jj.Noun(1.)
     error["numpy.real", True](y, "one argument")
     error["numpy.positive", True](y, "one argument")
     error["numpy.conjugate", True](y, "one argument")
     error["numpy.square", True](y, "one argument")
+    error["numpy.negative", True](y, "one argument")
+    error["numpy.signbit", True](y, "one argument")
+    comptime assert jj.Expr["numpy.negative axis 0"].ast.error != ""
+    comptime assert jj.Expr["numpy.signbit axis 0"].ast.error != ""
     error["numpy.reciprocal", True](y, "one argument")
     comptime assert jj.Expr["numpy.square axis 0"].ast.error != ""
     error["numpy.isnan", True](y, "one argument")
@@ -474,6 +519,7 @@ def check_layout_limits() raises:
     var tall = jj.Noun(List[Float64]()).with_shape(dims)
     identity_words(tall)
     named["numpy.square"](tall, jj.numpy_square(tall))
+    named["numpy.negative", True](tall, jj.numpy_negative(tall))
     named["numpy.reciprocal"](tall, jj.numpy_reciprocal(tall))
     scientific_aliases(tall)
     classifier_errors(high, "at most 64 dimensions")
@@ -481,6 +527,7 @@ def check_layout_limits() raises:
     var empty = jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX, 1])
     identity_words(empty)
     named["numpy.square"](empty, jj.numpy_square(empty))
+    named["numpy.negative", True](empty, jj.numpy_negative(empty))
     named["numpy.reciprocal"](empty, jj.numpy_reciprocal(empty))
     named["numpy.std axis _1"](empty, jj.numpy_std(empty, -1))
     named["numpy.ptp axis _1"](empty, jj.numpy_ptp(empty, -1))
@@ -489,6 +536,8 @@ def check_layout_limits() raises:
     var ints = jj.Noun(List[Int]()).with_shape([Int.MAX, 2, 0])
     identity_words(ints)
     named["numpy.square"](ints, jj.numpy_square(ints))
+    named["numpy.negative", True](ints, jj.numpy_negative(ints))
+    error["numpy.signbit"](ints, "numpy predicate input shape byte count overflows")
     named["numpy.sign"](ints, jj.numpy_sign(ints))
     named["numpy.imag"](ints, jj.numpy_imag(ints))
     named["scipy.special.expit"](empty, jj.scipy_special_expit(empty))
@@ -498,9 +547,27 @@ def check_layout_limits() raises:
     error["numpy.any"](empty, "numpy truth input shape byte count overflows")
     empty.int_values.append(1)
     error["numpy.any"](empty, "malformed Float64 noun storage")
+    # Negative validates storage; signbit bounds the shape before storage.
+    error["numpy.negative"](empty, "malformed Float64 noun storage")
+    error["numpy.signbit"](empty, "numpy predicate input shape byte count overflows")
     var wide = jj.Noun(List[Bool]()).with_shape([0, Int.MAX // 8 + 1, 1])
     classifiers(wide)
     named["numpy.any axis _1"](wide, jj.numpy_any(wide, -1))
+    for source in [jj.Noun(Int.MIN), jj.Noun(-0.), jj.Noun(True)]:
+        var boundary = source.with_shape(List[Int](length=64, fill=1))
+        named["numpy.signbit", True](boundary, jj.numpy_signbit(boundary))
+        var high_rank = source.with_shape(List[Int](length=65, fill=1))
+        error["numpy.signbit"](high_rank, "at most 64 dimensions")
+        if not source.is_bool():
+            named["numpy.negative", True](high_rank, jj.numpy_negative(high_rank))
+    for boundary in [
+        jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8]),
+        jj.Noun(List[Int]()).with_shape([Int.MAX // 8, 0]),
+        jj.Noun(List[Bool]()).with_shape([Int.MAX, 0]),
+    ]:
+        named["numpy.signbit", True](boundary, jj.numpy_signbit(boundary))
+    var too_wide = jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1])
+    error["numpy.signbit"](too_wide, "numpy predicate input shape byte count overflows")
 
 
 def check_nested_and_session() raises:
@@ -508,6 +575,9 @@ def check_nested_and_session() raises:
     var y = jj.Noun(List[Float64]([-180., -0., 1., 180.])).with_shape([2, 2])
     compare["numpy.rad2deg of numpy.deg2rad"](y)
     compare["numpy.std of scipy.special.expit"](y)
+    compare["numpy.signbit of numpy.negative"](y)
+    compare["tally atop numpy.negative"](y)
+    compare["tally atop numpy.signbit"](y)
     compare["numpy.any of numpy.ptp axis _1"](y)
     compare["numpy.diff of scipy.special.cbrt"](y)
     compare["numpy.diff of scipy.special.log1p"](y)
@@ -520,6 +590,8 @@ def check_nested_and_session() raises:
         compare_session["numpy.positive samples"](env)
         compare_session["numpy.conjugate samples"](env)
         compare_session["numpy.square samples"](env)
+        compare_session["numpy.negative samples"](env)
+        compare_session["numpy.signbit samples"](env)
         compare_session["(numpy.multiply reflex) samples"](env)
         compare_session["numpy.reciprocal samples"](env)
         compare_session["numpy.std samples"](env)
@@ -546,10 +618,14 @@ def check_nested_and_session() raises:
     compare_session_error["numpy.positive samples"](env, "Int64 or Float64")
     compare_session_error["numpy.conjugate samples"](env, "Int64 or Float64")
     compare_session_error["numpy.square samples"](env, "Int64 or Float64")
+    compare_session_error["numpy.negative samples"](env, "Int64 or Float64")
+    compare_session["numpy.signbit samples"](env)
     compare_session_error["numpy.reciprocal samples"](env, "Float64")
     compare_session["numpy.any samples"](env)
     compare_session_error["scipy.special.expit samples"](env, "Float64")
     env.assign("samples", jj.Noun(List[Int]([Int.MIN, Int.MAX])))
+    compare_session["numpy.negative samples"](env)
+    compare_session["numpy.signbit samples"](env)
     compare_session["numpy.square samples"](env)
     env.assign("samples", y.copy())
     compare_session_error["numpy.std axis 2 samples"](env, "axis out of range")
@@ -566,6 +642,7 @@ def main() raises:
     check_trapezoid_alias()
     check_values()
     check_square()
+    check_typed_unary()
     check_layout_limits()
     check_axes()
     check_errors()

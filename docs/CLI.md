@@ -166,11 +166,18 @@ Reference definitions for one argument
   No input was evaluated.
 $ bin/mojj explain --body 'numpy.ptp axis _1 samples'
 Reference definitions for one argument
+  numpy.negative is negate for Float64
+  numpy.negative is numpy.multiply bind _1 for other accepted inputs
   numpy.max is numpy.negative of numpy.min of numpy.negative
   numpy.ptp is numpy.max minus numpy.min
   Each reduction uses axis _1.
   No input was evaluated.
 ```
+
+For a definition that depends on the input type, this view lists both
+phrases. At evaluation time, `numpy.negative` uses the second phrase
+only for Int64. It rejects Bool. In the example, `numpy.max` accepts
+only Float64, so both negations use `negate`.
 
 The prompt accepts `:explain --body` with a saved verb or a call.
 It prints the expanded phrase first. For a call, this view follows

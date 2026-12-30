@@ -30,6 +30,7 @@ class Definition:
     forwards_axis: bool
     paired_bits: bool
     phrase: str
+    integral_phrase: str | None = None
 
     def key(self, part):
         return f"reference:{self.index}:{part}"
@@ -46,10 +47,14 @@ def decode(raw):
                 line += "\t"
             ast_lines.append(line)
             continue
-        if len(fields) != 7 or not set(fields[4:6]) <= {"0", "1"}:
+        if (len(fields) not in (7, 8) or not set(fields[4:6]) <= {"0", "1"}
+                or (len(fields) == 8
+                    and (fields[2] != ledger.Valence.MONAD or not fields[7].strip()))):
             raise ValueError("Invalid reference metadata: " + line)
-        _, index, arm, word, axis, paired, phrase = fields
-        definitions.append(Definition(int(index), ledger.Valence(arm), word, axis == "1", paired == "1", phrase))
+        _, index, arm, word, axis, paired, phrase = fields[:7]
+        integral_phrase = fields[7] if len(fields) == 8 else None
+        definitions.append(Definition(int(index), ledger.Valence(arm), word, axis == "1", paired == "1",
+                                      phrase, integral_phrase))
     if not definitions:
         raise ValueError("No executable reference bodies returned by the Mojo probe")
     if len({d.index for d in definitions}) != len(definitions):
@@ -61,25 +66,31 @@ def decode(raw):
 
 def build(definitions, asts, leaves):
     expected = {d.key(part) for d in definitions for part in ("target", "body")}
+    expected.update(d.key("integral") for d in definitions if d.integral_phrase is not None)
     if set(asts) != expected:
         raise ValueError("Reference target/body ASTs differ from the metadata")
     rows = []
     for definition in definitions:
         target_ast = asts[definition.key("target")]
-        body_ast = asts[definition.key("body")]
-        if target_ast.error or body_ast.error:
+        body_asts = [asts[definition.key("body")]]
+        if definition.integral_phrase is not None:
+            body_asts.append(asts[definition.key("integral")])
+        if target_ast.error or any(ast.error for ast in body_asts):
             raise ValueError("Invalid reference syntax for " + definition.word)
-        if target_ast.part != 1 or body_ast.part != 1:
+        if target_ast.part != 1 or any(ast.part != 1 for ast in body_asts):
             raise ValueError("Reference targets and bodies must be verbs")
         targets = leaves.expression(target_ast, definition.arm)
         if len(targets) != 1:
             raise ValueError("Reference target must name one retained verb arm")
         target = next(iter(targets))
-        dependencies = leaves.expression(body_ast, definition.arm)
-        rows.append(dict(id=target, word=definition.word, valence=definition.arm.value,
-                         body_index=definition.index, phrase=definition.phrase,
-                         forwards_axis=definition.forwards_axis, paired_bits=definition.paired_bits,
-                         body_leaves=sorted(dependencies)))
+        dependencies = set().union(*(leaves.expression(ast, definition.arm) for ast in body_asts))
+        row = dict(id=target, word=definition.word, valence=definition.arm.value,
+                   body_index=definition.index, phrase=definition.phrase,
+                   forwards_axis=definition.forwards_axis, paired_bits=definition.paired_bits,
+                   body_leaves=sorted(dependencies))
+        if definition.integral_phrase is not None:
+            row["integral_phrase"] = definition.integral_phrase
+        rows.append(row)
     by_target = {row["id"]: row for row in rows}
     if len(by_target) != len(rows):
         raise ValueError("Duplicate canonical reference target")
@@ -128,7 +139,11 @@ def markdown(data):
         "The [leaf rules](../README.md#leaf-rules-and-expansion) count each "
         "distinct valence and literal once and omit free wiring. For example, "
         "`nor` is the dyad `DOUBLE/D`. A projection like `right` needs no leaves.", "",
-        "The body column gives the written phrase. Body leaves can include earlier "
+        "The body column gives the written phrase. Where two alternatives appear, "
+        "Float64 inputs use the default phrase and other accepted input types use "
+        "the integral phrase. The ledger includes leaves from both alternatives, "
+        "even if a particular call uses only one. "
+        "Body leaves can include earlier "
         "names in this table. Terminal leaves are what remains after recursively "
         "expanding those names. For example, `numpy.any` uses `numpy.all`, "
         "which stays a terminal even though the compiler also recognizes the "
@@ -149,7 +164,10 @@ def markdown(data):
         terminal = ", ".join(f"`{leaf}`" for leaf in row["terminal_leaves"])
         axis = "yes" if row["forwards_axis"] else "no"
         paired = "yes" if row["paired_bits"] else "no"
-        lines.append(f"| `{row['word']}/{row['valence']}` | `{row['phrase']}` | "
+        body = f"`{row['phrase']}`"
+        if "integral_phrase" in row:
+            body = f"{body} for Float64<br>`{row['integral_phrase']}` for other accepted inputs"
+        lines.append(f"| `{row['word']}/{row['valence']}` | {body} | "
                      f"{axis} | {paired} | {display or 'none'} | {terminal or 'none'} |")
     lines += ["", "## Terminal dependencies", "",
               "| Terminal leaf | Reference targets requiring it |", "| --- | --- |"]

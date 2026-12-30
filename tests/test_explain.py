@@ -134,6 +134,19 @@ class ExplainTest(unittest.TestCase):
             "  No input was evaluated.\n"
         ))
 
+    def test_typed_bodies_show_both_phrases_without_evaluating_inputs(self):
+        for word, floating, integral in (
+            ("numpy.negative", "negate", "numpy.multiply bind _1"),
+            ("numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)", "less bind 0"),
+        ):
+            expected = ("Reference definitions for one argument\n"
+                        f"  {word} is {floating} for Float64\n"
+                        f"  {word} is {integral} for other accepted inputs\n"
+                        "  No input was evaluated.\n")
+            self.assertEqual(self.body(word), expected)
+            self.assertEqual(self.body(f"{word} missing"), expected)
+            self.assertIn("No reference body", self.body(f"x {word} y"))
+
     def test_body_shows_the_dyad_for_calls_and_binary_names(self):
         for name, alias, phrase in (
             ("unequal", "~:", "(less bind 1) of equal"),
@@ -141,7 +154,11 @@ class ExplainTest(unittest.TestCase):
             ("numpy.maximum", "numpy.maximum",
              "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
         ):
-            expected = (f"Reference definitions for two arguments\n"
+            helpers = ""
+            if name == "numpy.maximum":
+                helpers = ("  numpy.negative is negate for Float64\n"
+                           "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n")
+            expected = (f"Reference definitions for two arguments\n{helpers}"
                         f"  {name} is {phrase}\n  No input was evaluated.\n")
             self.assertEqual(self.body(name), expected)
             self.assertEqual(self.body(f"missing {alias} values"), expected)
@@ -176,6 +193,8 @@ class ExplainTest(unittest.TestCase):
         for axis in ("_1", "0"):
             self.assertEqual(self.body(f"numpy.ptp axis {axis} values"), (
                 "Reference definitions for one argument\n"
+                "  numpy.negative is negate for Float64\n"
+                "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n"
                 "  numpy.max is numpy.negative of numpy.min of numpy.negative\n"
                 "  numpy.ptp is numpy.max minus numpy.min\n"
                 f"  Each reduction uses axis {axis}.\n"

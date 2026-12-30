@@ -32,13 +32,18 @@ def reference_bodies() raises:
         var target_ast = parse(String(entry.word))
         if _definition_index(target_ast, target_ast.root, entry.call) != i:
             raise Error("reference word does not select its registered body: " + String(entry.word))
+        var phrases = String(entry.phrase)
+        if entry.integral_phrase:
+            phrases += "\t" + String(entry.integral_phrase.value())
         print("R", i, "M" if entry.call == Kind.MONAD else "D", entry.word,
-              Int(_forwards_axis(target_ast.nodes[target_ast.root].kind)), Int(entry.paired_bits()), entry.phrase, sep="\t")
+              Int(_forwards_axis(target_ast.nodes[target_ast.root].kind)), Int(entry.paired_bits()), phrases, sep="\t")
         var key = "reference:" + String(i)
         var target = key + ":target"
         var body = key + ":body"
         dump_ast(target, target_ast)
         dump_ast(body, parse(String(entry.phrase)))
+        if entry.integral_phrase:
+            dump_ast(key + ":integral", parse(String(entry.integral_phrase.value())))
 
 
 def main() raises:

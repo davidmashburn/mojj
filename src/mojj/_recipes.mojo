@@ -53,6 +53,9 @@ struct _Body(ImplicitlyCopyable):
     """One valence's reference meaning, independent of any reverse substitution."""
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
+    # When present, the main phrase handles Float64. The named validator
+    # decides which other inputs can reach the integral phrase.
+    var integral_phrase: Optional[StringSlice[ImmStaticOrigin]]
     # Ordinary verbs share a distinct kind between their glyph and name.
     # Scientific verbs share kinds, so look them up by spelling instead.
     var ordinary: Optional[Kind]
@@ -68,9 +71,11 @@ struct _Body(ImplicitlyCopyable):
     def __init__(
         out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
         ordinary: Optional[Kind] = None, *, call: Kind = Kind.MONAD,
+        integral_phrase: Optional[StringSlice[ImmStaticOrigin]] = None,
     ):
         self.word = word
         self.phrase = phrase
+        self.integral_phrase = integral_phrase
         self.ordinary = ordinary
         self.call = call
 
@@ -171,6 +176,9 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_NEG_INF)
     result.append(_IS_INF)
     result.append(_Body("numpy.reciprocal", "divide"))
+    result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
+    result.append(_Body("numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",
+                        integral_phrase=StringSlice("less bind 0")))
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))

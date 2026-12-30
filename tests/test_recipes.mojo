@@ -252,29 +252,28 @@ def check_prefixes() raises:
     comptime assert len(_Syntax[tree].lowered.nodes) <= 4 * len(raw.nodes)
 
 
-def check_classifier[word: StringLiteral, has_body: Bool]():
+def check_classifier[word: StringLiteral]():
     comptime ast = jj.Expr[word].ast
     comptime assert ast.error == ""
     comptime assert len(ast.nodes) == 2 and ast.nodes[ast.root].depth == 0
     comptime assert ast.nodes[ast.root].kind == Kind.SCIENTIFIC_PREDICATE
     comptime assert _Verb[word, ast.root].definition == -1
     comptime definition = _Verb[word, ast.root, False, False].definition
-    comptime assert (definition >= 0) == has_body
-    comptime if has_body:
-        comptime assert _BODIES[definition].word == word
-        comptime assert _BODIES[definition].call == Kind.MONAD
+    comptime assert definition >= 0
+    comptime assert _BODIES[definition].word == word
+    comptime assert _BODIES[definition].call == Kind.MONAD
     comptime assert _Verb[word, ast.root, False, False].recipe == -1
 
 
 def check_predicate_bodies(y: jj.Noun) raises:
-    check_classifier["numpy.isfinite", True]()
+    check_classifier["numpy.isfinite"]()
     comptime assert jj.Expr["numpy_isfinite"].ast.error != ""
-    check_classifier["numpy.isneginf", True]()
-    check_classifier["numpy.isposinf", True]()
-    check_classifier["numpy.isinf", True]()
-    check_classifier["numpy.isnan", True]()
-    check_classifier["numpy.signbit", False]()
-    check_classifier["numpy.logical_not", True]()
+    check_classifier["numpy.isneginf"]()
+    check_classifier["numpy.isposinf"]()
+    check_classifier["numpy.isinf"]()
+    check_classifier["numpy.isnan"]()
+    check_classifier["numpy.signbit"]()
+    check_classifier["numpy.logical_not"]()
     # The public node can occupy the last level even though its definition
     # is a fork. Its implementation has a separate depth budget.
     comptime four = "right of (right of (right of (right of ("

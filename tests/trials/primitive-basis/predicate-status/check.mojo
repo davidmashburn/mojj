@@ -14,6 +14,9 @@ def check[word: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) raises
     var z = jj.Expr[word, optimize=optimize].monad(y)
     if z.is_int():
         keep(z.int_value)
+    elif z.is_float64():
+        if z.length():
+            keep(z.float_value if z.is_scalar() else z.float_values[0])
     elif z.length():
         keep(z.bool_value if z.is_scalar() else z.bool_values[0])
     var after = external_call["read_flags", Int32]()
@@ -36,6 +39,11 @@ def observe(y: jj.Noun) raises:
             check["numpy.any of (equal bind __)", optimize](y, raised)
             check["numpy.isposinf or numpy.isneginf", optimize](y, raised)
             check["numpy.any of (numpy.isposinf or numpy.isneginf)", optimize](y, raised)
+            check["numpy.signbit", optimize](y, raised)
+            check["numpy.any of numpy.signbit", optimize](y, raised)
+            if y.is_float64():
+                check["numpy.negative", optimize](y, raised)
+                check["(less bind 0.0) of (1.0 bind numpy.copysign)", optimize](y, raised)
             check["numpy.isnan", optimize](y, raised)
             check["numpy.logical_not", optimize](y, raised)
             check["numpy.isposinf", optimize](y, raised)

@@ -404,18 +404,25 @@ struct _Verb[
         return True
 
     @staticmethod
+    def _evaluate_body[body: StringSlice[ImmStaticOrigin]](y: Noun) raises -> Noun:
+        comptime syntax = _Syntax[body].ast
+        comptime assert syntax.error == "", syntax.error
+        comptime assert syntax.part == Part.VERB
+        comptime assert not syntax.nodes[syntax.root].bad_monad
+        comptime assert _ordered_body(syntax, Self.definition), "forward reference in definition"
+        # Only reduction leaves consume the axis. Both arms of ptp
+        # therefore see the same axis without rewriting the source.
+        comptime axis = Optional[Int](Self.axis) if Self.has_axis else Optional[Int](None)
+        return _Verb[body, syntax.root, False, False, axis].monad(y)
+
+    @staticmethod
     def monad(y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
         comptime if Self.definition >= 0:
             # Execute the body separately. The named word still supplies its
             # public ranks, source location, description and dyad diagnostic.
-            comptime body = _BODIES[Self.definition].phrase
-            comptime syntax = _Syntax[body].ast
-            comptime assert syntax.error == "", syntax.error
-            comptime assert syntax.part == Part.VERB
-            comptime assert not syntax.nodes[syntax.root].bad_monad
-            comptime assert _ordered_body(syntax, Self.definition), "forward reference in definition"
+            comptime entry = _BODIES[Self.definition]
             # Preserve each word's input domain and order of diagnostics.
             comptime if n.kind == Kind.SCIENTIFIC_PREDICATE:
                 _validate_predicate_input(y)
@@ -435,7 +442,7 @@ struct _Verb[
                     # An empty frame can still have a huge cell prototype.
                     if y.length() < 2:
                         return y.copy()
-            elif _BODIES[Self.definition].ordinary:
+            elif entry.ordinary:
                 comptime if n.kind == Kind.REVERSE_ROTATE:
                     if not _fits_reverse_indices(y.length()):
                         return Self._generic_monad(y)
@@ -449,18 +456,17 @@ struct _Verb[
                     _validate_owned(y)
                 except:
                     return Self._generic_monad(y)
-            # Only reduction leaves consume the axis. Both arms of ptp
-            # therefore see the same axis without rewriting the source.
-            comptime axis = Optional[Int](Self.axis) if Self.has_axis else Optional[Int](None)
-            comptime Body = _Verb[body, syntax.root, False, False, axis]
+            comptime if entry.integral_phrase:
+                if not y.is_float64():
+                    return Self._evaluate_body[entry.integral_phrase.value()](y)
             comptime if n.kind in (Kind.SQUARE, Kind.DOUBLE, Kind.GREATER_EQUAL, Kind.LESS_EQUAL):
                 # Keep the name's overflow diagnostic, including the first
                 # failing atom in an array. The written dyad has its own name.
                 try:
-                    return Body.monad(y)
+                    return Self._evaluate_body[entry.phrase](y)
                 except:
                     return Self._generic_monad(y)
-            var result = Body.monad(y)
+            var result = Self._evaluate_body[entry.phrase](y)
             comptime if n.kind in (Kind.LAMINATE, Kind.STITCH):
                 # with_shape keeps the formerly active scalar slot after reshaping.
                 if y.is_scalar():

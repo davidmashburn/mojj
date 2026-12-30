@@ -28,7 +28,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
-            "numpy.square", "numpy.reciprocal",
+            "numpy.square", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "scipy.integrate.trapezoid",
@@ -57,8 +57,31 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 58)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 45)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 60)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 46)
+
+    def test_typed_scientific_bodies_union_their_alternatives(self):
+        negative = self.by_word["numpy.negative"]
+        self.assertEqual(negative["phrase"], "negate")
+        self.assertEqual(negative["integral_phrase"], "numpy.multiply bind _1")
+        self.assertEqual(negative["body_leaves"], [
+            "MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1",
+        ])
+        self.assertEqual(negative["terminal_leaves"], negative["body_leaves"])
+        signbit = self.by_word["numpy.signbit"]
+        self.assertEqual(signbit["phrase"], "(less bind 0.0) of (1.0 bind numpy.copysign)")
+        self.assertEqual(signbit["integral_phrase"], "less bind 0")
+        self.assertEqual(signbit["body_leaves"], [
+            "LESS/D", "literal/Bool/scalar/0",
+            "literal/Float64/scalar/0x0000000000000000",
+            "literal/Float64/scalar/0x3ff0000000000000", "numpy_copysign/D",
+        ])
+        self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
+        self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
+                         {"numpy.negative", "numpy.signbit"})
+        report = references.markdown(self.data)
+        self.assertIn("`negate` for Float64<br>`numpy.multiply bind _1` for other accepted inputs", report)
+        self.assertIn("includes leaves from both alternatives", report)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -71,16 +94,19 @@ class ReferenceBodies(unittest.TestCase):
     def test_extrema_share_negation_and_retain_distinct_nan_policies(self):
         self.assertEqual(self.by_word["numpy.ptp"]["reference_dependencies"], ["NUMPY_MAX/M"])
         self.assertEqual(self.by_word["numpy.ptp"]["terminal_leaves"],
-                         ["MINUS/D", "NUMPY_MIN/M", "numpy_negative/M"])
+                         ["MINUS/D", "MINUS/M", "NUMPY_MIN/M", "NUMPY_MULTIPLY/D",
+                          "literal/Int64/scalar/-1"])
         self.assertEqual(self.by_word["numpy.nanmax"]["terminal_leaves"],
-                         ["numpy_nanmin/M", "numpy_negative/M"])
+                         ["MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1", "numpy_nanmin/M"])
 
     def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
-                         ["GREATER_EQUAL/M", "numpy_reciprocal/M"])
+                         ["GREATER_EQUAL/M", "numpy_negative/M", "numpy_reciprocal/M"])
         expit = self.by_word["scipy.special.expit"]["terminal_leaves"]
         self.assertIn("DIVIDE/M", expit)
         self.assertNotIn("numpy_reciprocal/M", expit)
+        self.assertNotIn("numpy_negative/M", expit)
+        self.assertTrue(set(self.by_word["numpy.negative"]["terminal_leaves"]) <= set(expit))
         self.assertEqual(self.by_word["numpy.square"]["terminal_leaves"], ["NUMPY_MULTIPLY/D"])
         self.assertEqual(self.by_word["numpy.reciprocal"]["terminal_leaves"], ["DIVIDE/M"])
         for name in ("cbrt", "log1p", "i0"):
@@ -120,7 +146,7 @@ class ReferenceBodies(unittest.TestCase):
             "unequal": comparisons, "less_equal": comparisons,
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
-            "numpy.maximum": ["numpy_minimum/D", "numpy_negative/M"],
+            "numpy.maximum": ["MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1", "numpy_minimum/D"],
             "stitch": ["RAVEL_APPEND/D", "literal/Int64/scalar/-1", "modifier/RANK/D"],
             "laminate": [
                 "EQUAL/D", "GATHER/D", "HEAD/D", "LESS/D", "MINUS/D", "PLUS/D",
@@ -146,10 +172,13 @@ class ReferenceBodies(unittest.TestCase):
         angle = self.by_word["numpy.angle"]["terminal_leaves"]
         self.assertIn("literal/Int64/vector[2]/1,-1", sign)
         self.assertIn("literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18", angle)
-        self.assertTrue({"GATHER/D", "modifier/RANK/M", "numpy_signbit/M"} <= set(sign) & set(angle))
+        self.assertTrue({"GATHER/D", "modifier/RANK/M", "numpy_copysign/D"} <= set(sign) & set(angle))
+        for word in ("numpy.sign", "numpy.angle"):
+            self.assertIn("numpy_signbit/M", self.by_word[word]["reference_dependencies"])
+            self.assertNotIn("numpy_signbit/M", self.by_word[word]["terminal_leaves"])
         self.assertEqual(self.by_word["numpy.imag"]["reference_dependencies"], ["HEAD/M"])
         self.assertEqual(self.by_word["scipy.special.softplus"]["terminal_leaves"],
-                         ["numpy_negative/M", "scipy_special_log_expit/M"])
+                         ["MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1", "scipy_special_log_expit/M"])
 
     def test_tally_depends_on_head_through_take_and_gather(self):
         tally = self.by_word["tally"]
@@ -190,12 +219,15 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(reverse["TIMES/D"], {
             "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
         })
+        self.assertEqual(reverse["numpy_copysign/D"], {"numpy_signbit/M", "numpy_sign/M", "numpy_angle/M"})
+        self.assertNotIn("numpy_negative/M", reverse)
+        self.assertNotIn("numpy_signbit/M", reverse)
         for row in self.data["definitions"]:
             self.assertEqual(set(row["terminal_leaves"]),
                              {leaf for leaf, targets in reverse.items() if row["id"] in targets})
 
     def pair(self):
-        definitions = self.definitions[:2]
+        definitions = [d for d in self.definitions if d.integral_phrase is None][:2]
         asts = {d.key(part): deepcopy(self.asts[d.key(part)])
                 for d in definitions for part in ("target", "body")}
         return list(definitions), asts
@@ -210,6 +242,20 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(rows[1]["reference_dependencies"], [rows[0]["id"]])
         self.assertEqual(rows[1]["terminal_leaves"], rows[0]["terminal_leaves"])
 
+    def test_integral_alternative_keeps_both_dependency_closures(self):
+        definitions, asts = self.pair()
+        first, second = definitions
+        baseline = references.build(definitions, asts, self.leaves)["definitions"]
+        definitions[1] = replace(second, integral_phrase=first.word)
+        asts[second.key("integral")] = asts[first.key("target")]
+        rows = references.build(definitions, asts, self.leaves)["definitions"]
+        self.assertEqual(rows[1]["body_leaves"], sorted(set(baseline[1]["body_leaves"]) | {rows[0]["id"]}))
+        self.assertEqual(rows[1]["reference_dependencies"], [rows[0]["id"]])
+        self.assertEqual(rows[1]["terminal_leaves"],
+                         sorted(set(baseline[0]["terminal_leaves"]) | set(baseline[1]["terminal_leaves"])))
+        self.assertEqual(rows[1]["integral_phrase"], first.word)
+        self.assertNotIn("integral_phrase", rows[0])
+
     def test_reject_self_and_indirect_cycles(self):
         definitions, asts = self.pair()
         first, second = definitions
@@ -221,6 +267,19 @@ class ReferenceBodies(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Cyclic"):
             references.build(definitions, asts, self.leaves)
 
+    def test_reject_integral_self_and_indirect_cycles(self):
+        for indirect in (False, True):
+            with self.subTest(indirect=indirect):
+                definitions, asts = self.pair()
+                first, second = definitions
+                definitions[0] = replace(first, integral_phrase=second.word if indirect else first.word)
+                asts[first.key("integral")] = asts[(second if indirect else first).key("target")]
+                if indirect:
+                    definitions[1] = replace(second, integral_phrase=first.word)
+                    asts[second.key("integral")] = asts[first.key("target")]
+                with self.assertRaisesRegex(ValueError, "Cyclic"):
+                    references.build(definitions, asts, self.leaves)
+
     def test_reject_forward_reference_and_missing_body(self):
         definitions, asts = self.pair()
         first, second = definitions
@@ -231,11 +290,50 @@ class ReferenceBodies(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differ from the metadata"):
             references.build(definitions, asts, self.leaves)
 
-    def test_reject_invalid_parse(self):
+    def test_reject_integral_forward_reference_and_mismatched_ast(self):
         definitions, asts = self.pair()
-        asts[definitions[0].key("body")].error = "unclosed group"
-        with self.assertRaisesRegex(ValueError, "Invalid reference syntax"):
+        first, second = definitions
+        definitions[0] = replace(first, integral_phrase=second.word)
+        with self.assertRaisesRegex(ValueError, "differ from the metadata"):
             references.build(definitions, asts, self.leaves)
+        asts[first.key("integral")] = asts[second.key("target")]
+        with self.assertRaisesRegex(ValueError, "Forward reference"):
+            references.build(definitions, asts, self.leaves)
+        definitions[0] = first
+        with self.assertRaisesRegex(ValueError, "differ from the metadata"):
+            references.build(definitions, asts, self.leaves)
+
+    def test_reject_invalid_parse(self):
+        for part in ("target", "body", "integral"):
+            with self.subTest(part=part):
+                definitions, asts = self.pair()
+                first = definitions[0]
+                if part == "integral":
+                    definitions[0] = replace(first, integral_phrase=first.phrase)
+                    asts[first.key(part)] = deepcopy(asts[first.key("body")])
+                asts[first.key(part)].error = "unclosed group"
+                with self.assertRaisesRegex(ValueError, "Invalid reference syntax"):
+                    references.build(definitions, asts, self.leaves)
+
+    def test_reject_integral_noun_body(self):
+        definitions, asts = self.pair()
+        first = definitions[0]
+        definitions[0] = replace(first, integral_phrase="0")
+        asts[first.key("integral")] = ledger.Ast(0, 2, "")
+        with self.assertRaisesRegex(ValueError, "must be verbs"):
+            references.build(definitions, asts, self.leaves)
+
+    def test_decode_optional_integral_metadata(self):
+        raw = "R\t0\tM\tnumpy.negative\t0\t0\tnegate"
+        definitions, _ = references.decode(raw + "\n")
+        self.assertIsNone(definitions[0].integral_phrase)
+        definitions, _ = references.decode(raw + "\tnumpy.multiply bind _1\n")
+        self.assertEqual(definitions[0].integral_phrase, "numpy.multiply bind _1")
+        for malformed in (raw + "\t", raw + "\t ", raw + "\tx\ty",
+                          raw.replace("\tM\t", "\tD\t") + "\tx"):
+            with self.subTest(raw=malformed):
+                with self.assertRaisesRegex(ValueError, "Invalid reference metadata"):
+                    references.decode(malformed + "\n")
 
     def test_reject_missing_or_duplicate_metadata(self):
         with self.assertRaisesRegex(ValueError, "No executable"):
