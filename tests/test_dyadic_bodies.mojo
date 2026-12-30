@@ -343,6 +343,7 @@ def check_join_pair(x: jj.Noun, y: jj.Noun) raises:
         failure["stitch", Stitch](x, y, STITCH_LEADING_ERROR)
         assert_equal(diagnostic[",."](x, y), STITCH_LEADING_ERROR)
         assert_equal(diagnostic[DYADIC_STITCH_BODY](x, y), RANK_FRAME_ERROR)
+        assert_equal(diagnostic[DYADIC_STITCH_BODY, True](x, y), RANK_FRAME_ERROR)
         assert_true(not _fits_stitch_cells(x, y))
         return
     var native = Stitch.dyad(x, y)
@@ -433,20 +434,24 @@ def check_stitch_safe_counterexamples() raises:
     assert_equal(diagnostic["stitch"](empty, seven), AXIS_ADD_OVERFLOW)
     assert_equal(diagnostic["stitch", True](empty, seven), AXIS_ADD_OVERFLOW)
     assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), SHAPE_ATOM_OVERFLOW)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY, True](empty, seven), SHAPE_ATOM_OVERFLOW)
 
     empty = jj.Noun(List[Int]()).with_shape([0, 0, Int.MAX, 2])
     check_named_stitch(empty, seven)
     same_storage(Stitch.dyad(empty, seven), jj.Noun(List[Int]()).with_shape([0, 1, Int.MAX, 2]))
     assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), SHAPE_ATOM_OVERFLOW)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY, True](empty, seven), SHAPE_ATOM_OVERFLOW)
 
     var wide = Int.MAX // size_of[Int]() + 1
     empty = jj.Noun(List[Int]()).with_shape([0, 0, wide])
     check_named_stitch(empty, seven)
     assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), STORAGE_BYTE_OVERFLOW)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY, True](empty, seven), STORAGE_BYTE_OVERFLOW)
     empty = jj.Noun(List[Int]()).with_shape([size_of[Int]() + 1, 0, wide])
     assert_equal(native_error[Stitch](empty, seven), SHAPE_ATOM_OVERFLOW)
     assert_equal(diagnostic["stitch"](empty, seven), SHAPE_ATOM_OVERFLOW)
     assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), STORAGE_BYTE_OVERFLOW)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY, True](empty, seven), STORAGE_BYTE_OVERFLOW)
 
     # Native stitch returns an empty shape before inspecting this malformed
     # negative item extent; rank tries to construct its prototype first.
@@ -456,6 +461,7 @@ def check_stitch_safe_counterexamples() raises:
     check_named_stitch(empty, seven)
     same_storage(Stitch.dyad(empty, seven), jj.Noun(List[Int]()).with_shape([0, 0]))
     assert_equal(diagnostic[DYADIC_STITCH_BODY](empty, seven), NEGATIVE_AXIS_ERROR)
+    assert_equal(diagnostic[DYADIC_STITCH_BODY, True](empty, seven), NEGATIVE_AXIS_ERROR)
 
 
 def check_stitch_dangerous_empty_fallbacks() raises:
@@ -490,6 +496,8 @@ def check_laminate_extension() raises:
     var stale = jj.Noun(List[Int]([1, 2])).with_shape([1, 2])
     stale._dimensions = [2, 2]
     failure["laminate", Laminate](stale, nine, "shape does not match noun atom count")
+    same_storage(jj.Expr[LAMINATE_BODY].dyad(stale, nine),
+                 jj.Expr[LAMINATE_BODY, optimize=False].dyad(stale, nine))
     same_storage(jj.Expr[LAMINATE_BODY, optimize=False].dyad(stale, nine),
                  jj.Noun(List[Int]([1, 2, 1, 2, 9, 9, 9, 9])).with_shape([2, 2, 2]))
 

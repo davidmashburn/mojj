@@ -309,6 +309,10 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
             comptime index = reduction_index(scientific_name(String(entry.word)))
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 print("  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.")
+            elif target == Kind.STITCH:
+                print("  Append corresponding items for nonempty inputs with agreeing frames and representable rows.")
+            elif target == Kind.LAMINATE:
+                print("  Stack both arguments as items. A scalar extends to the other item's shape.")
             elif target == Kind.TALLY:
                 print("  One nonnegative Int64 count per leading item of a nonscalar right argument.")
             elif entry.uses_integer_atoms():

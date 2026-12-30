@@ -273,6 +273,25 @@ class ExplainTest(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout, expected)
 
+    def test_join_recipes_require_two_arguments(self):
+        for name, phrase, condition in (
+            ("stitch", "append rank _1",
+             "Append corresponding items for nonempty inputs with agreeing frames and representable rows."),
+            ("laminate", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
+             "Stack both arguments as items. A scalar extends to the other item's shape."),
+        ):
+            expected = f"{name} can evaluate\n  {phrase}\n  {condition}\n  No input was evaluated.\n"
+            for source in (name, phrase, f"x ({phrase}) y", f"x {name} y"):
+                result = subprocess.run(
+                    [CLI, "explain", "--recipe", source],
+                    text=True, capture_output=True, check=True, timeout=60,
+                )
+                self.assertEqual(result.stdout, expected, source)
+            self.assertEqual(self.recipes(f"x (ravel of ({phrase})) y"), expected)
+            with self.assertRaises(subprocess.CalledProcessError) as caught:
+                self.recipes(f"({phrase}) y")
+            self.assertIn("'append' takes two arguments", caught.exception.stderr)
+
     def test_recipe_lookup_for_insertion(self):
         phrase = "(plus insert) of (plus bind 0) of (less insert)"
         name = "numpy.searchsorted"

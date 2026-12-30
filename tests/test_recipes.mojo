@@ -262,7 +262,7 @@ def check_pattern_reuse() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 30
+    comptime assert len(_RECIPES) == 32
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -542,6 +542,42 @@ def check_panels(nonfinite: jj.Noun) raises:
         assert_equal(_panel_input(y, False), False)
         check_panel_fallback[AREA](y)
         check_panel_fallback[PREFIX_AREA](y)
+
+
+def check_join_lookup[phrase: StringLiteral, index: Int]() raises:
+    comptime root = jj.Expr[phrase].ast.root
+    comptime Optimized = _Verb[phrase, root]
+    comptime Written = _Verb[phrase, root, False, False]
+    comptime assert Optimized.dyadic_recipe == index
+    comptime assert Optimized.recipe == -1
+    comptime assert Written.dyadic_recipe == -1
+    assert_equal(Optimized.left_rank(), Written.left_rank())
+    assert_equal(Optimized.right_rank(), Written.right_rank())
+    for rank in [0, 1, 3]:
+        assert_equal(Optimized.left_cell_rank(rank), Written.left_cell_rank(rank))
+        assert_equal(Optimized.right_cell_rank(rank), Written.right_cell_rank(rank))
+
+
+def check_join_recipes() raises:
+    check_join_lookup["append rank _1", 30]()
+    check_join_lookup["append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)", 31]()
+    for other in [
+        "append rank 1", "append rank _2", "append rank _1 0", "append rank _1 _1 0",
+        "plus rank _1", "append bind laminate", "append bind (((1 bind append) of shape) reshape ravel)",
+        "append bind ((((copy bind 0) of sign of tally of shape) append shape) reshape ravel)",
+        "append bind ((((copy bind 1) of negate of tally of shape) append shape) reshape ravel)",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1, other)
+    var env = Session()
+    env.assign("rows", jj.Noun(List[Int]([1, 2])))
+    env.assign("keys", jj.Noun(List[Int]([3, 4])))
+    compare_session["rows (append rank _1) keys"](env)
+    compare_session["rows (ravel of (append rank _1)) keys"](env)
+    compare_session["rows (append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)) keys"](env)
+    env.assign("keys", jj.Noun(List[Int]([3])))
+    compare_session_error["rows (append rank _1) keys"](env, "rank frame agreement failed")
 
 
 def check_insertion() raises:
@@ -864,6 +900,7 @@ def main() raises:
     check_flat_take()
     check_maximum()
     check_insertion()
+    check_join_recipes()
     check_lookup()
     check_pattern_reuse()
     check_prefixes()

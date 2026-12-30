@@ -41,6 +41,8 @@ EXAMPLES = (
     ("assemble-items", "ravel laminate source", "ravel"),
     ("assemble-items", "firstItem source", "head"),
     ("assemble-items", "lastItem source", "tail"),
+    ("assemble-items", "1 2 3 joinRows source", "stitch"),
+    ("assemble-items", "9 stack source", "laminate"),
     ("angles", "radians source", "numpy.deg2rad"),
     ("angles", "degrees source", "numpy.rad2deg"),
     ("reverse-leading", "backwardItems source", "reverse"),

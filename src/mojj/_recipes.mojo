@@ -67,6 +67,11 @@ struct _Body(ImplicitlyCopyable):
 
 comptime _HEAD = _Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD)
 comptime _TAIL = _Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL)
+comptime _JOIN_ROWS = _Body("stitch", "append rank _1", Kind.STITCH, call=Kind.DYAD)
+comptime _STACK = _Body(
+    "laminate", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
+    Kind.LAMINATE, call=Kind.DYAD,
+)
 
 
 # Negate just the leading extent. A signed iota produces one index per
@@ -116,6 +121,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, _TAIL.word, _TAIL.phrase),
     _Recipe(Kind.MONAD, "scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative", definition=True),
     _Recipe(Kind.MONAD, "numpy.square", "numpy.multiply reflex", definition=True),
+    _Recipe(_JOIN_ROWS.call, _JOIN_ROWS.word, _JOIN_ROWS.phrase),
+    _Recipe(_STACK.call, _STACK.word, _STACK.phrase),
 ])
 
 
@@ -151,11 +158,8 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("stitch", "(tally append ((times insert) of behead of shape)) reshape ravel", Kind.STITCH))
     # The reverse recipe above depends on the earlier tally and behead bodies.
     result.append(_LEADING_REVERSE)
-    result.append(_Body("stitch", "append rank _1", Kind.STITCH, call=Kind.DYAD))
-    result.append(_Body(
-        "laminate", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
-        Kind.LAMINATE, call=Kind.DYAD,
-    ))
+    result.append(_JOIN_ROWS)
+    result.append(_STACK)
     result.append(_Body("numpy.transpose", "transpose"))
     result.append(_Body("numpy.flipud", "reverse"))
     result.append(_Body("numpy.fliplr", "reverse rank _1"))
@@ -220,7 +224,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         return False
     if expected.kind in (Kind.INSERT, Kind.PREFIX, Kind.REFLEX):
         return _matches_recipe(ast, actual.a, pattern, expected.a)
-    if expected.kind in (Kind.BIND_LEFT, Kind.BIND_RIGHT):
+    if expected.kind in (Kind.BIND_LEFT, Kind.BIND_RIGHT, Kind.BOND_VERBS, Kind.RANK):
         return (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b))
     if expected.kind == Kind.LITERAL:
@@ -314,7 +318,10 @@ def _first_stage(ast: Syntax, var index: Int) -> Int:
 # The first word is only a lookup key. A hit still has to match the
 # complete tree, including argument roles, axes and literal bindings.
 def _head_name(ast: Syntax, var index: Int) -> String:
-    while ast.nodes[index].kind in (Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.PREFIX, Kind.REFLEX, Kind.BIND_LEFT, Kind.BIND_RIGHT):
+    while ast.nodes[index].kind in (
+        Kind.COMPOSE, Kind.FORK, Kind.INSERT, Kind.PREFIX, Kind.REFLEX,
+        Kind.BIND_LEFT, Kind.BIND_RIGHT, Kind.BOND_VERBS, Kind.RANK,
+    ):
         index = ast.nodes[index].a
     return ast.name_at(ast.nodes[index].position)
 
@@ -380,7 +387,9 @@ def _recipe_call_end(ast: Syntax, index: Int, mut patterns: _Patterns) -> Int:
 
 def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     var node = ast.nodes[index]
-    if ast.error or node.kind not in (Kind.FORK, Kind.COMPOSE, Kind.BIND_RIGHT, Kind.REFLEX):
+    if ast.error or node.kind not in (
+        Kind.FORK, Kind.COMPOSE, Kind.BIND_RIGHT, Kind.REFLEX, Kind.BOND_VERBS, Kind.RANK,
+    ):
         return -1
     if (node.bad_dyad if call == Kind.DYAD else node.bad_monad):
         return -1

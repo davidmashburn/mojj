@@ -68,6 +68,21 @@ def _fits_stitch_cells(x: Noun, y: Noun) -> Bool:
     return x.length() <= (Int.MAX // (2 * size_of[Float64]())) // y.length()
 
 
+def _join_input[kind: Kind](x: Noun, y: Noun) -> Bool:
+    # Both directions need the same domain. Outside it, keep the
+    # diagnostics and evaluation order of the form the caller wrote.
+    try:
+        _validate_owned(x)
+        _validate_owned(y)
+    except:
+        return False
+    comptime if kind == Kind.STITCH:
+        return _fits_stitch_cells(x, y)
+    else:
+        comptime assert kind == Kind.LAMINATE
+        return True
+
+
 def _insertion_input(x: Noun, y: Noun) -> Bool:
     if not x.is_vector() or not x.is_int() or not y.is_int():
         return False
@@ -632,14 +647,8 @@ struct _Verb[
                 _validate_float64(x)
                 _validate_float64(y)
             elif n.kind in (Kind.STITCH, Kind.LAMINATE):
-                try:
-                    _validate_owned(x)
-                    _validate_owned(y)
-                except:
+                if not _join_input[n.kind](x, y):
                     return Self.Implementation.dyad(x, y)
-                comptime if n.kind == Kind.STITCH:
-                    if not _fits_stitch_cells(x, y):
-                        return Self.Implementation.dyad(x, y)
             elif n.kind in (Kind.GREATER, Kind.GREATER_EQUAL):
                 # Reflex swaps operands. Keep the written order for invalid
                 # storage and for any agreement diagnostics.
@@ -665,6 +674,12 @@ struct _Verb[
                         return Tally.dyad(x, y)
                     except:
                         pass
+            elif target == Kind.STITCH:
+                if _join_input[target](x, y):
+                    return Stitch.dyad(x, y)
+            elif target == Kind.LAMINATE:
+                if _join_input[target](x, y):
+                    return Laminate.dyad(x, y)
             elif target == Kind.NUMPY_TAKE:
                 if y.is_int():
                     # Gather also accepts Boolean and some floating controls.
