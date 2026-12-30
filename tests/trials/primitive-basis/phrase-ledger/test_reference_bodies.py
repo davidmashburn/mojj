@@ -31,6 +31,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.square", "numpy.reciprocal",
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
+            "scipy.integrate.trapezoid",
             "and", "nand", "or", "nor", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
             "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
         })
@@ -52,9 +53,12 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["numpy.any"]["terminal_leaves"],
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
-                         {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 57)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 44)
+                         {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax",
+                          "scipy.integrate.trapezoid"})
+        self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
+                         ["NUMPY_TRAPEZOID/M"])
+        self.assertEqual(self.data["counts"]["reference_bodies"], 58)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 45)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):

@@ -1,6 +1,6 @@
 # Dependencies of executable reference bodies
 
-57 named reference bodies use 44 distinct terminal leaves after expansion.
+58 named reference bodies use 45 distinct terminal leaves after expansion.
 
 Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`. A projection like `right` needs no leaves.
 
@@ -69,6 +69,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `scipy.special.cbrt/M` | `numpy.cbrt` | no | no | `numpy_cbrt/M` | `numpy_cbrt/M` |
 | `scipy.special.log1p/M` | `numpy.log1p` | no | no | `numpy_log1p/M` | `numpy_log1p/M` |
 | `scipy.special.i0/M` | `numpy.i0` | no | no | `numpy_i0/M` | `numpy_i0/M` |
+| `scipy.integrate.trapezoid/M` | `numpy.trapezoid` | yes | no | `NUMPY_TRAPEZOID/M` | `NUMPY_TRAPEZOID/M` |
 
 ## Terminal dependencies
 
@@ -85,6 +86,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `MINUS/M` | `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M` |
 | `NUMPY_MIN/M` | `NUMPY_MAX/M`, `numpy_ptp/M` |
 | `NUMPY_MULTIPLY/D` | `numpy_square/M` |
+| `NUMPY_TRAPEZOID/M` | `SCIPY_INTEGRATE_TRAPEZOID/M` |
 | `NUMPY_VAR/M` | `NUMPY_STD/M` |
 | `PLUS/D` | `DOUBLE/M`, `GREATER_EQUAL/M`, `LAMINATE/D`, `SIGN/M`, `scipy_special_expit/M` |
 | `RAVEL_APPEND/D` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/D`, `STITCH/M`, `TALLY/M`, `numpy_angle/M`, `numpy_sign/M` |

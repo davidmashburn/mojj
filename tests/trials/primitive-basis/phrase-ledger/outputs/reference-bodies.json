@@ -1,8 +1,8 @@
 {
   "counts": {
-    "reference_bodies": 57,
-    "distinct_body_leaves": 64,
-    "terminal_leaves": 44
+    "reference_bodies": 58,
+    "distinct_body_leaves": 65,
+    "terminal_leaves": 45
   },
   "definitions": [
     {
@@ -1331,6 +1331,24 @@
       ],
       "body_leaf_count": 1,
       "terminal_leaf_count": 1
+    },
+    {
+      "id": "SCIPY_INTEGRATE_TRAPEZOID/M",
+      "word": "scipy.integrate.trapezoid",
+      "valence": "M",
+      "body_index": 57,
+      "phrase": "numpy.trapezoid",
+      "forwards_axis": true,
+      "paired_bits": false,
+      "body_leaves": [
+        "NUMPY_TRAPEZOID/M"
+      ],
+      "reference_dependencies": [],
+      "terminal_leaves": [
+        "NUMPY_TRAPEZOID/M"
+      ],
+      "body_leaf_count": 1,
+      "terminal_leaf_count": 1
     }
   ],
   "terminals": [
@@ -1464,6 +1482,12 @@
       "id": "NUMPY_MULTIPLY/D",
       "used_by": [
         "numpy_square/M"
+      ]
+    },
+    {
+      "id": "NUMPY_TRAPEZOID/M",
+      "used_by": [
+        "SCIPY_INTEGRATE_TRAPEZOID/M"
       ]
     },
     {

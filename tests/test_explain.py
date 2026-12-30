@@ -185,6 +185,21 @@ class ExplainTest(unittest.TestCase):
         self.assertIn("  numpy.logical_not is equal bind 0\n", self.body("numpy.any"))
         self.assertEqual(self.body("numpy.any").count(" is "), 2)
 
+    def test_body_shares_trapezoid_and_forwards_the_selected_axis(self):
+        for axis in (None, "0", "_1", "_2"):
+            suffix = f" axis {axis}" if axis is not None else ""
+            expected = (
+                "Reference definitions for one argument\n"
+                "  scipy.integrate.trapezoid is numpy.trapezoid\n"
+                + (f"  Each reduction uses axis {axis}.\n" if axis is not None else "")
+                + "  No input was evaluated.\n"
+            )
+            for source in (f"scipy.integrate.trapezoid{suffix}",
+                           f"scipy.integrate.trapezoid{suffix} samples"):
+                self.assertEqual(self.body(source), expected, source)
+            self.assertEqual(self.body(f"x scipy.integrate.trapezoid{suffix} y"),
+                             "No reference body for this verb or outer call.\n")
+
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
         for phrase in ("take", "drop", "copy", "filter", "x # y", "x {. y", "x |. y",
                        "ravel", "numpy.all", "numpy.count_nonzero", "numpy.trapezoid",

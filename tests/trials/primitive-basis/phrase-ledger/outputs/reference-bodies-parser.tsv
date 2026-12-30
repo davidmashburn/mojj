@@ -957,3 +957,10 @@ N	reference:56:target	1	70	0	0	0	scipy.special.i0	0
 P	reference:56:body	1	1
 T	reference:56:body	1	70	1	0
 N	reference:56:body	1	70	0	0	0	numpy.i0	0
+R	57	M	scipy.integrate.trapezoid	1	0	numpy.trapezoid
+P	reference:57:target	1	1
+T	reference:57:target	1	99	1	0
+N	reference:57:target	1	99	0	0	0	scipy.integrate.trapezoid	0
+P	reference:57:body	1	1
+T	reference:57:body	1	98	1	0
+N	reference:57:body	1	98	0	0	0	numpy.trapezoid	0

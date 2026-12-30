@@ -8,8 +8,11 @@ from ._syntax import Kind, MAX_AST_DEPTH, NumberKind, Syntax, WordRole, parse
 
 
 def _forwards_axis(kind: Kind) -> Bool:
-    """Only reductions can pass an optional axis into a defining phrase."""
-    return kind in (Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION)
+    """Pass an optional axis to the reductions in a defining phrase."""
+    return kind in (
+        Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
+        Kind.SCIPY_INTEGRATE_TRAPEZOID,
+    )
 
 
 struct _Recipe(ImplicitlyCopyable):
@@ -199,6 +202,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("scipy.special.cbrt", "numpy.cbrt"))
     result.append(_Body("scipy.special.log1p", "numpy.log1p"))
     result.append(_Body("scipy.special.i0", "numpy.i0"))
+    result.append(_Body("scipy.integrate.trapezoid", "numpy.trapezoid"))
     return result^
 
 
@@ -540,6 +544,7 @@ def _definition_index(
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
         Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
+        Kind.SCIPY_INTEGRATE_TRAPEZOID,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):

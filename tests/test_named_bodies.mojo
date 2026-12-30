@@ -108,6 +108,45 @@ def scientific_aliases(y: jj.Noun) raises:
     named["scipy.special.i0"](y, jj.numpy_i0(y))
 
 
+def check_trapezoid_alias() raises:
+    alias_contract["scipy.integrate.trapezoid", "numpy.trapezoid"]()
+    alias_contract["scipy.integrate.trapezoid axis 0", "numpy.trapezoid"]()
+    alias_contract["scipy.integrate.trapezoid axis _1", "numpy.trapezoid"]()
+    var payload = bitcast[DType.float64](UInt64(0x7ff8000000001234))
+    for y in [
+        jj.Noun(List[Float64]([-0., 2., 4., -6., 8., 10.])).with_shape([2, 3]),
+        jj.Noun(List[Float64]([-0., -0., -0., -0.])).with_shape([2, 2]),
+        jj.Noun(List[Float64]([inf[DType.float64](), payload])).with_shape([2, 1]),
+        jj.Noun(List[Float64]()).with_shape([0, 3]),
+        jj.Noun(List[Float64]()).with_shape([2, 0]),
+    ]:
+        named["scipy.integrate.trapezoid"](y, jj.scipy_integrate_trapezoid(y))
+        named["scipy.integrate.trapezoid axis 0"](y, jj.scipy_integrate_trapezoid(y, 0))
+        named["scipy.integrate.trapezoid axis _1"](y, jj.scipy_integrate_trapezoid(y, -1))
+        named["scipy.integrate.trapezoid axis _2"](y, jj.scipy_integrate_trapezoid(y, -2))
+    error["scipy.integrate.trapezoid"](jj.Noun(1.), "axis out of range")
+    error["scipy.integrate.trapezoid axis 0"](jj.Noun(1.), "axis out of range")
+    error["scipy.integrate.trapezoid axis 2"](jj.Noun(List[Float64]([1., 2.])), "axis out of range")
+    for invalid in [jj.Noun(1), jj.Noun(False)]:
+        error["scipy.integrate.trapezoid axis 2"](invalid, "Float64")
+    error["scipy.integrate.trapezoid axis 2", True](jj.Noun(1),
+        "scipy_integrate_trapezoid axis 2 requires one argument")
+    var rank = jj.Noun(1.)
+    rank.rank = -1
+    var storage = jj.Noun(1.)
+    storage.float_values.append(2.)
+    var shape = jj.Noun(List[Float64]([1., 2.])).with_shape([1, 2])
+    shape._dimensions[1] = 3
+    for malformed in [rank^, storage^, shape^]:
+        # Input and layout errors precede an invalid selected axis.
+        error["scipy.integrate.trapezoid axis 2"](malformed, "malformed")
+    var high = jj.Noun(List[Float64]([1.])).with_shape(List[Int](length=65, fill=1))
+    error["scipy.integrate.trapezoid axis 65"](high, "at most 64 dimensions")
+    var large = jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1])
+    error["scipy.integrate.trapezoid axis 2"](large,
+        "numpy_trapezoid shape byte count overflows Int")
+
+
 def identity_words(y: jj.Noun) raises:
     named["plus", True](y, Plus.monad(y))
     named["numpy.real", True](y, jj.numpy_real(y))
@@ -524,6 +563,7 @@ def main() raises:
     alias_contract["scipy.special.cbrt", "numpy.cbrt"]()
     alias_contract["scipy.special.log1p", "numpy.log1p"]()
     alias_contract["scipy.special.i0", "numpy.i0"]()
+    check_trapezoid_alias()
     check_values()
     check_square()
     check_layout_limits()
