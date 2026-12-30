@@ -318,6 +318,13 @@ every Float64 encoding, including signed zeros and NaNs. For Int64 it
 checks that subtraction from zero fails exactly at the smallest integer.
 It also checks Bool promotion and the naming of the overflow error.
 
+[Absolute](Absolute.lean) checks the wrapping magnitude of every Int64.
+Move negative inputs one step toward zero, take ordinary magnitude and
+add the step back. This avoids the promotion of the smallest Int64 to
+Float64. On Bool the step is false and both additions are OR. For
+Float64 the proof checks that copying the sign of positive one clears
+only the sign, even for a signaling NaN.
+
 [SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
 all Int64 and Float64 bit patterns, both Booleans and lists of each type.
 Subtract twice the negative bit from the nonzero bit. Both zeros give
