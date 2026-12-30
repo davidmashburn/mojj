@@ -327,7 +327,13 @@ every Float64 encoding, including signed zeros and NaNs. For Int64 it
 checks that subtraction from zero fails exactly at the smallest integer.
 It also checks Bool promotion and the naming of the overflow error.
 
-[Absolute](Absolute.lean) checks the wrapping magnitude of every Int64.
+[GatherAbsolute](GatherAbsolute.lean) turns a negative bit into an index
+in `[1, -1]` and checks the index before multiplying. The resulting
+product equals wrapping magnitude for every Int64, including the smallest.
+Bool uses the identity and Float64 copies a positive sign. The pointwise
+proof assumes that the array shape is preserved.
+
+[Absolute](Absolute.lean) verifies a second way to compute the same magnitude.
 Move negative inputs one step toward zero, take ordinary magnitude and
 add the step back. This avoids the promotion of the smallest Int64 to
 Float64. On Bool the step is false and both additions are OR. For
