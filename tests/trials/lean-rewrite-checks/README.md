@@ -311,6 +311,13 @@ The model proves these laws for every encoding and lifts them to lists.
 It assumes a common shape and leaves dtype dispatch, native operations
 and exception flags to executable tests.
 
+[NegateCopysign](NegateCopysign.lean) builds ordinary Float64 negation
+from copying signs and subtracting a signed unit from zero. It assumes
+only the two exact outcomes of that subtraction. The proof checks
+every Float64 encoding, including signed zeros and NaNs. For Int64 it
+checks that subtraction from zero fails exactly at the smallest integer.
+It also checks Bool promotion and the naming of the overflow error.
+
 [SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
 all Int64 and Float64 bit patterns, both Booleans and lists of each type.
 Subtract twice the negative bit from the nonzero bit. Both zeros give
