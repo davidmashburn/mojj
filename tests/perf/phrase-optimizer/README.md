@@ -850,3 +850,44 @@ revision and save each invocation's stdout separately.
 pixi run mojo build --fp-mode contract=off -I src tests/perf/phrase-optimizer/join_bodies.mojo -o /tmp/join_bodies
 /tmp/join_bodies
 ```
+
+## Comparison masks and counting infinities
+
+The [driver](classifier_bodies.mojo) checks the written and optimized
+expressions against direct predicates, including signed zeros, signaling
+NaNs, integer limits and empty shapes. The [4,896 batches](classifier_bodies.csv.gz)
+compare A (`56a65a8`) with B (`d9dc838`) on a shared Apple M4 with contraction
+disabled. Each revision ran twice in order AB, BA. Each process times
+whole mutation cycles, including consuming and dropping the result.
+All samples reached 2 ms.
+
+| Expression | Optimized A / B | Written / optimized in B | Optimized / direct in B |
+| --- | ---: | ---: | ---: |
+| `equal bind _` | 43.32× | 33.96× | 1.01× |
+| `equal bind __` | 35.41× | 33.55× | 1.01× |
+| `equal bind 0` | 33.93× | 32.08× | 1.00× |
+| `unequal reflex` | 36.09× | 63.51× | 1.03× |
+| `numpy.isposinf or numpy.isneginf` | 34.12× | 252.83× | 1.00× |
+| `numpy.sum` of the previous expression | 53.73× | 308.45× | — |
+
+Pair nanoseconds per call by case, process pair and block. Take each
+case's median of 12 ratios, then the median across the 12 combinations
+of dtype and shape. The written column disables optimization recursively.
+The direct fold serves only as an untimed check.
+
+B was faster by the first measure in 69 of 72 cases. Scalar `unequal reflex`
+took about 38 ns in B and 30 ns in A across the three dtypes. Counting
+infinities in 16,384 Float64s took about 15 µs in B, a 50× improvement.
+Int64 and Bool can never be infinite. The same count on those arrays
+returns zero in about 27 ns without scanning their elements. Such results
+depend heavily on the dtype and shape.
+
+Build against each revision's source tree, using the same driver.
+Save each invocation's stdout separately, then prepend the revision and
+pair number to each data row.
+
+```sh
+pixi run mojo build --fp-mode contract=off -I src tests/perf/phrase-optimizer/classifier_bodies.mojo -o build/classifiers
+build/classifiers
+build/classifiers --fold
+```
