@@ -276,6 +276,10 @@ shows the registered phrase `numpy.isposinf or numpy.isneginf`. Each arm
 can use its name or its comparison. The fold plan also uses the registered
 spelling when an expanded phrase matches.
 
+Try `bin/mojj explain --recipe equal` to see how a pair of strict comparisons
+can implement equality. The shorter `less nor greater` fails on NaNs. Only
+the full phrase, which checks that both arguments are ordered, qualifies.
+
 The sign test `(less bind 0.0) of (1.0 bind numpy.copysign)` can use
 `numpy.signbit` for Float64. The name also accepts integers, but the
 written phrase needs floats. Even inside `numpy.sum`, the phrase still

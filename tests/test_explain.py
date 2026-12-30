@@ -380,6 +380,17 @@ class ExplainTest(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout, expected)
 
+    def test_equality_recipe_requires_both_ordered_arguments(self):
+        phrase = "(less nor greater) and (and bind ((less bind _) or (__ bind less)))"
+        expected = (f"equal can evaluate\n  {phrase}\n"
+                    "  Compare agreeing arguments with tolerance. A NaN is unequal even to itself.\n"
+                    "  No input was evaluated.\n")
+        for source in ("equal", phrase, f"x ({phrase}) y", "x equal y"):
+            result = subprocess.run([CLI, "explain", "--recipe", source],
+                                    text=True, capture_output=True, check=True, timeout=60)
+            self.assertEqual(result.stdout, expected, source)
+        self.assertIn("No checked phrases", self.recipes("less nor greater"))
+
     def test_join_recipes_require_two_arguments(self):
         for name, phrase, condition in (
             ("stitch", "append rank _1",

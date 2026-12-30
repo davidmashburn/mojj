@@ -21,6 +21,7 @@ EXAMPLES = (
     ("scientific-recipes", "negativeInfinity source", "numpy.isneginf"),
     ("scientific-recipes", "positiveInfinity source", "numpy.isposinf"),
     ("float-fields", "unordered source", "numpy.isnan"),
+    ("comparison-reflect", "source sameByOrder 1.0", "equal"),
     ("comparison-reflect", "(equal bind 0) source", "numpy.logical_not"),
     ("scientific-recipes", "(equal bind _) source", "numpy.isposinf"),
     ("scientific-recipes", "(equal bind __) source", "numpy.isneginf"),

@@ -83,6 +83,10 @@ struct _Body(ImplicitlyCopyable):
         self.call = call
 
 
+comptime _EQUAL = _Body(
+    "equal", "(less nor greater) and (and bind ((less bind _) or (__ bind less)))",
+    Kind.EQUAL, call=Kind.DYAD,
+)
 comptime _SIGN_BIT = _Body(
     "numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",
     integral_phrase=StringSlice("less bind 0"),
@@ -158,6 +162,7 @@ comptime _RECIPES = List[_Recipe]([
     _NEG_INF.recipe(),
     _IS_INF.recipe(),
     _SIGN_BIT.recipe(),
+    _EQUAL.recipe(),
 ])
 
 
@@ -175,10 +180,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("or", "nand bind (less bind 1)", Kind.OR, call=Kind.DYAD))
     result.append(_Body("nor", "(less bind 1) of or", Kind.DOUBLE, call=Kind.DYAD))
     result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
-    result.append(_Body(
-        "equal", "(less nor greater) and (and bind ((less bind _) or (__ bind less)))",
-        Kind.EQUAL, call=Kind.DYAD,
-    ))
+    result.append(_EQUAL)
     result.append(_Body("unequal", "(less bind 1) of equal", Kind.UNEQUAL, call=Kind.DYAD))
     result.append(_Body("less_equal", "less or equal", Kind.LESS_EQUAL, call=Kind.DYAD))
     result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
@@ -324,7 +326,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.RAVEL_APPEND, Kind.LAMINATE,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
-        Kind.EQUAL, Kind.UNEQUAL, Kind.OR,
+        Kind.EQUAL, Kind.UNEQUAL, Kind.OR, Kind.GREATER,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0

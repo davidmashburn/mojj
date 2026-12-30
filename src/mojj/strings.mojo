@@ -703,6 +703,15 @@ struct _Verb[
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 if _insertion_input(x, y):
                     return NumpyVerb[target].dyad(x, y)
+            elif target == Kind.EQUAL:
+                # The fork also checks each argument against both infinities.
+                # Preserve its evaluation order on bad storage or shapes.
+                try:
+                    _validate_owned(x)
+                    _validate_owned(y)
+                    return Equal.dyad(x, y)
+                except:
+                    pass
             elif target == Kind.TALLY:
                 comptime assert entry.word == "copy"
                 if _copy_input(x, y):

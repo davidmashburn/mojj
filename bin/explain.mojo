@@ -321,6 +321,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
             comptime index = reduction_index(scientific_name(String(entry.word)))
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 print("  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.")
+            elif target == Kind.EQUAL:
+                print("  Compare agreeing arguments with tolerance. A NaN is unequal even to itself.")
             elif target == Kind.STITCH:
                 print("  Append corresponding items for nonempty inputs with agreeing frames and representable rows.")
             elif target == Kind.LAMINATE:

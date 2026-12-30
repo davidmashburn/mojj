@@ -447,7 +447,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 38
+    comptime assert len(_RECIPES) == 39
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -745,7 +745,7 @@ def check_panels(nonfinite: jj.Noun) raises:
         check_panel_fallback[PREFIX_AREA](y)
 
 
-def check_join_lookup[phrase: StringLiteral, index: Int]() raises:
+def check_dyadic_lookup[phrase: StringLiteral, index: Int]() raises:
     comptime root = jj.Expr[phrase].ast.root
     comptime Optimized = _Verb[phrase, root]
     comptime Written = _Verb[phrase, root, False, False]
@@ -759,9 +759,49 @@ def check_join_lookup[phrase: StringLiteral, index: Int]() raises:
         assert_equal(Optimized.right_cell_rank(rank), Written.right_cell_rank(rank))
 
 
+def check_equality_recipe() raises:
+    comptime phrase = "(less nor greater) and (and bind ((less bind _) or (__ bind less)))"
+    check_dyadic_lookup[phrase, 38]()
+    # In particular, neither less nor greater holds on a NaN.
+    for other in [
+        "less nor greater",
+        "(less nor greater) and (or bind ((less bind _) or (__ bind less)))",
+        "(less nor greater) and (and bind ((less bind __) or (__ bind less)))",
+        "(less nor greater) and (and bind ((less bind _) and (__ bind less)))",
+        "(less nor less) and (and bind ((less bind _) or (__ bind less)))",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1, other)
+
+    var bits: List[UInt64] = [
+        0, 0x8000000000000000, 0x7ff0000000000000, 0xfff0000000000000,
+        0x7ff8000000000011, 0xfff0000000000022,
+    ]
+    var values = List[Float64]()
+    for raw in bits:
+        values.append(bitcast[DType.float64](raw))
+    values.append(1.0000000000000566)
+    values.append(1.0000000000000568)
+    var matrix = jj.Noun(values).with_shape([2, 4])
+    var prefix = jj.Noun(List[Bool]([False, True]))
+    for y in [matrix.copy(), prefix.copy(), jj.Noun(1.), jj.Noun(Int.MAX)]:
+        compare_dyad[phrase](matrix, y)
+        compare_dyad[phrase](y, matrix)
+    compare_dyad["(" + phrase + ") rank 1"](matrix, matrix)
+    compare_dyad[phrase](prefix, jj.Noun(List[Int]()).with_shape([2, 0, 3]))
+    var triple = jj.Noun(List[Int]([1, 2, 3]))
+    compare_error[phrase, True](prefix, triple)
+    compare_error[phrase, True](triple, prefix)
+    var env = Session()
+    env.assign("x", matrix.copy())
+    env.assign("y", prefix.copy())
+    compare_session["x (" + phrase + ") y"](env)
+
+
 def check_join_recipes() raises:
-    check_join_lookup["append rank _1", 30]()
-    check_join_lookup["append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)", 31]()
+    check_dyadic_lookup["append rank _1", 30]()
+    check_dyadic_lookup["append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)", 31]()
     for other in [
         "append rank 1", "append rank _2", "append rank _1 0", "append rank _1 _1 0",
         "plus rank _1", "append bind laminate", "append bind (((1 bind append) of shape) reshape ravel)",
@@ -1102,6 +1142,7 @@ def main() raises:
     check_maximum()
     check_insertion()
     check_join_recipes()
+    check_equality_recipe()
     check_lookup()
     check_mask_expansions()
     check_pattern_reuse()
