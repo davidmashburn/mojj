@@ -285,6 +285,14 @@ of pairs and preserves the first conversion error. It assumes the same
 pairing and conversion on both sides. The [Mojo tests](../../test_dyadic_bodies.mojo)
 exercise those boundaries, including invalid inputs paired with empty arrays.
 
+[SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
+all Int64 and Float64 bit patterns, both Booleans and lists of each type.
+Subtract twice the negative bit from the nonzero bit. Both zeros give
+positive zero and every NaN gives positive one. The proof assumes the
+typed zero from an empty head and models conversion and addition only
+for the three possible results. It excludes floating-point exception flags.
+Examples distinguish this operation from `times` and `numpy.sign`.
+
 [Selection](Selection.lean) checks two-entry lookups for `numpy.sign`
 and `numpy.angle`. It compares the masked selection formulas with
 ordered comparisons and branches on independently decoded IEEE fields.
