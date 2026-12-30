@@ -302,6 +302,15 @@ The model rejects reversed operands, gated code and unknown nodes. It
 assumes the parser supplies the modeled tree and leaves storage, axes,
 exception flags and the actual matcher to executable tests.
 
+[TypedNegation](TypedNegation.lean) checks two ways to negate a number.
+Int64 multiplication by negative one wraps just like subtraction from
+zero, even at the smallest Int64. Flipping the Float64 sign preserves
+every magnitude bit, including NaN payloads. To read the sign, compare
+integers and bits with zero. For floats, copy the sign onto one first.
+The model proves these laws for every encoding and lifts them to lists.
+It assumes a common shape and leaves dtype dispatch, native operations
+and exception flags to executable tests.
+
 [SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
 all Int64 and Float64 bit patterns, both Booleans and lists of each type.
 Subtract twice the negative bit from the nonzero bit. Both zeros give
