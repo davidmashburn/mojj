@@ -558,6 +558,11 @@ Run it with
 
 | Written phrase | Native word | One-argument domain |
 | --- | --- | --- |
+| `unequal reflex` | `numpy.isnan` | Bool, Int64, Float64 |
+| `equal bind 0` | `numpy.logical_not` | Bool, Int64, Float64 |
+| `equal bind _` | `numpy.isposinf` | Bool, Int64, Float64 |
+| `equal bind __` | `numpy.isneginf` | Bool, Int64, Float64 |
+| `numpy.isposinf or numpy.isneginf` | `numpy.isinf` | Bool, Int64, Float64 |
 | `numpy.isinf nor numpy.isnan` | `numpy.isfinite` | Bool, Int64, Float64 |
 | `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
@@ -717,13 +722,24 @@ the original rank, description and meaning at the other valence.
 [CLI inspection](CLI.md#find-a-checked-implementation) shows the applicable
 domain without running the expression.
 
+A comparison may accept an input that a named classifier rejects.
+For example, an empty Float64 array can have a stride that fits the Bool
+result but overflows when measured in Float64 bytes. In that case
+`equal bind _` keeps its written evaluation. So does
+`numpy.any of (equal bind _)`, even though the compiler can ordinarily
+combine the two steps and skip the mask. With two arguments
+`unequal reflex` still swaps the inputs.
+
 The [classifier and sigmoid examples](../tests/trials/primitive-basis/scientific-recipes.mojj)
 and [standard deviation examples](../tests/trials/primitive-basis/shared-scalars.mojj)
 check spellings and displayed results. Because the optimizer can recognize
 both sides, [native comparisons](../tests/test_recipes.mojo) also execute
 the written tree with `optimize=False` to check dtype, shape, atom bits and
 errors. A [Lean model](../tests/trials/lean-rewrite-checks/FloatPredicates.lean)
-checks the three classification identities across all binary64 bit patterns.
+checks the finite and signed infinity identities across all binary64 bit patterns.
+The [comparison](../tests/trials/lean-rewrite-checks/ComparisonBodies.lean)
+and [infinity](../tests/trials/lean-rewrite-checks/InfinityLaw.lean)
+models cover the corresponding equality tests.
 It assumes the encoding and Boolean operations. The matcher, array traversal
 and implementation of `exp` remain outside the proof.
 

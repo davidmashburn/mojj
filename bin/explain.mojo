@@ -281,6 +281,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
     var matched = -1 if call == Kind.DYAD else _recipe_index(syntax, root)
     if matched < 0 and call != Kind.MONAD:
         matched = _recipe_index(syntax, root, Kind.DYAD)
+    # One native word may implement several distinct phrases.
+    var found = False
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime target = entry.target_kind()
@@ -342,8 +344,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
             else:
                 print("  One Bool, Int64 or Float64 argument.")
             print("  No input was evaluated.")
-            return True
-    return False
+            found = True
+    return found
 
 
 def visit_recipes(syntax: Syntax, index: Int, call: Kind, mut seen: List[Bool]) -> Int:

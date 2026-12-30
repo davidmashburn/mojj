@@ -22,14 +22,20 @@ def check[word: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) raises
 
 def observe(y: jj.Noun) raises:
     for raised in [Int32(0), Int32(1)]:
-        check["unequal reflex", False](y, raised)
-        check["equal bind 0", False](y, raised)
-        check["equal bind _", False](y, raised)
-        check["equal bind __", False](y, raised)
         check["_ bind equal", False](y, raised)
         check["__ bind equal", False](y, raised)
         comptime for mode in range(2):
             comptime optimize = Bool(mode)
+            check["unequal reflex", optimize](y, raised)
+            check["numpy.any of (unequal reflex)", optimize](y, raised)
+            check["equal bind 0", optimize](y, raised)
+            check["numpy.any of (equal bind 0)", optimize](y, raised)
+            check["equal bind _", optimize](y, raised)
+            check["numpy.any of (equal bind _)", optimize](y, raised)
+            check["equal bind __", optimize](y, raised)
+            check["numpy.any of (equal bind __)", optimize](y, raised)
+            check["numpy.isposinf or numpy.isneginf", optimize](y, raised)
+            check["numpy.any of (numpy.isposinf or numpy.isneginf)", optimize](y, raised)
             check["numpy.isnan", optimize](y, raised)
             check["numpy.logical_not", optimize](y, raised)
             check["numpy.isposinf", optimize](y, raised)

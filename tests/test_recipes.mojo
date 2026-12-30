@@ -41,6 +41,49 @@ def classifiers(y: jj.Noun) raises:
     compare["numpy.isinf and (numpy.logical_not of numpy.signbit)"](y)
 
 
+def compare_masks(y: jj.Noun) raises:
+    # The comparison input may lie outside the named classifier's domain.
+    # Its Bool result can still be a legal input to the reduction.
+    compare["unequal reflex"](y)
+    compare["numpy.any of (unequal reflex)"](y)
+    compare["equal bind 0"](y)
+    compare["numpy.any of (equal bind 0)"](y)
+    compare["equal bind _"](y)
+    compare["numpy.any of (equal bind _)"](y)
+    compare["equal bind __"](y)
+    compare["numpy.any of (equal bind __)"](y)
+    compare["numpy.sum of (equal bind 0)"](y)
+    compare["numpy.all of (unequal reflex)"](y)
+
+
+def check_mask_recipes(data: jj.Noun) raises:
+    for y in [
+        data.copy(), data.with_shape([2, 7]), jj.Noun(-0.), jj.Noun(Int.MAX), jj.Noun(False),
+        jj.Noun(List[Int]([Int.MIN, 0, Int.MAX])), jj.Noun(List[Bool]([True, False])),
+        jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+    ]:
+        compare_masks(y)
+        compare["numpy.isposinf or numpy.isneginf"](y)
+        compare["numpy.sum of (numpy.isposinf or numpy.isneginf)"](y)
+        compare["numpy.count_nonzero axis _1 of (equal bind _)"](y)
+        compare["numpy.all axis 0 of (equal bind __)"](y)
+        compare_error["numpy.any axis 3 of (equal bind 0)", False](y, y)
+    var foreign = jj.Noun(7)
+    foreign.float_values.append(2.)
+    var wide = jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1])
+    for y in [foreign^, wide^]:
+        compare_masks(y)
+        compare_error["numpy.isposinf or numpy.isneginf", False](y, y)
+        compare_error["numpy.sum of (numpy.isposinf or numpy.isneginf)", False](y, y)
+    # The original rank and swapped dyad belong to the phrase.
+    same(jj.Expr["tally atop (equal bind _)"].monad(data), jj.Noun(data.length()))
+    compare_dyad["unequal reflex"](data, jj.Noun(0.))
+    var env = Session()
+    env.assign("data", data.copy())
+    compare_session["numpy.any (equal bind _) data"](env)
+    compare_session["numpy.count_nonzero (unequal reflex) data"](env)
+
+
 def check_entry[phrase: StringLiteral, i: Int]():
     comptime root = jj.Expr[phrase].ast.root
     comptime assert _RECIPES[i].phrase == phrase
@@ -263,7 +306,7 @@ def check_pattern_reuse() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 32
+    comptime assert len(_RECIPES) == 37
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -301,6 +344,13 @@ def check_lookup():
     check_entry["(0 bind gather) of (_1 bind take)", 27]()
     check_entry[SOFTPLUS, 28]()
     check_entry["numpy.multiply reflex", 29]()
+    check_entry["unequal reflex", 32]()
+    check_entry["equal bind 0", 33]()
+    check_entry["equal bind _", 34]()
+    check_entry["equal bind __", 35]()
+    check_entry["numpy.isposinf or numpy.isneginf", 36]()
+    comptime mask = parse("numpy.sum of (equal bind 0)")
+    comptime assert _composed_truth_kind(mask, mask.root).value() == _Truth.COUNT
     comptime product = jj.Expr["numpy.multiply reflex"].ast
     comptime assert _recipe_index(product, product.root, Kind.DYAD) == -1
     check_call["(0 bind gather) (1 bind take) samples", 26]()
@@ -347,6 +397,8 @@ def check_lookup():
         "numpy.logical_not atop (numpy.any of numpy.logical_not)",
         "numpy.logical_not of (numpy.any atop numpy.logical_not)",
         "numpy.logical_not of (numpy.any rank 1) of numpy.logical_not",
+        "equal bind 0.0", "equal bind _0.0", "_ bind equal", "equal bind _ __",
+        "numpy.isposinf or numpy.isnan", "equal reflex",
         "numpy.isnan nor numpy.isinf",
         "numpy.isinf or numpy.isnan",
         "numpy.isinf and numpy.isnan",
@@ -919,6 +971,7 @@ def main() raises:
     values.extend([-710., -1., 1., 710.])
     var data = jj.Noun(values^)
     check_predicate_bodies(data)
+    check_mask_recipes(data)
     check_integer_recipes()
     check_softplus(data)
     check_flip_all(data)

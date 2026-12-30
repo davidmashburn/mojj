@@ -287,12 +287,13 @@ where the comparison applies.
 
 ## Scientific recipes and maximum
 
-[scientific-recipes.mojj](scientific-recipes.mojj) compares four
-monadic recipes in [the recipe table](../../../src/mojj/_recipes.mojo) with
-`numpy.isfinite`, `numpy.isneginf`, `numpy.isposinf` and `scipy.special.expit`.
-The first three classify real and Boolean nouns. The trial also checks
-the signed tests against `equal bind _` and `equal bind __`, and combines
-the two comparisons with `or` to recover `numpy.isinf`. The sigmoid
+[scientific-recipes.mojj](scientific-recipes.mojj) checks finite and
+infinite values on real and Boolean nouns. The [compiler](../../../src/mojj/_recipes.mojo)
+recognizes two ways to test for each signed infinity. Compare with
+`equal bind _` or `equal bind __`, or combine `numpy.isinf` with a sign test.
+Combining the two signed tests with `or` recovers `numpy.isinf`.
+[Float fields](float-fields.mojj) and [reflected comparisons](comparison-reflect.mojj)
+cover `unequal reflex` and `equal bind 0`. The sigmoid
 shortcut requires Float64 input. Other dtypes retain the original
 composition and its validation behavior. These
 monadic recipes make no claim about dyadic meanings or fork ranks.

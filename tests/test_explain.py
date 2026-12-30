@@ -226,6 +226,9 @@ class ExplainTest(unittest.TestCase):
 
     def test_recipe_lookup_in_both_directions(self):
         for name, phrase, domain in [
+            ("numpy.isnan", "unequal reflex", "One Bool, Int64 or Float64 argument."),
+            ("numpy.logical_not", "equal bind 0", "One Bool, Int64 or Float64 argument."),
+            ("numpy.isinf", "numpy.isposinf or numpy.isneginf", "One Bool, Int64 or Float64 argument."),
             ("numpy.isfinite", "numpy.isinf nor numpy.isnan", "One Bool, Int64 or Float64 argument."),
             ("numpy.sum", "(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)",
              "Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64."),
@@ -367,6 +370,28 @@ class ExplainTest(unittest.TestCase):
         for other in [phrase.replace("prefix", "suffix"), phrase.replace("less_equal", "less")]:
             self.assertEqual(self.recipes(f"x ({other}) y"),
                              "No checked phrases found in compositions or calls.\n")
+
+    def test_signed_infinity_comparisons(self):
+        for literal, name in [("_", "numpy.isposinf"), ("__", "numpy.isneginf")]:
+            phrase = f"equal bind {literal}"
+            expected = (
+                f"{name} can evaluate\n  {phrase}\n"
+                "  One Bool, Int64 or Float64 argument.\n"
+                "  No input was evaluated.\n"
+            )
+            self.assertEqual(self.recipes(f"({phrase}) samples"), expected)
+            sign = "numpy.signbit" if literal == "__" else "(numpy.logical_not of numpy.signbit)"
+            other = expected.replace(phrase, f"numpy.isinf and {sign}")
+            for source in (name, f"{name} samples"):
+                result = subprocess.run(
+                    [CLI, "explain", "--recipe", source],
+                    text=True, capture_output=True, check=True, timeout=60,
+                )
+                self.assertEqual(result.stdout, other + expected)
+            self.assertIn(f"Recognize `{phrase}` as `{name}`.", self.folds(f"numpy.any of ({phrase})"))
+        for other in ["equal bind 0.0", "equal bind _0.0", "_ bind equal",
+                      "equal bind _ __", "x (unequal reflex) y", "numpy.isposinf or numpy.isnan"]:
+            self.assertEqual(self.recipes(other), "No checked phrases found in compositions or calls.\n")
 
     def test_recipe_lookup_for_flat_take(self):
         phrase = "right gather (ravel of left)"

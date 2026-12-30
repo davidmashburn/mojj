@@ -393,6 +393,17 @@ struct _Verb[
         return Self._finish_fold(Noun(total))
 
     @staticmethod
+    def _can_classify(y: Noun) -> Bool:
+        # A bound comparison or self-comparison can produce a valid mask
+        # even when a NumPy classifier would reject the original storage.
+        comptime if Self.current.kind in (Kind.BIND_RIGHT, Kind.REFLEX):
+            try:
+                _validate_predicate_input(y)
+            except:
+                return False
+        return True
+
+    @staticmethod
     def monad(y: Noun) raises -> Noun:
         comptime n = Self.current
         comptime ast = Self.ast
@@ -466,6 +477,8 @@ struct _Verb[
             comptime entry = _RECIPES[Self.recipe]
             comptime predicate = _recipe_predicate(Self.recipe)
             comptime if predicate >= 0:
+                if not Self._can_classify(y):
+                    return Self._generic_monad(y)
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
             elif entry.target_kind() == Kind.NUMPY_MAX:
                 # Bool fails at negation, before the Float64 reduction.
@@ -596,6 +609,8 @@ struct _Verb[
                                  if Self.B.recipe >= 0 else Self.B.predicate)
             comptime predicate = PREDICATES[producer].classifier
             comptime consumer = Self.A
+            if not Self.B._can_classify(y):
+                return Self._generic_monad(y)
             comptime if consumer.has_axis:
                 comptime if consumer.current.kind == Kind.NUMPY_SUM:
                     if not _can_count_mask_axis(y):

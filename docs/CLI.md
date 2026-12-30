@@ -262,9 +262,13 @@ Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE
 describes a substitution for a particular call. It leaves the phrase's
 printed form, rank and meaning with the other argument count intact.
 
-For [ten scientific words and `reverse`](PRIMITIVE-BASIS.md#named-reference-bodies),
-`--recipe` also shows the body executed by `Expr[..., optimize=False]`.
-For example, try `bin/mojj explain --recipe 'numpy.ptp axis _1'`. Both
+A native word can implement several phrases. Try
+`bin/mojj explain --recipe numpy.isposinf` to see both the sign test and
+`equal bind _`. Asking about the written comparison returns just its match.
+Use `--body` to see the [reference definition](PRIMITIVE-BASIS.md#named-reference-bodies)
+that `Expr[..., optimize=False]` executes.
+
+For example, try `bin/mojj explain --body 'numpy.ptp axis _1'`. Both
 reductions in the body receive the last axis. The name keeps its own
 argument rules and rank. In particular, replacing `numpy.isfinite` with
 its fork inside `atop` can change the result shape.
@@ -339,7 +343,7 @@ needed, such as a strided column traversal.
 
 Try replacing `numpy.sum` with `numpy.any` or `numpy.all`. The inspector
 shows which answer lets the scan stop early and what an empty row gives.
-Use `--recipe` on the classifier alone to inspect its definition. Use
+Use `--body` on the classifier alone to inspect its definition. Use
 `--folds` on the composition to see how the two steps can run together.
 Neither command evaluates the input.
 

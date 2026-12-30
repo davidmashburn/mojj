@@ -55,6 +55,9 @@ struct _Body(ImplicitlyCopyable):
     var ordinary: Optional[Kind]
     var call: Kind
 
+    def recipe(self) -> _Recipe:
+        return _Recipe(self.call, self.word, self.phrase)
+
     def paired_bits(self) -> Bool:
         return (self.call == Kind.DYAD and self.ordinary
                 and self.ordinary.value() in (Kind.AND, Kind.SQUARE, Kind.OR, Kind.DOUBLE))
@@ -69,6 +72,11 @@ struct _Body(ImplicitlyCopyable):
         self.call = call
 
 
+comptime _IS_NAN = _Body("numpy.isnan", "unequal reflex")
+comptime _IS_ZERO = _Body("numpy.logical_not", "equal bind 0")
+comptime _POS_INF = _Body("numpy.isposinf", "equal bind _")
+comptime _NEG_INF = _Body("numpy.isneginf", "equal bind __")
+comptime _IS_INF = _Body("numpy.isinf", "numpy.isposinf or numpy.isneginf")
 comptime _HEAD = _Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD)
 comptime _TAIL = _Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL)
 comptime _FLIP_ALL = _Body("numpy.flip", "shape reshape (reverse of ravel)")
@@ -107,7 +115,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.DYAD, "numpy.take", "right gather (ravel of left)"),
     _Recipe(Kind.DYAD, "copy",
             "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"),
-    _Recipe(_FLIP_ALL.call, _FLIP_ALL.word, _FLIP_ALL.phrase),
+    _FLIP_ALL.recipe(),
     _Recipe(Kind.MONAD, "numpy.sum",
             "(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)"),
     _Recipe(Kind.MONAD, "numpy.prod",
@@ -119,15 +127,20 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.deg2rad", "times bind 0.017453292519943295", definition=True),
     _Recipe(Kind.MONAD, "numpy.rad2deg", "times bind 57.29577951308232", definition=True),
     _Recipe(Kind.MONAD, "ravel", "ravel of laminate"),
-    _Recipe(Kind.MONAD, _LEADING_REVERSE.word, _LEADING_REVERSE.phrase),
+    _LEADING_REVERSE.recipe(),
     _Recipe(Kind.MONAD, "numpy.nanmax", "numpy.negative of numpy.nanmin of numpy.negative", definition=True),
     _Recipe(Kind.MONAD, "numpy.ptp", "numpy.max minus numpy.min", definition=True),
-    _Recipe(Kind.MONAD, _HEAD.word, _HEAD.phrase),
-    _Recipe(Kind.MONAD, _TAIL.word, _TAIL.phrase),
+    _HEAD.recipe(),
+    _TAIL.recipe(),
     _Recipe(Kind.MONAD, "scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative", definition=True),
     _Recipe(Kind.MONAD, "numpy.square", "numpy.multiply reflex", definition=True),
-    _Recipe(_JOIN_ROWS.call, _JOIN_ROWS.word, _JOIN_ROWS.phrase),
-    _Recipe(_STACK.call, _STACK.word, _STACK.phrase),
+    _JOIN_ROWS.recipe(),
+    _STACK.recipe(),
+    _IS_NAN.recipe(),
+    _IS_ZERO.recipe(),
+    _POS_INF.recipe(),
+    _NEG_INF.recipe(),
+    _IS_INF.recipe(),
 ])
 
 
@@ -148,11 +161,11 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("less_equal", "less or equal", Kind.LESS_EQUAL, call=Kind.DYAD))
     result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
     result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
-    result.append(_Body("numpy.isnan", "unequal reflex"))
-    result.append(_Body("numpy.logical_not", "equal bind 0"))
-    result.append(_Body("numpy.isposinf", "equal bind _"))
-    result.append(_Body("numpy.isneginf", "equal bind __"))
-    result.append(_Body("numpy.isinf", "numpy.isposinf or numpy.isneginf"))
+    result.append(_IS_NAN)
+    result.append(_IS_ZERO)
+    result.append(_POS_INF)
+    result.append(_NEG_INF)
+    result.append(_IS_INF)
     result.append(_Body("numpy.reciprocal", "divide"))
     for entry in recipes:
         if entry.definition:
@@ -273,6 +286,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.RAVEL_APPEND, Kind.LAMINATE,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
+        Kind.EQUAL, Kind.UNEQUAL, Kind.OR,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0
