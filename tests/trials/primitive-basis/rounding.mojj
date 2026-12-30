@@ -1,4 +1,7 @@
-# All four replacements use finite Float64 nouns only.
+ceilByFloor is negate of numpy.floor of negate
+truncByFloor is (numpy.floor of numpy.absolute) numpy.copysign right
+
+# The four remainder formulas need finite Float64 nouns.
 fraction is numpy.fmod bind 1.0
 whole is right minus fraction
 negativeFraction is (less bind 0.0) of fraction
@@ -23,11 +26,13 @@ _4.0 _4.0 _4.0 _3.0 _2.0 _1.0 _1.0 _1.0 _0.0 0.0 0.0 0.0 0.0 1.0 2.0 3.0 3.0 3.0
 
 source is ordinary
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 _3.0 _3.0 _3.0 _2.0 _1.0 _0.0 _0.0 _0.0 _0.0 0.0 1.0 1.0 1.0 2.0 3.0 4.0 4.0 4.0
 
 source is ordinary
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 _3.0 _3.0 _3.0 _2.0 _1.0 _0.0 _0.0 _0.0 _0.0 0.0 0.0 0.0 0.0 1.0 2.0 3.0 3.0 3.0
 
@@ -49,10 +54,12 @@ numpy.floor source
 
 source is signedBoundaries
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 
 source is signedBoundaries
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 
 source is signedBoundaries
@@ -74,10 +81,12 @@ numpy.floor source
 
 source is limits
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 
 source is limits
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 
 source is limits
@@ -92,11 +101,13 @@ _0.0
 
 source is _0.0
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 _0.0
 
 source is _0.0
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 _0.0
 
@@ -112,11 +123,13 @@ numpy.floor source
 
 source is 0.0
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 0.0
 
 source is 0.0
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 0.0
 
@@ -132,10 +145,12 @@ numpy.floor source
 
 source is 3 6 reshape ordinary
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 
 source is 3 6 reshape ordinary
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 
 source is 3 6 reshape ordinary
@@ -148,10 +163,12 @@ numpy.floor source
 
 source is 2 3 6 reshape signedBoundaries
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 
 source is 2 3 6 reshape signedBoundaries
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 
 source is 2 3 6 reshape signedBoundaries
@@ -165,10 +182,12 @@ numpy.floor source
 
 source is 0 3 reshape 0.0
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 
 source is 0 3 reshape 0.0
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 
 source is 0 3 reshape 0.0
@@ -181,12 +200,36 @@ numpy.floor source
 
 source is 2 0 3 reshape 0.0
 ceilByRemainder source
+ceilByFloor source
 numpy.ceil source
 
 source is 2 0 3 reshape 0.0
 truncByRemainder source
+truncByFloor source
 numpy.trunc source
 
 source is 2 0 3 reshape 0.0
 rintByRemainder source
 numpy.rint source
+
+# The floor formulas also work at infinity.
+source is __ _0.0 0.0 _
+ceilByFloor source
+numpy.ceil source
+source
+
+source is __ _0.0 0.0 _
+truncByFloor source
+numpy.trunc source
+source
+
+# Rounding leaves integral data alone, including the most negative Int64.
+source is _9223372036854775808 _1 0 1 9223372036854775807
+right source
+numpy.ceil source
+numpy.trunc source
+
+source is 2 2 reshape 0 1 1 0
+right source
+numpy.ceil source
+numpy.trunc source

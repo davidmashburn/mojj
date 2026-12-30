@@ -1,6 +1,28 @@
 signedUnit is 1.0 bind numpy.copysign
 oppositeUnit is (0 bind minus) of signedUnit
 changeSign is right numpy.copysign oppositeUnit
+step is less bind 0
+towardZero is right numpy.add step
+wrappedMagnitude is (abs of towardZero) numpy.add step
+
+source is _9223372036854775808 _9223372036854775807 _1 0 1 9223372036854775807
+wrappedMagnitude source
+numpy.absolute source
+_9223372036854775808 9223372036854775807 1 0 1 9223372036854775807
+
+source is 2 2 reshape 0 1 1 0
+wrappedMagnitude source
+numpy.absolute source
+source
+
+source is 0 3 reshape 2
+wrappedMagnitude source
+numpy.absolute source
+
+source is 2 3 reshape __ _2.0 _0.0 0.0 3.0 _
+(numpy.copysign bind 1.0) source
+numpy.absolute source
+2 3 reshape _ 2.0 0.0 0.0 3.0 _
 
 source is 2 2 reshape _2.0 _0.0 0.0 3.0
 identity source

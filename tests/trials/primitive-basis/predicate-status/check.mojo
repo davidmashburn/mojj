@@ -45,6 +45,8 @@ def observe(y: jj.Noun) raises:
                 check["negate", optimize](y, raised)
                 check["right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))", optimize](y, raised)
                 check["numpy.negative", optimize](y, raised)
+                check["numpy.absolute", optimize](y, raised)
+                check["numpy.copysign bind 1.0", optimize](y, raised)
                 check["(less bind 0.0) of (1.0 bind numpy.copysign)", optimize](y, raised)
                 check["numpy.sum of ((less bind 0.0) of (1.0 bind numpy.copysign))", optimize](y, raised)
             check["numpy.isnan", optimize](y, raised)

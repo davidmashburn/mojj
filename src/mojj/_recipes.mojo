@@ -190,6 +190,15 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     ))
     result.append(_Body("numpy.reciprocal", "divide"))
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
+    result.append(_Body(
+        "numpy.absolute", "numpy.copysign bind 1.0",
+        integral_phrase=StringSlice("(abs of (right numpy.add (less bind 0))) numpy.add (less bind 0)"),
+    ))
+    result.append(_Body("numpy.ceil", "negate of numpy.floor of negate", integral_phrase=StringSlice("right")))
+    result.append(_Body(
+        "numpy.trunc", "(numpy.floor of numpy.absolute) numpy.copysign right",
+        integral_phrase=StringSlice("right"),
+    ))
     result.append(_SIGN_BIT)
     for entry in recipes:
         if entry.definition:

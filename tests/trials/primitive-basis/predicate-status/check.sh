@@ -11,8 +11,10 @@ case $(uname) in
        lib="$work/flags.so" ;;
 esac
 check() {
-    mojo build "$@" -I src -Xlinker "$lib" "$here/check.mojo" -o "$work/check"
-    "$work/check"
+    for probe in check rounding; do
+        mojo build "$@" -I src -Xlinker "$lib" "$here/$probe.mojo" -o "$work/$probe"
+        "$work/$probe"
+    done
 }
 check
 check --fp-mode contract=off

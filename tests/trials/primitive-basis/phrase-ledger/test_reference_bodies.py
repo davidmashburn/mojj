@@ -29,6 +29,7 @@ class ReferenceBodies(unittest.TestCase):
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
+            "numpy.absolute", "numpy.ceil", "numpy.trunc",
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "scipy.integrate.trapezoid",
@@ -57,8 +58,8 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 62)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 45)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 65)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 48)
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -91,7 +92,20 @@ class ReferenceBodies(unittest.TestCase):
         ])
         self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
         self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
-                         {"numpy.negative", "numpy.signbit", "negate"})
+                         {"numpy.negative", "numpy.signbit", "negate",
+                          "numpy.absolute", "numpy.ceil", "numpy.trunc"})
+
+    def test_rounding_expands_its_typed_helpers(self):
+        absolute = self.monads["numpy.absolute"]
+        self.assertEqual(absolute["integral_phrase"],
+                         "(abs of (right numpy.add (less bind 0))) numpy.add (less bind 0)")
+        self.assertEqual(absolute["terminal_leaves"], absolute["body_leaves"])
+        for word, helper in (("numpy.ceil", "negate"), ("numpy.trunc", "numpy.absolute")):
+            row = self.monads[word]
+            self.assertEqual(row["integral_phrase"], "right")
+            self.assertEqual(row["reference_dependencies"], [self.monads[helper]["id"]])
+            self.assertEqual(set(row["terminal_leaves"]),
+                             set(self.monads[helper]["terminal_leaves"]) | {"numpy_floor/M"})
         report = references.markdown(self.data)
         self.assertIn("`negate` for Float64<br>`numpy.multiply bind _1` for other accepted inputs", report)
         self.assertIn("includes leaves from both alternatives", report)

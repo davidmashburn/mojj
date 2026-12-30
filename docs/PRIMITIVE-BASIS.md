@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives fifty-one monads and
+The [body table](../src/mojj/_recipes.mojo) gives fifty-four monads and
 eleven dyads a reference phrase. Twelve monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
@@ -358,13 +358,16 @@ phrase also accepts Bool and has whole-noun rank. This matters inside
 Float64. This definition also runs inside the reference for
 `scipy.special.expit`.
 
-Two NumPy names use [different phrases for different input types](../tests/trials/primitive-basis/shared-scalars.mojj).
+Five NumPy names use [different phrases for different input types](../tests/trials/primitive-basis/shared-scalars.mojj).
 The name checks its input first, then selects one phrase for the whole array.
 
 | Word | Float64 | Int64 | Bool |
 | --- | --- | --- | --- |
 | `numpy.negative` | `negate` | `numpy.multiply bind _1` | rejected |
 | `numpy.signbit` | `(less bind 0.0) of (1.0 bind numpy.copysign)` | `less bind 0` | `less bind 0` |
+| `numpy.absolute` | `numpy.copysign bind 1.0` | `wrappedMagnitude` | `wrappedMagnitude` |
+| `numpy.ceil` | `negate of numpy.floor of negate` | `right` | `right` |
+| `numpy.trunc` | `(numpy.floor of numpy.absolute) numpy.copysign right` | `right` | `right` |
 
 Why two ways to negate? The smallest Int64 has no positive counterpart.
 Ordinary `negate` reports overflow there, while NumPy multiplication
@@ -375,6 +378,25 @@ To read a float's sign, copy it onto one. The result is either negative
 one or positive one, even for zeros and NaNs. Comparing that number with
 zero finds the sign without comparing a NaN. [Lean checks both definitions](../tests/trials/lean-rewrite-checks/TypedNegation.lean)
 for every bit pattern in the model.
+
+Ordinary `abs` promotes the smallest Int64 to Float64. To keep the
+[wrapping integer result](../tests/trials/lean-rewrite-checks/Absolute.lean),
+move every negative input one step toward zero before taking its magnitude.
+Add that step back afterward. Only the smallest Int64 wraps. On Booleans
+the step is always false and adding it leaves the input unchanged.
+
+```mojj
+step is less bind 0
+towardZero is right numpy.add step
+wrappedMagnitude is (abs of towardZero) numpy.add step
+```
+
+For floats, copy the positive sign of one to get the magnitude.
+[Rounding toward zero](../tests/trials/primitive-basis/rounding.mojj)
+then means rounding that magnitude down and restoring the original sign.
+Ceiling rounds down on the opposite side of zero.
+[The rounding proof](../tests/trials/lean-rewrite-checks/RoundingIdentities.lean)
+spells out the behavior required of floor, including the NaN payload rule.
 
 Three [SciPy names](../tests/trials/primitive-basis/aliases.mojj) have
 direct NumPy definitions. `scipy.special.cbrt`, `scipy.special.log1p`

@@ -16,6 +16,11 @@ NEGATE_LINES = (
     "  negate is right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign)) for Float64\n"
     "  negate is 0 bind minus for other accepted inputs\n"
 )
+ABSOLUTE_LINES = (
+    "  numpy.absolute is numpy.copysign bind 1.0 for Float64\n"
+    "  numpy.absolute is (abs of (right numpy.add (less bind 0))) numpy.add (less bind 0)"
+    " for other accepted inputs\n"
+)
 NUMPY_NEGATIVE_LINES = NEGATE_LINES + (
     "  numpy.negative is negate for Float64\n"
     "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n"
@@ -149,6 +154,13 @@ class ExplainTest(unittest.TestCase):
         for word, lines in (
             ("numpy.negative", NUMPY_NEGATIVE_LINES),
             ("numpy.signbit", signbit),
+            ("numpy.absolute", ABSOLUTE_LINES),
+            ("numpy.ceil", NEGATE_LINES +
+             "  numpy.ceil is negate of numpy.floor of negate for Float64\n"
+             "  numpy.ceil is right for other accepted inputs\n"),
+            ("numpy.trunc", ABSOLUTE_LINES +
+             "  numpy.trunc is (numpy.floor of numpy.absolute) numpy.copysign right for Float64\n"
+             "  numpy.trunc is right for other accepted inputs\n"),
             ("negate", NEGATE_LINES),
             ("minus", NEGATE_LINES),
             ("-", NEGATE_LINES),

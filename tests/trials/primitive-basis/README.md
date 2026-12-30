@@ -224,9 +224,12 @@ metadata, errors and optimized execution against the written phrases.
 Run `pixi run sh tests/trials/primitive-basis/predicate-status/check.sh`
 from the repository root with a C compiler available. The [probe](predicate-status/check.mojo)
 reads all standard floating-point exception flags before and after NaN,
-zero, finiteness and sign-bit tests, plus Float64 negation, in both
-Mojo compiler modes. It starts with
-clear flags and repeats with invalid and inexact already raised.
+zero, finiteness and sign-bit tests, plus Float64 negation and magnitude.
+The [rounding probe](predicate-status/rounding.mojo) compares the result bits
+and flags of the names and their [floor formulas](rounding.mojj) against
+direct calls to libm `ceil` and `trunc`. Both probes run with default
+contraction and with contraction disabled. They start with clear flags
+and repeat with invalid and inexact already raised.
 
 | Start with | See how to |
 | --- | --- |
