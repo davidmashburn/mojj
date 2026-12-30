@@ -325,6 +325,16 @@ Float64. On Bool the step is false and both additions are OR. For
 Float64 the proof checks that copying the sign of positive one clears
 only the sign, even for a signaling NaN.
 
+[RoundingIdentities](RoundingIdentities.lean) checks ceiling by negating
+before and after floor, and truncation by rounding the magnitude down and
+restoring the sign. The reference algorithms inspect the exponent and
+discarded fraction bits. They preserve both zeros and infinities. The
+all-encoding result requires floor to quiet NaNs while retaining the sign
+and lower 51 payload bits. The finite results need only the finite floor
+contract. The expanded ceiling proof also uses the two unit subtraction
+laws from ordinary negation. Real-number correctness, runtime agreement
+and exception flags remain separate checks.
+
 [SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
 all Int64 and Float64 bit patterns, both Booleans and lists of each type.
 Subtract twice the negative bit from the nonzero bit. Both zeros give
