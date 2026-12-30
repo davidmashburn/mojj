@@ -77,6 +77,7 @@ comptime _IS_ZERO = _Body("numpy.logical_not", "equal bind 0")
 comptime _POS_INF = _Body("numpy.isposinf", "equal bind _")
 comptime _NEG_INF = _Body("numpy.isneginf", "equal bind __")
 comptime _IS_INF = _Body("numpy.isinf", "numpy.isposinf or numpy.isneginf")
+comptime _IS_FINITE = _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan", definition=True)
 comptime _HEAD = _Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD)
 comptime _TAIL = _Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL)
 comptime _FLIP_ALL = _Body("numpy.flip", "shape reshape (reverse of ravel)")
@@ -98,7 +99,7 @@ comptime _LEADING_REVERSE = _Body(
 # Each entry covers one call form. The other valence and a verb's ranks
 # still come from its written phrase.
 comptime _RECIPES = List[_Recipe]([
-    _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan", definition=True),
+    _IS_FINITE,
     _Recipe(Kind.MONAD, "numpy.isneginf", "numpy.isinf and numpy.signbit"),
     _Recipe(Kind.MONAD, "numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)"),
     _Recipe(Kind.MONAD, "scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative", definition=True),
@@ -295,6 +296,30 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     return False
 
 
+def _matches_mask(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool:
+    # Each classifier in these two forks may be named or written out.
+    # Descend through the expected gates only. No candidate tree is expanded.
+    var actual = ast.nodes[index]
+    var expected = pattern.nodes[root]
+    if expected.kind == Kind.FORK:
+        return (actual.kind == Kind.FORK and actual.role == expected.role
+                and _matches_recipe(ast, actual.b, pattern, expected.b)
+                and _matches_mask(ast, actual.a, pattern, expected.a)
+                and _matches_mask(ast, actual.c, pattern, expected.c))
+    if expected.kind != Kind.SCIENTIFIC_PREDICATE or actual.kind == expected.kind:
+        return _matches_recipe(ast, index, pattern, root)
+    # Only isinf introduces another fork. Its two arms bottom out in
+    # bound comparisons, and the other possible leaf is unequal reflex.
+    var word = pattern.name_at(expected.position)
+    comptime parts = List[_Body]([_IS_INF, _POS_INF, _NEG_INF, _IS_NAN])
+    comptime for i in range(len(parts)):
+        comptime body = parts[i]
+        if word == body.word:
+            var expansion = parse(String(body.phrase))
+            return _matches_mask(ast, index, expansion, expansion.root)
+    return False
+
+
 def _consume_stages(
     ast: Syntax, index: Int, pattern: Syntax, stages: List[Int], mut cursor: Int,
 ) -> Bool:
@@ -423,15 +448,25 @@ def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime word = _first_word(entry)
-        if call == entry.call and name == materialize[word]():
-            var pattern = parse(String(entry.phrase))
-            if (node.kind == pattern.nodes[pattern.root].kind
-                and _admits_stage(entry, pattern, ast, first)):
-                var cursor = 0
-                var stages = _recipe_stages(pattern)
-                if (_consume_stages(ast, index, pattern, stages, cursor)
-                    and cursor == len(stages)):
+        # A written-out left arm can change the first word. Use the
+        # middle verb as the lookup key for the two classifier forks.
+        comptime if entry.word == _IS_INF.word or entry.word == _IS_FINITE.word:
+            comptime gate = Kind.OR if entry.word == _IS_INF.word else Kind.DOUBLE
+            if (call == entry.call and node.kind == Kind.FORK
+                and ast.nodes[node.b].kind == gate):
+                var pattern = parse(String(entry.phrase))
+                if _matches_mask(ast, index, pattern, pattern.root):
                     return i
+        else:
+            if call == entry.call and name == materialize[word]():
+                var pattern = parse(String(entry.phrase))
+                if (node.kind == pattern.nodes[pattern.root].kind
+                    and _admits_stage(entry, pattern, ast, first)):
+                    var cursor = 0
+                    var stages = _recipe_stages(pattern)
+                    if (_consume_stages(ast, index, pattern, stages, cursor)
+                        and cursor == len(stages)):
+                        return i
     return -1
 
 

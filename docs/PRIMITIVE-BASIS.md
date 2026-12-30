@@ -480,6 +480,22 @@ can use the same kernel as `numpy.count_nonzero`. A strided axis may
 still use a temporary mask, and the written sum handles empty Bool
 arrays with an explicit axis to retain its size checks.
 
+You can write out either side of the test. Each of these phrases
+selects the same implementation on valid inputs.
+
+```mojj
+numpy.isinf nor numpy.isnan
+(numpy.isposinf or (equal bind __)) nor numpy.isnan
+((equal bind _) or (equal bind __)) nor (unequal reflex)
+```
+
+The matcher follows the two gates in the definition. At each arm it
+accepts the exact name or its comparison-based definition. Reversing the
+arms or adding a rank changes the tree and stops the whole match.
+[The Lean model](../tests/trials/lean-rewrite-checks/MaskRecognition.lean)
+checks the bit-level meaning of successful matches. The evaluator still
+checks the input and can fall back to the written phrase.
+
 [Inspect the plan](CLI.md#count-finite-values-without-a-mask) without supplying data.
 
 ```sh

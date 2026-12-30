@@ -394,9 +394,9 @@ struct _Verb[
 
     @staticmethod
     def _can_classify(y: Noun) -> Bool:
-        # A bound comparison or self-comparison can produce a valid mask
-        # even when a NumPy classifier would reject the original storage.
-        comptime if Self.current.kind in (Kind.BIND_RIGHT, Kind.REFLEX):
+        # Comparisons can produce a valid mask from storage a classifier
+        # rejects, including comparisons inside an expanded fork.
+        comptime if Self.recipe >= 0:
             try:
                 _validate_predicate_input(y)
             except:

@@ -41,6 +41,11 @@ def classifiers(y: jj.Noun) raises:
     compare["numpy.isinf and (numpy.logical_not of numpy.signbit)"](y)
 
 
+comptime BOTH_INFINITIES = "(equal bind _) or (equal bind __)"
+comptime FINITE_BITS = "((equal bind _) or (equal bind __)) nor (unequal reflex)"
+comptime COUNT_FINITE = "numpy.sum of (((equal bind _) or (equal bind __)) nor (unequal reflex))"
+
+
 def compare_masks(y: jj.Noun) raises:
     # The comparison input may lie outside the named classifier's domain.
     # Its Bool result can still be a legal input to the reduction.
@@ -54,6 +59,9 @@ def compare_masks(y: jj.Noun) raises:
     compare["numpy.any of (equal bind __)"](y)
     compare["numpy.sum of (equal bind 0)"](y)
     compare["numpy.all of (unequal reflex)"](y)
+    compare[BOTH_INFINITIES](y)
+    compare[FINITE_BITS](y)
+    compare[COUNT_FINITE](y)
 
 
 def check_mask_recipes(data: jj.Noun) raises:
@@ -64,6 +72,9 @@ def check_mask_recipes(data: jj.Noun) raises:
     ]:
         compare_masks(y)
         compare["numpy.isposinf or numpy.isneginf"](y)
+        compare["numpy.isposinf or (equal bind __)"](y)
+        compare["((equal bind _) or numpy.isneginf) nor numpy.isnan"](y)
+        compare["numpy.all axis _1 of (numpy.isinf nor (unequal reflex))"](y)
         compare["numpy.sum of (numpy.isposinf or numpy.isneginf)"](y)
         compare["numpy.count_nonzero axis _1 of (equal bind _)"](y)
         compare["numpy.all axis 0 of (equal bind __)"](y)
@@ -74,6 +85,8 @@ def check_mask_recipes(data: jj.Noun) raises:
     for y in [foreign^, wide^]:
         compare_masks(y)
         compare_error["numpy.isposinf or numpy.isneginf", False](y, y)
+        compare_error["numpy.isposinf or (equal bind __)", False](y, y)
+        compare_error["numpy.any of (numpy.isinf nor (unequal reflex))", False](y, y)
         compare_error["numpy.sum of (numpy.isposinf or numpy.isneginf)", False](y, y)
     # The original rank and swapped dyad belong to the phrase.
     same(jj.Expr["tally atop (equal bind _)"].monad(data), jj.Noun(data.length()))
@@ -82,6 +95,7 @@ def check_mask_recipes(data: jj.Noun) raises:
     env.assign("data", data.copy())
     compare_session["numpy.any (equal bind _) data"](env)
     compare_session["numpy.count_nonzero (unequal reflex) data"](env)
+    compare_session["numpy.sum (((equal bind _) or (equal bind __)) nor (unequal reflex)) data"](env)
 
 
 def check_entry[phrase: StringLiteral, i: Int]():
@@ -305,6 +319,30 @@ def check_pattern_reuse() raises:
     assert_equal(len(_Patterns().seen), 0)
 
 
+def check_mask_expansions() raises:
+    # Four ways to write the infinity fork. Either NaN spelling can
+    # accompany each of those four forks or the name numpy.isinf.
+    var infinities = List[String](["numpy.isinf"])
+    for pos in [String("numpy.isposinf"), String("(equal bind _)")]:
+        for neg in [String("numpy.isneginf"), String("(equal bind __)")]:
+            var form = pos + " or " + neg
+            var fork = parse(form)
+            assert_equal(fork.error, "")
+            assert_equal(_recipe_index(fork, fork.root), 36)
+            assert_equal(_recipe_index(fork, fork.root, Kind.DYAD), -1)
+            infinities.append("(" + form + ")")
+    for inf in infinities:
+        for nan in [String("numpy.isnan"), String("(unequal reflex)")]:
+            var fork = parse(inf + " nor " + nan)
+            assert_equal(fork.error, "")
+            assert_equal(_recipe_index(fork, fork.root), 0)
+            assert_equal(_recipe_index(fork, fork.root, Kind.DYAD), -1)
+    comptime root = jj.Expr[COUNT_FINITE].ast.root
+    comptime assert _Verb[COUNT_FINITE, root].B.recipe == 0
+    comptime assert _Verb[COUNT_FINITE, root, False, False].B.recipe == -1
+    comptime assert _composed_truth_kind(jj.Expr[COUNT_FINITE].ast, root).value() == _Truth.COUNT
+
+
 def check_lookup():
     comptime assert len(_RECIPES) == 37
     # Check the cheap lookup key against the complete parser for every
@@ -399,6 +437,11 @@ def check_lookup():
         "numpy.logical_not of (numpy.any rank 1) of numpy.logical_not",
         "equal bind 0.0", "equal bind _0.0", "_ bind equal", "equal bind _ __",
         "numpy.isposinf or numpy.isnan", "equal reflex",
+        "(equal bind __) or (equal bind _)", "(equal bind _) or (equal bind _)",
+        "(equal bind _) or (__ bind equal)", "(equal bind _) and (equal bind __)",
+        "(equal bind _) or ((equal bind __) rank 0)",
+        "(unequal reflex) nor numpy.isinf", "numpy.isinf nor (equal reflex)",
+        "((equal bind _) or (equal bind __)) nor (equal bind 0)",
         "numpy.isnan nor numpy.isinf",
         "numpy.isinf or numpy.isnan",
         "numpy.isinf and numpy.isnan",
@@ -955,6 +998,7 @@ def main() raises:
     check_insertion()
     check_join_recipes()
     check_lookup()
+    check_mask_expansions()
     check_pattern_reuse()
     check_prefixes()
     check_calls()

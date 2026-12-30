@@ -292,6 +292,8 @@ infinite values on real and Boolean nouns. The [compiler](../../../src/mojj/_rec
 recognizes two ways to test for each signed infinity. Compare with
 `equal bind _` or `equal bind __`, or combine `numpy.isinf` with a sign test.
 Combining the two signed tests with `or` recovers `numpy.isinf`.
+The trial also writes out the whole finite test and counts finite
+values along the last axis.
 [Float fields](float-fields.mojj) and [reflected comparisons](comparison-reflect.mojj)
 cover `unequal reflex` and `equal bind 0`. The sigmoid
 shortcut requires Float64 input. Other dtypes retain the original

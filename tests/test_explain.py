@@ -371,6 +371,24 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.recipes(f"x ({other}) y"),
                              "No checked phrases found in compositions or calls.\n")
 
+    def test_expanded_mask_recipes(self):
+        inf = "(equal bind _) or (equal bind __)"
+        for phrase, body, name in [
+            (inf, "numpy.isposinf or numpy.isneginf", "numpy.isinf"),
+            ("numpy.isposinf or (equal bind __)", "numpy.isposinf or numpy.isneginf", "numpy.isinf"),
+            (f"({inf}) nor (unequal reflex)", "numpy.isinf nor numpy.isnan", "numpy.isfinite"),
+            ("numpy.isinf nor (unequal reflex)", "numpy.isinf nor numpy.isnan", "numpy.isfinite"),
+        ]:
+            with self.subTest(phrase=phrase):
+                self.assertEqual(self.recipes(phrase), self.recipes(body))
+                self.assertIn(f"{name} can evaluate", self.recipes(f"({phrase}) data"))
+                plan = self.folds(f"numpy.sum axis _1 of ({phrase})")
+                self.assertIn(f"Recognize `{body}` as `{name}`.", plan)
+                self.assertIn(f"Test `{name}` over each lane", plan)
+        for other in ["(equal bind __) or (equal bind _)", f"({inf}) nor (equal bind 0)",
+                      "numpy.isposinf or ((equal bind __) rank 0)", f"x ({inf}) y"]:
+            self.assertEqual(self.recipes(other), "No checked phrases found in compositions or calls.\n")
+
     def test_signed_infinity_comparisons(self):
         for literal, name in [("_", "numpy.isposinf"), ("__", "numpy.isneginf")]:
             phrase = f"equal bind {literal}"

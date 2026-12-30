@@ -1,4 +1,5 @@
 finite is numpy.isinf nor numpy.isnan
+finiteByComparison is ((equal bind _) or (equal bind __)) nor (unequal reflex)
 negativeInfinity is numpy.isinf and numpy.signbit
 positiveInfinity is numpy.isinf and (numpy.logical_not of numpy.signbit)
 infinity is numpy.isposinf or numpy.isneginf
@@ -8,13 +9,20 @@ specials is 1.0 _1.0 0.0 numpy.divide 0.0
 
 source is specials
 finite source
+finiteByComparison source
 numpy.isfinite source
 
+source is 2 3 reshape specials append 0.0 _0.0 3.0
+(numpy.sum axis _1 of finiteByComparison) source
+numpy.sum axis _1 numpy.isfinite source
+
 source is _2 0 3
+finiteByComparison source
 finite source
 numpy.isfinite source
 
 source is 2 0 reshape 0.0
+finiteByComparison source
 finite source
 numpy.isfinite source
 

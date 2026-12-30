@@ -262,6 +262,11 @@ Use `--definition` for the language's built-in definitions. A [recipe](PRIMITIVE
 describes a substitution for a particular call. It leaves the phrase's
 printed form, rank and meaning with the other argument count intact.
 
+For example, `bin/mojj explain --recipes '(equal bind _) or (equal bind __)'`
+shows the registered phrase `numpy.isposinf or numpy.isneginf`. Each arm
+can use its name or its comparison. The fold plan also uses the registered
+spelling when an expanded phrase matches.
+
 A native word can implement several phrases. Try
 `bin/mojj explain --recipe numpy.isposinf` to see both the sign test and
 `equal bind _`. Asking about the written comparison returns just its match.
