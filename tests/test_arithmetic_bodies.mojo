@@ -15,7 +15,7 @@ from mojj._verb_base import Verb
 from mojj.nouns import NounDType
 from mojj.predicates import GreaterEqual, LessEqual, MatchHalve
 from mojj.strings import _Verb
-from mojj.verbs import Doubled, Plus, Squared
+from mojj.verbs import Doubled, Plus, Squared, Times
 
 
 comptime SQUARE_BODY = "times reflex"
@@ -23,6 +23,8 @@ comptime DOUBLE_BODY = "plus reflex"
 comptime INCREMENT_BODY = "plus bind 1"
 comptime DECREMENT_BODY = "minus bind 1"
 comptime HALVE_BODY = "times bind 0.5"
+comptime SIGN_BODY = "((unequal bind 0) minus (double of (less bind 0))) plus (head of (0 bind take) of ravel)"
+comptime TIMES_BODY = "1 bind times"
 
 
 def same_storage(actual: jj.Noun, expected: jj.Noun) raises:
@@ -39,6 +41,13 @@ def same_storage(actual: jj.Noun, expected: jj.Noun) raises:
         assert_equal(bitcast[DType.uint64](actual.float_values[i]), bitcast[DType.uint64](expected.float_values[i]))
 
 
+def native_monad[word: StringLiteral, Native: Verb](y: jj.Noun) raises -> jj.Noun:
+    # The named times monad multiplies by one; Times.monad supplies signum.
+    comptime if word == "times":
+        return Times.dyad(jj.Noun(1), y)
+    return Native.monad(y)
+
+
 def named[word: StringLiteral, Native: Verb](y: jj.Noun) raises:
     comptime Reference = _Verb[word, jj.Expr[word].ast.root, False, False]
     comptime assert Reference.definition >= 0
@@ -49,7 +58,7 @@ def named[word: StringLiteral, Native: Verb](y: jj.Noun) raises:
         assert_equal(Reference.monad_cell_rank(rank), Native.monad_cell_rank(rank))
         assert_equal(Reference.left_cell_rank(rank), Native.left_cell_rank(rank))
         assert_equal(Reference.right_cell_rank(rank), Native.right_cell_rank(rank))
-    var native = Native.monad(y)
+    var native = native_monad[word, Native](y)
     same_storage(jj.Expr[word, optimize=False].monad(y), native)
     same_storage(jj.Expr[word].monad(y), native)
     assert_equal(jj.Expr[word].describe(), jj.Expr[word, optimize=False].describe())
@@ -57,7 +66,7 @@ def named[word: StringLiteral, Native: Verb](y: jj.Noun) raises:
 
 def check[word: StringLiteral, body: StringLiteral, Native: Verb](y: jj.Noun) raises:
     named[word, Native](y)
-    same_storage(jj.Expr[body, optimize=False].monad(y), Native.monad(y))
+    same_storage(jj.Expr[body, optimize=False].monad(y), native_monad[word, Native](y))
 
 
 def check_all(y: jj.Noun) raises:
@@ -66,6 +75,13 @@ def check_all(y: jj.Noun) raises:
     check["increment", INCREMENT_BODY, GreaterEqual](y)
     check["decrement", DECREMENT_BODY, LessEqual](y)
     check["halve", HALVE_BODY, MatchHalve](y)
+    check_sign_and_times(y)
+
+
+def check_sign_and_times(y: jj.Noun) raises:
+    check["sign", SIGN_BODY, Times](y)
+    check["*", SIGN_BODY, Times](y)
+    check["times", TIMES_BODY, Times](y)
 
 
 def diagnostic[source: StringLiteral, optimize: Bool = False, dyadic: Bool = False](
@@ -81,9 +97,9 @@ def diagnostic[source: StringLiteral, optimize: Bool = False, dyadic: Bool = Fal
     return ""
 
 
-def native_error[Native: Verb](y: jj.Noun) -> String:
+def native_error[word: StringLiteral, Native: Verb](y: jj.Noun) -> String:
     try:
-        _ = Native.monad(y)
+        _ = native_monad[word, Native](y)
     except error:
         return String(error)
     return ""
@@ -92,7 +108,7 @@ def native_error[Native: Verb](y: jj.Noun) -> String:
 def failure[word: StringLiteral, body: StringLiteral, Native: Verb](
     y: jj.Noun, expected_native: String, expected_body: String,
 ) raises:
-    assert_equal(native_error[Native](y), expected_native)
+    assert_equal(native_error[word, Native](y), expected_native)
     assert_equal(diagnostic[word](y), expected_native)
     assert_equal(diagnostic[word, True](y), expected_native)
     assert_equal(diagnostic[body](y), expected_body)
@@ -122,11 +138,25 @@ def check_values() raises:
     same_storage(GreaterEqual.monad(jj.Noun(False)), jj.Noun(1))
     same_storage(LessEqual.monad(jj.Noun(False)), jj.Noun(-1))
     same_storage(MatchHalve.monad(jj.Noun(True)), jj.Noun(0.5))
+    same_storage(Times.monad(jj.Noun(True)), jj.Noun(1))
+    same_storage(Times.monad(jj.Noun(False)), jj.Noun(0))
+    same_storage(Times.dyad(jj.Noun(1), jj.Noun(True)), jj.Noun(1))
     same_storage(Squared.monad(jj.Noun(List[Bool]())), jj.Noun(List[Int]()))
     same_storage(Doubled.monad(jj.Noun(List[Bool]())), jj.Noun(List[Int]()))
     same_storage(GreaterEqual.monad(jj.Noun(List[Bool]())), jj.Noun(List[Int]()))
     same_storage(LessEqual.monad(jj.Noun(List[Bool]())), jj.Noun(List[Int]()))
     same_storage(MatchHalve.monad(jj.Noun(List[Bool]())), jj.Noun(List[Float64]()))
+    same_storage(Times.monad(jj.Noun(List[Bool]())), jj.Noun(List[Int]()))
+    same_storage(Times.dyad(jj.Noun(1), jj.Noun(List[Bool]())), jj.Noun(List[Int]()))
+
+    # Sign and multiplication by one accept both Int64 extrema without overflow.
+    var extremes = jj.Noun(List[Int]([Int.MIN, -1, 0, 1, Int.MAX]))
+    check_sign_and_times(extremes)
+    check_sign_and_times(extremes.with_shape([1, 5]))
+    check_sign_and_times(jj.Noun(Int.MIN))
+    check_sign_and_times(jj.Noun(Int.MAX))
+    same_storage(Times.monad(extremes), jj.Noun(List[Int]([-1, -1, 0, 1, 1])))
+    same_storage(Times.dyad(jj.Noun(1), extremes), extremes)
 
     # The exact square limit is floor(sqrt(Int.MAX)) on the supported Int64.
     check["square", SQUARE_BODY, Squared](jj.Noun(List[Int]([-3037000499, 3037000499])))
@@ -140,12 +170,12 @@ def scalar_paths[word: StringLiteral, Native: Verb](values: List[Float64]) raise
     comptime Reference = _Verb[word, jj.Expr[word].ast.root, False, False]
     assert_equal(Reference.has_float64_monad(), Native.has_float64_monad())
     for value in values:
-        var native = Native.monad(jj.Noun(value))
+        var native = native_monad[word, Native](jj.Noun(value))
         same_storage(jj.Noun(jj.Expr[word, optimize=False].apply(value)), native)
         same_storage(jj.Noun(jj.Expr[word].apply(value)), native)
         comptime if Native.has_float64_monad():
             same_storage(jj.Noun(Reference.float64_monad(value)), native)
-    var native = Native.monad(jj.Noun(values))
+    var native = native_monad[word, Native](jj.Noun(values))
     same_storage(jj.Noun(jj.Expr[word, optimize=False].map(values)), native)
     same_storage(jj.Noun(jj.Expr[word, optimize=False].map_owned(values.copy())), native)
 
@@ -177,6 +207,16 @@ def check_float_bits() raises:
     scalar_paths["increment", GreaterEqual](values)
     scalar_paths["decrement", LessEqual](values)
     scalar_paths["halve", MatchHalve](values)
+    scalar_paths["sign", Times](values)
+    scalar_paths["*", Times](values)
+    scalar_paths["times", Times](values)
+
+    # Both zero signs give positive zero. All four NaNs give positive one.
+    same_storage(Times.monad(jj.Noun(values)), jj.Noun(List[Float64]([
+        0., 0., 1., -1., 1., -1., 1., -1., 1., -1., 1., -1.,
+        1., 1., 1., 1., 1., -1., 1., -1., 1.,
+    ])))
+    same_storage(Times.dyad(jj.Noun(1), jj.Noun(-0.)), jj.Noun(-0.))
 
 
 def check_overflow() raises:
@@ -215,6 +255,9 @@ def check_malformed_inputs() raises:
     failure["increment", INCREMENT_BODY, GreaterEqual](shape, mismatch, mismatch)
     failure["decrement", DECREMENT_BODY, LessEqual](shape, mismatch, mismatch)
     failure["halve", HALVE_BODY, MatchHalve](shape, mismatch, mismatch)
+    failure["sign", SIGN_BODY, Times](shape, mismatch, mismatch)
+    failure["*", SIGN_BODY, Times](shape, mismatch, mismatch)
+    failure["times", TIMES_BODY, Times](shape, mismatch, mismatch)
 
     # Bound scalar dyads can divide by zero in agreed_atom for rank=-1 and
     # two atoms. Preserve the native result without executing those raw bodies.
@@ -225,9 +268,15 @@ def check_malformed_inputs() raises:
     named["increment", GreaterEqual](rank)
     named["decrement", LessEqual](rank)
     named["halve", MatchHalve](rank)
+    named["sign", Times](rank)
+    named["*", Times](rank)
+    # Monadic times also reaches a bound scalar dyad; do not run it here.
 
     var unknown = jj.Noun(7)
     unknown.dtype = NounDType(99)
+    failure["sign", SIGN_BODY, Times](unknown, "Times monad received an unsupported noun dtype", "exact integer access requires an Int or Bool noun")
+    failure["*", SIGN_BODY, Times](unknown, "Times monad received an unsupported noun dtype", "exact integer access requires an Int or Bool noun")
+    failure["times", TIMES_BODY, Times](unknown, "Times dyad received an unsupported noun dtype", "Times dyad received an unsupported noun dtype")
     failure["square", SQUARE_BODY, Squared](unknown, "Squared monad received an unsupported noun dtype", "Times dyad received an unsupported noun dtype")
     failure["double", DOUBLE_BODY, Doubled](unknown, "Doubled monad received an unsupported noun dtype", "Plus dyad received an unsupported noun dtype")
     failure["increment", INCREMENT_BODY, GreaterEqual](unknown, "exact integer access requires an Int or Bool noun", "Plus dyad received an unsupported noun dtype")
@@ -259,6 +308,10 @@ def role[unary: StringLiteral, binary: StringLiteral](y: jj.Noun) raises:
 def check_aliases_and_valence() raises:
     var x = jj.Noun(List[Bool]([True, False, True, False])).with_shape([2, 2])
     var y = jj.Noun(List[Bool]([False, True, True, False])).with_shape([2, 2])
+    alias["*", Times](x, y)
+    alias["times", Times](x, y)
+    assert_equal(diagnostic["sign", False, True](y), "'sign' takes one argument")
+    assert_equal(diagnostic["sign", True, True](y), "'sign' takes one argument")
     alias["*:", Squared](x, y)
     alias["+:", Doubled](x, y)
     alias[">:", GreaterEqual](x, y)
@@ -284,6 +337,9 @@ def check_nested() raises:
         jj.Noun(List[Float64]([-0., 1., -2., 1e16])).with_shape([2, 2]),
         jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
     ]:
+        var combined = Plus.dyad(Times.monad(y), Times.dyad(jj.Noun(1), y))
+        same_storage(jj.Expr["sign plus times", optimize=False].monad(y), combined)
+        same_storage(jj.Expr["sign plus times"].monad(y), combined)
         var half = MatchHalve.monad(y)
         var fork = Plus.dyad(Squared.monad(half), Doubled.monad(half))
         same_storage(jj.Expr["(square plus double) of halve", optimize=False].monad(y), fork)

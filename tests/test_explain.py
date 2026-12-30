@@ -82,6 +82,17 @@ class ExplainTest(unittest.TestCase):
         self.assertIn("No reference body", self.body("x + y"))
         self.assertIn("No reference body", self.body("right"))
 
+    def test_body_separates_sign_from_multiplication_by_one(self):
+        body = self.body("sign")
+        self.assertEqual(self.body("*"), body)
+        self.assertEqual(self.body("* y"), body)
+        self.assertIn("  sign is ((unequal bind 0) minus (double of (less bind 0))) plus (head of (0 bind take) of ravel)\n", body)
+        for helper in ("head", "unequal", "double"):
+            self.assertLess(body.index(f"  {helper} is "), body.index("  sign is "))
+        self.assertIn("  times is 1 bind times\n", self.body("times y"))
+        for source in ("x * y", "x times y"):
+            self.assertIn("No reference body", self.body(source))
+
     def test_body_distinguishes_arithmetic_and_logical_valences(self):
         for name, glyph, dyad, phrase in (
             ("square", "*:", "nand", "times reflex"),

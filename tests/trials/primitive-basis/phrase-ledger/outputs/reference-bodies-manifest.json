@@ -7,7 +7,7 @@
     "src/mojj/_axis_reductions.mojo": "a6608c454a2a86797ebe340b00538c7a6ff24a56a2f783dd06971a7d6e56f4c2",
     "src/mojj/_numpy_verbs.mojo": "3acb48390e671412fa9e2509590c91fab679a7f7739772cb7a90225a4782c9b2",
     "src/mojj/_predicate_words.mojo": "e57a240206bfcb722e30f81477c895fc30aeef5756e316030e200be318d41a75",
-    "src/mojj/_recipes.mojo": "5145413146645b4df535cb5990876be8c7bcbf2424e2104b6f5ceeeaf5c0bfed",
+    "src/mojj/_recipes.mojo": "82842b0ad763d213d5ea275ac1c1504b07049c2af06b757ace26b6d752d33d5b",
     "src/mojj/_scientific_dyad_words.mojo": "b4a7deb67b4a031f7d9ffe04fb543c932e1950cd08ef17fcc392af9a78e6a33b",
     "src/mojj/_scientific_names.mojo": "d318fdcb1cfb79dd90e4025c96260763e2f61eefe967dfc56a0f243c53d22c32",
     "src/mojj/_syntax.mojo": "6257ec6733da1c49e58fc8f81fa0d81121b63ca6f156d00129b977f1a6502cd2",
@@ -25,13 +25,13 @@
     "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "fa38bac0254b456040b571da2c7a8716c637e240dff38aa2e2fd05092684684d"
   },
   "outputs": {
-    "reference-bodies.json": "102d32f42b99f7b3da63e6b0158dee58712c9afbc7239fc00c2e9cc9cae99911",
-    "reference-bodies.md": "26a3a529a3427802bacaa5edbcde2b37727beb2f9e59642cbfa89db78add6ce4",
-    "reference-bodies-parser.tsv": "eecea4836b02a15d2deb095ec789e0a8c3f46581587d027b92bfc97ecd87cb46"
+    "reference-bodies.json": "794d2e8ee81a99bde0db93db2532c4bc14df3310fd9bbb46482af20d904e3f56",
+    "reference-bodies.md": "ab98489173917828bf8365e8596547ec8646fde4e264a23dc35bd275d9a9e20c",
+    "reference-bodies-parser.tsv": "e62298663743fb0284e16497cdccf64a7ad6a782e4bfce4a5c882065fc880678"
   },
   "counts": {
-    "reference_bodies": 53,
-    "distinct_body_leaves": 59,
-    "terminal_leaves": 44
+    "reference_bodies": 55,
+    "distinct_body_leaves": 60,
+    "terminal_leaves": 43
   }
 }

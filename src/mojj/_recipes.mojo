@@ -4,7 +4,7 @@ from std.collections import List
 from std.memory import bitcast
 from ._predicate_words import predicate_index
 from ._scientific_names import scientific_name
-from ._syntax import Kind, MAX_AST_DEPTH, NumberKind, Syntax, parse
+from ._syntax import Kind, MAX_AST_DEPTH, NumberKind, Syntax, WordRole, parse
 
 
 struct _Recipe(ImplicitlyCopyable):
@@ -153,6 +153,8 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
     result.append(_HEAD)
     result.append(_TAIL)
+    result.append(_Body("sign", "((unequal bind 0) minus (double of (less bind 0))) plus (head of (0 bind take) of ravel)", Kind.TIMES))
+    result.append(_Body("times", "1 bind times", Kind.TIMES))
     result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
     result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
     result.append(_Body("stitch", "(tally append ((times insert) of behead of shape)) reshape ravel", Kind.STITCH))
@@ -481,7 +483,13 @@ def _definition_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
         comptime entry = _BODIES[i]
         comptime if entry.ordinary:
             if call == entry.call and node.kind == entry.ordinary.value():
-                return i
+                # The glyph * and the word sign share a monad. English
+                # times uses multiplication even with just one argument.
+                comptime if entry.ordinary.value() == Kind.TIMES and entry.call == Kind.MONAD:
+                    if (node.role == WordRole.MULTIPLY) == (entry.word == "times"):
+                        return i
+                else:
+                    return i
         else:
             if call == entry.call and name == entry.word:
                 return i

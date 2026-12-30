@@ -1,0 +1,46 @@
+nonzero is unequal bind 0
+negative is less bind 0
+typedZero is head of (0 bind take) of ravel
+signed is (nonzero minus (double of negative)) plus typedZero
+multiplied is 1 bind times
+specials is 1.0 _1.0 0.0 numpy.divide 0.0
+
+source is _9223372036854775808 _1 0 1 9223372036854775807
+signed source
+sign source
+* source
+
+source is (_0.0 0.0 _1.0e_308 1.0e_308 _1.5 2.5) append specials
+signed source
+sign source
+* source
+
+source is 2 2 reshape 0 1 1 0 equal 1
+signed source
+sign source
+* source
+
+source is 2 0 3 reshape 0.0
+signed source
+sign source
+* source
+
+source is _9223372036854775808 0 9223372036854775807
+multiplied source
+times source
+1 times source
+
+source is (_0.0 0.0 _1.0e_308 1.0e_308 _2.5 3.0) append specials
+multiplied source
+times source
+1 times source
+
+source is 2 2 reshape 0 1 1 0 equal 1
+multiplied source
+times source
+1 times source
+
+source is 2 0 3 reshape 0.0
+multiplied source
+times source
+1 times source

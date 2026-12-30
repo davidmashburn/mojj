@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives forty-two monads and
+The [body table](../src/mojj/_recipes.mojo) gives forty-four monads and
 eleven dyads a reference phrase. Eleven monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
@@ -303,6 +303,25 @@ an integer that is too large reports overflow in `square`. Writing
 `times reflex` reports overflow in multiplication.
 [Arithmetic tests](../tests/test_arithmetic_bodies.mojo) check both
 diagnostics, Bool promotion and Float64 bits.
+
+The [sign trials](../tests/trials/primitive-basis/sign-bodies.mojj) distinguish
+sign from multiplication. With one argument, `*` means `sign`. With two it
+multiplies. The word `times` always multiplies, supplying one on the left
+when given just one argument.
+
+```mojj
+nonzero is unequal bind 0
+negative is less bind 0
+typedZero is head of (0 bind take) of ravel
+signed is (nonzero minus (double of negative)) plus typedZero
+multiplied is 1 bind times
+```
+
+For a negative number, subtracting two turns one into minus one.
+Both zeros give zero. A NaN is unequal to zero and never less than zero,
+so it gives one. The empty vector supplies a zero of the input type,
+keeping Float64 results floating and promoting Bool to Int64.
+[Lean checks the value and type rules](../tests/trials/lean-rewrite-checks/SignLaw.lean).
 
 The [NumPy arithmetic phrases](../tests/trials/primitive-basis/shared-scalars.mojj)
 use the same idea with different input rules. `numpy.square` is

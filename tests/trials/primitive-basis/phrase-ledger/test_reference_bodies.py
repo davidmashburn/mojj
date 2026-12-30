@@ -26,7 +26,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
-            "increment", "decrement", "square", "double", "halve",
+            "increment", "decrement", "square", "double", "halve", "sign", "times",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal",
             "numpy.transpose", "numpy.flipud", "numpy.fliplr",
@@ -53,8 +53,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 53)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 44)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 55)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 43)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -91,6 +91,15 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(finite["terminal_leaves"],
                          ["EQUAL/D", "LESS/D", "literal/Bool/scalar/1", "numpy_isinf/M"])
 
+    def test_sign_and_multiply_have_distinct_monads(self):
+        sign = self.monads["sign"]
+        times = self.monads["times"]
+        self.assertEqual(sign["id"], "SIGN/M")
+        self.assertEqual(times["id"], "TIMES/M")
+        self.assertEqual(times["terminal_leaves"], ["TIMES/D", "literal/Bool/scalar/1"])
+        self.assertIn(sign["id"], self.dyads["laminate"]["reference_dependencies"])
+        self.assertNotIn(sign["id"], self.dyads["laminate"]["terminal_leaves"])
+
     def test_paired_gates_expand_in_dependency_order(self):
         self.assertEqual(
             {word: row["reference_dependencies"] for word, row in self.by_word.items()
@@ -108,8 +117,8 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.maximum": ["numpy_minimum/D", "numpy_negative/M"],
             "stitch": ["RAVEL_APPEND/D", "literal/Int64/scalar/-1", "modifier/RANK/D"],
             "laminate": [
-                "GATHER/D", "HEAD/D", "RAVEL_APPEND/D", "RAVEL_APPEND/M",
-                "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "SIGN/M", "TALLY/D",
+                "EQUAL/D", "GATHER/D", "HEAD/D", "LESS/D", "MINUS/D", "PLUS/D",
+                "RAVEL_APPEND/D", "RAVEL_APPEND/M", "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "TALLY/D",
                 "literal/Bool/scalar/0", "literal/Bool/scalar/1",
             ],
         }
@@ -171,7 +180,7 @@ class ReferenceBodies(unittest.TestCase):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
         self.assertEqual(reverse["modifier/INSERT/M"], {"STITCH/M"})
         self.assertEqual(reverse["TIMES/D"], {
-            "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
+            "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
         })
         for row in self.data["definitions"]:
             self.assertEqual(set(row["terminal_leaves"]),
