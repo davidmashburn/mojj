@@ -815,3 +815,38 @@ completed whole mutation cycles and reached the 2 ms target.
 pixi run mojo run -I src tests/perf/phrase-optimizer/multiply_reflex.mojo
 pixi run mojo run --fp-mode contract=off -I src tests/perf/phrase-optimizer/multiply_reflex.mojo
 ```
+
+## Joining two arrays
+
+The [join driver](join_bodies.mojo) compares each written expression,
+its optimized form and a direct call. Before timing, it compares storage
+including inactive slots and Float64 bits. Untimed controls cover signed
+zero, NaN payloads, empty arrays and a mismatched empty frame.
+
+The [8,640 batches](join_bodies.csv.gz) come from a shared Apple M4 with
+contraction disabled. A is `b410917` and B is `d72f09d`, which shares
+scalar pairing across append, stitch and laminate. Four pairs of fresh
+processes ran in order AB, BA, BA, AB. Each case uses all six method
+orders per process. Each batch reached 2 ms and includes whole cycles
+of varying the left input, consuming the result and dropping it.
+
+| Operation | Written / optimized in B | Scalar optimized A / B, Bool | Float64 | Int64 |
+| --- | ---: | ---: | ---: | ---: |
+| Stitch | 3.42× | 2.79× | 2.49× | 2.92× |
+| Laminate | 4.25× | 2.16× | 2.06× | 2.34× |
+
+Pair nanoseconds per call by case, run and block. The first column takes
+the median of each case's 24 ratios, then the median across 30 cases.
+The last three columns compare the two builds on scalar pairs only,
+using the median of 24 ratios per type. In B, scalar stitch keeps the
+written rank path. Its written / optimized ratios of 0.96–0.97× show
+no speedup within that build. All 27 other stitch cases and all 30
+laminate cases favored the optimized expression by their medians.
+
+Use the same driver with each revision's source tree. Build once per
+revision and save each invocation's stdout separately.
+
+```sh
+pixi run mojo build --fp-mode contract=off -I src tests/perf/phrase-optimizer/join_bodies.mojo -o /tmp/join_bodies
+/tmp/join_bodies
+```
