@@ -26,7 +26,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
-            "increment", "decrement", "square", "double", "halve", "sign", "times",
+            "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
@@ -57,17 +57,30 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 60)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 46)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 62)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 45)
 
-    def test_typed_scientific_bodies_union_their_alternatives(self):
+    def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
+        row = self.monads["negate"]
+        self.assertEqual(row["phrase"], "right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))")
+        self.assertEqual(row["integral_phrase"], "0 bind minus")
+        self.assertEqual(row["terminal_leaves"], [
+            "MINUS/D", "literal/Bool/scalar/0", "literal/Float64/scalar/0x3ff0000000000000",
+            "numpy_copysign/D",
+        ])
+        self.assertEqual(row["body_leaves"], row["terminal_leaves"])
+        self.assertEqual(row["reference_dependencies"], [])
+
+    def test_typed_bodies_union_their_alternatives(self):
         negative = self.by_word["numpy.negative"]
         self.assertEqual(negative["phrase"], "negate")
         self.assertEqual(negative["integral_phrase"], "numpy.multiply bind _1")
         self.assertEqual(negative["body_leaves"], [
             "MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1",
         ])
-        self.assertEqual(negative["terminal_leaves"], negative["body_leaves"])
+        self.assertEqual(negative["reference_dependencies"], ["MINUS/M"])
+        self.assertEqual(set(negative["terminal_leaves"]), set(self.monads["negate"]["terminal_leaves"])
+                         | {"NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1"})
         signbit = self.by_word["numpy.signbit"]
         self.assertEqual(signbit["phrase"], "(less bind 0.0) of (1.0 bind numpy.copysign)")
         self.assertEqual(signbit["integral_phrase"], "less bind 0")
@@ -78,7 +91,7 @@ class ReferenceBodies(unittest.TestCase):
         ])
         self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
         self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
-                         {"numpy.negative", "numpy.signbit"})
+                         {"numpy.negative", "numpy.signbit", "negate"})
         report = references.markdown(self.data)
         self.assertIn("`negate` for Float64<br>`numpy.multiply bind _1` for other accepted inputs", report)
         self.assertIn("includes leaves from both alternatives", report)
@@ -93,22 +106,23 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_extrema_share_negation_and_retain_distinct_nan_policies(self):
         self.assertEqual(self.by_word["numpy.ptp"]["reference_dependencies"], ["NUMPY_MAX/M"])
-        self.assertEqual(self.by_word["numpy.ptp"]["terminal_leaves"],
-                         ["MINUS/D", "MINUS/M", "NUMPY_MIN/M", "NUMPY_MULTIPLY/D",
-                          "literal/Int64/scalar/-1"])
-        self.assertEqual(self.by_word["numpy.nanmax"]["terminal_leaves"],
-                         ["MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1", "numpy_nanmin/M"])
+        negative = set(self.monads["numpy.negative"]["terminal_leaves"])
+        self.assertEqual(set(self.monads["numpy.ptp"]["terminal_leaves"]), negative | {"NUMPY_MIN/M"})
+        self.assertEqual(set(self.monads["numpy.nanmax"]["terminal_leaves"]), negative | {"numpy_nanmin/M"})
 
     def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
                          ["GREATER_EQUAL/M", "numpy_negative/M", "numpy_reciprocal/M"])
         expit = self.by_word["scipy.special.expit"]["terminal_leaves"]
-        self.assertIn("DIVIDE/M", expit)
+        self.assertIn("DIVIDE/D", expit)
+        self.assertNotIn("DIVIDE/M", expit)
         self.assertNotIn("numpy_reciprocal/M", expit)
         self.assertNotIn("numpy_negative/M", expit)
         self.assertTrue(set(self.by_word["numpy.negative"]["terminal_leaves"]) <= set(expit))
         self.assertEqual(self.by_word["numpy.square"]["terminal_leaves"], ["NUMPY_MULTIPLY/D"])
-        self.assertEqual(self.by_word["numpy.reciprocal"]["terminal_leaves"], ["DIVIDE/M"])
+        self.assertEqual(self.monads["numpy.reciprocal"]["reference_dependencies"], ["DIVIDE/M"])
+        for word in ("numpy.reciprocal", "divide"):
+            self.assertEqual(self.monads[word]["terminal_leaves"], ["DIVIDE/D", "literal/Bool/scalar/1"])
         for name in ("cbrt", "log1p", "i0"):
             self.assertEqual(self.by_word[f"scipy.special.{name}"]["terminal_leaves"],
                              [f"numpy_{name}/M"])
@@ -146,7 +160,7 @@ class ReferenceBodies(unittest.TestCase):
             "unequal": comparisons, "less_equal": comparisons,
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
-            "numpy.maximum": ["MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1", "numpy_minimum/D"],
+            "numpy.maximum": sorted([*self.monads["numpy.negative"]["terminal_leaves"], "numpy_minimum/D"]),
             "stitch": ["RAVEL_APPEND/D", "literal/Int64/scalar/-1", "modifier/RANK/D"],
             "laminate": [
                 "EQUAL/D", "GATHER/D", "HEAD/D", "LESS/D", "MINUS/D", "PLUS/D",
@@ -178,7 +192,7 @@ class ReferenceBodies(unittest.TestCase):
             self.assertNotIn("numpy_signbit/M", self.by_word[word]["terminal_leaves"])
         self.assertEqual(self.by_word["numpy.imag"]["reference_dependencies"], ["HEAD/M"])
         self.assertEqual(self.by_word["scipy.special.softplus"]["terminal_leaves"],
-                         ["MINUS/M", "NUMPY_MULTIPLY/D", "literal/Int64/scalar/-1", "scipy_special_log_expit/M"])
+                         sorted([*self.monads["numpy.negative"]["terminal_leaves"], "scipy_special_log_expit/M"]))
 
     def test_tally_depends_on_head_through_take_and_gather(self):
         tally = self.by_word["tally"]
@@ -198,8 +212,8 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_reverse_uses_signed_iota_and_the_leading_dimension(self):
         reverse = self.by_word["reverse"]
-        self.assertEqual(reverse["reference_dependencies"], ["DROP/M", "TALLY/M"])
-        self.assertTrue({"MINUS/M", "IOTA/M", "GATHER/D"}.issubset(reverse["terminal_leaves"]))
+        self.assertEqual(reverse["reference_dependencies"], ["DROP/M", "MINUS/M", "TALLY/M"])
+        self.assertTrue({"MINUS/D", "IOTA/M", "GATHER/D"}.issubset(reverse["terminal_leaves"]))
         self.assertNotIn("REVERSE_ROTATE/M", reverse["terminal_leaves"])
 
     def test_axis_flips_share_the_leading_reverse_body(self):
@@ -219,7 +233,10 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(reverse["TIMES/D"], {
             "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
         })
-        self.assertEqual(reverse["numpy_copysign/D"], {"numpy_signbit/M", "numpy_sign/M", "numpy_angle/M"})
+        self.assertTrue({"numpy_signbit/M", "numpy_sign/M", "numpy_angle/M", "MINUS/M",
+                         "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])
+        self.assertNotIn("MINUS/M", reverse)
+        self.assertNotIn("DIVIDE/M", reverse)
         self.assertNotIn("numpy_negative/M", reverse)
         self.assertNotIn("numpy_signbit/M", reverse)
         for row in self.data["definitions"]:

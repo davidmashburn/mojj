@@ -12,6 +12,15 @@ from unittest.mock import patch
 
 CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
+NEGATE_LINES = (
+    "  negate is right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign)) for Float64\n"
+    "  negate is 0 bind minus for other accepted inputs\n"
+)
+NUMPY_NEGATIVE_LINES = NEGATE_LINES + (
+    "  numpy.negative is negate for Float64\n"
+    "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n"
+)
+
 
 with patch.object(sys, "path", [str(CLI.parent), *sys.path]):
     explain_parser = runpy.run_path(str(CLI))["explain_parser"]
@@ -135,17 +144,31 @@ class ExplainTest(unittest.TestCase):
         ))
 
     def test_typed_bodies_show_both_phrases_without_evaluating_inputs(self):
-        for word, floating, integral in (
-            ("numpy.negative", "negate", "numpy.multiply bind _1"),
-            ("numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)", "less bind 0"),
+        signbit = ("  numpy.signbit is (less bind 0.0) of (1.0 bind numpy.copysign) for Float64\n"
+                   "  numpy.signbit is less bind 0 for other accepted inputs\n")
+        for word, lines in (
+            ("numpy.negative", NUMPY_NEGATIVE_LINES),
+            ("numpy.signbit", signbit),
+            ("negate", NEGATE_LINES),
+            ("minus", NEGATE_LINES),
+            ("-", NEGATE_LINES),
         ):
-            expected = ("Reference definitions for one argument\n"
-                        f"  {word} is {floating} for Float64\n"
-                        f"  {word} is {integral} for other accepted inputs\n"
+            expected = (f"Reference definitions for one argument\n{lines}"
+                        "  No input was evaluated.\n")
+            self.assertEqual(self.body(word), expected)
+            self.assertEqual(self.body(f"{word} missing"), expected)
+            if word != "negate":
+                self.assertIn("No reference body", self.body(f"x {word} y"))
+
+    def test_divide_supplies_one_only_for_the_monad(self):
+        lines = "  divide is 1 bind divide\n"
+        for word in ("divide", "%"):
+            expected = (f"Reference definitions for one argument\n{lines}"
                         "  No input was evaluated.\n")
             self.assertEqual(self.body(word), expected)
             self.assertEqual(self.body(f"{word} missing"), expected)
             self.assertIn("No reference body", self.body(f"x {word} y"))
+        self.assertIn(lines + "  numpy.reciprocal is divide\n", self.body("numpy.reciprocal"))
 
     def test_body_shows_the_dyad_for_calls_and_binary_names(self):
         for name, alias, phrase in (
@@ -154,10 +177,7 @@ class ExplainTest(unittest.TestCase):
             ("numpy.maximum", "numpy.maximum",
              "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
         ):
-            helpers = ""
-            if name == "numpy.maximum":
-                helpers = ("  numpy.negative is negate for Float64\n"
-                           "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n")
+            helpers = NUMPY_NEGATIVE_LINES if name == "numpy.maximum" else ""
             expected = (f"Reference definitions for two arguments\n{helpers}"
                         f"  {name} is {phrase}\n  No input was evaluated.\n")
             self.assertEqual(self.body(name), expected)
@@ -193,8 +213,7 @@ class ExplainTest(unittest.TestCase):
         for axis in ("_1", "0"):
             self.assertEqual(self.body(f"numpy.ptp axis {axis} values"), (
                 "Reference definitions for one argument\n"
-                "  numpy.negative is negate for Float64\n"
-                "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n"
+                f"{NUMPY_NEGATIVE_LINES}"
                 "  numpy.max is numpy.negative of numpy.min of numpy.negative\n"
                 "  numpy.ptp is numpy.max minus numpy.min\n"
                 f"  Each reduction uses axis {axis}.\n"

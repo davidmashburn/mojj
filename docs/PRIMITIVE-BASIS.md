@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives forty-nine monads and
+The [body table](../src/mojj/_recipes.mojo) gives fifty-one monads and
 eleven dyads a reference phrase. Twelve monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
@@ -293,9 +293,9 @@ The first two accept Boolean values. The last two require Int64 or
 Float64. A bare `right` has no such restriction, so the compiler keeps
 it as a projection. With two arguments, `plus` still adds.
 
-Five more definitions reuse ordinary arithmetic. `reflex` gives the
+Seven more definitions reuse ordinary arithmetic. `reflex` gives the
 same argument to both sides of a dyad. Binding a number on the right
-holds the second argument fixed.
+holds the second argument fixed. Binding on the left fixes the first.
 
 | Word | Reference phrase | With two arguments the glyph means |
 | --- | --- | --- |
@@ -304,6 +304,24 @@ holds the second argument fixed.
 | `increment` | `plus bind 1` | `greater_equal` |
 | `decrement` | `minus bind 1` | `less_equal` |
 | `halve` | `times bind 0.5` | `match` |
+| `divide` | `1 bind divide` | division |
+| `negate` | `0 bind minus` for Bool and Int64, `changeSign` below for Float64 | subtraction |
+
+Why does negating a float take more work? Subtracting positive zero
+from zero can give positive zero. We need negative zero. And arithmetic
+on a signaling NaN can change its bits.
+
+```mojj
+signedUnit is 1.0 bind numpy.copysign
+oppositeUnit is (0 bind minus) of signedUnit
+changeSign is right numpy.copysign oppositeUnit
+```
+
+Copy the input's sign onto one. Subtract that unit from zero, then
+copy the opposite sign back onto the input. Only one and minus one
+ever reach subtraction. [The Lean model](../tests/trials/lean-rewrite-checks/NegateCopysign.lean)
+assumes those two subtractions are exact and proves the sign flip
+for every Float64 bit pattern.
 
 The named call keeps its own overflow error. For example, squaring
 an integer that is too large reports overflow in `square`. Writing
@@ -340,7 +358,7 @@ phrase also accepts Bool and has whole-noun rank. This matters inside
 Float64. This definition also runs inside the reference for
 `scipy.special.expit`.
 
-Two names use [different phrases for different input types](../tests/trials/primitive-basis/shared-scalars.mojj).
+Two NumPy names use [different phrases for different input types](../tests/trials/primitive-basis/shared-scalars.mojj).
 The name checks its input first, then selects one phrase for the whole array.
 
 | Word | Float64 | Int64 | Bool |

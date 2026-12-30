@@ -175,6 +175,11 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_POS_INF)
     result.append(_NEG_INF)
     result.append(_IS_INF)
+    result.append(_Body("divide", "1 bind divide", Kind.DIVIDE))
+    result.append(_Body(
+        "negate", "right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))",
+        Kind.MINUS, integral_phrase=StringSlice("0 bind minus"),
+    ))
     result.append(_Body("numpy.reciprocal", "divide"))
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
     result.append(_Body("numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",

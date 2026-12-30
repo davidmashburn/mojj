@@ -166,6 +166,8 @@ Reference definitions for one argument
   No input was evaluated.
 $ bin/mojj explain --body 'numpy.ptp axis _1 samples'
 Reference definitions for one argument
+  negate is right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign)) for Float64
+  negate is 0 bind minus for other accepted inputs
   numpy.negative is negate for Float64
   numpy.negative is numpy.multiply bind _1 for other accepted inputs
   numpy.max is numpy.negative of numpy.min of numpy.negative

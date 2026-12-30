@@ -310,6 +310,12 @@ NaNs, empty arrays and trailing-axis broadcast. [Native tests](../../test_extrem
 compare payload bits and errors that the CLI displays cannot distinguish.
 
 [shared-scalars.mojj](shared-scalars.mojj) checks where several words agree.
+For a reciprocal, put one on the left of division. For integer or
+Boolean negation, subtract from zero. On Float64 the trial flips the
+sign on a copy of one, then transfers it back to the original magnitude.
+This also exchanges the two zeros. The [arithmetic tests](../../test_arithmetic_bodies.mojo)
+check the corresponding bits for signaling NaNs.
+
 On Float64 and Int64 inputs, positive, real and conjugate return their
 argument. Only real also accepts Bool. On Float64 and ordinary Int64
 inputs, negative acts like negate. At the Int64 minimum, NumPy wraps

@@ -413,7 +413,18 @@ struct _Verb[
         # Only reduction leaves consume the axis. Both arms of ptp
         # therefore see the same axis without rewriting the source.
         comptime axis = Optional[Int](Self.axis) if Self.has_axis else Optional[Int](None)
-        return _Verb[body, syntax.root, False, False, axis].monad(y)
+        comptime Body = _Verb[body, syntax.root, False, False, axis]
+        comptime if Self.current.kind in (
+            Kind.MINUS, Kind.SQUARE, Kind.DOUBLE, Kind.GREATER_EQUAL, Kind.LESS_EQUAL,
+        ):
+            # Keep the name's overflow diagnostic, including the first
+            # failing atom in an array. The written dyad has its own name.
+            try:
+                return Body.monad(y)
+            except:
+                return Self._generic_monad(y)
+        else:
+            return Body.monad(y)
 
     @staticmethod
     def monad(y: Noun) raises -> Noun:
@@ -459,13 +470,6 @@ struct _Verb[
             comptime if entry.integral_phrase:
                 if not y.is_float64():
                     return Self._evaluate_body[entry.integral_phrase.value()](y)
-            comptime if n.kind in (Kind.SQUARE, Kind.DOUBLE, Kind.GREATER_EQUAL, Kind.LESS_EQUAL):
-                # Keep the name's overflow diagnostic, including the first
-                # failing atom in an array. The written dyad has its own name.
-                try:
-                    return Self._evaluate_body[entry.phrase](y)
-                except:
-                    return Self._generic_monad(y)
             var result = Self._evaluate_body[entry.phrase](y)
             comptime if n.kind in (Kind.LAMINATE, Kind.STITCH):
                 # with_shape keeps the formerly active scalar slot after reshaping.

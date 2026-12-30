@@ -42,6 +42,8 @@ def observe(y: jj.Noun) raises:
             check["numpy.signbit", optimize](y, raised)
             check["numpy.any of numpy.signbit", optimize](y, raised)
             if y.is_float64():
+                check["negate", optimize](y, raised)
+                check["right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))", optimize](y, raised)
                 check["numpy.negative", optimize](y, raised)
                 check["(less bind 0.0) of (1.0 bind numpy.copysign)", optimize](y, raised)
             check["numpy.isnan", optimize](y, raised)
