@@ -64,7 +64,7 @@ theorem finite_decoded (x : Bits) : nativeFinite x = decodedFinite x := by
     ¬9218868437227405312 < (x &&& 0x7fffffffffffffff).toNat) ↔ _
   omega
 
--- The exact source dispatch before `_nonzero_order` (predicates.mojo:54-89).
+-- The Float64 pair dispatch in `predicates.mojo` before `_nonzero_order`.
 def sourceCompare (bound : Nat → Nat) (x y : Bits) : Relation :=
   if ComparisonBodies.isNaN x || ComparisonBodies.isNaN y then .unordered
   else if x == y || (ComparisonBodies.magnitude x == 0 && ComparisonBodies.magnitude y == 0)

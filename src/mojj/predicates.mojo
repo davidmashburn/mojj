@@ -58,6 +58,16 @@ def _compare(left: Noun, right: Noun) raises -> _Relation:
         if a == b:
             return _Relation.EQUAL
         return _Relation.LESS if _integer_less(a, b) else _Relation.GREATER
+    # Every integer lies strictly between the infinities. Widening a large
+    # integer here can raise FE_INEXACT just to classify it as finite.
+    if left.is_int() and right.is_float64() and left.is_scalar() and right.is_scalar():
+        var bits = bitcast[DType.uint64](right.float_value)
+        if (bits & 0x7fffffffffffffff) == 0x7ff0000000000000:
+            return _Relation.GREATER if bits >> 63 else _Relation.LESS
+    elif right.is_int() and left.is_float64() and left.is_scalar() and right.is_scalar():
+        var bits = bitcast[DType.uint64](left.float_value)
+        if (bits & 0x7fffffffffffffff) == 0x7ff0000000000000:
+            return _Relation.LESS if bits >> 63 else _Relation.GREATER
     var a = left.as_float()
     var b = right.as_float()
     # Classifying NaN, reflexive equality and either zero needs no

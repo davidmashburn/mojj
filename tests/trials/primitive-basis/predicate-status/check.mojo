@@ -22,10 +22,17 @@ def observe(y: jj.Noun) raises:
     for raised in [Int32(0), Int32(1)]:
         check["unequal reflex", False](y, raised)
         check["equal bind 0", False](y, raised)
+        check["equal bind _", False](y, raised)
+        check["equal bind __", False](y, raised)
+        check["_ bind equal", False](y, raised)
+        check["__ bind equal", False](y, raised)
         comptime for mode in range(2):
             comptime optimize = Bool(mode)
             check["numpy.isnan", optimize](y, raised)
             check["numpy.logical_not", optimize](y, raised)
+            check["numpy.isposinf", optimize](y, raised)
+            check["numpy.isneginf", optimize](y, raised)
+            check["numpy.isinf", optimize](y, raised)
             check["numpy.isfinite", optimize](y, raised)
 
 
@@ -42,5 +49,8 @@ def main() raises:
         observe(jj.Noun(x))
         observe(jj.Noun(List[Float64]([x, 0., -1., x])).with_shape([2, 2]))
     observe(jj.Noun(List[Float64]()).with_shape([2, 0]))
+    observe(jj.Noun(Int.MAX))
+    observe(jj.Noun(List[Int]([Int.MIN, Int.MIN + 1, 0, Int.MAX])))
+    observe(jj.Noun(List[Bool]([False, True])))
     _ = external_call["prepare_flags", Int32](Int32(0))
     print("Predicate phrases preserved the floating-point status.")
