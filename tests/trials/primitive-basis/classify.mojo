@@ -10,7 +10,7 @@ def main() raises:
         # The source coverage test must exercise every registered phrase.
         comptime for i in range(len(_RECIPES)):
             comptime entry = _RECIPES[i]
-            print(entry.word)
+            print(entry.word, entry.phrase, sep="\t")
         return
     var ast = parse(argv()[1], session=True)
     if ast.error:

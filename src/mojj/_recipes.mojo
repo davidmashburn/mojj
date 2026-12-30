@@ -20,15 +20,17 @@ struct _Recipe(ImplicitlyCopyable):
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
     var definition: Bool
+    var int64_only: Bool
 
     def __init__(
         out self, call: Kind, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
-        *, definition: Bool = False,
+        *, definition: Bool = False, int64_only: Bool = False,
     ):
         self.call = call
         self.word = word
         self.phrase = phrase
         self.definition = definition
+        self.int64_only = int64_only
 
     def target_kind(self) -> Kind:
         var target = parse(String(self.word))
@@ -87,6 +89,11 @@ struct _Body(ImplicitlyCopyable):
         self.call = call
 
 
+comptime _ABSOLUTE = _Body(
+    "numpy.absolute", "numpy.copysign bind 1.0",
+    integral_phrase=StringSlice("right numpy.multiply ((gather bind 1 _1) of (less bind 0))"),
+    boolean_phrase=StringSlice("right"),
+)
 comptime _EQUAL = _Body(
     "equal", "(less nor greater) and (and bind ((less bind _) or (__ bind less)))",
     Kind.EQUAL, call=Kind.DYAD,
@@ -167,6 +174,8 @@ comptime _RECIPES = List[_Recipe]([
     _IS_INF.recipe(),
     _SIGN_BIT.recipe(),
     _EQUAL.recipe(),
+    _ABSOLUTE.recipe(),
+    _Recipe(Kind.MONAD, _ABSOLUTE.word, _ABSOLUTE.integral_phrase.value(), int64_only=True),
 ])
 
 
@@ -200,11 +209,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     ))
     result.append(_Body("numpy.reciprocal", "divide"))
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
-    result.append(_Body(
-        "numpy.absolute", "numpy.copysign bind 1.0",
-        integral_phrase=StringSlice("right numpy.multiply ((gather bind 1 _1) of (less bind 0))"),
-        boolean_phrase=StringSlice("right"),
-    ))
+    result.append(_ABSOLUTE)
     result.append(_Body("numpy.ceil", "negate of numpy.floor of negate", integral_phrase=StringSlice("right")))
     result.append(_Body(
         "numpy.trunc", "(numpy.floor of numpy.absolute) numpy.copysign right",
@@ -297,16 +302,20 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         return (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b))
     if expected.kind == Kind.LITERAL:
-        # Match the parsed scalar, including its dtype and the sign of zero.
-        if actual.b != 1 or expected.b != 1:
+        # Match the entire literal, including each atom's kind and sign of zero.
+        if actual.b != expected.b:
             return False
-        var x = ast.numbers[actual.a]
-        var y = pattern.numbers[expected.a]
-        if x.kind != y.kind:
-            return False
-        if x.kind == NumberKind.REAL:
-            return bitcast[DType.uint64](x.real) == bitcast[DType.uint64](y.real)
-        return x.integer == y.integer
+        for i in range(expected.b):
+            var x = ast.numbers[actual.a + i]
+            var y = pattern.numbers[expected.a + i]
+            if x.kind != y.kind:
+                return False
+            if x.kind == NumberKind.REAL:
+                if bitcast[DType.uint64](x.real) != bitcast[DType.uint64](y.real):
+                    return False
+            elif x.integer != y.integer:
+                return False
+        return True
     if expected.kind == Kind.COMPOSE or expected.kind == Kind.FORK:
         if not (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b)):

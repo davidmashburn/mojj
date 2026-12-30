@@ -358,6 +358,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
+            elif entry.int64_only:
+                print("  One Int64 argument. The smallest integer wraps to itself.")
             elif entry.wraps_square():
                 print("  Square Float64 or wrap Int64. Boolean inputs keep the written self-AND.")
             elif entry.uses_float_sign() or (

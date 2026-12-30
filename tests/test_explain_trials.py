@@ -31,6 +31,8 @@ EXAMPLES = (
     ("selection", "softplus source", "scipy.special.softplus"),
     ("shared-scalars", "(numpy.sqrt of numpy.var) source", "numpy.std"),
     ("shared-scalars", "(numpy.multiply reflex) source", "numpy.square"),
+    ("shared-scalars", "(numpy.copysign bind 1.0) source", "numpy.absolute"),
+    ("shared-scalars", "wrappedMagnitude source", "numpy.absolute"),
     ("truth-reductions", "anyTrue source", "numpy.any"),
     ("truth-reductions", "allTrue source", "numpy.all"),
     ("truth-reductions", "countTrue source", "numpy.count_nonzero"),
@@ -69,8 +71,9 @@ def explain(mode, source):
 class TrialRecipes(unittest.TestCase):
     def test_written_calls_cover_registry(self):
         binary = compiled.trial_classifier()
-        targets = subprocess.check_output([binary], text=True, timeout=60).splitlines()
-        self.assertCountEqual(targets, [target for _, _, target in EXAMPLES])
+        registry = subprocess.check_output([binary], text=True, timeout=60).splitlines()
+        expected = [tuple(line.split("\t")) for line in registry]
+        observed = []
         is_verb = functools.cache(functools.partial(compiled.classify, binary))
 
         @functools.cache
@@ -87,3 +90,6 @@ class TrialRecipes(unittest.TestCase):
                 outer = explain("--recipe", call.source)
                 self.assertEqual(outer.splitlines()[0], target + " can evaluate", call.source)
                 self.assertEqual(explain("--recipes", call.source), outer, call.source)
+                observed.append((target, outer.splitlines()[1].strip()))
+        # A single target can implement several distinct phrases.
+        self.assertCountEqual(observed, expected)

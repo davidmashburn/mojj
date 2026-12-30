@@ -13,6 +13,7 @@ from mojj._session import Session
 from mojj._optimizer import _Syntax, _lower
 from mojj._syntax import Kind, parse
 from mojj.strings import _Verb, _copy_input, _insertion_input, _panel_input
+from test_arithmetic_bodies import same_storage
 from test_reference_expr import compare, compare_session, compare_session_error, same
 from test_composed_folds import compare_dyad, compare_error, diagnostic
 
@@ -33,6 +34,8 @@ comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
 comptime SOFTPLUS = "numpy.negative of scipy.special.log_expit of numpy.negative"
+comptime FLOAT_MAGNITUDE = "numpy.copysign bind 1.0"
+comptime INT_MAGNITUDE = "right numpy.multiply ((gather bind 1 _1) of (less bind 0))"
 comptime SIGN_BIT = "(less bind 0.0) of (1.0 bind numpy.copysign)"
 
 
@@ -298,6 +301,68 @@ def signbit_errors(y: jj.Noun) raises:
     compare_error["numpy.sum axis 99 of (" + SIGN_BIT + ")", False](y, y)
 
 
+def check_magnitude[phrase: StringLiteral](y: jj.Noun) raises:
+    same_storage(jj.Expr[phrase].monad(y), jj.Expr[phrase, optimize=False].monad(y))
+    same_storage(jj.Expr[phrase].monad(y), jj.numpy_absolute(y))
+
+
+def check_magnitude_contract[phrase: StringLiteral](data: jj.Noun) raises:
+    comptime root = jj.Expr[phrase].ast.root
+    comptime Optimized = _Verb[phrase, root]
+    comptime Written = _Verb[phrase, root, False, False]
+    assert_equal(jj.Expr[phrase].describe(), jj.Expr[phrase, optimize=False].describe())
+    assert_equal(Optimized.monad_rank(), Written.monad_rank())
+    for rank in [0, 1, 3, 65]:
+        assert_equal(Optimized.monad_cell_rank(rank), Written.monad_cell_rank(rank))
+    compare_error[phrase, True](data, data)
+
+
+def check_magnitude_recipes(data: jj.Noun) raises:
+    check_magnitude_contract[FLOAT_MAGNITUDE](data)
+    check_magnitude_contract[INT_MAGNITUDE](data)
+    for other in [
+        "numpy.copysign bind _1.0", "numpy.copysign bind 1", "1.0 bind numpy.copysign",
+        "numpy.copysign bind 1.0 1.0",
+        "right numpy.multiply ((gather bind _1 1) of (less bind 0))",
+        "right numpy.multiply ((gather bind 1 1) of (less bind 0))",
+        "right numpy.multiply ((gather bind 1 _1.0) of (less bind 0))",
+        "right numpy.multiply ((gather bind 1 _1 1) of (less bind 0))",
+        "right numpy.multiply ((gather bind 1) of (less bind 0))",
+        "right numpy.multiply ((gather bind 1 _1) of (less bind 1))",
+        "right times ((gather bind 1 _1) of (less bind 0))",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root), -1, other)
+
+    var ints = jj.Noun(List[Int]([Int.MIN, Int.MIN + 1, -1, 0, 1, Int.MAX]))
+    for y in [ints.copy(), ints.with_shape([2, 3]), jj.Noun(List[Int]()).with_shape([2, 0]),
+              jj.Noun(-3).with_shape(List[Int](length=65, fill=1))]:
+        check_magnitude[INT_MAGNITUDE](y)
+        compare_error[FLOAT_MAGNITUDE, False](y, y)
+    for i in range(ints.length()):
+        check_magnitude[INT_MAGNITUDE](ints.at(i))
+    for y in [data.copy(), data.with_shape([2, 7]), jj.Noun(List[Float64]()).with_shape([0, 3]),
+              jj.Noun(-0.).with_shape(List[Int](length=65, fill=1))]:
+        check_magnitude[FLOAT_MAGNITUDE](y)
+        compare_error[INT_MAGNITUDE, False](y, y)
+    for i in range(data.length()):
+        check_magnitude[FLOAT_MAGNITUDE](data.at(i))
+    for y in [jj.Noun(False), jj.Noun(List[Bool]([False, True])), jj.Noun(List[Bool]())]:
+        compare[INT_MAGNITUDE](y)
+        assert_equal(jj.Expr[INT_MAGNITUDE].monad(y).is_int(), True)
+        compare_error[FLOAT_MAGNITUDE, False](y, y)
+    # Projection drops foreign storage before the written multiplication.
+    var foreign = ints.copy()
+    foreign.float_values.append(1.)
+    compare[INT_MAGNITUDE](foreign)
+    var malformed = data.copy()
+    malformed.int_values.append(7)
+    compare_error[FLOAT_MAGNITUDE, False](malformed, malformed)
+    compare["tally atop (" + INT_MAGNITUDE + ")"](ints)
+    compare["tally atop (" + FLOAT_MAGNITUDE + ")"](data)
+
+
 def check_signbit_recipe(data: jj.Noun) raises:
     comptime root = jj.Expr[SIGN_BIT].ast.root
     comptime Optimized = _Verb[SIGN_BIT, root]
@@ -447,7 +512,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 39
+    comptime assert len(_RECIPES) == 41
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -491,6 +556,8 @@ def check_lookup():
     check_entry["equal bind __", 35]()
     check_entry["numpy.isposinf or numpy.isneginf", 36]()
     check_entry[SIGN_BIT, 37]()
+    check_entry[FLOAT_MAGNITUDE, 39]()
+    check_entry[INT_MAGNITUDE, 40]()
     check_call["(less bind 0.0) (1.0 bind numpy.copysign) samples", 37]()
     comptime mask = parse("numpy.sum of (equal bind 0)")
     comptime assert _composed_truth_kind(mask, mask.root).value() == _Truth.COUNT
@@ -1162,6 +1229,7 @@ def main() raises:
     var data = jj.Noun(values^)
     check_predicate_bodies(data)
     check_signbit_recipe(data)
+    check_magnitude_recipes(data)
     check_mask_recipes(data)
     check_integer_recipes()
     check_softplus(data)

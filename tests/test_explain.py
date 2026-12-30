@@ -380,6 +380,23 @@ class ExplainTest(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout, expected)
 
+    def test_magnitude_recipes_have_distinct_input_types(self):
+        floating = "numpy.copysign bind 1.0"
+        integer = "right numpy.multiply ((gather bind 1 _1) of (less bind 0))"
+        expected = ""
+        for phrase, domain in [
+            (floating, "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            (integer, "One Int64 argument. The smallest integer wraps to itself."),
+        ]:
+            message = f"numpy.absolute can evaluate\n  {phrase}\n  {domain}\n  No input was evaluated.\n"
+            expected += message
+            self.assertEqual(self.recipes(phrase), message)
+        result = subprocess.run([CLI, "explain", "--recipe", "numpy.absolute"],
+                                text=True, capture_output=True, check=True, timeout=60)
+        self.assertEqual(result.stdout, expected)
+        for table in ("1 1", "_1 1", "1 _1.0", "1 _1 1"):
+            self.assertIn("No checked phrases", self.recipes(integer.replace("1 _1", table)))
+
     def test_equality_recipe_requires_both_ordered_arguments(self):
         phrase = "(less nor greater) and (and bind ((less bind _) or (__ bind less)))"
         expected = (f"equal can evaluate\n  {phrase}\n"

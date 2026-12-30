@@ -596,7 +596,9 @@ For example, both item selections start with `0 bind gather`. The sign
 of the count bound to `take` determines which end to read. A
 match still requires the operator tree, argument roles, leaf names and
 the types and values of bound literals to agree. Spacing and redundant
-parentheses do not matter.
+parentheses do not matter. The integer magnitude rule checks both entries
+of the table `1 _1`, in order. Changing either sign, using a Float64
+entry, or appending even an unused third value keeps the written form.
 
 While grouping calls and compositions, one lowering pass keeps each
 candidate's parsed tree and ordered stages after its first lookup. The
@@ -665,6 +667,8 @@ Run it with
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
 | `numpy.negative of scipy.special.log_expit of numpy.negative` | `scipy.special.softplus` | Float64 |
+| `numpy.copysign bind 1.0` | `numpy.absolute` | Float64 only |
+| `right numpy.multiply ((gather bind 1 _1) of (less bind 0))` | `numpy.absolute` | Int64 only. Bool would widen and Float64 would fail. |
 | `numpy.multiply reflex` | `numpy.square` | Int64 or Float64. Bool keeps logical AND. |
 | `times bind 0.017453292519943295` | `numpy.deg2rad` | Float64 |
 | `times bind 57.29577951308232` | `numpy.rad2deg` | Float64 |
