@@ -293,6 +293,15 @@ allows any nonnegative tolerance bound because infinities bypass tolerance.
 The result assumes faithful bit operations and leaves coercion, array
 metadata and exception behavior to executable tests.
 
+[EqualityFromLess](EqualityFromLess.lean) checks equality using strict
+comparisons. Each operand must be below positive infinity or above
+negative infinity. This excludes NaNs while retaining both infinities.
+If neither operand is less than the other, the two then compare equal.
+The proof covers every pair of Float64 encodings, exact integer pairs
+and mixed pairs with a common conversion that never returns NaN. It
+needs no transitivity of tolerant equality. The list result assumes
+the same pairs have already been selected.
+
 [MaskRecognition](MaskRecognition.lean) allows each part of a classifier
 to be named or written out. For example, `numpy.isposinf or (equal bind __)`
 can stand for infinity inside a finite test. Structural induction proves
