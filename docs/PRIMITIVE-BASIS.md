@@ -365,7 +365,7 @@ The name checks its input first, then selects one phrase for the whole array.
 | --- | --- | --- | --- |
 | `numpy.negative` | `negate` | `numpy.multiply bind _1` | rejected |
 | `numpy.signbit` | `(less bind 0.0) of (1.0 bind numpy.copysign)` | `less bind 0` | `less bind 0` |
-| `numpy.absolute` | `numpy.copysign bind 1.0` | `wrappedMagnitude` | `wrappedMagnitude` |
+| `numpy.absolute` | `numpy.copysign bind 1.0` | `wrappedMagnitude` | `right` |
 | `numpy.ceil` | `negate of numpy.floor of negate` | `right` | `right` |
 | `numpy.trunc` | `(numpy.floor of numpy.absolute) numpy.copysign right` | `right` | `right` |
 
@@ -379,16 +379,14 @@ one or positive one, even for zeros and NaNs. Comparing that number with
 zero finds the sign without comparing a NaN. [Lean checks both definitions](../tests/trials/lean-rewrite-checks/TypedNegation.lean)
 for every bit pattern in the model.
 
-Ordinary `abs` promotes the smallest Int64 to Float64. To keep the
-[wrapping integer result](../tests/trials/lean-rewrite-checks/Absolute.lean),
-move every negative input one step toward zero before taking its magnitude.
-Add that step back afterward. Only the smallest Int64 wraps. On Booleans
-the step is always false and adding it leaves the input unchanged.
+For an integer, use its negative bit to pick a multiplier. A zero
+selects `1` and a one selects `_1`. [Multiplication wraps](../tests/trials/lean-rewrite-checks/GatherAbsolute.lean)
+so the smallest Int64 stays an Int64. A Boolean is already its own
+magnitude. Returning it directly preserves its type.
 
 ```mojj
-step is less bind 0
-towardZero is right numpy.add step
-wrappedMagnitude is (abs of towardZero) numpy.add step
+factor is (gather bind 1 _1) of (less bind 0)
+wrappedMagnitude is right numpy.multiply factor
 ```
 
 For floats, copy the positive sign of one to get the magnitude.
@@ -448,14 +446,15 @@ Its glyph `+:` would mean `double` with one argument.
 | `greater_equal` | `less_equal reflex` |
 | `numpy.maximum` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` |
 | `stitch` | `append rank _1` |
-| `laminate` | `append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)` |
+| `laminate` | `append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)` |
 
 Try [the two joins](../tests/trials/primitive-basis/assemble-items.mojj)
 on `1 2` and `3 4`. Stitch appends corresponding items, giving rows
 `1 3` and `2 4`. Laminate appends whole arguments as items, giving
 `1 2` and `3 4`. Read its body as `append bind asItem`. To make an
-item, prepend a one to the shape only when the rank is positive.
-Leaving a scalar alone lets append extend it across the other item.
+item, test whether the rank is positive. Reshape the scalar `1` to that
+length. This prepends `[1]` to an array's shape, even when the array
+is empty. A scalar gets `[]`, so append can extend it across the other item.
 
 The named stitch uses native code for empty inputs. Rank can build an
 enormous prototype row even when the result has no rows. The name

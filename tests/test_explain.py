@@ -29,8 +29,8 @@ NEGATE_LINES = (
 )
 ABSOLUTE_LINES = (
     "  numpy.absolute is numpy.copysign bind 1.0 for Float64\n"
-    "  numpy.absolute is (abs of (right numpy.add (less bind 0))) numpy.add (less bind 0)"
-    " for other accepted inputs\n"
+    "  numpy.absolute is right numpy.multiply ((gather bind 1 _1) of (less bind 0)) for Int64\n"
+    "  numpy.absolute is right for Bool\n"
 )
 NUMPY_NEGATIVE_LINES = NEGATE_LINES + (
     "  numpy.negative is negate for Float64\n"
@@ -74,7 +74,7 @@ class ExplainTest(unittest.TestCase):
     def test_body_selects_the_join_by_argument_count(self):
         for name, glyph, phrase in (
             ("stitch", ",.", "append rank _1"),
-            ("laminate", ",:", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)"),
+            ("laminate", ",:", "append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)"),
         ):
             one = self.body(name)
             self.assertIn("Reference definitions for one argument", one)
@@ -395,7 +395,7 @@ class ExplainTest(unittest.TestCase):
         for name, phrase, condition in (
             ("stitch", "append rank _1",
              "Append corresponding items for nonempty inputs with agreeing frames and representable rows."),
-            ("laminate", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
+            ("laminate", "append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)",
              "Stack both arguments as items. A scalar extends to the other item's shape."),
         ):
             expected = f"{name} can evaluate\n  {phrase}\n  {condition}\n  No input was evaluated.\n"

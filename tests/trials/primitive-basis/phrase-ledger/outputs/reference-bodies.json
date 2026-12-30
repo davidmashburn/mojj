@@ -1,8 +1,8 @@
 {
   "counts": {
     "reference_bodies": 66,
-    "distinct_body_leaves": 74,
-    "terminal_leaves": 47
+    "distinct_body_leaves": 70,
+    "terminal_leaves": 44
   },
   "definitions": [
     {
@@ -540,25 +540,28 @@
       "forwards_axis": false,
       "paired_bits": false,
       "body_leaves": [
+        "GATHER/D",
         "LESS/D",
-        "MAGNITUDE_RESIDUE/M",
-        "NUMPY_ADD/D",
+        "NUMPY_MULTIPLY/D",
         "literal/Bool/scalar/0",
         "literal/Float64/scalar/0x3ff0000000000000",
+        "literal/Int64/vector[2]/1,-1",
         "numpy_copysign/D"
       ],
-      "integral_phrase": "(abs of (right numpy.add (less bind 0))) numpy.add (less bind 0)",
+      "integral_phrase": "right numpy.multiply ((gather bind 1 _1) of (less bind 0))",
+      "boolean_phrase": "right",
       "reference_dependencies": [],
       "terminal_leaves": [
+        "GATHER/D",
         "LESS/D",
-        "MAGNITUDE_RESIDUE/M",
-        "NUMPY_ADD/D",
+        "NUMPY_MULTIPLY/D",
         "literal/Bool/scalar/0",
         "literal/Float64/scalar/0x3ff0000000000000",
+        "literal/Int64/vector[2]/1,-1",
         "numpy_copysign/D"
       ],
-      "body_leaf_count": 6,
-      "terminal_leaf_count": 6
+      "body_leaf_count": 7,
+      "terminal_leaf_count": 7
     },
     {
       "id": "numpy_ceil/M",
@@ -604,16 +607,17 @@
         "numpy_absolute/M"
       ],
       "terminal_leaves": [
+        "GATHER/D",
         "LESS/D",
-        "MAGNITUDE_RESIDUE/M",
-        "NUMPY_ADD/D",
+        "NUMPY_MULTIPLY/D",
         "literal/Bool/scalar/0",
         "literal/Float64/scalar/0x3ff0000000000000",
+        "literal/Int64/vector[2]/1,-1",
         "numpy_copysign/D",
         "numpy_floor/M"
       ],
       "body_leaf_count": 3,
-      "terminal_leaf_count": 7
+      "terminal_leaf_count": 8
     },
     {
       "id": "numpy_signbit/M",
@@ -1286,41 +1290,35 @@
       "word": "laminate",
       "valence": "D",
       "body_index": 51,
-      "phrase": "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
+      "phrase": "append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)",
       "forwards_axis": false,
       "paired_bits": false,
       "body_leaves": [
+        "LESS/D",
         "RAVEL_APPEND/D",
         "RAVEL_APPEND/M",
         "SHAPE_RESHAPE/D",
         "SHAPE_RESHAPE/M",
-        "SIGN/M",
-        "TALLY/D",
         "TALLY/M",
+        "literal/Bool/scalar/0",
         "literal/Bool/scalar/1"
       ],
       "reference_dependencies": [
-        "SIGN/M",
         "TALLY/M"
       ],
       "terminal_leaves": [
         "GATHER/D",
         "HEAD/D",
         "LESS/D",
-        "MINUS/D",
-        "PLUS/D",
         "RAVEL_APPEND/D",
         "RAVEL_APPEND/M",
         "SHAPE_RESHAPE/D",
         "SHAPE_RESHAPE/M",
-        "TALLY/D",
         "literal/Bool/scalar/0",
-        "literal/Bool/scalar/1",
-        "literal/Float64/scalar/0x7ff0000000000000",
-        "literal/Float64/scalar/0xfff0000000000000"
+        "literal/Bool/scalar/1"
       ],
       "body_leaf_count": 8,
-      "terminal_leaf_count": 14
+      "terminal_leaf_count": 9
     },
     {
       "id": "NUMPY_TRANSPOSE/M",
@@ -1682,9 +1680,11 @@
         "STITCH/M",
         "TAIL/M",
         "TALLY/M",
+        "numpy_absolute/M",
         "numpy_angle/M",
         "numpy_imag/M",
-        "numpy_sign/M"
+        "numpy_sign/M",
+        "numpy_trunc/M"
       ]
     },
     {
@@ -1741,16 +1741,8 @@
       ]
     },
     {
-      "id": "MAGNITUDE_RESIDUE/M",
-      "used_by": [
-        "numpy_absolute/M",
-        "numpy_trunc/M"
-      ]
-    },
-    {
       "id": "MINUS/D",
       "used_by": [
-        "LAMINATE/D",
         "LESS_EQUAL/M",
         "MINUS/M",
         "NUMPY_FLIP/M",
@@ -1769,13 +1761,6 @@
       ]
     },
     {
-      "id": "NUMPY_ADD/D",
-      "used_by": [
-        "numpy_absolute/M",
-        "numpy_trunc/M"
-      ]
-    },
-    {
       "id": "NUMPY_MIN/M",
       "used_by": [
         "NUMPY_MAX/M",
@@ -1786,11 +1771,13 @@
       "id": "NUMPY_MULTIPLY/D",
       "used_by": [
         "NUMPY_MAX/M",
+        "numpy_absolute/M",
         "numpy_maximum/D",
         "numpy_nanmax/M",
         "numpy_negative/M",
         "numpy_ptp/M",
         "numpy_square/M",
+        "numpy_trunc/M",
         "scipy_special_expit/M",
         "scipy_special_softplus/M"
       ]
@@ -1812,7 +1799,6 @@
       "used_by": [
         "DOUBLE/M",
         "GREATER_EQUAL/M",
-        "LAMINATE/D",
         "SIGN/M",
         "scipy_special_expit/M"
       ]
@@ -1872,12 +1858,6 @@
         "STITCH/M",
         "TALLY/M",
         "numpy_imag/M"
-      ]
-    },
-    {
-      "id": "TALLY/D",
-      "used_by": [
-        "LAMINATE/D"
       ]
     },
     {
@@ -2023,7 +2003,6 @@
       "used_by": [
         "EQUAL/D",
         "GREATER_EQUAL/D",
-        "LAMINATE/D",
         "LESS_EQUAL/D",
         "SIGN/M",
         "UNEQUAL/D",
@@ -2043,7 +2022,6 @@
       "used_by": [
         "EQUAL/D",
         "GREATER_EQUAL/D",
-        "LAMINATE/D",
         "LESS_EQUAL/D",
         "SIGN/M",
         "UNEQUAL/D",
@@ -2083,7 +2061,9 @@
     {
       "id": "literal/Int64/vector[2]/1,-1",
       "used_by": [
-        "numpy_sign/M"
+        "numpy_absolute/M",
+        "numpy_sign/M",
+        "numpy_trunc/M"
       ]
     },
     {

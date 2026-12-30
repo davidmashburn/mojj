@@ -31,6 +31,14 @@ class Definition:
     paired_bits: bool
     phrase: str
     integral_phrase: str | None = None
+    boolean_phrase: str | None = None
+
+    def bodies(self):
+        yield "body", self.phrase
+        if self.integral_phrase is not None:
+            yield "integral", self.integral_phrase
+        if self.boolean_phrase is not None:
+            yield "boolean", self.boolean_phrase
 
     def key(self, part):
         return f"reference:{self.index}:{part}"
@@ -47,14 +55,13 @@ def decode(raw):
                 line += "\t"
             ast_lines.append(line)
             continue
-        if (len(fields) not in (7, 8) or not set(fields[4:6]) <= {"0", "1"}
-                or (len(fields) == 8
-                    and (fields[2] != ledger.Valence.MONAD or not fields[7].strip()))):
+        if (len(fields) not in (7, 8, 9) or not set(fields[4:6]) <= {"0", "1"}
+                or (len(fields) > 7 and fields[2] != ledger.Valence.MONAD)
+                or not all(field.strip() for field in fields[7:])):
             raise ValueError("Invalid reference metadata: " + line)
         _, index, arm, word, axis, paired, phrase = fields[:7]
-        integral_phrase = fields[7] if len(fields) == 8 else None
         definitions.append(Definition(int(index), ledger.Valence(arm), word, axis == "1", paired == "1",
-                                      phrase, integral_phrase))
+                                      phrase, *fields[7:]))
     if not definitions:
         raise ValueError("No executable reference bodies returned by the Mojo probe")
     if len({d.index for d in definitions}) != len(definitions):
@@ -65,16 +72,14 @@ def decode(raw):
 
 
 def build(definitions, asts, leaves):
-    expected = {d.key(part) for d in definitions for part in ("target", "body")}
-    expected.update(d.key("integral") for d in definitions if d.integral_phrase is not None)
+    expected = {d.key("target") for d in definitions}
+    expected.update(d.key(part) for d in definitions for part, _ in d.bodies())
     if set(asts) != expected:
         raise ValueError("Reference target/body ASTs differ from the metadata")
     rows = []
     for definition in definitions:
         target_ast = asts[definition.key("target")]
-        body_asts = [asts[definition.key("body")]]
-        if definition.integral_phrase is not None:
-            body_asts.append(asts[definition.key("integral")])
+        body_asts = [asts[definition.key(part)] for part, _ in definition.bodies()]
         if target_ast.error or any(ast.error for ast in body_asts):
             raise ValueError("Invalid reference syntax for " + definition.word)
         if target_ast.part != 1 or any(ast.part != 1 for ast in body_asts):
@@ -88,8 +93,9 @@ def build(definitions, asts, leaves):
                    body_index=definition.index, phrase=definition.phrase,
                    forwards_axis=definition.forwards_axis, paired_bits=definition.paired_bits,
                    body_leaves=sorted(dependencies))
-        if definition.integral_phrase is not None:
-            row["integral_phrase"] = definition.integral_phrase
+        for part, phrase in definition.bodies():
+            if part != "body":
+                row[part + "_phrase"] = phrase
         rows.append(row)
     by_target = {row["id"]: row for row in rows}
     if len(by_target) != len(rows):
@@ -139,9 +145,8 @@ def markdown(data):
         "The [leaf rules](../README.md#leaf-rules-and-expansion) count each "
         "distinct valence and literal once and omit free wiring. For example, "
         "`nor` is the dyad `DOUBLE/D`. A projection like `right` needs no leaves.", "",
-        "The body column gives the written phrase. Where two alternatives appear, "
-        "Float64 inputs use the default phrase and other accepted input types use "
-        "the integral phrase. The ledger includes leaves from both alternatives, "
+        "Where a name has several phrases, the input type selects one after "
+        "validation. The ledger includes leaves from every alternative, "
         "even if a particular call uses only one. "
         "Body leaves can include earlier "
         "names in this table. Terminal leaves are what remains after recursively "
@@ -165,7 +170,10 @@ def markdown(data):
         axis = "yes" if row["forwards_axis"] else "no"
         paired = "yes" if row["paired_bits"] else "no"
         body = f"`{row['phrase']}`"
-        if "integral_phrase" in row:
+        if "boolean_phrase" in row:
+            body = (f"{body} for Float64<br>`{row['integral_phrase']}` for Int64"
+                    f"<br>`{row['boolean_phrase']}` for Bool")
+        elif "integral_phrase" in row:
             body = f"{body} for Float64<br>`{row['integral_phrase']}` for other accepted inputs"
         lines.append(f"| `{row['word']}/{row['valence']}` | {body} | "
                      f"{axis} | {paired} | {display or 'none'} | {terminal or 'none'} |")

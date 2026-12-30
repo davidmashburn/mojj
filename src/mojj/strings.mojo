@@ -472,6 +472,10 @@ struct _Verb[
                     _validate_owned(y)
                 except:
                     return Self._generic_monad(y)
+            comptime if entry.boolean_phrase:
+                comptime assert Bool(entry.integral_phrase), "Bool overrides need an integral definition"
+                if y.is_bool():
+                    return Self._evaluate_body[entry.boolean_phrase.value()](y)
             comptime if entry.integral_phrase:
                 if not y.is_float64():
                     return Self._evaluate_body[entry.integral_phrase.value()](y)

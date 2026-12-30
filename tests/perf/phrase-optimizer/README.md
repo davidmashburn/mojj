@@ -843,8 +843,10 @@ written rank path. Its written / optimized ratios of 0.96–0.97× show
 no speedup within that build. All 27 other stitch cases and all 30
 laminate cases favored the optimized expression by their medians.
 
-Use the same driver with each revision's source tree. Build once per
-revision and save each invocation's stdout separately.
+For these historical timings, use the driver from `a187636` with each
+revision's source tree. The current laminate phrase uses reshape to build
+the leading axis. Build once per revision and save each invocation's
+stdout separately.
 
 ```sh
 pixi run mojo build --fp-mode contract=off -I src tests/perf/phrase-optimizer/join_bodies.mojo -o /tmp/join_bodies

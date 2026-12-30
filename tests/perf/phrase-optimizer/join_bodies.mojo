@@ -21,7 +21,7 @@ from mojj.nouns import NounDType
 
 
 comptime STITCH_BODY = "append rank _1"
-comptime LAMINATE_BODY = "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)"
+comptime LAMINATE_BODY = "append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)"
 comptime MUTATIONS = 17
 comptime BLOCKS = 6
 comptime TARGET_NS = 2_000_000

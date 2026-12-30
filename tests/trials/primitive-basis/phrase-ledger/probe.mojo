@@ -35,6 +35,10 @@ def reference_bodies() raises:
         var phrases = String(entry.phrase)
         if entry.integral_phrase:
             phrases += "\t" + String(entry.integral_phrase.value())
+        if entry.boolean_phrase:
+            if not entry.integral_phrase:
+                raise Error("Bool overrides need an integral definition")
+            phrases += "\t" + String(entry.boolean_phrase.value())
         print("R", i, "M" if entry.call == Kind.MONAD else "D", entry.word,
               Int(_forwards_axis(target_ast.nodes[target_ast.root].kind)), Int(entry.paired_bits()), phrases, sep="\t")
         var key = "reference:" + String(i)
@@ -44,6 +48,8 @@ def reference_bodies() raises:
         dump_ast(body, parse(String(entry.phrase)))
         if entry.integral_phrase:
             dump_ast(key + ":integral", parse(String(entry.integral_phrase.value())))
+        if entry.boolean_phrase:
+            dump_ast(key + ":boolean", parse(String(entry.boolean_phrase.value())))
 
 
 def main() raises:

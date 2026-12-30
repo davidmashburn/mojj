@@ -1,12 +1,20 @@
 firstItem is (0 bind gather) of (1 bind take)
 lastItem is (0 bind gather) of (_1 bind take)
 itemize is ((1 bind append) of shape) reshape ravel
-leadingAxis is (copy bind 1) of sign of tally of shape
+leadingAxis is (reshape bind 1) of (0 bind less) of tally of shape
 asItem is (leadingAxis append shape) reshape ravel
 stack is append bind asItem
 joinRows is append rank _1
 rowWidth is (times insert) of behead of shape
 asTable is (tally append rowWidth) reshape ravel
+
+source is 7
+leadingAxis source
+0 reshape 1
+
+source is 0 3 reshape 2
+leadingAxis source
+1 reshape 1
 
 source is 2 3 reshape iota 6
 firstItem source

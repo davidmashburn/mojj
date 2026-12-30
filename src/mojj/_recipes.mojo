@@ -59,6 +59,8 @@ struct _Body(ImplicitlyCopyable):
     # When present, the main phrase handles Float64. The named validator
     # decides which other inputs can reach the integral phrase.
     var integral_phrase: Optional[StringSlice[ImmStaticOrigin]]
+    # A separate Bool phrase can avoid widening a Boolean mask to Int64.
+    var boolean_phrase: Optional[StringSlice[ImmStaticOrigin]]
     # Ordinary verbs share a distinct kind between their glyph and name.
     # Scientific verbs share kinds, so look them up by spelling instead.
     var ordinary: Optional[Kind]
@@ -75,10 +77,12 @@ struct _Body(ImplicitlyCopyable):
         out self, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
         ordinary: Optional[Kind] = None, *, call: Kind = Kind.MONAD,
         integral_phrase: Optional[StringSlice[ImmStaticOrigin]] = None,
+        boolean_phrase: Optional[StringSlice[ImmStaticOrigin]] = None,
     ):
         self.word = word
         self.phrase = phrase
         self.integral_phrase = integral_phrase
+        self.boolean_phrase = boolean_phrase
         self.ordinary = ordinary
         self.call = call
 
@@ -102,7 +106,7 @@ comptime _TAIL = _Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL)
 comptime _FLIP_ALL = _Body("numpy.flip", "shape reshape (reverse of ravel)")
 comptime _JOIN_ROWS = _Body("stitch", "append rank _1", Kind.STITCH, call=Kind.DYAD)
 comptime _STACK = _Body(
-    "laminate", "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)",
+    "laminate", "append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)",
     Kind.LAMINATE, call=Kind.DYAD,
 )
 
@@ -198,7 +202,8 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
     result.append(_Body(
         "numpy.absolute", "numpy.copysign bind 1.0",
-        integral_phrase=StringSlice("(abs of (right numpy.add (less bind 0))) numpy.add (less bind 0)"),
+        integral_phrase=StringSlice("right numpy.multiply ((gather bind 1 _1) of (less bind 0))"),
+        boolean_phrase=StringSlice("right"),
     ))
     result.append(_Body("numpy.ceil", "negate of numpy.floor of negate", integral_phrase=StringSlice("right")))
     result.append(_Body(

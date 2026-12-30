@@ -801,12 +801,12 @@ def check_equality_recipe() raises:
 
 def check_join_recipes() raises:
     check_dyadic_lookup["append rank _1", 30]()
-    check_dyadic_lookup["append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)", 31]()
+    check_dyadic_lookup["append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)", 31]()
     for other in [
         "append rank 1", "append rank _2", "append rank _1 0", "append rank _1 _1 0",
         "plus rank _1", "append bind laminate", "append bind (((1 bind append) of shape) reshape ravel)",
-        "append bind ((((copy bind 0) of sign of tally of shape) append shape) reshape ravel)",
-        "append bind ((((copy bind 1) of negate of tally of shape) append shape) reshape ravel)",
+        "append bind ((((reshape bind 0) of (0 bind less) of tally of shape) append shape) reshape ravel)",
+        "append bind ((((reshape bind 1) of (1 bind less) of tally of shape) append shape) reshape ravel)",
     ]:
         var ast = parse(String(other))
         assert_equal(ast.error, "")
@@ -816,7 +816,7 @@ def check_join_recipes() raises:
     env.assign("keys", jj.Noun(List[Int]([3, 4])))
     compare_session["rows (append rank _1) keys"](env)
     compare_session["rows (ravel of (append rank _1)) keys"](env)
-    compare_session["rows (append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)) keys"](env)
+    compare_session["rows (append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)) keys"](env)
     env.assign("keys", jj.Noun(List[Int]([3])))
     compare_session_error["rows (append rank _1) keys"](env, "rank frame agreement failed")
 

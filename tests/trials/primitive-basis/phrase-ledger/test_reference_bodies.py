@@ -59,7 +59,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
         self.assertEqual(self.data["counts"]["reference_bodies"], 66)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 47)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 44)
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -98,7 +98,9 @@ class ReferenceBodies(unittest.TestCase):
     def test_rounding_expands_its_typed_helpers(self):
         absolute = self.monads["numpy.absolute"]
         self.assertEqual(absolute["integral_phrase"],
-                         "(abs of (right numpy.add (less bind 0))) numpy.add (less bind 0)")
+                         "right numpy.multiply ((gather bind 1 _1) of (less bind 0))")
+        self.assertEqual(absolute["boolean_phrase"], "right")
+        self.assertIn("literal/Int64/vector[2]/1,-1", absolute["body_leaves"])
         self.assertEqual(absolute["terminal_leaves"], absolute["body_leaves"])
         for word, helper in (("numpy.ceil", "negate"), ("numpy.trunc", "numpy.absolute")):
             row = self.monads[word]
@@ -108,7 +110,8 @@ class ReferenceBodies(unittest.TestCase):
                              set(self.monads[helper]["terminal_leaves"]) | {"numpy_floor/M"})
         report = references.markdown(self.data)
         self.assertIn("`negate` for Float64<br>`numpy.multiply bind _1` for other accepted inputs", report)
-        self.assertIn("includes leaves from both alternatives", report)
+        self.assertIn("includes leaves from every alternative", report)
+        self.assertIn("for Int64<br>`right` for Bool", report)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -157,8 +160,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(sign["id"], "SIGN/M")
         self.assertEqual(times["id"], "TIMES/M")
         self.assertEqual(times["terminal_leaves"], ["TIMES/D", "literal/Bool/scalar/1"])
-        self.assertIn(sign["id"], self.dyads["laminate"]["reference_dependencies"])
-        self.assertNotIn(sign["id"], self.dyads["laminate"]["terminal_leaves"])
+        self.assertEqual(self.dyads["laminate"]["reference_dependencies"], ["TALLY/M"])
 
     def test_paired_gates_expand_in_dependency_order(self):
         self.assertEqual(
@@ -178,9 +180,9 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.maximum": sorted([*self.monads["numpy.negative"]["terminal_leaves"], "numpy_minimum/D"]),
             "stitch": ["RAVEL_APPEND/D", "literal/Int64/scalar/-1", "modifier/RANK/D"],
             "laminate": [
-                "GATHER/D", "HEAD/D", "LESS/D", "MINUS/D", "PLUS/D",
-                "RAVEL_APPEND/D", "RAVEL_APPEND/M", "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M", "TALLY/D",
-                "literal/Bool/scalar/0", "literal/Bool/scalar/1", *infinities,
+                "GATHER/D", "HEAD/D", "LESS/D", "RAVEL_APPEND/D", "RAVEL_APPEND/M",
+                "SHAPE_RESHAPE/D", "SHAPE_RESHAPE/M",
+                "literal/Bool/scalar/0", "literal/Bool/scalar/1",
             ],
         }
         self.assertEqual(
@@ -252,6 +254,9 @@ class ReferenceBodies(unittest.TestCase):
         })
         self.assertTrue({"numpy_signbit/M", "numpy_sign/M", "numpy_angle/M", "MINUS/M",
                          "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])
+        self.assertNotIn("NUMPY_ADD/D", reverse)
+        self.assertNotIn("MAGNITUDE_RESIDUE/M", reverse)
+        self.assertNotIn("TALLY/D", reverse)
         self.assertNotIn("EQUAL/D", reverse)
         self.assertNotIn("MINUS/M", reverse)
         self.assertNotIn("DIVIDE/M", reverse)
@@ -276,6 +281,22 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(rows[1]["body_leaves"], [rows[0]["id"]])
         self.assertEqual(rows[1]["reference_dependencies"], [rows[0]["id"]])
         self.assertEqual(rows[1]["terminal_leaves"], rows[0]["terminal_leaves"])
+
+    def test_boolean_override_requires_its_own_tree_and_tracks_dependencies(self):
+        definitions, asts = self.pair()
+        first, second = definitions
+        definitions[1] = replace(second, integral_phrase=second.phrase, boolean_phrase=first.word)
+        asts[second.key("integral")] = asts[second.key("body")]
+        with self.assertRaisesRegex(ValueError, "ASTs differ"):
+            references.build(definitions, asts, self.leaves)
+        asts[second.key("boolean")] = asts[first.key("target")]
+        rows = references.build(definitions, asts, self.leaves)["definitions"]
+        self.assertEqual(rows[1]["reference_dependencies"], [rows[0]["id"]])
+        self.assertEqual(rows[1]["boolean_phrase"], first.word)
+        definitions[1] = replace(definitions[1], boolean_phrase=second.word)
+        asts[second.key("boolean")] = asts[second.key("target")]
+        with self.assertRaisesRegex(ValueError, "Cyclic"):
+            references.build(definitions, asts, self.leaves)
 
     def test_integral_alternative_keeps_both_dependency_closures(self):
         definitions, asts = self.pair()
@@ -364,7 +385,10 @@ class ReferenceBodies(unittest.TestCase):
         self.assertIsNone(definitions[0].integral_phrase)
         definitions, _ = references.decode(raw + "\tnumpy.multiply bind _1\n")
         self.assertEqual(definitions[0].integral_phrase, "numpy.multiply bind _1")
-        for malformed in (raw + "\t", raw + "\t ", raw + "\tx\ty",
+        definitions, _ = references.decode(raw + "\tx\tright\n")
+        self.assertEqual(definitions[0].boolean_phrase, "right")
+        for malformed in (raw + "\t", raw + "\t ", raw + "\tx\ty\tz",
+                          raw + "\t\tright", raw + "\tx\t ",
                           raw.replace("\tM\t", "\tD\t") + "\tx"):
             with self.subTest(raw=malformed):
                 with self.assertRaisesRegex(ValueError, "Invalid reference metadata"):

@@ -3,11 +3,11 @@ import StructuralBodies
 
 /-!
 Companion law for the dyadic phrase
-`append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)`.
+`append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)`.
 
 In arrays.mojo, _as_item copies a scalar and calls _itemize on an array.
-In the phrase, sign of tally of shape gives zero or one. Copying that
-many ones produces [] or [1] to prepend to the shape. reshapeExact
+In the phrase, 0 < rank gives the length of a new vector. Reshaping
+the scalar 1 to this length yields [] or [1]. The outer reshapeExact
 models the modulo-index copy, including an empty result.
 
 JoinShape connects padded takes to the native append index decoder.
@@ -21,16 +21,17 @@ open FlipAll
 variable {α : Type}
 
 -- The shape vector always has rank one, including when it is empty.
-def rankSign (shape : List Nat) : Nat := if shape.length = 0 then 0 else 1
+def hasAxes (shape : List Nat) : Bool := decide (0 < shape.length)
 
+-- Each output index selects the sole input atom (index modulo one).
 def leadingAxis (shape : List Nat) : List Nat :=
-  List.replicate (rankSign shape) 1
+  List.ofFn fun _ : Fin (hasAxes shape).toNat => 1
 
 def phraseShape (shape : List Nat) : List Nat := leadingAxis shape ++ shape
 
 theorem leadingAxis_eq (shape : List Nat) :
     leadingAxis shape = if shape.isEmpty then [] else [1] := by
-  cases shape <;> simp [leadingAxis, rankSign]
+  cases shape <;> rfl
 
 theorem phraseShape_eq (shape : List Nat) :
     phraseShape shape = if shape.isEmpty then shape else 1 :: shape := by

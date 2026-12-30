@@ -354,7 +354,7 @@ comptime AXIS_ADD_OVERFLOW = "Int overflow in append"
 comptime NEGATIVE_AXIS_ERROR = "shape axes must be nonnegative"
 comptime SWEEP_AXIS_RADIX = 3
 comptime SWEEP_RANK_COUNT = 4
-comptime LAMINATE_BODY = "append bind ((((copy bind 1) of sign of tally of shape) append shape) reshape ravel)"
+comptime LAMINATE_BODY = "append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)"
 
 
 def check_named_stitch(x: jj.Noun, y: jj.Noun) raises:

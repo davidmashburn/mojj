@@ -34,6 +34,10 @@ def check_definitions():
             comptime assert entry.call == Kind.MONAD
             comptime integral = parse(String(entry.integral_phrase.value()))
             comptime assert _ordered_body(integral, i, entry.call)
+        comptime if entry.boolean_phrase:
+            comptime assert Bool(entry.integral_phrase)
+            comptime boolean = parse(String(entry.boolean_phrase.value()))
+            comptime assert _ordered_body(boolean, i, entry.call)
         comptime Ref = _Verb[entry.word, target.root, False, False]
         comptime Native = _Verb[entry.word, target.root]
         comptime if entry.call == Kind.MONAD:

@@ -1,9 +1,8 @@
 signedUnit is 1.0 bind numpy.copysign
 oppositeUnit is (0 bind minus) of signedUnit
 changeSign is right numpy.copysign oppositeUnit
-step is less bind 0
-towardZero is right numpy.add step
-wrappedMagnitude is (abs of towardZero) numpy.add step
+factor is (gather bind 1 _1) of (less bind 0)
+wrappedMagnitude is right numpy.multiply factor
 
 source is _9223372036854775808 _9223372036854775807 _1 0 1 9223372036854775807
 wrappedMagnitude source
@@ -11,9 +10,13 @@ numpy.absolute source
 _9223372036854775808 9223372036854775807 1 0 1 9223372036854775807
 
 source is 2 2 reshape 0 1 1 0
-wrappedMagnitude source
+right source
 numpy.absolute source
 source
+
+source is 2 2 reshape _2 3 0 _1
+factor source
+2 2 reshape _1 1 1 _1
 
 source is 0 3 reshape 2
 wrappedMagnitude source

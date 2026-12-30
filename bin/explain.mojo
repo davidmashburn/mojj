@@ -246,6 +246,11 @@ def explain_body(syntax: Syntax):
                 if not _collect_body(integral, integral.root, entry.call, dependencies):
                     print("Unsupported reference construction in " + String(entry.word))
                     return
+            comptime if entry.boolean_phrase:
+                var boolean = parse(String(entry.boolean_phrase.value()))
+                if not _collect_body(boolean, boolean.root, entry.call, dependencies):
+                    print("Unsupported reference construction in " + String(entry.word))
+                    return
             for child in dependencies:
                 needed[child] = True
 
@@ -256,7 +261,11 @@ def explain_body(syntax: Syntax):
             var prefix = "  " + String(entry.word) + " is "
             comptime if entry.integral_phrase:
                 print(prefix + String(entry.phrase) + " for Float64")
-                print(prefix + String(entry.integral_phrase.value()) + " for other accepted inputs")
+                comptime if entry.boolean_phrase:
+                    print(prefix + String(entry.integral_phrase.value()) + " for Int64")
+                    print(prefix + String(entry.boolean_phrase.value()) + " for Bool")
+                else:
+                    print(prefix + String(entry.integral_phrase.value()) + " for other accepted inputs")
             else:
                 print(prefix + String(entry.phrase))
     if paired:
