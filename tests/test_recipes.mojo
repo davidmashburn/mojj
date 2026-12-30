@@ -214,7 +214,7 @@ def check_predicate_bodies(y: jj.Noun) raises:
     comptime assert jj.Expr["numpy_isfinite"].ast.error != ""
     check_classifier["numpy.isneginf", True]()
     check_classifier["numpy.isposinf", True]()
-    check_classifier["numpy.isinf", False]()
+    check_classifier["numpy.isinf", True]()
     check_classifier["numpy.isnan", True]()
     check_classifier["numpy.signbit", False]()
     check_classifier["numpy.logical_not", True]()
@@ -227,6 +227,7 @@ def check_predicate_bodies(y: jj.Noun) raises:
     compare[deep](y)
     var env = Session()
     env.assign("data", y.copy())
+    compare_session["numpy.isinf data"](env)
     compare_session["numpy.isfinite data"](env)
     compare_session["numpy.isneginf data"](env)
     compare_session["numpy.isposinf data"](env)

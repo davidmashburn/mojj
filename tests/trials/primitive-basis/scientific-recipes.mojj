@@ -1,6 +1,7 @@
 finite is numpy.isinf nor numpy.isnan
 negativeInfinity is numpy.isinf and numpy.signbit
 positiveInfinity is numpy.isinf and (numpy.logical_not of numpy.signbit)
+infinity is numpy.isposinf or numpy.isneginf
 sigmoid is numpy.reciprocal of increment of numpy.exp of numpy.negative
 
 specials is 1.0 _1.0 0.0 numpy.divide 0.0
@@ -19,19 +20,48 @@ numpy.isfinite source
 
 source is specials
 negativeInfinity source
+(equal bind __) source
 numpy.isneginf source
 
 source is _0.0
 negativeInfinity source
+(equal bind __) source
 numpy.isneginf source
 
 source is specials
 positiveInfinity source
+(equal bind _) source
 numpy.isposinf source
 
 source is 0 1
 positiveInfinity source
+(equal bind _) source
 numpy.isposinf source
+
+source is specials
+((equal bind _) or (equal bind __)) source
+infinity source
+numpy.isinf source
+
+source is _1.7976931348623157e308 _1.0e_308 _0.0 0.0 1.0e_308 1.7976931348623157e308
+((equal bind _) or (equal bind __)) source
+infinity source
+numpy.isinf source
+
+source is _2 0 3
+((equal bind _) or (equal bind __)) source
+infinity source
+numpy.isinf source
+
+source is 0 1 0 equal 1
+((equal bind _) or (equal bind __)) source
+infinity source
+numpy.isinf source
+
+source is 2 0 reshape 0.0
+((equal bind _) or (equal bind __)) source
+infinity source
+numpy.isinf source
 
 source is 2 3 reshape _710.0 _1.0 _0.0 0.0 1.0 710.0
 sigmoid source

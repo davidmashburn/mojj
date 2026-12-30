@@ -86,8 +86,8 @@ comptime _LEADING_REVERSE = _Body(
 # still come from its written phrase.
 comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan", definition=True),
-    _Recipe(Kind.MONAD, "numpy.isneginf", "numpy.isinf and numpy.signbit", definition=True),
-    _Recipe(Kind.MONAD, "numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)", definition=True),
+    _Recipe(Kind.MONAD, "numpy.isneginf", "numpy.isinf and numpy.signbit"),
+    _Recipe(Kind.MONAD, "numpy.isposinf", "numpy.isinf and (numpy.logical_not of numpy.signbit)"),
     _Recipe(Kind.MONAD, "scipy.special.expit", "numpy.reciprocal of increment of numpy.exp of numpy.negative", definition=True),
     _Recipe(Kind.MONAD, "numpy.std", "numpy.sqrt of numpy.var", definition=True),
     _Recipe(Kind.MONAD, "numpy.any", "numpy.logical_not of numpy.all of numpy.logical_not", definition=True),
@@ -145,6 +145,9 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("greater_equal", "less_equal reflex", Kind.GREATER_EQUAL, call=Kind.DYAD))
     result.append(_Body("numpy.isnan", "unequal reflex"))
     result.append(_Body("numpy.logical_not", "equal bind 0"))
+    result.append(_Body("numpy.isposinf", "equal bind _"))
+    result.append(_Body("numpy.isneginf", "equal bind __"))
+    result.append(_Body("numpy.isinf", "numpy.isposinf or numpy.isneginf"))
     result.append(_Body("numpy.reciprocal", "divide"))
     for entry in recipes:
         if entry.definition:

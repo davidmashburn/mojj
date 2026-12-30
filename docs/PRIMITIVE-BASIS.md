@@ -226,7 +226,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives forty-four monads and
+The [body table](../src/mojj/_recipes.mojo) gives forty-five monads and
 eleven dyads a reference phrase. Eleven monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
@@ -397,7 +397,7 @@ is NaN, neither test succeeds. With two arguments, `reflex` swaps
 the operands. If the shapes disagree, the named comparison reports the
 lengths in their original order.
 
-The same comparisons define two masks. `numpy.isnan` is `unequal reflex`
+Equality also defines several masks. `numpy.isnan` is `unequal reflex`
 because only NaNs differ from themselves. `numpy.logical_not` is
 `equal bind 0` because the relative tolerance cannot turn a nonzero
 number into zero. The [scalar proof](../tests/trials/lean-rewrite-checks/ComparisonBodies.lean)
@@ -405,6 +405,22 @@ allows any nonnegative lower bound for that tolerance test.
 [Native checks](../tests/trials/primitive-basis/predicate-status/check.mojo)
 also cover signaling NaNs and the smallest subnormal. These comparisons
 check the bits before doing arithmetic that could raise a floating-point flag.
+
+Compare directly with each infinity. A value is infinite if either
+comparison holds, and finite if it is neither infinite nor NaN.
+
+```mojj
+positiveInfinity is equal bind _
+negativeInfinity is equal bind __
+infinite is positiveInfinity or negativeInfinity
+finite is infinite nor numpy.isnan
+```
+
+Infinities bypass the tolerance test, so the largest finite number
+still compares unequal to `_`. [Lean checks all four results](../tests/trials/lean-rewrite-checks/InfinityLaw.lean)
+against the Float64 fields. The compiler also recognizes the older
+phrases that combine `numpy.isinf` with the sign bit. Keeping these as
+separate recipes avoids a circular definition.
 
 The four gates start with a pair of bits. On bits, `less bind 1`
 flips its input. AND asks whether the flipped left bit is less than
@@ -422,8 +438,8 @@ broadcasting, both signs of zero and NaN payloads.
 for every pair of binary64 encodings in the bit model.
 
 `head`, `tail` and `reverse` share their phrases with compiler recipes.
-The same holds for `numpy.maximum`, `numpy.isfinite`, `numpy.isneginf`,
-`numpy.isposinf`, `numpy.any`, `numpy.max`, `numpy.nanmax`, `numpy.ptp`,
+The same holds for `numpy.maximum`, `numpy.isfinite`, `numpy.any`,
+`numpy.max`, `numpy.nanmax`, `numpy.ptp`,
 `numpy.std`, `numpy.deg2rad`, `numpy.rad2deg`, `scipy.special.expit` and
 `scipy.special.softplus`. The named word checks its input domain first.
 For instance, the angle conversions require Float64 even though

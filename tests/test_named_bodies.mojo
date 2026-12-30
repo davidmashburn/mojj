@@ -40,7 +40,7 @@ def check_definitions():
             comptime assert Ref.dyadic_definition == i
             comptime assert Native.dyadic_definition == -1
     # The middle call is nor, even though the same glyph can mean double.
-    comptime fork = parse("numpy.isinf +: numpy.signbit")
+    comptime fork = parse("numpy.signbit +: numpy.signbit")
     comptime nor_word = parse("nor")
     comptime nor_id = _definition_index(nor_word, nor_word.root, Kind.DYAD)
     comptime assert not _ordered_body(fork, nor_id)
@@ -129,12 +129,18 @@ def selection_words(y: jj.Noun) raises:
 def classifiers(y: jj.Noun) raises:
     named["numpy.isnan"](y, jj.numpy_isnan(y))
     named["numpy.logical_not"](y, jj.numpy_logical_not(y))
+    named["numpy.isposinf"](y, jj.numpy_isposinf(y))
+    named["numpy.isneginf"](y, jj.numpy_isneginf(y))
+    named["numpy.isinf"](y, jj.numpy_isinf(y))
     named["numpy.isfinite"](y, jj.numpy_isfinite(y))
 
 
 def classifier_errors(y: jj.Noun, contains: String) raises:
     error["numpy.isnan"](y, contains)
     error["numpy.logical_not"](y, contains)
+    error["numpy.isposinf"](y, contains)
+    error["numpy.isneginf"](y, contains)
+    error["numpy.isinf"](y, contains)
     error["numpy.isfinite"](y, contains)
 
 
@@ -184,6 +190,15 @@ def check_values() raises:
         -180., 180., -1., 1.,
     ]))
     float_words(values)
+    var positive = jj.Noun(List[Bool](length=values.length(), fill=False))
+    positive.bool_values[6] = True
+    var negative = jj.Noun(List[Bool](length=values.length(), fill=False))
+    negative.bool_values[7] = True
+    var infinite = positive.copy()
+    infinite.bool_values[7] = True
+    named["numpy.isposinf"](values, positive)
+    named["numpy.isneginf"](values, negative)
+    named["numpy.isinf"](values, infinite)
     float_words(jj.Noun(-710.0))
     float_words(values.with_shape([4, 4]))
     for i in range(values.length()):
@@ -201,6 +216,12 @@ def check_values() raises:
     ]:
         identity_words(y)
         classifiers(y)
+        var never = jj.Noun(False)
+        if not y.is_scalar():
+            never = jj.Noun(List[Bool](length=y.length(), fill=False)).with_shape(y.dims())
+        named["numpy.isposinf"](y, never)
+        named["numpy.isneginf"](y, never)
+        named["numpy.isinf"](y, never)
         named["numpy.any"](y, jj.numpy_any(y))
         float_errors(y, "Float64")
         named["numpy.imag"](y, jj.numpy_imag(y))
@@ -379,6 +400,7 @@ def check_errors() raises:
     error["numpy.positive"](unknown, "numpy kernel requires a Bool noun")
     error["numpy.conjugate"](unknown, "numpy kernel requires a Bool noun")
     error["numpy.square"](unknown, "numpy kernel requires a Bool noun")
+    classifier_errors(unknown, "numpy kernel requires a Bool noun")
     var y = jj.Noun(1.)
     error["numpy.real", True](y, "one argument")
     error["numpy.positive", True](y, "one argument")
@@ -388,6 +410,10 @@ def check_errors() raises:
     comptime assert jj.Expr["numpy.square axis 0"].ast.error != ""
     error["numpy.isnan", True](y, "one argument")
     error["numpy.logical_not", True](y, "one argument")
+    error["numpy.isposinf", True](y, "one argument")
+    error["numpy.isneginf", True](y, "one argument")
+    error["numpy.isinf", True](y, "one argument")
+    error["numpy.isfinite", True](y, "one argument")
     error["numpy.sign", True](y, "one argument")
     error["numpy.angle", True](y, "one argument")
     error["numpy.imag", True](y, "one argument")
@@ -412,6 +438,7 @@ def check_layout_limits() raises:
     named["numpy.reciprocal"](tall, jj.numpy_reciprocal(tall))
     scientific_aliases(tall)
     classifier_errors(high, "at most 64 dimensions")
+    classifier_errors(tall, "at most 64 dimensions")
     var empty = jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX, 1])
     identity_words(empty)
     named["numpy.square"](empty, jj.numpy_square(empty))
@@ -460,6 +487,10 @@ def check_nested_and_session() raises:
         compare_session["numpy.ptp samples"](env)
         compare_session["numpy.isnan samples"](env)
         compare_session["numpy.logical_not samples"](env)
+        compare_session["numpy.isposinf samples"](env)
+        compare_session["numpy.isneginf samples"](env)
+        compare_session["numpy.isinf samples"](env)
+        compare_session["numpy.isfinite samples"](env)
         compare_session["numpy.any samples"](env)
         compare_session["scipy.special.expit samples"](env)
         compare_session["scipy.special.softplus samples"](env)

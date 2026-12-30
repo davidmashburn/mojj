@@ -25,7 +25,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
-            "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
+            "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal",
@@ -53,8 +53,8 @@ class ReferenceBodies(unittest.TestCase):
                          ["EQUAL/D", "literal/Bool/scalar/0", "numpy_all/M"])
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax"})
-        self.assertEqual(self.data["counts"]["reference_bodies"], 55)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 43)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 56)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 44)
 
     def test_projection_bodies_add_no_terminal_leaves(self):
         for name in ("plus", "numpy.real", "numpy.positive", "numpy.conjugate"):
@@ -87,9 +87,11 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["double"]["terminal_leaves"], ["PLUS/D"])
         self.assertEqual(self.by_word["square"]["terminal_leaves"], ["TIMES/D"])
         finite = self.by_word["numpy.isfinite"]
-        self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D", "numpy_isnan/M"])
+        self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D", "numpy_isinf/M", "numpy_isnan/M"])
         self.assertEqual(finite["terminal_leaves"],
-                         ["EQUAL/D", "LESS/D", "literal/Bool/scalar/1", "numpy_isinf/M"])
+                         ["EQUAL/D", "LESS/D", "literal/Bool/scalar/1",
+                          "literal/Float64/scalar/0x7ff0000000000000",
+                          "literal/Float64/scalar/0xfff0000000000000"])
 
     def test_sign_and_multiply_have_distinct_monads(self):
         sign = self.monads["sign"]

@@ -290,7 +290,9 @@ where the comparison applies.
 [scientific-recipes.mojj](scientific-recipes.mojj) compares four
 monadic recipes in [the recipe table](../../../src/mojj/_recipes.mojo) with
 `numpy.isfinite`, `numpy.isneginf`, `numpy.isposinf` and `scipy.special.expit`.
-The first three classify real and Boolean nouns. The sigmoid
+The first three classify real and Boolean nouns. The trial also checks
+the signed tests against `equal bind _` and `equal bind __`, and combines
+the two comparisons with `or` to recover `numpy.isinf`. The sigmoid
 shortcut requires Float64 input. Other dtypes retain the original
 composition and its validation behavior. These
 monadic recipes make no claim about dyadic meanings or fork ranks.
