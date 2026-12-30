@@ -675,6 +675,9 @@ struct _Verb[
                     except:
                         pass
             elif target == Kind.STITCH:
+                # Two atoms have no frame. Rank already calls append directly.
+                if x.is_scalar() and y.is_scalar():
+                    return Self.Implementation.dyad(x, y)
                 if _join_input[target](x, y):
                     return Stitch.dyad(x, y)
             elif target == Kind.LAMINATE:

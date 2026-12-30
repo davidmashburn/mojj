@@ -555,7 +555,7 @@ Run it with
 | `(0 bind gather) of (1 bind take)` | `head` | Any valid array, including scalars |
 | `(0 bind gather) of (_1 bind take)` | `tail` | Any valid array, including scalars |
 | `ravel of laminate` | `ravel` | Nonscalar array |
-| `append rank _1` | `stitch` | Two nonempty inputs with agreeing frames and a representable padded result |
+| `append rank _1` | `stitch` | Nonempty inputs with agreeing frames and a representable padded result. A scalar pair goes straight to `append`. |
 | `append bind asItem` | `laminate` | Two arguments with valid storage. `asItem` expands to the conditional reshape above. |
 | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/reverse-leading.mojj) | `reverse` | Leading axis, one Int64 index per atom |
 | `shape reshape (reverse of ravel)` | `numpy.flip` | Bool, Int64, Float64, all axes |

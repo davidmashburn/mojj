@@ -9,7 +9,7 @@ from std.testing import assert_equal, assert_true
 import mojj as jj
 from mojj._verb_base import Verb, WHOLE_NOUN_RANK
 from mojj.predicates import And, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
-from mojj.arrays import Laminate, Stitch
+from mojj.arrays import Laminate, RavelAppend, Stitch
 from mojj.nouns import NounDType
 from mojj.strings import _Verb, _fits_stitch_cells
 from mojj.verbs import Doubled, Squared
@@ -402,7 +402,24 @@ def check_join_shapes() raises:
             check_join_pair(nouns[i], nouns[j])
 
 
+def check_scalar_pair(x: jj.Noun, y: jj.Noun, expected: jj.Noun) raises:
+    # All three joins share the scalar implementation. Check literal results
+    # independently of the ranked and bonded reference phrases.
+    same_storage(RavelAppend.dyad(x, y), expected)
+    same_storage(Stitch.dyad(x, y), expected)
+    same_storage(Laminate.dyad(x, y), expected)
+
+
 def check_stitch_fill_and_scalars() raises:
+    check_scalar_pair(jj.Noun(False), jj.Noun(True), jj.Noun(List[Bool]([False, True])))
+    check_scalar_pair(jj.Noun(True), jj.Noun(Int.MIN), jj.Noun(List[Int]([1, Int.MIN])))
+    check_scalar_pair(jj.Noun(Int.MAX), jj.Noun(False), jj.Noun(List[Int]([Int.MAX, 0])))
+    var nan = bitcast[DType.float64](UInt64(0xfff8000000001234))
+    check_scalar_pair(jj.Noun(nan), jj.Noun(-0.), jj.Noun(List[Float64]([nan, -0.])))
+    check_scalar_pair(jj.Noun(-0.), jj.Noun(True), jj.Noun(List[Float64]([-0., 1.])))
+    check_scalar_pair(jj.Noun(9007199254740993), jj.Noun(-0.),
+                      jj.Noun(List[Float64]([9007199254740992., -0.])))
+
     var x = jj.Noun(List[Int]([1, 2])).with_shape([1, 2, 1])
     var y = jj.Noun(List[Int]([3, 4])).with_shape([1, 1, 2])
     var filled = jj.Noun(List[Int]([1, 0, 2, 0, 3, 4])).with_shape([1, 3, 2])

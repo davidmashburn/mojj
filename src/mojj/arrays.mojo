@@ -479,7 +479,23 @@ def _append_region(
             _append_atom(result, source.at(start + index))
 
 
+def _scalar_pair(x: Noun, y: Noun) -> Bool:
+    # Stale dimensions on a scalar still affect the general shape logic.
+    return x.is_scalar() and y.is_scalar() and len(x._dimensions) == 0 and len(y._dimensions) == 0
+
+
+def _append_pair(x: Noun, y: Noun) raises -> Noun:
+    # A pair has no frame or padding. Use the same conversions as
+    # a region with one atom on each side.
+    var pair = _empty(_promote(x.dtype, y.dtype))
+    _append_atom(pair, x.at(0))
+    _append_atom(pair, y.at(0))
+    return pair^
+
+
 def _append_shaped(x: Noun, y: Noun) raises -> Noun:
+    if _scalar_pair(x, y):
+        return _append_pair(x, y)
     var rank = max(1, max(x.rank, y.rank))
     var x_dims = _append_dims(x.dims(), y.dims(), rank)
     var y_dims = _append_dims(y.dims(), x.dims(), rank)
@@ -508,6 +524,8 @@ def _as_item(y: Noun) raises -> Noun:
 
 
 def _stitch(x: Noun, y: Noun) raises -> Noun:
+    if _scalar_pair(x, y):
+        return _append_pair(x, y)
     # Complementary item-wise append for equal leading frames, or atom extension.
     var x_dims = x.dims()
     var y_dims = y.dims()
