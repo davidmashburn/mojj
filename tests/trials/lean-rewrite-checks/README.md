@@ -494,6 +494,19 @@ for a zero first. Shape `[1, 0, 2^62, 2]` distinguishes them.
 `guarded_eq_native` proves agreement of the shape calculations for
 representable atom counts when empty arrays reuse the native check.
 
+[DyadicStitch](DyadicStitch.lean) proves that appending each pair of
+items and collecting the results in order gives the shape and atom
+sequence of native two-argument stitch. It distinguishes a scalar
+repeated across the frame from a vector of scalar cells. The model
+assumes agreeing frames and one common atom type. It leaves promotion,
+allocation and diagnostic order to the executable checks.
+
+[DyadicLaminate](DyadicLaminate.lean) proves that the conditional
+leading axis and reshape give the same items as the native scalar
+and array branches. It reuses the append proof for both items.
+Stacking a scalar with a 2-by-2 matrix shows why the scalar must
+keep its shape until append extends it.
+
 [RankFlip](RankFlip.lean) applies that same signed-iota definition to
 each cell with one frame axis. For any shape with at least two axes,
 `reverse rank _1` keeps the frame coordinate and all trailing offsets
