@@ -1,0 +1,110 @@
+# From primitives to phrases
+
+Start with a question about a list of numbers. What is their mean?
+Here are the definitions as you would read them for one input.
+
+```mojj
+sum is plus insert
+mean is sum divide #
+```
+
+Read the second line as “sum divided by tally.” With one input, `#`
+means `tally`. With two it [has a different job](CLI.md#read-a-named-verb).
+Both `sum` and `tally` receive the same input. For `2 4 9`, the sum is
+15, the tally is 3, and the mean is 5.
+There are no variables to thread through the two calculations.
+
+## Where does the count come from?
+
+```mojj
+head is (0 bind gather) of (1 bind take)
+tally is head of (append bind 1) of shape
+```
+
+Read `of` from right to left. `bind` fixes one argument on the side
+where you see it. So `tally` gets the shape, appends a one, then reads
+the first item.
+
+| Input | Shape | After appending 1 | Tally |
+| --- | --- | --- | --- |
+| Scalar | `[]` | `[1]` | 1 |
+| Three numbers | `[3]` | `[3, 1]` | 3 |
+| Two rows of three | `[2, 3]` | `[2, 3, 1]` | 2 |
+| No rows of three | `[0, 3]` | `[0, 3, 1]` | 0 |
+
+Why take one item before gathering it? `head` must also work on its
+own. Taking one item from an empty matrix supplies a row of fill values.
+Gathering position zero then returns that row. The appended one in
+`tally` already guarantees a nonempty list of dimensions.
+
+## What do the definitions use?
+
+The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
+contains 66 definitions, 54 for one argument and 12 for two. Expand each
+name until no further definition applies and count each distinct dependency
+once. That leaves **29 operations, 3 modifier forms and 12 typed literals**.
+The parser also expands familiar shorthand such as `sum` and `mean` before
+evaluation. Those two spellings add nothing to the 66.
+
+| Family | Operations left after expansion |
+| --- | --- |
+| Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less` with two arguments |
+| Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `drop`, `gather` with two |
+| Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `minimum`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
+| NumPy reductions and integration | `all`, `min`, `nanmin`, `var`, `trapezoid` |
+| SciPy vocabulary | `scipy.special.log_expit` |
+
+The three modifier forms are reduction (`insert`) and applying a word
+at a chosen cell rank (`rank` with one or two arguments). The literals
+include the bits, minus one, floating-point constants and two small
+lookup tables. For example, `1` and `1.0` count separately because they
+have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
+let us connect inputs and outputs freely with projections, composition,
+binding, argument reuse or exchange, and trains such as `sum divide tally`.
+
+## How much can we build from less-than?
+
+On bits, only zero is less than one. So `less bind 1` flips a bit.
+Now compare the flipped left bit with the right bit. The only way
+the comparison succeeds is if both original bits were one.
+
+```mojj
+and is ((less bind 1) of left) less right
+nand is (less bind 1) of and
+or is nand bind (less bind 1)
+nor is (less bind 1) of or
+```
+
+The named gates check that the participating inputs are bits. For
+ordinary numbers, `less reflex` swaps the two inputs to get `greater`.
+To test equality, first ask whether neither input is smaller. That
+alone would also accept NaN, so [the equality definition](../src/mojj/_recipes.mojo)
+checks that both inputs are ordered. From there the chain continues.
+
+| Word | Definition | Reading |
+| --- | --- | --- |
+| `unequal` | `(less bind 1) of equal` | Flip the equality bit. |
+| `numpy.isnan` | `unequal reflex` | Is the value unequal to itself? |
+| `numpy.isinf` | `numpy.isposinf or numpy.isneginf` | Does it equal either infinity? |
+| `numpy.isfinite` | `numpy.isinf nor numpy.isnan` | Is it neither infinite nor NaN? |
+
+With a single input, `reflex` feeds it to both sides. That's also how
+`plus reflex` doubles a number and `times reflex` squares it. Longer
+pipelines use the same few connections. `numpy.std` is `numpy.sqrt of
+numpy.var`, and `scipy.special.expit` is `numpy.reciprocal of increment
+of numpy.exp of numpy.negative`.
+
+## What actually runs?
+
+Consider `numpy.sum of (numpy.isinf nor numpy.isnan)`. The definition
+explains which values to count. The compiler can recognize the phrase
+and [count directly in one pass](CLI.md#count-finite-values-without-a-mask).
+The reference path still evaluates the written operations for comparison.
+A name also owns its input checks, ranks, description and errors. An
+integer overflow in `square` should still identify `square`.
+
+The 44 dependencies describe this set of definitions. Asking how few
+operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
+or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
+changes the question. The latter has to preserve behavior even inside
+another phrase at the parser's depth limit.

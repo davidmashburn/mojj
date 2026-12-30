@@ -15,7 +15,8 @@ Mojj's design goal is to build its vocabulary from a minimal set of primitives
 and show how each derived word is made. For example, `sum` is `plus insert`.
 The [definition of `mean`](docs/CLI.md#read-a-named-verb) is `sum divide #`.
 With one input, `#` counts the items, so the phrase reads “sum divided by
-tally.”
+tally.” [From primitives to phrases](docs/BASIS-AT-A-GLANCE.md) traces
+both halves of that definition down to the operations they use.
 
 A phrase can also tell the compiler what to compute without prescribing
 every step. For example, `numpy.sum of (numpy.isinf nor numpy.isnan)`
