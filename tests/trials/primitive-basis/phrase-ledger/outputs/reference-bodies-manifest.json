@@ -17,7 +17,7 @@
     "src/mojj/dense.mojo": "9599d0b0b1a81f32231e20d096d148661f67bfc5004de769615c82fa5d2d4e51",
     "src/mojj/predicates.mojo": "0c8a62b4e6ca10a789327e207cbb038f4943068fabac64daf1b2cfeb1a801236",
     "src/mojj/real_verbs.mojo": "a49c8a593e21c035f640e719cda79c86b8a56552e7e08a5fd451c69912d5f443",
-    "src/mojj/strings.mojo": "1fe7d9dd1e1d045e2ad773ba4fa05f30f1edb992c2c9e1a4db11a16d54633db6",
+    "src/mojj/strings.mojo": "1224ae62f4e4d52769d51b7b550e22990533019fcf26f69ec92793292765fa5c",
     "src/mojj/verbs.mojo": "a2ea1dc9cd2d0a132926a8a77005cd187c072e61daafa7932c7249bf841c6f38",
     "tests/trials/primitive-basis/phrase-ledger/README.md": "d4aa57b4a18b3d355c1e282204a80eeb20b08c903a39e6619a0686281176b888",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",

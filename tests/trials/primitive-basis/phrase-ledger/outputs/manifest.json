@@ -45,7 +45,7 @@
     "src/mojj/numpy_unary.mojo": "3d815ef39b45e34dc4e40d0a502c991c282a1e012af60600b5ecd2bd054909ea",
     "src/mojj/predicates.mojo": "0c8a62b4e6ca10a789327e207cbb038f4943068fabac64daf1b2cfeb1a801236",
     "src/mojj/real_verbs.mojo": "a49c8a593e21c035f640e719cda79c86b8a56552e7e08a5fd451c69912d5f443",
-    "src/mojj/strings.mojo": "1fe7d9dd1e1d045e2ad773ba4fa05f30f1edb992c2c9e1a4db11a16d54633db6",
+    "src/mojj/strings.mojo": "1224ae62f4e4d52769d51b7b550e22990533019fcf26f69ec92793292765fa5c",
     "src/mojj/verbs.mojo": "a2ea1dc9cd2d0a132926a8a77005cd187c072e61daafa7932c7249bf841c6f38",
     "tests/trials/primitive-basis/arithmetic.mojj": "f9a05d7990dcbe69447f6439815ca887d327867d56f88225fe6209dd3d431689",
     "tests/trials/primitive-basis/average-guards.mojj": "2fe504d2009a0d99991408e1f7df83abc8e7326dec91a0080c0b4dc542e812f3",

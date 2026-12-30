@@ -477,6 +477,10 @@ struct _Verb[
             comptime entry = _RECIPES[Self.recipe]
             comptime predicate = _recipe_predicate(Self.recipe)
             comptime if predicate >= 0:
+                comptime if n.kind == Kind.REFLEX:
+                    # The written scalar comparison already has both arguments.
+                    if y.is_scalar():
+                        return Self._generic_monad(y)
                 if not Self._can_classify(y):
                     return Self._generic_monad(y)
                 return _PredicateWord[PREDICATES[predicate]].monad(y)

@@ -891,3 +891,16 @@ pixi run mojo build --fp-mode contract=off -I src tests/perf/phrase-optimizer/cl
 build/classifiers
 build/classifiers --fold
 ```
+
+### Scalar self-comparison
+
+A [follow-up](classifier_atoms.csv.gz) keeps the written comparison for
+scalar `unequal reflex` and the classifier for arrays. Run the same driver
+without `--fold` and keep the `isnan` rows. Compare `base` (the evaluator at
+`35b6d24`) with `atom` (this change) in order AB, BA, BA, AB.
+
+The median optimized base / atom ratio across 24 paired blocks was
+1.12× on scalar Int64, 1.23× on Bool and 1.17× on Float64. Array ratios
+ranged from 1.00× to 1.11× despite using the same array algorithm. This
+small experiment on a shared machine supports the scalar choice but
+leaves the magnitude uncertain.
