@@ -1,0 +1,34 @@
+position is plus square
+offset is minus square
+c is 11 offset 3
+c
+c position 5
+travel is tail minus head
+travel c position 3 5
+travel 99 position 3 5
+
+cube is times square
+sixth is divide bind 6
+modifier jet f is f append (f derivative)
+initial is sixth of (cube jet)
+residual is minus initial
+intercept is (head of left) minus ((tail of left) times right)
+atZero is intercept append (tail of left)
+slots is (42 19 residual 6) atZero 6
+slots
+
+line is (head of left) plus ((tail of left) times right)
+member is line plus (sixth of cube of right)
+slots member 6 3 0
+2 0 member 2
+0 1 member 2
+
+firstChild is 0 2 bind gather
+sibling is 1 2 bind gather
+independent is 1 3 bind gather
+data is 8 3 4 5
+points is 0 3
+values is (firstChild data) member points
+values minus (sibling data) member points
+values minus (independent data) member points
+1 99 2 member 3
