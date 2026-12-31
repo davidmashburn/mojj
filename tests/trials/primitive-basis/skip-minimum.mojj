@@ -1,0 +1,36 @@
+replaceNaN is (numpy.isnan gather (append bind _)) rank 0
+leastNumber is numpy.min of replaceNaN
+onlyNaNs is numpy.all of numpy.isnan
+skipMinimum is (onlyNaNs gather (leastNumber append numpy.min)) of ravel
+
+source is _0.0
+skipMinimum source
+numpy.nanmin source
+
+source is 0.0 numpy.divide 0.0
+skipMinimum source
+numpy.nanmin source
+
+source is 1 reshape 0.0 numpy.divide 0.0
+skipMinimum source
+numpy.nanmin source
+
+source is 0.0 0.0 numpy.divide 0.0
+skipMinimum source
+numpy.nanmin source
+
+source is 0.0 1.0 numpy.divide 0.0
+skipMinimum source
+numpy.nanmin source
+
+source is 0.0 0.0 _0.0 numpy.divide 0.0 1.0 1.0
+skipMinimum source
+numpy.nanmin source
+
+source is 2 3 reshape 0.0 5.0 _4.0 0.0 _3.0 1.0 numpy.divide 0.0 1.0 1.0 0.0 1.0 1.0
+skipMinimum source
+numpy.nanmin source
+
+source is 0.0 _1.0 2.0 numpy.divide 0.0 0.0 1.0
+skipMinimum source
+numpy.nanmin source

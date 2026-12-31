@@ -286,6 +286,16 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(f"numpy.all axis {axis} samples"),
                              "No reference body for this verb or outer call.\n")
 
+    def test_nanmin_replaces_nans_only_for_whole_arrays(self):
+        definition = "  numpy.nanmin is ((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel\n"
+        for word in ("numpy.nanmin", "numpy.nanmax"):
+            body = self.body(word)
+            self.assertIn("  numpy.all is (and insert) of (unequal bind 0) of ravel\n", body)
+            self.assertIn(definition, body)
+            self.assertEqual(body.count("  numpy.isnan is unequal reflex\n"), 1)
+            for axis in ("0", "_1"):
+                self.assertNotIn(definition, self.body(f"{word} axis {axis}"))
+
     def test_body_shares_trapezoid_and_forwards_the_selected_axis(self):
         for axis in (None, "0", "_1", "_2"):
             suffix = f" axis {axis}" if axis is not None else ""

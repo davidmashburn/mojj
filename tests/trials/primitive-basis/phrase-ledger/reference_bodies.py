@@ -151,8 +151,8 @@ def markdown(data):
         "Body leaves can include earlier "
         "names in this table. Terminal leaves are what remains after recursively "
         "expanding those names for unqualified calls. A forwarded axis reaches "
-        "each reduction in the body. The flattening definitions of `numpy.flip`, "
-        "`numpy.all` and `numpy.count_nonzero` apply only without an axis. For instance, `numpy.any axis 0` "
+        "each reduction in the body. The whole-array definitions of `numpy.flip`, "
+        "`numpy.all`, `numpy.count_nonzero` and `numpy.nanmin` apply only without an axis. For instance, `numpy.any axis 0` "
         "uses native `numpy.all axis 0` on the negated input.", "",
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
@@ -162,6 +162,9 @@ def markdown(data):
         "For `numpy.minimum`, the [pair reduction](../../pair-min.mojj) preserves result bits. "
         "A signaling NaN anywhere on the right selects native minimum to preserve "
         "exception flags. This fallback is outside the phrase count.", "",
+        "For `numpy.nanmin`, the [whole-array phrase](../../skip-minimum.mojj) replaces "
+        "NaNs with positive infinity unless every atom is NaN. Empty inputs and "
+        "signaling NaNs use the native kernel to preserve errors and exception flags.", "",
         "Each name still supplies its public ranks, domain checks, description and "
         "diagnostics. Optimized calls can use native code. The [inline substitution "
         "counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. "

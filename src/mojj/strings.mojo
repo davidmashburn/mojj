@@ -452,6 +452,11 @@ struct _Verb[
                     _validate_truth_input(y)
                 else:
                     _validate_float64(y)
+                    comptime if entry.word == "numpy.nanmin":
+                        # Keep the native empty-lane error and exception flags.
+                        # The ordinary minimum can stop at an earlier quiet NaN.
+                        if y.length() == 0 or _has_signaling_nan(y):
+                            return Self._generic_monad(y)
             elif n.kind in (Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR):
                 _validate_permutation(y)
                 comptime if n.kind in (Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR):

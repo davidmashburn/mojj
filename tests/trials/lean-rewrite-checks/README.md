@@ -143,6 +143,15 @@ extrema quiet the first NaN and skipping extrema quiet it only when
 no number occurs. [Executable checks](../../test_extrema_bodies.mojo)
 cover axis selection and storage, which the list model takes as given.
 
+[SkipMinimum.lean](SkipMinimum.lean) reuses those scans to derive
+`nanminimumReduction` from ordinary minimum. Use the original input
+when every atom is a NaN. Otherwise replace NaNs with positive infinity
+before reducing. The proof shows that a numeric accumulator stays numeric
+and that a step with positive infinity preserves all its bits. It covers
+every list of binary64 encodings, including the empty list. The [native
+probe](../primitive-basis/predicate-status/minimum.mojo) separately checks
+floating-point flags, which are outside the model.
+
 [Broadcast.lean](Broadcast.lean) lifts the pair identity to dense arrays of
 arbitrary shapes. It aligns trailing axes, checks compatibility, proves
 both flat source indices are in bounds and shows that applying the three

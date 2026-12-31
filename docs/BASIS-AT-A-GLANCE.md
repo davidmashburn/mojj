@@ -40,18 +40,18 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 70 definitions, 56 for one argument and 14 for two. Expand each
+contains 71 definitions, 57 for one argument and 14 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **26 operations, 3 modifier forms and 10 typed literals**.
+once for calls without a selected axis. That leaves **25 operations, 3 modifier forms and 10 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 70.
+evaluation. Those two spellings add nothing to the 71.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
-| NumPy reductions and integration | `min`, `nanmin`, `var`, `trapezoid` |
+| NumPy reductions and integration | `min`, `var`, `trapezoid` |
 | SciPy vocabulary | `scipy.special.log_expit` |
 
 The three modifier forms are reduction (`insert`) and applying a word
@@ -77,6 +77,13 @@ lines up the two arrays and takes the `numpy.min` of each pair. Negating
 both inputs and the result gives `numpy.maximum`. The named minimum
 still uses native code when the right input contains a signaling NaN
 to preserve floating-point exception flags.
+
+We can also [skip NaNs](../tests/trials/primitive-basis/skip-minimum.mojj)
+using ordinary minimum. Replace each NaN with positive infinity so it
+cannot beat a number. If every value is NaN, take the minimum of the
+original array to keep the first NaN's payload. That gives us
+`numpy.nanmin` for a whole array. Negate before and after it to get
+`numpy.nanmax`.
 
 ## How much can we build from less-than?
 
@@ -141,7 +148,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 39 dependencies describe this set of definitions. Asking how few
+The 38 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

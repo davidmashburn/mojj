@@ -860,6 +860,27 @@ laws](../tests/trials/lean-rewrite-checks/Extrema.lean) for any finite
 lane in the bit model. The [native tests](../tests/test_extrema_bodies.mojo)
 also cover empty axes, malformed inputs and Bool rejection at negation.
 
+For [whole-array `numpy.nanmin`](../tests/trials/primitive-basis/skip-minimum.mojj),
+we can use ordinary minimum twice.
+
+```mojj
+replaceNaN is (numpy.isnan gather (append bind _)) rank 0
+leastNumber is numpy.min of replaceNaN
+onlyNaNs is numpy.all of numpy.isnan
+skipMinimum is (onlyNaNs gather (leastNumber append numpy.min)) of ravel
+```
+
+Flatten first so the predicates see a vector even when the source has
+more than 64 dimensions. At rank zero, append positive infinity (`_`) to each atom. The NaN bit
+picks either the atom or that infinity. A real infinity may itself be
+the least number, so test the original atoms to decide when to keep the
+first NaN. The [bit model](../tests/trials/lean-rewrite-checks/SkipMinimum.lean)
+checks this choice. It leaves floating-point exception flags to the
+[status probe](../tests/trials/primitive-basis/predicate-status/minimum.mojo).
+Ordinary minimum can stop at the first quiet NaN and miss a later
+signaling NaN. The name keeps the native scan for signaling inputs,
+empty inputs and any explicit or inherited axis.
+
 For [peak-to-peak range](../tests/trials/primitive-basis/scan-reductions.md),
 `numpy.max axis _1 minus numpy.min axis _1` finds both extrema in one
 pass per row. Both extrema propagate the first NaN in lane order, so the

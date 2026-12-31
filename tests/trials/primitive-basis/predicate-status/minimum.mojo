@@ -1,4 +1,4 @@
-"""Compare broadcast pair reduction with native minimum, including fenv."""
+"""Compare minimum phrases with native extrema, including fenv."""
 
 from std.benchmark import keep
 from std.ffi import external_call
@@ -6,9 +6,10 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
-from mojj._recipes import _MINIMUM
+from mojj._recipes import _MINIMUM, _NANMIN
 from mojj.numpy_arrays import _has_signaling_nan
 
+comptime SKIP = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"
 comptime PAIRS = "(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)"
 
 
@@ -67,7 +68,42 @@ def observe(x: jj.Noun, y: jj.Noun) raises:
             check["numpy.maximum", optimize](x, y, raised)
 
 
+@no_inline
+def check_reduction[word: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) raises:
+    var native_before = external_call["prepare_flags", Int32](raised)
+    var expected: jj.Noun
+    comptime if word == "numpy.nanmax":
+        expected = jj.numpy_nanmax(y)
+    else:
+        expected = jj.numpy_nanmin(y)
+    retain(expected)
+    var native_after = external_call["read_flags", Int32]()
+
+    var phrase_before = external_call["prepare_flags", Int32](raised)
+    var actual = jj.Expr[word, optimize=optimize].monad(y)
+    retain(actual)
+    var phrase_after = external_call["read_flags", Int32]()
+
+    var context = String(word) + " optimize=" + String(optimize)
+    assert_equal(phrase_before, native_before, context)
+    if word != SKIP or not _has_signaling_nan(y):
+        assert_equal(phrase_after, native_after, context)
+    assert_true(actual.is_float64() and actual.is_scalar(), context)
+    assert_equal(bitcast[DType.uint64](actual.float_value),
+                 bitcast[DType.uint64](expected.float_value), context)
+
+
+def observe_reduction(y: jj.Noun) raises:
+    for raised in [Int32(0), Int32(1)]:
+        comptime for mode in range(2):
+            comptime optimize = mode == 1
+            check_reduction[SKIP, optimize](y, raised)
+            check_reduction["numpy.nanmin", optimize](y, raised)
+            check_reduction["numpy.nanmax", optimize](y, raised)
+
+
 def main() raises:
+    comptime assert SKIP == _NANMIN.phrase
     comptime assert PAIRS == _MINIMUM.phrase
     var bits: List[UInt64] = [
         0, 0x8000000000000000,                         # Both zero signs.
@@ -88,12 +124,17 @@ def main() raises:
         var vector = jj.Noun(List[Float64]([atoms[i]]))
         assert_equal(_has_signaling_nan(y), signaling)
         assert_equal(_has_signaling_nan(vector), signaling)
+        observe_reduction(y)
+        observe_reduction(vector)
         for x in atoms:
+            observe_reduction(jj.Noun(List[Float64]([x, atoms[i]])))
             observe(jj.Noun(x), y)
             observe(jj.Noun(x), vector)
     var n = len(atoms)
     var row = jj.Noun(atoms.copy()).with_shape([1, n])
     var column = jj.Noun(atoms.copy()).with_shape([n, 1])
+    observe_reduction(row)
+    observe_reduction(jj.Noun(List[Float64]([atoms[14], 0., atoms[12], -0.])))
     observe(column, row)
     observe(jj.Noun(List[Float64]()).with_shape([0, n]), row)
     # No pairs participate, even for a signaling NaN scalar.

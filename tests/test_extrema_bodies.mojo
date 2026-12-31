@@ -4,13 +4,14 @@ from std.collections import List
 from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 import mojj as jj
-from mojj._recipes import _BODIES, _RECIPES
+from mojj._recipes import _BODIES, _RECIPES, _definition_index
 from mojj._session import Session
 from mojj.strings import _Verb
 from test_composed_folds import diagnostic
 from test_reference_expr import compare_session, compare_session_error, same
 
 comptime MAX = "numpy.negative of numpy.min of numpy.negative"
+comptime NANMIN = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"
 comptime NANMAX = "numpy.negative of numpy.nanmin of numpy.negative"
 comptime MAX0 = "numpy.negative of (numpy.min axis 0) of numpy.negative"
 comptime NANMAX0 = "numpy.negative of (numpy.nanmin axis 0) of numpy.negative"
@@ -49,7 +50,25 @@ def check[word: StringLiteral, body: StringLiteral](y: jj.Noun) raises:
     same(y, before)
 
 
+def check_nanmin(y: jj.Noun) raises:
+    comptime ast = jj.Expr["numpy.nanmin"].ast
+    comptime reference = _Verb["numpy.nanmin", ast.root, False, False].definition
+    comptime assert reference >= 0 and _BODIES[reference].phrase == NANMIN
+    comptime assert _definition_index(ast, ast.root, inherited_axis=True) == -1
+    comptime selected = jj.Expr["numpy.nanmin axis 0"].ast
+    comptime assert _definition_index(selected, selected.root) == -1
+    var expected = jj.numpy_nanmin(y)
+    same(jj.Expr["numpy.nanmin", optimize=False].monad(y), expected)
+    same(jj.Expr["numpy.nanmin"].monad(y), expected)
+    same(jj.Expr[NANMIN, optimize=False].monad(y), expected)
+    same(jj.Expr[NANMIN].monad(y), expected)
+    same(jj.Expr["numpy.nanmin axis 0", optimize=False].monad(y), jj.numpy_nanmin(y, 0))
+    same(jj.Expr["numpy.nanmin axis _1", optimize=False].monad(y), jj.numpy_nanmin(y, -1))
+    assert_equal(jj.Expr["numpy.nanmin"].describe(), jj.Expr["numpy.nanmin", optimize=False].describe())
+
+
 def all_axes(y: jj.Noun) raises:
+    check_nanmin(y)
     check["numpy.max", MAX](y)
     check["numpy.nanmax", NANMAX](y)
     check["numpy.max axis 0", MAX0](y)
@@ -88,6 +107,10 @@ def check_bits() raises:
         pinned(jj.Noun(List[Float64]([a])), jj.Noun(a))
         for b in special:
             all_axes(jj.Noun(List[Float64]([a, b, -0.])))
+    # Native extrema have no NumPy predicate rank limit. Flatten first.
+    var deep = List[Int](length=65, fill=1)
+    deep[32] = 3
+    all_axes(jj.Noun(List[Float64]([special[8], -0., 0.])).with_shape(deep))
     var random_bits = UInt64(0x6a09e667f3bcc909)
     for i in range(64):
         random_bits = random_bits ^ (random_bits << 13)
@@ -110,6 +133,12 @@ def check_bits() raises:
         all_axes(jj.Noun(List[Float64]([first, 1., later, -0., 0., 2.])).with_shape(dims))
 
 
+def failed_nanmin(y: jj.Noun, contains: String) raises:
+    var native = diagnostic["numpy.nanmin", True, False](y, y)
+    assert_true(contains in native)
+    assert_equal(diagnostic["numpy.nanmin", False, False](y, y), native)
+
+
 def check_empty_and_errors() raises:
     for dims in [List[Int]([0, 2]), List[Int]([0, Int.MAX, Int.MAX])]:
         var y = jj.Noun(List[Float64]()).with_shape(dims)
@@ -117,6 +146,7 @@ def check_empty_and_errors() raises:
         check["numpy.nanmax axis _1", NANMAX_LAST](y)
         failed["numpy.max", MAX](y, "no identity")
         failed["numpy.nanmax", NANMAX](y, "no identity")
+        failed_nanmin(y, "no identity")
         failed["numpy.max axis 0", MAX0](y, "no identity")
         failed["numpy.nanmax axis 0", NANMAX0](y, "no identity")
     var empty_last = jj.Noun(List[Float64]()).with_shape([2, 0])
@@ -128,6 +158,7 @@ def check_empty_and_errors() raises:
               jj.Noun(List[Int]([Int.MIN, 2])), jj.Noun(List[Int]()), jj.Noun(List[Bool]())]:
         failed["numpy.max", MAX](y, "Float64")
         failed["numpy.nanmax", NANMAX](y, "Float64")
+        failed_nanmin(y, "Float64")
         failed["numpy.max axis 0", MAX0](y, "Float64")
         failed["numpy.nanmax axis _1", NANMAX_LAST](y, "Float64")
     for y in [jj.Noun(1.), jj.Noun(List[Float64]([1., 2.]))]:
@@ -139,10 +170,12 @@ def check_empty_and_errors() raises:
     malformed.rank = 3
     failed["numpy.max", MAX](malformed, "malformed")
     failed["numpy.nanmax", NANMAX](malformed, "malformed")
+    failed_nanmin(malformed, "malformed")
     var foreign_storage = jj.Noun(1.)
     foreign_storage.int_values.append(7)
     failed["numpy.max", MAX](foreign_storage, "malformed")
     failed["numpy.nanmax", NANMAX](foreign_storage, "malformed")
+    failed_nanmin(foreign_storage, "malformed")
 
 
 def check_session() raises:

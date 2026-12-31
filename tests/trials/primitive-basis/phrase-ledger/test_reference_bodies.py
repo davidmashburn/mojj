@@ -24,7 +24,7 @@ class ReferenceBodies(unittest.TestCase):
     def test_selected_population_and_generated_outputs(self):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
-            "numpy.std", "numpy.any", "numpy.all", "numpy.count_nonzero", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
+            "numpy.std", "numpy.any", "numpy.all", "numpy.count_nonzero", "numpy.ptp", "numpy.max", "numpy.nanmin", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
@@ -68,8 +68,8 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 70)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 39)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 71)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 38)
 
     def test_halve_constructs_two_without_an_extra_literal(self):
         self.assertEqual(self.monads["halve"]["terminal_leaves"],
@@ -142,7 +142,12 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["numpy.ptp"]["reference_dependencies"], ["NUMPY_MAX/M"])
         negative = set(self.monads["numpy.negative"]["terminal_leaves"])
         self.assertEqual(set(self.monads["numpy.ptp"]["terminal_leaves"]), negative | {"NUMPY_MIN/M"})
-        self.assertEqual(set(self.monads["numpy.nanmax"]["terminal_leaves"]), negative | {"numpy_nanmin/M"})
+        skip = self.monads["numpy.nanmin"]
+        self.assertFalse(skip["forwards_axis"])
+        self.assertEqual(skip["reference_dependencies"], ["numpy_all/M", "numpy_isnan/M"])
+        self.assertNotIn("numpy_nanmin/M", {r["id"] for r in self.data["terminals"]})
+        self.assertEqual(set(self.monads["numpy.nanmax"]["terminal_leaves"]),
+                         negative | set(skip["terminal_leaves"]))
 
     def test_arithmetic_and_logic_expand_independently(self):
         self.assertEqual(self.by_word["scipy.special.expit"]["reference_dependencies"],
@@ -289,7 +294,10 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
-        self.assertEqual(reverse["modifier/INSERT/M"], {"STITCH/M", "numpy_all/M", "numpy_any/M", "numpy_count_nonzero/M"})
+        self.assertEqual(reverse["modifier/INSERT/M"], {
+            "STITCH/M", "numpy_all/M", "numpy_any/M", "numpy_count_nonzero/M",
+            "numpy_nanmin/M", "numpy_nanmax/M",
+        })
         self.assertEqual(reverse["TIMES/D"], {
             "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",

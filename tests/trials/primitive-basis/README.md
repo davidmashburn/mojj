@@ -318,6 +318,11 @@ shortcut requires Float64 input. Other dtypes retain the original
 composition and its validation behavior. These
 monadic recipes make no claim about dyadic meanings or fork ranks.
 
+[skip-minimum.mojj](skip-minimum.mojj) builds whole-array `numpy.nanmin`
+from `numpy.min`. The all-NaN test distinguishes a lane of NaNs from
+one containing a real positive infinity. The [status probe](predicate-status/minimum.mojo)
+compares the named operations with native reductions, including signaling NaNs.
+
 [maximum-minimum.mojj](maximum-minimum.mojj) negates both Float64 arguments,
 applies `numpy.minimum`, and negates the result to obtain `numpy.maximum`.
 For a single array, negate it before and after reducing with `numpy.min`
