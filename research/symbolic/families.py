@@ -47,7 +47,7 @@ def deferred_at(base, newest_first, x):
     total = Q(0)
     for degree in reversed(range(len(base) + depth)):
         if degree < depth:
-            term = newest_first[degree]
+            term = Q(newest_first[degree])
             start = 1
         else:
             term = Q(base[degree - depth])
@@ -105,6 +105,8 @@ def check():
                 assert deferred_at(raw, constants, x) == expected, (raw, order, x)
                 cases += 1
     assert deferred_at((0,) * 21 + (1,), [Q(0)], 1) == Q(1, 22)
+    # Integer slots must stay exact during the factorial divisions.
+    assert deferred_at((0,), (0, 0, 1), Q(1, 3)) == Q(1, 18)
     assert factorial(20) < 2**63 <= factorial(21)
     print(cases, "cases agree across divided powers, deferred scaling and ordinary-power Horner")
     print("first unit monomial exceeding Int64 after factorial scaling: x^21")
