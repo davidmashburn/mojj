@@ -1,7 +1,7 @@
 nonzero is unequal bind 0
 negative is less bind 0
-typedZero is head of (0 bind take) of ravel
-signed is (nonzero minus (double of negative)) plus typedZero
+signed is nonzero minus (double of negative)
+floatSign is (plus bind 0.0) of signed
 multiplied is 1 bind times
 specials is 1.0 _1.0 0.0 numpy.divide 0.0
 
@@ -11,7 +11,7 @@ sign source
 * source
 
 source is (_0.0 0.0 _1.0e_308 1.0e_308 _1.5 2.5) append specials
-signed source
+floatSign source
 sign source
 * source
 
@@ -21,7 +21,7 @@ sign source
 * source
 
 source is 2 0 3 reshape 0.0
-signed source
+floatSign source
 sign source
 * source
 

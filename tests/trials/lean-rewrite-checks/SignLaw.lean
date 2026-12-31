@@ -2,14 +2,14 @@ import Selection
 
 /-!
 Monadic `sign` and `*` compute a nonzero bit minus twice the negative bit.
-Adding the fill of an empty vector restores the Float64 type when needed.
+Int64 and Bool keep that integer result. Float64 adds `0.0`.
 
 Comparing against zero bypasses tolerance in predicates.mojo. We compare the
 bit guards with Selection's decoded IEEE fields for every Float64 encoding.
 The only possible integer results are -1, 0 and 1. Conversion to Float64 and
-addition of positive zero use an exact table on those three values.
+addition of the literal positive zero use an exact table on those three values.
 
-The list law assumes shape preservation and the usual empty-head fill.
+The list law assumes shape preservation.
 It leaves evaluation order, allocation, malformed storage and floating-point
 exception flags to separate checks.
 -/
@@ -53,8 +53,8 @@ theorem stage_range (r : Relation) :
 def sourceIntegerCompareZero (x : Int) : Relation :=
   if x == 0 then .equal else if x < 0 then .less else .greater
 
--- Zero fill is Int(0) for Int input and Bool(false), promoted to 0, for Bool.
-def candidateIntegerValue (x : Int) : Int := stage (sourceIntegerCompareZero x) + 0
+-- Int64 and Bool use the integer stage directly, without a trailing addition.
+def candidateIntegerValue (x : Int) : Int := stage (sourceIntegerCompareZero x)
 
 -- Native Times.monad uses the different source branch order: less, zero, other.
 def nativeIntegerValue (x : Int) : Int :=
@@ -99,7 +99,7 @@ def nativeFloat (x : Bits) : Bits :=
   else if ieeeEqualZero x then Selection.posZero
   else Selection.posOne
 
--- All three cases are exactly representable. +0.0 is the source's empty-head fill.
+-- All three cases are exactly representable. Add the source's literal +0.0.
 -- The definition explicitly rejects values outside the three proved stage results.
 def encodeAndAddZero (n : Int) : Option Bits :=
   if n == -1 then some Selection.negOne

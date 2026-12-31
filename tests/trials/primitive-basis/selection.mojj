@@ -1,6 +1,5 @@
-signedUnit is (gather bind 1 _1) of numpy.signbit
 keepOriginal is numpy.isnan or numpy.logical_not
-selectSign is (keepOriginal gather (signedUnit append right)) rank 0
+selectSign is (keepOriginal gather (sign append right)) rank 0
 phase is (gather bind 0.0 3.141592653589793) of numpy.signbit
 selectAngle is (numpy.isnan gather (phase append right)) rank 0
 typedZero is head of (0 bind take) of ravel
@@ -23,15 +22,15 @@ selectSign source
 numpy.sign source
 
 source is _17 0 23
-selectSign source
+sign source
 numpy.sign source
 
 source is 2 2 reshape _1 0 1 2
-selectSign source
+sign source
 numpy.sign source
 
 source is 3 0 2 reshape 7
-selectSign source
+sign source
 numpy.sign source
 
 source is samples

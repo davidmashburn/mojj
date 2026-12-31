@@ -360,10 +360,21 @@ and exception flags remain separate checks.
 [SignLaw](SignLaw.lean) checks the one-argument `sign` and `*` formula for
 all Int64 and Float64 bit patterns, both Booleans and lists of each type.
 Subtract twice the negative bit from the nonzero bit. Both zeros give
-positive zero and every NaN gives positive one. The proof assumes the
-typed zero from an empty head and models conversion and addition only
-for the three possible results. It excludes floating-point exception flags.
+positive zero and every NaN gives positive one. Int64 and Bool use that
+integer stage directly. Float64 adds `0.0`. The model checks
+conversion and addition only for the three possible results. It excludes
+floating-point exception flags.
 Examples distinguish this operation from `times` and `numpy.sign`.
+
+[ReuseSign](ReuseSign.lean) checks NumPy recipes that reuse ordinary sign.
+Int64 absolute multiplies the input by its sign with wrapping arithmetic,
+including the smallest Int64. Int64 NumPy sign is ordinary sign. Float64
+NumPy sign uses `numpy.isnan or numpy.logical_not` to gather from
+`[sign y, y]` at rank zero, retaining both signed zeros and every NaN
+encoding. The proofs reuse the existing sign, selection and absolute laws.
+The earlier lookup recipes remain checked. Array laws assume elementwise
+execution with preserved shape. Parser behavior, rank traversal and native
+operations need separate checks.
 
 [Selection](Selection.lean) checks two-entry lookups for `numpy.sign`
 and `numpy.angle`. It compares the masked selection formulas with
