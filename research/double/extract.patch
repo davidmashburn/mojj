@@ -1,0 +1,14 @@
+--- a/src/mojj/polynomial.mojo
++++ b/src/mojj/polynomial.mojo
+@@ -136,4 +136,11 @@
+             var zero = self.constant(0, node.position)
+             return self.binary(index, zero, argument)
++        if kind == Kind.DOUBLE and node.role != WordRole.BINARY:
++            self.reserve(len(argument), node.position)
++            var result = argument.copy()
++            var context = _location(self.ast, node.position) + "coefficient addition"
++            for i in range(len(result)):
++                result[i] = _checked_add(argument[i], argument[i], context)
++            return result^
+         if kind == Kind.SQUARE:
+             return self.multiply(argument, argument, node.position)

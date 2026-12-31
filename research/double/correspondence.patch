@@ -1,0 +1,86 @@
+--- a/tests/trials/lean-rewrite-checks/export_polynomial.mojo
++++ b/tests/trials/lean-rewrite-checks/export_polynomial.mojo
+@@ -18,4 +18,5 @@
+ comptime MULTIPLY = "multiply"
+ comptime SQUARE = "square"
++comptime DOUBLE = "double"
+
+
+@@ -48,4 +49,6 @@
+             raise Error("export: unsupported dyadic operator")
+         return prefix + quoted(tag) + ',"left":' + tree(ast, node.b, variable) + ',"right":' + tree(ast, node.c, variable) + '}'
++    if node.kind == Kind.MONAD and ast.nodes[node.a].kind == Kind.DOUBLE:
++        return prefix + quoted(DOUBLE) + ',"argument":' + tree(ast, node.b, variable) + '}'
+     if node.kind == Kind.MONAD and ast.nodes[node.a].kind == Kind.SQUARE:
+         return prefix + quoted(SQUARE) + ',"argument":' + tree(ast, node.b, variable) + '}'
+--- a/tests/trials/lean-rewrite-checks/PolynomialModel.lean
++++ b/tests/trials/lean-rewrite-checks/PolynomialModel.lean
+@@ -11,4 +11,5 @@
+   | subtract (left right : Tree)
+   | multiply (left right : Tree)
++  | double (argument : Tree)
+   | square (argument : Tree)
+   deriving Repr
+@@ -20,4 +21,5 @@
+   | .subtract a b => evalTree x a - evalTree x b
+   | .multiply a b => evalTree x a * evalTree x b
++  | .double a => evalTree x a + evalTree x a
+   | .square a => evalTree x a * evalTree x a
+
+@@ -28,2 +30,13 @@
+
+ end PolynomialPilot
++
++open PolynomialPilot
++
++theorem doubleCoefficients (x : Int) (cs : List Int) :
++    evalCoefficients x (cs.map fun c => c + c) =
++    evalCoefficients x cs + evalCoefficients x cs := by
++  induction cs with
++  | nil => simp [evalCoefficients]
++  | cons c cs ih =>
++    simp only [List.map_cons, evalCoefficients, ih, Int.mul_add]
++    omega
+--- a/tests/trials/lean-rewrite-checks/check_polynomial.py
++++ b/tests/trials/lean-rewrite-checks/check_polynomial.py
+@@ -30,4 +30,5 @@
+     MULTIPLY = "multiply"
+     SQUARE = "square"
++    DOUBLE = "double"
+
+
+@@ -49,4 +50,7 @@
+     ("0", "x", (Kind.INTEGER, 0), [0]),
+     ("_7", "x", (Kind.INTEGER, -7), [-7]),
++    ("double x", "x", (Kind.DOUBLE, X), [0, 2]),
++    ("+: (x + 1)", "x", (Kind.DOUBLE, PLUS_ONE), [2, 2]),
++    ("double (square (x + 1))", "x", (Kind.DOUBLE, (Kind.SQUARE, PLUS_ONE)), [2, 4, 2]),
+     ("z + 1", "z", (Kind.ADD, (Kind.VARIABLE, "z"), ONE), [1, 1]),
+ )
+@@ -119,8 +123,8 @@
+             n = integer(value["value"])
+             return (kind, n), f"(Tree.integer ({n}))"
+-        if kind is Kind.SQUARE:
++        if kind in (Kind.SQUARE, Kind.DOUBLE):
+             exact_keys(value, fields | {"argument"})
+             shape, expr = node(value["argument"], depth + 1)
+-            return (kind, shape), f"(Tree.square {expr})"
++            return (kind, shape), f"(Tree.{kind.value} {expr})"
+         exact_keys(value, fields | {"left", "right"})
+         left, left_expr = node(value["left"], depth + 1)
+@@ -206,5 +210,6 @@
+         cases.write_text("".join(f"{source}\t{variable}\n" for source, variable, *_ in FIXTURES))
+         emitted = require_success(run([
+-            "pixi", "run", "mojo", "run", "--fp-mode", "contract=off", "-I", "src",
++            "pixi", "run", "--manifest-path", str(Path.cwd() / "pixi.toml"),
++            "--frozen", "--no-install", "mojo", "run", "--fp-mode", "contract=off", "-I", str(ROOT / "src"),
+             str(EXPORTER), str(cases),
+         ], cwd=ROOT))
+@@ -221,4 +226,6 @@
+         names = [f"fixture{i}" for i in range(len(artifacts))]
+         checked = model + "".join(theorem(a, n) for a, n in zip(artifacts, names))
+-        report = lean_check(directory, checked, names)
++        checked += "\n#print axioms doubleCoefficients\n"
++        report = lean_check(directory, checked, names + ["doubleCoefficients"])
++        print(report, end="")
+         print(f"PASS: {len(artifacts)} actual Mojj tree/coefficient pairs, independently mapped and proved for every Int", flush=True)
