@@ -35,6 +35,8 @@ EXAMPLES = (
     ("shared-scalars", "(numpy.copysign bind 1.0) source", "numpy.absolute"),
     ("shared-scalars", "byLookup source", "numpy.absolute"),
     ("shared-scalars", "wrappedMagnitude source", "numpy.absolute"),
+    ("truth-reductions", "allByInsert source", "numpy.all"),
+    ("truth-reductions", "countByInsert source", "numpy.count_nonzero"),
     ("truth-reductions", "anyTrue source", "numpy.any"),
     ("truth-reductions", "allTrue source", "numpy.all"),
     ("truth-reductions", "countTrue source", "numpy.count_nonzero"),

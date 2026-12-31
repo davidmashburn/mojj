@@ -411,6 +411,22 @@ class ExplainTest(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout, expected)
 
+    def test_flattened_truth_recipes_require_the_whole_array(self):
+        for name, phrase in (
+            ("numpy.all", "(and insert) of (unequal bind 0) of ravel"),
+            ("numpy.count_nonzero", "(plus bind 0) of sum of (unequal bind 0) of ravel"),
+        ):
+            message = (f"{name} can evaluate\n  {phrase}\n"
+                       "  One Bool, Int64 or Float64 argument.\n  No input was evaluated.\n")
+            self.assertEqual(self.recipes(phrase), message)
+            for source, applies in ((name, True), (f"{name} axis _1", False)):
+                result = subprocess.run([CLI, "explain", "--recipe", source],
+                                        text=True, capture_output=True, check=True, timeout=60)
+                self.assertEqual(message in result.stdout, applies, source)
+            for changed in (phrase.replace("unequal", "equal"), phrase.replace("bind 0", "bind 1"),
+                            phrase.replace(" of ravel", "")):
+                self.assertNotIn(f"{name} can evaluate", self.recipes(changed))
+
     def test_magnitude_recipes_have_distinct_input_types(self):
         floating = "numpy.copysign bind 1.0"
         integer = "right numpy.multiply ((gather bind 1 _1) of (less bind 0))"

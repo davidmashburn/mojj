@@ -580,6 +580,11 @@ With an explicit or inherited axis, `numpy.all` and `numpy.count_nonzero`
 use native reductions.
 For example, `numpy.any axis 0` needs one answer per column of a matrix.
 Flattening the matrix would give just one answer for the entire input.
+For the two written insertions above, the compiler can call the native
+whole-array kernel directly. If the kernel rejects the original shape,
+the compiler keeps the written phrase. For example, flattening a rank-65
+array before comparing atoms avoids the kernel's 64-axis limit.
+
 The compiler can still recognize the reverse construction. A fast path
 may have a narrower domain than the name it calls. In particular, summing
 a truth mask with `numpy.sum` can exceed an intermediate size limit on empty shapes that
@@ -723,6 +728,8 @@ Run it with
 | `numpy.max minus numpy.min` | `numpy.ptp` | Float64, same optional axis on both arms |
 | `numpy.sqrt of numpy.var` | `numpy.std` | Float64, same optional axis |
 | `numpy.logical_not of numpy.all of numpy.logical_not` | `numpy.any` | Bool, Int64, Float64, same optional axis |
+| `(and insert) of (unequal bind 0) of ravel` | `numpy.all` | Bool, Int64, Float64, whole input only |
+| `(plus bind 0) of sum of (unequal bind 0) of ravel` | `numpy.count_nonzero` | Bool, Int64, Float64, whole input only |
 | `numpy.logical_not of numpy.any of numpy.logical_not` | `numpy.all` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |

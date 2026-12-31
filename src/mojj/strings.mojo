@@ -519,7 +519,16 @@ struct _Verb[
                 comptime index = reduction_index(scientific_name(String(entry.word)))
                 comptime assert index >= 0
                 comptime axis = _recipe_axis(ast, Self.node)
-                comptime if REDUCTIONS[index].truth_kind:
+                comptime kernel = REDUCTIONS[index].kernel
+                comptime if entry.whole_input_only:
+                    comptime assert Bool(REDUCTIONS[index].truth_kind) and not axis
+                    # Ravel can discard dimensions that the native kernel
+                    # rejects. Preserve the written result or diagnostic.
+                    try:
+                        return kernel(y, axis, keepdims=False)
+                    except:
+                        return Self._generic_monad(y)
+                elif REDUCTIONS[index].truth_kind:
                     # The innermost logical_not checks shape before storage.
                     _validate_predicate_input(y)
                     comptime if axis and REDUCTIONS[index].truth_kind.value() == _Truth.COUNT:
@@ -533,7 +542,6 @@ struct _Verb[
                         comptime assert entry.word == "numpy.nanmax"
                     if not y.is_float64():
                         return Self._generic_monad(y)
-                comptime kernel = REDUCTIONS[index].kernel
                 return kernel(y, axis, keepdims=False)
             elif entry.uses_integer_atoms():
                 # Leave room for the appended Int64 identity. Floating folds

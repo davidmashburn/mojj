@@ -18,6 +18,8 @@ from test_reference_expr import compare, compare_session, compare_session_error,
 from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
+comptime ALL_BY_INSERT = "(and insert) of (unequal bind 0) of ravel"
+comptime COUNT_BY_INSERT = "(plus bind 0) of sum of (unequal bind 0) of ravel"
 comptime PAIR_MINIMUM = "(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)"
 comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
 comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"
@@ -525,7 +527,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 43
+    comptime assert len(_RECIPES) == 45
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -572,6 +574,10 @@ def check_lookup():
     check_entry[FLOAT_MAGNITUDE, 39]()
     check_entry[INT_MAGNITUDE, 40]()
     check_entry[SIGN_MAGNITUDE, 41]()
+    check_entry[ALL_BY_INSERT, 43]()
+    check_entry[COUNT_BY_INSERT, 44]()
+    check_call["(and insert) (unequal bind 0) ravel samples", 43]()
+    check_call["(plus bind 0) sum (unequal bind 0) ravel samples", 44]()
     check_call["(less bind 0.0) (1.0 bind numpy.copysign) samples", 37]()
     comptime mask = parse("numpy.sum of (equal bind 0)")
     comptime assert _composed_truth_kind(mask, mask.root).value() == _Truth.COUNT
@@ -680,6 +686,8 @@ def truth_recipes(y: jj.Noun) raises:
     compare[ANY](y)
     compare[ALL](y)
     compare[COUNT](y)
+    compare[ALL_BY_INSERT](y)
+    compare[COUNT_BY_INSERT](y)
     compare["numpy.logical_not of (numpy.any axis _1 of numpy.logical_not)"](y)
     compare[ANY_LAST](y)
     compare[ALL_FIRST](y)
@@ -1317,6 +1325,16 @@ def main() raises:
     compare_error[COUNT, True](matrix, matrix)
     compare["(numpy.logical_not of numpy.all of numpy.logical_not) rank 1"](matrix)
     truth_recipes(matrix)
+    compare["(" + ALL_BY_INSERT + ") rank 1"](matrix)
+    compare["(" + COUNT_BY_INSERT + ") rank 1"](matrix)
+    # The raw phrases flatten before comparing. Native validation would
+    # reject both of these shapes before reaching their elements.
+    for unusual in [
+        jj.Noun(List[Bool]([True])).with_shape(List[Int](length=65, fill=1)),
+        jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1]),
+    ]:
+        compare[ALL_BY_INSERT](unusual)
+        compare[COUNT_BY_INSERT](unusual)
     truth_recipes(jj.Noun(List[Bool]([True, False, False, False])).with_shape([2, 2]))
     truth_recipes(jj.Noun(List[Int]()).with_shape([2, 0, 3]))
     truth_recipes(jj.Noun(List[Bool]()).with_shape([0, 3]))
@@ -1332,6 +1350,9 @@ def main() raises:
     var malformed = matrix.copy()
     malformed._dimensions[1] = 4
     compare_error[RANGE_LAST, False](malformed, malformed)
+    # Ravel discards the inconsistent dimensions and keeps the atoms.
+    compare[ALL_BY_INSERT](malformed)
+    compare[COUNT_BY_INSERT](malformed)
     compare_error["numpy.sqrt of numpy.var axis _1", False](malformed, malformed)
     var env = Session()
     env.assign("matrix", matrix.copy())

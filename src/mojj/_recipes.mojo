@@ -21,23 +21,25 @@ struct _Recipe(ImplicitlyCopyable):
     var phrase: StringSlice[ImmStaticOrigin]
     var definition: Bool
     var int64_only: Bool
+    var whole_input_only: Bool
 
     def __init__(
         out self, call: Kind, word: StringSlice[ImmStaticOrigin], phrase: StringSlice[ImmStaticOrigin],
-        *, definition: Bool = False, int64_only: Bool = False,
+        *, definition: Bool = False, int64_only: Bool = False, whole_input_only: Bool = False,
     ):
         self.call = call
         self.word = word
         self.phrase = phrase
         self.definition = definition
         self.int64_only = int64_only
+        self.whole_input_only = whole_input_only
 
     def target_kind(self) -> Kind:
         var target = parse(String(self.word))
         return target.nodes[target.root].kind
 
     def forwards_axis(self) -> Bool:
-        return _forwards_axis(self.target_kind())
+        return not self.whole_input_only and _forwards_axis(self.target_kind())
 
     def uses_integer_atoms(self) -> Bool:
         return self.target_kind() in (Kind.NUMPY_SUM, Kind.NUMPY_PROD, Kind.NUMPY_CUMSUM, Kind.NUMPY_CUMPROD)
@@ -69,7 +71,7 @@ struct _Body(ImplicitlyCopyable):
     var call: Kind
 
     def recipe(self) -> _Recipe:
-        return _Recipe(self.call, self.word, self.phrase)
+        return _Recipe(self.call, self.word, self.phrase, whole_input_only=self.whole_input_only())
 
     def whole_input_only(self) -> Bool:
         # Flattening the input loses any selected axis.
@@ -204,6 +206,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, _ABSOLUTE.word, "right numpy.multiply ((gather bind 1 _1) of (less bind 0))", int64_only=True),
     _Recipe(Kind.MONAD, _ABSOLUTE.word, _ABSOLUTE.integral_phrase.value(), int64_only=True),
     _MINIMUM.recipe(),
+    _ALL.recipe(),
+    _COUNT_NONZERO.recipe(),
 ])
 
 
