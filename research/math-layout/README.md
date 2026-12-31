@@ -9,8 +9,10 @@ Moxi model has no integral constructor that omits the limits.
 
 The engine rejects `integral(x, x)`. The four-child
 `integral(x, ?, ?, x)` produces two empty regions with six caret stops.
-The [view](https://github.com/davidmashburn/moxi/blob/f8d02152c1ddbbdcd1db13a82557d3bc9e54b43f/src/moxi_math/view.mojo#L666-L669)
-draws empty slots. With `integral(x, "", "", x)`, the snapshot instead
+The [editor](https://github.com/davidmashburn/moxi/blob/f8d02152c1ddbbdcd1db13a82557d3bc9e54b43f/src/moxi_math/view.mojo#L666-L669)
+draws empty slots. The [offscreen comparison](sheet/README.md)
+shows that a read-only view hides the outlines while retaining the space.
+With `integral(x, "", "", x)`, the snapshot instead
 contains two □ glyphs. Both variants took exactly the width, height and
 baseline of `integral(x, 0, 1, x)` at all three sizes. The
 [model](https://github.com/davidmashburn/moxi/blob/f8d02152c1ddbbdcd1db13a82557d3bc9e54b43f/src/moxi_math/model.mojo#L114-L127)
