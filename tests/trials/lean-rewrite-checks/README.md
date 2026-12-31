@@ -658,6 +658,13 @@ inserting `and` gives the early-exit `all` result. Empty insertion gives
 true. A singleton returns its test result, and longer lists fold from
 the right, starting with the last bit. Negating this construction on
 the negated lane gives `any`.
+
+For `count_nonzero`, the same test produces bits. Inserting `plus` gives
+integer zero for an empty lane and leaves a singleton as a bit. Adding
+zero after insertion widens the singleton. The model proves the resulting
+count and bounds every suffix count by the length of the input, so a lane
+shorter than 2⁶³ atoms cannot overflow a signed Int64 accumulator.
+
 Summing the double negation widens each Bool to Int64 and yields the
 exact count when the lane has fewer than 2⁶³ atoms.
 

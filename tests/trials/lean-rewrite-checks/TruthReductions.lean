@@ -193,6 +193,46 @@ theorem anyByNotAllNot_eq_anyEarly (truth : α → Bool) (xs : List α) :
   rw [anyByNotAllNot, allByInsert_eq_allEarly]
   exact (any_as_not_all_not truth xs).symm
 
+/- `sum` expands to plus insertion. Empty and multi-item lanes give
+   integers. A singleton retains its bit until the final addition of zero. -/
+inductive SumValue where
+  | bit : Bool → SumValue
+  | integer : Nat → SumValue
+
+def widen : SumValue → Nat
+  | .bit b => b.toNat
+  | .integer n => n
+
+def plusInsert : List Bool → SumValue
+  | [] => .integer 0
+  | [b] => .bit b
+  | b :: c :: bs => .integer (b.toNat + widen (plusInsert (c :: bs)))
+
+def countByInsert (truth : α → Bool) (raveled : List α) : Nat :=
+  widen (plusInsert (raveled.map truth)) + 0
+
+theorem countByInsert_eq (truth : α → Bool) (xs : List α) :
+    countByInsert truth xs = countNonzero truth xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    cases xs with
+    | nil => rfl
+    | cons y ys =>
+      change (truth x).toNat + countByInsert truth (y :: ys) = _
+      rw [ih]
+      rfl
+
+-- Every accumulator, including the sum before the final widening, is a
+-- suffix count. Checked signed addition cannot overflow on a fitting lane.
+theorem countByInsert_suffix_fits (truth : α → Bool) (before suffix : List α)
+    (fits : (before ++ suffix).length < 2^63) :
+    countByInsert truth suffix < 2^63 := by
+  rw [countByInsert_eq]
+  have bound := countNonzero_le_length truth suffix
+  rw [List.length_append] at fits
+  omega
+
 end TruthReductions
 
 #print axioms TruthReductions.any_as_not_all_not
@@ -210,3 +250,5 @@ end TruthReductions
 #print axioms TruthReductions.allByInsert_ordered_right_fold
 #print axioms TruthReductions.allByInsert_eq_allEarly
 #print axioms TruthReductions.anyByNotAllNot_eq_anyEarly
+#print axioms TruthReductions.countByInsert_eq
+#print axioms TruthReductions.countByInsert_suffix_fits
