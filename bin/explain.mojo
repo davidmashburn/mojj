@@ -286,6 +286,8 @@ def explain_body(syntax: Syntax):
                     print(prefix + String(entry.boolean_phrase.value()) + " for Bool")
                 else:
                     print(prefix + String(entry.integral_phrase.value()) + " for other accepted inputs")
+                comptime if entry.word == "sign" or entry.word == "numpy.sign":
+                    print("  A signaling NaN selects native " + String(entry.word) + " to preserve exception flags.")
             else:
                 print(prefix + String(entry.phrase))
     if paired:

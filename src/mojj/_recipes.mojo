@@ -95,7 +95,7 @@ struct _Body(ImplicitlyCopyable):
 
 comptime _ABSOLUTE = _Body(
     "numpy.absolute", "numpy.copysign bind 1.0",
-    integral_phrase=StringSlice("right numpy.multiply ((gather bind 1 _1) of (less bind 0))"),
+    integral_phrase=StringSlice("right numpy.multiply sign"),
     boolean_phrase=StringSlice("right"),
 )
 comptime _EQUAL = _Body(
@@ -200,7 +200,7 @@ comptime _RECIPES = List[_Recipe]([
     _SIGN_BIT.recipe(),
     _EQUAL.recipe(),
     _ABSOLUTE.recipe(),
-    _Recipe(Kind.MONAD, _ABSOLUTE.word, _ABSOLUTE.integral_phrase.value(), int64_only=True),
+    _Recipe(Kind.MONAD, _ABSOLUTE.word, "right numpy.multiply ((gather bind 1 _1) of (less bind 0))", int64_only=True),
 ])
 
 
@@ -234,6 +234,11 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     ))
     result.append(_Body("numpy.reciprocal", "divide"))
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
+    comptime sign = "(unequal bind 0) minus (double of (less bind 0))"
+    result.append(_Body(
+        "sign", "(plus bind 0.0) of (" + sign + ")", Kind.TIMES,
+        integral_phrase=StringSlice(sign),
+    ))
     result.append(_ABSOLUTE)
     result.append(_Body("numpy.ceil", "negate of numpy.floor of negate", integral_phrase=StringSlice("right")))
     result.append(_Body(
@@ -248,7 +253,6 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))
     result.append(_HEAD)
     result.append(_TAIL)
-    result.append(_Body("sign", "((unequal bind 0) minus (double of (less bind 0))) plus (head of (0 bind take) of ravel)", Kind.TIMES))
     result.append(_Body("times", "1 bind times", Kind.TIMES))
     result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
     result.append(_DROP)
@@ -264,7 +268,10 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("numpy.transpose", "transpose"))
     result.append(_Body("numpy.flipud", "reverse"))
     result.append(_Body("numpy.fliplr", "reverse rank _1"))
-    result.append(_Body("numpy.sign", "((numpy.isnan or numpy.logical_not) gather (((gather bind 1 _1) of numpy.signbit) append right)) rank 0"))
+    result.append(_Body(
+        "numpy.sign", "((numpy.isnan or numpy.logical_not) gather (sign append right)) rank 0",
+        integral_phrase=StringSlice("sign"),
+    ))
     result.append(_Body("numpy.angle", "(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0"))
     result.append(_Body("numpy.imag", "shape reshape (head of (0 bind take) of ravel)"))
     # These names share a projection. Each name keeps its own input checks.

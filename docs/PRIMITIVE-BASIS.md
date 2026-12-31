@@ -366,15 +366,17 @@ when given just one argument.
 ```mojj
 nonzero is unequal bind 0
 negative is less bind 0
-typedZero is head of (0 bind take) of ravel
-signed is (nonzero minus (double of negative)) plus typedZero
+signed is nonzero minus (double of negative)
+floatSign is (plus bind 0.0) of signed
 multiplied is 1 bind times
 ```
 
 For a negative number, subtracting two turns one into minus one.
 Both zeros give zero. A NaN is unequal to zero and never less than zero,
-so it gives one. The empty vector supplies a zero of the input type,
-keeping Float64 results floating and promoting Bool to Int64.
+so it gives one. The comparisons and arithmetic give an integer even for
+Bool input. Adding `0.0` converts the result to Float64 for floating input.
+Both sign words use their native implementation for signaling NaNs so
+the floating-point exception flags agree.
 [Lean checks the value and type rules](../tests/trials/lean-rewrite-checks/SignLaw.lean).
 
 The [NumPy arithmetic phrases](../tests/trials/primitive-basis/shared-scalars.mojj)
@@ -408,14 +410,12 @@ one or positive one, even for zeros and NaNs. Comparing that number with
 zero finds the sign without comparing a NaN. [Lean checks both definitions](../tests/trials/lean-rewrite-checks/TypedNegation.lean)
 for every bit pattern in the model.
 
-For an integer, use its negative bit to pick a multiplier. A zero
-selects `1` and a one selects `_1`. [Multiplication wraps](../tests/trials/lean-rewrite-checks/GatherAbsolute.lean)
-so the smallest Int64 stays an Int64. A Boolean is already its own
+For an integer, multiply by its own sign. [Multiplication wraps](../tests/trials/lean-rewrite-checks/ReuseSign.lean)
+so the smallest Int64 stays unchanged. A Boolean is already its own
 magnitude. Returning it directly preserves its type.
 
 ```mojj
-factor is (gather bind 1 _1) of (less bind 0)
-wrappedMagnitude is right numpy.multiply factor
+wrappedMagnitude is right numpy.multiply sign
 ```
 
 For floats, copy the positive sign of one to get the magnitude.
@@ -436,20 +436,17 @@ The NumPy name remains a leaf. The panel-sum recipe below covers only
 vectors with no explicit axis.
 
 Four more [runnable definitions](../tests/trials/primitive-basis/selection.mojj)
-cover sign, angle, imaginary part and softplus. For example, to get
-a sign, pick a unit from the table `1 _1` using the sign bit. Then
-choose between that unit and the original atom.
+cover sign, angle, imaginary part and softplus. On integers, `numpy.sign`
+is ordinary `sign`. On floats, keep the original atom for zeros and NaNs.
 
 ```mojj
-signedUnit is (gather bind 1 _1) of numpy.signbit
 keepOriginal is numpy.isnan or numpy.logical_not
-selectSign is (keepOriginal gather (signedUnit append right)) rank 0
+selectSign is (keepOriginal gather (sign append right)) rank 0
 ```
 
-The second lookup preserves negative zero and NaN payloads. For angle,
+This [selection](../tests/trials/lean-rewrite-checks/ReuseSign.lean)
+preserves negative zero and NaN payloads. For [angle](../tests/trials/lean-rewrite-checks/Selection.lean),
 use a table of positive zero and π, and keep only NaNs unchanged.
-[Lean checks both selections](../tests/trials/lean-rewrite-checks/Selection.lean)
-on all binary64 bit patterns and sign on signed 64-bit integers.
 The proof models individual atoms. The [Mojo checks](../tests/test_named_bodies.mojo)
 cover array traversal, accepted types and errors.
 

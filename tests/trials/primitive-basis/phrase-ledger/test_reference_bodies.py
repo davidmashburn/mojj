@@ -66,7 +66,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
         self.assertEqual(self.data["counts"]["reference_bodies"], 69)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 41)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 40)
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -100,15 +100,16 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
         self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
                          {"numpy.negative", "numpy.signbit", "negate",
-                          "numpy.absolute", "numpy.ceil", "numpy.trunc"})
+                          "numpy.absolute", "numpy.ceil", "numpy.trunc", "sign", "numpy.sign"})
 
     def test_rounding_expands_its_typed_helpers(self):
         absolute = self.monads["numpy.absolute"]
-        self.assertEqual(absolute["integral_phrase"],
-                         "right numpy.multiply ((gather bind 1 _1) of (less bind 0))")
+        self.assertEqual(absolute["integral_phrase"], "right numpy.multiply sign")
         self.assertEqual(absolute["boolean_phrase"], "right")
-        self.assertIn("literal/Int64/vector[2]/1,-1", absolute["body_leaves"])
-        self.assertEqual(absolute["terminal_leaves"], absolute["body_leaves"])
+        self.assertEqual(absolute["reference_dependencies"], ["SIGN/M"])
+        self.assertEqual(set(absolute["terminal_leaves"]),
+                         set(self.monads["sign"]["terminal_leaves"]) |
+                         {"NUMPY_MULTIPLY/D", "numpy_copysign/D", "literal/Float64/scalar/0x3ff0000000000000"})
         for word, helper in (("numpy.ceil", "negate"), ("numpy.trunc", "numpy.absolute")):
             row = self.monads[word]
             self.assertEqual(row["integral_phrase"], "right")
@@ -165,6 +166,9 @@ class ReferenceBodies(unittest.TestCase):
         sign = self.monads["sign"]
         times = self.monads["times"]
         self.assertEqual(sign["id"], "SIGN/M")
+        self.assertEqual(sign["integral_phrase"], "(unequal bind 0) minus (double of (less bind 0))")
+        self.assertEqual(sign["phrase"], f"(plus bind 0.0) of ({sign['integral_phrase']})")
+        self.assertEqual(sign["reference_dependencies"], ["DOUBLE/M", "UNEQUAL/D"])
         self.assertEqual(times["id"], "TIMES/M")
         self.assertEqual(times["terminal_leaves"], ["TIMES/D", "literal/Bool/scalar/1"])
         self.assertEqual(self.dyads["laminate"]["reference_dependencies"], ["TALLY/M"])
@@ -223,12 +227,12 @@ class ReferenceBodies(unittest.TestCase):
     def test_selection_tables_preserve_type_and_order(self):
         sign = self.by_word["numpy.sign"]["terminal_leaves"]
         angle = self.by_word["numpy.angle"]["terminal_leaves"]
-        self.assertIn("literal/Int64/vector[2]/1,-1", sign)
+        self.assertEqual(self.monads["numpy.sign"]["integral_phrase"], "sign")
+        self.assertIn("SIGN/M", self.monads["numpy.sign"]["reference_dependencies"])
         self.assertIn("literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18", angle)
-        self.assertTrue({"GATHER/D", "modifier/RANK/M", "numpy_copysign/D"} <= set(sign) & set(angle))
-        for word in ("numpy.sign", "numpy.angle"):
-            self.assertIn("numpy_signbit/M", self.by_word[word]["reference_dependencies"])
-            self.assertNotIn("numpy_signbit/M", self.by_word[word]["terminal_leaves"])
+        self.assertTrue({"GATHER/D", "modifier/RANK/M"} <= set(sign) & set(angle))
+        self.assertIn("numpy_signbit/M", self.monads["numpy.angle"]["reference_dependencies"])
+        self.assertNotIn("numpy_copysign/D", sign)
         self.assertEqual(self.by_word["numpy.imag"]["reference_dependencies"], ["HEAD/M"])
         self.assertEqual(self.by_word["scipy.special.softplus"]["terminal_leaves"],
                          sorted([*self.monads["numpy.negative"]["terminal_leaves"], "scipy_special_log_expit/M"]))
@@ -282,8 +286,9 @@ class ReferenceBodies(unittest.TestCase):
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
             "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M",
         })
-        self.assertTrue({"numpy_signbit/M", "numpy_sign/M", "numpy_angle/M", "MINUS/M",
+        self.assertTrue({"numpy_signbit/M", "numpy_angle/M", "MINUS/M",
                          "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])
+        self.assertNotIn("literal/Int64/vector[2]/1,-1", reverse)
         self.assertNotIn("NUMPY_ADD/D", reverse)
         self.assertNotIn("MAGNITUDE_RESIDUE/M", reverse)
         self.assertNotIn("TALLY/D", reverse)

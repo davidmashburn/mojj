@@ -23,7 +23,8 @@ comptime DOUBLE_BODY = "plus reflex"
 comptime INCREMENT_BODY = "plus bind 1"
 comptime DECREMENT_BODY = "minus bind 1"
 comptime HALVE_BODY = "times bind 0.5"
-comptime SIGN_BODY = "((unequal bind 0) minus (double of (less bind 0))) plus (head of (0 bind take) of ravel)"
+comptime SIGN_BODY = "(unequal bind 0) minus (double of (less bind 0))"
+comptime FLOAT_SIGN_BODY = "(plus bind 0.0) of (" + SIGN_BODY + ")"
 comptime TIMES_BODY = "1 bind times"
 comptime NEGATE_BODY = "0 bind minus"
 comptime FLOAT_NEGATE_BODY = "right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))"
@@ -94,8 +95,12 @@ def check_negate_and_divide(y: jj.Noun) raises:
 
 
 def check_sign_and_times(y: jj.Noun) raises:
-    check["sign", SIGN_BODY, Times](y)
-    check["*", SIGN_BODY, Times](y)
+    if y.is_float64():
+        check["sign", FLOAT_SIGN_BODY, Times](y)
+        check["*", FLOAT_SIGN_BODY, Times](y)
+    else:
+        check["sign", SIGN_BODY, Times](y)
+        check["*", SIGN_BODY, Times](y)
     check["times", TIMES_BODY, Times](y)
 
 

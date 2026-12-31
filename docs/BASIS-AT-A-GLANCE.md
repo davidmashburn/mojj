@@ -42,7 +42,7 @@ Gathering position zero then returns that row. The appended one in
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
 contains 69 definitions, 55 for one argument and 14 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **26 operations, 3 modifier forms and 12 typed literals**.
+once for calls without a selected axis. That leaves **26 operations, 3 modifier forms and 11 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
 evaluation. Those two spellings add nothing to the 69.
 
@@ -56,8 +56,8 @@ evaluation. Those two spellings add nothing to the 69.
 
 The three modifier forms are reduction (`insert`) and applying a word
 at a chosen cell rank (`rank` with one or two arguments). The literals
-include the bits, minus one, floating-point constants and two small
-lookup tables. For example, `1` and `1.0` count separately because they
+include the bits, minus one, floating-point constants and a two-entry
+lookup table for angles. For example, `1` and `1.0` count separately because they
 have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
 let us connect inputs and outputs freely with projections, composition,
 binding, argument reuse or exchange, and trains such as `sum divide tally`.
@@ -106,6 +106,12 @@ pipelines use the same few connections. `numpy.std` is `numpy.sqrt of
 numpy.var`, and `scipy.special.expit` is `numpy.reciprocal of increment
 of numpy.exp of numpy.negative`.
 
+To get the sign of an integer, start with its nonzero bit and subtract
+twice its negative bit. For `_8 0 5`, that gives `_1 0 1`. Multiply the
+original numbers by those signs to get `8 0 5`. This is the Int64 body
+of `numpy.absolute`, written `right numpy.multiply sign`. The smallest
+Int64 wraps back to itself.
+
 For a whole array, [`numpy.all`](../tests/trials/primitive-basis/truth-reductions.mojj)
 is `(and insert) of (unequal bind 0) of ravel`. Flatten the array,
 ask which values are nonzero, then combine those bits with `and`.
@@ -122,7 +128,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 41 dependencies describe this set of definitions. Asking how few
+The 40 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

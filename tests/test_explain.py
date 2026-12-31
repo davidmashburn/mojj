@@ -27,9 +27,14 @@ NEGATE_LINES = (
     "  negate is right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign)) for Float64\n"
     "  negate is 0 bind minus for other accepted inputs\n"
 )
-ABSOLUTE_LINES = (
+SIGN_LINES = (
+    "  sign is (plus bind 0.0) of ((unequal bind 0) minus (double of (less bind 0))) for Float64\n"
+    "  sign is (unequal bind 0) minus (double of (less bind 0)) for other accepted inputs\n"
+    "  A signaling NaN selects native sign to preserve exception flags.\n"
+)
+ABSOLUTE_LINES = "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less bind 1) of equal\n" + SIGN_LINES + (
     "  numpy.absolute is numpy.copysign bind 1.0 for Float64\n"
-    "  numpy.absolute is right numpy.multiply ((gather bind 1 _1) of (less bind 0)) for Int64\n"
+    "  numpy.absolute is right numpy.multiply sign for Int64\n"
     "  numpy.absolute is right for Bool\n"
 )
 MINIMUM_LINES = (
@@ -120,8 +125,14 @@ class ExplainTest(unittest.TestCase):
         body = self.body("sign")
         self.assertEqual(self.body("*"), body)
         self.assertEqual(self.body("* y"), body)
-        self.assertIn("  sign is ((unequal bind 0) minus (double of (less bind 0))) plus (head of (0 bind take) of ravel)\n", body)
-        for helper in ("head", "unequal", "double"):
+        self.assertIn(SIGN_LINES, body)
+        self.assertNotIn("head", body)
+        numpy = self.body("numpy.sign")
+        self.assertIn(SIGN_LINES, numpy)
+        self.assertIn("  numpy.sign is ((numpy.isnan or numpy.logical_not) gather (sign append right)) rank 0 for Float64\n"
+                      "  numpy.sign is sign for other accepted inputs\n"
+                      "  A signaling NaN selects native numpy.sign to preserve exception flags.\n", numpy)
+        for helper in ("unequal", "double"):
             self.assertLess(body.index(f"  {helper} is "), body.index("  sign is "))
         self.assertIn("  times is 1 bind times\n", self.body("times y"))
         for source in ("x * y", "x times y"):
@@ -178,7 +189,8 @@ class ExplainTest(unittest.TestCase):
             ("minus", NEGATE_LINES),
             ("-", NEGATE_LINES),
         ):
-            expected = (f"Reference definitions for one argument\n{lines}"
+            note = GATE_NOTE if word in ("numpy.absolute", "numpy.trunc") else ""
+            expected = (f"Reference definitions for one argument\n{lines}{note}"
                         "  No input was evaluated.\n")
             self.assertEqual(self.body(word), expected)
             self.assertEqual(self.body(f"{word} missing"), expected)

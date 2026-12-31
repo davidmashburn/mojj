@@ -33,7 +33,7 @@ EXAMPLES = (
     ("shared-scalars", "(numpy.sqrt of numpy.var) source", "numpy.std"),
     ("shared-scalars", "(numpy.multiply reflex) source", "numpy.square"),
     ("shared-scalars", "(numpy.copysign bind 1.0) source", "numpy.absolute"),
-    ("shared-scalars", "wrappedMagnitude source", "numpy.absolute"),
+    ("shared-scalars", "byLookup source", "numpy.absolute"),
     ("truth-reductions", "anyTrue source", "numpy.any"),
     ("truth-reductions", "allTrue source", "numpy.all"),
     ("truth-reductions", "countTrue source", "numpy.count_nonzero"),
