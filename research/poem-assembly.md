@@ -6,8 +6,8 @@ both. The [symbolic phrase plan](../plans/symbolic-phrases.md) also asks
 how these results should look when printed as mathematics.
 
 **Recommendation.** Keep numeric strands. Show the three joins
-alongside their results. Test a strict join separately if an
-application needs failure on mismatched shapes. Defer Python-style lists
+alongside their results. Compare [checked collect](collect/README.md)
+with explicit trains in reader trials. Defer Python-style lists
 and first-class collections of verbs. Confidence is high in the examples
 below and moderate in the teaching recommendation. Readers who make fewer
 shape or grouping errors with another form would change that judgment.
@@ -64,10 +64,12 @@ arrays whose axes encode rank and shape yields the disagreeing lengths,
 but the diagnostic counts rank as the first axis.
 
 Both guards correctly classified 169 ordered shape pairs. Both also let
-9007199254740993 lose a unit when paired with 0.5. A useful strict join
-could make the error refer to the actual arm and axis, and require a
-separate explicit conversion for mixed types. The gain would be a
-clearer contract. The shape predicate already exists.
+9007199254740993 lose a unit when paired with 0.5. The [collect prototype](collect/README.md)
+checks the type as well as the shape. On `2 3 4`, changing the last arm
+of `right collect square collect increment` to `behead` reports
+`collect arm 3: axis 0 expected 3, got 2`. The explicit train pads the
+row with zero. Grouping adjacent collections preserves row order, though
+right-nested groups exhaust the prototype's parser space sooner.
 
 ## The best case for brackets
 

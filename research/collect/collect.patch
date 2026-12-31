@@ -1,0 +1,152 @@
+--- a/src/mojj/_syntax.mojo
++++ b/src/mojj/_syntax.mojo
+@@ -153,6 +153,8 @@
+     comptime MODIFIER_PARAMETER = Self(101)
+     comptime AUTHORED_MODIFIER = Self(102)
+     comptime DERIVATIVE = Self(103)
++    comptime COLLECT_PAIR = Self(104)
++    comptime COLLECT_MORE = Self(105)
+
+     def is_statistic(self) -> Bool:
+         return (
+@@ -695,6 +697,11 @@
+             var node = self.modifiers[modifier].nodes[index]
+             if node.kind == Kind.MODIFIER_PARAMETER:
+                 mapped.append(operand)
++            elif node.kind == Kind.FORK and (
++                self.nodes[mapped[node.b]].kind == Kind.COLLECT_PAIR
++                or self.nodes[mapped[node.b]].kind == Kind.COLLECT_MORE
++            ):
++                mapped.append(self.collect(mapped[node.a], node.position, mapped[node.c]))
+             elif node.kind == Kind.DERIVATIVE:
+                 # A template's operand is a verb parameter until substitution.
+                 mapped.append(self.derivative(mapped[node.a], node.position))
+@@ -1179,6 +1186,11 @@
+                     ch = 40
+                 elif word == "end":
+                     ch = 41
++                elif word == "collect":
++                    self.tokens.append(
++                        Term(Part.CONJUNCTION, start, kind=Kind.COLLECT_PAIR)
++                    )
++                    continue
+                 elif word == "of":
+                     self.tokens.append(
+                         Term(Part.CONJUNCTION, start, kind=Kind.COMPOSE)
+@@ -1559,6 +1571,24 @@
+                 next.append(self.stack[index])
+         self.stack = next^
+
++    def is_collection(self, index: Int) -> Bool:
++        var node = self.nodes[index]
++        if node.kind != Kind.FORK:
++            return False
++        var join = self.nodes[node.b].kind
++        return join == Kind.COLLECT_PAIR or join == Kind.COLLECT_MORE
++
++    def collect(mut self, left: Int, position: Int, right: Int) -> Int:
++        # Normalize adjacent collections to one left spine. A different
++        # operation (including rank) stops this walk, regardless of shape.
++        if self.is_collection(right):
++            var group = self.nodes[right]
++            var prefix = self.collect(left, position, group.a)
++            return self.collect(prefix, group.position, group.c)
++        var join = Kind.COLLECT_MORE if self.is_collection(left) else Kind.COLLECT_PAIR
++        var middle = self.add(join, position, role=WordRole.BINARY)
++        return self.add(Kind.FORK, position, left, middle, right)
++
+     def is_cap(self, term: Term) -> Bool:
+         return term.part == Part.VERB and self.nodes[term.node].kind == Kind.CAP
+
+@@ -1698,6 +1728,15 @@
+             and _vn(s.part)
+         ):
+             var kind = r.kind
++            if kind == Kind.COLLECT_PAIR:
++                if q.part != Part.VERB or s.part != Part.VERB or self.is_cap(q) or self.is_cap(s):
++                    self.fail(r.position, "collect requires two verbs")
++                    return False
++                var fork = self.collect(q.node, r.position, s.node)
++                self.replace(
++                    1, 3, Term(Part.VERB, r.position, fork), GroupKind.DERIVED_VERB
++                )
++                return True
+             if kind == Kind.BIND:
+                 if q.part == Part.NOUN and s.part == Part.VERB:
+                     kind = Kind.BIND_LEFT
+--- a/src/mojj/strings.mojo
++++ b/src/mojj/strings.mojo
+@@ -20,6 +20,7 @@
+ from ._vector_region import _VectorRegion
+ from ._window_product import _is_window_product, _window_product
+ from ._seeded_flood import SeededFlood
++from ._verb_base import WHOLE_NOUN_RANK
+ from ._syntax import Kind, NumberKind, Part, WordRole
+ from ._scalar_derivative import ScalarDerivative
+ from .array_modifiers import Dot, Prefix, Rank, Suffix, rank_dyad
+@@ -221,6 +222,56 @@
+             return "dyad(" + V.describe() + ", " + B.describe() + ", " + C.describe() + ")"
+         else:
+             return "invalid noun"
++
++
++struct _CollectJoin[extend: Bool](Verb):
++    @staticmethod
++    def dyad(x: Noun, y: Noun) raises -> Noun:
++        # The partial stack has a leading arm axis. Never infer a chain
++        # from the data rank, which would let some mismatches pass.
++        comptime skip = Int(Self.extend)
++        var arm = 2
++        comptime if Self.extend:
++            arm = x._axis_length(0) + 1
++        var prefix = "collect arm " + String(arm) + ": "
++        if x.rank - skip != y.rank:
++            raise Error(
++                prefix + "expected rank " + String(x.rank - skip) + ", got " + String(y.rank)
++            )
++        for axis in range(y.rank):
++            var expected = x._axis_length(axis + skip)
++            var actual = y._axis_length(axis)
++            if expected != actual:
++                raise Error(
++                    prefix + "axis " + String(axis) + " expected " + String(expected)
++                    + ", got " + String(actual)
++                )
++        if x.dtype != y.dtype:
++            raise Error(prefix + "expected " + x.dtype.describe() + ", got " + y.dtype.describe())
++        comptime if Self.extend:
++            return RavelAppend.dyad(x, y)
++        else:
++            return Laminate.dyad(x, y)
++
++    @staticmethod
++    def monad(y: Noun) raises -> Noun:
++        raise Error("collect join requires two arguments")
++
++    @staticmethod
++    def describe() -> String:
++        return "checked-append" if Self.extend else "checked-laminate"
++
++    @staticmethod
++    def monad_rank() -> Int:
++        return WHOLE_NOUN_RANK
++
++    @staticmethod
++    def left_rank() -> Int:
++        return WHOLE_NOUN_RANK
++
++    @staticmethod
++    def right_rank() -> Int:
++        return WHOLE_NOUN_RANK
+
+
+ struct _VerbAt[index: Int, *candidates: Verb]:
+@@ -373,6 +424,8 @@
+         Right,  # MODIFIER_PARAMETER
+         Right,  # AUTHORED_MODIFIER
+         ScalarDerivative[Self.A],
++        _CollectJoin[False],
++        _CollectJoin[True],
+     ].Type
+
+     @staticmethod
