@@ -5,6 +5,10 @@ $x^2/2+C$ and $x^3/6+C_1x+C_2$ using fractions, scripts and rows. Keep an
 indefinite integral as a separate semantic request in Poem. The pinned
 Moxi model has no integral constructor that omits the limits.
 
+The [working bridge](bridge/README.md) starts with a Poem phrase. It builds
+Moxi documents from the exact coefficients and free terms, then draws both
+the family and a member selected by initial conditions.
+
 ## What the limit slots cost
 
 The engine rejects `integral(x, x)`. The four-child

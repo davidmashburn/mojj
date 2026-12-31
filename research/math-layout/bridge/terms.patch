@@ -1,0 +1,17 @@
+--- a/demo.mojo
++++ b/demo.mojo
+@@ -140,4 +140,4 @@
+-def _render(base: List[Int], depth: Int, values: List[Optional[Fraction]]) raises -> String:
++def terms_for_display(base: List[Int], depth: Int, values: List[Optional[Fraction]]) raises -> List[Fraction]:
+     """Empty values leave every slot open. Number C labels within this formula."""
+     var terms = List[Fraction]()
+     for coefficient in base:
+@@ -150,3 +150,8 @@
++    return terms^
++
++
++def _render(base: List[Int], depth: Int, values: List[Optional[Fraction]]) raises -> String:
++    var terms = terms_for_display(base, depth, values)
+     var result = String()
+     for k in range(len(terms) - 1, -1, -1):
+         var term = terms[k]
