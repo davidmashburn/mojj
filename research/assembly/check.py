@@ -41,8 +41,9 @@ def read(lines):
             cases[dims] = rows = {}
             continue
         assert label not in rows
-        rows[label] = extra[0] if field == "error" else Array(
-            tuple(literal_eval(extra[0])), tuple(map(float, extra[1][1:-1].split(','))) if extra[1] != '[]' else (), field)
+        shape, atoms = extra
+        values = tuple(map(float, atoms[1:-1].split(","))) if atoms != "[]" else ()
+        rows[label] = Array(tuple(literal_eval(shape)), values, field)
     return cases
 
 

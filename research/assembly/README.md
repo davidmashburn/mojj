@@ -73,12 +73,21 @@ bash research/assembly/run.sh /absolute/path/to/mojj
 ```
 
 [The driver](run.sh) exports just the committed source into a disposable
-directory. [The probe](trial.mojo) uses Mojj's session with phrase
-optimization disabled. Python checks all 119 results for dimensions,
-dtype and ordered values. The small atoms are exactly representable as
-Float64. Six homogeneous triplets match both constructions and 11
-incompatible or missing-arm examples are rejected by the model.
-The probe ran on macOS with Mojo 1.1.0 (8189361e), compiled at `-O 1`.
-An exploratory `mojo run -O 0` with phrase optimization enabled crashed.
-The cause is unknown. This comparison covers the compiled unoptimized
-phrase path only. It establishes neither optimizer parity nor performance.
+directory. [The probe](trial.mojo) compares every phrase with Mojj session
+optimization enabled and disabled. [The checker](check.py) independently
+checks all 119 results for dimensions, dtype and ordered values. The
+finite atoms are exactly representable as Float64. Six homogeneous
+triplets match both constructions and the model rejects 11 incompatible
+or missing-arm examples.
+
+On macOS arm64 with Mojo 1.1.0 (8189361e), `mojo build -O 1` and
+`mojo run -O 1` gave byte-identical output. Phrase optimization agreed
+on every fixture in both executions. This does not measure performance.
+
+At compiler level `-O 0` a separate runner issue remains. A session
+binding scalar Int 3 to `data`, evaluating `(right laminate square) data`
+with default phrase optimization, and calling `display` was enough to
+reproduce a `mojo run` crash even with a 64,000 KiB stack limit. The
+same source compiled with `mojo build -O 0` returned `[3, 9]` at the
+default 8,176 KiB limit. The cause is unknown. The normal driver skips
+this crash case.

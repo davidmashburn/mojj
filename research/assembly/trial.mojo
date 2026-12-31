@@ -1,13 +1,23 @@
 from mojj._session import Session, evaluate
 from mojj.nouns import Noun
 
-def show[source: StringLiteral](env: Session):
-    try:
-        var n = evaluate[source, False](env)
-        var values = [n.as_float()] if n.is_scalar() else n.as_floats()
-        print(String(source), n.dtype.describe(), n.dims(), values, sep="|")
-    except e:
-        print(String(source), "error", e, sep="|")
+
+def values(n: Noun) raises -> List[Float64]:
+    return [n.as_float()] if n.is_scalar() else n.as_floats()
+
+
+def show[source: StringLiteral](env: Session) raises:
+    var reference = evaluate[source, False](env)
+    var optimized = evaluate[source, True](env)
+    var atoms = values(reference)
+    if (
+        optimized.dtype != reference.dtype
+        or not optimized.same_shape(reference)
+        or values(optimized) != atoms
+    ):
+        raise Error("phrase optimization changed " + String(source))
+    print(String(source), reference.dtype.describe(), reference.dims(), atoms, sep="|")
+
 
 def probe(var x: Noun) raises:
     var env = Session()
@@ -30,6 +40,7 @@ def probe(var x: Noun) raises:
     show["(head laminate right) data"](env)
     show["(right laminate (plus bind 0.5)) data"](env)
     show["(right laminate behead) data"](env)
+
 
 def main() raises:
     var env = Session()
