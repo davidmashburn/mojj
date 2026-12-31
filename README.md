@@ -6,8 +6,10 @@ proposals and design reasoning only; never merge it into implementation history.
 ## Current plan
 
 [Symbolic phrases](plans/symbolic-phrases.md) proposes a math view and
-polynomial integration with explicit constants. The [research trials](research/symbolic/README.md)
-compare coefficient models and test Moxi notation.
+polynomial integration with explicit constants. [Try your own phrases](research/try-math/README.md)
+in the standalone prototype or [see Moxi draw a family](research/math-layout/bridge/README.md).
+[Poem assembly](research/poem-assembly.md)
+asks where a list of verbs would help and what existing forks can express.
 
 [Python and Mojo word parity](plans/python-word-parity.md) defines how to compare prepared and compiled phrases on shared inputs.
 

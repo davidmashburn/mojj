@@ -95,8 +95,11 @@ given p(3) = 11          p(t) = t^2 + 2
 displacement from 3 to 5 p(5) - p(3) = 16
 ```
 
-An initial condition selects a member and returns an ordinary callable verb.
-Until then, a numeric call needs a choice of constant or a symbolic result.
+Mathematically, C ranges over the reals. The [native prototype](../research/family-demo/README.md)
+accepts only representable rational data. In this example one initial
+condition selects a callable Mojo member. Exposing it as an ordinary Poem
+verb is a separate proposal. A numeric call on the whole family would
+still need a choice of constant or a symbolic result.
 Silently picking zero would erase information. A definite integral already
 has bounds and returns the displacement directly. Numerical quadrature of
 samples likewise needs no arbitrary constant.
