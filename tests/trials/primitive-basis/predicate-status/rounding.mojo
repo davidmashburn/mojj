@@ -1,4 +1,4 @@
-"""Compare Float64 rounding phrases and libm results, including fenv flags."""
+"""Compare rounding and sign words with native results, including fenv flags."""
 
 from std.benchmark import keep
 from std.ffi import external_call
@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
+from mojj.verbs import Times
 
 
 @no_inline
@@ -33,7 +34,13 @@ def check[symbol: StringLiteral, word: StringLiteral, optimize: Bool](
     y: jj.Noun, raised: Int32
 ) raises:
     var native_before = external_call["prepare_flags", Int32](raised)
-    var expected = native[symbol](y)
+    var expected: jj.Noun
+    comptime if word == "sign":
+        expected = Times.monad(y)
+    elif word == "numpy.sign":
+        expected = jj.numpy_sign(y)
+    else:
+        expected = native[symbol](y)
     retain(expected)
     var native_after = external_call["read_flags", Int32]()
 
@@ -60,6 +67,8 @@ def observe(y: jj.Noun) raises:
     for raised in [Int32(0), Int32(1)]:
         comptime for mode in range(2):
             comptime optimize = Bool(mode)
+            check["sign", "sign", optimize](y, raised)
+            check["numpy.sign", "numpy.sign", optimize](y, raised)
             check["ceil", "numpy.ceil", optimize](y, raised)
             check["ceil", "negate of numpy.floor of negate", optimize](y, raised)
             check["trunc", "numpy.trunc", optimize](y, raised)

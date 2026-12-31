@@ -231,10 +231,13 @@ metadata, errors and optimized execution against the written phrases.
 Run `pixi run sh tests/trials/primitive-basis/predicate-status/check.sh`
 from the repository root with a C compiler available. The [probe](predicate-status/check.mojo)
 reads all standard floating-point exception flags before and after NaN,
-zero, finiteness and sign-bit tests, plus Float64 negation and magnitude.
+zero, finiteness and sign-bit tests, plus Float64 negation, magnitude and
+truth reductions.
 The [rounding probe](predicate-status/rounding.mojo) compares the result bits
 and flags of the names and their [floor formulas](rounding.mojj) against
-direct calls to libm `ceil` and `trunc`. The [pairwise probe](predicate-status/minimum.mojo)
+direct calls to libm `ceil` and `trunc`. It also checks `sign` and
+`numpy.sign` against their native implementations, including signaling
+NaNs. The [pairwise probe](predicate-status/minimum.mojo)
 compares both named extrema with their native calls. It also checks the
 raw minimum phrase's result bits, and its flags when the right argument
 contains no signaling NaN. All three probes run with default

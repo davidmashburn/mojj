@@ -473,6 +473,11 @@ struct _Verb[
                     _validate_owned(y)
                 except:
                     return Self._generic_monad(y)
+            comptime if entry.word == "sign" or entry.word == "numpy.sign":
+                # Ordered comparisons in the native words can signal. The
+                # phrase's bit-aware comparisons deliberately skip NaNs.
+                if y.is_float64() and _has_signaling_nan(y):
+                    return Self._generic_monad(y)
             comptime if entry.boolean_phrase:
                 comptime assert Bool(entry.integral_phrase), "Bool overrides need an integral definition"
                 if y.is_bool():
