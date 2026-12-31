@@ -52,8 +52,7 @@ examples above and recovers the same curve from 25/48 and 9/8 at 1/2.
 It accepts a degree-32 result, rejects degree 33, and tests a short vector
 and depths 0 and 4. Both paths share the solver step and renderer, so
 the comparisons test their wiring. The [independent reference](../anchoring/README.md)
-checks the mathematics separately. The [CLI](../try-math/) still exercises
-the original path.
+checks the mathematics separately. The [CLI](../try-math/) uses the direct path.
 
 **The first failure is a joint constraint on open choices.**
 Two independent calls for p″(x) = x can ask for slopes 19 and 20 at 6.

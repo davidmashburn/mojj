@@ -11,7 +11,7 @@ MOJJ = "48e4c5bee74653c93ee7fb8b40507f317782d127"
 MOXI = "f8d02152c1ddbbdcd1db13a82557d3bc9e54b43f"
 
 
-def prepare(work, mojj, moxi, entry="probe.mojo"):
+def stage(work, mojj, moxi):
     with tempfile.TemporaryFile() as archive:
         subprocess.run(["git", "archive", MOJJ, "src/mojj"], cwd=mojj,
                        stdout=archive, check=True)
@@ -26,15 +26,31 @@ def prepare(work, mojj, moxi, entry="probe.mojo"):
         if self.trace:
             print("edge", wrapper, operand)
         return wrapper"""))
-    (work / "model.mojo").write_bytes(subprocess.check_output(
-        ["git", "show", f"{MOXI}:src/moxi_math/model.mojo"], cwd=moxi))
-    shutil.copyfile(Path(__file__).with_name("probe.mojo"), work / "probe.mojo")
-    subprocess.run(["pixi", "run", "--frozen", "--no-install", "mojo", "build",
-                    "-I", work / "src", work / entry, "-o", work / "probe"],
-                   cwd=mojj, check=True)
+    probe = Path(__file__).with_name("probe.mojo")
+    if moxi is None:
+        source = probe.read_text().replace("from model import MathKind, parse_math\n", "")
+        start = source.index('        if args[i].startswith("moxi:"):')
+        stop = source.index('        print("case", i)', start)
+        (work / "probe.mojo").write_text(source[:start] + source[stop:])
+    else:
+        (work / "model.mojo").write_bytes(subprocess.check_output(
+            ["git", "show", f"{MOXI}:src/moxi_math/model.mojo"], cwd=moxi))
+        shutil.copyfile(probe, work / "probe.mojo")
     block = body.split("struct Kind(", 1)[1].split("    def is_statistic", 1)[0]
     return {int(code): name for name, code in re.findall(
         r"comptime (\w+) = Self\((\d+)\)", block)}
+
+
+def compile_probe(work, mojj, entry):
+    subprocess.run(["pixi", "run", "--frozen", "--no-install", "mojo", "build",
+                    "-I", work / "src", work / entry, "-o", work / "probe"],
+                   cwd=mojj, check=True)
+
+
+def prepare(work, mojj, moxi, entry="probe.mojo"):
+    kinds = stage(work, mojj, moxi)
+    compile_probe(work, mojj, entry)
+    return kinds
 
 
 @dataclass(frozen=True)

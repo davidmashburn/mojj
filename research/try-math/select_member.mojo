@@ -1,19 +1,16 @@
 """One entry point for the notation probe and the existing family demo."""
 from std.sys import argv
 from probe import main as inspect_phrase
-from demo import Context, Choices, formula, number
+from mojj.polynomial import CheckedPolynomial
+from demo import formula, number, through, unbound
 from deferred import Fraction, q
 
 
 def select_member() raises:
     var args = argv()
-    var env = Context(1, 0)
-    var choices = Choices(env.scope, Dict[Int, Fraction]())
-    var f = env.extract(String(args[1]))
+    var p = CheckedPolynomial(String(args[1]))
     var depth = Int(args[2])
-    for _ in range(depth):
-        f = env.integrate(f)
-    print("family     ", formula(f, choices))
+    print("family     ", unbound(p, depth))
     if len(args) == 3:
         return
     var point = q(Int(args[3]), Int(args[4]))
@@ -21,11 +18,11 @@ def select_member() raises:
     var stop = 5 + 2 * depth
     for i in range(5, stop, 2):
         values.append(q(Int(args[i]), Int(args[i + 1])))
-    var selected = choices.through(f, point, values)
-    print("member     ", formula(f, selected))
+    var selected = through(p, depth, point, values)
+    print("member     ", formula(selected))
     if len(args) > stop:
         var x = q(Int(args[stop]), Int(args[stop + 1]))
-        print("p(" + number(x) + ") =", number(selected.member(f)(x)))
+        print("p(" + number(x) + ") =", number(selected(x)))
 
 
 def main() raises:

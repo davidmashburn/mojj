@@ -1,9 +1,37 @@
 # Try a Poem phrase
 
-From the planning worktree, with sibling Mojj and Moxi checkouts and the
-existing Mojj Pixi environment, run any of these commands. Quote each
-one-line verb separately to share one temporary build. Options apply to
-each phrase independently.
+From the planning worktree with Mojj at `../mojj` and its Pixi environment
+installed, try the [monadic double patch](../double/extract.patch) in a
+temporary archive. This command needs no Moxi checkout.
+
+```sh
+python3 -B research/try-math/run.py ../mojj --ascii-only --trial-double \
+  double --integrate 1 --through '3 11' --at 5
+```
+
+```text
+trial       monadic double enabled in the temporary archive
+ASCII only  Moxi validation skipped
+phrase      'double'
+authored    (2 * x)
+generated   (2 * x)
+family      x^2 + C
+member      x^2 + 2
+p(5) = 27
+```
+
+Remove `--trial-double` to see the pinned extractor reject `double`.
+Replace `double` with `'plus reflex'` in that baseline command to obtain
+the same family, member and value with a diagnostic that the notation
+renderer cannot display reflex. Unsupported displays still exit nonzero.
+The [selection path](select_member.mojo) calls `unbound` and `through`
+directly, with no identity allocation.
+
+## Compare phrases with Moxi validation
+
+Supply a Moxi checkout instead of `--ascii-only` to round-trip each view
+as Moxi text. Quote each one-line verb separately to share one temporary
+build. Options apply to each phrase independently.
 
 ```sh
 python3 -B research/try-math/run.py ../mojj ../moxi \
@@ -50,11 +78,10 @@ phrase. Scalar 0 and 1 display numerically, including when Mojj tags them
 as booleans. The second displays `double` but its extraction fails. Only the
 separately supplied `identity plus identity` yields `x^2 + C`.
 
-[run.py](run.py) uses the [notation probe](../notation/trial.py) and its
-pinned Mojj and Moxi sources. Each view must round-trip through Moxi as text.
-[select_member.mojo](select_member.mojo) passes the original phrase to the
-[family demo](../family-demo/README.md) for polynomial extraction. Both Mojj
-pins have the same `src/mojj` Git tree. Input travels as arguments. The build
-uses `--frozen --no-install`. There is no saved session or new Poem syntax.
-Only phrases covered by the renderer can reach selection. Degree, depth and
+[run.py](run.py) uses the [notation probe](../notation/trial.py). After the
+probe accepts a verb with scalar integer literals, selection passes the
+original phrase to the [family demo](../family-demo/README.md) even when
+notation fails. The notation and double trials pin identical `src/mojj`
+Git trees. Input travels as arguments. The build uses `--frozen --no-install`.
+There is no saved session or new Poem syntax. Degree, depth and
 [checked rational arithmetic](../native-families/README.md) limits still apply.
