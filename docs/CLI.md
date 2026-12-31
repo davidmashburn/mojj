@@ -88,6 +88,17 @@ The same colors apply to symbols. In `+/ readings`, `+` is a verb and the adverb
 
 Set `NO_COLOR=1` for plain input. Scripts, redirected output, and terminals with `TERM=dumb` also use plain text. The colors belong to the Mojj prompt started by `pixi run mojj`; the underlying Mojo REPL has its own display.
 
+## Inspect or evaluate a symbolic verb
+
+```sh
+pixi run mojj math --dim 2 'times integral 0'
+pixi run mojj math --dim 3 --file examples/calculus.poem --at 2 3 5
+```
+
+Use [symbolic calculus](CALCULUS.md) for formal functions, partial
+derivatives, vector fields and polynomial families. The math command
+reads one query with optional local definitions. Use `--file -` for stdin.
+
 ## Explain a phrase
 
 To see which arguments belong to each verb, save the parser’s view as an HTML file and open it in a browser.

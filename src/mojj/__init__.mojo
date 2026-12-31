@@ -6,6 +6,7 @@ from .core import (
     evaluate, materialize,
 )
 from .strings import Expr, jj
+from .calculus import Formula, calculus
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal, diagonal_dot
 from .matmul import matmul, matmul_native

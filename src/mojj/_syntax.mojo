@@ -47,6 +47,9 @@ struct Kind(ImplicitlyCopyable, Equatable):
     def __init__(out self, code: Int):
         self.code = code
 
+    # Opt-in calculus syntax has its own evaluator and no Expr dispatch slots.
+    comptime FORMAL = Self(-1)
+    comptime COLLECT = Self(-2)
     comptime RIGHT = Self(0)
     comptime LEFT = Self(1)
     comptime PLUS = Self(2)
@@ -1666,7 +1669,9 @@ struct Syntax:
                 # Authored postfix syntax binds its immediate verb operand
                 # before surrounding composition; existing J adverbs retain
                 # the original parse-table edge rule.
-                or (p.part == Part.CONJUNCTION and (r.kind == Kind.AUTHORED_MODIFIER or r.kind == Kind.DERIVATIVE))
+                or (p.part == Part.CONJUNCTION and r.kind in (
+                    Kind.AUTHORED_MODIFIER, Kind.DERIVATIVE, Kind.FORMAL,
+                ))
             )
             and _vn(q.part) and r.part == Part.ADVERB
         ):
@@ -1675,6 +1680,8 @@ struct Syntax:
                     self.fail(r.position, "authored modifier requires a verb operand")
                 elif r.kind == Kind.DERIVATIVE:
                     self.fail(r.position, "derivative requires a verb operand")
+                elif r.kind == Kind.FORMAL:
+                    self.fail(r.position, "calculus modifier requires a verb operand")
                 elif r.kind == Kind.INSERT:
                     self.fail(r.position, "insertion requires a supported verb")
                 elif r.kind == Kind.REFLEX:
@@ -1688,6 +1695,9 @@ struct Syntax:
                 node = self.instantiate(r.modifier, q.node)
             elif r.kind == Kind.DERIVATIVE:
                 node = self.derivative(q.node, r.position)
+            elif r.kind == Kind.FORMAL:
+                # Keep the optional coordinate literal with the verb it modifies.
+                node = self.add(r.kind, r.position, q.node, r.node)
             else:
                 node = self.add(r.kind, r.position, q.node)
             self.replace(1, 2, Term(Part.VERB, r.position, node), GroupKind.DERIVED_VERB)
@@ -1733,6 +1743,8 @@ struct Syntax:
             elif q.part != Part.VERB or s.part != Part.VERB:
                 if kind == Kind.FLOOD:
                     self.fail(r.position, "flood requires two policy verbs")
+                elif kind == Kind.COLLECT:
+                    self.fail(r.position, "collect requires two verbs")
                 else:
                     self.fail(r.position, "composition requires two verbs")
             if self.is_cap(q) or self.is_cap(s):

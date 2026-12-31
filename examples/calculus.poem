@@ -1,0 +1,5 @@
+x is 0 bind gather
+y is 1 bind gather
+z is 2 bind gather
+field is (x times y) collect (y times z) collect (z times x)
+field curl

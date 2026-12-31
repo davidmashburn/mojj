@@ -143,6 +143,10 @@ derives its gradients from the forward loss. The [two-file XOR example](examples
 imports a reusable dense layer and differentiates its activation in the caller.
 See the [array gradient API](docs/AUTODIFF.md) and [CLI import rules](docs/CLI.md).
 
+For [symbolic calculus](docs/CALCULUS.md), try
+`bin/mojj math --dim 2 'times gradient'` to see `[y, x]`.
+Add `--at 2 3` to evaluate it, or use `jj.calculus` from Mojo.
+
 ## Working with Python and tables
 
 The optional Python package runs `mojj.square` and `mojj.mean` in process using

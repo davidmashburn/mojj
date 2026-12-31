@@ -391,12 +391,40 @@ def explain(argv):
     return 0
 
 
+def math_command(argv):
+    parser = argparse.ArgumentParser(
+        prog="mojj math", description="Inspect a symbolic verb or evaluate it at a real point."
+    )
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("phrase", nargs="?", help="point-free verb phrase")
+    source.add_argument("--file", help="definitions followed by a query, or - for stdin")
+    parser.add_argument("--dim", type=int, default=1, help="number of input coordinates (default 1)")
+    parser.add_argument("--at", type=float, nargs="+", help="evaluate at these coordinates")
+    args = parser.parse_args(argv)
+    if not 1 <= args.dim <= 16:
+        parser.error("--dim requires 1 to 16 coordinates")
+    if args.at is not None and len(args.at) != args.dim:
+        parser.error("--at requires one value per coordinate")
+    try:
+        program = args.phrase
+        if args.file is not None:
+            program = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8")
+        tool = cached_parser(ROOT, ROOT / "bin/calculus.mojo", "calculus")
+        return subprocess.run(
+            [tool, str(args.dim), *map(str, args.at or [])], input=program, text=True,
+        ).returncode
+    except (OSError, UnicodeError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
+
+
 def main():
+    if sys.argv[1:2] == ["math"]:
+        return math_command(sys.argv[2:])
     if sys.argv[1:2] == ["explain"]:
         return explain(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Read stdin when FILE is '-'; omit 'run FILE' for stdin or an interactive prompt. "
-        "Also: mojj explain [--html | --folds | --recipe | --recipes | --body | --definition] (PHRASE | --stdin)."
+        "Use mojj math --help for symbolic calculus. Also: mojj explain [--html | --folds | --recipe | --recipes | --body | --definition] (PHRASE | --stdin)."
     ))
     parser.add_argument("--source-root", type=Path, help=(
         "directory containing imported NAME.mojj files; defaults to FILE's directory, "
