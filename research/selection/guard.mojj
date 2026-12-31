@@ -1,0 +1,6 @@
+firstQueue is (choice equal 0) filter iota 1
+secondQueue is (choice equal 1) filter iota 1
+visit site from firstQueue by iota 1
+    answer is sum data
+visit site from secondQueue by iota 1
+    answer is 3 gather data
