@@ -984,3 +984,44 @@ untimed checks. Timed batches repeat whole mutation cycles, change the
 first atom of each argument and consume three output positions. All
 batches reached 2 ms and reproduced the expected observation totals.
 Compilation, preflight and CSV output are excluded.
+
+### Magnitude from sign and multiplication
+
+The Float64 phrase copies the sign of positive one. The Int64 phrase
+looks up a multiplier of 1 or −1 from the sign comparison and multiplies
+with wrapping arithmetic. Both [expressions](magnitude_bodies.mojo)
+compiled to the magnitude shortcut. The table shows median nanoseconds
+per call and the median of the written / optimized ratios in each block.
+
+| Type | Shape | Written | Optimized | Direct | Ratio |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Int64 | Scalar | 433 | 21.5 | 20.5 | 19.99× |
+| Int64 | 32 | 2,809 | 99.6 | 97.5 | 28.20× |
+| Int64 | 32 × 32 | 45,408 | 1,023 | 1,016 | 44.56× |
+| Int64 | 65,536 | 2,726,765 | 60,316 | 60,346 | 45.18× |
+| Float64 | Scalar | 25 | 22 | 20.5 | 1.14× |
+| Float64 | 32 | 287 | 86.7 | 83.1 | 3.31× |
+| Float64 | 32 × 32 | 1,944 | 570 | 558 | 3.42× |
+| Float64 | 65,536 | 100,831 | 18,531 | 18,553 | 5.43× |
+
+The optimized phrase beat written evaluation in all 192 blocks. Direct
+scalar calls were a little faster still. The [576 batches](magnitude_bodies.csv.gz)
+used `ea15b7d` on a shared Apple M4 with Mojo 1.1.0. Each row above covers
+four processes and all six method orders per process. Small differences
+can vary with load.
+
+```sh
+mkdir -p build
+pixi run mojo build --fp-mode contract=off -I src \
+  tests/perf/phrase-optimizer/magnitude_bodies.mojo -o build/magnitude
+build/magnitude --check
+build/magnitude
+```
+
+Run the binary four times and prepend a run number to each CSV record.
+Before timing, the driver checks input preservation, output storage and
+every result bit, including the smallest Int64, signed zeros, subnormals,
+infinities and NaN payloads. Each timed batch changes the first atom,
+observes three positions per call and repeats full cycles of 17 states.
+All batches reached 2 ms and matched their expected checksums. Compilation,
+preflight and CSV output are excluded.
