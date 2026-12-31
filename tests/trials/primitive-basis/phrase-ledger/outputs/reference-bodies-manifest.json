@@ -7,31 +7,31 @@
     "src/mojj/_axis_reductions.mojo": "a6608c454a2a86797ebe340b00538c7a6ff24a56a2f783dd06971a7d6e56f4c2",
     "src/mojj/_numpy_verbs.mojo": "3acb48390e671412fa9e2509590c91fab679a7f7739772cb7a90225a4782c9b2",
     "src/mojj/_predicate_words.mojo": "e57a240206bfcb722e30f81477c895fc30aeef5756e316030e200be318d41a75",
-    "src/mojj/_recipes.mojo": "553de90c24cb256f6b922f36c418307bd9963f1bcca07953568d8eb5ca293f3c",
+    "src/mojj/_recipes.mojo": "441b9f2f9f34fd6b2c17e351bd130b0718e451cd772f609670a6ee520c31d6ed",
     "src/mojj/_scientific_dyad_words.mojo": "b4a7deb67b4a031f7d9ffe04fb543c932e1950cd08ef17fcc392af9a78e6a33b",
     "src/mojj/_scientific_names.mojo": "d318fdcb1cfb79dd90e4025c96260763e2f61eefe967dfc56a0f243c53d22c32",
     "src/mojj/_syntax.mojo": "6257ec6733da1c49e58fc8f81fa0d81121b63ca6f156d00129b977f1a6502cd2",
     "src/mojj/_unary_word.mojo": "25e12a931322ef769c28f2c24135cd9ce1118153bc6f6511cc3ccd00e1abcf24",
-    "src/mojj/arrays.mojo": "2d9964ec9f014c7f2688a38b98acf912f65ded0274ad722c108bec2db34878e9",
+    "src/mojj/arrays.mojo": "6f61970ff03f60c4ee18ae9da80f92a3cea03c6585f6f82daa6205cdb9c0dbf7",
     "src/mojj/circle.mojo": "463c793fd8142b22cad188fead55d01d6012d16328dbb4e837b4012d86a206aa",
     "src/mojj/dense.mojo": "9599d0b0b1a81f32231e20d096d148661f67bfc5004de769615c82fa5d2d4e51",
     "src/mojj/predicates.mojo": "0c8a62b4e6ca10a789327e207cbb038f4943068fabac64daf1b2cfeb1a801236",
     "src/mojj/real_verbs.mojo": "a49c8a593e21c035f640e719cda79c86b8a56552e7e08a5fd451c69912d5f443",
-    "src/mojj/strings.mojo": "e0990dc40e1775cae34aa0ac1ceef2ba63f862328e1fa5542c77f86d157dd71d",
+    "src/mojj/strings.mojo": "6274072e17e985a9a2434a3ca2efc038d115b93c93d2aa06a54f44337fa39e48",
     "src/mojj/verbs.mojo": "a2ea1dc9cd2d0a132926a8a77005cd187c072e61daafa7932c7249bf841c6f38",
-    "tests/trials/primitive-basis/phrase-ledger/README.md": "d4aa57b4a18b3d355c1e282204a80eeb20b08c903a39e6619a0686281176b888",
+    "tests/trials/primitive-basis/phrase-ledger/README.md": "fbc6ec95ad2e47159ba65799288514b56cdf30ef9c9828a2553be30f397c3409",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",
     "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "f8b0a1c0d95f3553ac2767383ad5d1c3a079e9c7373a1b87f405e2ee868dd166",
-    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "bdfbca31f0e9e0a27975a2f937ac132f5df6d149d67a653b76627014596b9f7b"
+    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "7d4b025837519197f93cba05b735cb2d967314ea1270cfde28e7872f57a64e54"
   },
   "outputs": {
-    "reference-bodies.json": "e98c7d4fc28a28cfd8c349834756b96aaec2bc0e9d56ce4d5a72b76cf90ce4e3",
-    "reference-bodies.md": "cb451a9c2dc9fb3c413b0e2a4082abe9ab916aadc7518a00179389b3c702eeeb",
-    "reference-bodies-parser.tsv": "130199f3622e5b65a4b860902662aad54d8e4e1ec78af41d7efa4fd29f65efa5"
+    "reference-bodies.json": "a671b0f31e131f72de820a6b1cbde06fb7c974754ee58be0e44d555ed3aaa25e",
+    "reference-bodies.md": "f33b9cba26f3164644d86544a9a8ba7fbc511acdce36e737777763b76b638ba4",
+    "reference-bodies-parser.tsv": "18433f98d7f975b911fea4e270981f73a27ff855d495c2d265e9c57be0e9a7b5"
   },
   "counts": {
-    "reference_bodies": 66,
-    "distinct_body_leaves": 70,
-    "terminal_leaves": 44
+    "reference_bodies": 67,
+    "distinct_body_leaves": 71,
+    "terminal_leaves": 43
   }
 }

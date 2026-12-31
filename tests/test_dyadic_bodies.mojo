@@ -10,7 +10,7 @@ import mojj as jj
 from mojj._verb_base import Verb, WHOLE_NOUN_RANK
 from mojj.array_modifiers import Prefix, Rank
 from mojj.predicates import And, Equal, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
-from mojj.arrays import Laminate, RavelAppend, Stitch
+from mojj.arrays import Drop, Laminate, RavelAppend, Stitch
 from mojj.nouns import NounDType
 from mojj.strings import _Verb, _fits_stitch_cells
 from mojj.verbs import Doubled, Insert, Squared
@@ -548,7 +548,88 @@ def check_laminate_extension() raises:
                  jj.Noun(List[Int]([1, 2, 1, 2, 9, 9, 9, 9])).with_shape([2, 2, 2]))
 
 
+def check_drop_counts() raises:
+    var source = jj.Noun(List[Int]([Int.MIN, 7, Int.MAX]))
+    for count in [Int.MIN, -3, -1, 0, 1, 3, Int.MAX]:
+        check["drop", Drop](jj.Noun(count), source)
+    check["}.", Drop](jj.Noun(List[Int]([-1])), source)
+    check["drop", Drop](jj.Noun(False), source)
+    check["drop", Drop](jj.Noun(True), jj.Noun(List[Bool]([True, False, True])))
+    assert_equal(jj.Expr["drop", optimize=False].describe(), Drop.describe())
+    assert_equal(jj.Expr["}.", optimize=False].describe(), Drop.describe())
+
+    var matrix = jj.Noun(List[Int]([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])).with_shape([3, 4])
+    for counts in [
+        jj.Noun(List[Int]([1, -1])), jj.Noun(List[Int]([-2, 1])),
+        jj.Noun(List[Int]([0, 0])), jj.Noun(List[Int]([Int.MIN, Int.MAX])),
+        jj.Noun(List[Bool]([False, True])),
+    ]:
+        check["drop", Drop](counts, matrix)
+    named["drop"](jj.Noun(List[Int]([1, -1])), matrix,
+                  jj.Noun(List[Int]([4, 5, 6, 8, 9, 10])).with_shape([2, 3]))
+
+    var nan = bitcast[DType.float64](UInt64(0x7ff8000000000011))
+    var floats = jj.Noun(List[Float64]([1., -0., nan, 5e-324]))
+    check["drop", Drop](jj.Noun(1), floats)
+    check["drop", Drop](jj.Noun(-1), floats)
+    # A scalar extends along every supplied count axis; no counts keep its rank.
+    for scalar in [jj.Noun(True), jj.Noun(Int.MAX), jj.Noun(nan)]:
+        check["drop", Drop](jj.Noun(List[Int]()), scalar)
+        check["drop", Drop](jj.Noun(List[Int]([0, 0])), scalar)
+        check["drop", Drop](jj.Noun(List[Int]([Int.MIN, Int.MAX])), scalar)
+
+    # Higher-rank controls retain native rank-1 cells, including an empty frame.
+    check["drop", Drop](jj.Noun(List[Int]([1, -1])).with_shape([2, 1]), source)
+    check["drop", Drop](jj.Noun(List[Int]()).with_shape([0, 1]), source)
+    check["drop", Drop](jj.Noun(List[Int]()), source)
+    check["drop", Drop](jj.Noun(1), jj.Noun(List[Bool]()))
+    check["drop", Drop](jj.Noun(List[Int]([1, 0, -2])),
+                        jj.Noun(List[Float64]()).with_shape([2, 0, 4]))
+    # Every huge product keeps a zero axis, so these never allocate huge buffers.
+    var huge = jj.Noun(List[Bool]()).with_shape([Int.MAX, Int.MAX, 0])
+    for count in [Int.MIN, -1, 0, 1, Int.MAX]:
+        check["drop", Drop](jj.Noun(count), huge)
+    check["drop", Drop](jj.Noun(List[Int]([0, Int.MIN, Int.MAX])),
+                        jj.Noun(List[Int]()).with_shape([0, Int.MAX, Int.MAX]))
+
+
+def check_drop_control_conversion() raises:
+    var source = jj.Noun(List[Int]([3, 4, 5]))
+    # Normalize before the body: rounded floats, signed zero, and infinities.
+    for control in [
+        -0., 0., 1.0000000000000566, -1.0000000000000566,
+        inf[DType.float64](), -inf[DType.float64](), Float64(Int.MIN),
+    ]:
+        check["drop", Drop](jj.Noun(control), source)
+    check["drop", Drop](jj.Noun(List[Float64]([inf[DType.float64](), -inf[DType.float64]()])),
+                        jj.Noun(List[Int]([0, 1, 2, 3])).with_shape([2, 2]))
+
+    var nan = bitcast[DType.float64](UInt64(0x7ff8000000000011))
+    var domain = "take/drop requires an integer within Int64 range"
+    for control in [0.5, 1.0000000000000568, 5e-324, nan, Float64(Int.MAX), -1e20]:
+        failure["drop", Drop](jj.Noun(control), source, domain)
+    failure["}.", Drop](jj.Noun(0.5), source, domain)
+    # Axis-count rejection precedes conversion of even a NaN control.
+    failure["drop", Drop](jj.Noun(List[Float64]([nan, 0.])), source,
+                          "take/drop count has too many axes")
+
+
+def check_drop_malformed() raises:
+    # Only small fixtures with safe metadata access reach the native checks.
+    var storage = jj.Noun(1.)
+    storage.int_values.append(1)
+    failure["drop", Drop](jj.Noun(0), storage, "malformed Float64 noun storage")
+    var shape = jj.Noun(List[Int]([0, 1, 2, 3])).with_shape([2, 2])
+    shape._dimensions[1] = 3
+    failure["drop", Drop](jj.Noun(0), shape, "malformed Int64 noun shape")
+    shape._dimensions = [-1, 2]
+    failure["drop", Drop](jj.Noun(Int.MIN), shape, NEGATIVE_AXIS_ERROR)
+
+
 def main() raises:
+    check_drop_counts()
+    check_drop_control_conversion()
+    check_drop_malformed()
     check_join_shapes()
     check_stitch_fill_and_scalars()
     check_stitch_safe_counterexamples()

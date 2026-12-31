@@ -5,7 +5,7 @@ from mojj._axis_reductions import REDUCTIONS, reduction_index
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
-from mojj._recipes import _BODIES, _RECIPES, _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction
+from mojj._recipes import _DROP_DIRECTION, _DROP_WIDTHS, _BODIES, _RECIPES, _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
@@ -259,7 +259,15 @@ def explain_body(syntax: Syntax):
         comptime entry = _BODIES[i]
         if needed[i]:
             var prefix = "  " + String(entry.word) + " is "
-            comptime if entry.integral_phrase:
+            comptime if entry.word == "drop":
+                print("  Convert the counts to an integer list first.")
+                print("  widths is " + String(_DROP_WIDTHS))
+                print("  direction is " + String(_DROP_DIRECTION))
+                print("  shifted is left plus (direction times widths)")
+                print("  crossed is left (unequal bind numpy.signbit) shifted")
+                print("  retained is shifted times crossed")
+                print(prefix + "retained take right")
+            elif entry.integral_phrase:
                 print(prefix + String(entry.phrase) + " for Float64")
                 comptime if entry.boolean_phrase:
                     print(prefix + String(entry.integral_phrase.value()) + " for Int64")

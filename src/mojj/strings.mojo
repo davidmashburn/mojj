@@ -21,10 +21,10 @@ from ._window_product import _is_window_product, _window_product
 from ._seeded_flood import SeededFlood
 from ._syntax import Kind, NumberKind, Part, WordRole
 from ._scalar_derivative import ScalarDerivative
-from .array_modifiers import Dot, Prefix, Rank, Suffix
+from .array_modifiers import Dot, Prefix, Rank, Suffix, rank_dyad
 from .arrays import (
     ShapeReshape, Iota, RavelAppend, Stitch, Laminate, Gather, Head, Tail,
-    Drop, Curtail, ReverseRotate, Transpose,
+    Drop, Curtail, ReverseRotate, Transpose, _slice_counts,
 )
 from .circle import Circle
 from .numpy_unary import UnaryRegistry
@@ -37,7 +37,7 @@ from ._noun_storage import _validate_float64, _validate_int64, _validate_owned
 from .dense import Diagonal, Matmul, Solve
 from .diagonal import diagonal_dot
 from .modifiers import BondVerbs, Reflex, Repeat
-from .nouns import Noun, NounDType, NounProvider
+from .nouns import Noun, NounDType, NounProvider, VECTOR_RANK
 from .predicates import (
     Equal, Unequal, Less, Greater, LessEqual, GreaterEqual, MatchHalve,
     Complement, Or, And, _BooleanBody,
@@ -686,6 +686,17 @@ struct _Verb[
                 comptime assert entry.word == "numpy.maximum"
                 _validate_float64(x)
                 _validate_float64(y)
+            elif n.kind == Kind.DROP:
+                if x.rank > VECTOR_RANK:
+                    return rank_dyad[Self](x, y, VECTOR_RANK, y.rank)
+                # Share public count conversion, including infinities and
+                # the order of diagnostics. The body works on an Int64 list.
+                try:
+                    _validate_owned(x)
+                    _validate_owned(y)
+                except:
+                    return Self.Implementation.dyad(x, y)
+                return Body.dyad(Noun(_slice_counts(x, y)), y)
             elif n.kind in (Kind.STITCH, Kind.LAMINATE):
                 if not _join_input[n.kind](x, y):
                     return Self.Implementation.dyad(x, y)

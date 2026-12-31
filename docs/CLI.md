@@ -181,6 +181,12 @@ phrases. At evaluation time, `numpy.negative` uses the second phrase
 only for Int64. It rejects Bool. In the example, `numpy.max` accepts
 only Float64, so both negations use `negate`.
 
+To see how `drop` uses `take`, try `bin/mojj explain --body 'counts drop items'`.
+The lines from `widths` to `retained` name intermediate verbs so you can
+follow how each count changes. Dropping two rows from a five-row array
+keeps the last three, so `retained` gives −3. The same helpers appear in
+the definitions of `behead` and `curtail`.
+
 The prompt accepts `:explain --body` with a saved verb or a call.
 It prints the expanded phrase first. For a call, this view follows
 the outer word using the given number of arguments. For example,

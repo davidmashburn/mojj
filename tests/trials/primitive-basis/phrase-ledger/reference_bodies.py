@@ -156,6 +156,8 @@ def markdown(data):
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",
+        "For `drop`, the name applies cell ranks and converts the counts to an Int64 list. "
+        "The [trial](../../drop-take.mojj) names the repeated parts of its phrase.", "",
         "Each name still supplies its public ranks, domain checks, description and "
         "diagnostics. Optimized calls can use native code. The [inline substitution "
         "counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. "

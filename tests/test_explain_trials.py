@@ -1,6 +1,7 @@
 """Check compiler recipe recognition on the displays in runnable trials."""
 
 import functools
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -69,6 +70,22 @@ def explain(mode, source):
 
 
 class TrialRecipes(unittest.TestCase):
+    def test_drop_helpers_expand_to_the_reference_body(self):
+        trial = TRIALS / "drop-take.mojj"
+        lines = []
+        for statement in compiled.expanded(trial, lambda _: True):
+            lines.append("  " + statement.line)
+            if statement.name == "dropByTake":
+                break
+        self.assertEqual(statement.name, "dropByTake")
+        lines[-1] = lines[-1].replace("dropByTake", "drop")
+        ledger = TRIALS / "phrase-ledger" / "outputs" / "reference-bodies.json"
+        rows = json.loads(ledger.read_text())["definitions"]
+        self.assertEqual(statement.source, next(row["phrase"] for row in rows if row["word"] == "drop"))
+        for phrase in ("x drop y", "x }. y", "behead", "curtail"):
+            explanation = explain("--body", phrase)
+            self.assertIn("  Convert the counts to an integer list first.\n" + "\n".join(lines) + "\n", explanation)
+
     def test_written_calls_cover_registry(self):
         binary = compiled.trial_classifier()
         registry = subprocess.check_output([binary], text=True, timeout=60).splitlines()

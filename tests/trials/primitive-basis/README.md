@@ -83,8 +83,10 @@ A count of −6 moves to −1, so the unchanged sign tells us to take zero.
 The calculation never negates a count, even at the Int64 minimum.
 
 The trial uses integral scalar or vector counts and valid shapes with enough
-axes, including promoted scalars. Native code still handles higher-rank
-control cells, floating-point conversion, infinities and diagnostics.
+axes, including promoted scalars. The named reference path runs the same
+phrase after applying the usual cell ranks and converting controls to an
+integer list. It shares conversion of infinities and diagnostics with native
+`drop`. The explicit phrase alone has no such conversion step.
 The [one-axis proof](../lean-rewrite-checks/DropTake.lean) checks the
 signed counts against the old clipped interval. The [native tests](../../test_arrays.mojo)
 compare slices with independent source coordinates on a 2-by-3-by-4 array.

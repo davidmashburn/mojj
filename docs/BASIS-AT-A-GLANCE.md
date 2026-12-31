@@ -40,16 +40,16 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 66 definitions, 54 for one argument and 12 for two. Expand each
+contains 67 definitions, 54 for one argument and 13 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once. That leaves **29 operations, 3 modifier forms and 12 typed literals**.
+once. That leaves **28 operations, 3 modifier forms and 12 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 66.
+evaluation. Those two spellings add nothing to the 67.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less` with two arguments |
-| Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `drop`, `gather` with two |
+| Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `minimum`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
 | NumPy reductions and integration | `all`, `min`, `nanmin`, `var`, `trapezoid` |
 | SciPy vocabulary | `scipy.special.log_expit` |
@@ -61,6 +61,12 @@ lookup tables. For example, `1` and `1.0` count separately because they
 have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
 let us connect inputs and outputs freely with projections, composition,
 binding, argument reuse or exchange, and trains such as `sum divide tally`.
+
+For example, `drop` uses `take` from the opposite end. Drop two items
+from the front of a five-item list and the last three remain. Drop two
+from the back and the first three remain. The [signed-count definition](../tests/trials/primitive-basis/drop-take.mojj)
+works independently along each selected axis. That also gives us
+`behead` (`1 bind drop`) and `curtail` (`_1 bind drop`).
 
 ## How much can we build from less-than?
 
@@ -103,7 +109,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 44 dependencies describe this set of definitions. Asking how few
+The 43 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

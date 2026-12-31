@@ -34,7 +34,7 @@ class ReferenceBodies(unittest.TestCase):
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "scipy.integrate.trapezoid",
             "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
-            "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
+            "drop", "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
         self.assertEqual(references.markdown(self.data),
@@ -58,8 +58,8 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 66)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 44)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 67)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 43)
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -178,6 +178,12 @@ class ReferenceBodies(unittest.TestCase):
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
             "numpy.maximum": sorted([*self.monads["numpy.negative"]["terminal_leaves"], "numpy_minimum/D"]),
+            "drop": sorted(set(comparisons) | {
+                "HEAD/D", "GATHER/D", "SHAPE_RESHAPE/M", "RAVEL_APPEND/D", "TIMES/D",
+                "MINUS/D", "PLUS/D", "numpy_copysign/D", "literal/Bool/scalar/0",
+                "literal/Float64/scalar/0x0000000000000000",
+                "literal/Float64/scalar/0x3ff0000000000000",
+            }),
             "stitch": ["RAVEL_APPEND/D", "literal/Int64/scalar/-1", "modifier/RANK/D"],
             "laminate": [
                 "GATHER/D", "HEAD/D", "LESS/D", "RAVEL_APPEND/D", "RAVEL_APPEND/M",
@@ -229,6 +235,14 @@ class ReferenceBodies(unittest.TestCase):
             "literal/Bool/scalar/0", "literal/Bool/scalar/1",
         ])
 
+    def test_drop_uses_take_without_a_cycle_through_behead(self):
+        drop = self.dyads["drop"]
+        self.assertIn("HEAD/D", drop["body_leaves"])
+        self.assertIn("TALLY/M", drop["reference_dependencies"])
+        for word in ("behead", "curtail"):
+            self.assertEqual(self.monads[word]["reference_dependencies"], ["DROP/D"])
+            self.assertNotIn("DROP/D", self.monads[word]["terminal_leaves"])
+
     def test_reverse_uses_signed_iota_and_the_leading_dimension(self):
         reverse = self.by_word["reverse"]
         self.assertEqual(reverse["reference_dependencies"], ["DROP/M", "MINUS/M", "TALLY/M"])
@@ -251,6 +265,8 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(reverse["modifier/INSERT/M"], {"STITCH/M"})
         self.assertEqual(reverse["TIMES/D"], {
             "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
+            "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
+            "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M",
         })
         self.assertTrue({"numpy_signbit/M", "numpy_sign/M", "numpy_angle/M", "MINUS/M",
                          "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])
@@ -258,6 +274,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertNotIn("MAGNITUDE_RESIDUE/M", reverse)
         self.assertNotIn("TALLY/D", reverse)
         self.assertNotIn("EQUAL/D", reverse)
+        self.assertNotIn("DROP/D", reverse)
         self.assertNotIn("MINUS/M", reverse)
         self.assertNotIn("DIVIDE/M", reverse)
         self.assertNotIn("numpy_negative/M", reverse)

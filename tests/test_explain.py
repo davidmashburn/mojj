@@ -271,7 +271,7 @@ class ExplainTest(unittest.TestCase):
                              "No reference body for this verb or outer call.\n")
 
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
-        for phrase in ("take", "drop", "copy", "filter", "x # y", "x {. y", "x |. y",
+        for phrase in ("take", "copy", "filter", "x # y", "x {. y", "x |. y",
                        "ravel", "numpy.all", "numpy.count_nonzero", "numpy.trapezoid",
                        "numpy.sqrt of numpy.var", "mean", "tally of head", "42"):
             self.assertEqual(self.body(phrase), "No reference body for this verb or outer call.\n", phrase)

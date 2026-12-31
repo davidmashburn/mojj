@@ -248,7 +248,8 @@ def _head_tail(y: Noun, tail: Bool) raises -> Noun:
     return result^
 
 
-def _take_drop_dyad(x: Noun, y: Noun, take: Bool) raises -> Noun:
+def _slice_counts(x: Noun, y: Noun) raises -> List[Int]:
+    """Convert the public take/drop controls before either slicing rule."""
     var count = x.length()
     if not y.is_scalar() and count > y.rank:
         raise Error("take/drop count has too many axes")
@@ -260,7 +261,11 @@ def _take_drop_dyad(x: Noun, y: Noun, take: Bool) raises -> Noun:
             extents.append(width if atom.as_float() > 0 else -width)
         else:
             extents.append(_integer_control(atom, "take/drop"))
-    return _take_drop(extents, y, take)
+    return extents^
+
+
+def _take_drop_dyad(x: Noun, y: Noun, take: Bool) raises -> Noun:
+    return _take_drop(_slice_counts(x, y), y, take)
 
 
 def _gather(x: Noun, y: Noun) raises -> Noun:

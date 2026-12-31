@@ -227,7 +227,7 @@ the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
 The [body table](../src/mojj/_recipes.mojo) gives fifty-four monads and
-twelve dyads a reference phrase. Twelve monads describe array structure.
+thirteen dyads a reference phrase. Twelve monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
 | Word | Reference phrase |
@@ -261,7 +261,17 @@ and [leading reversal](../tests/trials/lean-rewrite-checks/ReverseLeading.lean)
 for valid shapes and payloads. The [Mojo tests](../tests/test_structural_bodies.mojo)
 also cover storage details. Itemizing a scalar preserves its old scalar slot,
 and malformed storage follows the native word's behavior. Dyadic calls
-such as `take`, `drop` and `copy` keep their own implementations.
+such as `take` and `copy` keep their own implementations.
+
+For dyadic `drop`, the name still supplies rank and converts each count
+to Int64. The [reference phrase](../tests/trials/primitive-basis/drop-take.mojj)
+shifts the count one axis width toward the opposite end. If its sign
+changes, take that signed remainder. Otherwise take zero. For example,
+dropping 2 from a width of 5 gives a take of −3. Dropping −7 from the
+same width gives −2 before the sign check, so nothing remains. This
+works even for the smallest Int64, whose positive magnitude would
+overflow. [Lean checks the arithmetic](../tests/trials/lean-rewrite-checks/DropTake.lean).
+Try `bin/mojj explain --body 'counts drop items'` to see the steps.
 
 To make a [table](../tests/trials/primitive-basis/assemble-items.mojj),
 `stitch` gives each item a row. Multiply the dimensions after the first

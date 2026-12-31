@@ -110,6 +110,16 @@ comptime _IS_INF = _Body("numpy.isinf", "numpy.isposinf or numpy.isneginf")
 comptime _IS_FINITE = _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan", definition=True)
 comptime _HEAD = _Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD)
 comptime _TAIL = _Body("tail", "(0 bind gather) of (_1 bind take)", Kind.TAIL)
+# Shift each count by one axis width toward zero. Where the sign changes,
+# take the remainder from the opposite end. Never form abs(Int.MIN).
+comptime _DROP_WIDTHS = "increment of ((tally of left) take (decrement of shape of right))"
+comptime _DROP_DIRECTION = "decrement of double of numpy.signbit of left"
+comptime _DROP_SHIFTED = "(left plus ((" + _DROP_DIRECTION + ") times (" + _DROP_WIDTHS + ")))"
+comptime _DROP_CROSSED = "(left (unequal bind numpy.signbit) " + _DROP_SHIFTED + ")"
+comptime _DROP_RETAINED = "(" + _DROP_SHIFTED + " times " + _DROP_CROSSED + ")"
+comptime _DROP = _Body("drop", _DROP_RETAINED + " take right", Kind.DROP, call=Kind.DYAD)
+
+
 comptime _FLIP_ALL = _Body("numpy.flip", "shape reshape (reverse of ravel)")
 comptime _JOIN_ROWS = _Body("stitch", "append rank _1", Kind.STITCH, call=Kind.DYAD)
 comptime _STACK = _Body(
@@ -219,13 +229,14 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))
-    result.append(_Body("behead", "1 bind drop", Kind.DROP))
-    result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
     result.append(_HEAD)
     result.append(_TAIL)
     result.append(_Body("sign", "((unequal bind 0) minus (double of (less bind 0))) plus (head of (0 bind take) of ravel)", Kind.TIMES))
     result.append(_Body("times", "1 bind times", Kind.TIMES))
     result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
+    result.append(_DROP)
+    result.append(_Body("behead", "1 bind drop", Kind.DROP))
+    result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
     result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
     result.append(_Body("stitch", "(tally append ((times insert) of behead of shape)) reshape ravel", Kind.STITCH))
     # The reverse recipe above depends on the earlier tally and behead bodies.

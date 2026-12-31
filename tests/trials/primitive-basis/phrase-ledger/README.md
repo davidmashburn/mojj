@@ -53,6 +53,9 @@ For the four Boolean gates, the named word first pairs atoms and converts
 each participating input to a bit. The reported leaves describe the
 truth function on those bits. Validation and array traversal still come
 from the shared [Boolean kernels](../../../../src/mojj/predicates.mojo).
+For `drop`, the name converts counts to an Int64 list per cell, including
+the native infinity and rounding rules. The [phrase](../drop-take.mojj)
+derives the signed take counts from that list and the right argument.
 Unselected recipes remain guarded or alternative implementations. Parser sugar
 already has its own rows in the [target ledger](outputs/ledger.md), and the
 reference-body report leaves all baseline and withholding totals unchanged.
