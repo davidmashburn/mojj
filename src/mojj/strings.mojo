@@ -13,6 +13,7 @@ from ._mapped_numpy_truth import (
 )
 from .numpy_predicates import _validate_predicate_input
 from .numpy_arrays import _has_signaling_nan
+from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
 from ._recipes import _BODIES, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
@@ -705,6 +706,14 @@ struct _Verb[
             comptime if entry.paired_bits():
                 # An empty result never inspects an unpaired scalar.
                 return _BooleanBody[Body].dyad(x, y)
+            elif n.kind == Kind.NUMPY_TAKE:
+                # Flat output has the index shape and at most its byte width.
+                # Gather accepts more controls and reports different bounds errors.
+                _ = _take_shapes(x, y, NumpyTakeMode.RAISE)
+                try:
+                    return Body.dyad(x, y)
+                except:
+                    return Self.Implementation.dyad(x, y)
             elif n.kind == Kind.SCIENTIFIC_DYAD:
                 # A fork can read the right noun first. The public broadcast
                 # kernel always checks the left buffer before the right.

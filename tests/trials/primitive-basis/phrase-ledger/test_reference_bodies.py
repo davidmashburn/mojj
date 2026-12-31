@@ -33,7 +33,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "scipy.integrate.trapezoid",
-            "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.minimum", "numpy.maximum",
+            "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.minimum", "numpy.maximum", "numpy.take",
             "drop", "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
@@ -68,8 +68,14 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 71)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 72)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 38)
+
+    def test_flat_take_uses_only_gather_and_ravel(self):
+        take = self.dyads["numpy.take"]
+        self.assertEqual(take["terminal_leaves"], ["GATHER/D", "RAVEL_APPEND/M"])
+        self.assertEqual(take["reference_dependencies"], [])
+        self.assertFalse(take["forwards_axis"])
 
     def test_halve_constructs_two_without_an_extra_literal(self):
         self.assertEqual(self.monads["halve"]["terminal_leaves"],
@@ -209,6 +215,7 @@ class ReferenceBodies(unittest.TestCase):
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
             "numpy.minimum": paired_min,
+            "numpy.take": ["GATHER/D", "RAVEL_APPEND/M"],
             "numpy.maximum": sorted(set(self.monads["numpy.negative"]["terminal_leaves"]) | set(paired_min)),
             "drop": sorted(set(comparisons) | {
                 "HEAD/D", "GATHER/D", "SHAPE_RESHAPE/M", "RAVEL_APPEND/D", "TIMES/D",

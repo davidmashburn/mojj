@@ -176,7 +176,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
     _Recipe(Kind.DYAD, "numpy.maximum",
             "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))", definition=True),
-    _Recipe(Kind.DYAD, "numpy.take", "right gather (ravel of left)"),
+    _Recipe(Kind.DYAD, "numpy.take", "right gather (ravel of left)", definition=True),
     _Recipe(Kind.DYAD, "copy",
             "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"),
     _FLIP_ALL.recipe(),
@@ -648,7 +648,7 @@ def _definition_index(
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
         Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
-        Kind.SCIPY_INTEGRATE_TRAPEZOID,
+        Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):

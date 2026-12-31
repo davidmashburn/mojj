@@ -40,11 +40,11 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 71 definitions, 57 for one argument and 14 for two. Expand each
+contains 72 definitions, 57 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. That leaves **25 operations, 3 modifier forms and 10 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 71.
+evaluation. Those two spellings add nothing to the 72.
 
 | Family | Operations left after expansion |
 | --- | --- |
@@ -71,6 +71,11 @@ from the front of a five-item list and the last three remain. Drop two
 from the back and the first three remain. The [signed-count definition](../tests/trials/primitive-basis/drop-take.mojj)
 works independently along each selected axis. That also gives us
 `behead` (`1 bind drop`) and `curtail` (`_1 bind drop`).
+
+To pick individual atoms from anywhere in an array, `numpy.take`
+uses `right gather (ravel of left)`. Flatten the left array and
+use the integers on the right as positions. The positions determine
+the shape of the answer.
 
 For another example, [`numpy.minimum`](../tests/trials/primitive-basis/pair-min.mojj)
 lines up the two arrays and takes the `numpy.min` of each pair. Negating

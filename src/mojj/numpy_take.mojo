@@ -87,15 +87,10 @@ def _gather[
     return out^
 
 
-def numpy_take(
-    a: Noun, indices: Noun, axis: Optional[Int] = None, *, mode: NumpyTakeMode = NumpyTakeMode.RAISE,
-) raises -> Noun:
-    """Gather from row-major flattened data or replace one signed axis with the index shape.
-
-    The result preserves the input dtype. Indices must be Int64. RAISE accepts in-bounds
-    negative indices, WRAP reduces modulo the axis length, and CLIP maps all
-    negative indices to zero. Scalar data behaves as a vector of length one.
-    """
+def _take_shapes(
+    a: Noun, indices: Noun, mode: NumpyTakeMode,
+) raises -> Tuple[List[Int], List[Int]]:
+    """Check storage and NumPy limits before either implementation gathers."""
     _validate_owned(a)
     _validate_int64(indices)
     if mode != NumpyTakeMode.RAISE and mode != NumpyTakeMode.WRAP and mode != NumpyTakeMode.CLIP:
@@ -106,6 +101,21 @@ def numpy_take(
     var width = size_of[Bool]() if a.is_bool() else size_of[Float64]()
     _ = _numpy_shape_size["numpy_take"](source_dims, width)
     _ = _numpy_shape_size["numpy_take"](index_dims, size_of[Int]())
+    return (source_dims^, index_dims^)
+
+
+def numpy_take(
+    a: Noun, indices: Noun, axis: Optional[Int] = None, *, mode: NumpyTakeMode = NumpyTakeMode.RAISE,
+) raises -> Noun:
+    """Gather from row-major flattened data or replace one signed axis with the index shape.
+
+    The result preserves the input dtype. Indices must be Int64. RAISE accepts in-bounds
+    negative indices, WRAP reduces modulo the axis length, and CLIP maps all
+    negative indices to zero. Scalar data behaves as a vector of length one.
+    """
+    var shapes = _take_shapes(a, indices, mode)
+    ref source_dims = shapes[0]
+    var width = size_of[Bool]() if a.is_bool() else size_of[Float64]()
     if not axis or a.is_scalar():
         source_dims = [a.length()]
     var selected = _axis(len(source_dims), axis.value()) if axis else 0
@@ -117,7 +127,8 @@ def numpy_take(
     for i in range(selected):
         dims.append(source_dims[i])
         outer *= source_dims[i]
-    dims.extend(index_dims^)
+    for size in shapes[1]:
+        dims.append(size)
     for i in range(selected + 1, len(source_dims)):
         dims.append(source_dims[i])
         inner *= source_dims[i]

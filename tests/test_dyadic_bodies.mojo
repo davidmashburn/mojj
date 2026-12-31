@@ -7,6 +7,9 @@ from std.sys import size_of
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
+from mojj._numpy_verbs import NumpyVerb
+from mojj._recipes import _BODIES
+from mojj._syntax import Kind
 from mojj._verb_base import Verb, WHOLE_NOUN_RANK
 from mojj.array_modifiers import Prefix, Rank
 from mojj.predicates import And, Equal, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
@@ -662,7 +665,98 @@ def check_drop_malformed() raises:
     failure["drop", Drop](jj.Noun(Int.MIN), shape, NEGATIVE_AXIS_ERROR)
 
 
+def check_flat_take() raises:
+    comptime Native = NumpyVerb[Kind.NUMPY_TAKE]
+    comptime Reference = _Verb["numpy.take", jj.Expr["numpy.take"].ast.root, False, False]
+    comptime assert Reference.dyadic_definition >= 0
+    comptime assert Reference.definition == -1
+    comptime assert _BODIES[Reference.dyadic_definition].phrase == "right gather (ravel of left)"
+    assert_equal(jj.Expr["numpy.take"].describe(), "numpy.take")
+    var nan = bitcast[DType.float64](UInt64(0xfff8000000000042))
+    var signaling = bitcast[DType.float64](UInt64(0x7ff0000000000017))
+    var indices = jj.Noun(List[Int]([-4, -1, 0, 2])).with_shape([2, 2])
+    var empty = jj.Noun(List[Int]()).with_shape([0, 2])
+    for source in [
+        jj.Noun(List[Float64]([-0., 1., signaling, nan])).with_shape([2, 2]),
+        jj.Noun(List[Int]([Int.MIN, 5, 7, Int.MAX])),
+        jj.Noun(List[Bool]([True, False, False, True])).with_shape([1, 2, 2]),
+    ]:
+        check["numpy.take", Native](source, indices)
+        check["numpy.take", Native](source, jj.Noun(-1))
+        check["numpy.take", Native](source, empty)
+    for source in [jj.Noun(-0.), jj.Noun(nan), jj.Noun(signaling), jj.Noun(Int.MIN), jj.Noun(False)]:
+        check["numpy.take", Native](source, jj.Noun(-1))
+        check["numpy.take", Native](source, jj.Noun(List[Int]([-1, 0])).with_shape([1, 2]))
+        check["numpy.take", Native](source, empty)
+    for source in [
+        jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+        jj.Noun(List[Int]()), jj.Noun(List[Bool]()).with_shape([0, Int.MAX]),
+    ]:
+        check["numpy.take", Native](source, empty)
+    var high = jj.Noun(0).with_shape(List[Int](length=64, fill=1))
+    check["numpy.take", Native](high, high)
+    # Source and index shapes need no agreement: the index shape is the result.
+    named["numpy.take"](
+        jj.Noun(List[Int]([10, 11, 12, 13, 14, 15])).with_shape([2, 3]),
+        jj.Noun(List[Int]([-1, 0, 3, 2])).with_shape([2, 2]),
+        jj.Noun(List[Int]([15, 10, 13, 12])).with_shape([2, 2]),
+    )
+    assert_equal(diagnostic["numpy.take", False, True](high, high), "numpy_take requires two arguments")
+    assert_equal(diagnostic["numpy.take", True, True](high, high), "numpy_take requires two arguments")
+
+
+def check_flat_take_failures() raises:
+    comptime Native = NumpyVerb[Kind.NUMPY_TAKE]
+    var source = jj.Noun(List[Int]([0, 1, 2, 3])).with_shape([2, 2])
+    for indices in [
+        jj.Noun(0.), jj.Noun(True), jj.Noun(List[Float64]()), jj.Noun(List[Bool]()),
+    ]:
+        failure["numpy.take", Native](source, indices, "numpy kernel requires an Int64 noun")
+    for index in [-5, 4, Int.MIN, Int.MAX]:
+        failure["numpy.take", Native](source, jj.Noun(index),
+            "numpy_take index " + String(index) + " out of bounds for size 4")
+    failure["numpy.take", Native](source, jj.Noun(List[Int]([0, 4])),
+        "numpy_take index 4 out of bounds for size 4")
+    failure["numpy.take", Native](jj.Noun(List[Bool]()), jj.Noun(0),
+        "cannot do a non-empty take from an empty axis")
+
+    var rank = jj.Noun(0)
+    rank.rank = -1
+    var storage = jj.Noun(0.)
+    storage.float_values.append(1.)
+    var foreign = jj.Noun(List[Bool]([True]))
+    foreign.int_values.append(0)
+    var shape = source.copy()
+    _ = shape.int_values.pop()
+    # Source validation precedes the index dtype, even for an empty result.
+    failure["numpy.take", Native](rank, jj.Noun(False), "malformed Int64 noun rank")
+    failure["numpy.take", Native](storage, jj.Noun(List[Bool]()), "malformed Float64 noun storage")
+    failure["numpy.take", Native](foreign, jj.Noun(False), "malformed Bool noun storage")
+    failure["numpy.take", Native](shape, jj.Noun(False), "malformed Int64 noun shape")
+    failure["numpy.take", Native](source, rank, "malformed Int64 noun rank")
+    failure["numpy.take", Native](source, shape, "malformed Int64 noun shape")
+    var index_storage = jj.Noun(0)
+    index_storage.bool_values.append(False)
+    failure["numpy.take", Native](source, index_storage, "malformed Int64 noun storage")
+    var vector_shape = jj.Noun(List[Int]([0]))
+    vector_shape._dimensions = [1]
+    failure["numpy.take", Native](source, vector_shape, "malformed Int64 noun shape")
+
+    var deep = jj.Noun(0).with_shape(List[Int](length=65, fill=1))
+    var wide = jj.Noun(List[Int]()).with_shape([0, Int.MAX // size_of[Int]() + 1])
+    # Both storage checks precede the source layout; the source layout then
+    # precedes the index layout and any out-of-bounds index.
+    failure["numpy.take", Native](deep, jj.Noun(False), "numpy kernel requires an Int64 noun")
+    failure["numpy.take", Native](deep, shape, "malformed Int64 noun shape")
+    failure["numpy.take", Native](deep, jj.Noun(99), "numpy_take supports at most 64 dimensions")
+    failure["numpy.take", Native](source, deep, "numpy_take supports at most 64 dimensions")
+    failure["numpy.take", Native](wide, deep, "numpy_take shape byte count overflows Int")
+    failure["numpy.take", Native](source, wide, "numpy_take shape byte count overflows Int")
+
+
 def main() raises:
+    check_flat_take()
+    check_flat_take_failures()
     check_drop_counts()
     check_drop_control_conversion()
     check_drop_malformed()

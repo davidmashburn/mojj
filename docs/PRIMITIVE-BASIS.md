@@ -161,6 +161,12 @@ substitute `numpy.take`. If its native checks fail, the original gather
 decides the result or error. Boolean and Float64 controls always follow
 the written phrase.
 
+In the other direction, the named `numpy.take` uses this phrase as its
+reference definition. It checks the source, Int64 indices and NumPy
+shape limits before gathering. If the gather fails, the native call
+supplies the bounds diagnostic. The typed API's selected axes and
+wrap and clip modes stay outside this flat definition.
+
 Reversing **every** axis takes a shorter route. Read
 [`shape reshape (reverse of ravel)`](../tests/trials/primitive-basis/flip-rank3.mojj)
 as “save the shape, reverse the flat list, restore the shape.” In a

@@ -1,6 +1,6 @@
 # Dependencies of executable reference bodies
 
-71 named reference bodies use 38 distinct terminal leaves after expansion.
+72 named reference bodies use 38 distinct terminal leaves after expansion.
 
 Each row shows how `Expr[..., optimize=False]` evaluates one name. The [body table](../../../../../src/mojj/_recipes.mojo) combines selected recipe phrases with arithmetic, logical and structural definitions. The Mojo parser expands built-in sugar. The [leaf rules](../README.md#leaf-rules-and-expansion) count each distinct valence and literal once and omit free wiring. For example, `nor` is the dyad `DOUBLE/D`. A projection like `right` needs no leaves.
 
@@ -56,6 +56,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `numpy.any/M` | `numpy.logical_not of numpy.all of numpy.logical_not` | yes | no | `numpy_all/M`, `numpy_logical_not/M` | `LESS/D`, `RAVEL_APPEND/M`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1`, `literal/Float64/scalar/0x7ff0000000000000`, `literal/Float64/scalar/0xfff0000000000000`, `modifier/INSERT/M` |
 | `numpy.max/M` | `numpy.negative of numpy.min of numpy.negative` | yes | no | `NUMPY_MIN/M`, `numpy_negative/M` | `MINUS/D`, `NUMPY_MIN/M`, `NUMPY_MULTIPLY/D`, `literal/Bool/scalar/0`, `literal/Float64/scalar/0x3ff0000000000000`, `literal/Int64/scalar/-1`, `numpy_copysign/D` |
 | `numpy.maximum/D` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` | no | no | `numpy_minimum/D`, `numpy_negative/M` | `MINUS/D`, `NUMPY_MIN/M`, `NUMPY_MULTIPLY/D`, `RAVEL_APPEND/D`, `literal/Bool/scalar/0`, `literal/Float64/scalar/0x3ff0000000000000`, `literal/Int64/scalar/-1`, `modifier/RANK/D`, `numpy_copysign/D` |
+| `numpy.take/D` | `right gather (ravel of left)` | no | no | `GATHER/D`, `RAVEL_APPEND/M` | `GATHER/D`, `RAVEL_APPEND/M` |
 | `numpy.deg2rad/M` | `times bind 0.017453292519943295` | no | no | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` | `TIMES/D`, `literal/Float64/scalar/0x3f91df46a2529d39` |
 | `numpy.rad2deg/M` | `times bind 57.29577951308232` | no | no | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` | `TIMES/D`, `literal/Float64/scalar/0x404ca5dc1a63c1f8` |
 | `numpy.nanmax/M` | `numpy.negative of numpy.nanmin of numpy.negative` | yes | no | `numpy_nanmin/M`, `numpy_negative/M` | `GATHER/D`, `LESS/D`, `MINUS/D`, `NUMPY_MIN/M`, `NUMPY_MULTIPLY/D`, `RAVEL_APPEND/D`, `RAVEL_APPEND/M`, `literal/Bool/scalar/0`, `literal/Bool/scalar/1`, `literal/Float64/scalar/0x3ff0000000000000`, `literal/Float64/scalar/0x7ff0000000000000`, `literal/Float64/scalar/0xfff0000000000000`, `literal/Int64/scalar/-1`, `modifier/INSERT/M`, `modifier/RANK/M`, `numpy_copysign/D` |
@@ -95,7 +96,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | Terminal leaf | Reference targets requiring it |
 | --- | --- |
 | `DIVIDE/D` | `DIVIDE/M`, `MATCH_HALVE/M`, `numpy_reciprocal/M`, `scipy_special_expit/M` |
-| `GATHER/D` | `CURTAIL/M`, `DROP/D`, `DROP/M`, `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_angle/M`, `numpy_imag/M`, `numpy_nanmax/M`, `numpy_nanmin/M`, `numpy_sign/M` |
+| `GATHER/D` | `CURTAIL/M`, `DROP/D`, `DROP/M`, `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `NUMPY_TAKE/D`, `REVERSE_ROTATE/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_angle/M`, `numpy_imag/M`, `numpy_nanmax/M`, `numpy_nanmin/M`, `numpy_sign/M` |
 | `HEAD/D` | `CURTAIL/M`, `DROP/D`, `DROP/M`, `HEAD/M`, `LAMINATE/D`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `TAIL/M`, `TALLY/M`, `numpy_imag/M` |
 | `IOTA/M` | `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M` |
 | `LESS/D` | `AND/D`, `CURTAIL/M`, `DOUBLE/D`, `DROP/D`, `DROP/M`, `EQUAL/D`, `GREATER/D`, `GREATER_EQUAL/D`, `LAMINATE/D`, `LESS_EQUAL/D`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `OR/D`, `REVERSE_ROTATE/M`, `SIGN/M`, `SQUARE/D`, `STITCH/M`, `UNEQUAL/D`, `numpy_absolute/M`, `numpy_all/M`, `numpy_angle/M`, `numpy_any/M`, `numpy_count_nonzero/M`, `numpy_isfinite/M`, `numpy_isinf/M`, `numpy_isnan/M`, `numpy_isneginf/M`, `numpy_isposinf/M`, `numpy_logical_not/M`, `numpy_nanmax/M`, `numpy_nanmin/M`, `numpy_sign/M`, `numpy_signbit/M`, `numpy_trunc/M` |
@@ -106,7 +107,7 @@ Each name still supplies its public ranks, domain checks, description and diagno
 | `NUMPY_VAR/M` | `NUMPY_STD/M` |
 | `PLUS/D` | `CURTAIL/M`, `DOUBLE/M`, `DROP/D`, `DROP/M`, `GREATER_EQUAL/M`, `MATCH_HALVE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SIGN/M`, `STITCH/M`, `numpy_absolute/M`, `numpy_count_nonzero/M`, `numpy_sign/M`, `numpy_trunc/M`, `scipy_special_expit/M` |
 | `RAVEL_APPEND/D` | `CURTAIL/M`, `DROP/D`, `DROP/M`, `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/D`, `STITCH/M`, `TALLY/M`, `numpy_angle/M`, `numpy_maximum/D`, `numpy_minimum/D`, `numpy_nanmax/M`, `numpy_nanmin/M`, `numpy_sign/M` |
-| `RAVEL_APPEND/M` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `numpy_all/M`, `numpy_any/M`, `numpy_count_nonzero/M`, `numpy_imag/M`, `numpy_nanmax/M`, `numpy_nanmin/M` |
+| `RAVEL_APPEND/M` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `NUMPY_TAKE/D`, `REVERSE_ROTATE/M`, `STITCH/M`, `numpy_all/M`, `numpy_any/M`, `numpy_count_nonzero/M`, `numpy_imag/M`, `numpy_nanmax/M`, `numpy_nanmin/M` |
 | `SHAPE_RESHAPE/D` | `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `numpy_imag/M` |
 | `SHAPE_RESHAPE/M` | `CURTAIL/M`, `DROP/D`, `DROP/M`, `LAMINATE/D`, `LAMINATE/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `STITCH/M`, `TALLY/M`, `numpy_imag/M` |
 | `TIMES/D` | `CURTAIL/M`, `DROP/D`, `DROP/M`, `NUMPY_FLIP/M`, `NUMPY_FLIPLR/M`, `NUMPY_FLIPUD/M`, `REVERSE_ROTATE/M`, `SQUARE/M`, `STITCH/M`, `TIMES/M`, `numpy_deg2rad/M`, `numpy_rad2deg/M` |

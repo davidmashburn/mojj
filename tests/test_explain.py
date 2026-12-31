@@ -210,6 +210,7 @@ class ExplainTest(unittest.TestCase):
     def test_body_shows_the_dyad_for_calls_and_binary_names(self):
         for name, alias, lines in (
             ("greater", ">", "  greater is less reflex\n"),
+            ("numpy.take", "numpy.take", "  numpy.take is right gather (ravel of left)\n"),
             ("numpy.minimum", "numpy.minimum", MINIMUM_LINES),
             ("numpy.maximum", "numpy.maximum", NUMPY_NEGATIVE_LINES + MINIMUM_LINES +
              "  numpy.maximum is numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))\n"),
