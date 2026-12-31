@@ -119,6 +119,13 @@ with one fewer node than a match requires.
 
 ## Float64 extrema
 
+[PairMinimum.lean](PairMinimum.lean) proves that two `copysign` calls restore
+the original bits, then shows that [reducing each ordered pair](../primitive-basis/pair-min.mojj)
+returns the same bits as dyadic minimum for every pair of binary64 encodings.
+It assumes aligned broadcast indices, ordered append and the modeled numeric
+minimum. Exception flags are outside the model. A reduction can stop at a left
+NaN before a right signaling NaN raises invalid.
+
 Run the independent bit-vector proof from this directory with `lean Extrema.lean`.
 It models the original scalar comparison and tie rules from
 [`numpy_arrays.mojo`](../../../src/mojj/numpy_arrays.mojo). The proof covers all

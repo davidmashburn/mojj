@@ -1,0 +1,27 @@
+broadcastLeft is numpy.copysign numpy.copysign left
+pairMin is (numpy.min of append) rank 0
+minimumByPairs is broadcastLeft pairMin (broadcastLeft reflex)
+
+source is _0.0
+source minimumByPairs 0.0
+source numpy.minimum 0.0
+
+source is 2 1 reshape 2.0 _3.0
+source minimumByPairs 3.0 _0.0 _4.0
+source numpy.minimum 3.0 _0.0 _4.0
+
+source is 1 3 reshape 2.0 _3.0 _
+(2 1 reshape __ 0.0) minimumByPairs source
+(2 1 reshape __ 0.0) numpy.minimum source
+
+source is 2 2 reshape 3.0 _2.0 0.0 _0.0
+source minimumByPairs 1.0
+source numpy.minimum 1.0
+
+source is 2 0 3 reshape 3.0
+source minimumByPairs 1.0 2.0 3.0
+source numpy.minimum 1.0 2.0 3.0
+
+source is 1 2 1 reshape 3.0 _3.0
+source minimumByPairs 3 1 2 reshape 1.0 _2.0 4.0
+source numpy.minimum 3 1 2 reshape 1.0 _2.0 4.0

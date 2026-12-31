@@ -238,6 +238,7 @@ and repeat with invalid and inexact already raised.
 
 | Start with | See how to |
 | --- | --- |
+| [Pairwise minimum](pair-min.mojj) | Broadcast both inputs with `copysign`, restore their signs and reduce each ordered pair. The [bit proof](../lean-rewrite-checks/PairMinimum.lean) excludes exception flags when a reduction stops at a NaN. |
 | [Ordering](order-reductions.md) | Sort by gathering in stable index order and break ties at the first occurrence, including NaNs. |
 | [Typed selection](selection.mojj) | Pick signed units or angles with two-entry tables, make the input dtype’s zero and reflect log sigmoid. |
 | [Float64 fields](float-fields.md) | Recover the sign of negative zero, identify infinities and NaNs, and construct sign and angle. |
