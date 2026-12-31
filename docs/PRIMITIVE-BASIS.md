@@ -735,6 +735,7 @@ Run it with
 | `numpy.sqrt of numpy.var` | `numpy.std` | Float64, same optional axis |
 | `numpy.logical_not of numpy.all of numpy.logical_not` | `numpy.any` | Bool, Int64, Float64, same optional axis |
 | `(and insert) of (unequal bind 0) of ravel` | `numpy.all` | Bool, Int64, Float64, whole input only |
+| [Whole-array NaN replacement](../tests/trials/primitive-basis/skip-minimum.mojj) | `numpy.nanmin` | Nonempty Float64 input without signaling NaNs, no axis |
 | `(plus bind 0) of sum of (unequal bind 0) of ravel` | `numpy.count_nonzero` | Bool, Int64, Float64, whole input only |
 | `numpy.logical_not of numpy.any of numpy.logical_not` | `numpy.all` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
@@ -879,7 +880,10 @@ checks this choice. It leaves floating-point exception flags to the
 [status probe](../tests/trials/primitive-basis/predicate-status/minimum.mojo).
 Ordinary minimum can stop at the first quiet NaN and miss a later
 signaling NaN. The name keeps the native scan for signaling inputs,
-empty inputs and any explicit or inherited axis.
+empty inputs and any explicit or inherited axis. In the reverse
+direction, a signaling NaN keeps the written reductions so that the
+compiler preserves their exception flags. Selecting an axis on any
+of the three reductions also prevents this substitution.
 
 For [peak-to-peak range](../tests/trials/primitive-basis/scan-reductions.md),
 `numpy.max axis _1 minus numpy.min axis _1` finds both extrema in one

@@ -86,6 +86,13 @@ def check_reduction[word: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int
 
     var context = String(word) + " optimize=" + String(optimize)
     assert_equal(phrase_before, native_before, context)
+    comptime if word == SKIP and optimize:
+        var written_before = external_call["prepare_flags", Int32](raised)
+        var written = jj.Expr[SKIP, optimize=False].monad(y)
+        retain(written)
+        var written_after = external_call["read_flags", Int32]()
+        assert_equal(phrase_before, written_before, context)
+        assert_equal(phrase_after, written_after, context)
     if word != SKIP or not _has_signaling_nan(y):
         assert_equal(phrase_after, native_after, context)
     assert_true(actual.is_float64() and actual.is_scalar(), context)

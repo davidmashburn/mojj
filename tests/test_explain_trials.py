@@ -52,6 +52,7 @@ EXAMPLES = (
     ("maximum-minimum", "source maximumFromMinimum 0.0 _0.0 2.0 4.0", "numpy.maximum"),
     ("maximum-minimum", "maximumReduction source", "numpy.max"),
     ("maximum-minimum", "skippingMaximum source", "numpy.nanmax"),
+    ("skip-minimum", "skipMinimum source", "numpy.nanmin"),
     ("assemble-items", "ravel laminate source", "ravel"),
     ("assemble-items", "firstItem source", "head"),
     ("assemble-items", "lastItem source", "tail"),

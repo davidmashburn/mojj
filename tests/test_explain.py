@@ -437,6 +437,25 @@ class ExplainTest(unittest.TestCase):
                             phrase.replace(" of ravel", "")):
                 self.assertNotIn(f"{name} can evaluate", self.recipes(changed))
 
+    def test_nanmin_recipe_requires_whole_input(self):
+        phrase = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"
+        expected = (f"numpy.nanmin can evaluate\n  {phrase}\n"
+                    "  One nonempty Float64 array. A signaling NaN keeps the written reductions.\n"
+                    "  No input was evaluated.\n")
+        self.assertEqual(self.recipes(phrase), expected)
+        for changed in (
+            phrase.replace("numpy.all", "(numpy.all axis 0)"),
+            phrase.replace("numpy.min of", "(numpy.min axis 0) of"),
+            phrase.replace("append numpy.min)", "append (numpy.min axis 0))"),
+            phrase.replace("rank 0", "rank 1"),
+            phrase.replace("bind _", "bind __"),
+        ):
+            self.assertNotIn("numpy.nanmin can evaluate", self.recipes(changed), changed)
+        for source, applies in (("numpy.nanmin", True), ("numpy.nanmin axis 0", False)):
+            result = subprocess.run([CLI, "explain", "--recipe", source],
+                                    text=True, capture_output=True, check=True, timeout=60)
+            self.assertEqual(expected in result.stdout, applies, source)
+
     def test_magnitude_recipes_have_distinct_input_types(self):
         floating = "numpy.copysign bind 1.0"
         integer = "right numpy.multiply ((gather bind 1 _1) of (less bind 0))"

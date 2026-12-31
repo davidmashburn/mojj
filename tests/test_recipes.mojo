@@ -19,6 +19,7 @@ from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
 comptime ALL_BY_INSERT = "(and insert) of (unequal bind 0) of ravel"
+comptime SKIP_MINIMUM = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"
 comptime COUNT_BY_INSERT = "(plus bind 0) of sum of (unequal bind 0) of ravel"
 comptime PAIR_MINIMUM = "(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)"
 comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
@@ -527,7 +528,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 45
+    comptime assert len(_RECIPES) == 46
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -576,6 +577,8 @@ def check_lookup():
     check_entry[SIGN_MAGNITUDE, 41]()
     check_entry[ALL_BY_INSERT, 43]()
     check_entry[COUNT_BY_INSERT, 44]()
+    check_entry[SKIP_MINIMUM, 45]()
+    check_call["((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) ravel samples", 45]()
     check_call["(and insert) (unequal bind 0) ravel samples", 43]()
     check_call["(plus bind 0) sum (unequal bind 0) ravel samples", 44]()
     check_call["(less bind 0.0) (1.0 bind numpy.copysign) samples", 37]()
@@ -592,6 +595,9 @@ def check_lookup():
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
+        "(((numpy.all axis 0) of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel",
+        "((numpy.all of numpy.isnan) gather (((numpy.min axis 0) of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel",
+        "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append (numpy.min axis 0))) of ravel",
         "times reflex", "numpy.add reflex", "numpy.multiply insert", "numpy.multiply reflex reflex",
         "numpy.sum axis 0 of halve of (behead plus curtail)",
         "numpy.cumsum axis _1 of halve of (behead plus curtail)",
@@ -1373,6 +1379,8 @@ def main() raises:
             compare_error[SIGMOID, False](y, y)
             compare_error["numpy.sqrt of numpy.var", False](y, y)
     data.rank = 4
+    for invalid in [jj.Noun(False), jj.Noun(1), jj.Noun(List[Float64]())]:
+        compare_error[SKIP_MINIMUM, False](invalid, invalid)
     compare_error[SIGMOID, False](data, data)
     compare_error["numpy.sqrt of numpy.var", False](data, data)
     var foreign = jj.Noun(True)

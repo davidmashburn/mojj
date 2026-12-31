@@ -526,7 +526,13 @@ struct _Verb[
                 comptime axis = _recipe_axis(ast, Self.node)
                 comptime kernel = REDUCTIONS[index].kernel
                 comptime if entry.whole_input_only:
-                    comptime assert Bool(REDUCTIONS[index].truth_kind) and not axis
+                    comptime assert not axis
+                    comptime if entry.word == "numpy.nanmin":
+                        # The written minimum can stop before a signaling NaN.
+                        if not y.is_float64() or y.length() == 0 or _has_signaling_nan(y):
+                            return Self._generic_monad(y)
+                    else:
+                        comptime assert Bool(REDUCTIONS[index].truth_kind)
                     # Ravel can discard dimensions that the native kernel
                     # rejects. Preserve the written result or diagnostic.
                     try:

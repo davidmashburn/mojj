@@ -213,6 +213,7 @@ comptime _RECIPES = List[_Recipe]([
     _MINIMUM.recipe(),
     _ALL.recipe(),
     _COUNT_NONZERO.recipe(),
+    _NANMIN.recipe(),
 ])
 
 
@@ -304,10 +305,14 @@ comptime _BODIES = _bodies(_RECIPES)
 
 
 def _recipe_reduction(ast: Syntax, index: Int) -> Int:
-    """Find the first reduction. Matched extrema share one optional axis."""
+    """Find a reduction that can forward its axis to the recipe."""
     var node = ast.nodes[index]
     if node.kind == Kind.FORK:
-        return _recipe_reduction(ast, node.a)
+        # Only a fork of two direct reductions (ptp) exposes an axis.
+        # Nested reductions such as the all-NaN test stay local.
+        if ast.nodes[node.a].kind.accepts_axis() and ast.nodes[node.c].kind.accepts_axis():
+            return node.a
+        return -1
     if node.kind == Kind.COMPOSE:
         var left = _recipe_reduction(ast, node.a)
         if left >= 0:
