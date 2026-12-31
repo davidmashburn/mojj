@@ -40,18 +40,18 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 68 definitions, 54 for one argument and 14 for two. Expand each
+contains 69 definitions, 55 for one argument and 14 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once. That leaves **27 operations, 3 modifier forms and 12 typed literals**.
+once for calls without a selected axis. That leaves **26 operations, 3 modifier forms and 12 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 68.
+evaluation. Those two spellings add nothing to the 69.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
-| NumPy reductions and integration | `all`, `min`, `nanmin`, `var`, `trapezoid` |
+| NumPy reductions and integration | `min`, `nanmin`, `var`, `trapezoid` |
 | SciPy vocabulary | `scipy.special.log_expit` |
 
 The three modifier forms are reduction (`insert`) and applying a word
@@ -106,6 +106,13 @@ pipelines use the same few connections. `numpy.std` is `numpy.sqrt of
 numpy.var`, and `scipy.special.expit` is `numpy.reciprocal of increment
 of numpy.exp of numpy.negative`.
 
+For a whole array, [`numpy.all`](../tests/trials/primitive-basis/truth-reductions.mojj)
+is `(and insert) of (unequal bind 0) of ravel`. Flatten the array,
+ask which values are nonzero, then combine those bits with `and`.
+The empty list gives true. To get `numpy.any`, negate each input,
+apply `numpy.all`, then negate the result. When an axis is selected,
+`numpy.all` uses the native reduction so the other dimensions survive.
+
 ## What actually runs?
 
 Consider `numpy.sum of (numpy.isinf nor numpy.isnan)`. The definition
@@ -115,7 +122,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 42 dependencies describe this set of definitions. Asking how few
+The 41 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

@@ -7,7 +7,7 @@
     "src/mojj/_axis_reductions.mojo": "a6608c454a2a86797ebe340b00538c7a6ff24a56a2f783dd06971a7d6e56f4c2",
     "src/mojj/_numpy_verbs.mojo": "3acb48390e671412fa9e2509590c91fab679a7f7739772cb7a90225a4782c9b2",
     "src/mojj/_predicate_words.mojo": "e57a240206bfcb722e30f81477c895fc30aeef5756e316030e200be318d41a75",
-    "src/mojj/_recipes.mojo": "ec2f72e7c21c0e30101c0f4fc5eba22ff7424412ed6ef09a67eacdf407dc48b7",
+    "src/mojj/_recipes.mojo": "8a2002ae6bc4e31a84da53090169bb2ed977a124895898a0cd99993c8d9873c7",
     "src/mojj/_scientific_dyad_words.mojo": "b4a7deb67b4a031f7d9ffe04fb543c932e1950cd08ef17fcc392af9a78e6a33b",
     "src/mojj/_scientific_names.mojo": "d318fdcb1cfb79dd90e4025c96260763e2f61eefe967dfc56a0f243c53d22c32",
     "src/mojj/_syntax.mojo": "6257ec6733da1c49e58fc8f81fa0d81121b63ca6f156d00129b977f1a6502cd2",
@@ -19,19 +19,19 @@
     "src/mojj/real_verbs.mojo": "a49c8a593e21c035f640e719cda79c86b8a56552e7e08a5fd451c69912d5f443",
     "src/mojj/strings.mojo": "b072211cdf76c77069f3c1894c914afd16c29d0503603afe5e2c9aba23c07007",
     "src/mojj/verbs.mojo": "a2ea1dc9cd2d0a132926a8a77005cd187c072e61daafa7932c7249bf841c6f38",
-    "tests/trials/primitive-basis/phrase-ledger/README.md": "fbc6ec95ad2e47159ba65799288514b56cdf30ef9c9828a2553be30f397c3409",
+    "tests/trials/primitive-basis/phrase-ledger/README.md": "18e401c1e1683b127045238203fd10d450beae3a7f18966bb492cdb40b46f6b9",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",
-    "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "f8b0a1c0d95f3553ac2767383ad5d1c3a079e9c7373a1b87f405e2ee868dd166",
-    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "75033184e522afafbb54627852094e114bbe36a915674cdae792de8c104bc5d9"
+    "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "ef5244e2dd4b28d84ca0665a49b871f839830b8c01ebed456abbfc61d1847082",
+    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "a477193abd9489e53b98d91d997df3e1e66fc2dd9b34bd99703e910bd54ffd11"
   },
   "outputs": {
-    "reference-bodies.json": "09695fc5436ff43ff21c4a0031158b52b42610ca71ecd343820a23bd63e1a570",
-    "reference-bodies.md": "299dd4a844310ecf49da24789b3b38af510eaaa1ecec5b51fa207e545f2d78e1",
-    "reference-bodies-parser.tsv": "27446bc8dfe5d74f9184534ad6e30212272720fee8ed9952ba5cd61e315004e6"
+    "reference-bodies.json": "4f6771db87ceffcfa0034a5ff0ad33716b509fccf75c2642bfc8eebea1848d9a",
+    "reference-bodies.md": "7c104ba2230643ce90a703d2eb4bca011267a9faf8e4f5ae3f34297ff7d4b62b",
+    "reference-bodies-parser.tsv": "c21144ef85051ed926adf5949c201c79f6a0ded12f61cf7f110a8c4e6f498916"
   },
   "counts": {
-    "reference_bodies": 68,
+    "reference_bodies": 69,
     "distinct_body_leaves": 71,
-    "terminal_leaves": 42
+    "terminal_leaves": 41
   }
 }

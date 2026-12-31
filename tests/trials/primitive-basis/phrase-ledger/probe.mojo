@@ -3,7 +3,7 @@
 Sources escape newlines as \\n. This is inspection, never a replacement evaluator.
 """
 from std.memory import bitcast
-from mojj._recipes import _BODIES, _definition_index, _forwards_axis
+from mojj._recipes import _BODIES, _definition_index
 from mojj._syntax import Kind, Syntax, parse
 
 
@@ -39,8 +39,11 @@ def reference_bodies() raises:
             if not entry.integral_phrase:
                 raise Error("Bool overrides need an integral definition")
             phrases += "\t" + String(entry.boolean_phrase.value())
+        var forwards = target_ast.nodes[target_ast.root].kind.accepts_axis() and (
+            _definition_index(target_ast, target_ast.root, entry.call, inherited_axis=True) == i
+        )
         print("R", i, "M" if entry.call == Kind.MONAD else "D", entry.word,
-              Int(_forwards_axis(target_ast.nodes[target_ast.root].kind)), Int(entry.paired_bits()), phrases, sep="\t")
+              Int(forwards), Int(entry.paired_bits()), phrases, sep="\t")
         var key = "reference:" + String(i)
         var target = key + ":target"
         var body = key + ":body"

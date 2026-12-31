@@ -150,9 +150,10 @@ def markdown(data):
         "even if a particular call uses only one. "
         "Body leaves can include earlier "
         "names in this table. Terminal leaves are what remains after recursively "
-        "expanding those names. For example, `numpy.any` uses `numpy.all`, "
-        "which stays a terminal even though the compiler also recognizes the "
-        "reverse construction. A forwarded axis reaches each reduction in the body.", "",
+        "expanding those names for unqualified calls. A forwarded axis reaches "
+        "each reduction in the body. The flattening definitions of `numpy.flip` "
+        "and `numpy.all` apply only without an axis. For instance, `numpy.any axis 0` "
+        "uses native `numpy.all axis 0` on the negated input.", "",
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",

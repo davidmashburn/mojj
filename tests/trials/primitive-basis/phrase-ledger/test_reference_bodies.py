@@ -24,7 +24,7 @@ class ReferenceBodies(unittest.TestCase):
     def test_selected_population_and_generated_outputs(self):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
-            "numpy.std", "numpy.any", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
+            "numpy.std", "numpy.any", "numpy.all", "numpy.ptp", "numpy.max", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
@@ -50,16 +50,23 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["numpy.rad2deg"]["body_leaves"],
                          ["TIMES/D", "literal/Float64/scalar/0x404ca5dc1a63c1f8"])
 
-    def test_any_stops_at_unselected_all_and_axis_policy_is_explicit(self):
-        self.assertEqual(self.by_word["numpy.any"]["terminal_leaves"],
-                         sorted([*self.monads["numpy.logical_not"]["terminal_leaves"], "numpy_all/M"]))
+    def test_flattened_truth_and_axis_policy(self):
+        whole = self.monads["numpy.all"]
+        either = self.monads["numpy.any"]
+        self.assertEqual(whole["reference_dependencies"], ["AND/D", "UNEQUAL/D"])
+        self.assertEqual(either["reference_dependencies"], ["numpy_all/M", "numpy_logical_not/M"])
+        expected = sorted([*self.dyads["unequal"]["terminal_leaves"], "literal/Bool/scalar/0",
+                           "RAVEL_APPEND/M", "modifier/INSERT/M"])
+        self.assertEqual(whole["terminal_leaves"], expected)
+        self.assertEqual(either["terminal_leaves"], expected)
+        self.assertNotIn("numpy_all/M", {r["id"] for r in self.data["terminals"]})
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax",
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 68)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 42)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 69)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 41)
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -269,7 +276,7 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
-        self.assertEqual(reverse["modifier/INSERT/M"], {"STITCH/M"})
+        self.assertEqual(reverse["modifier/INSERT/M"], {"STITCH/M", "numpy_all/M", "numpy_any/M"})
         self.assertEqual(reverse["TIMES/D"], {
             "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",

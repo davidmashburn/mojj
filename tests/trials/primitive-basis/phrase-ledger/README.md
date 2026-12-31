@@ -56,6 +56,9 @@ from the shared [Boolean kernels](../../../../src/mojj/predicates.mojo).
 For `drop`, the name converts counts to an Int64 list per cell, including
 the native infinity and rounding rules. The [phrase](../drop-take.mojj)
 derives the signed take counts from that list and the right argument.
+Terminal counts use calls without an axis. For `numpy.all` and `numpy.flip`,
+selecting an axis bypasses the whole-array definition. This also applies
+to the `numpy.all` reached inside `numpy.any` with a selected axis.
 Unselected recipes remain guarded or alternative implementations. Parser sugar
 already has its own rows in the [target ledger](outputs/ledger.md), and the
 reference-body report leaves all baseline and withholding totals unchanged.

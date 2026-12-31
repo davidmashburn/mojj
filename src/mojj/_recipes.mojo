@@ -71,6 +71,10 @@ struct _Body(ImplicitlyCopyable):
     def recipe(self) -> _Recipe:
         return _Recipe(self.call, self.word, self.phrase)
 
+    def whole_input_only(self) -> Bool:
+        # Both definitions flatten the input, losing any selected axis.
+        return self.word == _FLIP_ALL.word or self.word == _ALL.word
+
     def paired_bits(self) -> Bool:
         return (self.call == Kind.DYAD and self.ordinary
                 and self.ordinary.value() in (Kind.AND, Kind.SQUARE, Kind.OR, Kind.DOUBLE))
@@ -103,6 +107,7 @@ comptime _SIGN_BIT = _Body(
     integral_phrase=StringSlice("less bind 0"),
 )
 comptime _IS_NAN = _Body("numpy.isnan", "unequal reflex")
+comptime _ALL = _Body("numpy.all", "(and insert) of (unequal bind 0) of ravel")
 comptime _IS_ZERO = _Body("numpy.logical_not", "equal bind 0")
 comptime _POS_INF = _Body("numpy.isposinf", "equal bind _")
 comptime _NEG_INF = _Body("numpy.isneginf", "equal bind __")
@@ -237,6 +242,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     ))
     result.append(_SIGN_BIT)
     result.append(_MINIMUM)
+    result.append(_ALL)
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))
@@ -607,9 +613,6 @@ def _definition_index(
     var node = ast.nodes[index]
     if (node.bad_monad if call == Kind.MONAD else node.bad_dyad):
         return -1
-    # A selected axis changes the meaning of all-axis flip.
-    if (node.a != 0 or inherited_axis) and node.kind.accepts_axis() and not _forwards_axis(node.kind):
-        return -1
     var name = String()
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
@@ -631,6 +634,9 @@ def _definition_index(
                     return i
         else:
             if call == entry.call and name == entry.word:
+                comptime if entry.whole_input_only():
+                    if node.a != 0 or inherited_axis:
+                        return -1
                 return i
     return -1
 

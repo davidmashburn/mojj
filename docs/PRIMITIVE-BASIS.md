@@ -245,7 +245,7 @@ whole fork as its right operand, `atop` instead gives `numpy.any`
 the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
-The [body table](../src/mojj/_recipes.mojo) gives fifty-four monads and
+The [body table](../src/mojj/_recipes.mojo) gives fifty-five monads and
 fourteen dyads a reference phrase. Twelve monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
@@ -564,7 +564,15 @@ multiplication accepts integers. An axis reaches every reduction
 in the body. In `numpy.ptp axis _1`, both extrema use the last axis.
 
 A body can depend only on earlier definitions. For example, `numpy.any`
-uses `numpy.all` on the negated input, while `numpy.all` remains a leaf.
+negates the result of `numpy.all` on the negated input. For a whole array,
+`numpy.all` is `(and insert) of (unequal bind 0) of ravel`. The
+comparison returns bits even for a singleton. Empty `and` insertion returns
+true. The [lane proof](../tests/trials/lean-rewrite-checks/TruthReductions.lean)
+assumes the conversion to bits and a flattened list in storage order.
+
+With an explicit or inherited axis, `numpy.all` uses the native reduction.
+For example, `numpy.any axis 0` needs one answer per column of a matrix.
+Flattening the matrix would give just one answer for the entire input.
 The compiler can still recognize the reverse construction. A fast path
 may have a narrower domain than the name it calls. In particular, summing
 a truth mask can exceed an intermediate size limit on empty shapes that

@@ -252,14 +252,23 @@ class ExplainTest(unittest.TestCase):
                 "  No input was evaluated.\n"
             ))
         self.assertNotIn("axis", self.body("numpy.std"))
-        self.assertEqual(self.body("numpy.any"), (
-            "Reference definitions for one argument\n"
-            f"{EQUAL_LINES}"
-            "  numpy.logical_not is equal bind 0\n"
-            "  numpy.any is numpy.logical_not of numpy.all of numpy.logical_not\n"
-            f"{GATE_NOTE}"
-            "  No input was evaluated.\n"
-        ))
+
+    def test_whole_input_truth_body_stops_at_a_selected_axis(self):
+        header = "Reference definitions for one argument\n" + EQUAL_LINES
+        unequal = "  unequal is (less bind 1) of equal\n"
+        negate = "  numpy.logical_not is equal bind 0\n"
+        all_body = "  numpy.all is (and insert) of (unequal bind 0) of ravel\n"
+        any_body = "  numpy.any is numpy.logical_not of numpy.all of numpy.logical_not\n"
+        end = "  No input was evaluated.\n"
+        self.assertEqual(self.body("numpy.all"), header + unequal + all_body + GATE_NOTE + end)
+        self.assertEqual(self.body("numpy.any"),
+                         header + unequal + negate + all_body + any_body + GATE_NOTE + end)
+        for axis in ("0", "_1"):
+            self.assertEqual(self.body(f"numpy.any axis {axis}"),
+                             header + negate + any_body + GATE_NOTE +
+                             f"  Each reduction uses axis {axis}.\n" + end)
+            self.assertEqual(self.body(f"numpy.all axis {axis} samples"),
+                             "No reference body for this verb or outer call.\n")
 
     def test_body_shares_trapezoid_and_forwards_the_selected_axis(self):
         for axis in (None, "0", "_1", "_2"):
@@ -278,7 +287,7 @@ class ExplainTest(unittest.TestCase):
 
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
         for phrase in ("take", "copy", "filter", "x # y", "x {. y", "x |. y",
-                       "ravel", "numpy.all", "numpy.count_nonzero", "numpy.trapezoid",
+                       "ravel", "numpy.all axis 0", "numpy.count_nonzero", "numpy.trapezoid",
                        "numpy.sqrt of numpy.var", "mean", "tally of head", "42"):
             self.assertEqual(self.body(phrase), "No reference body for this verb or outer call.\n", phrase)
 

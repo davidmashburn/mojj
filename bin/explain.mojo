@@ -231,12 +231,16 @@ def explain_body(syntax: Syntax):
 
     # Each body can only call earlier definitions. Walking backwards finds
     # the closure in one pass, even when several words use the same helper.
+    var axis = _recipe_axis(syntax, root)
     var needed = List[Bool](length=comptime(len(_BODIES)), fill=False)
     needed[selected] = True
     var paired = False
     comptime for offset in range(len(_BODIES)):
         comptime i = len(_BODIES) - 1 - offset
         comptime entry = _BODIES[i]
+        comptime if entry.whole_input_only():
+            if axis:
+                needed[i] = False
         if needed[i]:
             paired = paired or entry.paired_bits()
             var body = parse(String(entry.phrase))
@@ -286,7 +290,6 @@ def explain_body(syntax: Syntax):
                 print(prefix + String(entry.phrase))
     if paired:
         print("  Boolean words check each pair of atoms first. On bits, less bind 1 means not.")
-    var axis = _recipe_axis(syntax, root)
     if axis:
         print("  Each reduction uses axis " + String(axis.value()).replace("-", "_") + ".")
     print("  No input was evaluated.")
