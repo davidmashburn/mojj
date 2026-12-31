@@ -1,0 +1,30 @@
+orders is iota of tally
+facts is (times insert prefix) of (1 bind maximum) of orders
+jets is right times facts
+ordinary is right divide facts
+sample is ((ordinary of left) dot (right power (orders of left)))
+at is sample rank 1 0
+zeroth is 0 bind append
+constant is (tail of left) minus ((zeroth of right) sample (head of left))
+through is constant append right
+
+velocity is jets 0 2
+position is 3 11 through velocity
+position
+position at 3 5
+
+acceleration is jets 0 1
+slope is 6 19 through acceleration
+curve is 6 42 through slope
+curve
+curve at 6 3 0
+(behead curve) at 6
+behead behead curve
+
+held is jets 2 _6 12
+first is _1 _14 through held
+other is _1 10 through first
+other
+other at _1 2
+(behead other) at _1
+ordinary behead behead other

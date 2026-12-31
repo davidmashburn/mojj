@@ -1,0 +1,3 @@
+orders is iota of tally
+facts is (times insert prefix) of (1 bind maximum) of orders
+tail facts iota 22
