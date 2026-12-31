@@ -3,7 +3,7 @@ import mojj as jj
 from std.math import cos, sin
 from std.sys import argv
 from std.testing import assert_equal, assert_true
-from mojj._syntax import GroupKind, Kind, Part, parse
+from mojj._syntax import GroupKind, Kind, NumberKind, Part, parse
 from model import MathKind, parse_math
 
 
@@ -47,7 +47,9 @@ def main() raises:
         if tree.error != "":
             print("error", tree.error)
             continue
-        assert_true(tree.part == Part.VERB)
+        if tree.part != Part.VERB or tree.nodes[tree.root].bad_monad:
+            print("error expected a verb callable with one argument")
+            continue
         print("root", tree.root)
         var plain = parse(args[i])
         assert_equal(plain.error, tree.error)
@@ -61,7 +63,9 @@ def main() raises:
             assert_true(n.a == p.a and n.b == p.b and n.c == p.c)
             var value = 0
             if n.kind == Kind.LITERAL:
-                assert_equal(n.b, 1)
+                if n.b != 1 or tree.numbers[n.a].kind == NumberKind.REAL:
+                    print("error display requires scalar integer literals at byte", n.position)
+                    break
                 assert_equal(tree.numbers[n.a].integer, plain.numbers[p.a].integer)
                 value = Int(tree.numbers[n.a].integer)
             print("node", j, n.kind.code, n.position, n.role.code, n.a, n.b, n.c, value)

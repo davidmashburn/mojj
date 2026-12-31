@@ -11,7 +11,7 @@ MOJJ = "48e4c5bee74653c93ee7fb8b40507f317782d127"
 MOXI = "f8d02152c1ddbbdcd1db13a82557d3bc9e54b43f"
 
 
-def prepare(work, mojj, moxi):
+def prepare(work, mojj, moxi, entry="probe.mojo"):
     with tempfile.TemporaryFile() as archive:
         subprocess.run(["git", "archive", MOJJ, "src/mojj"], cwd=mojj,
                        stdout=archive, check=True)
@@ -30,7 +30,7 @@ def prepare(work, mojj, moxi):
         ["git", "show", f"{MOXI}:src/moxi_math/model.mojo"], cwd=moxi))
     shutil.copyfile(Path(__file__).with_name("probe.mojo"), work / "probe.mojo")
     subprocess.run(["pixi", "run", "--frozen", "--no-install", "mojo", "build",
-                    "-I", work / "src", work / "probe.mojo", "-o", work / "probe"],
+                    "-I", work / "src", work / entry, "-o", work / "probe"],
                    cwd=mojj, check=True)
     block = body.split("struct Kind(", 1)[1].split("    def is_statistic", 1)[0]
     return {int(code): name for name, code in re.findall(
@@ -171,6 +171,8 @@ def render(tree, preserve, budget=256, byte_limit=4096):
         if n.kind in ("GREATER_EQUAL", "LESS_EQUAL"):
             return binary("+" if n.kind == "GREATER_EQUAL" else "-", x, atom("1"))
         if n.kind == "LITERAL":
+            if n.value < 0:
+                return Expr(f"({n.value})", group(str(n.value)))
             return atom(str(n.value))
         if n.kind == "CONSTANT":
             return visit(n.a, x, depth)
