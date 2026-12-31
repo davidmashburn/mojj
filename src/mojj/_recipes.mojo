@@ -218,7 +218,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("decrement", "minus bind 1", Kind.LESS_EQUAL))
     result.append(_Body("double", "plus reflex", Kind.DOUBLE))
     result.append(_Body("square", "times reflex", Kind.SQUARE))
-    result.append(_Body("halve", "times bind 0.5", Kind.MATCH_HALVE))
+    result.append(_Body("halve", "divide bind (1 plus 1)", Kind.MATCH_HALVE))
     # On the two validated bits, "less bind 1" flips its argument.
     result.append(_Body("and", "((less bind 1) of left) less right", Kind.AND, call=Kind.DYAD))
     result.append(_Body("nand", "(less bind 1) of and", Kind.SQUARE, call=Kind.DYAD))
@@ -660,6 +660,18 @@ def _definition_index(
     return -1
 
 
+def _collect_bound_noun(ast: Syntax, index: Int, mut dependencies: List[Int]) -> Bool:
+    """A fixed argument may call earlier words on closed noun expressions."""
+    var n = ast.nodes[index]
+    if n.kind == Kind.LITERAL:
+        return True
+    if n.kind == Kind.MONAD or n.kind == Kind.DYAD:
+        return (_collect_body(ast, n.a, n.kind, dependencies)
+                and _collect_bound_noun(ast, n.b, dependencies)
+                and (n.kind == Kind.MONAD or _collect_bound_noun(ast, n.c, dependencies)))
+    return False
+
+
 def _collect_body(ast: Syntax, index: Int, call: Kind, mut dependencies: List[Int]) -> Bool:
     """Follow actual calls, including the middle dyad of a monadic fork."""
     var n = ast.nodes[index]
@@ -675,14 +687,10 @@ def _collect_body(ast: Syntax, index: Int, call: Kind, mut dependencies: List[In
                 and _collect_body(ast, n.b, Kind.MONAD, dependencies))
     if n.kind == Kind.REFLEX or n.kind == Kind.INSERT:
         return _collect_body(ast, n.a, Kind.DYAD, dependencies)
-    # The closed table only binds literal nouns and ranks. Reject new
-    # constructions until we account for the valences of their children.
-    if n.kind == Kind.BIND_LEFT:
-        return (call == Kind.MONAD and ast.nodes[n.a].kind == Kind.LITERAL
-                and _collect_body(ast, n.b, Kind.DYAD, dependencies))
-    if n.kind == Kind.BIND_RIGHT:
-        return (call == Kind.MONAD and ast.nodes[n.b].kind == Kind.LITERAL
-                and _collect_body(ast, n.a, Kind.DYAD, dependencies))
+    if n.kind == Kind.BIND_LEFT or n.kind == Kind.BIND_RIGHT:
+        var left = n.kind == Kind.BIND_LEFT
+        return (call == Kind.MONAD and _collect_bound_noun(ast, n.a if left else n.b, dependencies)
+                and _collect_body(ast, n.b if left else n.a, Kind.DYAD, dependencies))
     if n.kind == Kind.RANK:
         return (ast.nodes[n.b].kind == Kind.LITERAL
                 and _collect_body(ast, n.a, call, dependencies))

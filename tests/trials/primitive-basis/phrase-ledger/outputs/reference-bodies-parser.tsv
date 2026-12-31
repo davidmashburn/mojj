@@ -40,18 +40,26 @@ T	reference:3:body	1	4	1	0
 T	reference:3:body	3	40	0	6
 N	reference:3:body	1	4	0	0	0	times	3
 N	reference:3:body	2	40	1	0	0	reflex	0
-R	4	M	halve	0	0	times bind 0.5
+R	4	M	halve	0	0	divide bind (1 plus 1)
 P	reference:4:target	1	1
 T	reference:4:target	1	29	1	0
 N	reference:4:target	1	29	0	0	0	halve	1
-P	reference:4:body	3	1
-T	reference:4:body	1	4	1	0
-T	reference:4:body	4	15	0	6
-T	reference:4:body	2	0	2	11
-N	reference:4:body	1	4	0	0	0	times	3
-N	reference:4:body	2	11	0	1	0	0	0
-N	reference:4:body	3	19	1	2	0	bind	0
-L	reference:4:body	0	2	0	4602678819172646912
+P	reference:4:body	6	1
+T	reference:4:body	1	5	1	0
+T	reference:4:body	4	15	0	7
+T	reference:4:body	5	0	0	12
+T	reference:4:body	2	0	2	13
+T	reference:4:body	1	2	3	15
+T	reference:4:body	2	0	4	20
+T	reference:4:body	6	0	0	21
+N	reference:4:body	1	5	0	0	0	divide	0
+N	reference:4:body	2	11	0	1	0	1	0
+N	reference:4:body	3	2	0	0	0	plus	0
+N	reference:4:body	4	11	1	1	0	1	0
+N	reference:4:body	5	22	3	2	4	plus	0
+N	reference:4:body	6	19	1	5	0	bind	0
+L	reference:4:body	0	0	1	4607182418800017408
+L	reference:4:body	1	0	1	4607182418800017408
 R	5	D	and	0	1	((less bind 1) of left) less right
 P	reference:5:target	1	1
 T	reference:5:target	1	32	1	0

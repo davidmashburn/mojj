@@ -235,7 +235,7 @@ zero, finiteness and sign-bit tests, plus Float64 negation, magnitude and
 truth reductions.
 The [rounding probe](predicate-status/rounding.mojo) compares the result bits
 and flags of the names and their [floor formulas](rounding.mojj) against
-direct calls to libm `ceil` and `trunc`. It also checks `sign` and
+direct calls to libm `ceil` and `trunc`. It also checks `halve`, `sign` and
 `numpy.sign` against their native implementations, including signaling
 NaNs. The [pairwise probe](predicate-status/minimum.mojo)
 compares both named extrema with their native calls. It also checks the

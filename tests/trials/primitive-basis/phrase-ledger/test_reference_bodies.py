@@ -69,7 +69,13 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
         self.assertEqual(self.data["counts"]["reference_bodies"], 70)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 40)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 39)
+
+    def test_halve_constructs_two_without_an_extra_literal(self):
+        self.assertEqual(self.monads["halve"]["terminal_leaves"],
+                         ["DIVIDE/D", "PLUS/D", "literal/Bool/scalar/1"])
+        self.assertNotIn("literal/Float64/scalar/0x3fe0000000000000",
+                         {row["id"] for row in self.data["terminals"]})
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -285,7 +291,7 @@ class ReferenceBodies(unittest.TestCase):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
         self.assertEqual(reverse["modifier/INSERT/M"], {"STITCH/M", "numpy_all/M", "numpy_any/M", "numpy_count_nonzero/M"})
         self.assertEqual(reverse["TIMES/D"], {
-            "MATCH_HALVE/M", "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
+            "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
             "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M",
         })

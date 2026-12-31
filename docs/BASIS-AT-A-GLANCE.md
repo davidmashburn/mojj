@@ -42,7 +42,7 @@ Gathering position zero then returns that row. The appended one in
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
 contains 70 definitions, 56 for one argument and 14 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **26 operations, 3 modifier forms and 11 typed literals**.
+once for calls without a selected axis. That leaves **26 operations, 3 modifier forms and 10 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
 evaluation. Those two spellings add nothing to the 70.
 
@@ -62,7 +62,11 @@ have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
 let us connect inputs and outputs freely with projections, composition,
 binding, argument reuse or exchange, and trains such as `sum divide tally`.
 
-For example, `drop` uses `take` from the opposite end. Drop two items
+A fixed argument can itself be a calculation. For example,
+`halve` is `divide bind (1 plus 1)`. Both ones and the addition
+are already available, so we need no extra constant for one half.
+
+`drop` uses `take` from the opposite end. Drop two items
 from the front of a five-item list and the last three remain. Drop two
 from the back and the first three remain. The [signed-count definition](../tests/trials/primitive-basis/drop-take.mojj)
 works independently along each selected axis. That also gives us
@@ -137,7 +141,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 40 dependencies describe this set of definitions. Asking how few
+The 39 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

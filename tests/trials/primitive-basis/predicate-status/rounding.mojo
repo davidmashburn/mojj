@@ -6,6 +6,7 @@ from std.memory import bitcast
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
+from mojj.predicates import MatchHalve
 from mojj.verbs import Times
 
 
@@ -35,7 +36,9 @@ def check[symbol: StringLiteral, word: StringLiteral, optimize: Bool](
 ) raises:
     var native_before = external_call["prepare_flags", Int32](raised)
     var expected: jj.Noun
-    comptime if word == "sign":
+    comptime if symbol == "halve":
+        expected = MatchHalve.monad(y)
+    elif word == "sign":
         expected = Times.monad(y)
     elif word == "numpy.sign":
         expected = jj.numpy_sign(y)
@@ -67,6 +70,8 @@ def observe(y: jj.Noun) raises:
     for raised in [Int32(0), Int32(1)]:
         comptime for mode in range(2):
             comptime optimize = Bool(mode)
+            check["halve", "halve", optimize](y, raised)
+            check["halve", "divide bind (1 plus 1)", optimize](y, raised)
             check["sign", "sign", optimize](y, raised)
             check["numpy.sign", "numpy.sign", optimize](y, raised)
             check["ceil", "numpy.ceil", optimize](y, raised)
@@ -103,4 +108,4 @@ def main() raises:
     observe(jj.Noun(atoms.copy()))
     observe(jj.Noun(List[Float64]()).with_shape([2, 0, 3]))
     _ = external_call["prepare_flags", Int32](Int32(0))
-    print("Float64 ceil/trunc phrases match native result bits and fenv flags.")
+    print("Float64 halve, sign and rounding phrases match native result bits and fenv flags.")

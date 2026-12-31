@@ -53,7 +53,14 @@ def check_definitions():
     comptime nor_id = _definition_index(nor_word, nor_word.root, Kind.DYAD)
     comptime assert not _ordered_body(fork, nor_id)
     comptime assert _ordered_body(fork, nor_id + 1)
+    # Closed operands can call earlier definitions. Check both sides and
+    # follow nested calls so a forward reference cannot hide inside a noun.
+    comptime assert _ordered_body(parse("(double 1) bind times"), nor_id)
+    comptime assert _ordered_body(parse("divide bind (1 plus 1)"), nor_id)
     comptime assert not _ordered_body(parse("times bind (head 1 2)"), nor_id)
+    comptime assert not _ordered_body(parse("(1 plus (head 1 2)) bind times"), nor_id)
+    comptime assert not _ordered_body(parse("times bind (1 nor 0)"), nor_id)
+    comptime assert _ordered_body(parse("times bind (1 nor 0)"), nor_id + 1)
     comptime all_word = jj.Expr["numpy.all"].ast
     comptime all_id = _definition_index(all_word, all_word.root)
     comptime assert all_id >= 0

@@ -144,7 +144,7 @@ class ExplainTest(unittest.TestCase):
             ("double", "+:", "nor", "plus reflex"),
             ("increment", ">:", "greater_equal", "plus bind 1"),
             ("decrement", "<:", "less_equal", "minus bind 1"),
-            ("halve", "-:", "match", "times bind 0.5"),
+            ("halve", "-:", "match", "divide bind (1 plus 1)"),
         ):
             self.assertIn(f"  {name} is {phrase}\n", self.body(name))
             self.assertEqual(self.body(glyph), self.body(name))

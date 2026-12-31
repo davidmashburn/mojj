@@ -22,7 +22,7 @@ comptime SQUARE_BODY = "times reflex"
 comptime DOUBLE_BODY = "plus reflex"
 comptime INCREMENT_BODY = "plus bind 1"
 comptime DECREMENT_BODY = "minus bind 1"
-comptime HALVE_BODY = "times bind 0.5"
+comptime HALVE_BODY = "divide bind (1 plus 1)"
 comptime SIGN_BODY = "(unequal bind 0) minus (double of (less bind 0))"
 comptime FLOAT_SIGN_BODY = "(plus bind 0.0) of (" + SIGN_BODY + ")"
 comptime TIMES_BODY = "1 bind times"
@@ -355,7 +355,7 @@ def check_malformed_inputs() raises:
     failure["double", DOUBLE_BODY, Doubled](unknown, "Doubled monad received an unsupported noun dtype", "Plus dyad received an unsupported noun dtype")
     failure["increment", INCREMENT_BODY, GreaterEqual](unknown, "exact integer access requires an Int or Bool noun", "Plus dyad received an unsupported noun dtype")
     failure["decrement", DECREMENT_BODY, LessEqual](unknown, "exact integer access requires an Int or Bool noun", "Minus dyad received an unsupported noun dtype")
-    failure["halve", HALVE_BODY, MatchHalve](unknown, "", "Times dyad received an unsupported noun dtype")
+    failure["halve", HALVE_BODY, MatchHalve](unknown, "", "Divide dyad received an unsupported noun dtype")
     same_storage(MatchHalve.monad(unknown), jj.Noun(0.))
     failure["negate", NEGATE_BODY, Minus](unknown, "Minus monad received an unsupported noun dtype", "Minus dyad received an unsupported noun dtype")
     failure["minus", NEGATE_BODY, Minus](unknown, "Minus monad received an unsupported noun dtype", "Minus dyad received an unsupported noun dtype")
@@ -366,7 +366,7 @@ def check_malformed_inputs() raises:
     unknown.dtype = NounDType(99)
     failure["increment", INCREMENT_BODY, GreaterEqual](unknown, "", "Plus dyad received an unsupported noun dtype")
     failure["decrement", DECREMENT_BODY, LessEqual](unknown, "", "Minus dyad received an unsupported noun dtype")
-    failure["halve", HALVE_BODY, MatchHalve](unknown, "", "Times dyad received an unsupported noun dtype")
+    failure["halve", HALVE_BODY, MatchHalve](unknown, "", "Divide dyad received an unsupported noun dtype")
     failure["negate", NEGATE_BODY, Minus](unknown, "Minus monad received an unsupported noun dtype", "Minus dyad received an unsupported noun dtype")
     failure["divide", DIVIDE_BODY, Divide](unknown, "Divide monad received an unsupported noun dtype", "Divide dyad received an unsupported noun dtype")
 

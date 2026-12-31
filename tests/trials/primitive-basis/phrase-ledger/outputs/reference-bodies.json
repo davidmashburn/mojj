@@ -1,8 +1,8 @@
 {
   "counts": {
     "reference_bodies": 70,
-    "distinct_body_leaves": 71,
-    "terminal_leaves": 40
+    "distinct_body_leaves": 70,
+    "terminal_leaves": 39
   },
   "definitions": [
     {
@@ -86,20 +86,22 @@
       "word": "halve",
       "valence": "M",
       "body_index": 4,
-      "phrase": "times bind 0.5",
+      "phrase": "divide bind (1 plus 1)",
       "forwards_axis": false,
       "paired_bits": false,
       "body_leaves": [
-        "TIMES/D",
-        "literal/Float64/scalar/0x3fe0000000000000"
+        "DIVIDE/D",
+        "PLUS/D",
+        "literal/Bool/scalar/1"
       ],
       "reference_dependencies": [],
       "terminal_leaves": [
-        "TIMES/D",
-        "literal/Float64/scalar/0x3fe0000000000000"
+        "DIVIDE/D",
+        "PLUS/D",
+        "literal/Bool/scalar/1"
       ],
-      "body_leaf_count": 2,
-      "terminal_leaf_count": 2
+      "body_leaf_count": 3,
+      "terminal_leaf_count": 3
     },
     {
       "id": "AND/D",
@@ -1852,6 +1854,7 @@
       "id": "DIVIDE/D",
       "used_by": [
         "DIVIDE/M",
+        "MATCH_HALVE/M",
         "numpy_reciprocal/M",
         "scipy_special_expit/M"
       ]
@@ -2012,6 +2015,7 @@
         "DROP/D",
         "DROP/M",
         "GREATER_EQUAL/M",
+        "MATCH_HALVE/M",
         "NUMPY_FLIP/M",
         "NUMPY_FLIPLR/M",
         "NUMPY_FLIPUD/M",
@@ -2098,7 +2102,6 @@
         "CURTAIL/M",
         "DROP/D",
         "DROP/M",
-        "MATCH_HALVE/M",
         "NUMPY_FLIP/M",
         "NUMPY_FLIPLR/M",
         "NUMPY_FLIPUD/M",
@@ -2171,6 +2174,7 @@
         "LAMINATE/M",
         "LESS_EQUAL/D",
         "LESS_EQUAL/M",
+        "MATCH_HALVE/M",
         "NUMPY_FLIP/M",
         "NUMPY_FLIPLR/M",
         "NUMPY_FLIPUD/M",
@@ -2223,12 +2227,6 @@
       "id": "literal/Float64/scalar/0x3f91df46a2529d39",
       "used_by": [
         "numpy_deg2rad/M"
-      ]
-    },
-    {
-      "id": "literal/Float64/scalar/0x3fe0000000000000",
-      "used_by": [
-        "MATCH_HALVE/M"
       ]
     },
     {

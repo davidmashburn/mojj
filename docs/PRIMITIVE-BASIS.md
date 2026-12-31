@@ -335,9 +335,15 @@ holds the second argument fixed. Binding on the left fixes the first.
 | `double` | `plus reflex` | `nor` |
 | `increment` | `plus bind 1` | `greater_equal` |
 | `decrement` | `minus bind 1` | `less_equal` |
-| `halve` | `times bind 0.5` | `match` |
+| `halve` | `divide bind (1 plus 1)` | `match` |
 | `divide` | `1 bind divide` | division |
 | `negate` | `0 bind minus` for Bool and Int64, `changeSign` below for Float64 | subtraction |
+
+The denominator of `halve` is a closed expression. Its two ones are
+the same bit used by `increment`, and adding them yields the integer two.
+The native implementation multiplies by 0.5 after converting to Float64.
+The [floating-point probe](../tests/trials/primitive-basis/predicate-status/rounding.mojo)
+compares both result bits and exception flags.
 
 Why does negating a float take more work? Subtracting positive zero
 from zero can give positive zero. We need negative zero. And arithmetic
