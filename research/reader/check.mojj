@@ -1,0 +1,6 @@
+((square laminate right) rank 0) 2.0 3.0 5.0
+((square of square) derivative) 3.0
+(minus (square of double)) 3.0
+(right laminate square rank 0) 3.0 4.0 5.0
+(square of square derivative) 4.0
+(minus (double of square)) 4.0
