@@ -22,11 +22,11 @@
     "tests/trials/primitive-basis/phrase-ledger/README.md": "18e401c1e1683b127045238203fd10d450beae3a7f18966bb492cdb40b46f6b9",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",
     "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "ef5244e2dd4b28d84ca0665a49b871f839830b8c01ebed456abbfc61d1847082",
-    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "88decf0889337f63fddc6f986d2093a43d31715e15a42e9f8d9837e0f84487e5"
+    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "91ee66ec330fd5979f5ce17abcbcb916d092dd3e606dfe647540305da18c1d93"
   },
   "outputs": {
     "reference-bodies.json": "4605b47cd56a8c86d06cf82fcc694a289f4397ae127b1aa7b07dd9cfba092ad1",
-    "reference-bodies.md": "e0f48013976c0fe71f3a1bd1ac6f629db0330d8eb8032fb328830ba4f9ace479",
+    "reference-bodies.md": "a8423f9218b4b54447fe347591d3da25f27bfb514f5af5fb135059698c0771c2",
     "reference-bodies-parser.tsv": "307a065b544d383f364dbb45d5f42e7f82509d3446386810ee06acc5b183ef08"
   },
   "counts": {

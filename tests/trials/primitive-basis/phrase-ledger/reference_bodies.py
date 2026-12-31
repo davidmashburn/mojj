@@ -133,6 +133,17 @@ def build(definitions, asts, leaves):
                 definitions=rows, terminals=reverse)
 
 
+def definition_levels(rows):
+    """Group names by their longest chain of named dependencies."""
+    depths = {}
+    levels = {}
+    for row in sorted(rows, key=lambda item: item["body_index"]):
+        depth = 1 + max((depths[dep] for dep in row["reference_dependencies"]), default=0)
+        depths[row["id"]] = depth
+        levels.setdefault(depth, []).append(row)
+    return levels
+
+
 def markdown(data):
     counts = data["counts"]
     lines = [
@@ -170,6 +181,23 @@ def markdown(data):
         "counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. "
         "These dependencies alone establish neither irreducibility nor complete "
         "elimination of a primitive.", "",
+        "## Reading order", "",
+        "Level 1 uses only the [terminal dependencies](#terminal-dependencies) and wiring. "
+        "Each subsequent level introduces names that need earlier definitions. "
+        "For example, `and` gives us `nand`, then `or`, then `nor`. "
+        "A name appears one level after its deepest dependency across all input types. "
+        "An optimized call can skip intermediate steps.", "",
+        "| Level | One argument | Two arguments |",
+        "| --- | --- | --- |",
+    ]
+    for depth, rows in sorted(definition_levels(data["definitions"]).items()):
+        cells = [
+            ", ".join(f"`{row['word']}`" for row in rows if row["valence"] == arm) or "—"
+            for arm in (ledger.Valence.MONAD, ledger.Valence.DYAD)
+        ]
+        lines.append(f"| {depth} | {cells[0]} | {cells[1]} |")
+    lines += [
+        "", "## Definitions", "",
         "| Named target | Written body | Optional axis forwarded | Paired bits | Body leaves | Terminal leaves |",
         "| --- | --- | --- | --- | --- | --- |",
     ]

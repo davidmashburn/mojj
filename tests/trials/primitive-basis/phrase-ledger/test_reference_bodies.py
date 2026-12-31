@@ -71,6 +71,20 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.data["counts"]["reference_bodies"], 72)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 38)
 
+    def test_reading_order_covers_each_valence_after_its_dependencies(self):
+        rows = self.data["definitions"]
+        levels = references.definition_levels(reversed(rows))
+        ordered = [row for level in levels.values() for row in level]
+        self.assertCountEqual([row["id"] for row in ordered], [row["id"] for row in rows])
+        seen = set()
+        for depth in sorted(levels):
+            level = levels[depth]
+            for row in level:
+                self.assertTrue(set(row["reference_dependencies"]) <= seen, row["word"])
+            seen.update(row["id"] for row in level)
+        for depth, word in enumerate(("and", "nand", "or", "nor"), start=1):
+            self.assertIn(self.dyads[word], levels[depth])
+
     def test_flat_take_uses_only_gather_and_ravel(self):
         take = self.dyads["numpy.take"]
         self.assertEqual(take["terminal_leaves"], ["GATHER/D", "RAVEL_APPEND/M"])

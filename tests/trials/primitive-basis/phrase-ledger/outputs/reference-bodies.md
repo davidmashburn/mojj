@@ -16,6 +16,25 @@ For `numpy.nanmin`, the [whole-array phrase](../../skip-minimum.mojj) replaces N
 
 Each name still supplies its public ranks, domain checks, description and diagnostics. Optimized calls can use native code. The [inline substitution counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. These dependencies alone establish neither irreducibility nor complete elimination of a primitive.
 
+## Reading order
+
+Level 1 uses only the [terminal dependencies](#terminal-dependencies) and wiring. Each subsequent level introduces names that need earlier definitions. For example, `and` gives us `nand`, then `or`, then `nor`. A name appears one level after its deepest dependency across all input types. An optimized call can skip intermediate steps.
+
+| Level | One argument | Two arguments |
+| --- | --- | --- |
+| 1 | `increment`, `decrement`, `double`, `square`, `halve`, `divide`, `negate`, `numpy.signbit`, `numpy.std`, `numpy.deg2rad`, `numpy.rad2deg`, `numpy.square`, `head`, `tail`, `times`, `laminate`, `numpy.transpose`, `plus`, `numpy.real`, `numpy.positive`, `numpy.conjugate`, `scipy.special.cbrt`, `scipy.special.log1p`, `scipy.special.i0`, `scipy.integrate.trapezoid` | `and`, `greater`, `numpy.minimum`, `numpy.take`, `stitch` |
+| 2 | `numpy.reciprocal`, `numpy.negative`, `numpy.ceil`, `tally`, `numpy.imag` | `nand` |
+| 3 | `scipy.special.expit`, `numpy.max`, `scipy.special.softplus` | `or`, `numpy.maximum`, `laminate` |
+| 4 | `numpy.ptp` | `nor` |
+| 5 | — | `equal` |
+| 6 | `numpy.logical_not`, `numpy.isposinf`, `numpy.isneginf` | `unequal`, `less_equal` |
+| 7 | `numpy.isnan`, `numpy.isinf`, `sign`, `numpy.all`, `numpy.count_nonzero` | `greater_equal`, `drop` |
+| 8 | `numpy.absolute`, `numpy.nanmin`, `numpy.isfinite`, `numpy.any`, `behead`, `curtail`, `numpy.sign`, `numpy.angle` | — |
+| 9 | `numpy.trunc`, `numpy.nanmax`, `stitch`, `reverse` | — |
+| 10 | `numpy.flip`, `numpy.flipud`, `numpy.fliplr` | — |
+
+## Definitions
+
 | Named target | Written body | Optional axis forwarded | Paired bits | Body leaves | Terminal leaves |
 | --- | --- | --- | --- | --- | --- |
 | `increment/M` | `plus bind 1` | no | no | `PLUS/D`, `literal/Bool/scalar/1` | `PLUS/D`, `literal/Bool/scalar/1` |

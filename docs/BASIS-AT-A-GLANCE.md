@@ -43,6 +43,11 @@ The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/o
 contains 72 definitions, 57 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. That leaves **25 operations, 3 modifier forms and 10 typed literals**.
+The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
+groups the definitions by the earlier words they need. For example,
+`head` uses the basis directly, `tally` uses `head`, and `reverse` uses
+both `tally` and `behead`.
+
 The parser also expands familiar shorthand such as `sum` and `mean` before
 evaluation. Those two spellings add nothing to the 72.
 
