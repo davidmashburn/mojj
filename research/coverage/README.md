@@ -5,6 +5,7 @@ distinct candidate verb bodies. Keeping Mojj operation names and showing
 how arguments flow through them exposed structure in **315 of 439**.
 Of those, 271 actually nest calls. These are counts of displayable
 structures. They say nothing about how often users find them helpful.
+The [text replay](REPLAY.md) checks grouping and runs seven examples.
 
 ```text
 (0 bind gather) of (1 bind take)   «gather»({0}, «take»({1}, X))
