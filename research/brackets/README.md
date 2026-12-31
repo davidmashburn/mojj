@@ -72,6 +72,11 @@ grammar, nested expressions, debugging spans, prompting or formatting.
 The trial establishes an alternative spelling for these selected shapes.
 It supplies no readability evidence.
 
+The [literal inventory](demand.md) adds examples and a scan of quoted
+Mojo arguments. A [separate matrix trial](rows/README.md) uses the same
+introducer with Poem strands and a separator between rows. These are
+alternative proposals with different readings of a singleton.
+
 ## Replay
 
 From the planning tree, point `MOJJ` at a checkout with the commit below
