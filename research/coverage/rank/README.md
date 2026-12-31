@@ -44,6 +44,9 @@ relative to the corresponding argument’s rank, floored at zero. `_` selects
 the whole argument. The local names after the arguments stand for cells.
 Mojj still handles frame agreement, empty frames and result assembly.
 
+The [text decoder](REPLAY.md) recovered the scope of all 41 diagrams.
+Removing a pair of parentheses can still give a valid verb with a different shape.
+
 ## Replay
 
 From the planning checkout, run
