@@ -24,10 +24,10 @@ theorem shift_lt {a : Axis} {j i : Nat} (h : shift a j = some i) : i < a.input :
   simp only [shift] at h
   split at h <;> simp_all <;> omega
 
-theorem drop_axis (width : Nat) (count : Int) (fits : (width : Int) ≤ DropTake.limit) :
+theorem drop_axis (width : Nat) (count : Int) :
     takeAxis width (DropTake.phrase count width) =
       takeAxis width (DropTake.retained count width) :=
-  congrArg (takeAxis width) (DropTake.phrase_eq_retained count width (by omega) fits)
+  congrArg (takeAxis width) (DropTake.phrase_eq_retained count width)
 
 -- Dropping never introduces fill, even though taking may do so.
 theorem drop_inside (width : Nat) (count : Int) (j : Nat)

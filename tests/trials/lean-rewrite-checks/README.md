@@ -524,10 +524,19 @@ the reduction budget of the S/K evaluator.
 
 Run `lean DropTake.lean` here. For each valid axis width and signed Int64
 count, the [point-free phrase](../primitive-basis/drop-take.mojj) and
-the native helper compute the same signed take. Native arithmetic fits
-in Int64. The resulting interval has the old clipped length and, when
-nonempty, the same first source index. This proves the axis calculation
-in a model. The parser and control conversion are tested separately.
+the native helper compute the same signed take. Shifting the count by
+one width and testing for a change of sign keeps all intermediates in
+Int64, including when the count is the smallest Int64. The resulting
+interval has the clipped length and, when nonempty, the same first
+source index.
+
+[DropWidths](DropWidths.lean) derives the list of widths from the shape.
+Decrementing before a zero-filled take and incrementing afterward gives
+a scalar one unit of width per control. For arrays the first axes keep
+their widths. The model checks empty controls, intermediate bounds and
+agreement with the native helper across the entire list. It assumes
+valid shapes, enough axes and a representable control tally. The parser,
+control conversion, allocation and copying are outside this proof.
 
 [StructuralBodies](StructuralBodies.lean) checks six leading-item definitions
 on valid shapes with arbitrary atoms and fill. Binding signed one to

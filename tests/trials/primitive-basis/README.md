@@ -75,11 +75,14 @@ works independently on each selected axis. In [drop-take.mojj](drop-take.mojj),
 
 Two details keep the arithmetic in range. A scalar acquires an axis of
 width one per count. Decrementing the shape before a zero-padded take
-and incrementing afterwards makes those missing widths one. The smallest
-Int64 has no positive Int64 magnitude, so the phrase limits its magnitude
-to the largest possible width before taking the absolute value.
+and incrementing afterwards makes those missing widths one. For each
+nonnegative count, subtract the width. For a negative count, add it.
+Keep this result only when its sign bit differs from the original count.
+A count of −2 on a width of 5 moves to 3, keeping the first three.
+A count of −6 moves to −1, so the unchanged sign tells us to take zero.
+The calculation never negates a count, even at the Int64 minimum.
 
-The trial uses Int64 scalar or vector counts and valid shapes with enough
+The trial uses integral scalar or vector counts and valid shapes with enough
 axes, including promoted scalars. Native code still handles higher-rank
 control cells, floating-point conversion, infinities and diagnostics.
 The [one-axis proof](../lean-rewrite-checks/DropTake.lean) checks the

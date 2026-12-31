@@ -1,10 +1,8 @@
-counts is ravel of left
-widths is increment of ((tally of counts) take (decrement of shape of right))
-removed is abs of (maximum bind _9223372036854775807) of counts
-remaining is (maximum bind 0) of (widths minus removed)
-fromEnd is (less bind 0) of counts
-direction is decrement of (times bind 2) of fromEnd
-retained is direction times remaining
+widths is increment of ((tally of left) take (decrement of shape of right))
+direction is decrement of double of numpy.signbit of left
+shifted is left plus (direction times widths)
+crossed is left (unequal bind numpy.signbit) shifted
+retained is shifted times crossed
 dropByTake is retained take right
 withoutFirst is 1 bind dropByTake
 withoutLast is _1 bind dropByTake
@@ -52,3 +50,19 @@ behead source
 source is 3 2 reshape 0 1 equal 1
 withoutLast source
 curtail source
+
+source is 5 6 7
+_9223372036854775808 dropByTake source
+_9223372036854775808 drop source
+9223372036854775807 dropByTake source
+9223372036854775807 drop source
+
+source is 0 3 reshape 1
+_9223372036854775808 1 dropByTake source
+_9223372036854775808 1 drop source
+
+source is 5 6 7
+_3 dropByTake source
+_3 drop source
+3 dropByTake source
+3 drop source
