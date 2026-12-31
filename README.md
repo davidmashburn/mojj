@@ -5,6 +5,10 @@ proposals and design reasoning only; never merge it into implementation history.
 
 ## Current plan
 
+[Symbolic phrases](plans/symbolic-phrases.md) proposes a math view and
+polynomial integration with explicit constants. The [research trials](research/symbolic/README.md)
+compare coefficient models and test Moxi notation.
+
 [Python and Mojo word parity](plans/python-word-parity.md) defines how to compare prepared and compiled phrases on shared inputs.
 
 [Predictable arguments](plans/predictable-arguments.md) records the English vocabulary decision, how defaults and repeated inputs work, and the implementation checks.

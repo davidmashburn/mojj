@@ -1,0 +1,10 @@
+velocity is 0 2
+position is 2 append velocity
+position
+behead position
+identityTerms is 0 1
+once is 4 append identityTerms
+twice is _3 append once
+twice
+behead behead twice
+behead 7
