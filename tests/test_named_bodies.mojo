@@ -61,7 +61,10 @@ def check_definitions():
     comptime selected = jj.Expr["numpy.all axis 0"].ast
     comptime assert _definition_index(selected, selected.root) == -1
     comptime count = jj.Expr["numpy.count_nonzero"].ast
-    comptime assert _definition_index(count, count.root) == -1
+    comptime assert _definition_index(count, count.root) >= 0
+    comptime assert _definition_index(count, count.root, inherited_axis=True) == -1
+    comptime count_axis = jj.Expr["numpy.count_nonzero axis 0"].ast
+    comptime assert _definition_index(count_axis, count_axis.root) == -1
     comptime softplus = jj.Expr["scipy.special.softplus"].ast
     comptime softplus_body = _definition_index(softplus, softplus.root)
     comptime assert _RECIPES[28].definition
@@ -223,6 +226,7 @@ def float_words(y: jj.Noun) raises:
     scientific_aliases(y)
     named["numpy.std"](y, jj.numpy_std(y))
     named["numpy.any"](y, jj.numpy_any(y))
+    named["numpy.count_nonzero"](y, jj.numpy_count_nonzero(y))
     named["numpy.all"](y, jj.numpy_all(y))
     named["scipy.special.expit"](y, jj.scipy_special_expit(y))
     named["numpy.deg2rad"](y, jj.numpy_deg2rad(y))
@@ -298,6 +302,7 @@ def check_values() raises:
         named["numpy.isneginf"](y, never)
         named["numpy.isinf"](y, never)
         named["numpy.any"](y, jj.numpy_any(y))
+        named["numpy.count_nonzero"](y, jj.numpy_count_nonzero(y))
         named["numpy.all"](y, jj.numpy_all(y))
         float_errors(y, "Float64")
         named["numpy.imag"](y, jj.numpy_imag(y))
@@ -434,6 +439,9 @@ def check_square() raises:
 def check_all(y: jj.Noun) raises:
     named["numpy.all"](y, jj.numpy_all(y))
     named["numpy.any"](y, jj.numpy_any(y))
+    named["numpy.count_nonzero"](y, jj.numpy_count_nonzero(y))
+    same(jj.Expr["numpy.count_nonzero axis 0", optimize=False].monad(y), jj.numpy_count_nonzero(y, 0))
+    same(jj.Expr["numpy.count_nonzero axis _1", optimize=False].monad(y), jj.numpy_count_nonzero(y, -1))
     # Explicit all uses the direct kernel. The all inside any inherits its axis.
     same(jj.Expr["numpy.all axis 0", optimize=False].monad(y), jj.numpy_all(y, 0))
     same(jj.Expr["numpy.all axis _1", optimize=False].monad(y), jj.numpy_all(y, -1))
@@ -442,9 +450,12 @@ def check_all(y: jj.Noun) raises:
 
 
 def check_axes() raises:
+    monad_contract["numpy.count_nonzero", "(plus bind 0) of sum of (unequal bind 0) of ravel"]()
     monad_contract["numpy.all", "(and insert) of (unequal bind 0) of ravel"]()
     for truth in [
         jj.Noun(-0.), jj.Noun(True), jj.Noun(Int.MIN),
+        jj.Noun(List[Bool]([False])), jj.Noun(List[Int]([0])),
+        jj.Noun(List[Bool]()).with_shape([2, 0, 3]),
         jj.Noun(List[Float64]([-0.])),
         jj.Noun(List[Int]([0, 2, -1, 0, 0, 0])).with_shape([2, 3]),
         jj.Noun(List[Bool]([True, True, False, False])).with_shape([2, 2]),
@@ -513,7 +524,9 @@ def check_errors() raises:
         float_errors(malformed, "malformed")
         error["numpy.any"](malformed, "malformed")
         error["numpy.all"](malformed, "malformed")
+        error["numpy.count_nonzero"](malformed, "malformed")
         error["numpy.all axis 2"](malformed, "malformed")
+        error["numpy.count_nonzero axis 2"](malformed, "malformed")
         error["numpy.sign"](malformed, "malformed")
         error["numpy.imag"](malformed, "malformed")
     var bad_bool = jj.Noun(False)
@@ -570,6 +583,7 @@ def check_errors() raises:
     error["numpy.ptp", True](y, "one argument")
     error["numpy.any", True](y, "one argument")
     error["numpy.all", True](y, "one argument")
+    error["numpy.count_nonzero", True](y, "one argument")
     error["scipy.special.expit", True](y, "one argument")
     error["numpy.deg2rad", True](y, "one argument")
     error["numpy.rad2deg", True](y, "one argument")
@@ -590,12 +604,16 @@ def check_layout_limits() raises:
     classifier_errors(high, "at most 64 dimensions")
     classifier_errors(tall, "at most 64 dimensions")
     error["numpy.all"](tall, "at most 64 dimensions")
+    error["numpy.count_nonzero"](tall, "at most 64 dimensions")
     error["numpy.all"](high, "at most 64 dimensions")
+    error["numpy.count_nonzero"](high, "at most 64 dimensions")
     var widest = jj.Noun(List[Bool]()).with_shape([0, Int.MAX])
     named["numpy.all"](widest, jj.Noun(True))
+    named["numpy.count_nonzero"](widest, jj.Noun(0))
     named["numpy.any"](widest, jj.Noun(False))
     var too_wide = jj.Noun(List[Float64]()).with_shape([0, Int.MAX // 8 + 1])
     error["numpy.all"](too_wide, "numpy truth input shape byte count overflows")
+    error["numpy.count_nonzero"](too_wide, "numpy truth input shape byte count overflows")
     var empty = jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX, 1])
     identity_words(empty)
     magnitude_and_rounding(empty)

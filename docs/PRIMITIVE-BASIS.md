@@ -570,12 +570,19 @@ comparison returns bits even for a singleton. Empty `and` insertion returns
 true. The [lane proof](../tests/trials/lean-rewrite-checks/TruthReductions.lean)
 assumes the conversion to bits and a flattened list in storage order.
 
-With an explicit or inherited axis, `numpy.all` uses the native reduction.
+For a whole array, `numpy.count_nonzero` is
+`(plus bind 0) of sum of (unequal bind 0) of ravel`. Empty insertion
+returns integer zero. A singleton retains its Boolean type until the
+final addition of zero. Every intermediate count fits in Int64 because
+it is at most the number of input atoms.
+
+With an explicit or inherited axis, `numpy.all` and `numpy.count_nonzero`
+use native reductions.
 For example, `numpy.any axis 0` needs one answer per column of a matrix.
 Flattening the matrix would give just one answer for the entire input.
 The compiler can still recognize the reverse construction. A fast path
 may have a narrower domain than the name it calls. In particular, summing
-a truth mask can exceed an intermediate size limit on empty shapes that
+a truth mask with `numpy.sum` can exceed an intermediate size limit on empty shapes that
 `numpy.count_nonzero` accepts. That recipe cannot define the name.
 
 Run [`bin/mojj explain --body tally`](CLI.md#read-a-named-words-reference-body)

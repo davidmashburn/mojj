@@ -63,6 +63,7 @@ def observe(y: jj.Noun) raises:
             check["(and insert) of (unequal bind 0) of ravel", optimize](y, raised)
             check["numpy.all", optimize](y, raised)
             check["numpy.any", optimize](y, raised)
+            check["(plus bind 0) of sum of (unequal bind 0) of ravel", optimize](y, raised)
             check["numpy.count_nonzero", optimize](y, raised)
             check["numpy.all axis 0", optimize](y, raised)
             check["numpy.any axis 0", optimize](y, raised)

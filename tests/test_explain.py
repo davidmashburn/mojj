@@ -272,6 +272,8 @@ class ExplainTest(unittest.TestCase):
         all_body = "  numpy.all is (and insert) of (unequal bind 0) of ravel\n"
         any_body = "  numpy.any is numpy.logical_not of numpy.all of numpy.logical_not\n"
         end = "  No input was evaluated.\n"
+        count_body = "  numpy.count_nonzero is (plus bind 0) of sum of (unequal bind 0) of ravel\n"
+        self.assertEqual(self.body("numpy.count_nonzero"), header + unequal + count_body + GATE_NOTE + end)
         self.assertEqual(self.body("numpy.all"), header + unequal + all_body + GATE_NOTE + end)
         self.assertEqual(self.body("numpy.any"),
                          header + unequal + negate + all_body + any_body + GATE_NOTE + end)
@@ -279,6 +281,8 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(f"numpy.any axis {axis}"),
                              header + negate + any_body + GATE_NOTE +
                              f"  Each reduction uses axis {axis}.\n" + end)
+            self.assertEqual(self.body(f"numpy.count_nonzero axis {axis} samples"),
+                             "No reference body for this verb or outer call.\n")
             self.assertEqual(self.body(f"numpy.all axis {axis} samples"),
                              "No reference body for this verb or outer call.\n")
 
@@ -299,7 +303,7 @@ class ExplainTest(unittest.TestCase):
 
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
         for phrase in ("take", "copy", "filter", "x # y", "x {. y", "x |. y",
-                       "ravel", "numpy.all axis 0", "numpy.count_nonzero", "numpy.trapezoid",
+                       "ravel", "numpy.all axis 0", "numpy.count_nonzero axis 0", "numpy.trapezoid",
                        "numpy.sqrt of numpy.var", "mean", "tally of head", "42"):
             self.assertEqual(self.body(phrase), "No reference body for this verb or outer call.\n", phrase)
 

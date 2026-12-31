@@ -72,8 +72,8 @@ struct _Body(ImplicitlyCopyable):
         return _Recipe(self.call, self.word, self.phrase)
 
     def whole_input_only(self) -> Bool:
-        # Both definitions flatten the input, losing any selected axis.
-        return self.word == _FLIP_ALL.word or self.word == _ALL.word
+        # Flattening the input loses any selected axis.
+        return self.word == _FLIP_ALL.word or self.word == _ALL.word or self.word == _COUNT_NONZERO.word
 
     def paired_bits(self) -> Bool:
         return (self.call == Kind.DYAD and self.ordinary
@@ -107,6 +107,7 @@ comptime _SIGN_BIT = _Body(
     integral_phrase=StringSlice("less bind 0"),
 )
 comptime _IS_NAN = _Body("numpy.isnan", "unequal reflex")
+comptime _COUNT_NONZERO = _Body("numpy.count_nonzero", "(plus bind 0) of sum of (unequal bind 0) of ravel")
 comptime _ALL = _Body("numpy.all", "(and insert) of (unequal bind 0) of ravel")
 comptime _IS_ZERO = _Body("numpy.logical_not", "equal bind 0")
 comptime _POS_INF = _Body("numpy.isposinf", "equal bind _")
@@ -250,6 +251,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_SIGN_BIT)
     result.append(_MINIMUM)
     result.append(_ALL)
+    result.append(_COUNT_NONZERO)
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))

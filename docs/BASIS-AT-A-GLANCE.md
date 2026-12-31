@@ -40,11 +40,11 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 69 definitions, 55 for one argument and 14 for two. Expand each
+contains 70 definitions, 56 for one argument and 14 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. That leaves **26 operations, 3 modifier forms and 11 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 69.
+evaluation. Those two spellings add nothing to the 70.
 
 | Family | Operations left after expansion |
 | --- | --- |
@@ -116,8 +116,17 @@ For a whole array, [`numpy.all`](../tests/trials/primitive-basis/truth-reduction
 is `(and insert) of (unequal bind 0) of ravel`. Flatten the array,
 ask which values are nonzero, then combine those bits with `and`.
 The empty list gives true. To get `numpy.any`, negate each input,
-apply `numpy.all`, then negate the result. When an axis is selected,
-`numpy.all` uses the native reduction so the other dimensions survive.
+apply `numpy.all`, then negate the result.
+
+To count nonzero entries, sum those same bits. A one-item sum leaves
+its bit unchanged, so adding zero converts the result to an integer.
+
+```mojj
+countNonzero is (plus bind 0) of sum of (unequal bind 0) of ravel
+```
+
+With a selected axis, `numpy.all` and `numpy.count_nonzero` use native
+reductions so the other dimensions survive.
 
 ## What actually runs?
 
