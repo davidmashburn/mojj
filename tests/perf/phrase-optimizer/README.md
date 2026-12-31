@@ -1025,3 +1025,47 @@ infinities and NaN payloads. Each timed batch changes the first atom,
 observes three positions per call and repeats full cycles of 17 states.
 All batches reached 2 ms and matched their expected checksums. Compilation,
 preflight and CSV output are excluded.
+
+## Pairwise minimum
+
+The [written expression](../../trials/primitive-basis/pair-min.mojj)
+broadcasts the inputs and takes the minimum of each two-element list.
+The compiler can use a direct call to `numpy.minimum` when both inputs
+are Float64 and the right input contains no signaling NaN.
+
+On a shared Apple M4 with Mojo 1.1.0 and the library at `b5b7767`, the
+shortcut beat written evaluation in all 132 paired measurements without
+a signaling NaN. Across two runs of 11 workloads, the median ratio of
+written to optimized time ranged from 5.72× to 85.50×. The table shows
+selected results from the first run, in median nanoseconds per call.
+Ratios use the median of the six within-block ratios.
+
+| Inputs | Written | Optimized | Direct | Written / optimized |
+| --- | ---: | ---: | ---: | ---: |
+| Two scalars | 511 | 68 | 60 | 7.54× |
+| Two 32 × 32 arrays | 511,063 | 6,609 | 6,530 | 76.69× |
+| 4 × 1 and 1 × 8 | 23,121 | 908 | 1,168 | 21.13× |
+| 2 × 0 × 3 and 3 | 4,114 | 762 | 668 | 5.72× |
+| Two scalars, signaling NaN on right | 541 | 618 | 69 | 0.87× |
+
+A signaling NaN on the right keeps the written evaluation because
+the direct call can raise invalid when the pair reduction would stop
+at a NaN on the left. The five fallback workloads showed no consistent
+gain, with ratios from 0.87× to 1.08× across both runs. The separate
+[flag test](../../trials/primitive-basis/predicate-status/minimum.mojo)
+checks this distinction. The timings alone cannot establish it.
+
+```sh
+mkdir -p build
+pixi run mojo build --fp-mode contract=off -I src \
+  tests/perf/phrase-optimizer/minimum_pairs.mojo -o build/minimum_pairs
+build/minimum_pairs --check
+build/minimum_pairs
+```
+
+The [driver](minimum_pairs.mojo) checks shapes, types, input preservation
+and result bits for 16 states per workload before timing. Each block
+times all three paths, with all six orders represented. Calls include
+changing inputs and observing the result. All batches lasted at least
+1 ms and matched their expected checksums. The [samples](minimum_pairs.csv)
+combine two invocations of the same binary with a run number prepended.
