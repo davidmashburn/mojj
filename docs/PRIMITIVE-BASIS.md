@@ -205,6 +205,25 @@ Monadic `increment` matches `plus bind 1` on successful scalar and vector inputs
 
 For **elementwise NumPy Float64** operations, reversing the order gives a smaller definition. Mojj now computes `numpy.maximum(x, y)` as `-numpy.minimum(-x, -y)` at each atom. Reversing the signs exchanges the two zero preferences. Minimum quiets the first NaN, and the outer negation restores its original sign and preserves its payload. The [Lean bit model](../tests/trials/lean-rewrite-checks/Extrema.lean) proves the identity for every pair of binary64 encodings. A [native replay](../tests/numpy/maximum/replay.mojo) checks the public verb, the written phrase and its compiled replacement against independently ordered bit patterns. This derivation leaves integer arithmetic and Mojj’s plain extrema alone.
 
+We can build `numpy.minimum` itself from a reduction. First line up the
+inputs using NumPy's trailing-axis broadcasting. A second `copysign`
+restores the original sign of each left value. Swap the inputs for the
+right values, then [reduce each two-item list](../tests/trials/primitive-basis/pair-min.mojj).
+
+```mojj
+broadcastLeft is numpy.copysign numpy.copysign left
+pairMin is (numpy.min of append) rank 0
+minimumByPairs is broadcastLeft pairMin (broadcastLeft reflex)
+```
+
+The [proof](../tests/trials/lean-rewrite-checks/PairMinimum.lean) covers
+the result bits once the operands are aligned. A pair reduction can stop
+at a quiet NaN on the left before inspecting a signaling NaN on the right.
+On the tested machine, native minimum raises invalid for that pair. The
+named reference uses native minimum whenever the right argument contains
+a signaling NaN. The [runtime probe](../tests/trials/primitive-basis/predicate-status/minimum.mojo)
+checks result bits and exception flags separately.
+
 ## Checked implementations of point-free phrases
 
 A value is finite when it is neither infinite nor NaN. Write that test once
@@ -227,7 +246,7 @@ the entire mask and returns one Bool. Keeping the definition separate
 also lets the name fit at the parser's depth limit.
 
 The [body table](../src/mojj/_recipes.mojo) gives fifty-four monads and
-thirteen dyads a reference phrase. Twelve monads describe array structure.
+fourteen dyads a reference phrase. Twelve monads describe array structure.
 Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
 | Word | Reference phrase |
@@ -454,6 +473,7 @@ Its glyph `+:` would mean `double` with one argument.
 | `unequal` | `(less bind 1) of equal` |
 | `less_equal` | `less or equal` |
 | `greater_equal` | `less_equal reflex` |
+| `numpy.minimum` | `broadcastLeft pairMin (broadcastLeft reflex)` |
 | `numpy.maximum` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` |
 | `stitch` | `append rank _1` |
 | `laminate` | `append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)` |

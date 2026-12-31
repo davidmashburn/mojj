@@ -33,7 +33,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "scipy.integrate.trapezoid",
-            "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.maximum",
+            "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.minimum", "numpy.maximum",
             "drop", "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
         })
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
@@ -58,8 +58,8 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 67)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 43)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 68)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 42)
 
     def test_negate_uses_only_dyadic_subtraction_and_copying_signs(self):
         row = self.monads["negate"]
@@ -172,12 +172,19 @@ class ReferenceBodies(unittest.TestCase):
         bits = ["LESS/D", "literal/Bool/scalar/1"]
         infinities = ["literal/Float64/scalar/0x7ff0000000000000", "literal/Float64/scalar/0xfff0000000000000"]
         comparisons = [*bits, *infinities]
+        paired_min = sorted([
+            "RAVEL_APPEND/D", "modifier/RANK/D", "NUMPY_MIN/M",
+            "numpy_copysign/D", "literal/Bool/scalar/0",
+        ])
+        self.assertNotIn("numpy_minimum/D", {r["id"] for r in self.data["terminals"]})
+        self.assertIn("numpy_minimum/D", self.dyads["numpy.maximum"]["reference_dependencies"])
         expected = {
             "and": bits, "nand": bits, "or": bits, "nor": bits,
             "equal": comparisons, "unequal": comparisons, "less_equal": comparisons,
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
-            "numpy.maximum": sorted([*self.monads["numpy.negative"]["terminal_leaves"], "numpy_minimum/D"]),
+            "numpy.minimum": paired_min,
+            "numpy.maximum": sorted(set(self.monads["numpy.negative"]["terminal_leaves"]) | set(paired_min)),
             "drop": sorted(set(comparisons) | {
                 "HEAD/D", "GATHER/D", "SHAPE_RESHAPE/M", "RAVEL_APPEND/D", "TIMES/D",
                 "MINUS/D", "PLUS/D", "numpy_copysign/D", "literal/Bool/scalar/0",

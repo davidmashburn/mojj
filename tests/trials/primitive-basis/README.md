@@ -232,7 +232,10 @@ reads all standard floating-point exception flags before and after NaN,
 zero, finiteness and sign-bit tests, plus Float64 negation and magnitude.
 The [rounding probe](predicate-status/rounding.mojo) compares the result bits
 and flags of the names and their [floor formulas](rounding.mojj) against
-direct calls to libm `ceil` and `trunc`. Both probes run with default
+direct calls to libm `ceil` and `trunc`. The [pairwise probe](predicate-status/minimum.mojo)
+compares both named extrema with their native calls. It also checks the
+raw minimum phrase's result bits, and its flags when the right argument
+contains no signaling NaN. All three probes run with default
 contraction and with contraction disabled. They start with clear flags
 and repeat with invalid and inexact already raised.
 

@@ -12,6 +12,7 @@ from ._mapped_numpy_truth import (
     _can_count_mask_axis, _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis,
 )
 from .numpy_predicates import _validate_predicate_input
+from .numpy_arrays import _has_signaling_nan
 from .numpy_truth import _Truth, _validate_truth_input
 from ._recipes import _BODIES, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
@@ -683,9 +684,14 @@ struct _Verb[
             elif n.kind == Kind.SCIENTIFIC_DYAD:
                 # A fork can read the right noun first. The public broadcast
                 # kernel always checks the left buffer before the right.
-                comptime assert entry.word == "numpy.maximum"
+                comptime assert entry.word == "numpy.maximum" or entry.word == "numpy.minimum"
                 _validate_float64(x)
                 _validate_float64(y)
+                comptime if entry.word == "numpy.minimum":
+                    # A pair reduction stops at a left NaN. Native minimum
+                    # can still signal on a right sNaN, even with a quiet left.
+                    if _has_signaling_nan(y):
+                        return Self.Implementation.dyad(x, y)
             elif n.kind == Kind.DROP:
                 if x.rank > VECTOR_RANK:
                     return rank_dyad[Self](x, y, VECTOR_RANK, y.rank)

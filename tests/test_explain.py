@@ -32,6 +32,12 @@ ABSOLUTE_LINES = (
     "  numpy.absolute is right numpy.multiply ((gather bind 1 _1) of (less bind 0)) for Int64\n"
     "  numpy.absolute is right for Bool\n"
 )
+MINIMUM_LINES = (
+    "  broadcastLeft is numpy.copysign numpy.copysign left\n"
+    "  pairMin is (numpy.min of append) rank 0\n"
+    "  numpy.minimum is broadcastLeft pairMin (broadcastLeft reflex)\n"
+    "  A signaling NaN on the right selects native minimum to preserve exception flags.\n"
+)
 NUMPY_NEGATIVE_LINES = NEGATE_LINES + (
     "  numpy.negative is negate for Float64\n"
     "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n"
@@ -190,14 +196,14 @@ class ExplainTest(unittest.TestCase):
         self.assertIn(lines + "  numpy.reciprocal is divide\n", self.body("numpy.reciprocal"))
 
     def test_body_shows_the_dyad_for_calls_and_binary_names(self):
-        for name, alias, phrase in (
-            ("greater", ">", "less reflex"),
-            ("numpy.maximum", "numpy.maximum",
-             "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"),
+        for name, alias, lines in (
+            ("greater", ">", "  greater is less reflex\n"),
+            ("numpy.minimum", "numpy.minimum", MINIMUM_LINES),
+            ("numpy.maximum", "numpy.maximum", NUMPY_NEGATIVE_LINES + MINIMUM_LINES +
+             "  numpy.maximum is numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))\n"),
         ):
-            helpers = NUMPY_NEGATIVE_LINES if name == "numpy.maximum" else ""
-            expected = (f"Reference definitions for two arguments\n{helpers}"
-                        f"  {name} is {phrase}\n  No input was evaluated.\n")
+            expected = (f"Reference definitions for two arguments\n{lines}"
+                        "  No input was evaluated.\n")
             self.assertEqual(self.body(name), expected)
             self.assertEqual(self.body(f"missing {alias} values"), expected)
         self.assertIn("No reference body", self.body("greater values"))

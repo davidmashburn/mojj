@@ -120,6 +120,16 @@ comptime _DROP_RETAINED = "(" + _DROP_SHIFTED + " times " + _DROP_CROSSED + ")"
 comptime _DROP = _Body("drop", _DROP_RETAINED + " take right", Kind.DROP, call=Kind.DYAD)
 
 
+# Broadcast each side without changing its bits, then reduce each pair.
+comptime _BROADCAST_LEFT = "numpy.copysign numpy.copysign left"
+comptime _PAIR_MIN = "(numpy.min of append) rank 0"
+comptime _MINIMUM = _Body(
+    "numpy.minimum",
+    "(" + _BROADCAST_LEFT + ") (" + _PAIR_MIN + ") ((" + _BROADCAST_LEFT + ") reflex)",
+    call=Kind.DYAD,
+)
+
+
 comptime _FLIP_ALL = _Body("numpy.flip", "shape reshape (reverse of ravel)")
 comptime _JOIN_ROWS = _Body("stitch", "append rank _1", Kind.STITCH, call=Kind.DYAD)
 comptime _STACK = _Body(
@@ -226,6 +236,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
         integral_phrase=StringSlice("right"),
     ))
     result.append(_SIGN_BIT)
+    result.append(_MINIMUM)
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))

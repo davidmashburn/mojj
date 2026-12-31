@@ -133,6 +133,21 @@ comptime _QuietNanBit = UInt64(1) << 51
 
 
 @always_inline
+def _signaling_nan(value: Float64) -> Bool:
+    var magnitude = bitcast[DType.uint64](value) & 0x7fffffffffffffff
+    return (magnitude > 0x7ff0000000000000) & ((magnitude & _QuietNanBit) == 0)
+
+
+def _has_signaling_nan(y: Noun) -> Bool:
+    if y.is_scalar():
+        return _signaling_nan(y.float_value)
+    for value in y.float_values:
+        if _signaling_nan(value):
+            return True
+    return False
+
+
+@always_inline
 def _maximum_float64(left: Float64, right: Float64) raises -> Float64:
     # Sign reversal exchanges the two zero preferences. Flipping the selected
     # NaN back restores its sign while retaining the quiet bit set by minimum.

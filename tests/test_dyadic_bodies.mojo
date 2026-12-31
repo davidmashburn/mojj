@@ -65,14 +65,21 @@ def comparisons(x: jj.Noun, y: jj.Noun) raises:
     check["greater_equal", GreaterEqual](x, y)
 
 
-def maximum(x: jj.Noun, y: jj.Noun) raises:
-    comptime Reference = _Verb["numpy.maximum", jj.Expr["numpy.maximum"].ast.root, False, False]
+def extrema_ranks[word: StringLiteral]() raises:
+    comptime Reference = _Verb[word, jj.Expr[word].ast.root, False, False]
     assert_equal(Reference.monad_rank(), WHOLE_NOUN_RANK)
     assert_equal(Reference.left_rank(), WHOLE_NOUN_RANK)
     assert_equal(Reference.right_rank(), WHOLE_NOUN_RANK)
     for rank in [0, 1, 3]:
+        assert_equal(Reference.monad_cell_rank(rank), rank)
         assert_equal(Reference.left_cell_rank(rank), rank)
         assert_equal(Reference.right_cell_rank(rank), rank)
+
+
+def extrema(x: jj.Noun, y: jj.Noun) raises:
+    extrema_ranks["numpy.minimum"]()
+    extrema_ranks["numpy.maximum"]()
+    named["numpy.minimum"](x, y, jj.numpy_minimum(x, y))
     named["numpy.maximum"](x, y, jj.numpy_maximum(x, y))
 
 
@@ -105,15 +112,23 @@ def failure[word: StringLiteral, Native: Verb](
     assert_equal(diagnostic[word, True](x, y), expected)
 
 
-def maximum_failure(x: jj.Noun, y: jj.Noun, expected: String) raises:
+def check_extrema_failure[word: StringLiteral](x: jj.Noun, y: jj.Noun, expected: String) raises:
     var native = ""
     try:
-        _ = jj.numpy_maximum(x, y)
+        comptime if word == "numpy.minimum":
+            _ = jj.numpy_minimum(x, y)
+        else:
+            _ = jj.numpy_maximum(x, y)
     except error:
         native = String(error)
     assert_equal(native, expected)
-    assert_equal(diagnostic["numpy.maximum"](x, y), expected)
-    assert_equal(diagnostic["numpy.maximum", True](x, y), expected)
+    assert_equal(diagnostic[word](x, y), expected)
+    assert_equal(diagnostic[word, True](x, y), expected)
+
+
+def extrema_failure(x: jj.Noun, y: jj.Noun, expected: String) raises:
+    check_extrema_failure["numpy.minimum"](x, y, expected)
+    check_extrema_failure["numpy.maximum"](x, y, expected)
 
 
 def check_booleans() raises:
@@ -230,8 +245,22 @@ def check_comparisons() raises:
                      Prefix[Insert[Equal]].monad(data))
 
 
-def check_maximum_bits() raises:
-    # Sorted numeric patterns distinguish both zero signs and subnormals.
+def extrema_bits[word: StringLiteral](x: jj.Noun, y: jj.Noun, patterns: List[UInt64], numbers: Int) raises:
+    var n = len(patterns)
+    var reference = jj.Expr[word, optimize=False].dyad(x, y)
+    assert_equal(reference.dims(), [n, n])
+    for i in range(n):
+        for j in range(n):
+            var expected = patterns[min(i, j) if word == "numpy.minimum" else max(i, j)]
+            if i >= numbers or j >= numbers:
+                # The first NaN wins, with its quiet bit set.
+                expected = patterns[i if i >= numbers else j] | (UInt64(1) << 51)
+            assert_equal(bitcast[DType.uint64](reference.float_values[i * n + j]), expected)
+
+
+def check_extrema_bits() raises:
+    # Sorted patterns distinguish both zero signs, subnormals, infinities,
+    # and each NaN's sign, payload, and signaling bit.
     var patterns = List[UInt64]([
         UInt64(0xfff0000000000000), UInt64(0xbff0000000000000),
         UInt64(0x8000000000000001), UInt64(0x8000000000000000),
@@ -248,22 +277,25 @@ def check_maximum_bits() raises:
     var n = len(values)
     var x = jj.Noun(values).with_shape([n, 1])
     var y = jj.Noun(values).with_shape([1, n])
-    maximum(x, y)
-    var reference = jj.Expr["numpy.maximum", optimize=False].dyad(x, y)
-    assert_equal(reference.dims(), [n, n])
-    for i in range(n):
-        for j in range(n):
-            var expected = patterns[max(i, j)]
-            if i >= numbers or j >= numbers:
-                # Left NaN wins, otherwise the right NaN; signaling NaNs quiet.
-                expected = patterns[i if i >= numbers else j] | (UInt64(1) << 51)
-            assert_equal(bitcast[DType.uint64](reference.float_values[i * n + j]), expected)
-    maximum(jj.Noun(-0.), jj.Noun(0.))
-    maximum(jj.Noun(values[10]), jj.Noun(values[11]))
-    maximum(jj.Noun(-0.), jj.Noun(values))
-    maximum(jj.Noun(values), jj.Noun(-0.))
-    maximum(jj.Noun(List[Float64]()).with_shape([2, 0, 3]), jj.Noun(List[Float64]([1., -0., 3.])))
-    maximum(jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX]), jj.Noun(1.))
+    extrema(x, y)
+    # Repeat without signaling NaNs on the right to exercise the pair body.
+    var regular = List[Float64]()
+    for j in range(n - 2):
+        regular.append(values[j])
+    extrema(x, jj.Noun(regular))
+    extrema_bits["numpy.minimum"](x, y, patterns, numbers)
+    extrema_bits["numpy.maximum"](x, y, patterns, numbers)
+    extrema(jj.Noun(-0.), jj.Noun(0.))
+    extrema(jj.Noun(values[10]), jj.Noun(values[11]))
+    extrema(jj.Noun(-0.), jj.Noun(values))
+    extrema(jj.Noun(values), jj.Noun(-0.))
+    extrema(jj.Noun(List[Float64]([3., -3.])).with_shape([1, 2, 1]),
+            jj.Noun(List[Float64]([1., -2., 4., 1., -2., 4.])).with_shape([3, 1, 2]))
+    extrema(jj.Noun(List[Float64]()).with_shape([2, 0, 3]), jj.Noun(List[Float64]([1., -0., 3.])))
+    for dims in [List[Int]([0, Int.MAX, Int.MAX]), List[Int]([Int.MAX, 0, Int.MAX]), List[Int]([Int.MAX, Int.MAX, 0])]:
+        var empty = jj.Noun(List[Float64]()).with_shape(dims)
+        extrema(empty, jj.Noun(1.))
+        extrema(jj.Noun(-0.), empty)
 
 
 def check_diagnostics() raises:
@@ -301,14 +333,14 @@ def check_diagnostics() raises:
     storage.int_values.append(1)
     var shape = jj.Noun(List[Float64]([1., 2.])).with_shape([1, 2])
     shape._dimensions[1] = 3
-    # Native maximum validates the left input completely before the right.
-    maximum_failure(rank, jj.Noun(1), "malformed Float64 noun rank")
-    maximum_failure(jj.Noun(1), rank, "numpy kernels require Float64 nouns")
-    maximum_failure(storage, shape, "malformed Float64 noun storage")
-    maximum_failure(shape, storage, "malformed Float64 noun shape")
+    # Each native extremum validates the left input completely before the right.
+    extrema_failure(rank, jj.Noun(1), "malformed Float64 noun rank")
+    extrema_failure(jj.Noun(1), rank, "numpy kernels require Float64 nouns")
+    extrema_failure(storage, shape, "malformed Float64 noun storage")
+    extrema_failure(shape, storage, "malformed Float64 noun shape")
     var pair = jj.Noun(List[Float64]([1., 2.]))
-    maximum_failure(pair, jj.Noun(List[Int]([1, 2, 3])), "numpy kernels require Float64 nouns")
-    maximum_failure(pair, jj.Noun(List[Float64]([1., 2., 3.])), "numpy broadcast shape mismatch")
+    extrema_failure(pair, jj.Noun(List[Int]([1, 2, 3])), "numpy kernels require Float64 nouns")
+    extrema_failure(pair, jj.Noun(List[Float64]([1., 2., 3.])), "numpy broadcast shape mismatch")
 
 
 def check_aliases_and_valence() raises:
@@ -336,6 +368,10 @@ def check_aliases_and_valence() raises:
     assert_equal(diagnostic["equal", False, True](x, y), "equal monad is unsupported")
     assert_equal(diagnostic["unequal", False, True](x, y), "unequal monad is unsupported")
     assert_equal(diagnostic["greater", False, True](x, y), "greater monad is unsupported")
+    extrema_failure(jj.Noun(List[Float64]()).with_shape([0, 3]),
+                    jj.Noun(List[Float64]()).with_shape([0, 2]), "numpy broadcast shape mismatch")
+    assert_equal(diagnostic["numpy.minimum", False, True](x, y), "numpy_minimum requires two arguments")
+    assert_equal(diagnostic["numpy.minimum", True, True](x, y), "numpy_minimum requires two arguments")
     assert_equal(diagnostic["numpy.maximum", False, True](x, y), "numpy_maximum requires two arguments")
     assert_equal(diagnostic["square"](x, y), "'square' takes one argument")
     assert_equal(diagnostic["double"](x, y), "'double' takes one argument")
@@ -638,7 +674,7 @@ def main() raises:
     check_booleans()
     check_gate_insertion()
     check_comparisons()
-    check_maximum_bits()
+    check_extrema_bits()
     check_diagnostics()
     check_aliases_and_valence()
     print("Dyadic bodies preserve native bits, agreement, diagnostics, and valence.")

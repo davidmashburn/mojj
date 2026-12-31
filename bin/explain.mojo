@@ -5,7 +5,10 @@ from mojj._axis_reductions import REDUCTIONS, reduction_index
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
-from mojj._recipes import _DROP_DIRECTION, _DROP_WIDTHS, _BODIES, _RECIPES, _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction
+from mojj._recipes import (
+    _BODIES, _BROADCAST_LEFT, _DROP_DIRECTION, _DROP_WIDTHS, _PAIR_MIN, _RECIPES,
+    _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction,
+)
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
 from mojj._session import captures_noun, validate_name
 from mojj._syntax import GroupKind, Kind, Part, Syntax, _space, derived_definition, parse
@@ -267,6 +270,11 @@ def explain_body(syntax: Syntax):
                 print("  crossed is left (unequal bind numpy.signbit) shifted")
                 print("  retained is shifted times crossed")
                 print(prefix + "retained take right")
+            elif entry.word == "numpy.minimum":
+                print("  broadcastLeft is " + String(_BROADCAST_LEFT))
+                print("  pairMin is " + String(_PAIR_MIN))
+                print(prefix + "broadcastLeft pairMin (broadcastLeft reflex)")
+                print("  A signaling NaN on the right selects native minimum to preserve exception flags.")
             elif entry.integral_phrase:
                 print(prefix + String(entry.phrase) + " for Float64")
                 comptime if entry.boolean_phrase:

@@ -70,21 +70,30 @@ def explain(mode, source):
 
 
 class TrialRecipes(unittest.TestCase):
-    def test_drop_helpers_expand_to_the_reference_body(self):
-        trial = TRIALS / "drop-take.mojj"
+    def helper_lines(self, filename, alias, word):
+        trial = TRIALS / filename
         lines = []
         for statement in compiled.expanded(trial, lambda _: True):
             lines.append("  " + statement.line)
-            if statement.name == "dropByTake":
+            if statement.name == alias:
                 break
-        self.assertEqual(statement.name, "dropByTake")
-        lines[-1] = lines[-1].replace("dropByTake", "drop")
+        self.assertEqual(statement.name, alias)
+        lines[-1] = lines[-1].replace(alias, word)
         ledger = TRIALS / "phrase-ledger" / "outputs" / "reference-bodies.json"
         rows = json.loads(ledger.read_text())["definitions"]
-        self.assertEqual(statement.source, next(row["phrase"] for row in rows if row["word"] == "drop"))
+        self.assertEqual(statement.source, next(row["phrase"] for row in rows if row["word"] == word))
+        return "\n".join(lines) + "\n"
+
+    def test_minimum_helpers_expand_to_the_reference_body(self):
+        body = self.helper_lines("pair-min.mojj", "minimumByPairs", "numpy.minimum")
+        for phrase in ("x numpy.minimum y", "x numpy.maximum y"):
+            self.assertIn(body, explain("--body", phrase))
+
+    def test_drop_helpers_expand_to_the_reference_body(self):
+        body = self.helper_lines("drop-take.mojj", "dropByTake", "drop")
         for phrase in ("x drop y", "x }. y", "behead", "curtail"):
             explanation = explain("--body", phrase)
-            self.assertIn("  Convert the counts to an integer list first.\n" + "\n".join(lines) + "\n", explanation)
+            self.assertIn("  Convert the counts to an integer list first.\n" + body, explanation)
 
     def test_written_calls_cover_registry(self):
         binary = compiled.trial_classifier()

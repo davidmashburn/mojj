@@ -40,17 +40,17 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 67 definitions, 54 for one argument and 13 for two. Expand each
+contains 68 definitions, 54 for one argument and 14 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once. That leaves **28 operations, 3 modifier forms and 12 typed literals**.
+once. That leaves **27 operations, 3 modifier forms and 12 typed literals**.
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 67.
+evaluation. Those two spellings add nothing to the 68.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
-| Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `minimum`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
+| Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
 | NumPy reductions and integration | `all`, `min`, `nanmin`, `var`, `trapezoid` |
 | SciPy vocabulary | `scipy.special.log_expit` |
 
@@ -67,6 +67,12 @@ from the front of a five-item list and the last three remain. Drop two
 from the back and the first three remain. The [signed-count definition](../tests/trials/primitive-basis/drop-take.mojj)
 works independently along each selected axis. That also gives us
 `behead` (`1 bind drop`) and `curtail` (`_1 bind drop`).
+
+For another example, [`numpy.minimum`](../tests/trials/primitive-basis/pair-min.mojj)
+lines up the two arrays and takes the `numpy.min` of each pair. Negating
+both inputs and the result gives `numpy.maximum`. The named minimum
+still uses native code when the right input contains a signaling NaN
+to preserve floating-point exception flags.
 
 ## How much can we build from less-than?
 
@@ -109,7 +115,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 43 dependencies describe this set of definitions. Asking how few
+The 42 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

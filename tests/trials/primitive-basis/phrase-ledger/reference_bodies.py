@@ -158,6 +158,9 @@ def markdown(data):
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",
         "For `drop`, the name applies cell ranks and converts the counts to an Int64 list. "
         "The [trial](../../drop-take.mojj) names the repeated parts of its phrase.", "",
+        "For `numpy.minimum`, the [pair reduction](../../pair-min.mojj) preserves result bits. "
+        "A signaling NaN anywhere on the right selects native minimum to preserve "
+        "exception flags. This fallback is outside the phrase count.", "",
         "Each name still supplies its public ranks, domain checks, description and "
         "diagnostics. Optimized calls can use native code. The [inline substitution "
         "counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. "
