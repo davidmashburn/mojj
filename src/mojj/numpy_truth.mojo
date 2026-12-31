@@ -15,6 +15,13 @@ struct _Truth:
     comptime COUNT = 2
 
 
+@no_inline
+def _zero_bits(bits: UInt64) -> Bool:
+    # Keep the scalar test in integer registers. The optimizer can turn
+    # a floating input's masked comparison into fcmp, which signals on sNaN.
+    return (bits & 0x7fffffffffffffff) == 0
+
+
 @always_inline
 def _float_truth(value: Float64) -> Bool:
     # Both signs of zero are false. NaNs, including signaling NaNs, are true.
@@ -141,6 +148,10 @@ def _validate_truth_input(y: Noun) raises:
 def _truth[kind: Int](y: Noun, axis: Optional[Int], keepdims: Bool) raises -> Noun:
     _validate_truth_input(y)
     if y.is_float64():
+        if y.is_scalar():
+            if axis:
+                _ = _axis(1, axis.value())
+            return _scalar[kind](Int(not _zero_bits(bitcast[DType.uint64](y.float_value))))
         return _reduce[kind, Float64, _float_truth](y, y.float_value, y.float_values, axis, keepdims)
     if y.is_int():
         return _reduce[kind, Int, _int_truth](y, y.int_value, y.int_values, axis, keepdims)

@@ -8,8 +8,8 @@ from ._recipes import _recipe_index, _recipe_predicate
 from ._scientific_names import scientific_name
 from ._syntax import Kind, Syntax
 from .nouns import Noun
-from .numpy_predicates import _bool_not, _int_not, _negative, _Predicate, _test, _validate_predicate_input, _zero_bits
-from .numpy_truth import _bool_truth, _constant_truth, _lane, _reduce, _scalar, _Truth
+from .numpy_predicates import _bool_not, _int_not, _negative, _Predicate, _test, _validate_predicate_input
+from .numpy_truth import _bool_truth, _constant_truth, _lane, _reduce, _scalar, _Truth, _zero_bits
 
 
 def _composed_truth_kind(ast: Syntax, index: Int) -> Optional[Int]:

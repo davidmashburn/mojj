@@ -6,7 +6,7 @@ from std.sys import size_of
 
 from ._numpy_layout import _numpy_shape_size, _validate_bool, _validate_float64, _validate_int64
 from .nouns import Noun, VECTOR_RANK
-from .numpy_truth import _float_truth, _int_truth
+from .numpy_truth import _float_truth, _int_truth, _zero_bits
 
 
 struct _Predicate:
@@ -38,13 +38,6 @@ def _test[kind: Int](value: Float64) -> Bool:
         return not _float_truth(value)
     else:
         return bitcast[DType.int64](value) < 0
-
-
-@no_inline
-def _zero_bits(bits: UInt64) -> Bool:
-    # Keep the scalar test in integer registers. The optimizer can turn
-    # a floating input's masked comparison into fcmp, which signals on sNaN.
-    return (bits & 0x7fffffffffffffff) == 0
 
 
 @always_inline
