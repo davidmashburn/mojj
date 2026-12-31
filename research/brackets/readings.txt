@@ -1,0 +1,45 @@
+147 tracked .mojj files, 8566 physical lines
+[ 0 files, 0 lines, 0 lines without leading #
+] 0 files, 0 lines, 0 lines without leading #
+;[ 0 files, 0 lines, 0 lines without leading #
+, 8 files, 14 lines, 1 lines without leading #
+[1, 2, 3] 9 => [1, 2, 9]
+[1,2,3]9 => [1, 2, 9]
+[ 1 , 2 , 3 ] 9 => [1, 2, 9]
+[1, 2, 3] => Mojj syntax at byte 0: incomplete or unsupported J phrase
+[1 2 3] 9 => 9
+left 1 append 2 append 3 right 9 => [1, 2, 9]
+[1,2,3] , 9 => [1, 2, 9]
+[1, 2, 3] plus 9 => [1, 2, 9]
+[square, double] => verb
+[sin, cos] => verb
+[sin, cos] 0 => [0.8414709848078965]
+([sin, cos]) 0 => evaluation error BindLeftNoun dyad is unsupported: the bound noun consumes the left slot
+[square, double] 3 => [36]
+([square, double]) 3 => Mojj syntax at byte 10: 'double' takes one argument
+[[1, 2], [3, 4]] => verb
+[[1, 2], [3, 4]] 9 => [1, 3, 9]
+[7] => Mojj syntax at byte 0: incomplete or unsupported J phrase
+[7] 9 => 9
+[] => verb
+[] 9 => 9
+2 [ 9 => 2
+2 ] 9 => 9
+([: square double) 3 => 36
+1,2,3 => [1, 2, 3]
+, 2 2 reshape 1 2 3 4 => [1, 2, 3, 4]
+1 2 ,. 3 4 => shape [2, 2] [1, 3, 2, 4]
+1 2 ,: 3 4 => shape [2, 2] [1, 2, 3, 4]
+list[1,2] 9 => 7
+list [1,2] 9 => 7
+;[1,2] => Mojj syntax at byte 0: unsupported token
+;[square,double] 3 => Mojj syntax at byte 0: unsupported token
+;[[1,2],[3,4]] => Mojj syntax at byte 0: unsupported token
+;[] => Mojj syntax at byte 0: unsupported token
+;[7] => Mojj syntax at byte 0: unsupported token
+0 reshape (iota 0) => []
+1 reshape 7 => [7]
+3 reshape 1 2 3 => [1, 2, 3]
+2 2 reshape 1 2 3 4 => shape [2, 2] [1, 2, 3, 4]
+2 1 reshape _3 4 => shape [2, 1] [-3, 4]
+2 0 reshape (iota 0) => shape [2, 0] []
