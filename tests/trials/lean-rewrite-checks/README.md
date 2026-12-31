@@ -642,6 +642,11 @@ from signed counts and leave the S/K encoding and reduction unverified.
 Run `lean TruthReductions.lean` here. For any total test on the input
 atoms, the early-exit definitions of any and all agree with negating
 the opposite reduction on a negated lane, even when the lane is empty.
+The same model proves that applying the test to a flattened lane and
+inserting `and` gives the early-exit `all` result. Empty insertion gives
+true. A singleton returns its test result, and longer lists fold from
+the right, starting with the last bit. Negating this construction on
+the negated lane gives `any`.
 Summing the double negation widens each Bool to Int64 and yields the
 exact count when the lane has fewer than 2⁶³ atoms.
 

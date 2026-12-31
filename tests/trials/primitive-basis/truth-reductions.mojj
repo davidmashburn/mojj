@@ -1,3 +1,4 @@
+allByInsert is (and insert) of (unequal bind 0) of ravel
 anyTrue is numpy.logical_not of numpy.all of numpy.logical_not
 allTrue is numpy.logical_not of numpy.any of numpy.logical_not
 countTrue is numpy.sum of numpy.logical_not of numpy.logical_not
@@ -7,6 +8,7 @@ countRow is numpy.sum axis _1 of numpy.logical_not of numpy.logical_not
 specials is 0.0 1.0 _1.0 numpy.divide 0.0
 
 source is specials
+allByInsert source
 anyTrue source
 numpy.any source
 allTrue source
@@ -17,9 +19,30 @@ countTrue source
 numpy.count_nonzero source
 
 source is _0.0 0.0
+allByInsert source
 anyTrue source
 numpy.any source
 allTrue source
+numpy.all source
+
+source is 2 0 3 reshape 0.0
+allByInsert source
+numpy.all source
+
+source is 1
+allByInsert source
+numpy.all source
+
+source is 1 reshape _0.0
+allByInsert source
+numpy.all source
+
+source is 2 2 reshape _9223372036854775808 _1 1 9223372036854775807
+allByInsert source
+numpy.all source
+
+source is 2 3 reshape 0 0 0 1 0 1
+allByInsert source
 numpy.all source
 
 source is _9223372036854775808 0 3

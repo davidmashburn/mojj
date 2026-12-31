@@ -129,6 +129,70 @@ theorem empty_truth_reductions (truth : α → Bool) :
       (cumulativeInt64Sum []).getLast? = none := by
   exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
+/-!
+The finite list below is the lane already produced by `ravel`, in its original
+order. `truth` remains the arbitrary total Boolean test from the existing file;
+its identification with `(unequal bind 0)` is a separate implementation boundary.
+
+The insertion model keeps empty, singleton, and longer inputs distinct. It
+starts a nonempty reduction with its final element, as `Insert.monad` does.
+No associativity or reordering is used to describe the longer-input fold.
+-/
+
+def andInsert : List Bool → Bool
+  | [] => true
+  | [b] => b
+  | b :: c :: bs => b && andInsert (c :: bs)
+
+/-- Exact ordered right fold: the final input supplies the initial value. -/
+theorem andInsert_ordered_right_fold (before : List Bool) (last : Bool) :
+    andInsert (before ++ [last]) = before.foldr (· && ·) last := by
+  induction before with
+  | nil => rfl
+  | cons b bs ih =>
+    cases bs with
+    | nil => rfl
+    | cons c cs =>
+      simpa only [List.cons_append, andInsert, List.foldr_cons] using
+        congrArg (fun tail => b && tail) ih
+
+/-- Lane model of `(and insert) of (unequal bind 0) of ravel`. -/
+def allByInsert (truth : α → Bool) (raveled : List α) : Bool :=
+  andInsert (raveled.map truth)
+
+theorem allByInsert_longer (truth : α → Bool) (x y : α) (xs : List α) :
+    allByInsert truth (x :: y :: xs) =
+      (truth x && allByInsert truth (y :: xs)) := rfl
+
+theorem allByInsert_ordered_right_fold (truth : α → Bool)
+    (before : List α) (last : α) :
+    allByInsert truth (before ++ [last]) =
+      (before.map truth).foldr (· && ·) (truth last) := by
+  simpa only [allByInsert, List.map_append, List.map_cons, List.map_nil] using
+    andInsert_ordered_right_fold (before.map truth) (truth last)
+
+/-- The constructive phrase agrees with the primitive lane's result. -/
+theorem allByInsert_eq_allEarly (truth : α → Bool) (xs : List α) :
+    allByInsert truth xs = allEarly truth xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    cases xs with
+    | nil =>
+      cases h : truth x <;> simp [allByInsert, andInsert, allEarly, h]
+    | cons y ys =>
+      rw [allByInsert_longer, ih]
+      cases h : truth x <;> simp [allEarly, h]
+
+/-- Derived `any`: logical not after all of the negated input lane. -/
+def anyByNotAllNot (truth : α → Bool) (raveled : List α) : Bool :=
+  !(allByInsert id (raveled.map (logicalNot truth)))
+
+theorem anyByNotAllNot_eq_anyEarly (truth : α → Bool) (xs : List α) :
+    anyByNotAllNot truth xs = anyEarly truth xs := by
+  rw [anyByNotAllNot, allByInsert_eq_allEarly]
+  exact (any_as_not_all_not truth xs).symm
+
 end TruthReductions
 
 #print axioms TruthReductions.any_as_not_all_not
@@ -140,3 +204,9 @@ end TruthReductions
 #print axioms TruthReductions.foldl_add_eq_acc_add_sum
 #print axioms TruthReductions.last_cumulativeInt64Sum
 #print axioms TruthReductions.empty_truth_reductions
+
+#print axioms TruthReductions.andInsert_ordered_right_fold
+#print axioms TruthReductions.allByInsert_longer
+#print axioms TruthReductions.allByInsert_ordered_right_fold
+#print axioms TruthReductions.allByInsert_eq_allEarly
+#print axioms TruthReductions.anyByNotAllNot_eq_anyEarly

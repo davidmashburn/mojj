@@ -219,7 +219,9 @@ whole Float64 sum needs a different construction.
 
 [truth-reductions.mojj](truth-reductions.mojj) compares Boolean negation
 and sum with `numpy.any`, `numpy.all` and `numpy.count_nonzero`. The trial
-includes signed axes, empty lanes, signed zero, NaNs and infinities.
+also flattens the input, compares each atom with zero and reduces with
+`and`. Empty insertion already returns Boolean true. Cases include
+signed axes, empty lanes, signed zero, NaNs and infinities.
 [Lean](../lean-rewrite-checks/TruthReductions.lean) checks the lane
 identities. [Mojo](../../test_recipes.mojo) checks the actual noun
 metadata, errors and optimized execution against the written phrases.
