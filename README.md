@@ -101,6 +101,10 @@ including the 14 repetition fixtures.
 
 ## Ideas
 
+- [Symbolic computing in point-free Poem](ideas/symbolic-phrases.md) explores
+  mathematical output, array index maps and why an indefinite integral needs
+  a family of answers.
+
 - [Scientific fusion and z-score policy](ideas/scientific-fusion.md) collects open decisions and the evidence that would settle them.
 
 - [Modules for Mojj vocabularies](ideas/modules.md) explores local names for scientific verbs and when user-defined modules would help.
