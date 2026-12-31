@@ -43,7 +43,7 @@ as `D[t1 -> D[t2 -> t2^2](t1)](x)`. Its expanded result is 2.
    ```
 
 2. **Keep source with the semantic view.** For a directly written adverb,
-   the existing trace sufficed in nine cases. Select the shortest
+   the existing trace sufficed in eleven cases. Select the shortest
    derived-verb span ending at the token's end, trim the adverb and
    reparse the operand. Its structure matched the captured operand each
    time. In `square of sin derivative`, two groups end at byte 24.
@@ -75,6 +75,23 @@ as `D[t1 -> D[t2 -> t2^2](t1)](x)`. Its expanded result is 2.
    bytes. The trial rejects oversized fragments after constructing them.
    A streaming writer should check before allocating the next fragment.
 
+## When a constant still evaluates its argument
+
+`constant(value, argument)` means evaluate the argument, then return the
+value. A bare input needs no extra notation. Both `2:` and `2: of identity`
+display as `2`. At x = 0.5, native Mojj gives the following results.
+
+| Phrase | Authored view | Native result |
+| --- | --- | --- |
+| `2: of square derivative` | `constant(2, D[t1 -> t1^2](x))` | 2 |
+| `2: of (square of 3037000500:)` | `constant(2, 3037000500^2)` | Integer overflow in square |
+| `2: of (sin of 600000000:)` | `constant(2, sin(600000000))` | Argument exceeds the supported trigonometric range |
+
+The generated first row is `constant(2, (2 * x))`. The notation shows what
+gets evaluated without trying to predict runtime errors. Likewise,
+`(1 plus 0) bind circle` computes sine natively, but the display requires
+a literal selector and reports that limit.
+
 ## Replay
 
 From the research worktree, with the two local Git repositories and the
@@ -88,12 +105,13 @@ python3 research/notation/trial.py ../mojj ../moxi
 and reads the Moxi model at `f8d02152c1ddbbdcd1db13a82557d3bc9e54b43f`,
 matching the [first display experiment](../symbolic/README.md). It builds
 [the probe](probe.mojo) in a temporary directory and compares traced and
-plain parser records. Expected totals are 18 pairs, 9 direct operand
-reparses and 24 distinct generated documents that Moxi parses without
+plain parser records. Expected totals are 24 pairs, 11 direct operand
+reparses and 30 distinct documents that Moxi parses without
 error nodes and serializes byte for byte. The pinned compiler warned
 about unreachable code in `strings.mojo` lines 880 and 883.
 
 The Python renderer handles these fixtures only. The native checks cover
-the three derivatives and three simple array forks, not the nested
-assembly's runtime shape. No session rebinding, CLI integration, visual
+the three sine and square derivatives, the constant and selector examples
+and three simple array forks. The nested assembly's runtime shape remains
+unchecked. No session rebinding, production CLI integration, visual
 layout, editing, symbolic simplification or production changes were tested.

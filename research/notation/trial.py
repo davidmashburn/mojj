@@ -134,10 +134,11 @@ class Expr:
     ascii: str
     moxi: str
     power: bool = False
+    bare_input: bool = False
 
 
-def atom(text):
-    return Expr(text, text)
+def atom(text, *, bare_input=False):
+    return Expr(text, text, bare_input=bare_input)
 
 
 def group(text):
@@ -173,7 +174,7 @@ def render(tree, preserve, budget=256, byte_limit=4096):
         if n.kind == "DERIVATIVE":
             if not preserve:
                 return visit(n.a, x, depth)
-            var = atom("t" + str(depth + 1))
+            var = atom("t" + str(depth + 1), bare_input=True)
             body = visit(tree.operands[i], var, depth + 1)
             return Expr(f"D[{var.ascii} -> {body.ascii}]({x.ascii})",
                         f'row(D, group("[", "]", row({var.moxi}, →, {body.moxi})), {group(x.moxi)})')
@@ -191,21 +192,27 @@ def render(tree, preserve, budget=256, byte_limit=4096):
                 return Expr(f"({n.value})", group(str(n.value)))
             return atom(str(n.value))
         if n.kind == "CONSTANT":
-            return visit(n.a, x, depth)
+            value = visit(n.a, x, depth)
+            # Composition evaluates its argument even when the outer verb
+            # ignores it. Only a bare input can disappear without hiding work.
+            return value if x.bare_input else binary("constant", value, x)
         if n.kind == "COMPOSE":
             return visit(n.a, visit(n.b, x, depth), depth)
         if n.kind == "FORK":
             return binary(OPS[tree.nodes[n.b].kind], visit(n.a, x, depth), visit(n.c, x, depth))
         if n.kind == "BIND_LEFT":
             if tree.nodes[n.b].kind == "CIRCLE":
-                name = {1: "sin", 2: "cos"}[tree.nodes[n.a].value]
+                selector = tree.nodes[n.a]
+                if selector.kind != "LITERAL":
+                    raise ValueError(f"circle display requires a literal selector at byte {selector.pos}")
+                name = {1: "sin", 2: "cos"}[selector.value]
                 return Expr(f"{name}({x.ascii})", f'fn("{name}", {x.moxi})')
             return binary(OPS[tree.nodes[n.b].kind], visit(n.a, x, depth), x)
         if n.kind == "BIND_RIGHT":
             return binary(OPS[tree.nodes[n.a].kind], x, visit(n.b, x, depth))
         raise ValueError(f"unsupported {n.kind} at byte {n.pos}")
 
-    return visit(tree.root, atom("x"))
+    return visit(tree.root, atom("x", bare_input=True))
 
 
 SLOPE = "modifier slope u is u derivative\n(square slope) minus (sin slope)"
@@ -218,6 +225,12 @@ CASES = {
     "square derivative derivative": ("D[t1 -> D[t2 -> t2^2](t1)](x)", "2"),
     "increment derivative": ("D[t1 -> (t1 + 1)](x)", "1"),
     "decrement derivative": ("D[t1 -> (t1 - 1)](x)", "1"),
+    "2:": ("2",) * 2,
+    "2: of identity": ("2",) * 2,
+    "2: derivative": ("D[t1 -> 2](x)", "0"),
+    "2: of square derivative": ("constant(2, D[t1 -> t1^2](x))", "constant(2, (2 * x))"),
+    "2: of (square of 3037000500:)": ("constant(2, 3037000500^2)",) * 2,
+    "2: of (sin of 600000000:)": ("constant(2, sin(600000000))",) * 2,
     SLOPE: ("(D[t1 -> t1^2](x) - D[t1 -> sin(t1)](x))", "((2 * x) - cos(x))"),
     "(square of (plus bind 1)) minus square": ("((x + 1)^2 - x^2)",) * 2,
     "square of square": ("(x^2)^2",) * 2,
@@ -235,7 +248,8 @@ CASES = {
 def check(probe, kinds):
     repeated = "modifier twice u is u plus u\nsquare" + " twice" * 12
     composition = " of ".join(["(identity plus identity)"] * 10)
-    *trees, shared, composed, bad = read(probe, kinds, [*CASES, repeated, composition, "tyop"])
+    *trees, shared, composed, bad, computed = read(
+        probe, kinds, [*CASES, repeated, composition, "tyop", "(1 plus 0) bind circle"])
     docs = set()
     reparses = []
     for tree in trees:
@@ -262,6 +276,13 @@ def check(probe, kinds):
     assert len({slope.nodes[i].pos for i in slope.operands}) == 1
     assert len(set(slope.operands.values())) == 2
     assert "byte 0" in bad.error, bad.error
+    assert not computed.error, computed.error
+    try:
+        render(computed, True)
+    except ValueError as error:
+        assert "requires a literal selector" in str(error)
+    else:
+        raise AssertionError("displayed a computed selector as a literal")
     assert not shared.error, shared.error
     try:
         render(shared, True, byte_limit=1_000_000)
@@ -283,7 +304,7 @@ def check(probe, kinds):
     subprocess.run([probe], check=True)
     lines = subprocess.check_output([probe, *("moxi:" + doc for doc in sorted(docs))], text=True)
     assert lines.splitlines() == ["ok"] * len(docs)
-    assert (len(trees), len(reparses), len(docs)) == (18, 9, 24)
+    assert (len(trees), len(reparses), len(docs)) == (24, 11, 30)
     print(len(trees), "pairs,", len(reparses), "direct operand reparses,", len(docs), "Moxi round trips")
 
 

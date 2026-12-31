@@ -2,7 +2,7 @@
 import mojj as jj
 from std.math import cos, sin
 from std.sys import argv
-from std.testing import assert_equal, assert_true
+from std.testing import assert_equal, assert_raises, assert_true
 from mojj._syntax import GroupKind, Kind, NumberKind, Part, parse
 from model import MathKind, parse_math
 
@@ -16,6 +16,16 @@ def witnesses() raises:
     assert_true(abs(outer - 2 * sin(x)) < 1e-12)
     assert_true(abs(inner - cos(x) * cos(x)) < 1e-12)
     print("chain, outer, inner at 0.5", chain, outer, inner)
+    assert_equal(jj.Expr["2:"].apply(x), Float64(2))
+    assert_equal(jj.Expr["2: of identity"].apply(x), Float64(2))
+    assert_equal(jj.Expr["2: derivative"].apply(x), Float64(0))
+    assert_equal(jj.Expr["2: of square derivative"].apply(x), Float64(2))
+    with assert_raises(contains="Int overflow in square"):
+        _ = jj.Expr["2: of (square of 3037000500:)"].apply(x)
+    with assert_raises(contains="circle trigonometric argument exceeds"):
+        _ = jj.Expr["2: of (sin of 600000000:)"].apply(x)
+    assert_true(abs(jj.Expr["(1 plus 0) bind circle"].apply(x) - sin(x)) < 1e-12)
+    print("constant applications checked, including integer overflow and circle range")
     var v = jj.jj([2.0, 3.0, 4.0])
     var flat = jj.Expr["identity append square"].monad(v)
     var cols = jj.Expr["identity stitch square"].monad(v)
