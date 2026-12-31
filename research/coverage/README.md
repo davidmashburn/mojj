@@ -6,6 +6,9 @@ how arguments flow through them exposed structure in **315 of 439**.
 Of those, 271 actually nest calls. These are counts of displayable
 structures. They say nothing about how often users find them helpful.
 The [text replay](REPLAY.md) checks grouping and runs seven examples.
+[Showing where rank applies](rank/README.md) adds 38 diagrams with multiple calls
+for a total of 353. [Try the combined inspector](COMBINED.md) on an
+example or supply a verb of your own.
 
 ```text
 (0 bind gather) of (1 bind take)   «gather»({0}, «take»({1}, X))

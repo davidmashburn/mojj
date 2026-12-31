@@ -47,7 +47,9 @@ matching token ends in this probe. The printer stops at `DROP`, the node
 for `behead`. The fourth command spells out the fork and yields
 `«sum»(«abs»(«minus»(«behead»(X), «curtail»(X))))`. Saving the token spans
 of the modifier body would address this gap. Raising display limits alone
-would leave it in place.
+would leave it in place. A [separate trial](spans/README.md)
+recovers the three modifier examples and five definitions in Adam.
+Try [`--trial`](COMBINED.md) to see them here along with ranked verbs.
 
 ## What was checked
 
