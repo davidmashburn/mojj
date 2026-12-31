@@ -375,6 +375,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  Int64 indices on the right select atoms from the flattened left argument.")
             elif target == Kind.SCIENTIFIC_DYAD:
                 print("  Two Float64 arguments with compatible trailing dimensions.")
+                comptime if entry.word == "numpy.minimum":
+                    print("  A signaling NaN on the right keeps the written pair reduction.")
             elif target == Kind.NUMPY_TRAPEZOID:
                 print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:

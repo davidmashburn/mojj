@@ -239,8 +239,8 @@ direct calls to libm `ceil` and `trunc`. It also checks `sign` and
 `numpy.sign` against their native implementations, including signaling
 NaNs. The [pairwise probe](predicate-status/minimum.mojo)
 compares both named extrema with their native calls. It also checks the
-raw minimum phrase's result bits, and its flags when the right argument
-contains no signaling NaN. All three probes run with default
+raw minimum phrase's result bits and compares its flags with and without
+optimization, including when a right signaling NaN may be skipped. All three probes run with default
 contraction and with contraction disabled. They start with clear flags
 and repeat with invalid and inexact already raised.
 

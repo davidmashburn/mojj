@@ -221,7 +221,10 @@ the result bits once the operands are aligned. A pair reduction can stop
 at a quiet NaN on the left before inspecting a signaling NaN on the right.
 On the tested machine, native minimum raises invalid for that pair. The
 named reference uses native minimum whenever the right argument contains
-a signaling NaN. The [runtime probe](../tests/trials/primitive-basis/predicate-status/minimum.mojo)
+a signaling NaN. In the other direction, the compiler recognizes
+`minimumByPairs` and calls native minimum only when the right argument
+has no signaling NaN. An explicit axis inside `pairMin` also keeps the
+written operations. The [runtime probe](../tests/trials/primitive-basis/predicate-status/minimum.mojo)
 checks result bits and exception flags separately.
 
 ## Checked implementations of point-free phrases
@@ -631,7 +634,7 @@ For example, both item selections start with `0 bind gather`. The sign
 of the count bound to `take` determines which end to read. A
 match still requires the operator tree, argument roles, leaf names and
 the types and values of bound literals to agree. Spacing and redundant
-parentheses do not matter. The integer magnitude rule checks both entries
+parentheses do not matter. The lookup form of integer magnitude checks both entries
 of the table `1 _1`, in order. Changing either sign, using a Float64
 entry, or appending even an unused third value keeps the written form.
 
@@ -704,6 +707,7 @@ Run it with
 | `numpy.negative of scipy.special.log_expit of numpy.negative` | `scipy.special.softplus` | Float64 |
 | `numpy.copysign bind 1.0` | `numpy.absolute` | Float64 only |
 | `right numpy.multiply ((gather bind 1 _1) of (less bind 0))` | `numpy.absolute` | Int64 only. Bool would widen and Float64 would fail. |
+| `right numpy.multiply sign` | `numpy.absolute` | Int64 only. Bool would widen and Float64 multiplication can retain negative zero. |
 | `numpy.multiply reflex` | `numpy.square` | Int64 or Float64. Bool keeps logical AND. |
 | `times bind 0.017453292519943295` | `numpy.deg2rad` | Float64 |
 | `times bind 57.29577951308232` | `numpy.rad2deg` | Float64 |

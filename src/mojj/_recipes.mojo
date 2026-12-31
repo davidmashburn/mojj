@@ -201,6 +201,8 @@ comptime _RECIPES = List[_Recipe]([
     _EQUAL.recipe(),
     _ABSOLUTE.recipe(),
     _Recipe(Kind.MONAD, _ABSOLUTE.word, "right numpy.multiply ((gather bind 1 _1) of (less bind 0))", int64_only=True),
+    _Recipe(Kind.MONAD, _ABSOLUTE.word, _ABSOLUTE.integral_phrase.value(), int64_only=True),
+    _MINIMUM.recipe(),
 ])
 
 
@@ -367,6 +369,10 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     if expected.kind in (
         Kind.NUMPY_VAR, Kind.NUMPY_SUM, Kind.NUMPY_CUMSUM, Kind.SCIENTIFIC_REDUCTION, Kind.NUMPY_MIN, Kind.NUMPY_MAX,
     ):
+        # Only a reduction exposed by the pattern may forward an axis.
+        # A min inside the rank-zero pair operation must use the whole pair.
+        if actual.a and _recipe_reduction(pattern, pattern.root) < 0:
+            return False
         return ast.name_at(actual.position) == pattern.name_at(expected.position)
     # Other leaves are named and unmodified. Scientific words
     # share a kind, so compare their complete spellings as well.

@@ -414,6 +414,7 @@ class ExplainTest(unittest.TestCase):
         for phrase, domain in [
             (floating, "One Float64 argument. The phrase keeps its own errors on other inputs."),
             (integer, "One Int64 argument. The smallest integer wraps to itself."),
+            ("right numpy.multiply sign", "One Int64 argument. The smallest integer wraps to itself."),
         ]:
             message = f"numpy.absolute can evaluate\n  {phrase}\n  {domain}\n  No input was evaluated.\n"
             expected += message
@@ -472,6 +473,23 @@ class ExplainTest(unittest.TestCase):
                 text=True, capture_output=True, check=True, timeout=60,
             )
             self.assertEqual(result.stdout, expected, source)
+
+    def test_recipe_lookup_for_pair_minimum(self):
+        phrase = ("(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) "
+                  "((numpy.copysign numpy.copysign left) reflex)")
+        expected = (
+            f"numpy.minimum can evaluate\n  {phrase}\n"
+            "  Two Float64 arguments with compatible trailing dimensions.\n"
+            "  A signaling NaN on the right keeps the written pair reduction.\n"
+            "  No input was evaluated.\n"
+        )
+        for source in ("numpy.minimum", phrase, f"x ({phrase}) y", "x numpy.minimum y"):
+            result = subprocess.run([CLI, "explain", "--recipe", source],
+                                    text=True, capture_output=True, check=True, timeout=60)
+            self.assertEqual(result.stdout, expected, source)
+        for changed in (phrase.replace("numpy.min", "numpy.min axis 1"),
+                        phrase.replace("rank 0", "rank 1"), phrase.replace("left", "right", 1)):
+            self.assertIn("No checked phrases", self.recipes(f"x ({changed}) y"))
 
     def test_recipe_lookup_for_broadcast_maximum(self):
         phrase = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"

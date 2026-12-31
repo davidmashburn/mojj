@@ -43,6 +43,13 @@ def check[word: StringLiteral, optimize: Bool](x: jj.Noun, y: jj.Noun, raised: I
     # Both names must always keep the native flags, including for that pair.
     if word != PAIRS or not _has_signaling_nan(y):
         assert_equal(phrase_after, native_after, context)
+    comptime if word == PAIRS and optimize:
+        var written_before = external_call["prepare_flags", Int32](raised)
+        var written = jj.Expr[PAIRS, optimize=False].dyad(x, y)
+        retain(written)
+        var written_after = external_call["read_flags", Int32]()
+        assert_equal(phrase_before, written_before, context)
+        assert_equal(phrase_after, written_after, context)
     assert_true(actual.is_float64(), context)
     assert_equal(actual.dims(), expected.dims(), context)
     assert_equal(actual.length(), expected.length(), context)

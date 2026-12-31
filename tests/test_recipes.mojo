@@ -18,6 +18,7 @@ from test_reference_expr import compare, compare_session, compare_session_error,
 from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
+comptime PAIR_MINIMUM = "(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)"
 comptime MAXIMUM = "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))"
 comptime COPY_ITEMS = "((plus insert of ((plus insert prefix) (less_equal table) (iota of (plus insert)))) of left) gather right"
 comptime INTEGER_SUM = "(numpy.add insert) of (append bind 0) of ((plus bind 0) of ravel)"
@@ -35,6 +36,7 @@ comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
 comptime SOFTPLUS = "numpy.negative of scipy.special.log_expit of numpy.negative"
 comptime FLOAT_MAGNITUDE = "numpy.copysign bind 1.0"
+comptime SIGN_MAGNITUDE = "right numpy.multiply sign"
 comptime INT_MAGNITUDE = "right numpy.multiply ((gather bind 1 _1) of (less bind 0))"
 comptime SIGN_BIT = "(less bind 0.0) of (1.0 bind numpy.copysign)"
 
@@ -320,6 +322,7 @@ def check_magnitude_contract[phrase: StringLiteral](data: jj.Noun) raises:
 def check_magnitude_recipes(data: jj.Noun) raises:
     check_magnitude_contract[FLOAT_MAGNITUDE](data)
     check_magnitude_contract[INT_MAGNITUDE](data)
+    check_magnitude_contract[SIGN_MAGNITUDE](data)
     for other in [
         "numpy.copysign bind _1.0", "numpy.copysign bind 1", "1.0 bind numpy.copysign",
         "numpy.copysign bind 1.0 1.0",
@@ -330,6 +333,8 @@ def check_magnitude_recipes(data: jj.Noun) raises:
         "right numpy.multiply ((gather bind 1) of (less bind 0))",
         "right numpy.multiply ((gather bind 1 _1) of (less bind 1))",
         "right times ((gather bind 1 _1) of (less bind 0))",
+        "right times sign", "right numpy.multiply numpy.sign",
+        "left numpy.multiply sign",
     ]:
         var ast = parse(String(other))
         assert_equal(ast.error, "")
@@ -339,27 +344,35 @@ def check_magnitude_recipes(data: jj.Noun) raises:
     for y in [ints.copy(), ints.with_shape([2, 3]), jj.Noun(List[Int]()).with_shape([2, 0]),
               jj.Noun(-3).with_shape(List[Int](length=65, fill=1))]:
         check_magnitude[INT_MAGNITUDE](y)
+        check_magnitude[SIGN_MAGNITUDE](y)
         compare_error[FLOAT_MAGNITUDE, False](y, y)
     for i in range(ints.length()):
         check_magnitude[INT_MAGNITUDE](ints.at(i))
+        check_magnitude[SIGN_MAGNITUDE](ints.at(i))
     for y in [data.copy(), data.with_shape([2, 7]), jj.Noun(List[Float64]()).with_shape([0, 3]),
               jj.Noun(-0.).with_shape(List[Int](length=65, fill=1))]:
         check_magnitude[FLOAT_MAGNITUDE](y)
         compare_error[INT_MAGNITUDE, False](y, y)
+        compare[SIGN_MAGNITUDE](y)
     for i in range(data.length()):
         check_magnitude[FLOAT_MAGNITUDE](data.at(i))
+        compare[SIGN_MAGNITUDE](data.at(i))
     for y in [jj.Noun(False), jj.Noun(List[Bool]([False, True])), jj.Noun(List[Bool]())]:
         compare[INT_MAGNITUDE](y)
+        compare[SIGN_MAGNITUDE](y)
         assert_equal(jj.Expr[INT_MAGNITUDE].monad(y).is_int(), True)
+        assert_equal(jj.Expr[SIGN_MAGNITUDE].monad(y).is_int(), True)
         compare_error[FLOAT_MAGNITUDE, False](y, y)
     # Projection drops foreign storage before the written multiplication.
     var foreign = ints.copy()
     foreign.float_values.append(1.)
     compare[INT_MAGNITUDE](foreign)
+    compare[SIGN_MAGNITUDE](foreign)
     var malformed = data.copy()
     malformed.int_values.append(7)
     compare_error[FLOAT_MAGNITUDE, False](malformed, malformed)
     compare["tally atop (" + INT_MAGNITUDE + ")"](ints)
+    compare["tally atop (" + SIGN_MAGNITUDE + ")"](ints)
     compare["tally atop (" + FLOAT_MAGNITUDE + ")"](data)
 
 
@@ -512,7 +525,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 41
+    comptime assert len(_RECIPES) == 43
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -558,6 +571,7 @@ def check_lookup():
     check_entry[SIGN_BIT, 37]()
     check_entry[FLOAT_MAGNITUDE, 39]()
     check_entry[INT_MAGNITUDE, 40]()
+    check_entry[SIGN_MAGNITUDE, 41]()
     check_call["(less bind 0.0) (1.0 bind numpy.copysign) samples", 37]()
     comptime mask = parse("numpy.sum of (equal bind 0)")
     comptime assert _composed_truth_kind(mask, mask.root).value() == _Truth.COUNT
@@ -932,6 +946,35 @@ def check_insertion() raises:
     assert_equal(_insertion_input(rows, malformed), False)
 
 
+def check_pair_minimum() raises:
+    comptime assert _RECIPES[42].phrase == PAIR_MINIMUM
+    check_dyadic_lookup[PAIR_MINIMUM, 42]()
+    comptime bad_axis = "(numpy.copysign numpy.copysign left) ((numpy.min axis 1 of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)"
+    for other in [
+        bad_axis, "(numpy.copysign numpy.copysign left) ((numpy.min axis 0 of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)",
+        "(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 1) ((numpy.copysign numpy.copysign left) reflex)",
+        "(numpy.copysign numpy.copysign right) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)",
+        "(numpy.copysign numpy.copysign left) ((numpy.max of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1, other)
+
+    var x = jj.Noun(List[Float64]([-1.0, -0.0, 2.0]))
+    var y = jj.Noun(List[Float64]([1.0, 0.0])).with_shape([2, 1])
+    compare_dyad[PAIR_MINIMUM](x, y)
+    compare_dyad[PAIR_MINIMUM](jj.Noun(-0.0), jj.Noun(0.0))
+    compare_dyad[PAIR_MINIMUM](jj.Noun(List[Float64]()), y)
+    compare_dyad["increment of (" + PAIR_MINIMUM + ")"](x, y)
+    compare_error[bad_axis, True](x, y)
+    compare_error[PAIR_MINIMUM, True](x, jj.Noun(List[Float64]([1.0, 2.0])))
+    compare_error[PAIR_MINIMUM, True](jj.Noun(1), x)
+    var short = y.copy()
+    _ = short.float_values.pop()
+    compare_error[PAIR_MINIMUM, True](short, x)
+    compare_error[PAIR_MINIMUM, True](x, short)
+
+
 def check_maximum() raises:
     comptime root = jj.Expr[MAXIMUM].ast.root
     comptime assert _RECIPES[12].phrase == MAXIMUM
@@ -1206,6 +1249,7 @@ def check_copy() raises:
 def main() raises:
     check_copy()
     check_flat_take()
+    check_pair_minimum()
     check_maximum()
     check_insertion()
     check_join_recipes()

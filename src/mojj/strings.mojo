@@ -593,8 +593,8 @@ struct _Verb[
             else:
                 comptime unary = UnaryRegistry.index(scientific_name(String(entry.word)))
                 comptime assert unary >= 0 and entry.target_kind() == Kind.SCIENTIFIC_UNARY
-                # The signed multiplier rejects Float64 operands and
-                # widens Bool. Only Int64 can use the native magnitude here.
+                # Both integer magnitude phrases widen Bool. On Float64 the
+                # table rejects the input and multiplication by sign keeps -0.
                 comptime admits_int = entry.int64_only or entry.wraps_square()
                 if (not entry.int64_only and y.is_float64()) or (admits_int and y.is_int()):
                     try:
@@ -763,10 +763,14 @@ struct _Verb[
                     except:
                         pass
             else:
-                comptime assert target == Kind.SCIENTIFIC_DYAD and entry.word == "numpy.maximum"
+                comptime assert target == Kind.SCIENTIFIC_DYAD
+                comptime assert entry.word == "numpy.maximum" or entry.word == "numpy.minimum"
                 comptime index = dyad_index(scientific_name(String(entry.word)))
                 comptime assert index >= 0
-                if x.is_float64() and y.is_float64():
+                # The written pair reduction can skip a signaling right NaN
+                # after a left NaN. Keep its exception flags in that case.
+                if (x.is_float64() and y.is_float64()
+                        and (entry.word != "numpy.minimum" or not _has_signaling_nan(y))):
                     # The kernel checks both buffers and the broadcast shape.
                     # On failure let the original tree report its own error.
                     try:
