@@ -23,6 +23,10 @@ The [design note](../ideas/symbolic-phrases.md) sets out the original
 questions. The scripts below run in this planning worktree. The pinned
 Mojj CLI has no math view or integration commands.
 
+The [multivariate calculus experiment](multivariate-calculus.md) has its
+own development branch. It uses the same point-free source idea for
+formal functions, derivatives and partial integrals in an opt-in command.
+
 ## What the trials changed
 
 **Start by showing the calls.** In the [primitive-basis census](../research/coverage/README.md)
@@ -363,7 +367,9 @@ computing powers. Recheck cancellation if the origin or constraints change.
 Ask readers to predict which calls return numbers and which share C.
 If useful programs always supply the data immediately, stop at step 2.
 Keep general equation solving, arbitrary products of families, multiple
-variables and disconnected domains outside these trials.
+variables and disconnected domains outside these trials. See the separate
+[partial integral plan](multivariate-calculus.md#why-a-partial-integral-needs-a-function)
+for the role of C when more coordinates are present.
 
 ## 4. Extend the inspector after step 1
 

@@ -8,6 +8,9 @@ proposals and design reasoning only; never merge it into implementation history.
 [Symbolic phrases](plans/symbolic-phrases.md) proposes a math view and
 polynomial integration with explicit constants. [Try your own phrases](research/try-math/README.md)
 in the standalone prototype or [see Moxi draw a family](research/math-layout/bridge/README.md).
+[Multivariate calculus](plans/multivariate-calculus.md) follows a verb
+through partial derivatives, vector fields and integrals with an unknown
+function of the remaining coordinates.
 [Poem assembly](research/poem-assembly.md)
 asks where a list of verbs would help and what existing forks can express.
 
