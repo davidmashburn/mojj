@@ -5,6 +5,11 @@ from mojj.polynomial import CheckedPolynomial
 from deferred import Fraction, MAX_DEGREE, MAX_DEPTH, q, _reduce, mul, evaluate, expect
 
 
+def check_depth(base: List[Int], depth: Int) raises:
+    if depth < 1 or depth > MAX_DEPTH or len(base) > MAX_DEGREE + 1 - depth:
+        raise Error("integration limit")
+
+
 @fieldwise_init
 struct Family(Copyable, Movable):
     var scope: Int
@@ -31,8 +36,7 @@ struct Context:
     def integrate(mut self, f: Family) raises -> Family:
         if f.scope != self.scope:
             raise Error("different construction context")
-        if len(f.slots) >= MAX_DEPTH or len(f.base) + len(f.slots) > MAX_DEGREE:
-            raise Error("integration limit")
+        check_depth(f.base, len(f.slots) + 1)
         if self.serial == Int.MAX:
             raise Error("no free identities")
         self.serial += 1
@@ -48,6 +52,27 @@ struct Member:
 
     def __call__(self, x: Fraction) raises -> Fraction:
         return evaluate(self.base, self.data, x)
+
+
+def _next(base: List[Int], a: Fraction, value: Fraction, mut known: List[Fraction]) raises:
+    known.insert(0, q(0))
+    var offset = evaluate(base, known, a)
+    # Widen the difference before narrowing. -Int.MIN alone would fail.
+    known[0] = _reduce(
+        Int128(value.n) * Int128(offset.d) - Int128(offset.n) * Int128(value.d),
+        Int128(value.d) * Int128(offset.d),
+    )
+
+
+def through(p: CheckedPolynomial, depth: Int, a: Fraction, values: List[Fraction]) raises -> Member:
+    var base = p.coefficients()
+    check_depth(base, depth)
+    if len(values) != depth:
+        raise Error("expected one initial value per integration")
+    var known = List[Fraction]()
+    for i in range(depth - 1, -1, -1):
+        _next(base, a, values[i], known)
+    return Member(base^, known^)
 
 
 @fieldwise_init
@@ -75,20 +100,14 @@ struct Choices(Copyable, Movable):
         var result = self.copy()
         var known = List[Fraction]()
         for i in range(len(values) - 1, -1, -1):
-            known.insert(0, q(0))
-            var offset = evaluate(f.base, known, a)
-            # Widen the difference before narrowing. -Int.MIN alone would fail.
-            var value = _reduce(
-                Int128(values[i].n) * Int128(offset.d) - Int128(offset.n) * Int128(values[i].d),
-                Int128(values[i].d) * Int128(offset.d),
-            )
+            _next(f.base, a, values[i], known)
+            var value = known[0]
             var slot = f.slots[i]
             if slot in self.by_id:
                 var prior = self.by_id[slot]
                 if value.n != prior.n or value.d != prior.d:
                     raise Error("inconsistent initial data")
             result.by_id[slot] = value
-            known[0] = value
         return result^
 
 
@@ -97,17 +116,36 @@ def number(v: Fraction) -> String:
 
 
 def formula(f: Family, choices: Choices) raises -> String:
-    """Materialize ordinary powers only for display. Keep unknown names local."""
     if f.scope != choices.scope:
         raise Error("different construction context")
+    var values = List[Optional[Fraction]]()
+    for slot in f.slots:
+        values.append(Optional[Fraction](choices.by_id[slot]) if slot in choices.by_id else None)
+    return _render(f.base, len(f.slots), values)
+
+
+def formula(m: Member) raises -> String:
+    var values = List[Optional[Fraction]]()
+    for value in m.data:
+        values.append(Optional[Fraction](value))
+    return _render(m.base, len(m.data), values)
+
+
+def unbound(p: CheckedPolynomial, depth: Int) raises -> String:
+    var base = p.coefficients()
+    check_depth(base, depth)
+    return _render(base, depth, List[Optional[Fraction]]())
+
+
+def _render(base: List[Int], depth: Int, values: List[Optional[Fraction]]) raises -> String:
+    """Empty values leave every slot open. Number C labels within this formula."""
     var terms = List[Fraction]()
-    for coefficient in f.base:
+    for coefficient in base:
         terms.append(q(coefficient))
-    for i in range(len(f.slots) - 1, -1, -1):
+    for i in range(depth - 1, -1, -1):
         for k in range(len(terms)):
             terms[k] = mul(terms[k], q(1, k + 1))
-        var slot = f.slots[i]
-        terms.insert(0, choices.by_id[slot] if slot in choices.by_id else q(1))
+        terms.insert(0, values[i].value() if values and values[i] else q(1))
 
     var result = String()
     for k in range(len(terms) - 1, -1, -1):
@@ -119,8 +157,8 @@ def formula(f: Family, choices: Choices) raises -> String:
         elif term.n < 0:
             result += "-"
         var factor = String()
-        if k < len(f.slots) and f.slots[k] not in choices.by_id:
-            factor = "C" if len(f.slots) == 1 else "C" + String(len(f.slots) - k)
+        if k < depth and (not values or not values[k]):
+            factor = "C" if depth == 1 else "C" + String(depth - k)
         if k:
             if factor != "":
                 factor += "*"
@@ -230,4 +268,39 @@ def main() raises:
     var extreme = env.integrate(low)
     var safe = empty.through(extreme, q(1), [q(Int.MIN)])
     expect(safe.member(extreme)(q(0)), 0)
+
+    # A single query needs no construction context or binding dictionary.
+    var v = CheckedPolynomial("identity plus identity")
+    assert_equal(unbound(v, 1), formula(positions, empty))
+    expect(through(v, 1, q(3), [q(11)])(q(5)), 27)
+    var x = CheckedPolynomial("identity")
+    assert_equal(unbound(x, 2), formula(curves, empty))
+    var local_curve = through(x, 2, q(6), [q(42), q(19)])
+    expect(local_curve(q(3)), 15, 2)
+    assert_equal(formula(local_curve), formula(curves, chosen))
+    var shifted = through(x, 2, q(1, 2), [q(25, 48), q(9, 8)])
+    assert_equal(formula(shifted), formula(local_curve))
+    # An independent query can change the slope. A shared first integral cannot.
+    expect(through(x, 2, q(6), [q(4), q(20)])(q(6)), 4)
+    assert_equal(formula(sibling, chosen), "x^3/6 + x + C2")
+    var quadratic = CheckedPolynomial("3 plus square")
+    assert_equal(unbound(quadratic, 3), formula(held, empty))
+    var local_held = through(quadratic, 3, q(-1), [q(209, 60), q(-41, 12), q(-1, 3)])
+    expect(local_held(q(2)), 211, 30)
+    assert_equal(formula(local_held), formula(held, selected))
+    with assert_raises(contains="one initial value"):
+        _ = through(x, 2, q(6), [q(42)])
+    with assert_raises(contains="integration limit"):
+        _ = unbound(x, 0)
+    with assert_raises(contains="integration limit"):
+        _ = unbound(x, 4)
+    var power = String("square of square of square of square of square")
+    var high = CheckedPolynomial(power)
+    var edge = high.derivative()
+    assert_equal(unbound(edge, 1), "x^32 + C")
+    expect(through(edge, 1, q(0), [q(0)])(q(1)), 1)
+    with assert_raises(contains="integration limit"):
+        _ = through(high, 1, q(0), [q(0)])
+    with assert_raises(contains="integration limit"):
+        _ = env.integrate(env.extract(power))
     print("Verified sharing, fresh slots, derivatives and expected errors.")

@@ -32,6 +32,37 @@ It never rewrites a failed input. The proposed `through` lines show how to
 read the data. Mojo passes an exact point and a separate vector of
 fractions. There is no new input grammar.
 
+## One expression can use local constants
+
+For a single chain of integrations, use the checked polynomial and depth.
+A complete vector at one point selects a callable member directly. The
+printed labels only describe the open coefficients of this expression.
+
+```mojo
+var x = CheckedPolynomial("identity")
+print(unbound(x, 2))                            # x^3/6 + C1*x + C2
+var curve = through(x, 2, q(6), [q(42), q(19)])
+print(formula(curve))                          # x^3/6 + x
+print(number(curve(q(3))))                     # 15/2
+```
+
+This path requires no scope, identity allocator or binding table. A member
+holds the base and solved derivatives at zero. The demo checks all three
+examples above and recovers the same curve from 25/48 and 9/8 at 1/2.
+It accepts a degree-32 result, rejects degree 33, and tests a short vector
+and depths 0 and 4. Both paths share the solver step and renderer, so
+the comparisons test their wiring. The [independent reference](../anchoring/README.md)
+checks the mathematics separately. The [CLI](../try-math/) still exercises
+the original path.
+
+**The first failure is a joint constraint on open choices.**
+Two independent calls for p″(x) = x can ask for slopes 19 and 20 at 6.
+If the curves share the same first integral, that pair is inconsistent.
+The demo accepts the independent calls and rejects the shared pair.
+Use local constants until a user needs to preserve such sharing across
+branches. If a future phrase joins branches, the same issue arises
+within one expression.
+
 ## What the demo verifies
 
 * A family stores ascending integer coefficients and newest-first slot
@@ -56,8 +87,8 @@ fractions. There is no new input grammar.
 The two demo contexts have explicitly assigned, distinct numbers.
 Reusing a number with a reset serial could alias independent slots.
 The trial's public fields and fieldwise constructors do not enforce the
-invariants needed by a reusable API. Give the real implementation an
-opaque identity allocator before sharing contexts. Printed C labels are
+invariants needed by a reusable API. If shared choices become a requirement,
+use opaque identities across contexts. Printed C labels are
 local to one formula and cannot establish identity across formulas.
 
 This trial removes integration layers only. It does not implement
