@@ -93,3 +93,12 @@ centered single-predictor fits and streaming data, see
 Run `pixi run mojo run --fp-mode contract=off -I src tests/test_linear_fit.mojo`
 to check all three designs, a material interaction, several dependencies
 in a wide design, zero rank, tolerance changes and invalid inputs.
+
+An optional [differential test](../tests/stats/compare_linear_fit.py)
+checks 66 seeded designs against NumPy and SciPy. It compares rank,
+training predictions and supported contrasts, then tests a direction
+outside the fitted row space whenever one exists.
+
+```sh
+uv run --no-project --with numpy --with scipy python tests/stats/compare_linear_fit.py
+```
