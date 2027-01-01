@@ -323,6 +323,37 @@ def test_swept() raises:
     assert_equal(w.body(wall).velocity.x, 0.0)
 
 
+def test_swept_initial_contact() raises:
+    var w = World2D(gravity=Vec2(0, 0))
+    w.sweep_disks = True
+    var d = Shape2D.disk(0.125)
+    _ = w.add(body(0, 0, 0), Shape2D.box(0.125, 1), friction=0)
+    var disk = w.add(body(-0.25, 0), d, friction=0)
+    for vx in [0, -3]:
+        var free = w.copy()
+        free.impulse(disk, Vec2(Float64(vx), 3), 0)
+        free.step()
+        assert_true(abs(free.body(disk).position.x + 0.25 - Float64(vx) / 60) < 1e-12)
+        assert_true(abs(free.body(disk).position.y - 0.05) < 1e-12)
+    # The last solver sweep still leaves the lighter disk moving into the wall.
+    _ = w.add(Body2D(Vec2(-0.5, 0), Vec2(60, 0), 0.01, 1, 0), d)
+    w.step()
+    assert_equal(w.body(disk).position.x, -0.25)
+
+
+def test_motor_stops() raises:
+    var zero = Vec2(0, 0)
+    for direction in [-1, 1]:
+        var w = World2D(gravity=zero)
+        var pin = w.add(body(0, 0, 0), Shape2D.disk(0.1))
+        var box = w.add(Body2D(zero, zero, 1, 1, 0), Shape2D.box(1, 1))
+        var sign = Float64(direction)
+        _ = w.hinge(pin, box, zero, -0.1, 0.1, sign * 30, 1800)
+        for _ in range(3):
+            w.step()
+            assert_true(abs(w.angle(box) - sign * 0.1) < 1e-12)
+
+
 def test_swept_during_correction() raises:
     var w = World2D(gravity=Vec2(0, 0))
     w.sweep_disks = True
@@ -354,5 +385,7 @@ def main() raises:
     test_sleep_during_correction()
     test_sleep_inputs()
     test_swept()
+    test_motor_stops()
+    test_swept_initial_contact()
     test_swept_during_correction()
     print("PASS replay, events, loads, lifetimes, sleep and swept disk")

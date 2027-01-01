@@ -85,15 +85,29 @@ struct Joint2D(ImplicitlyCopyable):
             motor.lower = -motor.upper
             rows.append(motor)
         var angle = angles[self.b] - angles[self.a]
-        if self.lower == self.upper or angle <= self.lower or angle >= self.upper:
-            if self.lower < self.upper:
-                if angle <= self.lower:
-                    angular.lower = 0
-                else:
-                    angular.upper = 0
+        if self.lower == self.upper:
             rows.append(angular)
-            angular.target_speed = _repair(angle - max(self.lower, min(angle, self.upper)), dt)
+            angular.target_speed = _repair(angle - self.lower, dt)
             correction.append(angular)
+            return
+
+        # Permit travel up to each stop in this substep. At or beyond
+        # the stop, block further outward motion and repair drift separately.
+        for side in range(2):
+            var lower = side == 0
+            var gap = self.lower - angle if lower else self.upper - angle
+            var stop = angular
+            if lower:
+                stop.lower = 0
+                stop.target_speed = min(gap, 0.0) / dt
+            else:
+                stop.upper = 0
+                stop.target_speed = max(gap, 0.0) / dt
+            if isfinite(stop.target_speed):
+                rows.append(stop)
+                if stop.target_speed == 0:
+                    stop.target_speed = _repair(-gap, dt)
+                    correction.append(stop)
 
 
 def _repair(error: Float64, dt: Float64) -> Float64:

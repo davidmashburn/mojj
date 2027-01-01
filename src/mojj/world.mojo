@@ -710,7 +710,14 @@ struct World2D(Copyable):
             var toi = _disk_travel(
                 path, self._fixtures[i].shape, wall, f.shape, self._angles[j], travel,
             )
-            if toi > 0:
+            if toi == 0:
+                # Coupled contacts can still be closing after a finite
+                # number of sweeps. Allow tangential and separating motion.
+                var hits = contacts(path, self._fixtures[i].shape, 0, wall, f.shape, self._angles[j])
+                var speed = max(abs(path.velocity.x), abs(path.velocity.y))
+                if len(hits) == 0 or path.velocity.dot(hits[0].normal) > 2e-15 * speed:
+                    return 0
+            else:
                 travel = min(travel, toi)
         return travel
 

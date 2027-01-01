@@ -1,8 +1,8 @@
 # Will both boxes settle?
 
-Yes. The default 1 × 8 schedule reached 143 consecutive quiet ticks, but
-its peak overlap reached 17% of a box width. With eight substeps and
-four sweeps each, both boxes stayed quiet for 232 ticks and peak overlap
+Yes. The default 1 × 8 schedule reached 445 consecutive quiet ticks, but
+its peak overlap reached 18% of a box width. With eight substeps and
+four sweeps each, both boxes stayed quiet for 369 ticks and peak overlap
 fell to 1.25% of a box width. That run used nearly four times as many
 physical row visits. The default remains 1 × 8.
 
@@ -42,11 +42,11 @@ last row spends 32 sweeps per tick on the same scene.
 
 | Schedule | Strike tick | Strike impulse | Top box final x | Quiet streak | Peak overlap | Peak hinge error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 × 8 | 74 | 8.154 | 9.74 | 143 | 0.1736 | 0.00115 |
-| 4 × 2 | 73 | 8.032 | 12.96 | 0 | 0.0300 | 0.00114 |
-| 8 × 1 | 73 | 7.996 | 13.99 | 0 | 0.0201 | 0.00116 |
-| 1 × 8 cold | 74 | 8.152 | 9.73 | 135 | 0.1687 | 0.00124 |
-| 8 × 4 | 73 | 8.074 | 12.22 | 232 | 0.01251 | 0.0000646 |
+| 1 × 8 | 74 | 8.154 | 9.76 | 445 | 0.1796 | 0.00114 |
+| 4 × 2 | 73 | 8.032 | 12.95 | 0 | 0.0303 | 0.00108 |
+| 8 × 1 | 73 | 7.996 | 14.33 | 0 | 0.0170 | 0.00114 |
+| 1 × 8 cold | 74 | 8.153 | 9.75 | 441 | 0.1748 | 0.00124 |
+| 8 × 4 | 73 | 8.074 | 12.22 | 369 | 0.01253 | 0.0000646 |
 
 At eight sweeps per tick, both 1 × 8 runs met the settling criterion.
 More frequent contact detection reduced peak overlap, but at 4 × 2 and
@@ -65,20 +65,20 @@ and hinge correction work contributes to elapsed time. Each `begins` or
 
 The common caps are the smallest row count and the smallest median
 duration among all five runs, chosen independently. Here those caps
-were **55,268 visits** and **7.925 ms**. The last two columns count
+were **54,764 visits** and **5.522 ms**. The last two columns count
 complete ticks from the start of each median run under each cap.
 They measure throughput. Compare physical outcomes over all 600 ticks.
 
 | Schedule | Visits | Median ms | Tick p95 µs | Ticks by visits | Ticks by time |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 × 8 | 58,376 | 7.925 | 16 | 570 | 600 |
-| 4 × 2 | 57,336 | 27.461 | 68 | 580 | 160 |
-| 8 × 1 | 55,268 | 48.061 | 115 | 600 | 74 |
-| 1 × 8 cold | 58,520 | 8.343 | 28 | 568 | 559 |
-| 8 × 4 | 229,740 | 61.136 | 147 | 167 | 86 |
+| 1 × 8 | 58,512 | 5.522 | 11 | 563 | 600 |
+| 4 × 2 | 57,376 | 16.028 | 29 | 574 | 218 |
+| 8 × 1 | 54,764 | 29.542 | 55 | 600 | 113 |
+| 1 × 8 cold | 58,576 | 6.145 | 11 | 563 | 540 |
+| 8 × 4 | 229,896 | 35.711 | 87 | 165 | 95 |
 
-The 8 × 4 run took 50.306 to 73.839 ms across repetitions. At 8 × 1
-the range was 39.820 to 87.416 ms. These ranges overlap, and the
+The 8 × 4 run took 33.856 to 43.085 ms across repetitions. At 8 × 1
+the range was 27.800 to 40.566 ms. These ranges overlap, and the
 time-limited prefixes include different parts of the action. The row cap
 is the more reproducible way to compare work on this scene.
 

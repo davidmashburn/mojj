@@ -62,7 +62,9 @@ copy. Body and joint IDs belong to their issuing world and its snapshots.
   enqueue order at their scheduled tick, with forces integrated per substep.
 * `distance(a, b, length)` joins centers. Choose a positive length and
   distinct centers. `hinge(a, b, anchor)` takes a world point. Optional
-  `lower` and `upper` limit the unwrapped angle of B minus A. A positive
+  `lower` and `upper` limit the unwrapped angle of B minus A. Each stop
+  limits relative speed to the angle remaining in the substep. Coupled
+  rows and position repair can still leave some drift. A positive
   `max_torque` enables the `motor_speed` target. Linked bodies skip mutual
   contact. Use `anchor_error` to measure drift.
 * `load` returns the linear impulse on B summed across substeps and divided
@@ -103,7 +105,9 @@ per substep, capped at 2 length units/s. Its contribution goes into the
 pose only. The default is one substep and eight sweeps. Faster bodies
 can tunnel. Enable `sweep_disks` for a disk against stationary planes and
 boxes. The sweep includes corrective motion in the path, stops at the
-first hit and drops the remaining flight time.
+first hit and drops the remaining flight time. A disk already touching a
+wall can slide or separate. If the contact solver leaves it moving into the
+wall, the sweep holds its position for that substep.
 The next substep resolves the impulse. Moving targets and box sweeps
 need a different treatment. See the [motion checks](MOTION.md).
 
