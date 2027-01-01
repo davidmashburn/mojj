@@ -189,6 +189,12 @@ def slope(x: List[Float64], y: List[Float64]) raises -> Float64:
 
 
 def test_resampling() raises:
+    var large: Float64 = 18014398509481984.0
+    var reordered = resample_paired[through_origin](
+        [1.0, 1.0, 1.0], [large, 1.0, -large], [[0, 1, 2], [0, 2, 1]]
+    )
+    close(reordered[0], 1.0 / 3.0)
+    close(reordered[1], 1.0 / 3.0)
     var x: List[Float64] = [1.0, 2.0]
     var y: List[Float64] = [3.0, 4.0]
     var draws: IndexMatrix = [[0, 0], [0, 1], [1, 0], [1, 1]]

@@ -47,9 +47,8 @@ def quantile(values: List[Float64], p: Float64) raises -> Float64:
     return _finite(a + fraction * (b - a))
 
 
-def _add_mean(high: Float64, low: Float64, step: Float64) raises -> Tuple[Float64, Float64]:
+def _two_sum(high: Float64, increment: Float64) raises -> Tuple[Float64, Float64]:
     # As in PopulationMoments, retain the rounding remainder with TwoSum.
-    var increment = low + step
     var updated = _finite(high + increment)
     var applied = updated - high
     return updated, _finite((high - (updated - applied)) + (increment - applied))
@@ -118,8 +117,8 @@ struct PairedMoments(ImplicitlyCopyable):
         var dy = (other.mean_y - self.mean_y) + (other._low_y - self._low_y)
         var fraction = Float64(other.count) / Float64(n)
         var weight = Float64(self.count) * fraction
-        var mx = _add_mean(self.mean_x, self._low_x, dx * fraction)
-        var my = _add_mean(self.mean_y, self._low_y, dy * fraction)
+        var mx = _two_sum(self.mean_x, self._low_x + dx * fraction)
+        var my = _two_sum(self.mean_y, self._low_y + dy * fraction)
         var xx = _finite(self.m2_x + other.m2_x + dx * (dx * weight))
         var yy = _finite(self.m2_y + other.m2_y + dy * (dy * weight))
         var xy = _finite(self.c_xy + other.c_xy + dx * (dy * weight))
@@ -208,12 +207,17 @@ def through_origin(x: List[Float64], y: List[Float64]) raises -> Float64:
         raise Error("through-origin fit requires at least two observations")
     var xx: Float64 = 0.0
     var xy: Float64 = 0.0
+    var correction: Float64 = 0.0
     for i in range(len(x)):
         xx = _finite(xx + x[i] * x[i])
-        xy = _finite(xy + x[i] * y[i])
+        # Sum the TwoSum remainders separately so cancelling products
+        # do not erase a smaller intervening observation.
+        var total = _two_sum(xy, _finite(x[i] * y[i]))
+        xy = total[0]
+        correction = _finite(correction + total[1])
     if xx == 0.0:
         raise Error("through-origin fit requires nonzero x energy")
-    return _finite(xy / xx)
+    return _finite(_finite(xy + correction) / xx)
 
 
 comptime IndexMatrix = List[List[Int]]

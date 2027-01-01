@@ -72,6 +72,11 @@ print(summary.correlation(), through_origin(x, y), quantile(y, 0.5))
 
 `paired_moments` also accepts one Float64 noun of shape (2, n).
 `paired_batch` accepts (batch, 2, n) and returns a summary per matrix.
+The checked through-origin fit retains rounding remainders when adding
+the cross products. With x = (1, 1, 1) and y = (2⁵⁴, 1, −2⁵⁴), it returns
+1/3 even when the two large products cancel after adding the small one.
+The raw Poem dot product can lose that observation.
+
 All inputs must be nonempty with equal paired row lengths. Nonfinite
 inputs, nonfinite arithmetic results and count overflow raise errors.
 
