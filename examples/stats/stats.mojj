@@ -1,0 +1,17 @@
+center is identity minus mean
+centerRows is center rank 1
+cross is head dot tail
+energy is head dot head
+throughOrigin is cross divide energy
+slope is throughOrigin of centerRows
+xMean is mean of head
+yMean is mean of tail
+intercept is yMean minus (slope times xMean)
+fitted is yMean plus (slope times (center of head))
+residuals is tail minus fitted
+crossDeviation is cross of centerRows
+observations is tally of head
+populationCovariance is crossDeviation divide observations
+sampleCovariance is crossDeviation divide (decrement of observations)
+unit is identity divide (sqrt of (identity dot identity))
+correlation is cross of (unit rank 1) of centerRows

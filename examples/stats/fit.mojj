@@ -1,0 +1,10 @@
+import stats
+samples is 1.0 2.0 3.0 laminate 3.0 5.0 7.0
+stats.slope samples
+stats.intercept samples
+stats.fitted samples
+stats.residuals samples
+stats.populationCovariance samples
+stats.sampleCovariance samples
+stats.correlation samples
+stats.throughOrigin samples
