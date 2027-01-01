@@ -126,6 +126,14 @@ It assumes aligned broadcast indices, ordered append and the modeled numeric
 minimum. Exception flags are outside the model. A reduction can stop at a left
 NaN before a right signaling NaN raises invalid.
 
+[SignedMinimum.lean](SignedMinimum.lean) proves that [two right folds](../primitive-basis/signed-minimum.mojj)
+give the bit pattern of the native minimum model for every nonempty list
+of binary64 values without NaNs. One fold selects the least value, the
+other its sign. The proof accounts for both singleton preservation and
+the positive-infinity seed on longer lists. Signed zeros and infinities
+are included. The [runtime probe](../primitive-basis/predicate-status/minimum_fold.mojo)
+checks exception flags and the native fallback for NaNs separately.
+
 Run the independent bit-vector proof from this directory with `lean Extrema.lean`.
 It models the original scalar comparison and tie rules from
 [`numpy_arrays.mojo`](../../../src/mojj/numpy_arrays.mojo). The proof covers all

@@ -246,7 +246,9 @@ Ordinary `min` compares strictly, so adjacent floats stay distinct. On
 equal zeros the right one wins. The sign fold supplies the missing rule.
 Its result is negative if any input has a negative sign. For a nonzero
 minimum this leaves its sign unchanged. For a zero minimum it picks
-negative zero whenever present. The named definition uses native code
+negative zero whenever present. The [Lean proof](../tests/trials/lean-rewrite-checks/SignedMinimum.lean)
+compares the two right folds with a left scan seeded at positive infinity
+and covers singletons separately. The named definition uses native code
 for empty inputs, NaNs and explicit or inherited axes. The
 [status probe](../tests/trials/primitive-basis/predicate-status/minimum_fold.mojo)
 compares bits and exception flags, including the first-NaN policy.
