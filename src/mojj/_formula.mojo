@@ -1,6 +1,7 @@
 """A bounded scalar expression graph shared by inspection and evaluation."""
 from std.math import isfinite, sin, cos
 from .nouns import Noun
+from ._rational import _Rat
 
 
 comptime _MAX_DIM = 16
@@ -40,6 +41,7 @@ struct _Term(Copyable):
     var name: String
     var number: Float64
     var depth: Int
+    var exact: Optional[_Rat]
 
 
 struct _Value(Copyable):
@@ -82,6 +84,7 @@ struct Formula:
     var _result: _Value
     var _dim: Int
     var _calls: Int
+    var _outcome: String
     var _families: List[String]
 
     def __init__(out self, dim: Int) raises:
@@ -90,25 +93,35 @@ struct Formula:
         self._dim = dim
         self._calls = 0
         self._nodes = []
+        self._outcome = ""
         self._families = []
         self._result = _Value.scalar(_ZERO)
         # A composed verb can have more local coordinates than the query.
         # Keep every possible input slot distinct from constants and terms.
         for i in range(_MAX_DIM):
-            self._nodes.append(_Term(_Op.INPUT, [], _label(i), 0.0, 0))
+            self._nodes.append(_Term(_Op.INPUT, [], _label(i), 0.0, 0, None))
         # The first two nodes after the inputs are canonical zero and one.
         for i in range(2):
-            self._nodes.append(_Term(_Op.NUMBER, [], "", Float64(i), 0))
+            self._nodes.append(_Term(_Op.NUMBER, [], "", Float64(i), 0, _Rat(i)))
 
     def _constant(mut self, n: Float64) raises -> Int:
         if not isfinite(n):
             raise Error("expected a finite real constant")
         if n == 0 or n == 1:
             return _ZERO + Int(n)
+        if abs(n) <= 9007199254740991.0 and Float64(Int(n)) == n:
+            return self._fraction(_Rat(Int(n)))
         return self._emit(_Op.NUMBER, [], "", n)
 
+    def _fraction(mut self, q: _Rat) raises -> Int:
+        if q.den == 1 and (q.num == 0 or q.num == 1):
+            return _ZERO + q.num
+        return self._emit(_Op.NUMBER, [], q.describe(), q.real(), q.copy())
+
     def _emit(mut self, op: _Op, var args: List[Int], var name: String = "",
-              n: Float64 = 0.0) raises -> Int:
+              n: Float64 = 0.0, var exact: Optional[_Rat] = None) raises -> Int:
+        if (op == _Op.SIN or op == _Op.COS) and args[0] == _ZERO:
+            return _ZERO if op == _Op.SIN else _ONE
         if len(self._nodes) >= _MAX_TERMS:
             raise Error("calculus term limit exceeded")
         var depth = 0
@@ -116,7 +129,7 @@ struct Formula:
             depth = max(depth, self._nodes[a].depth + 1)
         if depth > _MAX_DEPTH:
             raise Error("calculus depth limit exceeded")
-        self._nodes.append(_Term(op, args^, name^, n, depth))
+        self._nodes.append(_Term(op, args^, name^, n, depth, exact^))
         return len(self._nodes) - 1
 
     def _binary(mut self, op: _Op, a: Int, b: Int) raises -> Int:
@@ -138,6 +151,16 @@ struct Formula:
                 return a
             if a == b:
                 return _ONE
+        if Bool(self._nodes[a].exact) and Bool(self._nodes[b].exact):
+            var l = self._nodes[a].exact.value().copy()
+            var r = self._nodes[b].exact.value().copy()
+            if op == _Op.ADD:
+                return self._fraction(l.add(r))
+            if op == _Op.SUB:
+                return self._fraction(l.sub(r))
+            if op == _Op.MUL:
+                return self._fraction(l.mul(r))
+            return self._fraction(l.div(r))
         return self._emit(op, [a, b])
 
     def _diff(mut self, i: Int, axis: Int, mut memo: List[Int]) raises -> Int:
@@ -200,9 +223,16 @@ struct Formula:
             for child in node.args:
                 children.append(self._substitute(child, args, memo))
             if children != node.args:
-                result = self._emit(node.op, children^, node.name)
+                if node.op in (_Op.ADD, _Op.SUB, _Op.MUL, _Op.DIV):
+                    result = self._binary(node.op, children[0], children[1])
+                else:
+                    result = self._emit(node.op, children^, node.name)
         memo[i] = result
         return result
+
+    def _replace(mut self, i: Int, args: List[Int]) raises -> Int:
+        var memo = List[Int](length=i + 1, fill=-1)
+        return self._substitute(i, args, memo)
 
     def _coefficients(mut self, i: Int, axis: Int, mut memo: List[List[Int]]) raises -> List[Int]:
         # Coefficients can be arbitrary expressions independent of this axis.
@@ -222,12 +252,12 @@ struct Formula:
             if depends:
                 var op = node.op
                 if op == _Op.CALL or op == _Op.SIN or op == _Op.COS:
-                    raise Error("integral requires a polynomial in the selected coordinate")
+                    raise Error("transform requires a polynomial in the selected coordinate")
                 var m = len(parts[0])
                 var n = len(parts[1])
                 var size = m + n - 1 if op == _Op.MUL else max(m, n)
                 if size > _MAX_DEGREE + 1:
-                    raise Error("integral exceeds degree 32")
+                    raise Error("polynomial exceeds degree 32")
                 out_terms = List[Int](length=size, fill=_ZERO)
                 for j in range(m):
                     if op == _Op.MUL:
@@ -244,9 +274,12 @@ struct Formula:
         memo[i] = out_terms.copy()
         return out_terms^
 
-    def _integral(mut self, i: Int, axis: Int, dim: Int, key: String) raises -> Int:
+    def _poly(mut self, i: Int, axis: Int) raises -> List[Int]:
         var memo = List[List[Int]](length=i + 1, fill=List[Int]())
-        var coefficients = self._coefficients(i, axis, memo)
+        return self._coefficients(i, axis, memo)
+
+    def _integral(mut self, i: Int, axis: Int, dim: Int, key: String) raises -> Int:
+        var coefficients = self._poly(i, axis)
         var result = _ZERO
         var power = axis
         for j in range(len(coefficients)):
@@ -257,6 +290,9 @@ struct Formula:
                 var denominator = self._constant(Float64(j + 1))
                 var term = self._binary(_Op.DIV, numerator, denominator)
                 result = self._binary(_Op.ADD, result, term)
+        return self._family(result, axis, dim, key)
+
+    def _family(mut self, result: Int, axis: Int, dim: Int, key: String) raises -> Int:
         var args = List[Int]()
         for j in range(dim):
             if j != axis:
@@ -282,6 +318,8 @@ struct Formula:
 
     def at(self, point: List[Float64]) raises -> Noun:
         """Evaluate only reachable terms. A differentiated-away C needs no value."""
+        if self._outcome:
+            raise Error("limit has no finite value: " + self._outcome)
         if len(point) != self._dim:
             raise Error("wrong number of coordinates")
         for x in point:
@@ -351,6 +389,8 @@ struct Formula:
         return self._format(cells)
 
     def describe(self) raises -> String:
+        if self._outcome:
+            return self._outcome
         var needed = self._needed()
         var rendered = List[String](length=len(self._nodes), fill=String())
         var total = 0
@@ -361,7 +401,7 @@ struct Formula:
             var op = node.op
             var text = node.name
             if op == _Op.NUMBER:
-                text = _number(node.number)
+                text = node.name if node.name else _number(node.number)
             elif op == _Op.CALL or op == _Op.SIN or op == _Op.COS:
                 if op == _Op.SIN:
                     text = "sin"

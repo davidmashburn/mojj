@@ -121,6 +121,89 @@ class CalculusTest(unittest.TestCase):
     def test_integral_constant_cannot_be_evaluated_numerically(self):
         self.error(self.command("--dim", 2, POLYNOMIAL + " integral 0", "--at", 2, 3))
 
+    def test_definite_integral(self):
+        for lower, upper, expected in ((0, 3, 9.0), (3, 0, -9.0), (2, 2, 0.0)):
+            with self.subTest(lower=lower, upper=upper):
+                self.assertEqual(self.numeric(self.command(
+                    f"square integrate {lower} {upper}")), expected)
+
+    def test_axis_integral_keeps_remaining_coordinate(self):
+        self.assertEqual(self.numeric(self.command(
+            "times integrate axis 0 from 0 to 2", "--at", 3)), 6.0)
+
+    def test_taylor_polynomial_at_default_center(self):
+        point = 0.5
+        expected = point - point ** 3 / math.factorial(3) + point ** 5 / math.factorial(5)
+        self.assertAlmostEqual(self.numeric(self.command(
+            "sin taylor 5", "--at", point)), expected, places=12)
+
+    def test_taylor_polynomial_uses_explicit_center(self):
+        for point, expected in ((0, -4.0), (2, 4.0), (3, 8.0)):
+            with self.subTest(point=point):
+                self.assertEqual(self.numeric(self.command(
+                    "square taylor 1 around 2", "--at", point)), expected)
+
+    def test_symbolic_taylor_polynomial_keeps_unknown_coefficients(self):
+        output = self.output(self.program("symbolic f\nf taylor 3\n"))
+        self.assertIn("f(0)", output.replace(" ", ""))
+        self.assertIn("f'''(0)", output.replace(" ", ""))
+        self.assertIn("x", output)
+        self.error(self.program("symbolic f\nf taylor 3\n", "--at", 1))
+
+    def test_forward_difference(self):
+        for point, expected in ((0, 1.0), (3, 7.0), (-2, -3.0)):
+            with self.subTest(point=point):
+                self.assertEqual(self.numeric(self.command(
+                    "square difference", "--at", point)), expected)
+
+    def test_antidifference_retains_constant(self):
+        self.assertIn("C", self.output(self.command("square antidifference")))
+        self.error(self.command("square antidifference", "--at", 3))
+
+    def test_difference_recovers_antidifference_input(self):
+        for point in (-2, 0, 3):
+            with self.subTest(point=point):
+                self.assertAlmostEqual(self.numeric(self.command(
+                    "square antidifference difference", "--at", point)),
+                    point ** 2, places=12)
+
+    def test_finite_summation_has_half_open_bounds(self):
+        for lower, upper, expected in ((0, 4, 14.0), (1, 4, 14.0), (2, 2, 0.0)):
+            with self.subTest(lower=lower, upper=upper):
+                self.assertEqual(self.numeric(self.command(
+                    f"square summation {lower} {upper}")), expected)
+
+    def test_summation_without_bounds_uses_input_as_upper_bound(self):
+        self.assertEqual(self.numeric(self.command(
+            "square summation", "--at", 4)), 14.0)
+
+    def test_removable_limit(self):
+        self.assertEqual(self.numeric(self.command("(sin divide right) limit 0")), 1.0)
+
+    def test_one_sided_limits_keep_infinity_sign(self):
+        for side, expected in (("fromRight", "+infinity"), ("fromLeft", "-infinity")):
+            with self.subTest(side=side):
+                self.assertEqual(self.output(self.command(
+                    f"reciprocal limit 0 {side}")), expected)
+
+    def test_incompatible_one_sided_limits_do_not_exist(self):
+        self.assertEqual(self.output(self.command("reciprocal limit 0")), "does not exist")
+
+    def test_unknown_function_limit_is_undetermined(self):
+        self.assertEqual(self.output(self.program(
+            "symbolic f\nf limit 0\n")), "undetermined")
+
+    def test_malformed_calculus_extensions(self):
+        for phrase in ("square integrate", "square integrate 0", "square integrate 0 nope",
+                       "times integrate axis from 0 to 2",
+                       "times integrate axis 0 from 0", "square taylor",
+                       "square taylor 1.5", "square taylor _1", "square taylor 1 around",
+                       "1 difference", "1 antidifference", "square summation 0",
+                       "square summation 0 1.5", "square limit", "square limit nope",
+                       "square limit 0 fromAbove"):
+            with self.subTest(phrase=phrase):
+                self.error(self.command(phrase))
+
     def test_stdin_and_mixed_partials(self):
         result = run_cli([sys.executable, CLI, "math", "--file", "-", "--dim", "2"],
                          input="symbolic u 2\nu partial 1 partial 0\n", cwd=ROOT, timeout=240)

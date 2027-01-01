@@ -96,6 +96,101 @@ the integration coordinate. Numeric evaluation fails if any needed term
 still contains an unknown function, one of its derivatives or a free C.
 There is no implicit value for C or boundary-condition solver.
 
+## Integrate between bounds
+
+```console
+$ bin/mojj math 'square integrate 0 1'
+(1 / 3)
+$ bin/mojj math 'times integrate axis 0 from 0 to 2'
+(x * 2)
+$ bin/mojj math 'times integrate axis 0 from 0 to 2 integrate 0 3'
+9
+```
+
+`integrate a b` turns a unary polynomial into a constant verb. Reversing
+the bounds negates the integral. The same primitive is evaluated at both
+ends, so its new C cancels. Earlier free constants survive when needed.
+For example, `square integral integrate 0 1` gives C + 1/12.
+
+An explicit axis consumes one coordinate. Give `--dim` the number left
+over. In the second example the integrand is xy, and the surviving y
+becomes the new x. The result can feed another integration, a derivative,
+or an ordinary composition. Use the short form for the last coordinate.
+Both forms require a polynomial in the removed coordinate.
+
+## Use a finite Taylor polynomial
+
+```console
+$ bin/mojj math 'square taylor 1 around 2'
+(4 + (4 * (x - 2)))
+$ bin/mojj math --dim 2 'times taylor 2 around 1 2' --at 3 5
+15.0
+$ bin/mojj math 'sin taylor 7 integrate 0 1'
+(3707 / 8064)
+```
+
+`taylor d` retains terms through total degree d, including mixed terms.
+The center defaults to the origin. Supply one number per coordinate after
+`around`. The degree must be an integer from 0 through 12. Graph limits
+and a budget of 2,048 Taylor terms also apply. With `symbolic f`, the
+coefficients of `f taylor 3` involve f(0) through f'''(0), formally assuming
+the required smoothness. The last example integrates the degree-seven
+polynomial exactly. It makes no claim about an infinite series or the
+error in approximating the integral of sine.
+
+## Sum over integer indices
+
+```console
+$ bin/mojj math 'square summation 0 4'
+14
+$ bin/mojj math 'square difference'
+((2 * x) + 1)
+$ bin/mojj math 'square antidifference difference'
+(x * x)
+```
+
+`difference` takes f(x+1) − f(x). For polynomials, `antidifference`
+solves the inverse problem on the integer lattice and includes an
+arbitrary C. `summation` chooses the solution that vanishes at zero.
+At a nonnegative integer n, `square summation` and `sum of square of iota`
+both sum the squares from 0 through n−1. The calculus parser recognizes
+this reduction over a scalar polynomial applied to each index. A prefix
+formula evaluated elsewhere gives its polynomial extension.
+
+`summation a b` uses integer bounds a ≤ b, includes a and excludes b.
+Equal bounds give zero. For example, `square summation _3 1` includes
+−3, −2, −1 and 0. Summation and antidifference require polynomial input.
+Forward differences also work on sine, cosine and symbolic calls.
+
+## Ask for a local limit
+
+```console
+$ bin/mojj math '(sin divide right) limit 0'
+1
+$ bin/mojj math '((1: minus cos) divide square) limit 0'
+(1 / 2)
+$ bin/mojj math 'reciprocal limit 0 fromLeft'
+-infinity
+$ bin/mojj math 'reciprocal limit 0'
+does not exist
+$ printf 'symbolic f\nf limit 0\n' | bin/mojj math --file -
+undetermined
+```
+
+The default is two-sided. Use `fromLeft` or `fromRight` for a single
+side. The evaluator substitutes a finite point into a continuous unary
+expression. For `reciprocal` or a fork with `divide` in the middle, it
+compares successive derivatives of numerator and denominator through
+order 12. At a pole, the sign and parity of the leading terms determine
+the two sides. This works even when the original quotient has a hole.
+
+Only finite answers compose and accept `--at`. Opposite infinities
+give `does not exist`. Unknown continuity, an undecidable leading
+coefficient or an exhausted derivative search gives `undetermined`.
+The search uses no numerical tolerance. General variable division,
+multivariate limits, infinite bounds and infinite sums remain outside
+this subset.
+
 ## Use from Mojo
 
 ```mojo
@@ -121,7 +216,11 @@ A vector intermediate in `of` supplies the outer verb's ordered arguments.
 General array ranks, imports and arbitrary session expressions are outside
 this subset.
 
-Rules describe real calculus. Literal storage and evaluation use Float64.
+Rules describe real calculus. Integer constants and their arithmetic
+use reduced fractions with checked machine-sized numerators and positive
+denominators. Overflow raises an error. Input literals still pass through
+Float64, with integer literals restricted to the consecutive exact range.
+Nonintegral literals and point evaluation use Float64.
 Algebraic identities can remove operations before evaluation. There is
 no guarantee of matching the rounding or intermediate overflows of a
 different evaluation order. Inputs and evaluated results must be finite.

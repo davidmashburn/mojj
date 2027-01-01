@@ -146,6 +146,9 @@ See the [array gradient API](docs/AUTODIFF.md) and [CLI import rules](docs/CLI.m
 For [symbolic calculus](docs/CALCULUS.md), try
 `bin/mojj math --dim 2 'times gradient'` to see `[y, x]`.
 Add `--at 2 3` to evaluate it, or use `jj.calculus` from Mojo.
+Try `bin/mojj math 'sin taylor 7 integrate 0 1'` for an exact integral
+of a Taylor polynomial. The same interface supports local limits,
+finite sums and forward differences.
 
 ## Working with Python and tables
 

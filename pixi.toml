@@ -31,7 +31,7 @@ test-primitive-basis-inventory = "python3 tests/trials/primitive-basis/audit_inv
 test-primitive-basis-grouped = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py --grouped"
 test-primitive-basis-compiled = "python3 tests/trials/primitive-basis/compiled.py"
 test-primitive-basis-mojj-derived = "DERIVED_CHECK=1 python3 tests/trials/primitive-basis/run_mojj.py"
-test-calculus = "mojo run --fp-mode contract=off -I src tests/test_calculus.mojo && python3 tests/test_calculus.py"
+test-calculus = "mojo run -I src tests/test_rational.mojo && mojo run --fp-mode contract=off -I src tests/test_calculus.mojo && python3 tests/test_calculus.py"
 test-scalar-derivative = "mojo run --fp-mode contract=off -I src tests/test_scalar_derivative.mojo"
 test-scalar-rules = "python3 tests/check_scalar_rules.py"
 test-array-grad = "mojo run --fp-mode contract=off -I src tests/test_array_grad.mojo && python3 tests/check_array_grad_rule.py"

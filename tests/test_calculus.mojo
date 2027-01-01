@@ -80,8 +80,86 @@ def test_errors() raises:
         _ = jj.calculus("right", 17)
 
 
+def test_bounded() raises:
+    assert_equal(jj.calculus("square integrate 0 1").describe(), "(1 / 3)")
+    assert_equal(jj.calculus("square integrate 1 0").describe(), "(-1 / 3)")
+    assert_equal(jj.calculus("square integral integrate 0 1").describe(), "(C + (1 / 12))")
+    var inner = "times integrate axis 0 from 0 to 2"
+    assert_equal(jj.calculus(inner + " derivative").describe(), "2")
+    assert_equal(jj.calculus(inner + " integrate 0 3").describe(), "9")
+    assert_equal(jj.calculus(inner + " of square").at([3.]).as_float(), 18.)
+    var kept = jj.calculus("symbolic f\n(f of right) integrate axis 0 from 0 to 2")
+    assert_equal(kept.describe(), "(f(x) * 2)")
+    var remove_middle = jj.calculus(
+        "((0 bind gather) times (2 bind gather)) integrate axis 1 from 1 to 4", 2
+    )
+    assert_equal(remove_middle.at([2., 5.]).as_float(), 30.)
+    with assert_raises(contains="polynomial"):
+        _ = jj.calculus("sin integrate 0 1")
+    with assert_raises(contains="outside input"):
+        _ = jj.calculus("times integrate axis 2 from 0 to 1")
+
+
+def test_taylor() raises:
+    assert_equal(jj.calculus("sin taylor 7 integrate 0 1").describe(), "(3707 / 8064)")
+    assert_equal(jj.calculus("sin taylor 0").describe(), "0")
+    var linear = jj.calculus("times taylor 1 around 1 2", 2)
+    var quadratic = jj.calculus("times taylor 2 around 1 2", 2)
+    assert_equal(linear.at([3., 5.]).as_float(), 9.)
+    assert_equal(quadratic.at([3., 5.]).as_float(), 15.)
+    assert_equal(jj.calculus("sin taylor 3 derivative derivative derivative").describe(), "-1")
+    with assert_raises(contains="center"):
+        _ = jj.calculus("times taylor 1 around 2", 2)
+    with assert_raises(contains="degree"):
+        _ = jj.calculus("sin taylor 13")
+
+
+def test_discrete() raises:
+    var prefix = jj.calculus("square summation")
+    var train = jj.calculus("sum of square of iota")
+    assert_equal(prefix.describe(), train.describe())
+    assert_equal(prefix.describe(), jj.calculus("sum of (square of iota)").describe())
+    var total = 0
+    for n in range(21):
+        assert_true(abs(prefix.at([Float64(n)]).as_float() - Float64(total)) < 1e-10)
+        total += n * n
+    assert_equal(jj.calculus("square summation _3 1").describe(), "14")
+    assert_equal(jj.calculus("square antidifference difference").describe(), "(x * x)")
+    assert_equal(jj.calculus("square summation difference").describe(), "(x * x)")
+    var unknown = jj.calculus("symbolic f\n(f plus square) difference").describe()
+    assert_true("f((x + 1))" in unknown and "f(x)" in unknown)
+    with assert_raises(contains="ordered"):
+        _ = jj.calculus("square summation 3 2")
+    with assert_raises(contains="polynomial"):
+        _ = jj.calculus("sin summation")
+
+
+def test_limits() raises:
+    var q = "q is (1: minus cos) divide square\nq limit 0"
+    assert_equal(jj.calculus(q).describe(), "(1 / 2)")
+    assert_equal(jj.calculus("(square divide right) limit 0").describe(), "0")
+    assert_equal(jj.calculus("(1: divide square) limit 0").describe(), "+infinity")
+    assert_equal(jj.calculus("(minus divide square) limit 0 fromLeft").describe(), "+infinity")
+    assert_equal(jj.calculus("(1: divide 0:) limit 0").describe(), "undetermined")
+    assert_equal(jj.calculus("reciprocal limit _2").describe(), "(-1 / 2)")
+    assert_equal(jj.calculus("(sin divide right) limit 0 derivative").describe(), "0")
+    var high = "(1: divide (square of square of square of square)) limit 0"
+    assert_equal(jj.calculus(high).describe(), "undetermined")
+    var cubic = "((sin minus right) divide (square times right)) limit 0"
+    assert_equal(jj.calculus(cubic).describe(), "(-1 / 6)")
+    assert_equal(jj.calculus("p is reciprocal limit 0\np").describe(), "does not exist")
+    with assert_raises(contains="finite value"):
+        _ = jj.calculus("reciprocal limit 0").at([0.])
+    with assert_raises(contains="finite limits"):
+        _ = jj.calculus("reciprocal limit 0 derivative")
+
+
 def main() raises:
     test_composition()
     test_shapes()
     test_families()
     test_errors()
+    test_bounded()
+    test_taylor()
+    test_discrete()
+    test_limits()

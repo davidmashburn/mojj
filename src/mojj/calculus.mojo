@@ -1,5 +1,8 @@
 """Point-free symbolic calculus over real coordinates, isolated from ordinary Expr."""
 from ._syntax import Syntax, Kind, Part, Term, WordRole, NumberKind
+from ._transforms import (
+    _bounded, _taylor, _difference, _prefix, _limit, _BOTH, _LEFT, _RIGHT, _MAX_ORDER,
+)
 from ._formula import Formula, _Value, _Op, _MAX_DIM, _ZERO, _ONE, _MAX_DEPTH
 
 
@@ -15,11 +18,99 @@ comptime _COLLECT = "collect"
 comptime _MAX_CALLS = 4096
 
 
+comptime _INTEGRATE = "integrate"
+comptime _TAYLOR = "taylor"
+comptime _DIFFERENCE = "difference"
+comptime _ANTIDIFFERENCE = "antidifference"
+comptime _SUMMATION = "summation"
+comptime _LIMIT = "limit"
+comptime _RECIPROCAL = "reciprocal"
+
+
+def _extended(word: String) -> Bool:
+    return (
+        word == _INTEGRATE or word == _TAYLOR or word == _DIFFERENCE
+        or word == _ANTIDIFFERENCE or word == _SUMMATION or word == _LIMIT
+    )
+
+
+struct _Options(Copyable):
+    var position: Int
+    var axis: Int
+    var order: Int
+    var side: Int
+    var values: List[Float64]
+
+    def __init__(out self, position: Int):
+        self.position = position
+        self.axis = -1
+        self.order = 0
+        self.side = _BOTH
+        self.values = []
+
+
+def _take(s: Syntax, mut i: Int, word: String) -> Bool:
+    if i < len(s.tokens) and s.nodes[s.tokens[i].node].kind == Kind.NAME and (
+        s.name_at(s.tokens[i].position) == word
+    ):
+        i += 1
+        return True
+    return False
+
+
+def _noun(s: Syntax, mut i: Int) raises -> Int:
+    if i == len(s.tokens) or s.nodes[s.tokens[i].node].kind != Kind.LITERAL:
+        raise Error("expected numeric modifier argument")
+    i += 1
+    return s.tokens[i-1].node
+
+
+def _options(s: Syntax, word: String, position: Int, mut i: Int) raises -> _Options:
+    var options = _Options(position)
+    if word == _INTEGRATE and _take(s, i, "axis"):
+        options.axis = _index(s, _noun(s, i))
+        if not _take(s, i, "from"):
+            raise Error("expected from after integration axis")
+        options.values.append(_literal(s, _noun(s, i)))
+        if not _take(s, i, "to"):
+            raise Error("expected to after lower bound")
+        options.values.append(_literal(s, _noun(s, i)))
+    elif word == _INTEGRATE or word == _SUMMATION:
+        if word == _SUMMATION and (
+            i == len(s.tokens) or s.nodes[s.tokens[i].node].kind != Kind.LITERAL
+        ):
+            return options^
+        var pair = s.nodes[_noun(s, i)]
+        if pair.b != 2:
+            raise Error("expected two bounds")
+        for j in range(pair.a, pair.a + pair.b):
+            if word == _SUMMATION and s.numbers[j].kind == NumberKind.REAL:
+                raise Error("summation needs integer bounds")
+            options.values.append(_numeric(s, j))
+        if word == _SUMMATION and options.values[0] > options.values[1]:
+            raise Error("summation requires ordered bounds")
+    elif word == _TAYLOR:
+        options.order = _index(s, _noun(s, i))
+        if options.order > _MAX_ORDER:
+            raise Error("Taylor degree exceeds 12")
+        if _take(s, i, "around"):
+            var center = s.nodes[_noun(s, i)]
+            for j in range(center.a, center.a + center.b):
+                options.values.append(_numeric(s, j))
+    elif word == _LIMIT:
+        options.values.append(_literal(s, _noun(s, i)))
+        if _take(s, i, "fromLeft"):
+            options.side = _LEFT
+        elif _take(s, i, "fromRight"):
+            options.side = _RIGHT
+    return options^
+
+
 def _modifier(word: String) -> Bool:
     return (
         word == _DERIVATIVE or word == _PARTIAL or word == _INTEGRAL
         or word == _GRADIENT or word == _HESSIAN or word == _JACOBIAN
-        or word == _DIVERGENCE or word == _CURL
+        or word == _DIVERGENCE or word == _CURL or _extended(word)
     )
 
 
@@ -27,7 +118,11 @@ def _literal(s: Syntax, index: Int) raises -> Float64:
     var n = s.nodes[index]
     if n.kind != Kind.LITERAL or n.b != 1:
         raise Error("expected a scalar literal")
-    var value = s.numbers[n.a]
+    return _numeric(s, n.a)
+
+
+def _numeric(s: Syntax, index: Int) raises -> Float64:
+    var value = s.numbers[index]
     if value.kind != NumberKind.REAL and (
         value.integer > 9007199254740991 or value.integer < -9007199254740991
     ):
@@ -55,6 +150,7 @@ struct _Definition:
     var name: String
     var arity: Int
     var syntax: Syntax
+    var options: List[_Options]
 
 
 struct _Program:
@@ -76,13 +172,13 @@ struct _Program:
             probe.error or len(probe.tokens) != 2 or probe.name_at(0) != name
             or probe.nodes[probe.tokens[1].node].kind != Kind.NAME
             or name == "symbolic" or name == "is" or name == _COLLECT or _modifier(name)
-            or name == "C" or (probe.byte(0) == 67 and 48 <= probe.byte(1) <= 57)
+            or name == _RECIPROCAL or name == "C" or (probe.byte(0) == 67 and 48 <= probe.byte(1) <= 57)
         ):
             raise Error("invalid or reserved calculus name: " + name)
         if self.lookup(name) >= 0:
             raise Error("duplicate calculus definition: " + name)
 
-    def parse_verb(self, source: String) raises -> Syntax:
+    def parse_verb(self, source: String, mut options: List[_Options]) raises -> Syntax:
         var s = Syntax(source)
         # Use the native lexer and train reductions. Only declared names become
         # verbs. Never reinterpret a misspelled word as an unknown function.
@@ -100,7 +196,9 @@ struct _Program:
                     t = Term(Part.CONJUNCTION, t.position, kind=Kind.COLLECT)
                 elif _modifier(word):
                     t = Term(Part.ADVERB, t.position, kind=Kind.FORMAL)
-                    if word == _PARTIAL or word == _INTEGRAL:
+                    if _extended(word):
+                        options.append(_options(s, word, t.position, i))
+                    elif word == _PARTIAL or word == _INTEGRAL:
                         if i < len(s.tokens) and s.tokens[i].part == Part.NOUN and (
                             s.nodes[s.tokens[i].node].kind == Kind.LITERAL
                         ):
@@ -109,7 +207,7 @@ struct _Program:
                             i += 1
                         elif word == _PARTIAL:
                             raise Error("partial requires a coordinate")
-                elif self.lookup(word) >= 0:
+                elif word == _RECIPROCAL or self.lookup(word) >= 0:
                     t.part = Part.VERB
                 else:
                     raise Error("undeclared calculus verb: " + word)
@@ -139,6 +237,7 @@ struct _Program:
                     raise Error("expected printable ASCII syntax")
             if len(self.entries) >= 64:
                 raise Error("calculus definition limit exceeded")
+            var options = List[_Options]()
             if fields[0] == "symbolic":
                 if len(fields) != 2 and len(fields) != 3:
                     raise Error("expected symbolic NAME [ARITY]")
@@ -147,24 +246,85 @@ struct _Program:
                 var arity = Int(fields[2]) if len(fields) == 3 else 1
                 if arity < 1 or arity > _MAX_DIM:
                     raise Error("symbolic arity must be between 1 and 16")
-                self.entries.append(_Definition(name^, arity, Syntax("")))
+                self.entries.append(_Definition(name^, arity, Syntax(""), []))
             elif len(fields) >= 2 and fields[1] == "is":
                 var name = String(fields[0])
                 self.check_name(name)
                 var words = List[String]()
                 for i in range(2, len(fields)):
                     words.append(String(fields[i]))
-                var body = self.parse_verb(" ".join(words))
-                self.entries.append(_Definition(name^, 0, body^))
+                var body = self.parse_verb(" ".join(words), options)
+                self.entries.append(_Definition(name^, 0, body^, options^))
             else:
-                var body = self.parse_verb(String(line))
-                self.entries.append(_Definition("", 0, body^))
+                var body = self.parse_verb(String(line), options)
+                self.entries.append(_Definition("", 0, body^, options^))
                 queried = True
         if not queried:
             raise Error("missing calculus query")
 
+    def local_limit(self, mut f: Formula, entry: Int, index: Int,
+                    options: _Options, depth: Int) raises -> Int:
+        # Keep a variable denominator local to this query. No division node
+        # is created at a possible hole, even when the quotient has a name.
+        if depth > _MAX_DEPTH:
+            raise Error("calculus expansion limit exceeded")
+        ref s = self.entries[entry].syntax
+        var n = s.nodes[index]
+        var a = _ONE
+        var b = _ONE
+        if n.kind == Kind.NAME:
+            var name = s.name_at(n.position)
+            if name == _RECIPROCAL:
+                b = 0
+            else:
+                var j = self.lookup(name)
+                if j >= 0 and not self.entries[j].arity:
+                    return self.local_limit(f, j, self.entries[j].syntax.root, options, depth + 1)
+                a = self.apply(f, entry, index, [0], depth + 1).single()
+        elif n.kind == Kind.FORK and s.nodes[n.b].kind == Kind.DIVIDE:
+            a = self.apply(f, entry, n.a, [0], depth + 1).single()
+            b = self.apply(f, entry, n.c, [0], depth + 1).single()
+        else:
+            a = self.apply(f, entry, index, [0], depth + 1).single()
+        return _limit(f, a, b, options.values[0], options.side)
+
+    def extended(self, mut f: Formula, entry: Int, operand: Int, word: String,
+                 options: _Options, args: List[Int], depth: Int, key: String,
+                 terminal: Bool) raises -> Int:
+        var dim = len(args)
+        var axis = options.axis
+        if axis >= 0:
+            if dim == _MAX_DIM or axis > dim:
+                raise Error("integration axis outside input dimension")
+            var integrand = self.apply(f, entry, operand, _slots(dim + 1), depth + 1).single()
+            var bounded = _bounded(f, integrand, axis, options.values)
+            var mapping = args.copy()
+            mapping.insert(axis, _ZERO)
+            return f._replace(bounded, mapping)
+        if word != _TAYLOR and dim != 1:
+            raise Error(word + " requires one coordinate")
+        if word == _LIMIT:
+            var limit = self.local_limit(f, entry, operand, options, depth + 1)
+            if f._outcome and not terminal:
+                raise Error("only finite limits can be composed")
+            return limit
+        var slots = _slots(dim)
+        var root = self.apply(f, entry, operand, slots, depth + 1).single()
+        var result: Int
+        if word == _TAYLOR:
+            result = _taylor(f, root, dim, options.order, options.values)
+        elif word == _INTEGRATE:
+            result = _bounded(f, root, 0, options.values)
+        elif word == _DIFFERENCE:
+            result = _difference(f, root)
+        else:
+            result = _prefix(f, root, options.values)
+            if word == _ANTIDIFFERENCE:
+                result = f._family(result, 0, 1, key)
+        return result if args == slots else f._replace(result, args)
+
     def apply(self, mut f: Formula, entry: Int, index: Int, args: List[Int],
-              depth: Int = 0) raises -> _Value:
+              depth: Int = 0, terminal: Bool = False) raises -> _Value:
         f._calls += 1
         if depth > _MAX_DEPTH or f._calls > _MAX_CALLS:
             raise Error("calculus expansion limit exceeded")
@@ -174,6 +334,8 @@ struct _Program:
         var dim = len(args)
         var word = s.name_at(n.position)
         if k == Kind.NAME:
+            if word == _RECIPROCAL:
+                raise Error("reciprocal requires a limit query")
             var j = self.lookup(word)
             if j < 0:
                 raise Error("undeclared calculus verb: " + word)
@@ -182,14 +344,21 @@ struct _Program:
                 if dim != d.arity:
                     raise Error(word + " expects " + String(d.arity) + " coordinates")
                 return _Value.scalar(f._emit(_Op.CALL, args.copy(), word))
-            return self.apply(f, j, d.syntax.root, args, depth + 1)
+            return self.apply(f, j, d.syntax.root, args, depth + 1, terminal)
         if k == Kind.FORMAL:
+            var key = String(entry) + "/" + String(index) + "/" + String(dim)
+            if _extended(word):
+                for options in self.entries[entry].options:
+                    if options.position == n.position:
+                        return _Value.scalar(self.extended(
+                            f, entry, n.a, word, options, args, depth, key, terminal
+                        ))
+                raise Error("missing calculus modifier options")
             # Derive in the operand's own coordinates *before* substitution.
             # (square derivative) of sin and (square of sin) derivative differ.
             var slots = _slots(dim)
             var value = self.apply(f, entry, n.a, slots, depth + 1)
             var axis = _index(s, n.b) if n.b else -1
-            var key = String(entry) + "/" + String(index) + "/" + String(dim)
             var result = _transform(f, word, value, dim, axis, key)
             if args != slots:
                 var memo = List[Int](length=len(f._nodes), fill=-1)
@@ -203,6 +372,24 @@ struct _Program:
                 l^, r^, s.nodes[n.a].kind == Kind.COLLECT, s.nodes[n.b].kind == Kind.COLLECT
             )
         if k == Kind.COMPOSE or k == Kind.ATOP:
+            # Recognize the existing point-free spelling for a prefix sum.
+            if dim == 1 and k == Kind.COMPOSE:
+                var outer = s.nodes[n.a]
+                var inner_node = s.nodes[n.b]
+                var reduction = n.a
+                var element = -1
+                if outer.kind == Kind.COMPOSE and inner_node.kind == Kind.IOTA:
+                    reduction = outer.a
+                    element = outer.b
+                elif inner_node.kind == Kind.COMPOSE and s.nodes[inner_node.b].kind == Kind.IOTA:
+                    element = inner_node.a
+                if (
+                    element >= 0 and s.nodes[reduction].kind == Kind.INSERT
+                    and s.nodes[s.nodes[reduction].a].kind == Kind.PLUS
+                ):
+                    var summand = self.apply(f, entry, element, [0], depth + 1).single()
+                    var prefix = _prefix(f, summand, [])
+                    return _Value.scalar(f._replace(prefix, args))
             var inner = self.apply(f, entry, n.b, args, depth + 1)
             if k == Kind.ATOP and inner.shape:
                 raise Error("use of for vector composition")
@@ -348,5 +535,5 @@ def calculus(source: String, dim: Int = 1) raises -> Formula:
     var p = _Program()
     p.read(source)
     var query = len(p.entries) - 1
-    f._result = p.apply(f, query, p.entries[query].syntax.root, _slots(dim))
+    f._result = p.apply(f, query, p.entries[query].syntax.root, _slots(dim), terminal=True)
     return f^
