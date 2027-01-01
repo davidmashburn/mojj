@@ -94,7 +94,19 @@ The result contains one signed total per input row, including zero for
 immovable pairs. Invalid input or a nonfinite update raises an error
 without changing the caller's bodies.
 
-The solver does not advance time, integrate poses, remove penetration,
-apply friction or retain contacts between calls. The caller chooses pairs
-and row order. Run `pixi run test-physics` for analytic impact, rotation,
+For a pure angular row, use axis (0, 0) and both arms equal to one.
+Its speed is the difference in angular velocities. The effective mass
+calculation then uses only inverse inertias.
+
+For warm starting and friction, call `solve_rows` with a list of `RowSeed`
+values. Use `RowSeed(initial, -1, 0)` for independent rows. A tangent
+references an earlier normal on the same two bodies and supplies μ.
+The solver projects its total against ±μ times the current normal
+impulse, intersected with the tangent’s own bounds. It samples approach speeds before applying any initial guesses.
+The residual is the largest absolute projected impulse change one more
+row visit would make in the final state.
+
+These functions operate on velocities. The [world](WORLD.md) handles
+pair selection, pose integration, overlap correction and contact caching.
+Run `pixi run test-physics` for analytic impact, rotation,
 joint, error handling and three-body ordering checks.

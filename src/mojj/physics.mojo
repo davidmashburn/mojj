@@ -160,7 +160,10 @@ def _prepare(
     _check_pair(bodies, row.a, row.b)
     if not (
         isfinite(row.arm_a) and isfinite(row.arm_b)
-        and abs(row.axis.dot(row.axis) - 1) <= 1e-12
+        and (
+            abs(row.axis.dot(row.axis) - 1) <= 1e-12
+            or (row.axis.x == 0 and row.axis.y == 0 and row.arm_a == 1 and row.arm_b == 1)
+        )
         and isfinite(row.target_speed) and row.lower <= 0 and row.upper >= 0
         and row.restitution >= 0 and row.restitution <= 1
     ):
@@ -168,7 +171,7 @@ def _prepare(
     var a = bodies[row.a]
     var b = bodies[row.b]
     var d = (
-        a.inverse_mass + b.inverse_mass
+        (a.inverse_mass + b.inverse_mass) * row.axis.dot(row.axis)
         + row.arm_a * a.inverse_inertia * row.arm_a
         + row.arm_b * b.inverse_inertia * row.arm_b
     )
@@ -186,40 +189,105 @@ def solve_impulses(
     sweeps: Int = 1, bounce_threshold: Float64 = 0.0,
 ) raises -> List[Float64]:
     """Solve in row order. Return the signed total impulse for each row."""
+    var result = solve_rows(bodies, rows, List[RowSeed](), sweeps, bounce_threshold)
+    return result.totals.copy()
+
+
+@fieldwise_init
+struct RowSeed(ImplicitlyCopyable):
+    """A tangent names its preceding normal. Independent rows use -1."""
+
+    var initial: Float64
+    var normal: Int
+    var friction: Float64
+
+    def project(self, value: Float64, row: ImpulseRow, totals: List[Float64]) -> Float64:
+        if self.normal >= 0:
+            var cap = self.friction * totals[self.normal]
+            return max(row.lower, -cap, min(row.upper, cap, value))
+        return max(row.lower, min(row.upper, value))
+
+
+@fieldwise_init
+struct RowSolution:
+    var totals: List[Float64]
+    var residual: Float64
+
+
+def _apply(mut bodies: List[Body2D], row: ImpulseRow, delta: Float64) raises:
+    var a = bodies[row.a]
+    var b = bodies[row.b]
+    a.velocity = a.velocity - row.axis * (delta * a.inverse_mass)
+    b.velocity = b.velocity + row.axis * (delta * b.inverse_mass)
+    a.angular_velocity -= delta * (a.inverse_inertia * row.arm_a)
+    b.angular_velocity += delta * (b.inverse_inertia * row.arm_b)
+    a._check()
+    b._check()
+    bodies[row.a] = a
+    bodies[row.b] = b
+
+
+def solve_rows(
+    mut bodies: List[Body2D], rows: List[ImpulseRow], seeds: List[RowSeed],
+    sweeps: Int = 1, bounce_threshold: Float64 = 0.0,
+) raises -> RowSolution:
+    """Snapshot rebound speeds, warm start once, then solve in input order."""
     if sweeps < 1 or not isfinite(bounce_threshold) or bounce_threshold < 0:
         raise Error("expected positive sweeps and a finite nonnegative bounce threshold")
+    if len(seeds) != 0 and len(seeds) != len(rows):
+        raise Error("expected one seed per row or no seeds")
     for body in bodies:
         body._check()
-    # Freeze all rebound targets before the first row changes any velocity.
     var prepared = List[_PreparedRow]()
     var impulses = List[Float64]()
-    for row in rows:
-        prepared.append(_prepare(row, bodies, bounce_threshold))
-        impulses.append(0.0)
-
+    var cold = RowSeed(0, -1, 0)
     var work = bodies.copy()
-    for _ in range(sweeps):
+    for i in range(len(rows)):
+        var row = rows[i]
+        var p = _prepare(row, bodies, bounce_threshold)
+        prepared.append(p)
+        var seed = seeds[i] if len(seeds) else cold
+        if (
+            not isfinite(seed.initial) or not isfinite(seed.friction)
+            or seed.friction < 0 or seed.normal < -1 or seed.normal >= i
+        ):
+            raise Error("invalid warm start or friction binding")
+        if seed.normal >= 0:
+            var n = rows[seed.normal]
+            if (
+                n.a != row.a or n.b != row.b or n.lower != 0
+                or seeds[seed.normal].normal >= 0 or abs(n.axis.dot(row.axis)) > 1e-12
+                or row.restitution != 0 or row.axis.dot(row.axis) == 0
+                or n.axis.dot(n.axis) == 0
+            ):
+                raise Error("expected an orthogonal friction row on the same contact")
+        var initial = seed.project(seed.initial, row, impulses) if p.denominator else 0.0
+        impulses.append(initial)
+        if initial != 0:
+            _apply(work, row, initial)
+
+    # Evaluate one last projected correction without applying it. A motor
+    # against its limit may have a nonzero speed error but zero residual.
+    var residual: Float64 = 0
+    for visit in range(sweeps + 1):
         for i in range(len(rows)):
             var row = rows[i]
             var p = prepared[i]
             if p.denominator == 0:
                 continue
-            var a = work[row.a]
-            var b = work[row.b]
-            var correction = (p.target - row.speed(a, b)) / p.denominator
+            var speed = row.speed(work[row.a], work[row.b])
+            var correction = (p.target - speed) / p.denominator
             if not isfinite(correction):
                 raise Error("nonfinite impulse correction")
-            # Project the total so a later sweep can undo an earlier overshoot.
-            var total = max(row.lower, min(row.upper, impulses[i] + correction))
+            var seed = seeds[i] if len(seeds) else cold
+            var total = seed.project(impulses[i] + correction, row, impulses)
             var delta = total - impulses[i]
-            impulses[i] = total
-            a.velocity = a.velocity - row.axis * (delta * a.inverse_mass)
-            b.velocity = b.velocity + row.axis * (delta * b.inverse_mass)
-            a.angular_velocity -= delta * (a.inverse_inertia * row.arm_a)
-            b.angular_velocity += delta * (b.inverse_inertia * row.arm_b)
-            a._check()
-            b._check()
-            work[row.a] = a
-            work[row.b] = b
+            if not isfinite(delta):
+                raise Error("nonfinite impulse increment")
+            if visit == sweeps:
+                residual = max(residual, abs(delta))
+            elif delta != 0:
+                impulses[i] = total
+                _apply(work, row, delta)
     bodies = work^
-    return impulses^
+    return RowSolution(impulses^, residual)
