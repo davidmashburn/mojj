@@ -251,6 +251,25 @@ def test_sleep() raises:
     assert_true(w.body(c).velocity.x > 0)
 
 
+def test_sleep_during_correction() raises:
+    for substeps in [1, 4]:
+        var w = World2D(gravity=Vec2(0, 0), substeps=substeps)
+        w.allow_sleep = True
+        var shape = Shape2D.disk(0.1)
+        var pin = w.add(body(0, 0, 0), shape)
+        var bob = w.add(body(4, 0), shape)
+        var joint = w.distance(pin, bob, 1)
+        # The cap on correction speed makes this take more than half a second.
+        for _ in range(40):
+            w.step()
+        assert_equal(w.body(bob).velocity.x, 0.0)
+        assert_true(not w.sleeping(bob))
+        for _ in range(200):
+            w.step()
+        assert_true(w.sleeping(bob))
+        assert_true(w.anchor_error(joint) < 1e-6)
+
+
 def test_sleep_inputs() raises:
     var w = World2D(gravity=Vec2(0, 0))
     w.allow_sleep = True
@@ -294,6 +313,26 @@ def test_swept() raises:
     assert_equal(w.body(wall).velocity.x, 0.0)
 
 
+def test_swept_during_correction() raises:
+    var w = World2D(gravity=Vec2(0, 0))
+    w.sweep_disks = True
+    _ = w.add(body(0, 0, 0), Shape2D.plane(Vec2(-0.1, 1)), friction=0)
+    var wall = w.add(body(1, 0, 0), Shape2D.plane(Vec2(-1, 0)), friction=0)
+    var disk = w.add(body(0, 0.09), Shape2D.disk(0.1), friction=0)
+    w.impulse(disk, Vec2(120, 12), 0)
+    w.step()
+    assert_true(abs(w.body(disk).position.x - 0.9) < 1e-12)
+    assert_equal(w.body(disk).velocity.x, 120.0)
+    w.step()
+    var hits = 0
+    for event in w.events:
+        if event.a.slot == wall.slot and event.kind == ContactEvent.IMPACT:
+            hits += 1
+            assert_equal(event.tick, 1)
+    assert_equal(hits, 1)
+    assert_true(abs(w.body(disk).velocity.x) < 1e-8)
+
+
 def main() raises:
     test_rest()
     test_replay()
@@ -302,6 +341,8 @@ def main() raises:
     test_loads_and_handles()
     test_joint_cache()
     test_sleep()
+    test_sleep_during_correction()
     test_sleep_inputs()
     test_swept()
+    test_swept_during_correction()
     print("PASS replay, events, loads, lifetimes, sleep and swept disk")

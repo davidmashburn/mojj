@@ -30,6 +30,7 @@ struct _Fixture(ImplicitlyCopyable):
     var generation: Int
     var active: Bool
     var quiet: Float64
+    var quiet_this_tick: Bool
     var sleeping: Bool
 
 
@@ -107,6 +108,10 @@ struct ContactEvent(ImplicitlyCopyable):
     var friction: Float64
     var coupled: Bool
     var residual: Float64
+
+
+def _quiet(body: Body2D) -> Bool:
+    return body.velocity.dot(body.velocity) < 1e-6 and abs(body.angular_velocity) < 0.001
 
 
 def _dynamic(body: Body2D) -> Bool:
@@ -213,7 +218,7 @@ struct World2D(Copyable):
             raise Error("invalid angle or friction")
         if shape.kind == Shape2D.PLANE and _dynamic(body):
             raise Error("plane must have locked mass and inertia")
-        var f = _Fixture(shape, friction, restitution, material, 1, True, 0, False)
+        var f = _Fixture(shape, friction, restitution, material, 1, True, 0, False, False)
         for i in range(len(self._fixtures)):
             if not self._fixtures[i].active:
                 f.generation = self._fixtures[i].generation + 1
@@ -655,10 +660,20 @@ struct World2D(Copyable):
             if not self._fixtures[i].active or self._fixtures[i].sleeping:
                 continue
             var b = self._bodies[i]
-            var travel = h
+            if self.allow_sleep:
+                # A split impulse changes the pose even at zero kinetic energy.
+                self._fixtures[i].quiet_this_tick = (
+                    (sub == 0 or self._fixtures[i].quiet_this_tick)
+                    and _quiet(b) and _quiet(bias[i])
+                )
             if self.sweep_disks and self._fixtures[i].shape.kind == Shape2D.DISK and _dynamic(b):
-                travel = self._travel(i, h)
-            b.position = b.position + b.velocity * travel + bias[i].velocity * h
+                # Sweep the same path we integrate. Adding correction after
+                # landing can leave the disk just short of a wall every tick.
+                var path = b
+                path.velocity = b.velocity + bias[i].velocity
+                b.position = b.position + path.velocity * self._travel(i, path, h)
+            else:
+                b.position = b.position + b.velocity * h + bias[i].velocity * h
             self._angles[i] += (b.angular_velocity + bias[i].angular_velocity) * h
             b._check()
             if not isfinite(self._angles[i]):
@@ -666,7 +681,7 @@ struct World2D(Copyable):
             self._bodies[i] = b
         self.times.integrate += StepTimes.mark(self.profile) - mark
 
-    def _travel(self, i: Int, dt: Float64) raises -> Float64:
+    def _travel(self, i: Int, path: Body2D, dt: Float64) raises -> Float64:
         # Clamp to the first static wall. The next substep processes the
         # impact normally. This deliberately drops remaining flight time.
         var travel = dt
@@ -680,7 +695,7 @@ struct World2D(Copyable):
             ):
                 continue
             var toi = _disk_travel(
-                self._bodies[i], self._fixtures[i].shape, wall, f.shape, self._angles[j], travel,
+                path, self._fixtures[i].shape, wall, f.shape, self._angles[j], travel,
             )
             if toi > 0:
                 travel = min(travel, toi)
@@ -722,7 +737,7 @@ struct World2D(Copyable):
                 var body = self._bodies[i]
                 if not self._fixtures[i].active or not _dynamic(body):
                     continue
-                if body.velocity.dot(body.velocity) < 1e-6 and abs(body.angular_velocity) < 0.001:
+                if self._fixtures[i].quiet_this_tick:
                     self._fixtures[i].quiet += self.dt
                 else:
                     self._wake(i)

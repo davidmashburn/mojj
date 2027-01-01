@@ -94,12 +94,14 @@ A separate velocity solve repairs one quarter of overlap beyond 0.001
 per substep, capped at 2 length units/s. Its contribution goes into the
 pose only. The default is one substep and eight sweeps. Faster bodies
 can tunnel. Enable `sweep_disks` for a disk against stationary planes and
-boxes. It stops at the first hit and drops the remaining flight time.
+boxes. The sweep includes corrective motion in the path, stops at the
+first hit and drops the remaining flight time.
 The next substep resolves the impulse. Moving targets and box sweeps
 need a different treatment. See the [motion checks](MOTION.md).
 
 With `allow_sleep`, connected dynamic bodies can sleep after half a
-second below 0.001 in linear and angular speed. A shared fixed support
+second below 0.001 in linear and angular speed. This applies to both
+physical and corrective motion in every substep. A shared fixed support
 does not connect islands. Commands, new or lost contacts, changes of
 gravity and moving supports wake participants. Motors and loaded joints
 stay active to keep load readings meaningful. Sleeping is off by default.
