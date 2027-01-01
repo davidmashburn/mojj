@@ -144,6 +144,16 @@ Mojj expressions. See the [sales example and table API](docs/TABLES.md).
 `mojj.physics` and a point-free fit. Run `pixi run physics-demo` to see
 the measured speeds, impulses and estimate.
 
+In a [fixed-tick 2D world](docs/WORLD.md), hit a stack of crates on a
+[hinged platform](docs/PLATFORM.md) or use a Poem predicate to break a
+joint. Try `pixi run game-rules-demo` to measure the load and fit the
+bounce from contact events. See [paired statistics](docs/STATS.md) for
+the reusable phrases and checked estimators, and [equality constraints](docs/CONSTRAINTS.md)
+for the separate geometric solver. The [spring example](docs/SPRING.md)
+uses Poem to step a chain of masses and fit a force law to a recorded
+trajectory. Try `pixi run platform-demo` for the scene.
+Run `pixi run test-dynamics` for contact, replay and motion checks.
+
 For repeated edits to a numerical vector, see the [incremental mean of
 squares trial](docs/INCREMENTAL.md) for the bounds, fallback rules and
 measured cost of finding changed positions. The separate [Arrow buffer

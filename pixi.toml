@@ -34,7 +34,7 @@ test-array-grad = "mojo run --fp-mode contract=off -I src tests/test_array_grad.
 test-xor-network = "mojo run --fp-mode contract=off -I src tests/trials/xor-network/xor.mojo"
 test = { depends-on = ["test-foundations", "test-numpy", "test-numerics", "test-cli", "test-modules", "test-language", "test-parser", "test-primitive-basis-grouped"] }
 test-foundations = { depends-on = ["test-scalar-derivative", "test-scalar-rules", "test-array-grad", "test-xor-network", "test-tables", "test-table-prompt"] }
-test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-physics"] }
+test-numerics = { depends-on = ["test-signal", "test-dense", "test-optimizer", "test-scientific", "test-scientific-fusion", "test-dynamics", "test-constraints", "test-stats", "test-linear-fit", "test-spring"] }
 test-language = { depends-on = ["test-explain", "test-core", "test-views", "test-shared-reduce", "test-moments", "test-verbs", "test-vocabulary", "test-strings", "test-incremental"] }
 test-parser = { depends-on = ["test-syntax", "test-reference-harness", "test-primitive-basis-indexing"] }
 test-vocabulary = { depends-on = ["test-circle", "test-predicates", "test-real-verbs", "test-p2-expr", "test-shapes", "test-arrays", "test-array-modifiers", "test-dot-float64", "test-p3-expr"] }
@@ -49,6 +49,23 @@ test-dot-float64 = "mojo run --fp-mode contract=off -I src tests/test_dot_float6
 test-p3-expr = "mojo run --fp-mode contract=off -I src tests/test_p3_expr.mojo"
 test-verbs = "mojo run --fp-mode contract=off -I src tests/test_verbs.mojo"
 test-physics = "mojo run --fp-mode contract=off -I src tests/test_physics.mojo"
+test-collisions = "mojo run --fp-mode contract=off -I src tests/test_collisions.mojo"
+test-rows = "mojo run --fp-mode contract=off -I src tests/test_rows.mojo"
+test-blocks = "mojo run --fp-mode contract=off -I src tests/test_blocks.mojo"
+test-world = "mojo run --fp-mode contract=off -I src tests/test_world.mojo"
+test-platform = "mojo run --fp-mode contract=off -I src tests/test_platform.mojo"
+test-motion = "mojo run --fp-mode contract=off -I src tests/test_motion.mojo"
+dynamics-workloads = "mojo run --fp-mode contract=off -I src examples/dynamics/workloads.mojo"
+test-dynamics = { depends-on = ["test-physics", "test-collisions", "test-rows", "test-blocks", "test-world", "test-platform", "test-motion", "game-rules-demo"] }
+test-constraints = "mojo run --fp-mode contract=off -I src tests/test_constraints.mojo"
+test-constraints-symbolic = "sh examples/constraints/run-symbolic.sh"
+test-spring = "mojo run --fp-mode contract=off -I src tests/test_spring.mojo"
+test-stats = "mojo run --fp-mode contract=off -I src tests/test_stats.mojo"
+test-linear-fit = "mojo run --fp-mode contract=off -I src tests/test_linear_fit.mojo"
+# Full import and reuse check starts a long-lived Mojo REPL.
+test-stats-poem = "python3 tests/test_stats.py"
+game-rules-demo = "mojo run --fp-mode contract=off -I src examples/game_rules.mojo"
+platform-demo = "mojo run --fp-mode contract=off -I src examples/platform.mojo"
 physics-demo = "mojo run --fp-mode contract=off -I src examples/impacts.mojo"
 test-moments = "mojo run --fp-mode contract=off -I src tests/test_moments.mojo"
 test-shared-reduce = "mojo run -I src tests/test_shared_reduce.mojo && mojo run --fp-mode contract=off -I src tests/test_shared_reduce.mojo"
@@ -67,11 +84,12 @@ test-syntax = "python3 tests/check_syntax.py && mojo run -I src tests/test_numer
 demo = "mojo run --fp-mode contract=off -I src examples/rms.mojo"
 strings-demo = "mojo run --fp-mode contract=off -I src examples/strings.mojo"
 package = "mkdir -p build && mojo precompile src/mojj -o build/mojj.mojoc && cp THIRD_PARTY_NOTICES.txt build/THIRD_PARTY_NOTICES.txt"
+package-world-smoke = { cmd = "mojo run --fp-mode contract=off -I build examples/game_rules.mojo && mojo run --fp-mode contract=off -I build tests/test_blocks.mojo && mojo run --fp-mode contract=off -I build tests/test_world.mojo && mojo run --fp-mode contract=off -I build tests/test_platform.mojo && mojo run --fp-mode contract=off -I build tests/test_constraints.mojo && mojo run --fp-mode contract=off -I build tests/test_stats.mojo && mojo run --fp-mode contract=off -I build tests/test_linear_fit.mojo", depends-on = ["package"] }
 package-physics-smoke = { cmd = "mojo run --fp-mode contract=off -I build examples/impacts.mojo", depends-on = ["package"] }
 package-tables-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_tables.mojo", depends-on = ["package"] }
 package-scientific-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_scientific.mojo && mojo run --fp-mode contract=off -I build tests/spatial/replay.mojo && mojo run --fp-mode contract=off -I build tests/spatial/sqeuclidean/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/special/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/exprel/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/softplus/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/logit/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/i0e/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/i0/replay.mojo && mojo run -I build tests/scipy/i0/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/i1/replay.mojo && mojo run -I build tests/scipy/i1/replay.mojo && mojo run -I build tests/scipy/i1e/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/i1e/replay.mojo && mojo run -I build tests/scipy/cbrt/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/cbrt/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/log1p/replay.mojo && mojo run -I build tests/scipy/log1p/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/csr/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/logsumexp/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/softmax/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/simpson/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/entropy/replay.mojo && mojo run --fp-mode contract=off -I build tests/scipy/cumulative_trapezoid/replay.mojo", depends-on = ["package"] }
 package-smoke = { depends-on = ["package-library-smoke", "package-numpy-smoke"] }
-package-library-smoke = { depends-on = ["package-scientific-smoke", "package-signal-smoke", "package-tables-smoke", "package-physics-smoke", "package-dense-smoke", "package-core-smoke", "package-strings-smoke"] }
+package-library-smoke = { depends-on = ["package-scientific-smoke", "package-signal-smoke", "package-tables-smoke", "package-physics-smoke", "package-world-smoke", "package-dense-smoke", "package-core-smoke", "package-strings-smoke"] }
 package-numpy-smoke = { cmd = "python3 tests/numpy/run_replays.py --mojj-root build", depends-on = ["package"] }
 package-dense-smoke = { cmd = "mojo run --fp-mode contract=off -I build tests/test_dense.mojo && mojo run -I build tests/test_diagonal_dense.mojo && sh tests/openblas/run-fixtures.sh build/openblas-package build", depends-on = ["package"] }
 package-core-smoke = { cmd = "mojo run -I build tests/test_core.mojo && mojo run --fp-mode contract=off -I build tests/test_array_grad.mojo && python3 tests/check_array_grad_rule.py --mojj-root build && mojo run --fp-mode contract=off -I build examples/rms.mojo && mojo run --fp-mode contract=off -I build tests/test_moments.mojo && mojo run --fp-mode contract=off -I build tests/test_shared_reduce.mojo", depends-on = ["package"] }
