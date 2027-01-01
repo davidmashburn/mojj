@@ -1,6 +1,7 @@
 """Local equality constraints with small dense Float64 Jacobians."""
 
-from std.math import isfinite, sqrt
+from std.math import isfinite
+from ._qr import _eliminate, _hypot, _pivoted_qr
 
 
 trait Constraints:
@@ -37,16 +38,6 @@ struct Solution:
     var reason: Termination
 
 
-def _hypot(x: Float64, y: Float64) -> Float64:
-    # Keep the squares bounded without introducing another libc hypot
-    # declaration alongside the symbolic evaluator's math bindings.
-    var scale = max(abs(x), abs(y))
-    if scale == 0 or not isfinite(scale):
-        return scale
-    var ratio = min(abs(x), abs(y)) / scale
-    return scale * sqrt(1 + ratio * ratio)
-
-
 def _norm(values: List[Float64]) -> Float64:
     var total = Float64(0)
     for v in values:
@@ -66,57 +57,6 @@ def _scaled(
             raise Error("expected finite scaled errors and derivatives")
         scaled.append(value)
     return scaled^
-
-
-def _eliminate(mut a: List[Float64], rows: Int, width: Int, k: Int) raises:
-    """Givens rotations clear column k, rotating any appended RHS too."""
-    var top = k * width
-    for i in range(k + 1, rows):
-        var bottom = i * width
-        var x = a[top + k]
-        var y = a[bottom + k]
-        if y == 0:
-            continue
-        var r = _hypot(x, y)
-        if not isfinite(r):
-            raise Error("QR overflow")
-        var c = x / r
-        var s = y / r
-        a[top + k] = r
-        a[bottom + k] = 0
-        for j in range(k + 1, width):
-            var u = a[top + j]
-            var v = a[bottom + j]
-            a[top + j] = c * u + s * v
-            a[bottom + j] = c * v - s * u
-
-
-def _rank(var a: List[Float64], m: Int, n: Int, rtol: Float64) raises -> Int:
-    """Recompute remaining column norms before each pivot on undamped J."""
-    var threshold = Float64(0)
-    for k in range(min(m, n)):
-        var pivot = k
-        var largest = Float64(0)
-        for j in range(k, n):
-            var norm = Float64(0)
-            for i in range(k, m):
-                norm = _hypot(norm, a[i * n + j])
-            if norm > largest:
-                largest = norm
-                pivot = j
-        if not isfinite(largest):
-            raise Error("Jacobian column norm overflow")
-        if k == 0:
-            threshold = rtol * largest
-        if largest <= threshold:
-            return k
-        if pivot != k:
-            for i in range(m):
-                var tmp = a[i * n + k]
-                a[i * n + k] = a[i * n + pivot]
-                a[i * n + pivot] = tmp
-        _eliminate(a, m, n, k)
-    return min(m, n)
 
 
 def _step(
@@ -214,4 +154,8 @@ def solve[C: Constraints](
             raw = next_raw^
             errors = next_errors^
             jac = _scaled(model.jacobian(point), tolerances, n)
-    return Solution(point^, raw^, _rank(jac^, m, n, rank_rtol), trials, reason)
+    var pivots = List[Int](capacity=n)
+    for j in range(n):
+        pivots.append(j)
+    var rank = _pivoted_qr(jac, m, pivots, rank_rtol)
+    return Solution(point^, raw^, rank, trials, reason)

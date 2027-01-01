@@ -45,6 +45,10 @@ through-origin slope for x = (1, 2, 3) to 7.6/14. With a free intercept
 the slope stays 0.5 and the intercept becomes 0.1. See the
 [impact demo](../examples/impacts.mojo) for the physical inputs.
 
+For several predictors or an explicit intercept row, use a
+[labeled linear fit](LINEAR_FIT.md). It reports rank and checks which
+coefficients and predictions the observations actually determine.
+
 ## Checked inputs and streaming
 
 The Poem module assumes validated finite Float64 data. Poem division
@@ -118,8 +122,8 @@ discarded. These APIs do not generate randomness or confidence intervals.
 
 ## Verification
 
-Run `pixi run mojo run --fp-mode contract=off -I src tests/test_stats.mojo`
-and `python3 tests/test_stats.py`. The latter runs one CLI session,
+Run `pixi run test-stats` and `pixi run test-linear-fit` for the native tests.
+The slower `pixi run test-stats-poem` runs one CLI session,
 rebinds the sample A/B/A and checks predictions and residuals against
 exact rational arithmetic. With NumPy available it also checks
 `numpy.cov` with explicit `ddof=0` and `ddof=1`.

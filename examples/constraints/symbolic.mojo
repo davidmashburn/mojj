@@ -3,7 +3,8 @@
 from std.testing import assert_equal, assert_true
 import mojj as jj
 # Load the standalone solver alongside the separate calculus checkout.
-from constraints import Constraints, Termination, solve
+from numerical.physics import Body2D, ImpulseRow, Vec2
+from numerical.constraints import Constraints, Termination, solve
 
 
 struct CircleLine(Constraints):
@@ -36,6 +37,17 @@ def main() raises:
     # (-4, 3) is tangent to the circle, but crosses the vertical line.
     assert_equal(jac[0] * -4 + jac[1] * 3, 0.)
     assert_equal(jac[2] * -4 + jac[3] * 3, -4.)
+    # The distance row differentiates length, while radial uses length².
+    # Divide the relative directional derivative by twice the radius.
+    for velocity in [Vec2(-4, 3), Vec2(3, 4), Vec2(-1, -2)]:
+        var drift = Vec2(1, -3)
+        var pair: List[Body2D] = [
+            Body2D(Vec2(0, 0), drift, 1, 0, 0),
+            Body2D(Vec2(3, 4), drift + velocity, 1, 0, 0),
+        ]
+        var row = ImpulseRow.distance(pair, 0, 1)
+        var speed = (jac[0] * velocity.x + jac[1] * velocity.y) / 10
+        assert_true(abs(row.speed(pair[0], pair[1]) - speed) < 1e-12)
     for j in range(2):
         var plus = point.copy()
         var minus = point.copy()

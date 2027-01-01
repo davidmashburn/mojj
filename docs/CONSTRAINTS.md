@@ -96,18 +96,19 @@ and physical errors, allowing different iteration paths and stopping rules.
 
 With the calculus checkout beside this repository, run
 `sh examples/constraints/run-symbolic.sh ../mojj-calculus/src`. The script
-temporarily exposes only the numerical module under a separate import path.
+temporarily exposes the solver and impulse modules under a separate import path.
 The [example](../examples/constraints/symbolic.mojo) prepares the residual
 and its derivative from the same expression before either solve.
 
-```mojj
-radial is ((square of left) plus (square of right)) minus 25:
-vertical is left minus 3:
-errors is radial collect vertical
-errors jacobian
-```
+<pre data-mojj="mojj"><code><em>radial</em> <em>is</em> ((<strong>square</strong> <ins>of</ins> <strong>left</strong>) <strong>plus</strong> (<strong>square</strong> <ins>of</ins> <strong>right</strong>)) <strong>minus</strong> <strong>25:</strong>
+<em>vertical</em> <em>is</em> <strong>left</strong> <strong>minus</strong> <strong>3:</strong>
+<em>errors</em> <em>is</em> <em>radial</em> <em>collect</em> <em>vertical</em>
+<em>errors</em> <em>jacobian</em></code></pre>
 
 At (3, 4), the rows are (6, 8) and (1, 0). The example checks these against
 central differences. Multiplication by velocity (−4, 3) gives (0, −4), so
-this motion is tangent to the circle and crosses the line. No calculus
+this motion is tangent to the circle and crosses the line. Divide the radial
+derivative by twice the radius to get the rate of change of distance.
+The example checks that rate against the actual distance joint row for
+tangential, radial and mixed motion with a common drift. No calculus
 checkout is needed for the numerical solver.
