@@ -110,6 +110,12 @@ comptime _SIGN_BIT = _Body(
     "numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",
     integral_phrase=StringSlice("less bind 0"),
 )
+comptime _LOG_EXPIT = _Body(
+    "scipy.special.log_expit",
+    "(numpy.minimum bind (negate 0.0)) minus "
+    + "(numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
+)
+
 comptime _NUMERIC_DIFF = "(behead minus curtail) rank 1"
 comptime _DIFF = _Body(
     "numpy.diff", _NUMERIC_DIFF, integral_phrase=StringSlice(_NUMERIC_DIFF),
@@ -220,6 +226,7 @@ comptime _RECIPES = List[_Recipe]([
     _ALL.recipe(),
     _COUNT_NONZERO.recipe(),
     _NANMIN.recipe(),
+    _LOG_EXPIT.recipe(),
 ])
 
 
@@ -269,11 +276,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_ALL)
     result.append(_COUNT_NONZERO)
     result.append(_NANMIN)
-    result.append(_Body(
-        "scipy.special.log_expit",
-        "(numpy.minimum bind (negate 0.0)) minus "
-        + "(numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
-    ))
+    result.append(_LOG_EXPIT)
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))
@@ -364,7 +367,8 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         return False
     if expected.kind in (Kind.INSERT, Kind.PREFIX, Kind.REFLEX):
         return _matches_recipe(ast, actual.a, pattern, expected.a)
-    if expected.kind in (Kind.BIND_LEFT, Kind.BIND_RIGHT, Kind.BOND_VERBS, Kind.RANK):
+    # A closed noun such as (negate 0.0) must match both verb and input.
+    if expected.kind in (Kind.BIND_LEFT, Kind.BIND_RIGHT, Kind.BOND_VERBS, Kind.RANK, Kind.MONAD):
         return (_matches_recipe(ast, actual.a, pattern, expected.a)
                 and _matches_recipe(ast, actual.b, pattern, expected.b))
     if expected.kind == Kind.LITERAL:

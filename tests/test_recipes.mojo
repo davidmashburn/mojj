@@ -2,6 +2,7 @@
 
 from std.collections import List
 from std.memory import bitcast
+from std.sys.compile import get_defined_string
 from std.testing import assert_equal
 import mojj as jj
 from mojj.arrays import RavelAppend
@@ -37,6 +38,7 @@ comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
+comptime LOG_SIGMOID = "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)"
 comptime SOFTPLUS = "numpy.negative of scipy.special.log_expit of numpy.negative"
 comptime FLOAT_MAGNITUDE = "numpy.copysign bind 1.0"
 comptime SIGN_MAGNITUDE = "right numpy.multiply sign"
@@ -528,7 +530,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 46
+    comptime assert len(_RECIPES) == 47
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -578,6 +580,7 @@ def check_lookup():
     check_entry[ALL_BY_INSERT, 43]()
     check_entry[COUNT_BY_INSERT, 44]()
     check_entry[SKIP_MINIMUM, 45]()
+    check_entry[LOG_SIGMOID, 46]()
     check_call["((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) ravel samples", 45]()
     check_call["(and insert) (unequal bind 0) ravel samples", 43]()
     check_call["(plus bind 0) sum (unequal bind 0) ravel samples", 44]()
@@ -595,6 +598,10 @@ def check_lookup():
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
+        "(numpy.minimum bind (negate _0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
+        "(numpy.minimum bind (negate 1.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
+        "(numpy.minimum bind (plus 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
+        "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.negative)",
         "(((numpy.all axis 0) of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel",
         "((numpy.all of numpy.isnan) gather (((numpy.min axis 0) of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel",
         "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append (numpy.min axis 0))) of ravel",
@@ -736,15 +743,21 @@ def check_softplus(data: jj.Noun) raises:
         jj.Noun(List[Float64]()).with_shape([0, Int.MAX, Int.MAX]),
         jj.Noun(1.).with_shape(List[Int](length=65, fill=1)),
     ]:
+        compare[LOG_SIGMOID](y)
+        same_storage(jj.Expr[LOG_SIGMOID].monad(y), jj.Expr[LOG_SIGMOID, optimize=False].monad(y))
         compare[SOFTPLUS](y)
         same(jj.Expr[SOFTPLUS].monad(y), jj.scipy_special_softplus(y))
     for i in range(data.length()):
+        compare[LOG_SIGMOID](data.at(i))
         compare[SOFTPLUS](data.at(i))
         same(jj.Expr[SOFTPLUS].monad(data.at(i)), jj.scipy_special_softplus(data.at(i)))
     compare[inner](data)
     compare["double of numpy.negative of scipy.special.log_expit of numpy.negative"](data)
     compare["(numpy.negative of scipy.special.log_expit of numpy.negative) rank 0"](data)
     compare["(numpy.negative of scipy.special.log_expit of numpy.negative) rank 1"](data.with_shape([7, 2]))
+    compare_error[LOG_SIGMOID, True](data, data)
+    compare["(" + LOG_SIGMOID + ") rank 1"](data.with_shape([7, 2]))
+    compare["double of (" + LOG_SIGMOID + ")"](data)
     compare_error[SOFTPLUS, True](data, data)
     assert_equal("numpy_negative requires one argument" in diagnostic[SOFTPLUS, True, True](data, data), True)
 
@@ -755,6 +768,7 @@ def check_softplus(data: jj.Noun) raises:
         jj.Noun(List[Bool]()).with_shape([2, 0, 3]),
     ]:
         compare_error[SOFTPLUS, False](y, y)
+        compare_error[LOG_SIGMOID, False](y, y)
     var minimum = jj.Noun(Int.MIN)
     assert_equal("Float64" in diagnostic[SOFTPLUS, True, False](minimum, minimum), True)
     var ordinary = jj.Noun(1)
@@ -778,6 +792,7 @@ def check_softplus(data: jj.Noun) raises:
     bool_storage.int_values.append(1)
     for y in [foreign^, rank^, scalar_storage^, vector_shape^, shape^, integral^, bool_storage^]:
         compare_error[SOFTPLUS, False](y, y)
+        compare_error[LOG_SIGMOID, False](y, y)
 
     var original = data.with_shape([7, 2])
     var before = original.copy()
@@ -789,6 +804,7 @@ def check_softplus(data: jj.Noun) raises:
     var env = Session()
     compare_session_error["numpy.negative scipy.special.log_expit numpy.negative samples"](env, "undefined name: samples")
     env.assign("samples", data.copy())
+    compare_session["(" + LOG_SIGMOID + ") samples"](env)
     compare_session["numpy.negative scipy.special.log_expit numpy.negative samples"](env)
     compare_session["double numpy.negative scipy.special.log_expit numpy.negative samples"](env)
     env.assign("samples", jj.Noun(Int.MIN))
@@ -1260,20 +1276,7 @@ def check_copy() raises:
     compare_error[COPY_ITEMS, True](jj.Noun(List[Int]([0, 0, 0, 1])), y)
 
 
-def main() raises:
-    check_copy()
-    check_flat_take()
-    check_pair_minimum()
-    check_maximum()
-    check_insertion()
-    check_join_recipes()
-    check_equality_recipe()
-    check_lookup()
-    check_mask_expansions()
-    check_pattern_reuse()
-    check_prefixes()
-    check_calls()
-    check_dyadic_calls()
+def samples() -> jj.Noun:
     var values = List[Float64]()
     var words: List[UInt64] = [
         0, 0x8000000000000000, 1, 0x8000000000000001,
@@ -1284,18 +1287,11 @@ def main() raises:
     for bits in words:
         values.append(bitcast[DType.float64](bits))
     values.extend([-710., -1., 1., 710.])
-    var data = jj.Noun(values^)
-    check_predicate_bodies(data)
-    check_signbit_recipe(data)
-    check_magnitude_recipes(data)
-    check_mask_recipes(data)
-    check_integer_recipes()
-    check_softplus(data)
-    check_flip_all(data)
-    check_ravel_item(data)
-    check_angles(data)
-    check_range(data)
-    check_panels(data)
+    return jj.Noun(values^)
+
+
+def check_reductions() raises:
+    var data = samples()
     var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])
     for y in [data.copy(), data.with_shape([2, 7]), empty^]:
         classifiers(y)
@@ -1402,4 +1398,45 @@ def main() raises:
         compare_error["numpy.isinf and numpy.signbit", False](bad, bad)
         compare_error["numpy.isinf and (numpy.logical_not of numpy.signbit)", False](bad, bad)
         compare_error["numpy.any of (numpy.isinf nor numpy.isnan)", False](bad, bad)
+
+
+def main() raises:
+    # Run the complete file by default. The Pixi task bounds peak compiler
+    # memory by specializing one group per invocation.
+    comptime group = get_defined_string["MOJJ_RECIPE_GROUP", "all"]()
+    comptime arrays = group == "all" or group == "arrays"
+    comptime lookup = group == "all" or group == "lookup"
+    comptime numeric = group == "all" or group == "numeric"
+    comptime reductions = group == "all" or group == "reductions"
+    comptime assert arrays or lookup or numeric or reductions, "Unknown recipe group"
+    comptime if arrays:
+        check_copy()
+        check_flat_take()
+        check_pair_minimum()
+        check_maximum()
+        check_insertion()
+        check_join_recipes()
+        check_equality_recipe()
+    comptime if lookup:
+        check_lookup()
+        check_mask_expansions()
+        check_pattern_reuse()
+        check_prefixes()
+        check_calls()
+        check_dyadic_calls()
+    comptime if numeric:
+        var data = samples()
+        check_predicate_bodies(data)
+        check_signbit_recipe(data)
+        check_magnitude_recipes(data)
+        check_mask_recipes(data)
+        check_integer_recipes()
+        check_softplus(data)
+        check_flip_all(data)
+        check_ravel_item(data)
+        check_angles(data)
+        check_range(data)
+        check_panels(data)
+    comptime if reductions:
+        check_reductions()
     print("Checked recipes agree with the written trees.")

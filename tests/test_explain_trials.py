@@ -29,6 +29,7 @@ EXAMPLES = (
     ("scientific-recipes", "infinity source", "numpy.isinf"),
     ("scientific-recipes", "readSign source", "numpy.signbit"),
     ("scientific-recipes", "sigmoid source", "scipy.special.expit"),
+    ("log-sigmoid", "logSigmoid source", "scipy.special.log_expit"),
     ("selection", "softplus source", "scipy.special.softplus"),
     ("shared-scalars", "(numpy.sqrt of numpy.var) source", "numpy.std"),
     ("shared-scalars", "(numpy.multiply reflex) source", "numpy.square"),

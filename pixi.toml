@@ -62,7 +62,7 @@ test-extrema-bodies = "mojo run -I src tests/test_extrema_bodies.mojo && mojo ru
 test-dyadic-bodies = "mojo run -I src tests/test_dyadic_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_dyadic_bodies.mojo"
 test-named-bodies = "mojo run -I src tests/test_named_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_named_bodies.mojo"
 test-structural-bodies = "mojo run -I src tests/test_structural_bodies.mojo && mojo run --fp-mode contract=off -I src tests/test_structural_bodies.mojo"
-test-recipes = "mojo run -I src tests/test_recipes.mojo && mojo run --fp-mode contract=off -I src tests/test_recipes.mojo"
+test-recipes = "sh tests/run-recipes.sh"
 test-reference-expr = "mojo run -I src tests/test_reference_expr.mojo && mojo run --fp-mode contract=off -I src tests/test_reference_expr.mojo"
 test-optimizer = "mojo run -I src tests/test_optimizer.mojo && mojo run --fp-mode contract=off -I src tests/test_optimizer.mojo"
 test-signal = "mojo run --fp-mode contract=off -I src -I tests/numpy tests/numpy/signal/replay.mojo"

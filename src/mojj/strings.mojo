@@ -15,7 +15,7 @@ from .numpy_predicates import _validate_predicate_input
 from .numpy_arrays import _has_nan, _has_signaling_nan, _validate_diff_input
 from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
-from ._recipes import _BODIES, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
+from ._recipes import _BODIES, _LOG_EXPIT, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
 from ._predicate_words import PREDICATES, _PredicateWord, predicate_index
 from ._scientific_dyad_words import SCIENTIFIC_DYADS, _ScientificDyadWord, dyad_index
 from ._vector_region import _VectorRegion
@@ -447,7 +447,7 @@ struct _Verb[
                 _validate_predicate_input(y)
             elif n.kind == Kind.SCIENTIFIC_UNARY:
                 UnaryRegistry.words[Self.unary_index].validate_input(y)
-                comptime if entry.word == "scipy.special.log_expit":
+                comptime if entry.word == _LOG_EXPIT.word:
                     # Subtracting a NaN can select a different payload or sign.
                     if _has_nan(y):
                         return Self._generic_monad(y)
@@ -626,6 +626,10 @@ struct _Verb[
                 # Both integer magnitude phrases widen Bool. On Float64 the
                 # table rejects the input and multiplication by sign keeps -0.
                 comptime admits_int = entry.int64_only or entry.wraps_square()
+                comptime if entry.word == _LOG_EXPIT.word:
+                    # In this direction keep the written NaN subtraction.
+                    if y.is_float64() and _has_nan(y):
+                        return Self._generic_monad(y)
                 if (not entry.int64_only and y.is_float64()) or (admits_int and y.is_int()):
                     try:
                         return UnaryRegistry.words[unary].monad(y)

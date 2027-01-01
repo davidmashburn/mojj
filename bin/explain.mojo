@@ -389,6 +389,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
             elif entry.word == "numpy.nanmin":
                 print("  One nonempty Float64 array. A signaling NaN keeps the written reductions.")
+            elif entry.word == "scipy.special.log_expit":
+                print("  One Float64 argument without NaNs. A NaN keeps the written subtraction.")
             elif entry.int64_only:
                 print("  One Int64 argument. The smallest integer wraps to itself.")
             elif entry.wraps_square():

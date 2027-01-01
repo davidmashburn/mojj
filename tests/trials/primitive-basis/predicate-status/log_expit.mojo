@@ -22,9 +22,13 @@ def retain(y: jj.Noun):
 
 
 @no_inline
-def check[word: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) raises:
+def check[word: StringLiteral, optimize: Bool, written: Bool = False](y: jj.Noun, raised: Int32) raises:
     var native_before = external_call["prepare_flags", Int32](raised)
-    var expected = jj.scipy_special_log_expit(y)
+    var expected: jj.Noun
+    comptime if written:
+        expected = jj.Expr[PHRASE, optimize=False].monad(y)
+    else:
+        expected = jj.scipy_special_log_expit(y)
     retain(expected)
     var native_after = external_call["read_flags", Int32]()
 
@@ -53,7 +57,11 @@ def observe[has_nan: Bool](y: jj.Noun) raises:
         comptime for mode in range(2):
             comptime optimize = mode == 1
             check["scipy.special.log_expit", optimize](y, raised)
-            comptime if not has_nan:
+            comptime if has_nan:
+                # Compare the written subtraction to itself with lookup enabled.
+                comptime if optimize:
+                    check[PHRASE, True, True](y, raised)
+            else:
                 check[PHRASE, optimize](y, raised)
 
 
@@ -104,4 +112,4 @@ def main() raises:
     for dims in [List[Int]([0]), List[Int]([0, 3]), List[Int]([2, 0]), List[Int]([2, 0, 3])]:
         observe[False](jj.Noun(List[Float64]()).with_shape(dims))
     _ = external_call["prepare_flags", Int32](Int32(0))
-    print("log_expit matched native Float64 bits and floating-point status.")
+    print("Log sigmoid preserved Float64 bits and floating-point status.")

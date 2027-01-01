@@ -392,6 +392,8 @@ class ExplainTest(unittest.TestCase):
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.rad2deg", "times bind 57.29577951308232",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
+            ("scipy.special.log_expit", "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
+             "One Float64 argument without NaNs. A NaN keeps the written subtraction."),
             ("scipy.special.softplus", "numpy.negative of scipy.special.log_expit of numpy.negative",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.square", "numpy.multiply reflex",
@@ -458,6 +460,14 @@ class ExplainTest(unittest.TestCase):
             for changed in (phrase.replace("unequal", "equal"), phrase.replace("bind 0", "bind 1"),
                             phrase.replace(" of ravel", "")):
                 self.assertNotIn(f"{name} can evaluate", self.recipes(changed))
+
+    def test_log_sigmoid_matches_the_closed_negative_zero(self):
+        phrase = "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)"
+        name = "scipy.special.log_expit can evaluate"
+        self.assertIn(name, self.recipes(phrase))
+        for operand in ("negate _0.0", "negate 1.0", "plus 0.0", "negate 0", "negate 0.0 0.0"):
+            changed = phrase.replace("negate 0.0", operand)
+            self.assertNotIn(name, self.recipes(changed), changed)
 
     def test_nanmin_recipe_requires_whole_input(self):
         phrase = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"

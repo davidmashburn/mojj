@@ -56,11 +56,15 @@ existing constant. If any input is NaN, the name calls the native kernel.
 Subtracting two NaNs in the raw phrase can choose a different sign or
 payload from negating a single correction. The [status probe](predicate-status/log_expit.mojo)
 checks both paths against the native word, including flags left by earlier
-operations. Only the named paths are compared on NaNs.
+operations. On NaNs the probe compares each name with native code and
+each written subtraction with its unoptimized tree.
 
-The compiler can recognize the reflection of the named log sigmoid as
-softplus. Neither the expanded correction nor `numpy.logaddexp bind 0.0`
-has that substitution.
+For Float64 inputs without NaNs the compiler can recognize the entire
+`negativePart minus correction` fork as `scipy.special.log_expit`.
+The matcher checks the verb and exact literal inside `(negate 0.0)`.
+If a NaN occurs anywhere, the written fork keeps its own subtraction.
+The reflection of the named log sigmoid has a separate softplus recipe.
+`numpy.logaddexp bind 0.0` has no such substitution.
 
 ```sh
 pixi run test-primitive-basis-compiled --exact --reference tests/trials/primitive-basis/log-sigmoid.mojj

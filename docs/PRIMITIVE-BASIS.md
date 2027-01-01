@@ -744,6 +744,7 @@ Run it with
 | `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isinf and (numpy.logical_not of numpy.signbit)` | `numpy.isposinf` | Bool, Int64, Float64 |
 | `numpy.reciprocal of increment of numpy.exp of numpy.negative` | `scipy.special.expit` | Float64 |
+| `(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)` | `scipy.special.log_expit` | Float64 without NaNs |
 | `numpy.negative of scipy.special.log_expit of numpy.negative` | `scipy.special.softplus` | Float64 |
 | `numpy.copysign bind 1.0` | `numpy.absolute` | Float64 only |
 | `right numpy.multiply ((gather bind 1 _1) of (less bind 0))` | `numpy.absolute` | Int64 only. Bool would widen and Float64 would fail. |
