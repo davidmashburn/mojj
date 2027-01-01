@@ -133,7 +133,9 @@ Per-tick counters include narrow-phase calls (`tested_pairs`), warm
 matches, peak overlap, physical row visits and the largest projected
 impulse residual. Turn on `profile` to measure the major phases separately
 in `times`. Timing adds overhead. The [workloads](WORKLOADS.md) compare
-stack stability and chain stretch at several solver budgets.
+stack stability and chain stretch at several solver budgets. The optional
+[Box2D comparison](BOX2D.md) checks disk impacts and measures the motion
+that remains in a ten-box stack.
 
 A failed step can have consumed input or changed state. For recoverable
 simulation errors, advance a copy and keep it only on success.
