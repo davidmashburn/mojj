@@ -16,11 +16,12 @@ GROUP_SIZE = 24
 
 
 def run_group(proc, actions, exchange):
-    # Each display declares its own local value. Keep env outside those scopes.
+    # Each display needs a local value with a shared env. A runtime "if True"
+    # warns on every statement and can split a result on the merged REPL stream.
     body = ["try:"]
     expected = []
     for action, verb in actions:
-        body += [f'    print("{BOUNDARY}")', "    if True:", indent(action, "        ")]
+        body += [f'    print("{BOUNDARY}")', "    comptime if True:", indent(action, "        ")]
         expected.append(BOUNDARY)
         if verb:
             expected.append(CLI["VERB"])
