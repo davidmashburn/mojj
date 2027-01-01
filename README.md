@@ -140,6 +140,10 @@ From Mojo, import `mojj.tables` to decode CSV fields as text, apply a schema,
 look up keys, and select rows. Extract numeric columns to use them in ordinary
 Mojj expressions. See the [sales example and table API](docs/TABLES.md).
 
+[Measure restitution from disk collisions](docs/PHYSICS.md) with
+`mojj.physics` and a point-free fit. Run `pixi run physics-demo` to see
+the measured speeds, impulses and estimate.
+
 For repeated edits to a numerical vector, see the [incremental mean of
 squares trial](docs/INCREMENTAL.md) for the bounds, fallback rules and
 measured cost of finding changed positions. The separate [Arrow buffer
