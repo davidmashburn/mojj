@@ -50,6 +50,12 @@ struct _Recipe(ImplicitlyCopyable):
     def wraps_square(self) -> Bool:
         return self.word == "numpy.square"
 
+    def difference_op(self) -> Kind:
+        """The middle verb determines which dtypes can use numpy.diff."""
+        var pattern = parse(String(self.phrase))
+        var fork = pattern.nodes[pattern.nodes[pattern.root].a]
+        return pattern.nodes[fork.b].kind
+
     def uses_panels(self) -> Bool:
         return self.target_kind() in (
             Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID,
@@ -227,6 +233,9 @@ comptime _RECIPES = List[_Recipe]([
     _COUNT_NONZERO.recipe(),
     _NANMIN.recipe(),
     _LOG_EXPIT.recipe(),
+    _DIFF.recipe(),
+    _Recipe(Kind.MONAD, _DIFF.word, _DIFF.boolean_phrase.value(), whole_input_only=True),
+    _Recipe(Kind.MONAD, _DIFF.word, "(behead numpy.subtract curtail) rank 1", whole_input_only=True),
 ])
 
 
@@ -413,7 +422,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.RAVEL_APPEND, Kind.LAMINATE,
-        Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_MULTIPLY,
+        Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY,
         Kind.EQUAL, Kind.UNEQUAL, Kind.OR, Kind.GREATER,
     ):
         return (

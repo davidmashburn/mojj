@@ -38,6 +38,9 @@ comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
+comptime CHECKED_DIFF = "(behead minus curtail) rank 1"
+comptime BOOLEAN_DIFF = "(behead unequal curtail) rank 1"
+comptime NUMERIC_DIFF = "(behead numpy.subtract curtail) rank 1"
 comptime LOG_SIGMOID = "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)"
 comptime SOFTPLUS = "numpy.negative of scipy.special.log_expit of numpy.negative"
 comptime FLOAT_MAGNITUDE = "numpy.copysign bind 1.0"
@@ -530,7 +533,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 47
+    comptime assert len(_RECIPES) == 50
     # Check the cheap lookup key against the complete parser for every
     # definition. An unsupported leading form must not silently disable it.
     comptime for i in range(len(_RECIPES)):
@@ -581,6 +584,9 @@ def check_lookup():
     check_entry[COUNT_BY_INSERT, 44]()
     check_entry[SKIP_MINIMUM, 45]()
     check_entry[LOG_SIGMOID, 46]()
+    check_entry[CHECKED_DIFF, 47]()
+    check_entry[BOOLEAN_DIFF, 48]()
+    check_entry[NUMERIC_DIFF, 49]()
     check_call["((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) ravel samples", 45]()
     check_call["(and insert) (unequal bind 0) ravel samples", 43]()
     check_call["(plus bind 0) sum (unequal bind 0) ravel samples", 44]()
@@ -818,6 +824,34 @@ def check_panel_fallback[phrase: StringLiteral](y: jj.Noun) raises:
         compare_error[phrase, False](y, y)
     else:
         compare[phrase](y)
+
+
+def check_difference_recipes() raises:
+    # Rank 1 also accepts scalars. Only array inputs can call numpy.diff.
+    for y in [
+        jj.Noun(3.), jj.Noun(7), jj.Noun(True),
+        jj.Noun(List[Float64]()), jj.Noun(List[Bool]()).with_shape([2, 0]),
+        jj.Noun(List[Int]()).with_shape([0, 3]),
+        jj.Noun(List[Bool]([True, False, False, True])).with_shape([2, 2]),
+        jj.Noun(List[Float64]([-0., 0., -0., 3.])).with_shape([2, 2]),
+        jj.Noun(List[Int]([3, 1, 8, 8])).with_shape([2, 2]),
+        jj.Noun(List[Float64]([2., -1.])).with_shape([2, 1]),
+    ]:
+        compare[CHECKED_DIFF](y)
+        compare[BOOLEAN_DIFF](y)
+        if not y.is_bool():
+            compare[NUMERIC_DIFF](y)
+    var mask = jj.Noun(List[Bool]([True, False, True]))
+    compare_error[NUMERIC_DIFF, False](mask, mask)
+    var limits = jj.Noun(List[Int]([Int.MIN, Int.MAX, Int.MIN]))
+    compare_error[CHECKED_DIFF, False](limits, limits)
+    compare[NUMERIC_DIFF](limits)
+    same(jj.Expr[NUMERIC_DIFF].monad(limits), jj.Noun(List[Int]([-1, 1])))
+
+    var env = Session()
+    env.assign("samples", limits^)
+    compare_session["(" + NUMERIC_DIFF + ") samples"](env)
+    compare_session_error["(" + CHECKED_DIFF + ") samples"](env, "Int overflow in subtraction")
 
 
 def check_panels(nonfinite: jj.Noun) raises:
@@ -1417,6 +1451,7 @@ def main() raises:
         check_insertion()
         check_join_recipes()
         check_equality_recipe()
+        check_difference_recipes()
     comptime if lookup:
         check_lookup()
         check_mask_expansions()

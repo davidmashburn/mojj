@@ -565,6 +565,21 @@ struct _Verb[
                     if not y.is_float64():
                         return Self._generic_monad(y)
                 return kernel(y, axis, keepdims=False)
+            elif entry.target_kind() == Kind.NUMPY_DIFF:
+                # Ordinary minus must still check integer overflow. Only
+                # unequal preserves the Bool result for a change mask.
+                comptime op = entry.difference_op()
+                comptime assert op in (Kind.MINUS, Kind.UNEQUAL, Kind.NUMPY_SUBTRACT)
+                var allowed = (op == Kind.UNEQUAL and y.is_bool()) or (
+                    op != Kind.UNEQUAL and y.is_float64()
+                ) or (op == Kind.NUMPY_SUBTRACT and y.is_int())
+                if allowed and y.rank > 0 and y.length() > 0:
+                    try:
+                        return NumpyVerb[Kind.NUMPY_DIFF].monad(y)
+                    except:
+                        # A rank cell can normalize storage the kernel rejects.
+                        pass
+                return Self._generic_monad(y)
             elif entry.uses_integer_atoms():
                 # Leave room for the appended Int64 identity. Floating folds
                 # can observe the seed and the order of accumulation.

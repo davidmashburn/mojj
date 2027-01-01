@@ -123,6 +123,16 @@ subtraction. For `_9223372036854775808 9223372036854775807`, checked
 Both cases are covered by the trial. A scalar is excluded: the phrase
 can promote it into a cell, while native `numpy.diff` rejects it.
 
+The compiler can also go from a written fork to `numpy.diff`.
+For nonempty arrays it recognizes `checkedDiff` on Float64,
+`numericDiff` on Float64 or Int64, and `booleanDiff` on Bool.
+This leaves integer overflow visible in `checkedDiff`.
+Scalars and empty arrays keep the written rank behavior, including
+the construction of a prototype row for an empty frame.
+The [floating-point probe](predicate-status/difference.mojo) compares
+bits and exception flags for both subtraction phrases, including a
+signaling NaN alone in a row where no subtraction takes place.
+
 ## Subtract the extrema
 
 ```text

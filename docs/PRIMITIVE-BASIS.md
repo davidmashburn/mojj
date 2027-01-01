@@ -762,6 +762,9 @@ Run it with
 | `(plus bind 0) of sum of (unequal bind 0) of ravel` | `numpy.count_nonzero` | Bool, Int64, Float64, whole input only |
 | `numpy.logical_not of numpy.any of numpy.logical_not` | `numpy.all` | Bool, Int64, Float64, same optional axis |
 | `numpy.sum of numpy.logical_not of numpy.logical_not` | `numpy.count_nonzero` | Bool, Int64, Float64, same optional axis |
+| `(behead minus curtail) rank 1` | `numpy.diff` | Nonempty Float64 array. Int64 keeps checked subtraction. |
+| `(behead numpy.subtract curtail) rank 1` | `numpy.diff` | Nonempty Float64 or Int64 array |
+| `(behead unequal curtail) rank 1` | `numpy.diff` | Nonempty Bool array |
 | `numpy.sum of halve of (behead plus curtail)` | `numpy.trapezoid` | Finite Float64 vector, no axis |
 | `numpy.cumsum of halve of (behead plus curtail)` | `scipy.integrate.cumulative_trapezoid` | Nonempty finite Float64 vector, no axis |
 | `(0 bind gather) of (1 bind take)` | `head` | Any valid array, including scalars |

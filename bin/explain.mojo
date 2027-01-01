@@ -365,6 +365,13 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  Stack both arguments as items. A scalar extends to the other item's shape.")
             elif target == Kind.TALLY:
                 print("  One nonnegative Int64 count per leading item of a nonscalar right argument.")
+            elif target == Kind.NUMPY_DIFF:
+                comptime if entry.difference_op() == Kind.UNEQUAL:
+                    print("  Compare adjacent items along the last axis of a nonempty Bool array.")
+                elif entry.difference_op() == Kind.MINUS:
+                    print("  Subtract adjacent items along the last axis of a nonempty Float64 array.")
+                else:
+                    print("  Subtract along the last axis of a nonempty Float64 or Int64 array. Int64 wraps.")
             elif entry.uses_integer_atoms():
                 print("  Flatten one Bool or Int64 argument. Widen Bool and wrap arithmetic in Int64.")
             elif target == Kind.RAVEL_APPEND:

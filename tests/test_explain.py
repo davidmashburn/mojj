@@ -461,6 +461,35 @@ class ExplainTest(unittest.TestCase):
                             phrase.replace(" of ravel", "")):
                 self.assertNotIn(f"{name} can evaluate", self.recipes(changed))
 
+    def test_diff_recipes_have_distinct_input_types(self):
+        expected = ""
+        for phrase, domain in [
+            ("(behead minus curtail) rank 1",
+             "Subtract adjacent items along the last axis of a nonempty Float64 array."),
+            ("(behead unequal curtail) rank 1",
+             "Compare adjacent items along the last axis of a nonempty Bool array."),
+            ("(behead numpy.subtract curtail) rank 1",
+             "Subtract along the last axis of a nonempty Float64 or Int64 array. Int64 wraps."),
+        ]:
+            message = f"numpy.diff can evaluate\n  {phrase}\n  {domain}\n  No input was evaluated.\n"
+            expected += message
+            self.assertEqual(self.recipes(phrase), message)
+            self.assertEqual(self.recipes(f"({phrase}) samples"), message)
+        result = subprocess.run([CLI, "explain", "--recipe", "numpy.diff"],
+                                text=True, capture_output=True, check=True, timeout=60)
+        self.assertEqual(result.stdout, expected)
+        for axis in ("0", "_1"):
+            result = subprocess.run([CLI, "explain", "--recipe", f"numpy.diff axis {axis}"],
+                                    text=True, capture_output=True, check=True, timeout=60)
+            self.assertNotIn("numpy.diff can evaluate", result.stdout)
+
+    def test_diff_requires_forward_pairs_at_vector_rank(self):
+        for op in ("minus", "unequal", "numpy.subtract"):
+            fork = f"behead {op} curtail"
+            for phrase in (fork, f"({fork}) rank 0", f"({fork}) rank 2",
+                           f"(curtail {op} behead) rank 1", f"(behead {op} behead) rank 1"):
+                self.assertNotIn("numpy.diff can evaluate", self.recipes(phrase), phrase)
+
     def test_log_sigmoid_matches_the_closed_negative_zero(self):
         phrase = "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)"
         name = "scipy.special.log_expit can evaluate"
