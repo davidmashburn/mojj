@@ -91,14 +91,18 @@ must change, while the physical response stays the same.
    impact impulse. Check an off-center box hit against angular momentum
    about a fixed world origin.
 2. **Persistent contacts.** Use an exhaustive pair loop as a collision oracle.
-   Add oriented boxes, separating axes and clipped manifolds with up to two
+   Add disk–box tests in box-local coordinates, including a nearest-face
+   fallback for a disk center inside the box. For box pairs use oriented
+   separating axes and clipped manifolds with up to two
    points per box pair. Keep local anchors and match by body, shape and
    feature, invalidating stale points. At each fixed tick integrate external
    forces, prepare [constraint rows](constraint-solvers.md), warm start,
    solve and advance poses. Cache a restitution target from the incoming
    speed before warm starting. Suppress bounce below a speed threshold.
    Use a separate, capped overlap correction with a small tolerated gap.
-   Emit begin, end and impact events in stable order.
+   Emit begin, end and impact events in stable order. Capture the
+   [calibration fields](statistical-computing.md) while contact rows and
+   pre-solve velocities are available.
 3. **Game workload.** Add a distance joint, then a hinge with limits and a
    capped motor. Exercise the platform scene. Add broad-phase pruning and
    compare all candidate sets against the oracle for missed overlaps. Measure

@@ -28,6 +28,21 @@ resting contacts below the restitution cutoff and coupled impacts from
 this calibration. Report excluded counts and reasons. Record material
 pairs and analyze them separately.
 
+**Event contract.** Key each impact by run, tick, substep, ordered pair
+with generations, and contact feature. Include material IDs, surface
+normal and anchors, velocities projected onto that normal before warm
+starting and after the final physical impulse pass at the same geometry,
+and the applicable bounce cutoff. Mark new impacts, enabled friction,
+bias contamination and coupling in the solver while row membership is
+known. Reject the whole run on log overflow. Retain rejection counts.
+
+For this first calibration require a new frictionless single-point hit
+above cutoff and no other active constraint on either movable participant
+during the solve. A joint counts. An identically zero-bound tangent row
+does not. Disjoint impacts in one tick or two disks hitting the same fixed
+plane independently can qualify. Two points supporting one moving box do
+not. Keep coupled events for gameplay and solver diagnostics.
+
 The model y = e x fixes the intercept at zero. Here is a complete Poem
 example run on [5b55227](https://github.com/davidmashburn/mojj/commit/5b55227).
 

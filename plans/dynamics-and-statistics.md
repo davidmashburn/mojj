@@ -5,6 +5,35 @@ Make one repeatable game scene the target. A ball hits boxes on a hinged
 platform. Can the platform stay attached, the boxes settle and the same
 input produce the same events on replay?
 
+## End-to-end acceptance
+
+1. **Calibrate before stacking.** Run separate frictionless pairs of
+   touching unit disks with unit masses, restitution 0.5 and initial
+   x velocities +u/2 and −u/2 for u = 1, 2, 3 above the cutoff. Expect
+   normal impulse 0.75u and velocities −u/4 and +u/4. Feed the measured
+   approaches and rebounds to the [Poem fit](../research/statistical-computing.md)
+   and recover 0.5. Add the 0.1 offset only to a copy in the analysis
+   control. Replaying a run supplies no additional independent observations.
+2. **Exercise the whole scene.** Place a two-box stack to the right of a
+   horizontal platform's hinge. Gravity loads a lower angular stop at zero.
+   Place a static catch floor below it. Launch the disk from the left
+   at the upper box. Include disk versus oriented box and box versus
+   box collision. Require a recorded disk–box impulse, movement of the
+   top box and continuing hinge attachment. A box may settle on the
+   platform or floor. Check anchor separation independently of allowed
+   rotation. For unit-width boxes, propose at most 0.01 units of anchor
+   error and a full second below 0.01 units/s and 0.01 rad/s for both
+   boxes within ten simulated seconds. Fix the scene inputs before tuning
+   the solver. These are initial gates to test, not measured results.
+3. **Exercise a game rule separately.** After every completed physics
+   tick, pass the measured joint load to a Poem predicate. On a true
+   result queue a break for the same joint handle and generation at the
+   start of the next tick, even when both ticks occur during one display
+   frame. Reject stale commands. Check one subthreshold tick, one
+   crossing, and exactly one break. The load-bearing replay above runs
+   with this rule disabled. A prepared Poem evaluator callable by the
+   host between ticks remains an implementation dependency.
+
 ## Three research tracks
 
 | Track | First demonstrable result | Decision after the experiment |
@@ -110,9 +139,10 @@ centering idea as the [existing variance example](https://github.com/davidmashbu
 Mojj already has population variance, standard deviation and checked
 online population moments. Reuse them where their contracts agree.
 
-**First delivery.** Ship an importable `stats.mojj` with centering,
+**First delivery.** Start with an importable `stats.mojj` with centering,
 separately named sample and population covariance, Pearson correlation,
-slope, intercept, fitted values and residuals. Start with finite Float64
+and slope. Gate intercept, fitted values and residuals on the reuse test
+below. Start with finite Float64
 vectors and pairs of equal length. Publish each defining phrase. Use
 the module through a real script, including qualified names, before
 considering any built-ins. Keep existing variance behavior unchanged.
@@ -127,6 +157,14 @@ Require two observations for sample covariance and fitting. A constant x
 makes slope undefined. A constant y still gives slope zero for varying x,
 but either constant makes correlation undefined. First investigate how
 a module can report these conditions without silently dividing by zero.
+
+**Reuse gate.** Import once. With x = (1, 2, 3), call the same fit on
+y = (3, 5, 7), then (0.6, 1.1, 1.6), then the first input again. Expect
+(slope, intercept) of (2, 1), (0.5, 0.1) and (2, 1). Require the matching
+predictions every time. For y = (3, 6, 7), expect slope 2, intercept 4/3
+and residuals (−1, 2, −1)/3. The [saved-value script](../research/statistical-computing.md)
+demonstrates one fit. It does not establish that an imported verb can
+recompute all outputs on new samples within the expression limit.
 
 **Next experiment.** Give a statistic a matrix of resampling indices.
 Gather each replicate and apply the same statistic to each one. Preserve
