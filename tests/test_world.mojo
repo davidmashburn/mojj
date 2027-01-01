@@ -1,6 +1,7 @@
 from std.testing import assert_true, assert_equal, assert_raises
 from mojj.physics import Body2D, Vec2
 from mojj.world import World2D, ContactEvent, TickClock
+from mojj.contact_log import contact_table
 from mojj.collisions import Shape2D
 from mojj.platform import PlatformScene
 
@@ -120,7 +121,8 @@ def test_platform_replay() raises:
 
 
 def test_events() raises:
-    var w = World2D(gravity=Vec2(0, 0), run=7)
+    comptime RUN = 9007199254740993  # Would lose precision in a float column.
+    var w = World2D(gravity=Vec2(0, 0), run=RUN)
     _ = w.add(body(0, 0, 0), Shape2D.plane(Vec2(0, 1)), friction=0, material=7)
     var a = w.add(body(-2, 1), Shape2D.disk(1), restitution=0.5, material=9)
     var b = w.add(body(2, 1), Shape2D.disk(1), restitution=0.5, material=9)
@@ -136,12 +138,19 @@ def test_events() raises:
     assert_equal(w.body(b).velocity.y, small.body(b).velocity.y)
     with assert_raises(contains="overflow"):
         _ = small.calibration(7, 9)
+    with assert_raises(contains="overflow"):
+        _ = contact_table(small)
+    var log = contact_table(w)
+    assert_equal(log.column("run").as_noun().as_ints()[0], RUN)
+    assert_equal(log.column("b_generation").as_noun().as_ints()[1], a.generation)
+    assert_equal(log.column("impulse").as_noun().as_floats()[1], 3.0)
+    assert_true(not log.column("coupled").as_noun().as_bools()[1])
     var sample = w.calibration(9, 7)
     assert_equal(len(sample.approaches), 2)
     assert_equal(sample.approaches[0], 2.0)
     assert_equal(sample.rebounds[1], 1.5)
     assert_equal(w.calibration(2, 3).other_material, 2)
-    assert_equal(w.events[0].run, 7)
+    assert_equal(w.events[0].run, RUN)
     w.step()
     assert_equal(w.events[4].kind, ContactEvent.END)
     assert_equal(w.events[4].impulse, 0.0)
@@ -157,6 +166,18 @@ def test_events() raises:
     w.impulse(ball, Vec2(0, -2), w.tick)
     w.step()
     assert_equal(w.calibration(0, 7).rejected[ContactEvent.COUPLED], 3)
+
+    # Friction and continued contact both disqualify a measured impulse.
+    var rough = World2D(gravity=Vec2(0, 0))
+    _ = rough.add(body(0, 0, 0), Shape2D.plane(Vec2(0, 1)))
+    var load = rough.add(body(0, 1), Shape2D.disk(1))
+    for _ in range(2):
+        rough.impulse(load, Vec2(0, -2), rough.tick)
+        rough.step()
+    var rejected = rough.calibration(0, 0)
+    assert_equal(len(rejected.approaches), 0)
+    assert_equal(rejected.rejected[ContactEvent.FRICTION], 1)
+    assert_equal(rejected.rejected[ContactEvent.PERSISTENT], 1)
 
 
 def test_loads_and_handles() raises:
