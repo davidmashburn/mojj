@@ -115,6 +115,9 @@ and y in {−3, 0, ⅛, 2} with absolute and relative tolerance 10⁻¹².
 These comparisons check selected examples. They do not establish a
 general simplification or integration algorithm.
 
+See the [next experiment](calculus-transforms.md) for bounded integrals,
+Taylor polynomials, discrete calculus and one-sided limits.
+
 ## Before widening the language
 
 * Give readers the two composition examples and the two collection
