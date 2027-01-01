@@ -1069,3 +1069,52 @@ times all three paths, with all six orders represented. Calls include
 changing inputs and observing the result. All batches lasted at least
 1 ms and matched their expected checksums. The [samples](minimum_pairs.csv)
 combine two invocations of the same binary with a run number prepended.
+
+## Log sigmoid and adjacent differences
+
+How much does recognizing the entire phrase buy when its parts can
+already run optimized code? The [driver](shortcuts.mojo) calls the
+written root directly with `_generic_monad` and compares that with
+normal dispatch through `monad`. Both paths can optimize child verbs.
+
+On a shared Apple M4 with Mojo 1.1.0 and the library at `dad04c0`,
+all three log sigmoid inputs without NaNs cleared the 1.10× target
+under both timing methods. Of 24 eligible difference cases, 23 cleared
+it in repeated batches and 21 in alternating calls. All misses were
+Float64 vectors using ordinary `minus`. The vector optimizer can
+already evaluate the inner fork on these inputs.
+
+| Phrase and input | Bypass (ns) | Enabled (ns) | Repeated | Alternating |
+| --- | ---: | ---: | ---: | ---: |
+| Log sigmoid, scalar | 80 | 45 | 1.83× | 1.40× |
+| Log sigmoid, 1,024 floats | 45,326 | 9,033 | 5.02× | 4.88× |
+| `minus`, 1,024 floats | 2,206 | 2,202 | 1.00× | 1.02× |
+| `minus`, 4 × 128 floats | 30,773 | 3,086 | 10.21× | 10.16× |
+| `numpy.subtract`, 4 × 128 integers | 33,991 | 2,277 | 14.48× | 13.04× |
+| `unequal`, 4 × 128 Booleans | 59,566 | 2,840 | 20.27× | 22.85× |
+
+The time columns give median nanoseconds per call in repeated batches.
+Each ratio is the median of six paired bypass / enabled ratios. The
+fallbacks showed no consistent improvement. With a final NaN, log sigmoid
+ratios ranged from 0.97× to 0.99×. Empty differences and checked integer
+subtraction ranged from 0.93× to 1.02×.
+
+```sh
+mkdir -p build
+pixi run mojo build --fp-mode contract=off -I src \
+  tests/perf/phrase-optimizer/shortcuts.mojo -o build/shortcuts
+for suite in log diff; do
+  build/shortcuts --"$suite" --check
+  build/shortcuts --"$suite" >"build/$suite.csv"
+done
+```
+
+The [samples](shortcuts.csv) combine those two files with one header.
+Before timing, each workload checks shape, dtype, input preservation and
+output bits at four steps of the input cycle. Each block uses the same
+calibrated call count for both paths. Repeated batches switch which path
+goes first between blocks. Alternating calls switch order within a block
+and include more clock reads. Both methods vary the input where possible
+and check a weighted sum of the first, middle and last result atoms.
+All 480 pairs met the 1 ms target per path. These measurements exclude
+compilation and do not test floating-point exception flags.
