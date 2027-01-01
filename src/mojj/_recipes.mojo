@@ -512,14 +512,11 @@ def _head_name(ast: Syntax, var index: Int) -> String:
     return ast.name_at(ast.nodes[index].position)
 
 
-def _first_word(entry: _Recipe) -> String:
-    # Registered phrases begin with a name or an integer, possibly parenthesized.
-    # Use the lexer's spelling rules without constructing the pattern tree.
-    var source = Syntax(String(entry.phrase))
-    var i = 0
-    while source.byte(i) == 40 or source.byte(i) == 32:  # "(" or space
-        i += 1
-    return source.name_at(i)
+struct _RecipeKey[index: Int]:
+    """Read lookup keys from the registered phrase once at compile time."""
+    comptime pattern = parse(String(_RECIPES[Self.index].phrase))
+    comptime root = Self.pattern.nodes[Self.pattern.root].kind
+    comptime word = _head_name(Self.pattern, Self.pattern.root)
 
 
 def _admits_stage(entry: _Recipe, pattern: Syntax, ast: Syntax, first: Int) -> Bool:
@@ -559,15 +556,14 @@ def _recipe_call_end(ast: Syntax, index: Int, mut patterns: _Patterns) -> Int:
     var name = _head_name(ast, first)
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
-        comptime word = _first_word(entry)
-        if name == materialize[word]():
-            ref candidate = patterns.get(i, entry.phrase)
-            ref pattern = candidate.tree
-            if (pattern.nodes[pattern.root].kind == Kind.COMPOSE
-                and _admits_stage(entry, pattern, ast, first)):
-                var end = _match_calls(ast, index, pattern, candidate.stages, entry.call)
-                if end:
-                    return end
+        comptime if _RecipeKey[i].root == Kind.COMPOSE:
+            if name == materialize[_RecipeKey[i].word]():
+                ref candidate = patterns.get(i, entry.phrase)
+                ref pattern = candidate.tree
+                if _admits_stage(entry, pattern, ast, first):
+                    var end = _match_calls(ast, index, pattern, candidate.stages, entry.call)
+                    if end:
+                        return end
     return 0
 
 
@@ -583,7 +579,6 @@ def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
     var name = _head_name(ast, first)
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
-        comptime word = _first_word(entry)
         # A written-out left arm can change the first word. Use the
         # middle verb as the lookup key for the two classifier forks.
         comptime if entry.word == _IS_INF.word or entry.word == _IS_FINITE.word:
@@ -594,10 +589,10 @@ def _recipe_index(ast: Syntax, index: Int, call: Kind = Kind.MONAD) -> Int:
                 if _matches_mask(ast, index, pattern, pattern.root):
                     return i
         else:
-            if call == entry.call and name == materialize[word]():
+            if (call == entry.call and node.kind == _RecipeKey[i].root
+                and name == materialize[_RecipeKey[i].word]()):
                 var pattern = parse(String(entry.phrase))
-                if (node.kind == pattern.nodes[pattern.root].kind
-                    and _admits_stage(entry, pattern, ast, first)):
+                if _admits_stage(entry, pattern, ast, first):
                     var cursor = 0
                     var stages = _recipe_stages(pattern)
                     if (_consume_stages(ast, index, pattern, stages, cursor)
@@ -635,12 +630,13 @@ def _recipe_span(
         var name = _head_name(ast, first)
         comptime for i in range(len(_RECIPES)):
             comptime entry = _RECIPES[i]
-            comptime word = _first_word(entry)
-            if name != materialize[word]():
+            comptime if _RecipeKey[i].root != Kind.COMPOSE:
+                continue
+            if name != materialize[_RecipeKey[i].word]():
                 continue
             ref candidate = patterns.get(i, entry.phrase)
             ref pattern = candidate.tree
-            if pattern.nodes[pattern.root].kind != Kind.COMPOSE or not _admits_stage(entry, pattern, ast, first):
+            if not _admits_stage(entry, pattern, ast, first):
                 continue
             ref stages = candidate.stages
             var right = len(stages) - left

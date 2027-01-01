@@ -668,9 +668,14 @@ are medians of ten paired timings in one process. At that length the
 range recipe measured 1.95× and standard deviation showed no clear gain.
 
 The [recipe table](../src/mojj/_recipes.mojo) pairs written phrases with
-implementations. The compiler uses the leading name or integer and the
-number of arguments to narrow the search before parsing candidates.
-For example, both item selections start with `0 bind gather`. The sign
+implementations. At compile time the parser records each recipe's outer
+operation and leading word. Lookup can rule out a candidate by those
+keys and the number of arguments before building a tree for comparison.
+For example, grouping consecutive calls can only produce a composition.
+The three difference recipes start with `behead` but require an outer
+`rank`, so `behead behead samples` skips all three.
+
+Both item selections start with `0 bind gather`. The sign
 of the count bound to `take` determines which end to read. A
 match still requires the operator tree, argument roles, leaf names and
 the types and values of bound literals to agree. Spacing and redundant

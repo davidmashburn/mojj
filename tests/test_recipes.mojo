@@ -8,8 +8,8 @@ import mojj as jj
 from mojj.arrays import RavelAppend
 from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
-from mojj._recipes import _BODIES, _Patterns, _recipe_call_end
-from mojj._recipes import _MAX_RECIPE_STAGES, _recipe_stages, _RECIPES, _first_word, _head_name, _recipe_index, _recipe_predicate
+from mojj._recipes import _BODIES, _Patterns, _recipe_call_end, _recipe_span
+from mojj._recipes import _MAX_RECIPE_STAGES, _recipe_stages, _RECIPES, _RecipeKey, _head_name, _recipe_index, _recipe_predicate
 from mojj._session import Session
 from mojj._optimizer import _Syntax, _lower
 from mojj._syntax import Kind, parse
@@ -485,6 +485,20 @@ def check_pattern_reuse() raises:
     assert_equal(_recipe_call_end(none, none.root, patterns), 0)
     assert_equal(len(patterns.seen), 0)
 
+    # A behead-headed recipe needs rank. Neither a nested call nor a
+    # composition boundary can supply it, even on the first lookup.
+    var chain = parse("behead behead data", session=True)
+    assert_equal(chain.error, "")
+    assert_equal(_recipe_call_end(chain, chain.root, patterns), 0)
+    assert_equal(len(patterns.seen), 0)
+    var join = parse("behead of behead")
+    assert_equal(join.error, "")
+    var root = join.nodes[join.root]
+    var left, right = _recipe_span(join, [root.a], [root.b], patterns)
+    assert_equal(left, 0)
+    assert_equal(right, 0)
+    assert_equal(len(patterns.seen), 0)
+
     # The cache holds a pattern, never the answer to an earlier match.
     var miss = parse("numpy.sqrt numpy.std data", session=True)
     var hit = parse("numpy.sqrt numpy.var axis _1 data", session=True)
@@ -534,15 +548,15 @@ def check_mask_expansions() raises:
 
 def check_lookup():
     comptime assert len(_RECIPES) == 50
-    # Check the cheap lookup key against the complete parser for every
-    # definition. An unsupported leading form must not silently disable it.
+    # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
         comptime pattern = parse(String(entry.phrase))
         comptime assert pattern.error == ""
         comptime assert len(_recipe_stages(pattern)) <= _MAX_RECIPE_STAGES
-        comptime assert _first_word(entry) != ""
-        comptime assert _first_word(entry) == _head_name(pattern, pattern.root)
+        comptime assert _RecipeKey[i].root == pattern.nodes[pattern.root].kind
+        comptime assert _RecipeKey[i].word != ""
+        comptime assert _RecipeKey[i].word == _head_name(pattern, pattern.root)
         comptime assert _recipe_index(pattern, pattern.root, entry.call) == i
         comptime assert (_recipe_predicate(i) >= 0) == (entry.target_kind() == Kind.SCIENTIFIC_PREDICATE)
     check_entry["numpy.isinf nor numpy.isnan", 0]()
