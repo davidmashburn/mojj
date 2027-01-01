@@ -587,6 +587,15 @@ block selection, and `FlipAll` for exact-size reshapes.
 The model leaves parsing, control conversion, machine limits, storage
 fields and native execution to separate checks.
 
+[Difference](Difference.lean) pairs each row’s `behead` with its `curtail`.
+For any binary operation, `ranked_eq_native` gives the same ordered pairs
+as the flat loop for the last axis. Both reads stay within the row. A row
+of width zero or one produces no pairs. `retry_exact` proves that checked
+Int64 subtraction followed by a whole-array retry on overflow gives the
+same values as wrapping every subtraction. This assumes valid Int64
+inputs and representable indices. The model leaves empty-frame prototype
+allocation, floating-point behavior and diagnostics to the Mojo tests.
+
 [ReverseLeading](ReverseLeading.lean) models signed iota by reading
 each row-major coordinate and reflecting it when its dimension is
 negative. Negating only the tally selects every row in reverse order
