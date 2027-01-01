@@ -56,6 +56,7 @@ EXAMPLES = (
     ("maximum-minimum", "source maximumFromMinimum 0.0 _0.0 2.0 4.0", "numpy.maximum"),
     ("maximum-minimum", "maximumReduction source", "numpy.max"),
     ("maximum-minimum", "skippingMaximum source", "numpy.nanmax"),
+    ("signed-minimum", "leastSigned source", "numpy.min"),
     ("skip-minimum", "skipMinimum source", "numpy.nanmin"),
     ("assemble-items", "ravel laminate source", "ravel"),
     ("assemble-items", "firstItem source", "head"),
@@ -94,6 +95,9 @@ class TrialRecipes(unittest.TestCase):
         return "\n".join(lines) + "\n"
 
     def test_minimum_helpers_expand_to_the_reference_body(self):
+        minimum = self.helper_lines("signed-minimum.mojj", "leastSigned", "numpy.min")
+        for phrase in ("numpy.min", "numpy.max", "numpy.ptp", "x numpy.minimum y"):
+            self.assertIn(minimum, explain("--body", phrase))
         body = self.helper_lines("pair-min.mojj", "minimumByPairs", "numpy.minimum")
         for phrase in ("x numpy.minimum y", "x numpy.maximum y"):
             self.assertIn(body, explain("--body", phrase))

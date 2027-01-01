@@ -38,7 +38,9 @@ ABSOLUTE_LINES = "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less
     "  numpy.absolute is right for Bool\n"
 )
 MIN_LINES = (
-    "  numpy.min is ((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel\n"
+    "  least is min insert\n"
+    "  signs is 1.0 bind numpy.copysign\n"
+    "  numpy.min is (least numpy.copysign (least of signs)) of ravel\n"
     "  The second minimum makes negative zero win ties. Empty inputs and NaNs use native numpy.min.\n"
 )
 MINIMUM_LINES = MIN_LINES + (
@@ -424,6 +426,8 @@ class ExplainTest(unittest.TestCase):
              "One finite Float64 vector. Add panel areas with a pairwise sum."),
             ("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)",
              "One nonempty finite Float64 vector. Accumulate panel areas from left to right."),
+            ("numpy.min", "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel",
+             "One nonempty Float64 array without NaNs. Other inputs keep the two written folds."),
             ("numpy.max", "numpy.negative of numpy.min of numpy.negative",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.nanmax", "numpy.negative of numpy.nanmin of numpy.negative",
@@ -456,6 +460,10 @@ class ExplainTest(unittest.TestCase):
                     text=True, capture_output=True, check=True, timeout=60,
                 )
                 self.assertEqual(result.stdout, expected)
+
+    def test_signed_minimum_requires_the_whole_array(self):
+        for axis in ("0", "_1"):
+            self.assertNotIn("numpy.min can evaluate", self.recipes(f"numpy.min axis {axis}"))
 
     def test_flattened_truth_recipes_require_the_whole_array(self):
         for name, phrase in (

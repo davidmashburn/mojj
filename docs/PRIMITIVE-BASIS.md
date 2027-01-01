@@ -777,6 +777,7 @@ Run it with
 | `numpy.multiply reflex` | `numpy.square` | Int64 or Float64. Bool keeps logical AND. |
 | `times bind 0.017453292519943295` | `numpy.deg2rad` | Float64 |
 | `times bind 57.29577951308232` | `numpy.rad2deg` | Float64 |
+| `(least numpy.copysign (least of signs)) of ravel` | `numpy.min` | Nonempty Float64 without NaNs, whole array only |
 | `numpy.negative of numpy.min of numpy.negative` | `numpy.max` | Float64, optional axis |
 | `numpy.negative of numpy.nanmin of numpy.negative` | `numpy.nanmax` | Float64, optional axis |
 | `numpy.max minus numpy.min` | `numpy.ptp` | Float64, same optional axis on both arms |

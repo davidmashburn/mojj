@@ -8,7 +8,7 @@ from mojj._recipes import _BODIES, _RECIPES, _definition_index
 from mojj._session import Session
 from mojj.strings import _Verb
 from test_composed_folds import diagnostic
-from test_reference_expr import compare_session, compare_session_error, same
+from test_reference_expr import compare, compare_session, compare_session_error, same
 
 comptime MIN = "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel"
 comptime MAX = "numpy.negative of numpy.min of numpy.negative"
@@ -194,10 +194,35 @@ def check_empty_and_errors() raises:
     failed_minima(foreign_storage, "malformed")
 
 
+def check_signed_minimum() raises:
+    matches["numpy.min", MIN]()
+    for y in [jj.Noun(0.), jj.Noun(-0.), jj.Noun(List[Float64]([-0., 0.])),
+              jj.Noun(List[Float64]([1., 0., -0., 2.])).with_shape([2, 2])]:
+        check["numpy.min", MIN](y)
+    # A leading NaN loses an ordinary strict comparison. Substituting
+    # native minimum here would change both the payload and the result.
+    var nan = f(UInt64(0x7ff8000000000042))
+    var pair = jj.Noun(List[Float64]([nan, 2.]))
+    same(jj.Expr[MIN].monad(pair), jj.Noun(2.))
+    same(jj.numpy_min(pair), jj.Noun(nan))
+    compare[MIN](pair)
+    compare[MIN](jj.Noun(List[Float64]([2., nan])))
+    var malformed = jj.Noun(List[Float64]([1., 2.]))
+    malformed.rank = 3
+    for y in [malformed.copy(), jj.Noun(List[Float64]()), jj.Noun(List[Int]([3, -1])),
+              jj.Noun(List[Bool]([True, False])), jj.Noun(1), jj.Noun(False)]:
+        var error = diagnostic[MIN, False, False](y, y)
+        if error:
+            assert_equal(diagnostic[MIN, True, False](y, y), error)
+        else:
+            compare[MIN](y)
+
+
 def check_session() raises:
     var env = Session()
     compare_session_error["numpy.negative (numpy.min (numpy.negative x))"](env, "undefined name: x")
     env.assign("x", jj.Noun(List[Float64]([-0., 1., -2., 3.])).with_shape([2, 2]))
+    compare_session["((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) ravel x"](env)
     compare_session["numpy.max x"](env)
     compare_session["numpy.nanmax axis _1 x"](env)
     compare_session["numpy.negative (numpy.min axis 0 (numpy.negative x))"](env)
@@ -211,4 +236,5 @@ def check_session() raises:
 def main() raises:
     check_bits()
     check_empty_and_errors()
+    check_signed_minimum()
     check_session()

@@ -531,6 +531,15 @@ struct _Verb[
                 if not Self._can_classify(y):
                     return Self._generic_monad(y)
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
+            elif entry.target_kind() == Kind.NUMPY_MIN:
+                # The two strict folds give native minimum only on nonempty
+                # Float64 inputs without NaNs. Ravel may normalize bad shapes.
+                if y.is_float64() and y.length() > 0 and not _has_nan(y):
+                    try:
+                        return NumpyVerb[Kind.NUMPY_MIN].monad(y)
+                    except:
+                        pass
+                return Self._generic_monad(y)
             elif entry.target_kind() == Kind.NUMPY_MAX:
                 # Bool fails at negation, before the Float64 reduction.
                 if not y.is_float64():

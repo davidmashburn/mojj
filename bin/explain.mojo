@@ -274,6 +274,11 @@ def explain_body(syntax: Syntax):
                 print("  crossed is left (unequal bind numpy.signbit) shifted")
                 print("  retained is shifted times crossed")
                 print(prefix + "retained take right")
+            elif entry.word == "numpy.min":
+                print("  least is min insert")
+                print("  signs is 1.0 bind numpy.copysign")
+                print(prefix + "(least numpy.copysign (least of signs)) of ravel")
+                print("  The second minimum makes negative zero win ties. Empty inputs and NaNs use native numpy.min.")
             elif entry.word == "numpy.minimum":
                 print("  broadcastLeft is " + String(_BROADCAST_LEFT))
                 print("  pairMin is " + String(_PAIR_MIN))
@@ -296,8 +301,6 @@ def explain_body(syntax: Syntax):
                 print(prefix + String(entry.phrase))
                 comptime if entry.word == "scipy.special.log_expit":
                     print("  A NaN selects native log_expit to preserve its result bits and exception flags.")
-                elif entry.word == "numpy.min":
-                    print("  The second minimum makes negative zero win ties. Empty inputs and NaNs use native numpy.min.")
     if paired:
         print("  Boolean words check each pair of atoms first. On bits, less bind 1 means not.")
     if axis:
@@ -396,6 +399,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
+            elif target == Kind.NUMPY_MIN:
+                print("  One nonempty Float64 array without NaNs. Other inputs keep the two written folds.")
             elif entry.word == "numpy.nanmin":
                 print("  One nonempty Float64 array. A signaling NaN keeps the written reductions.")
             elif entry.word == "scipy.special.log_expit":

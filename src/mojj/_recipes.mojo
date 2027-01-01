@@ -241,6 +241,7 @@ comptime _RECIPES = List[_Recipe]([
     _DIFF.recipe(),
     _Recipe(Kind.MONAD, _DIFF.word, _DIFF.boolean_phrase.value(), whole_input_only=True),
     _Recipe(Kind.MONAD, _DIFF.word, "(behead numpy.subtract curtail) rank 1", whole_input_only=True),
+    _MIN.recipe(),
 ])
 
 
@@ -429,7 +430,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.RAVEL_APPEND, Kind.LAMINATE,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY,
-        Kind.EQUAL, Kind.UNEQUAL, Kind.OR, Kind.GREATER,
+        Kind.EQUAL, Kind.UNEQUAL, Kind.OR, Kind.GREATER, Kind.FLOOR_MIN,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0

@@ -26,11 +26,15 @@ comptime NEGATIVE_SIGNALING_NAN_BITS = UInt64(0xfff0000000000211)
 
 
 @no_inline
-def check[phrase: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) raises:
-    var native_before = external_call["prepare_flags", Int32](raised)
-    var expected = jj.numpy_min(y)
+def check[phrase: StringLiteral, optimize: Bool, written: Bool = False](y: jj.Noun, raised: Int32) raises:
+    var expected_before = external_call["prepare_flags", Int32](raised)
+    var expected: jj.Noun
+    comptime if written:
+        expected = jj.Expr[PHRASE, optimize=False].monad(y)
+    else:
+        expected = jj.numpy_min(y)
     keep(expected.float_value)
-    var native_after = external_call["read_flags", Int32]()
+    var expected_after = external_call["read_flags", Int32]()
 
     var phrase_before = external_call["prepare_flags", Int32](raised)
     var actual = jj.Expr[phrase, optimize=optimize].monad(y)
@@ -44,8 +48,8 @@ def check[phrase: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) rais
     else:
         for x in y.float_values:
             context += " " + String(bitcast[DType.uint64](x))
-    assert_equal(phrase_before, native_before, context)
-    assert_equal(phrase_after, native_after, context)
+    assert_equal(phrase_before, expected_before, context)
+    assert_equal(phrase_after, expected_after, context)
     assert_true(actual.is_float64() and actual.is_scalar(), context)
     assert_equal(bitcast[DType.uint64](actual.float_value),
                  bitcast[DType.uint64](expected.float_value), context)
@@ -54,7 +58,10 @@ def check[phrase: StringLiteral, optimize: Bool](y: jj.Noun, raised: Int32) rais
 def observe(y: jj.Noun, has_nan: Bool = False) raises:
     for raised in [CLEAR_STATUS, PRESET_STATUS]:
         check["numpy.min", False](y, raised)
-        if not has_nan:
+        if has_nan:
+            # The written folds can discard a NaN. Native minimum would quiet it.
+            check[PHRASE, True, True](y, raised)
+        else:
             check[PHRASE, False](y, raised)
             check[PHRASE, True](y, raised)
 

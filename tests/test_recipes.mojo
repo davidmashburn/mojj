@@ -20,6 +20,7 @@ from test_composed_folds import compare_dyad, compare_error, diagnostic
 
 
 comptime ALL_BY_INSERT = "(and insert) of (unequal bind 0) of ravel"
+comptime SIGNED_MINIMUM = "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel"
 comptime SKIP_MINIMUM = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"
 comptime COUNT_BY_INSERT = "(plus bind 0) of sum of (unequal bind 0) of ravel"
 comptime PAIR_MINIMUM = "(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)"
@@ -547,7 +548,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 50
+    comptime assert len(_RECIPES) == 51
     # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
@@ -601,6 +602,8 @@ def check_lookup():
     check_entry[CHECKED_DIFF, 47]()
     check_entry[BOOLEAN_DIFF, 48]()
     check_entry[NUMERIC_DIFF, 49]()
+    check_entry[SIGNED_MINIMUM, 50]()
+    check_call["((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) ravel samples", 50]()
     check_call["((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) ravel samples", 45]()
     check_call["(and insert) (unequal bind 0) ravel samples", 43]()
     check_call["(plus bind 0) sum (unequal bind 0) ravel samples", 44]()
@@ -618,6 +621,11 @@ def check_lookup():
     comptime row = "numpy.sqrt of numpy.var axis _1"
     comptime assert _Verb[row, jj.Expr[row].ast.root].recipe == 4
     comptime other = List[String]([
+        "((max insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel",
+        "((min insert) numpy.copysign ((max insert) of (1.0 bind numpy.copysign))) of ravel",
+        "((min insert) numpy.copysign ((min insert) of (0.0 bind numpy.copysign))) of ravel",
+        "((min insert) numpy.copysign ((min insert) of (numpy.copysign bind 1.0))) of ravel",
+        "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of reverse",
         "(numpy.minimum bind (negate _0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
         "(numpy.minimum bind (negate 1.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
         "(numpy.minimum bind (plus 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
