@@ -1,4 +1,4 @@
-"""Compare ten seconds of play under three fixed solver schedules."""
+"""Compare eight and 32 sweeps per tick over ten seconds of play."""
 
 from std.time import perf_counter_ns
 from mojj.platform import PlatformScene
@@ -11,6 +11,7 @@ comptime _REPEATS = 7
 @fieldwise_init
 struct _Schedule(ImplicitlyCopyable):
     var substeps: Int
+    var sweeps: Int
     var warm: Bool
 
 
@@ -33,8 +34,7 @@ struct _Trial(Movable):
 
 
 def trial(schedule: _Schedule) raises -> _Trial:
-    var substeps = schedule.substeps
-    var world = World2D(sweeps=8 // substeps, substeps=substeps)
+    var world = World2D(sweeps=schedule.sweeps, substeps=schedule.substeps)
     world.warm_start = schedule.warm
     var scene = PlatformScene.build(world)
     var elapsed = List[Int]()
@@ -104,7 +104,8 @@ def completed(cost: List[Int], budget: Int) -> Int:
 def main() raises:
     # Rotate the running order and discard the first pass through all variants.
     var schedules: List[_Schedule] = [
-        _Schedule(1, True), _Schedule(4, True), _Schedule(8, True), _Schedule(1, False),
+        _Schedule(1, 8, True), _Schedule(4, 2, True), _Schedule(8, 1, True),
+        _Schedule(1, 8, False), _Schedule(8, 4, True),
     ]
     var runs = List[_Trial]()
     for repeat in range(_REPEATS + 1):
@@ -120,13 +121,17 @@ def main() raises:
     var fastest = List[Int]()
     var slowest = List[Int]()
     var medians = List[Int]()
-    print("600 ticks at 60 Hz. Longest quiet streak after the strike must reach 60.")
-    print("steps sweeps warm hit impulse top_x impacts begins quiet_ticks overlap hinge_error")
+    print("600 ticks at 60 Hz. Settling requires 60 consecutive quiet ticks after the strike.")
+    print("8 x 4 spends 32 sweeps per tick and targets overlap below 0.02.")
+    print("substeps sweeps warm hit impulse top_x impacts begins quiet_ticks overlap hinge_error")
     for i in range(len(schedules)):
         var order = List[Int]()
         for j in range(len(runs)):
             var s = runs[j].schedule
-            if s.substeps != schedules[i].substeps or s.warm != schedules[i].warm:
+            if (
+                s.substeps != schedules[i].substeps or s.sweeps != schedules[i].sweeps
+                or s.warm != schedules[i].warm
+            ):
                 continue
             var pos = len(order)
             while pos > 0 and runs[order[pos - 1]].elapsed[last] > runs[j].elapsed[last]:
@@ -140,20 +145,20 @@ def main() raises:
         budget_ns = r.elapsed[last] if i == 0 else min(budget_ns, r.elapsed[last])
         budget_rows = r.visits[last] if i == 0 else min(budget_rows, r.visits[last])
         print(
-            r.schedule.substeps, 8 // r.schedule.substeps, r.schedule.warm,
+            r.schedule.substeps, r.schedule.sweeps, r.schedule.warm,
             r.strike_tick, r.impulse, r.top_x,
             r.impacts, r.begins, r.quiet_ticks, r.peak, r.drift,
         )
 
     print("Matched caps in velocity-row visits and ns", budget_rows, budget_ns)
     print(
-        "steps sweeps warm pairs matches visits min_ms median_ms max_ms",
+        "substeps sweeps warm pairs matches visits min_ms median_ms max_ms",
         "p95_us ticks_by_rows ticks_by_time",
     )
     for i in range(len(medians)):
         ref r = runs[medians[i]]
         print(
-            r.schedule.substeps, 8 // r.schedule.substeps, r.schedule.warm,
+            r.schedule.substeps, r.schedule.sweeps, r.schedule.warm,
             r.pairs, r.matches, r.visits[last],
             Float64(fastest[i]) / 1e6, Float64(r.elapsed[last]) / 1e6,
             Float64(slowest[i]) / 1e6, Float64(r.p95_ns) / 1e3,

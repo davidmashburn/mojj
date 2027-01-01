@@ -1,12 +1,14 @@
-"""End-to-end assertions for a hinged deck under three solver schedules."""
+"""End-to-end assertions for a hinged deck at two solver budgets."""
 
 from std.testing import assert_equal, assert_true
 from mojj.platform import PlatformScene
 from mojj.world import ContactEvent, World2D
 
 
-def run_scene(substeps: Int, warm: Bool, three_crates: Bool = False) raises:
-    var world = World2D(sweeps=8 // substeps, substeps=substeps)
+def run_scene(
+    substeps: Int, sweeps: Int, warm: Bool, three_crates: Bool = False,
+) raises:
+    var world = World2D(sweeps=sweeps, substeps=substeps)
     world.warm_start = warm
     var scene = PlatformScene.build(world, three_crates)
     var quiet = 0
@@ -67,13 +69,16 @@ def run_scene(substeps: Int, warm: Bool, three_crates: Bool = False) raises:
     assert_true(scene.fallen(world) >= 1)
     assert_true(abs(world.body(top).position.x - 1.5) > 0.5)
     if substeps == 1 and warm and not three_crates:
-        # The reference run must settle. The other schedules are experiments.
+        assert_true(longest >= 60)
+    if substeps == 8 and sweeps == 4:
+        assert_true(peak < 0.02)
         assert_true(longest >= 60)
 
 
 def main() raises:
     for steps in [1, 4, 8]:
-        run_scene(steps, True)
-    run_scene(1, False)
-    run_scene(1, True, three_crates=True)
+        run_scene(steps, 8 // steps, True)
+    run_scene(1, 8, False)
+    run_scene(1, 8, True, three_crates=True)
+    run_scene(8, 4, True)
     print("PASS hinged platform")
