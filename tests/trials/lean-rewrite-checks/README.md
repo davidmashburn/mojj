@@ -319,7 +319,9 @@ metadata and exception behavior to executable tests.
 
 [EqualityFromLess](EqualityFromLess.lean) checks equality using strict
 comparisons. Each operand must be below positive infinity or above
-negative infinity. This excludes NaNs while retaining both infinities.
+zero. The bit zero becomes integer zero against an integer and positive
+zero against a float. The proof also checks that using negative infinity
+in place of zero gives the same guard.
 If neither operand is less than the other, the two then compare equal.
 The proof covers every pair of Float64 encodings, exact integer pairs
 and mixed pairs with a common conversion that never returns NaN. It
@@ -328,7 +330,9 @@ the same pairs have already been selected.
 
 [MaskRecognition](MaskRecognition.lean) allows each part of a classifier
 to be named or written out. For example, `numpy.isposinf or (equal bind __)`
-can stand for infinity inside a finite test. Structural induction proves
+can stand for infinity inside a finite test. The right bound can also be
+`negate _`. [TypedNegation](TypedNegation.lean) identifies this sign flip
+with negative infinity. Structural induction proves
 that each successful match preserves the Boolean for every Float64 bit
 pattern. This also preserves mapping, any, all and counts on lists.
 The model rejects reversed operands, gated code and unknown nodes. It

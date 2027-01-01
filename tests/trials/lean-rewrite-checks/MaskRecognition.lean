@@ -1,14 +1,21 @@
 import InfinityLaw
 import ComparisonBodies
+import TypedNegation
 
 /-!
 A partial, bottom-up recognizer for a small classifier-expression language.
 
 `named` means one of the five specified classifier leaves, not an arbitrary
 scientific name. `equal` and `unequal` retain operand order and distinguish an
-input from a literal. Recognition accepts only right-bound positive/negative
-infinity equality, input unequal reflex, positive OR negative, and infinity
-NOR NaN. Children can independently be named leaves or recognized expansions.
+input from a literal or explicit negation. Recognition accepts only right-bound
+positive/negative infinity literals, a single negation of the positive-infinity
+literal, input unequal reflex, positive OR negative, and infinity NOR NaN.
+Children can independently be named leaves or recognized expansions.
+
+Negation is interpreted by TypedNegation.floatNegReference. Its existing
+float_neg_body theorem identifies this with a sign-bit flip for every binary64
+encoding. The recognizer accepts `negate _` and rejects other negations.
+Refinement of this model to native Mojj negate remains outside the proof.
 
 Gated nodes and unknown expressions have an arbitrary interpretation supplied
 by the caller. Recognition always rejects them; no behavior for these nodes is
@@ -38,11 +45,13 @@ def classify : Classifier -> Bits -> Bool
 inductive Operand where
   | input
   | literal (bits : Bits)
+  | negate (operand : Operand)
   deriving DecidableEq, Repr
 
 def operandValue (x : Bits) : Operand -> Bits
   | .input => x
   | .literal bits => bits
+  | .negate operand => TypedNegation.floatNegReference (operandValue x operand)
 
 inductive Expr where
   | named (kind : Classifier)
@@ -73,6 +82,8 @@ def recognizeEquality : Operand -> Operand -> Option Classifier
       if bits = InfinityLaw.positiveInfinity then some .positive
       else if bits = InfinityLaw.negativeInfinity then some .negative
       else none
+  | .input, .negate (.literal bits) =>
+      if bits = InfinityLaw.positiveInfinity then some .negative else none
   | _, _ => none
 
 def recognizeUnequal : Operand -> Operand -> Option Classifier
@@ -95,6 +106,13 @@ def recognize : Expr -> Option Classifier
   | .nor left right => recognizeNor (recognize left) (recognize right)
   | .gated _ => none
   | .other _ => none
+
+/-- The existing binary64 negation law specializes to the bound in `negate _`. -/
+theorem negate_positive_infinity :
+    TypedNegation.floatNegReference InfinityLaw.positiveInfinity =
+      InfinityLaw.negativeInfinity := by
+  rw [← TypedNegation.float_neg_body]
+  decide
 
 theorem sourceCompare_self (bound : Nat -> Nat) (x : Bits) :
     InfinityLaw.sourceCompare bound x x = ComparisonBodies.compareFloat bound x x := by
@@ -127,6 +145,7 @@ theorem recognize_sound (e : Expr) (kind : Classifier)
   | equal left right =>
       cases left with
       | literal bits => simp [recognize, recognizeEquality] at success
+      | negate operand => simp [recognize, recognizeEquality] at success
       | input =>
           cases right with
           | input => simp [recognize, recognizeEquality] at success
@@ -142,6 +161,18 @@ theorem recognize_sound (e : Expr) (kind : Classifier)
                   cases success
                   exact InfinityLaw.negative_law bound x
                 · simp [recognize, recognizeEquality, hp, hn] at success
+          | negate operand =>
+              cases operand with
+              | input => simp [recognize, recognizeEquality] at success
+              | negate operand => simp [recognize, recognizeEquality] at success
+              | literal bits =>
+                  by_cases hp : bits = InfinityLaw.positiveInfinity
+                  · subst bits
+                    simp [recognize, recognizeEquality] at success
+                    cases success
+                    simp only [evaluate, operandValue, negate_positive_infinity]
+                    exact InfinityLaw.negative_law bound x
+                  · simp [recognize, recognizeEquality, hp] at success
   | unequal left right =>
       cases left <;> cases right <;> simp [recognize, recognizeUnequal] at success
       cases success
@@ -197,14 +228,20 @@ theorem count_sound (e : Expr) (kind : Classifier) (success : recognize e = some
 -- either partially expanded finite branch, and the fully expanded finite form.
 def expandedPositive : Expr := .equal .input (.literal InfinityLaw.positiveInfinity)
 def expandedNegative : Expr := .equal .input (.literal InfinityLaw.negativeInfinity)
+def negatedInfinityNegative : Expr :=
+  .equal .input (.negate (.literal InfinityLaw.positiveInfinity))
 def expandedNaN : Expr := .unequal .input .input
 def mixedInfiniteLeft : Expr := .disjoin (.named .positive) expandedNegative
 def mixedInfiniteRight : Expr := .disjoin expandedPositive (.named .negative)
 def mixedFiniteLeft : Expr := .nor mixedInfiniteLeft (.named .nan)
 def mixedFiniteRight : Expr := .nor (.named .infinite) expandedNaN
 def expandedFinite : Expr := .nor (.disjoin expandedPositive expandedNegative) expandedNaN
+def negatedInfinityFinite : Expr :=
+  .nor (.disjoin expandedPositive negatedInfinityNegative) expandedNaN
 
 theorem acceptance_examples :
+    recognize negatedInfinityNegative = some .negative ∧
+    recognize negatedInfinityFinite = some .finite ∧
     recognize mixedInfiniteLeft = some .infinite ∧
     recognize mixedInfiniteRight = some .infinite ∧
     recognize mixedFiniteLeft = some .finite ∧
@@ -219,8 +256,36 @@ theorem mixed_expansion_sound (interpret : Opaque) (bound : Nat -> Nat) (x : Bit
     recognize_sound _ _ (by decide) interpret bound x,
     recognize_sound _ _ (by decide) interpret bound x⟩
 
+theorem negated_expansion_sound (interpret : Opaque) (bound : Nat -> Nat) (x : Bits) :
+    evaluate interpret bound x negatedInfinityNegative = classify .negative x ∧
+    evaluate interpret bound x negatedInfinityFinite = classify .finite x := by
+  exact ⟨recognize_sound _ _ (by decide) interpret bound x,
+    recognize_sound _ _ (by decide) interpret bound x⟩
+
 theorem rejects_left_bound (bits : Bits) :
     recognize (.equal (.literal bits) .input) = none := rfl
+
+theorem rejects_negated_left_bound (operand : Operand) :
+    recognize (.equal (.negate operand) .input) = none := rfl
+
+theorem rejects_negated_other_literal (bits : Bits)
+    (notPositiveInfinity : bits ≠ InfinityLaw.positiveInfinity) :
+    recognize (.equal .input (.negate (.literal bits))) = none := by
+  simp [recognize, recognizeEquality, notPositiveInfinity]
+
+theorem rejects_negated_input :
+    recognize (.equal .input (.negate .input)) = none := rfl
+
+theorem rejects_nested_negate (operand : Operand) :
+    recognize (.equal .input (.negate (.negate operand))) = none := rfl
+
+theorem rejects_negated_literal_controls :
+    recognize (.equal .input (.negate (.literal InfinityLaw.negativeInfinity))) = none ∧
+    recognize (.equal .input (.negate (.literal 0x0000000000000000))) = none ∧
+    recognize (.equal .input (.negate (.literal 0x8000000000000000))) = none ∧
+    recognize (.equal .input (.negate (.literal 0x3ff0000000000000))) = none ∧
+    recognize (.equal .input (.negate (.literal 0x7ff0000000000001))) = none ∧
+    recognize (.equal .input (.negate (.literal 0x7ff80000000000ab))) = none := by decide
 
 theorem rejects_wrong_order :
     recognize (.disjoin (.named .negative) (.named .positive)) = none ∧
@@ -235,6 +300,7 @@ theorem rejects_wrong_combinations :
 theorem rejects_gate (e : Expr) : recognize (.gated e) = none := rfl
 theorem rejects_other (tag : Nat) : recognize (.other tag) = none := rfl
 
+#print axioms negate_positive_infinity
 #print axioms sourceCompare_self
 #print axioms unequal_reflex_law
 #print axioms disjoin_law
@@ -246,6 +312,12 @@ theorem rejects_other (tag : Nat) : recognize (.other tag) = none := rfl
 #print axioms count_sound
 #print axioms acceptance_examples
 #print axioms mixed_expansion_sound
+#print axioms negated_expansion_sound
+#print axioms rejects_negated_left_bound
+#print axioms rejects_negated_other_literal
+#print axioms rejects_negated_input
+#print axioms rejects_nested_negate
+#print axioms rejects_negated_literal_controls
 #print axioms rejects_left_bound
 #print axioms rejects_wrong_order
 #print axioms rejects_wrong_combinations

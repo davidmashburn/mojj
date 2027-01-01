@@ -1,7 +1,7 @@
 import InfinityLaw
 
 /-!
-Scalar equality from tolerant `less` and infinity witnesses.
+Scalar equality from tolerant `less`, positive infinity and the bit zero.
 
 The source-shaped comparison below is `InfinityLaw.sourceCompare`, including
 the NaN, exact-bit and signed-zero dispatch. `ComparisonBodies` models the
@@ -21,7 +21,7 @@ abbrev negInf := InfinityLaw.negativeInfinity
 
 def ordered (bound : Nat → Nat) (x : Bits) : Bool :=
   (sourceCompare bound x posInf).lessBit ||
-    (sourceCompare bound negInf x).lessBit
+    (sourceCompare bound positiveZero x).lessBit
 
 def same (bound : Nat → Nat) (x y : Bits) : Bool :=
   !((sourceCompare bound x y).lessBit || (sourceCompare bound y x).lessBit) &&
@@ -120,14 +120,39 @@ theorem negative_less (bound : Nat → Nat) (x : Bits) :
           InfinityLaw.tolerant_negative, hp, rawLess]
   · simp [sourceCompare, InfinityLaw.sourceCompare, hn, Relation.lessBit]
 
-/-- Infinity witnesses recognize every number, including both infinities. -/
+theorem zero_less (bound : Nat → Nat) (x : Bits) :
+    (sourceCompare bound positiveZero x).lessBit =
+      decide (isNaN x = false ∧ 0 < orderKey x) := by
+  have hnz : isNaN positiveZero = false := by decide
+  have hmz : magnitude positiveZero = 0 := by decide
+  cases hn : isNaN x
+  · by_cases hz : magnitude x = 0
+    · have hk := (orderKey_eq_zero x).mpr hz
+      simp [sourceCompare, InfinityLaw.sourceCompare, hnz, hmz, hn, hz, hk,
+        Relation.lessBit]
+    · have hx : positiveZero ≠ x := by
+        intro h
+        apply hz
+        rw [← h]
+        rfl
+      have hb : (positiveZero == x) = false := beq_eq_false_iff_ne.mpr hx
+      cases hs : signBit x
+      · have hk : 0 < orderKey x := by simp [orderKey, hs]; omega
+        simp [sourceCompare, InfinityLaw.sourceCompare, hnz, hmz, hn, hb, hz, hs, hk,
+          Relation.lessBit]
+      · have hk : ¬0 < orderKey x := by simp [orderKey, hs]
+        simp [sourceCompare, InfinityLaw.sourceCompare, hnz, hmz, hn, hb, hz, hs, hk,
+          Relation.lessBit]
+  · simp [sourceCompare, InfinityLaw.sourceCompare, hn, Relation.lessBit]
+
+/-- Positive infinity and zero recognize every number, including both infinities. -/
 theorem ordered_law (bound : Nat → Nat) (x : Bits) :
     ordered bound x = !isNaN x := by
-  rw [ordered, less_positive, negative_less]
+  rw [ordered, less_positive, zero_less]
   cases hn : isNaN x
   · have hi : (0 : Int) < Int.ofNat infinityMagnitude := by decide
     have h : orderKey x < Int.ofNat infinityMagnitude ∨
-        -Int.ofNat infinityMagnitude < orderKey x := by omega
+        0 < orderKey x := by omega
     simpa using h
   · simp
 
@@ -146,7 +171,11 @@ theorem float_law (bound : Nat → Nat) (x y : Bits) :
    result need only be non-NaN for this law. No injectivity, exact conversion,
    or agreement between integer and Float64 equality is assumed. The explicit
    infinity cases model the source's pre-conversion Int/Float64 shortcuts.
-   `Int` is unbounded here, so the result also applies to the Int64 subset. -/
+   `Int` is unbounded here, so the result also applies to the Int64 subset.
+
+   Literal `0` has Bool dtype. Against an integer it becomes integer zero
+   via `_numeric_int`. Against a Float64 it becomes positive zero via
+   `as_float`. This fixed bit never needs the general integer conversion. -/
 inductive Scalar where
   | integer (value : Int)
   | float (bits : Bits)
@@ -166,9 +195,13 @@ def compareScalar (bound : Nat → Nat) (widen : Int → Bits) : Scalar → Scal
     if x == posInf then .greater else if x == negInf then .less
     else sourceCompare bound x (widen y)
 
+def zeroAgainst : Scalar → Scalar
+  | .integer _ => .integer 0
+  | .float _ => .float positiveZero
+
 def scalarOrdered (bound : Nat → Nat) (widen : Int → Bits) (x : Scalar) : Bool :=
   (compareScalar bound widen x (.float posInf)).lessBit ||
-    (compareScalar bound widen (.float negInf) x).lessBit
+    (compareScalar bound widen (zeroAgainst x) x).lessBit
 
 def scalarSame (bound : Nat → Nat) (widen : Int → Bits) (x y : Scalar) : Bool :=
   !((compareScalar bound widen x y).lessBit ||
@@ -236,6 +269,25 @@ theorem scalar_ordered_law (bound : Nat → Nat) (widen : Int → Bits) (x : Sca
   | integer _ => rfl
   | float x => exact ordered_law bound x
 
+/-- The two-infinity spelling still recognized by the compiler gives the same guard. -/
+theorem two_bounds (bound : Nat → Nat) (widen : Int → Bits) (x : Scalar) :
+    ((compareScalar bound widen x (.float posInf)).lessBit ||
+      (compareScalar bound widen (.float negInf) x).lessBit) =
+        scalarOrdered bound widen x := by
+  rw [scalar_ordered_law]
+  cases x with
+  | integer _ => rfl
+  | float x =>
+    change ((sourceCompare bound x posInf).lessBit ||
+      (sourceCompare bound negInf x).lessBit) = !isNaN x
+    rw [less_positive, negative_less]
+    cases hn : isNaN x
+    · have hi : (0 : Int) < Int.ofNat infinityMagnitude := by decide
+      have h : orderKey x < Int.ofNat infinityMagnitude ∨
+          -Int.ofNat infinityMagnitude < orderKey x := by omega
+      simpa using h
+    · simp
+
 /-- Includes exact integer pairs and tolerant mixed integer/Float64 pairs. -/
 theorem scalar_law (bound : Nat → Nat) (widen : Int → Bits)
     (hn : ∀ n, isNaN (widen n) = false) (x y : Scalar) :
@@ -289,11 +341,13 @@ end EqualityFromLess
 #print axioms EqualityFromLess.source_unordered
 #print axioms EqualityFromLess.less_positive
 #print axioms EqualityFromLess.negative_less
+#print axioms EqualityFromLess.zero_less
 #print axioms EqualityFromLess.ordered_law
 #print axioms EqualityFromLess.float_law
 #print axioms EqualityFromLess.scalar_swap
 #print axioms EqualityFromLess.scalar_unordered
 #print axioms EqualityFromLess.scalar_ordered_law
+#print axioms EqualityFromLess.two_bounds
 #print axioms EqualityFromLess.scalar_law
 #print axioms EqualityFromLess.list_law
 #print axioms EqualityFromLess.reflexive_law
