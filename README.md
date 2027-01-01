@@ -11,6 +11,9 @@ in the standalone prototype or [see Moxi draw a family](research/math-layout/bri
 [Multivariate calculus](plans/multivariate-calculus.md) follows a verb
 through partial derivatives, vector fields and integrals with an unknown
 function of the remaining coordinates.
+[Game physics, constraints and statistics](plans/dynamics-and-statistics.md)
+scopes a rigid-body impulse engine, a geometric solver and a statistics
+package for measuring simulated impacts.
 [Poem assembly](research/poem-assembly.md)
 asks where a list of verbs would help and what existing forks can express.
 
