@@ -1118,3 +1118,34 @@ and include more clock reads. Both methods vary the input where possible
 and check a weighted sum of the first, middle and last result atoms.
 All 480 pairs met the 1 ms target per path. These measurements exclude
 compilation and do not test floating-point exception flags.
+
+## Ruling out impossible recipes
+
+A run of `behead` calls shares its first word with three difference
+recipes. All require an outer `rank`. The compiler now checks this
+before parsing a candidate during lowering. The same filter applies
+when searching across two compositions.
+
+Using the [lowering driver](recipe_lowering.mojo) with `cebf8dd` (old)
+and `3669aaa` (new) on a shared Apple M4, the two new cases spent much
+less time in lowering. The other results varied. In particular,
+`no_candidate` was slower in all four pairs. That control contains just
+one call, so it reaches neither lookup site. The timings do not explain
+the difference.
+
+| Case | Median old / new | Range across four pairs |
+| --- | ---: | ---: |
+| 16 calls to `behead` | 6.41× | 6.00–7.37× |
+| 65,536 shared `behead` stages | 8.26× | 7.76–8.63× |
+| One call to `numpy.tanh` | 0.84× | 0.75–0.88× |
+| 16 calls to `numpy.tanh` | 1.00× | 0.95–1.09× |
+| 65,536 shared `numpy.tanh` stages | 1.00× | 0.91–1.35× |
+| Single match | 1.01× | 0.86–1.23× |
+| Many different matches | 0.99× | 0.84–1.19× |
+
+The [samples](recipe_roots.csv) cover all 14 cases using the
+[paired procedure](#recipe-lookup-during-lowering) above. Use the driver
+beside these samples for both builds. All 896 blocks agreed on source
+and output sizes, source depth, stage count and structural digest within
+each case. The timer excludes the compile-time work of deriving the
+lookup keys.

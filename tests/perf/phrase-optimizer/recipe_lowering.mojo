@@ -127,11 +127,15 @@ def main() raises:
         + "numpy.logical_not numpy.any numpy.logical_not ravel laminate", 1), [3, 4, 5, 6, 22], 4)
     run("no_candidate", calls("numpy.tanh", 1), [-1], 1)
     run("no_candidate_chain", calls("numpy.tanh", 16), List[Int](length=16, fill=-1), 1)
+    # All three behead-headed recipes require rank. Neither a call chain
+    # nor an "of" boundary can match one of them.
+    run("rank_head_miss", calls("behead", 16), List[Int](length=16, fill=-1), 1)
     var composed = String("numpy.sqrt of numpy.var")
     for _ in range(7):
         composed = "numpy.sqrt of numpy.var of (" + composed + ")"
     run("composition_hits", composed, [], 16, session=False)
     run("shared_no_candidate", shared("numpy.tanh of numpy.tanh"), [], 65536, session=False)
+    run("shared_rank_head_miss", shared("behead of behead"), [], 65536, session=False)
     run("shared_same_head_miss", shared("numpy.sqrt of numpy.std"), [], 65536, session=False)
     run("shared_hits", shared("numpy.sqrt of numpy.var"), [], 65536, session=False)
     run("shared_crossing", shared("numpy.var of numpy.sqrt"), [], 65536, session=False)
