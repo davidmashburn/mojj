@@ -287,6 +287,16 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(f"numpy.all axis {axis} samples"),
                              "No reference body for this verb or outer call.\n")
 
+    def test_softplus_reuses_the_log_sigmoid_correction(self):
+        body = self.body("scipy.special.softplus")
+        definition = ("  scipy.special.log_expit is (numpy.minimum bind (negate 0.0)) minus "
+                      "(numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)\n")
+        self.assertIn(definition, self.body("scipy.special.log_expit"))
+        self.assertEqual(body.count(definition), 1)
+        self.assertIn("A NaN selects native log_expit", body)
+        self.assertLess(body.index("  numpy.minimum is "), body.index(definition))
+        self.assertLess(body.index(definition), body.index("  scipy.special.softplus is "))
+
     def test_difference_uses_last_axis_only_by_default(self):
         body = self.body("numpy.diff")
         for line in ("behead is 1 bind drop", "curtail is _1 bind drop",

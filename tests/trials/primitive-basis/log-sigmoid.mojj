@@ -1,4 +1,4 @@
-negativePart is numpy.minimum bind _0.0
+negativePart is numpy.minimum bind (negate 0.0)
 correction is numpy.log1p of numpy.exp of numpy.negative of numpy.absolute
 logSigmoid is negativePart minus correction
 softplus is numpy.negative of logSigmoid of numpy.negative

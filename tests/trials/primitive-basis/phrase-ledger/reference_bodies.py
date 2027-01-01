@@ -176,6 +176,9 @@ def markdown(data):
         "For `numpy.minimum`, the [pair reduction](../../pair-min.mojj) preserves result bits. "
         "A signaling NaN anywhere on the right selects native minimum to preserve "
         "exception flags. This fallback is outside the phrase count.", "",
+        "For `scipy.special.log_expit`, the [log sigmoid](../../log-sigmoid.md) "
+        "subtracts a small correction from the negative part of the input. "
+        "A NaN selects the native word to preserve result bits and exception flags.", "",
         "For `numpy.nanmin`, the [whole-array phrase](../../skip-minimum.mojj) replaces "
         "NaNs with positive infinity unless every atom is NaN. Empty inputs and "
         "signaling NaNs use the native kernel to preserve errors and exception flags.", "",

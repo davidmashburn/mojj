@@ -40,16 +40,16 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 73 definitions, 58 for one argument and 15 for two. Expand each
+contains 74 definitions, 59 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **25 operations, 3 modifier forms and 10 typed literals**.
+once for calls without a selected axis. That leaves **24 operations, 3 modifier forms and 10 typed literals**.
 The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
 groups the definitions by the earlier words they need. For example,
 `head` uses the basis directly, `tally` uses `head`, and `reverse` uses
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 73.
+evaluation. Those two spellings add nothing to the 74.
 
 | Family | Operations left after expansion |
 | --- | --- |
@@ -57,7 +57,6 @@ evaluation. Those two spellings add nothing to the 73.
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
 | NumPy reductions and integration | `min`, `var`, `trapezoid` |
-| SciPy vocabulary | `scipy.special.log_expit` |
 
 The three modifier forms are reduction (`insert`) and applying a word
 at a chosen cell rank (`rank` with one or two arguments). The literals
@@ -162,6 +161,24 @@ countNonzero is (plus bind 0) of sum of (unequal bind 0) of ravel
 With a selected axis, `numpy.all` and `numpy.count_nonzero` use native
 reductions so the other dimensions survive.
 
+## How do two functions share one correction?
+
+The [log sigmoid](../tests/trials/primitive-basis/log-sigmoid.md)
+uses an exponential whose input is always zero or negative. That keeps
+the exponential from overflowing. Subtract the same correction on both
+sides of zero.
+
+```mojj
+negativePart is numpy.minimum bind (negate 0.0)
+correction is numpy.log1p of numpy.exp of numpy.negative of numpy.absolute
+logSigmoid is negativePart minus correction
+softplus is numpy.negative of logSigmoid of numpy.negative
+```
+
+At `1000.0` the correction rounds to zero. Starting from negative zero
+keeps the log sigmoid negative even there. For NaNs, the named log
+sigmoid keeps the native result bits and exception flags.
+
 ## What actually runs?
 
 Consider `numpy.sum of (numpy.isinf nor numpy.isnan)`. The definition
@@ -171,7 +188,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 38 dependencies describe this set of definitions. Asking how few
+The 37 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

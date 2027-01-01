@@ -198,6 +198,7 @@ def selection_words(y: jj.Noun) raises:
     named["numpy.sign"](y, jj.numpy_sign(y))
     named["numpy.angle"](y, jj.numpy_angle(y))
     named["numpy.imag"](y, jj.numpy_imag(y))
+    named["scipy.special.log_expit", True](y, jj.scipy_special_log_expit(y))
     named["scipy.special.softplus"](y, jj.scipy_special_softplus(y))
 
 
@@ -247,6 +248,7 @@ def float_words(y: jj.Noun) raises:
 def float_errors(y: jj.Noun, contains: String) raises:
     error["numpy.angle"](y, contains)
     error["numpy.reciprocal"](y, contains)
+    error["scipy.special.log_expit"](y, contains)
     error["scipy.special.softplus"](y, contains)
     error["scipy.special.cbrt"](y, contains)
     error["scipy.special.log1p"](y, contains)
@@ -362,6 +364,7 @@ def check_values() raises:
         same(jj.Noun(jj.Expr["numpy.imag", optimize=False].apply(v)), jj.numpy_imag(jj.Noun(v)))
         same(jj.Noun(jj.Expr["numpy.square", optimize=False].apply(v)), jj.numpy_square(jj.Noun(v)))
         same(jj.Noun(jj.Expr["numpy.reciprocal", optimize=False].apply(v)), jj.numpy_reciprocal(jj.Noun(v)))
+        same(jj.Noun(jj.Expr["scipy.special.log_expit", optimize=False].apply(v)), jj.scipy_special_log_expit(jj.Noun(v)))
         same(jj.Noun(jj.Expr["scipy.special.softplus", optimize=False].apply(v)), jj.scipy_special_softplus(jj.Noun(v)))
         same(jj.Noun(jj.Expr["scipy.special.cbrt", optimize=False].apply(v)), jj.numpy_cbrt(jj.Noun(v)))
         same(jj.Noun(jj.Expr["scipy.special.log1p", optimize=False].apply(v)), jj.numpy_log1p(jj.Noun(v)))
@@ -369,6 +372,7 @@ def check_values() raises:
 
 
 def check_typed_unary() raises:
+    monad_contract["scipy.special.log_expit", "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)"]()
     monad_contract["numpy.negative", "negate"]()
     monad_contract["numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)"]()
     monad_contract["numpy.absolute", "numpy.copysign bind 1.0"]()
@@ -585,6 +589,7 @@ def check_errors() raises:
     error["numpy.sign", True](y, "one argument")
     error["numpy.angle", True](y, "one argument")
     error["numpy.imag", True](y, "one argument")
+    error["scipy.special.log_expit", True](y, "one argument")
     error["scipy.special.softplus", True](y, "one argument")
     error["numpy.std", True](y, "one argument")
     error["numpy.ptp", True](y, "one argument")
@@ -705,6 +710,7 @@ def check_nested_and_session() raises:
         compare_session["numpy.isfinite samples"](env)
         compare_session["numpy.any samples"](env)
         compare_session["scipy.special.expit samples"](env)
+        compare_session["scipy.special.log_expit samples"](env)
         compare_session["scipy.special.softplus samples"](env)
         compare_session["scipy.special.cbrt samples"](env)
         compare_session["scipy.special.log1p samples"](env)

@@ -434,6 +434,21 @@ their domain. They make no claim about floating-point exception flags.
 The [recipe tests](../../test_recipes.mojo) exercise the parser, input
 validation, array traversal and fused consumers outside this bit model.
 
+## Log sigmoid and signed zero
+
+[LogSigmoid](LogSigmoid.lean) models non-NaN binary64 inputs, including
+infinities. For a finite correction with its sign bit clear, subtracting
+it from negative zero gives its exact negation. Positive zero fails at
+a correction of zero. The proof uses exact integer multiples of the
+smallest subnormal and assumes rounding fixes representable magnitudes.
+
+Both paths use the same exponential and logarithm. Given their range
+contracts, `shared_result` proves both paths produce a value and
+`bit_equivalence` checks its encoding. The list theorem assumes the
+same traversal, shape and description. The [Mojo probe](../primitive-basis/predicate-status/log_expit.mojo)
+checks examples with the platform math library, floating-point flags
+and NaNs outside this model.
+
 ## Selecting items and flat indices
 
 [NormalizeIndex](NormalizeIndex.lean) checks three ways to interpret

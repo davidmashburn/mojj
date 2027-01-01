@@ -20,7 +20,7 @@ What if we only have an exponential and a logarithm that can handle a
 small increment? These definitions give both functions.
 
 ```text
-negativePart is numpy.minimum bind _0.0
+negativePart is numpy.minimum bind (negate 0.0)
 correction is numpy.log1p of numpy.exp of numpy.negative of numpy.absolute
 logSigmoid is negativePart minus correction
 softplus is numpy.negative of logSigmoid of numpy.negative
@@ -38,12 +38,29 @@ rounds to one. `log1p` keeps the small correction. At `1000` the correction
 itself rounds to positive zero. Starting from negative zero then gives
 the same negative zero as negating the correction directly.
 
+The [Lean model](../lean-rewrite-checks/LogSigmoid.lean) checks both
+branches for every non-NaN binary64 input. It assumes the shared math
+calls return nonnegative finite results here and exact values survive
+rounding. It also shows why positive zero fails.
+
 To recover softplus, reflect the input and negate the log sigmoid.
 The [native unary kernels](../../../src/mojj/scipy_special.mojo) use the
 same reflection. The [two-argument kernel](../../../src/mojj/numpy_arrays.mojo)
 takes a separate path at zero, using `log(2)` where the longer phrase
 uses `log1p(1)`. Agreement here is a check of this math library on these
-examples. The compiler has no recipe for these phrases.
+examples.
+
+The named `scipy.special.log_expit` uses the shared correction in
+reference mode. Writing `negate 0.0` constructs negative zero from an
+existing constant. If any input is NaN, the name calls the native kernel.
+Subtracting two NaNs in the raw phrase can choose a different sign or
+payload from negating a single correction. The [status probe](predicate-status/log_expit.mojo)
+checks both paths against the native word, including flags left by earlier
+operations. Only the named paths are compared on NaNs.
+
+The compiler can recognize the reflection of the named log sigmoid as
+softplus. Neither the expanded correction nor `numpy.logaddexp bind 0.0`
+has that substitution.
 
 ```sh
 pixi run test-primitive-basis-compiled --exact --reference tests/trials/primitive-basis/log-sigmoid.mojj

@@ -294,6 +294,8 @@ def explain_body(syntax: Syntax):
                     print("  A signaling NaN selects native " + String(entry.word) + " to preserve exception flags.")
             else:
                 print(prefix + String(entry.phrase))
+                comptime if entry.word == "scipy.special.log_expit":
+                    print("  A NaN selects native log_expit to preserve its result bits and exception flags.")
     if paired:
         print("  Boolean words check each pair of atoms first. On bits, less bind 1 means not.")
     if axis:

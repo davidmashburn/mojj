@@ -12,7 +12,7 @@ from ._mapped_numpy_truth import (
     _can_count_mask_axis, _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis,
 )
 from .numpy_predicates import _validate_predicate_input
-from .numpy_arrays import _has_signaling_nan, _validate_diff_input
+from .numpy_arrays import _has_nan, _has_signaling_nan, _validate_diff_input
 from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
 from ._recipes import _BODIES, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
@@ -447,6 +447,10 @@ struct _Verb[
                 _validate_predicate_input(y)
             elif n.kind == Kind.SCIENTIFIC_UNARY:
                 UnaryRegistry.words[Self.unary_index].validate_input(y)
+                comptime if entry.word == "scipy.special.log_expit":
+                    # Subtracting a NaN can select a different payload or sign.
+                    if _has_nan(y):
+                        return Self._generic_monad(y)
             elif n.kind == Kind.NUMPY_DIFF:
                 _validate_diff_input(y)
                 # Rank can materialize a huge prototype even with no rows.

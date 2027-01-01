@@ -269,6 +269,11 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_ALL)
     result.append(_COUNT_NONZERO)
     result.append(_NANMIN)
+    result.append(_Body(
+        "scipy.special.log_expit",
+        "(numpy.minimum bind (negate 0.0)) minus "
+        + "(numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
+    ))
     for entry in recipes:
         if entry.definition:
             result.append(_Body(entry.word, entry.phrase, call=entry.call))

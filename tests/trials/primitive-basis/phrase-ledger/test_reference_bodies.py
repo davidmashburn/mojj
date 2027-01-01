@@ -25,7 +25,8 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
             "numpy.std", "numpy.any", "numpy.all", "numpy.count_nonzero", "numpy.ptp", "numpy.max", "numpy.nanmin", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
-            "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag", "scipy.special.softplus",
+            "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag",
+            "scipy.special.log_expit", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
@@ -68,8 +69,8 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 73)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 38)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 74)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 37)
 
     def test_reading_order_covers_each_valence_after_its_dependencies(self):
         rows = self.data["definitions"]
@@ -277,8 +278,16 @@ class ReferenceBodies(unittest.TestCase):
         self.assertIn("numpy_signbit/M", self.monads["numpy.angle"]["reference_dependencies"])
         self.assertNotIn("numpy_copysign/D", sign)
         self.assertEqual(self.by_word["numpy.imag"]["reference_dependencies"], ["HEAD/M"])
-        self.assertEqual(self.by_word["scipy.special.softplus"]["terminal_leaves"],
-                         sorted([*self.monads["numpy.negative"]["terminal_leaves"], "scipy_special_log_expit/M"]))
+
+    def test_log_sigmoid_shares_the_softplus_correction(self):
+        sigmoid = self.monads["scipy.special.log_expit"]
+        self.assertIn("numpy_minimum/D", sigmoid["reference_dependencies"])
+        self.assertIn("MINUS/M", sigmoid["reference_dependencies"])
+        self.assertTrue({"numpy_exp/M", "numpy_log1p/M", "MINUS/D"} <= set(sigmoid["terminal_leaves"]))
+        self.assertNotIn("scipy_special_log_expit/M", {row["id"] for row in self.data["terminals"]})
+        self.assertEqual(self.monads["scipy.special.softplus"]["terminal_leaves"],
+                         sorted(set(self.monads["numpy.negative"]["terminal_leaves"]) |
+                                set(sigmoid["terminal_leaves"])))
 
     def test_tally_depends_on_head_through_take_and_gather(self):
         tally = self.by_word["tally"]

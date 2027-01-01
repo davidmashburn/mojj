@@ -469,6 +469,10 @@ For a real array, the imaginary part is zero with the input dtype.
 Taking zero atoms and reading the head yields that type's fill value.
 Reshape it to the input shape. For softplus, negate the input and
 the result of `scipy.special.log_expit` to keep the stable tail behavior.
+The [log sigmoid](../tests/trials/primitive-basis/log-sigmoid.md) itself
+subtracts `log1p(exp(-abs(x)))` from the smaller of the input and negative
+zero. The reference path uses native log sigmoid if any atom is NaN,
+since subtracting two NaNs can change which sign or payload survives.
 
 The number of arguments determines the definition. In
 `numpy.isinf nor numpy.isnan`, for example, `nor` combines two masks.
