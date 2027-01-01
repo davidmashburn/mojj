@@ -602,6 +602,18 @@ may have a narrower domain than the name it calls. In particular, summing
 a truth mask with `numpy.sum` can exceed an intermediate size limit on empty shapes that
 `numpy.count_nonzero` accepts. That recipe cannot define the name.
 
+By default, [`numpy.diff`](../tests/trials/primitive-basis/scan-reductions.md)
+works along the last axis. In each row, `behead` supplies the later
+items and `curtail` the earlier ones. Numeric rows use
+`(behead minus curtail) rank 1`. Boolean rows use
+`(behead unequal curtail) rank 1` to keep the result Boolean.
+If checked subtraction overflows, the name uses native wrapping
+subtraction. The [Lean model](../tests/trials/lean-rewrite-checks/Difference.lean)
+checks the operand order, row boundaries and whole-array retry.
+Empty arrays also use the kernel so a shape like
+`[0, Int.MAX]` needs no prototype row. A selected axis always uses
+the kernel, even when it names the last axis.
+
 Run [`bin/mojj explain --body tally`](CLI.md#read-a-named-words-reference-body)
 to see this chain for one name.
 The [dependency inventory](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)

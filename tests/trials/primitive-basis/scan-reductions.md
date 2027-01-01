@@ -102,6 +102,7 @@ adds the positive-zero identity and returns `0.0`, whereas
 ## Compare adjacent items on each last-axis row
 
 ```text
+checkedDiff is (behead minus curtail) rank 1
 numericDiff is (behead numpy.subtract curtail) rank 1
 booleanDiff is (behead unequal curtail) rank 1
 ```
@@ -113,10 +114,12 @@ lengths zero and one both become zero; empty frames retain the correct
 shortened cell shape. Bool differences ask whether adjacent values
 changed, so they keep Bool dtype.
 
-Using checked `minus` would lose wrapping differences: for
-`_9223372036854775808 9223372036854775807`, the native forward difference
-is `_1`. Subtracting Bool values would also change the contract:
-`1 0 equal 1` has a Bool difference of `True`, rather than integer `_1`.
+For numeric rows the name starts with `checkedDiff`, which reuses ordinary
+subtraction. For `_9223372036854775808 9223372036854775807`, checked
+`minus` overflows. The name falls back to the native kernel and returns
+`_1`, just as `numericDiff` does. For Boolean rows the name uses
+`booleanDiff`. The two bits in `1 0 equal 1` differ, so the answer is
+`True`. Subtraction would give integer `_1`.
 Both cases are covered by the trial. A scalar is excluded: the phrase
 can promote it into a cell, while native `numpy.diff` rejects it.
 

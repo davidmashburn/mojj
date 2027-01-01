@@ -1518,3 +1518,52 @@ N	reference:71:target	1	99	0	0	0	scipy.integrate.trapezoid	0
 P	reference:71:body	1	1
 T	reference:71:body	1	98	1	0
 N	reference:71:body	1	98	0	0	0	numpy.trapezoid	0
+R	72	M	numpy.diff	0	0	(behead minus curtail) rank 1	(behead minus curtail) rank 1	(behead unequal curtail) rank 1
+P	reference:72:target	1	1
+T	reference:72:target	1	63	1	0
+N	reference:72:target	1	63	0	0	0	numpy.diff	0
+P	reference:72:body	6	1
+T	reference:72:body	5	0	0	0
+T	reference:72:body	1	49	1	1
+T	reference:72:body	1	3	2	8
+T	reference:72:body	1	50	3	14
+T	reference:72:body	6	0	0	21
+T	reference:72:body	4	53	0	23
+T	reference:72:body	2	0	4	28
+N	reference:72:body	1	49	0	0	0	behead	1
+N	reference:72:body	2	3	0	0	0	minus	0
+N	reference:72:body	3	50	0	0	0	curtail	0
+N	reference:72:body	4	11	0	1	0	1	0
+N	reference:72:body	5	17	1	2	3	behead	0
+N	reference:72:body	6	53	5	4	0	rank	0
+L	reference:72:body	0	0	1	4607182418800017408
+P	reference:72:integral	6	1
+T	reference:72:integral	5	0	0	0
+T	reference:72:integral	1	49	1	1
+T	reference:72:integral	1	3	2	8
+T	reference:72:integral	1	50	3	14
+T	reference:72:integral	6	0	0	21
+T	reference:72:integral	4	53	0	23
+T	reference:72:integral	2	0	4	28
+N	reference:72:integral	1	49	0	0	0	behead	1
+N	reference:72:integral	2	3	0	0	0	minus	0
+N	reference:72:integral	3	50	0	0	0	curtail	0
+N	reference:72:integral	4	11	0	1	0	1	0
+N	reference:72:integral	5	17	1	2	3	behead	0
+N	reference:72:integral	6	53	5	4	0	rank	0
+L	reference:72:integral	0	0	1	4607182418800017408
+P	reference:72:boolean	6	1
+T	reference:72:boolean	5	0	0	0
+T	reference:72:boolean	1	49	1	1
+T	reference:72:boolean	1	24	2	8
+T	reference:72:boolean	1	50	3	16
+T	reference:72:boolean	6	0	0	23
+T	reference:72:boolean	4	53	0	25
+T	reference:72:boolean	2	0	4	30
+N	reference:72:boolean	1	49	0	0	0	behead	1
+N	reference:72:boolean	2	24	0	0	0	unequal	0
+N	reference:72:boolean	3	50	0	0	0	curtail	0
+N	reference:72:boolean	4	11	0	1	0	1	0
+N	reference:72:boolean	5	17	1	2	3	behead	0
+N	reference:72:boolean	6	53	5	4	0	rank	0
+L	reference:72:boolean	0	0	1	4607182418800017408

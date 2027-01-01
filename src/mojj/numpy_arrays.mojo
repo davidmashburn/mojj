@@ -751,8 +751,7 @@ def _difference_values[T: ImplicitlyCopyable & Deinitable, subtract: def(T, T) r
     return data^
 
 
-def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
-    """Return forward differences along one axis, or adjacent changes for a Boolean mask."""
+def _validate_diff_input(y: Noun) raises:
     if y.is_bool():
         _validate_bool(y)
     elif y.is_int():
@@ -761,6 +760,11 @@ def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
         _validate_float64(y)
     if y.is_scalar():
         raise Error("numpy_diff requires an array with at least one axis")
+
+
+def numpy_diff(y: Noun, axis: Int = -1) raises -> Noun:
+    """Return forward differences along one axis, or adjacent changes for a Boolean mask."""
+    _validate_diff_input(y)
     var selected = _axis(y.rank, axis)
     if y.is_vector() and y.is_float64():
         return Noun.from_owned_float64(diff(y.float_values))

@@ -29,6 +29,8 @@ comptime TAIL_BODY = "(0 bind gather) of (_1 bind take)"
 comptime TALLY_BODY = "head of (append bind 1) of shape"
 comptime LAMINATE_BODY = "((1 bind append) of shape) reshape ravel"
 comptime STITCH_BODY = "(tally append ((times insert) of behead of shape)) reshape ravel"
+comptime DIFF_NUMERIC_BODY = "(behead minus curtail) rank 1"
+comptime DIFF_BOOL_BODY = "(behead unequal curtail) rank 1"
 comptime NUMPY_TRANSPOSE_BODY = "transpose"
 comptime NUMPY_FLIP_BODY = "shape reshape (reverse of ravel)"
 comptime NUMPY_FLIPUD_BODY = "reverse"
@@ -353,7 +355,7 @@ def check_reverse_shapes() raises:
     same_storage(jj.Expr["rotate", optimize=False].dyad(one, rows), ReverseRotate.dyad(one, rows))
 
 
-def permutation[word: StringLiteral, body: StringLiteral, Native: Verb](
+def check_named[word: StringLiteral, body: StringLiteral, Native: Verb](
     y: jj.Noun, check_body: Bool = True,
 ) raises:
     comptime Reference = _Verb[word, jj.Expr[word].ast.root, False, False]
@@ -379,11 +381,14 @@ def permutation[word: StringLiteral, body: StringLiteral, Native: Verb](
         assert_equal(jj.Expr[body].describe(), jj.Expr[body, optimize=False].describe())
 
 
-def flip_axis[word: StringLiteral, axis: Int](y: jj.Noun, expected_error: String = "") raises:
-    comptime Native = NumpyVerb[Kind.NUMPY_FLIP, True, axis]
+def selected_axis[word: StringLiteral, axis: Int, name: StringLiteral = "numpy.flip"](
+    y: jj.Noun, expected_error: String = "",
+) raises:
+    comptime syntax = jj.Expr[name].ast
+    comptime Native = NumpyVerb[syntax.nodes[syntax.root].kind, True, axis]
     comptime Explicit = _Verb[word, jj.Expr[word].ast.root, False, False]
-    comptime Inherited = _Verb["numpy.flip", jj.Expr["numpy.flip"].ast.root, False, False, Optional[Int](axis)]
-    # The all-axis body must never intercept an explicit or inherited axis.
+    comptime Inherited = _Verb[name, syntax.root, False, False, Optional[Int](axis)]
+    # A default-axis body must never intercept an explicit or inherited axis.
     comptime assert Explicit.definition == -1 and Inherited.definition == -1
     comptime assert Explicit.dyadic_definition == -1 and Inherited.dyadic_definition == -1
     comptime assert Explicit.has_axis and Explicit.axis == axis
@@ -402,22 +407,22 @@ def flip_axis[word: StringLiteral, axis: Int](y: jj.Noun, expected_error: String
 
 
 def check_permutations(y: jj.Noun, check_body: Bool = True) raises:
-    permutation["numpy.transpose", NUMPY_TRANSPOSE_BODY, NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, check_body)
-    permutation["numpy.flip", NUMPY_FLIP_BODY, NumpyVerb[Kind.NUMPY_FLIP]](y, check_body)
+    check_named["numpy.transpose", NUMPY_TRANSPOSE_BODY, NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, check_body)
+    check_named["numpy.flip", NUMPY_FLIP_BODY, NumpyVerb[Kind.NUMPY_FLIP]](y, check_body)
     if y.rank >= 1:
-        permutation["numpy.flipud", NUMPY_FLIPUD_BODY, NumpyVerb[Kind.NUMPY_FLIPUD]](y, check_body)
-        flip_axis["numpy.flip axis 0", 0](y)
-        flip_axis["numpy.flip axis _1", -1](y)
+        check_named["numpy.flipud", NUMPY_FLIPUD_BODY, NumpyVerb[Kind.NUMPY_FLIPUD]](y, check_body)
+        selected_axis["numpy.flip axis 0", 0](y)
+        selected_axis["numpy.flip axis _1", -1](y)
     if y.rank >= 2:
-        permutation["numpy.fliplr", NUMPY_FLIPLR_BODY, NumpyVerb[Kind.NUMPY_FLIPLR]](y, check_body)
-        flip_axis["numpy.flip axis 1", 1](y)
-        flip_axis["numpy.flip axis _2", -2](y)
+        check_named["numpy.fliplr", NUMPY_FLIPLR_BODY, NumpyVerb[Kind.NUMPY_FLIPLR]](y, check_body)
+        selected_axis["numpy.flip axis 1", 1](y)
+        selected_axis["numpy.flip axis _2", -2](y)
     if y.rank >= 3:
-        flip_axis["numpy.flip axis 2", 2](y)
-        flip_axis["numpy.flip axis _3", -3](y)
+        selected_axis["numpy.flip axis 2", 2](y)
+        selected_axis["numpy.flip axis _3", -3](y)
 
 
-def permutation_failure[word: StringLiteral, Native: Verb](y: jj.Noun, expected: String) raises:
+def named_failure[word: StringLiteral, Native: Verb](y: jj.Noun, expected: String) raises:
     assert_true(expected != "")
     assert_equal(native_monad_error[Native](y), expected)
     assert_equal(monad_error[word](y), expected)
@@ -425,16 +430,16 @@ def permutation_failure[word: StringLiteral, Native: Verb](y: jj.Noun, expected:
 
 
 def permutation_failures(y: jj.Noun, expected: String) raises:
-    permutation_failure["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, expected)
-    permutation_failure["numpy.flip", NumpyVerb[Kind.NUMPY_FLIP]](y, expected)
-    permutation_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](y, expected)
-    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](y, expected)
-    flip_axis["numpy.flip axis 0", 0](y, expected)
-    flip_axis["numpy.flip axis _1", -1](y, expected)
+    named_failure["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]](y, expected)
+    named_failure["numpy.flip", NumpyVerb[Kind.NUMPY_FLIP]](y, expected)
+    named_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](y, expected)
+    named_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](y, expected)
+    selected_axis["numpy.flip axis 0", 0](y, expected)
+    selected_axis["numpy.flip axis _1", -1](y, expected)
 
 
-def permutation_valence[word: StringLiteral, Native: Verb]() raises:
-    comptime if word == "numpy.flip":
+def named_valence[word: StringLiteral, Native: Verb]() raises:
+    comptime if word in ("numpy.flip", "numpy.diff"):
         comptime assert jj.Expr[word + " axis 0"].ast.error == ""
         comptime assert jj.Expr[word + " axis _1", optimize=False].ast.error == ""
     else:
@@ -511,18 +516,18 @@ def check_permutation_values() raises:
 
 def check_permutation_boundaries() raises:
     for y in [jj.Noun(7), jj.Noun(False), jj.Noun(-0.)]:
-        flip_axis["numpy.flip axis 0", 0](y, "numpy axis out of range")
-        flip_axis["numpy.flip axis _1", -1](y, "numpy axis out of range")
+        selected_axis["numpy.flip axis 0", 0](y, "numpy axis out of range")
+        selected_axis["numpy.flip axis _1", -1](y, "numpy axis out of range")
     var vector = jj.Noun(List[Int]([1, 2]))
-    flip_axis["numpy.flip axis 1", 1](vector, "numpy axis out of range")
-    flip_axis["numpy.flip axis _2", -2](vector, "numpy axis out of range")
+    selected_axis["numpy.flip axis 1", 1](vector, "numpy axis out of range")
+    selected_axis["numpy.flip axis _2", -2](vector, "numpy axis out of range")
     var matrix = vector.with_shape([1, 2])
-    flip_axis["numpy.flip axis 2", 2](matrix, "numpy axis out of range")
-    flip_axis["numpy.flip axis _3", -3](matrix, "numpy axis out of range")
-    permutation_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](jj.Noun(7), "numpy axis out of range")
-    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(False), "numpy axis out of range")
-    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(List[Bool]()), "numpy axis out of range")
-    permutation_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(List[Int]([1, 2])), "numpy axis out of range")
+    selected_axis["numpy.flip axis 2", 2](matrix, "numpy axis out of range")
+    selected_axis["numpy.flip axis _3", -3](matrix, "numpy axis out of range")
+    named_failure["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]](jj.Noun(7), "numpy axis out of range")
+    named_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(False), "numpy axis out of range")
+    named_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(List[Bool]()), "numpy axis out of range")
+    named_failure["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]](jj.Noun(List[Int]([1, 2])), "numpy axis out of range")
 
     # Public validation must precede both the fixed-axis check and body.
     var malformed = jj.Noun(7)
@@ -565,12 +570,12 @@ def check_permutation_boundaries() raises:
     # cell iteration would scale with a huge extent despite zero atoms.
     check_permutations(bools.with_shape([0, Int.MAX]), False)
     check_permutations(bools.with_shape([Int.MAX, 0]), False)
-    permutation_valence["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]]()
-    permutation_valence["numpy.flip", NumpyVerb[Kind.NUMPY_FLIP]]()
-    permutation_valence["numpy.flip axis 0", NumpyVerb[Kind.NUMPY_FLIP, True, 0]]()
-    permutation_valence["numpy.flip axis _1", NumpyVerb[Kind.NUMPY_FLIP, True, -1]]()
-    permutation_valence["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]]()
-    permutation_valence["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]]()
+    named_valence["numpy.transpose", NumpyVerb[Kind.NUMPY_TRANSPOSE]]()
+    named_valence["numpy.flip", NumpyVerb[Kind.NUMPY_FLIP]]()
+    named_valence["numpy.flip axis 0", NumpyVerb[Kind.NUMPY_FLIP, True, 0]]()
+    named_valence["numpy.flip axis _1", NumpyVerb[Kind.NUMPY_FLIP, True, -1]]()
+    named_valence["numpy.flipud", NumpyVerb[Kind.NUMPY_FLIPUD]]()
+    named_valence["numpy.fliplr", NumpyVerb[Kind.NUMPY_FLIPLR]]()
 
 
 def check_reshape_storage() raises:
@@ -586,7 +591,68 @@ def check_reshape_storage() raises:
     malformed["stitch", STITCH_BODY, Stitch](wrong, "shape does not match noun atom count", "")
 
 
+def check_differences() raises:
+    comptime Native = NumpyVerb[Kind.NUMPY_DIFF]
+    named_valence["numpy.diff", Native]()
+    var qnan = bitcast[DType.float64](UInt64(0x7FF8000000000042))
+    var negative_qnan = bitcast[DType.float64](UInt64(0xFFF8000000000081))
+    var snan = bitcast[DType.float64](UInt64(0x7FF0000000000033))
+    var infinity = inf[DType.float64]()
+    for y in [
+        jj.Noun(List[Int]([7])),
+        jj.Noun(List[Int]([1, 4, 9, -2, -1, 7])).with_shape([2, 3]),
+        jj.Noun(List[Int]([1, 2, 4, 8, 16, 32, -1, -2, -4, -8, -16, -32])).with_shape([2, 2, 3]),
+        jj.Noun(List[Int]([7, 8])).with_shape([2, 1]),
+        jj.Noun(List[Bool]([False, False, True, True, False])),
+        jj.Noun(List[Bool]([False, True, True, True, False, True])).with_shape([2, 3]),
+        jj.Noun(List[Bool]([True, False])).with_shape([2, 1]),
+        jj.Noun(List[Float64]([7., 8.])).with_shape([2, 1]),
+        jj.Noun(List[Float64]([-0., 0., -0., -0., 0.])),
+        jj.Noun(List[Float64]([-infinity, -infinity, 0., infinity, infinity, -infinity])),
+        jj.Noun(List[Float64]([0., qnan, negative_qnan, 1., snan, -0.])),
+        jj.Noun(List[Float64]([qnan, negative_qnan, infinity, infinity, -0., 0.])).with_shape([2, 3]),
+    ]:
+        if y.is_bool():
+            check_named["numpy.diff", DIFF_BOOL_BODY, Native](y)
+        else:
+            check_named["numpy.diff", DIFF_NUMERIC_BODY, Native](y)
+        if y.rank > 1:
+            selected_axis["numpy.diff axis 0", 0, "numpy.diff"](y)
+            selected_axis["numpy.diff axis _1", -1, "numpy.diff"](y)
+    for y in [jj.Noun(List[Int]()), jj.Noun(List[Float64]()), jj.Noun(List[Bool]())]:
+        check_named["numpy.diff", DIFF_NUMERIC_BODY, Native](y, False)
+        for dims in [List[Int]([2, 0]), List[Int]([0, Int.MAX]), List[Int]([Int.MAX, Int.MAX, 0])]:
+            check_named["numpy.diff", DIFF_NUMERIC_BODY, Native](y.with_shape(dims), False)
+    var vector = jj.Noun(List[Int]([Int.MAX, Int.MIN, Int.MAX]))
+    var matrix = jj.Noun(List[Int]([0, Int.MAX, Int.MIN, 0, Int.MIN, Int.MAX])).with_shape([2, 3])
+    for y in [vector.copy(), matrix.copy()]:
+        check_named["numpy.diff", DIFF_NUMERIC_BODY, Native](y, False)
+        assert_equal(monad_error[DIFF_NUMERIC_BODY](y), "Int overflow in subtraction")
+        assert_equal(monad_error[DIFF_NUMERIC_BODY, True](y), "Int overflow in subtraction")
+    same_storage(jj.numpy_diff(vector), jj.Noun(List[Int]([1, -1])))
+    same_storage(jj.numpy_diff(matrix), jj.Noun(List[Int]([Int.MAX, 1, Int.MIN, -1])).with_shape([2, 2]))
+    selected_axis["numpy.diff axis 2", 2, "numpy.diff"](matrix, "numpy axis out of range")
+    for y in [jj.Noun(7), jj.Noun(-0.), jj.Noun(True)]:
+        named_failure["numpy.diff", Native](y, "numpy_diff requires an array with at least one axis")
+    var bad = jj.Noun(7)
+    bad.int_values.append(99)
+    named_failure["numpy.diff", Native](bad, "malformed Int64 noun storage")
+    bad = jj.Noun(List[Int]([4, 8]))
+    bad._dimensions = [2]
+    named_failure["numpy.diff", Native](bad, "malformed Int64 noun shape")
+    bad = jj.Noun(List[Float64]([1., 2.]))
+    bad.bool_values.append(True)
+    named_failure["numpy.diff", Native](bad, "malformed Float64 noun storage")
+    bad = jj.Noun(List[Bool]([False, True]))
+    bad.rank = -1
+    named_failure["numpy.diff", Native](bad, "malformed Bool noun rank")
+    bad = jj.Noun(List[Bool]([False, True]))
+    bad.dtype = NounDType(99)
+    named_failure["numpy.diff", Native](bad, "numpy kernels require Float64 nouns")
+
+
 def main() raises:
+    check_differences()
     check_reshape_storage()
     check_reverse_shapes()
     check_valid_inputs()

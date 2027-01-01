@@ -165,6 +165,9 @@ def markdown(data):
         "each reduction in the body. The whole-array definitions of `numpy.flip`, "
         "`numpy.all`, `numpy.count_nonzero` and `numpy.nanmin` apply only without an axis. For instance, `numpy.any axis 0` "
         "uses native `numpy.all axis 0` on the negated input.", "",
+        "With no axis, `numpy.diff` compares neighbors in the last dimension. "
+        "Empty inputs, Int64 overflow and selected axes use native differences. "
+        "The name wraps Int64 differences even though written `minus` checks overflow.", "",
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",

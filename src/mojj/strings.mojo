@@ -12,7 +12,7 @@ from ._mapped_numpy_truth import (
     _can_count_mask_axis, _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis,
 )
 from .numpy_predicates import _validate_predicate_input
-from .numpy_arrays import _has_signaling_nan
+from .numpy_arrays import _has_signaling_nan, _validate_diff_input
 from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
 from ._recipes import _BODIES, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
@@ -423,9 +423,10 @@ struct _Verb[
         comptime Body = _Verb[body, syntax.root, False, False, axis]
         comptime if Self.current.kind in (
             Kind.MINUS, Kind.SQUARE, Kind.DOUBLE, Kind.GREATER_EQUAL, Kind.LESS_EQUAL,
+            Kind.NUMPY_DIFF,
         ):
-            # Keep the name's overflow diagnostic, including the first
-            # failing atom in an array. The written dyad has its own name.
+            # Restore the name's overflow behavior. numpy.diff wraps Int64,
+            # while other names report the first failing atom in their own terms.
             try:
                 return Body.monad(y)
             except:
@@ -446,6 +447,11 @@ struct _Verb[
                 _validate_predicate_input(y)
             elif n.kind == Kind.SCIENTIFIC_UNARY:
                 UnaryRegistry.words[Self.unary_index].validate_input(y)
+            elif n.kind == Kind.NUMPY_DIFF:
+                _validate_diff_input(y)
+                # Rank can materialize a huge prototype even with no rows.
+                if y.length() == 0:
+                    return Self._generic_monad(y)
             elif n.kind == Kind.NUMPY_MAX:
                 _validate_float64(y)
             elif n.kind == Kind.SCIENTIFIC_REDUCTION:

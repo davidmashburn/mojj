@@ -8,6 +8,7 @@ productFromLeft is (times insert) of reverse
 floatCumsum is (sumFromLeft prefix) of ravel
 floatCumprod is (productFromLeft prefix) of ravel
 floatProduct is productFromLeft of (append bind 1.0) of ravel
+checkedDiff is (behead minus curtail) rank 1
 numericDiff is (behead numpy.subtract curtail) rank 1
 booleanDiff is (behead unequal curtail) rank 1
 floatRange is numpy.max minus numpy.min
@@ -149,6 +150,7 @@ floatProduct source
 numpy.prod source
 
 source is 2 3 reshape 2 _3 4 10 7 9
+checkedDiff source
 numericDiff source
 numpy.diff source
 
@@ -157,6 +159,7 @@ numericDiff source
 numpy.diff source
 
 source is 2 3 reshape _0.0 0.0 2.0 5.0 _1.0 0.0
+checkedDiff source
 numericDiff source
 numpy.diff source
 

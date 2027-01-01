@@ -287,6 +287,17 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(f"numpy.all axis {axis} samples"),
                              "No reference body for this verb or outer call.\n")
 
+    def test_difference_uses_last_axis_only_by_default(self):
+        body = self.body("numpy.diff")
+        for line in ("behead is 1 bind drop", "curtail is _1 bind drop",
+                     "numpy.diff is (behead minus curtail) rank 1 for Float64 and Int64",
+                     "numpy.diff is (behead unequal curtail) rank 1 for Bool",
+                     "Empty arrays and Int64 overflow use native numpy.diff. Int64 differences wrap."):
+            self.assertIn(f"  {line}\n", body)
+        for axis in ("0", "_1"):
+            self.assertEqual(self.body(f"numpy.diff axis {axis} samples"),
+                             "No reference body for this verb or outer call.\n")
+
     def test_nanmin_replaces_nans_only_for_whole_arrays(self):
         definition = "  numpy.nanmin is ((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel\n"
         for word in ("numpy.nanmin", "numpy.nanmax"):

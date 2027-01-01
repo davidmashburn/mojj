@@ -40,7 +40,7 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 72 definitions, 57 for one argument and 15 for two. Expand each
+contains 73 definitions, 58 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. That leaves **25 operations, 3 modifier forms and 10 typed literals**.
 The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
@@ -49,7 +49,7 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 72.
+evaluation. Those two spellings add nothing to the 73.
 
 | Family | Operations left after expansion |
 | --- | --- |
@@ -76,6 +76,19 @@ from the front of a five-item list and the last three remain. Drop two
 from the back and the first three remain. The [signed-count definition](../tests/trials/primitive-basis/drop-take.mojj)
 works independently along each selected axis. That also gives us
 `behead` (`1 bind drop`) and `curtail` (`_1 bind drop`).
+
+Use both ends to find [adjacent differences](../tests/trials/primitive-basis/scan-reductions.md).
+For `1 4 9`, `behead` gives `4 9` and `curtail` gives `1 4`.
+Subtract the two lists to get `3 5`.
+
+```mojj
+differences is (behead minus curtail) rank 1
+changes is (behead unequal curtail) rank 1
+```
+
+`rank 1` repeats the calculation for each row. By default, `numpy.diff`
+uses the second phrase on Boolean inputs. For integers it wraps on
+overflow, where the first phrase by itself raises an error.
 
 To pick individual atoms from anywhere in an array, `numpy.take`
 uses `right gather (ravel of left)`. Flatten the left array and

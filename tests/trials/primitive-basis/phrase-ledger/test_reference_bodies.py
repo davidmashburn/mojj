@@ -30,7 +30,7 @@ class ReferenceBodies(unittest.TestCase):
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.square", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
             "numpy.absolute", "numpy.ceil", "numpy.trunc",
-            "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr",
+            "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr", "numpy.diff",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "scipy.integrate.trapezoid",
             "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.minimum", "numpy.maximum", "numpy.take",
@@ -68,7 +68,7 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 72)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 73)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 38)
 
     def test_reading_order_covers_each_valence_after_its_dependencies(self):
@@ -84,6 +84,14 @@ class ReferenceBodies(unittest.TestCase):
             seen.update(row["id"] for row in level)
         for depth, word in enumerate(("and", "nand", "or", "nor"), start=1):
             self.assertIn(self.dyads[word], levels[depth])
+
+    def test_difference_reuses_end_drops_for_each_row(self):
+        diff = self.monads["numpy.diff"]
+        self.assertEqual(diff["reference_dependencies"], ["CURTAIL/M", "DROP/M", "UNEQUAL/D"])
+        self.assertEqual(diff["phrase"], "(behead minus curtail) rank 1")
+        self.assertEqual(diff["integral_phrase"], diff["phrase"])
+        self.assertEqual(diff["boolean_phrase"], "(behead unequal curtail) rank 1")
+        self.assertFalse(diff["forwards_axis"])
 
     def test_flat_take_uses_only_gather_and_ravel(self):
         take = self.dyads["numpy.take"]
@@ -129,7 +137,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
         self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
                          {"numpy.negative", "numpy.signbit", "negate",
-                          "numpy.absolute", "numpy.ceil", "numpy.trunc", "sign", "numpy.sign"})
+                          "numpy.absolute", "numpy.ceil", "numpy.trunc", "sign", "numpy.sign", "numpy.diff"})
 
     def test_rounding_expands_its_typed_helpers(self):
         absolute = self.monads["numpy.absolute"]
@@ -322,7 +330,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(reverse["TIMES/D"], {
             "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
-            "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M",
+            "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M", "NUMPY_DIFF/M",
         })
         self.assertTrue({"numpy_signbit/M", "numpy_angle/M", "MINUS/M",
                          "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])

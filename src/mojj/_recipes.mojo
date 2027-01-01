@@ -74,9 +74,10 @@ struct _Body(ImplicitlyCopyable):
         return _Recipe(self.call, self.word, self.phrase, whole_input_only=self.whole_input_only())
 
     def whole_input_only(self) -> Bool:
-        # These phrases operate on the entire array, across all axes.
+        # These phrases require the default axis behavior of the name.
         return (self.word == _FLIP_ALL.word or self.word == _ALL.word
-                or self.word == _COUNT_NONZERO.word or self.word == _NANMIN.word)
+                or self.word == _COUNT_NONZERO.word or self.word == _NANMIN.word
+                or self.word == _DIFF.word)
 
     def paired_bits(self) -> Bool:
         return (self.call == Kind.DYAD and self.ordinary
@@ -108,6 +109,11 @@ comptime _EQUAL = _Body(
 comptime _SIGN_BIT = _Body(
     "numpy.signbit", "(less bind 0.0) of (1.0 bind numpy.copysign)",
     integral_phrase=StringSlice("less bind 0"),
+)
+comptime _NUMERIC_DIFF = "(behead minus curtail) rank 1"
+comptime _DIFF = _Body(
+    "numpy.diff", _NUMERIC_DIFF, integral_phrase=StringSlice(_NUMERIC_DIFF),
+    boolean_phrase=StringSlice("(behead unequal curtail) rank 1"),
 )
 comptime _IS_NAN = _Body("numpy.isnan", "unequal reflex")
 comptime _NANMIN = _Body(
@@ -298,6 +304,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("scipy.special.log1p", "numpy.log1p"))
     result.append(_Body("scipy.special.i0", "numpy.i0"))
     result.append(_Body("scipy.integrate.trapezoid", "numpy.trapezoid"))
+    result.append(_DIFF)
     return result^
 
 
@@ -648,7 +655,7 @@ def _definition_index(
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
         Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
-        Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE,
+        Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE, Kind.NUMPY_DIFF,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):

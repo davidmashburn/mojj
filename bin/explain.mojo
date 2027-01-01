@@ -279,6 +279,10 @@ def explain_body(syntax: Syntax):
                 print("  pairMin is " + String(_PAIR_MIN))
                 print(prefix + "broadcastLeft pairMin (broadcastLeft reflex)")
                 print("  A signaling NaN on the right selects native minimum to preserve exception flags.")
+            elif entry.word == "numpy.diff":
+                print(prefix + String(entry.phrase) + " for Float64 and Int64")
+                print(prefix + String(entry.boolean_phrase.value()) + " for Bool")
+                print("  Empty arrays and Int64 overflow use native numpy.diff. Int64 differences wrap.")
             elif entry.integral_phrase:
                 print(prefix + String(entry.phrase) + " for Float64")
                 comptime if entry.boolean_phrase:
