@@ -1,9 +1,10 @@
 # Box2D reference trial
 
 Both engines reproduced the analytic impulse and rebound in three isolated
-hits. In the warm ten-box stack, Mojj kept the top box closer to its initial
-height, while Mojj’s peak speed and spin were about 18 times Box2D’s
-over the final second. Final height alone would miss that difference.
+hits. In the centered ten-box stack, Mojj’s two-point solve kept all
+20 contact features active. Peak speed over the final second was
+0.00000114 m/s in Mojj and 0.00477 m/s in Box2D. This symmetric test
+does not measure recovery from a disturbance.
 
 ## Reproduce
 
@@ -47,17 +48,24 @@ squares at rest at x = 0 and y = 0.5 through 9.5 in unit increments. Each
 has mass 1 and inertia 1/6. Both runs use gravity −9.81 m/s², friction 0.5,
 zero restitution, warm starts, no sleeping or continuous collision detection,
 and 180 ticks at 60 Hz with four substeps each. Mojj uses two sweeps per
-substep. Box2D uses its default solver settings. Mojj has an infinite floor
-at y = 0. Box2D uses the top of a 200 m wide static rectangle there and
-checks that every center remains within 99 m of the middle.
+substep and jointly solves the two normal impulses at supports that
+also carry other contacts. Box2D uses its default solver settings.
+Mojj has an infinite floor at y = 0. Box2D uses the top of a 200 m wide
+static rectangle there and checks that every center remains within 99 m
+of the middle.
 
-| Measurement | Mojj | Box2D 3.2.0 |
-| --- | ---: | ---: |
-| Peak center speed, last 60 ticks (m/s) | 0.086391 | 0.00477049 |
-| Peak absolute spin, last 60 ticks (rad/s) | 0.0132651 | 0.000731125 |
-| Final y of originally top box (m) | 9.49084 | 9.46808 |
-| Peak reported penetration (m) | 0.00383672 | 0.00626159 |
-| Begin / end events | 112 / 92 | 10 / 0 |
+The [workload report](WORKLOADS.md) includes all three schedules and
+the earlier scalar build at `a18484b`. The scalar column below comes
+from a separate run of that revision. The comparison command prints
+the current Mojj and Box2D results.
+
+| Measurement | Mojj current | Mojj scalar | Box2D 3.2.0 |
+| --- | ---: | ---: | ---: |
+| Peak center speed, last 60 ticks (m/s) | 1.13995e−6 | 0.086391 | 0.00477049 |
+| Peak absolute spin, last 60 ticks (rad/s) | 3.13698e−16 | 0.0132651 | 0.000731125 |
+| Final y of originally top box (m) | 9.49621 | 9.49084 | 9.46808 |
+| Peak reported penetration (m) | 0.00117379 | 0.00383672 | 0.00626159 |
+| Begin / end events | 20 / 0 | 112 / 92 | 10 / 0 |
 
 Speed and spin are maxima over all ten bodies at the end of each sampled
 tick. The last two rows use different observation rules. Mojj records the
