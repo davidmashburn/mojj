@@ -22,6 +22,10 @@ import mojj as jj
 from mojj.strings import _Verb
 
 
+comptime LOG_SUITE = "--log"
+comptime DIFF_SUITE = "--diff"
+comptime MIN_SUITE = "--min"
+comptime MINIMUM = "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel"
 comptime LOG = "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)"
 comptime DIFF = "(behead minus curtail) rank 1"
 comptime BOOL_DIFF = "(behead unequal curtail) rank 1"
@@ -127,7 +131,9 @@ def run[phrase: StringLiteral](name: String, var y: jj.Noun, timed: Bool) raises
     comptime V = _Verb[phrase, jj.Expr[phrase].ast.root]
     assert_true(V.recipe >= 0)  # Reject measurements of a missing root shortcut.
     var dims = y.dims()
-    comptime if phrase != LOG:
+    comptime if phrase == MINIMUM:
+        dims = List[Int]()
+    elif phrase != LOG:
         dims[len(dims) - 1] = max(0, dims[len(dims) - 1] - 1)
     var output_atoms = 1
     for d in dims:
@@ -203,21 +209,26 @@ def differences(name: String, dims: List[Int], timed: Bool) raises:
 
 
 def main() raises:
-    var diff = False
+    var suite = String(LOG_SUITE)
     var timed = True
     var args = argv()
     for i in range(1, len(args)):
-        if args[i] == "--diff":
-            diff = True
-        elif args[i] == "--log":
-            diff = False
+        if args[i] == DIFF_SUITE or args[i] == LOG_SUITE or args[i] == MIN_SUITE:
+            suite = String(args[i])
         elif args[i] == "--check":
             timed = False
         else:
-            raise Error("usage: shortcuts [--log|--diff] [--check]")
+            raise Error("usage: shortcuts [--log|--diff|--min] [--check]")
     if timed:
         print("case,dtype,rank,input_atoms,method,block,initial_first,calls_per_path,root_bypass_ns,root_enabled_ns,target_met")
-    if diff:
+    if suite == MIN_SUITE:
+        run[MINIMUM]("min_scalar", source[False](List[Int]()), timed)
+        for n in [1, 8, 1024, 65536]:
+            run[MINIMUM]("min_vector" + String(n), source[False]([n]), timed)
+        run[MINIMUM]("min_rows4x128", source[False]([4, 128]), timed)
+        for n in [8, 1024]:
+            run[MINIMUM]("min_last_nan" + String(n), source[False]([n], True), timed)
+    elif suite == DIFF_SUITE:
         for n in [0, 1, 8, 1024]:
             differences("vector" + String(n), [n], timed)
         for width in [1, 8, 128]:
@@ -228,4 +239,4 @@ def main() raises:
             run[LOG]("log_vector" + String(n), source[False]([n]), timed)
             run[LOG]("log_last_nan" + String(n), source[False]([n], True), timed)
     if not timed:
-        print("preflight_ok", "diff" if diff else "log", sep=",")
+        print("preflight_ok", suite[byte=2:], sep=",")

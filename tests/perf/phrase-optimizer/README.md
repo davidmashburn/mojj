@@ -1119,6 +1119,35 @@ and check a weighted sum of the first, middle and last result atoms.
 All 480 pairs met the 1 ms target per path. These measurements exclude
 compilation and do not test floating-point exception flags.
 
+## Two folds for signed minimum
+
+The [written phrase](../../trials/primitive-basis/signed-minimum.mojj)
+takes the minimum twice, once on the values and once on their signs.
+On a nonempty Float64 array without NaNs, one native minimum can do
+both jobs. The timed path includes checking the array for NaNs.
+
+With the same driver and procedure as above, run
+`build/shortcuts --min --check` followed by `build/shortcuts --min`. These [samples](signed_minimum.csv)
+use `738d81ff` on a shared Apple M4 with contraction off. Each ratio is
+the median of six paired times with the root shortcut bypassed divided
+by time with it enabled. All 96 pairs met the 1 ms target per path.
+
+| Input | Repeated | Alternating |
+| --- | ---: | ---: |
+| Scalar | 18.04× | 12.19× |
+| One value in a vector | 16.38× | 10.86× |
+| 8 values | 29.55× | 22.35× |
+| 1,024 values | 55.00× | 54.65× |
+| 65,536 values | 57.05× | 56.42× |
+| 4 rows of 128 | 53.58× | 52.93× |
+| 8 values ending in NaN | 1.00× | 1.00× |
+| 1,024 values ending in NaN | 1.03× | 1.00× |
+
+For 65,536 values the median repeated call took 4.67 ms with the root
+bypassed and 84.6 µs with it enabled. The last two rows exercise fallback.
+The scan reads the entire vector before finding a NaN, then both paths
+evaluate the written folds. There is no clear speedup in those rows.
+
 ## Ruling out impossible recipes
 
 A run of `behead` calls shares its first word with three difference
