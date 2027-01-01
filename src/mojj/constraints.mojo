@@ -83,6 +83,13 @@ def _step(
     return step^
 
 
+def _feasible(errors: List[Float64], tolerances: List[Float64]) -> Bool:
+    for i in range(len(errors)):
+        if abs(errors[i]) > tolerances[i]:
+            return False
+    return True
+
+
 def solve[C: Constraints](
     model: C, seed: List[Float64], tolerances: List[Float64],
     max_iterations: Int = 100, rank_rtol: Float64 = 1e-12,
@@ -106,14 +113,8 @@ def solve[C: Constraints](
     var damping = _norm(jac) * 0.01
     var trials = 0
     var reason = Termination.STALLED
-    while True:
-        var feasible = True
-        for i in range(m):
-            if abs(raw[i]) > tolerances[i]:
-                feasible = False
-        if feasible:
-            reason = Termination.FEASIBLE
-            break
+    var feasible = _feasible(raw, tolerances)
+    while not feasible:
         if trials == max_iterations:
             reason = Termination.ITERATION_LIMIT
             break
@@ -143,17 +144,21 @@ def solve[C: Constraints](
             break
         var next_raw = model.residual(candidate)
         var next_errors = _scaled(next_raw, tolerances, 1)
+        feasible = _feasible(next_raw, tolerances)
         ratio = _norm(next_errors) / norm
         var gain = (1 - ratio) * (1 + ratio) / predicted
         if gain < 0.25:
             damping *= 2
         elif gain > 0.75:
             damping *= 0.5
-        if gain > 0:
+        # A point inside every tolerance can have a larger weighted norm.
+        if feasible or gain > 0:
             point = candidate^
             raw = next_raw^
             errors = next_errors^
             jac = _scaled(model.jacobian(point), tolerances, n)
+    if feasible:
+        reason = Termination.FEASIBLE
     var pivots = List[Int](capacity=n)
     for j in range(n):
         pivots.append(j)

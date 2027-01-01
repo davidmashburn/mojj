@@ -34,6 +34,28 @@ struct Circles(Constraints):
 
 
 @fieldwise_init
+struct CurvedPair(Constraints):
+    def residual(self, p: List[Float64]) raises -> List[Float64]:
+        var x = p[0]
+        return [1.1 - x + 3 * x * x - 2 * x * x * x, 0.8 * x * x]
+
+    def jacobian(self, p: List[Float64]) raises -> List[Float64]:
+        var x = p[0]
+        return [-1 + 6 * x - 6 * x * x, 1.6 * x]
+
+
+def check_feasible_trial() raises:
+    # The first step enters the tolerance box but increases the L2 norm.
+    var model = CurvedPair()
+    var result = solve(model, [0.], [1., 1.], max_iterations=1)
+    assert_true(result.reason == Termination.FEASIBLE)
+    assert_equal(result.iterations, 1)
+    assert_equal(result.errors, model.residual(result.point))
+    assert_true(abs(result.errors[0]) <= 1 and abs(result.errors[1]) <= 1)
+    assert_equal(result.rank, 1)
+
+
+@fieldwise_init
 struct Constant(Constraints):
     var errors: List[Float64]
     var derivatives: List[Float64]
@@ -151,5 +173,6 @@ def main() raises:
     check_derivatives()
     check_branches(len(argv()) > 1 and argv()[1] == "--export")
     check_rank()
+    check_feasible_trial()
     check_budget()
     check_inputs()

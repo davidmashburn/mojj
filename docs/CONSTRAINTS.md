@@ -34,9 +34,10 @@ flattened by row, with coordinates in seed order. Prepare the model before
 calling `solve`. The solver evaluates trial residuals separately and recomputes
 derivatives only after accepting a point.
 
-The solution retains the lowest weighted residual norm reached and reports
-signed `errors` in the original units. `iterations` counts attempted steps,
-including rejections. Always check `reason`.
+The solver returns the first point that meets every tolerance, even if its
+weighted residual norm grew. Otherwise it returns the point with the lowest
+weighted norm reached. Signed `errors` use the original units.
+`iterations` counts attempted steps, including rejections. Always check `reason`.
 
 | Termination | Meaning |
 | --- | --- |
@@ -68,9 +69,9 @@ J. Use Givens rotations and back substitution on the augmented system
 ```
 
 The initial μ is 0.01 times the Frobenius norm of J. Compare the observed
-drop in squared residual norm to the drop predicted by r + Jd. Accept
-positive gain, double μ below 0.25 gain and halve it above 0.75. For example,
-from (3, 0.1) an undamped Newton step would send y to 80.05. The solver
+drop in squared residual norm to the drop predicted by r + Jd. For infeasible
+trials, accept positive gain, double μ below 0.25 gain and halve it above 0.75.
+For example, from (3, 0.1) an undamped Newton step would send y to 80.05. The solver
 rejects its first overshoot, increases damping and recovers the positive root.
 
 Use coordinates of comparable scale. This is a dense local method with
