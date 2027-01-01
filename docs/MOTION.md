@@ -45,8 +45,8 @@ x coordinate of −2.
 | One box | Locked or free | 0 | 2 / 0 | 478 | 1 |
 | Two tiles | Locked | 0 | 6 / 4 | 592 | 1 |
 | Two tiles | Locked | 0.005 | 6 / 4 | 594 | 1 |
-| Two tiles | Free | 0 | 12 / 10 | 561 | 0.99705 |
-| Two tiles | Free | 0.005 | 11 / 9 | 569 | 1.00055 |
+| Two tiles | Free | 0 | 11 / 9 | 561 | 0.99925 |
+| Two tiles | Free | 0.005 | 11 / 9 | 562 | 0.99739 |
 
 At phase zero, an exact corner tie once selected a tile's buried side
 and stopped the locked square at x = −0.5. For box pairs, the world now

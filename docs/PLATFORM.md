@@ -33,13 +33,13 @@ cached impulses.
 
 | Schedule | Strike tick | Strike impulse | Top box final x | Quiet streak | Peak overlap | Peak hinge error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 × 8 | 74 | 8.157 | 9.73 | 128 | 0.1732 | 0.00114 |
-| 4 × 2 | 73 | 8.034 | 12.95 | 0 | 0.0295 | 0.00113 |
-| 8 × 1 | 73 | 8.000 | 14.79 | 0 | 0.0124 | 0.00117 |
-| 1 × 8 cold | 74 | 8.149 | 9.70 | 0 | 0.1605 | 0.00132 |
+| 1 × 8 | 74 | 8.154 | 9.74 | 143 | 0.1736 | 0.00115 |
+| 4 × 2 | 73 | 8.032 | 12.96 | 0 | 0.0300 | 0.00114 |
+| 8 × 1 | 73 | 7.996 | 13.99 | 0 | 0.0201 | 0.00116 |
+| 1 × 8 cold | 74 | 8.152 | 9.73 | 135 | 0.1687 | 0.00124 |
 
-Only warm 1 × 8 met the settling criterion. Its largest overlap reached
-17% of a box width, which matters if visible interpenetration is costly.
+Both 1 × 8 runs met the settling criterion. Their largest overlaps reached
+about 17% of a box width, which matters if visible interpenetration is costly.
 More frequent contact detection reduced the largest observed overlap,
 but the two boxes never met both speed limits together on those runs.
 The test requires settling for the reference configuration and leaves
@@ -53,9 +53,9 @@ starting, and `visits` counts physical velocity-row updates. Separate overlap
 and hinge correction work contributes to elapsed time. Each `begins` or
 `impacts` entry counts events across the entire scene, including the floor.
 
-The nominal eight sweeps per tick took 58,760, 57,384, 54,512 and 58,776
-velocity-row visits respectively. A common cap of 54,512 visits covered
-559, 572, 600 and 559 complete ticks. The example also reports how many
+The nominal eight sweeps per tick took 58,376, 57,336, 55,268 and 58,520
+velocity-row visits respectively. A common cap of 55,268 visits covered
+570, 580, 600 and 568 complete ticks. The example also reports how many
 ticks fit under a common elapsed-time cap, the smallest median duration
 among the four runs. These prefix comparisons measure throughput.
 Use the full 600 ticks to compare the physical outcomes.

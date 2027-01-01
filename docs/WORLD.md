@@ -90,6 +90,14 @@ and local anchors remain close. `warm_start` controls contacts.
 `warm_joints` projects the preceding distance impulse onto the current
 axis when the substep duration matches. Hinges start cold.
 
+When a dynamic body has another contact or joint, the solver handles
+the two normal impulses of a supporting face together. It checks which
+points carry load and falls back to scalar updates if the system is
+ill-conditioned. The [ten-box test](../tests/test_blocks.mojo) checks
+settling and contact stability. Isolated pairs keep the original
+normal and friction order because changing that order increased creep
+on a [shallow ramp](MOTION.md). Tangents still update individually.
+
 A separate velocity solve repairs one quarter of overlap beyond 0.001
 per substep, capped at 2 length units/s. Its contribution goes into the
 pose only. The default is one substep and eight sweeps. Faster bodies

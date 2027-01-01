@@ -3,7 +3,7 @@
 from std.time import perf_counter_ns
 from std.math import hypot, inf, isfinite, sqrt
 from .physics import (
-    Body2D, ImpulseRow, RowSeed, Vec2, solve_rows, solve_impulses, _check_restitution,
+    Body2D, ImpulseRow, RowSeed, Vec2, _solve_blocks, _check_restitution,
 )
 from .joints import Joint2D, rotate
 from .collisions import Shape2D, Contact2D, contacts, may_overlap, _disk_travel, _covered_face
@@ -573,12 +573,25 @@ struct World2D(Copyable):
         var rows = List[ImpulseRow]()
         var correction = List[ImpulseRow]()
         var seeds = List[RowSeed]()
+        var blocks = List[Int]()
+        var bias_blocks = List[Int]()
         for k in range(len(pairs)):
             var c = pairs[k]
             if not (self._awake(c.a) or self._awake(c.b)):
                 continue
             var normal = self._normal(c)
             c.incoming = normal.speed(self._bodies[c.a], self._bodies[c.b])
+            # Solve a two-point support jointly when a dynamic body also
+            # carries another contact or joint. Preserve the scalar friction
+            # order for an isolated pair (e.g. a box resting on a slope).
+            if k and (
+                (degree[c.a] > 2 and _dynamic(self._bodies[c.a]))
+                or (degree[c.b] > 2 and _dynamic(self._bodies[c.b]))
+            ):
+                var prev = pairs[k - 1]
+                if prev.a == c.a and prev.b == c.b and prev.index >= 0:
+                    blocks.append(prev.index)
+                    bias_blocks.append(len(correction) - 1)
             c.index = len(rows)
             pairs[k] = c
             rows.append(normal)
@@ -612,8 +625,8 @@ struct World2D(Copyable):
                 seeds.append(RowSeed(seed, -1, 0))
         self.times.prepare += StepTimes.mark(self.profile) - mark
         mark = StepTimes.mark(self.profile)
-        var solution = solve_rows(self._bodies, rows, seeds, self.sweeps, self.cutoff)
-        _ = solve_impulses(bias, correction, self.sweeps)
+        var solution = _solve_blocks(self._bodies, rows, seeds, self.sweeps, self.cutoff, blocks)
+        _ = _solve_blocks(bias, correction, List[RowSeed](), self.sweeps, 0, bias_blocks)
         self.times.solve += StepTimes.mark(self.profile) - mark
         self.residual = max(self.residual, solution.residual)
         self.row_visits += len(rows) * self.sweeps

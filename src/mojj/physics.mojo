@@ -227,11 +227,73 @@ def _apply(mut bodies: List[Body2D], row: ImpulseRow, delta: Float64) raises:
     bodies[row.b] = b
 
 
+def _solve_pair(
+    mut work: List[Body2D], rows: List[ImpulseRow], prepared: List[_PreparedRow],
+    mut totals: List[Float64], i: Int, j: Int,
+) raises -> Bool:
+    """Enumerate the four active sets for two unilateral normal rows."""
+    var r = rows[i]
+    var s = rows[j]
+    if (
+        r.a != s.a or r.b != s.b or r.axis.x != s.axis.x or r.axis.y != s.axis.y
+        or r.lower != 0 or s.lower != 0 or r.upper != inf[DType.float64]()
+        or s.upper != inf[DType.float64]()
+    ):
+        return False
+    var a = work[r.a]
+    var b = work[r.b]
+    var d = prepared[i].denominator
+    var e = prepared[j].denominator
+    var k = (
+        (a.inverse_mass + b.inverse_mass) * r.axis.dot(s.axis)
+        + r.arm_a * a.inverse_inertia * s.arm_a
+        + r.arm_b * b.inverse_inertia * s.arm_b
+    )
+    var det = d * e - k * k
+    if not isfinite(det) or det <= 1e-8 * max(d, e) * max(d, e):
+        return False
+    # Undo both accumulated impulses in the right hand side. Solve for
+    # new totals, so that stale warm starts can shrink all the way to zero.
+    var u = prepared[i].target - r.speed(a, b) + d * totals[i] + k * totals[j]
+    var v = prepared[j].target - s.speed(a, b) + k * totals[i] + e * totals[j]
+    var x = (e * u - k * v) / det
+    var y = (d * v - k * u) / det
+    if not (x >= 0 and y >= 0):
+        if u >= 0 and k * (u / d) >= v:
+            x = u / d
+            y = 0
+        elif v >= 0 and k * (v / e) >= u:
+            x = 0
+            y = v / e
+        elif u <= 0 and v <= 0:
+            x = 0
+            y = 0
+        else:
+            return False
+    if not (isfinite(x) and isfinite(y)):
+        return False
+    if x != totals[i]:
+        _apply(work, r, x - totals[i])
+    if y != totals[j]:
+        _apply(work, s, y - totals[j])
+    totals[i] = x
+    totals[j] = y
+    return True
+
+
 def solve_rows(
     mut bodies: List[Body2D], rows: List[ImpulseRow], seeds: List[RowSeed],
     sweeps: Int = 1, bounce_threshold: Float64 = 0.0,
 ) raises -> RowSolution:
     """Snapshot rebound speeds, warm start once, then solve in input order."""
+    return _solve_blocks(bodies, rows, seeds, sweeps, bounce_threshold, List[Int]())
+
+
+def _solve_blocks(
+    mut bodies: List[Body2D], rows: List[ImpulseRow], seeds: List[RowSeed],
+    sweeps: Int, bounce_threshold: Float64, firsts: List[Int],
+) raises -> RowSolution:
+    """First normal row of each paired manifold, in ascending row order."""
     if sweeps < 1 or not isfinite(bounce_threshold) or bounce_threshold < 0:
         raise Error("expected positive sweeps and a finite nonnegative bounce threshold")
     if len(seeds) != 0 and len(seeds) != len(rows):
@@ -270,7 +332,19 @@ def solve_rows(
     # against its limit may have a nonzero speed error but zero residual.
     var residual: Float64 = 0
     for visit in range(sweeps + 1):
+        var cursor = 0
+        var skip = -1
         for i in range(len(rows)):
+            if i == skip:
+                continue
+            if visit < sweeps and cursor < len(firsts) and firsts[cursor] == i:
+                cursor += 1
+                var j = i + 1
+                if j < len(seeds) and seeds[j].normal == i:
+                    j += 1  # Skip the first point's tangent.
+                if j < len(rows) and _solve_pair(work, rows, prepared, impulses, i, j):
+                    skip = j
+                    continue
             var row = rows[i]
             var p = prepared[i]
             if p.denominator == 0:
