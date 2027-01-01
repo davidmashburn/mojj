@@ -1,0 +1,29 @@
+import stats
+
+dt is 0.1 times identity
+force is minus
+kick is head laminate (tail plus (halve of dt of force of head))
+drift is (head plus (dt of tail)) laminate tail
+step is kick of drift of kick
+initial is 1.0 0.0
+step initial
+(step repeat 10) initial
+
+delta is behead minus curtail
+freeEnds is (identity append 0:) minus (0: append identity)
+tension is freeEnds of delta
+chainKick is head laminate (tail plus (halve of dt of tension of head))
+chain is 1.0 0.0 0.0 laminate 0.0 0.0 0.0
+tension (head chain)
+halfway is drift (chainKick chain)
+chainKick halfway
+
+record is identity append (step of tail)
+history is (record repeat 10) laminate initial
+positions is head of transpose
+interior is behead of curtail
+acceleration is (delta of delta) divide (square of dt of 1:)
+samples is interior laminate acceleration
+observations is samples positions history
+stats.slope observations
+stats.intercept observations
