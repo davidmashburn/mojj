@@ -37,7 +37,11 @@ ABSOLUTE_LINES = "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less
     "  numpy.absolute is right numpy.multiply sign for Int64\n"
     "  numpy.absolute is right for Bool\n"
 )
-MINIMUM_LINES = (
+MIN_LINES = (
+    "  numpy.min is ((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel\n"
+    "  The second minimum makes negative zero win ties. Empty inputs and NaNs use native numpy.min.\n"
+)
+MINIMUM_LINES = MIN_LINES + (
     "  broadcastLeft is numpy.copysign numpy.copysign left\n"
     "  pairMin is (numpy.min of append) rank 0\n"
     "  numpy.minimum is broadcastLeft pairMin (broadcastLeft reflex)\n"
@@ -307,6 +311,14 @@ class ExplainTest(unittest.TestCase):
         for axis in ("0", "_1"):
             self.assertEqual(self.body(f"numpy.diff axis {axis} samples"),
                              "No reference body for this verb or outer call.\n")
+
+    def test_min_reduces_signs_only_for_whole_arrays(self):
+        self.assertEqual(self.body("numpy.min"), "Reference definitions for one argument\n"
+                         + MIN_LINES + "  No input was evaluated.\n")
+        for word in ("numpy.min", "numpy.max", "numpy.nanmin", "numpy.nanmax", "numpy.ptp"):
+            self.assertEqual(self.body(word).count(MIN_LINES), 1)
+            for axis in ("0", "_1"):
+                self.assertNotIn("numpy.min is ", self.body(f"{word} axis {axis}"))
 
     def test_nanmin_replaces_nans_only_for_whole_arrays(self):
         definition = "  numpy.nanmin is ((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel\n"

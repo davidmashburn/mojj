@@ -10,6 +10,7 @@ from mojj.strings import _Verb
 from test_composed_folds import diagnostic
 from test_reference_expr import compare_session, compare_session_error, same
 
+comptime MIN = "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel"
 comptime MAX = "numpy.negative of numpy.min of numpy.negative"
 comptime NANMIN = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"
 comptime NANMAX = "numpy.negative of numpy.nanmin of numpy.negative"
@@ -68,6 +69,16 @@ def check_nanmin(y: jj.Noun) raises:
 
 
 def all_axes(y: jj.Noun) raises:
+    comptime ast = jj.Expr["numpy.min"].ast
+    comptime reference = _Verb["numpy.min", ast.root, False, False].definition
+    comptime assert reference >= 0 and _BODIES[reference].phrase == MIN
+    comptime assert _definition_index(ast, ast.root, inherited_axis=True) == -1
+    comptime selected = jj.Expr["numpy.min axis 0"].ast
+    comptime assert _definition_index(selected, selected.root) == -1
+    same(jj.Expr["numpy.min", optimize=False].monad(y), jj.numpy_min(y))
+    same(jj.Expr["numpy.min axis 0", optimize=False].monad(y), jj.numpy_min(y, 0))
+    same(jj.Expr["numpy.min axis _1", optimize=False].monad(y), jj.numpy_min(y, -1))
+    assert_equal(jj.Expr["numpy.min"].describe(), jj.Expr["numpy.min", optimize=False].describe())
     check_nanmin(y)
     check["numpy.max", MAX](y)
     check["numpy.nanmax", NANMAX](y)
@@ -133,10 +144,15 @@ def check_bits() raises:
         all_axes(jj.Noun(List[Float64]([first, 1., later, -0., 0., 2.])).with_shape(dims))
 
 
-def failed_nanmin(y: jj.Noun, contains: String) raises:
-    var native = diagnostic["numpy.nanmin", True, False](y, y)
+def failed_minimum[word: StringLiteral](y: jj.Noun, contains: String) raises:
+    var native = diagnostic[word, True, False](y, y)
     assert_true(contains in native)
-    assert_equal(diagnostic["numpy.nanmin", False, False](y, y), native)
+    assert_equal(diagnostic[word, False, False](y, y), native)
+
+
+def failed_minima(y: jj.Noun, contains: String) raises:
+    failed_minimum["numpy.min"](y, contains)
+    failed_minimum["numpy.nanmin"](y, contains)
 
 
 def check_empty_and_errors() raises:
@@ -146,7 +162,7 @@ def check_empty_and_errors() raises:
         check["numpy.nanmax axis _1", NANMAX_LAST](y)
         failed["numpy.max", MAX](y, "no identity")
         failed["numpy.nanmax", NANMAX](y, "no identity")
-        failed_nanmin(y, "no identity")
+        failed_minima(y, "no identity")
         failed["numpy.max axis 0", MAX0](y, "no identity")
         failed["numpy.nanmax axis 0", NANMAX0](y, "no identity")
     var empty_last = jj.Noun(List[Float64]()).with_shape([2, 0])
@@ -158,7 +174,7 @@ def check_empty_and_errors() raises:
               jj.Noun(List[Int]([Int.MIN, 2])), jj.Noun(List[Int]()), jj.Noun(List[Bool]())]:
         failed["numpy.max", MAX](y, "Float64")
         failed["numpy.nanmax", NANMAX](y, "Float64")
-        failed_nanmin(y, "Float64")
+        failed_minima(y, "Float64")
         failed["numpy.max axis 0", MAX0](y, "Float64")
         failed["numpy.nanmax axis _1", NANMAX_LAST](y, "Float64")
     for y in [jj.Noun(1.), jj.Noun(List[Float64]([1., 2.]))]:
@@ -170,12 +186,12 @@ def check_empty_and_errors() raises:
     malformed.rank = 3
     failed["numpy.max", MAX](malformed, "malformed")
     failed["numpy.nanmax", NANMAX](malformed, "malformed")
-    failed_nanmin(malformed, "malformed")
+    failed_minima(malformed, "malformed")
     var foreign_storage = jj.Noun(1.)
     foreign_storage.int_values.append(7)
     failed["numpy.max", MAX](foreign_storage, "malformed")
     failed["numpy.nanmax", NANMAX](foreign_storage, "malformed")
-    failed_nanmin(foreign_storage, "malformed")
+    failed_minima(foreign_storage, "malformed")
 
 
 def check_session() raises:

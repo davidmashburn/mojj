@@ -296,6 +296,8 @@ def explain_body(syntax: Syntax):
                 print(prefix + String(entry.phrase))
                 comptime if entry.word == "scipy.special.log_expit":
                     print("  A NaN selects native log_expit to preserve its result bits and exception flags.")
+                elif entry.word == "numpy.min":
+                    print("  The second minimum makes negative zero win ties. Empty inputs and NaNs use native numpy.min.")
     if paired:
         print("  Boolean words check each pair of atoms first. On bits, less bind 1 means not.")
     if axis:

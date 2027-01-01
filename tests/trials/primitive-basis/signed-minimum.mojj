@@ -1,0 +1,51 @@
+least is min insert
+signs is 1.0 bind numpy.copysign
+leastSigned is (least numpy.copysign (least of signs)) of ravel
+
+source is 3.0
+leastSigned source
+numpy.min source
+
+source is 1 reshape _0.0
+leastSigned source
+numpy.min source
+
+source is 0.0 _0.0
+leastSigned source
+numpy.min source
+
+source is _0.0 0.0
+leastSigned source
+numpy.min source
+
+source is _0.0 _0.0
+leastSigned source
+numpy.min source
+
+source is 1.0 1.0000000000000002
+leastSigned source
+numpy.min source
+
+source is 1.0000000000000002 1.0
+leastSigned source
+numpy.min source
+
+source is _1.0000000000000002 _1.0
+leastSigned source
+numpy.min source
+
+source is _1.0 _1.0000000000000002
+leastSigned source
+numpy.min source
+
+source is _ 0.0 __
+leastSigned source
+numpy.min source
+
+source is 2 3 reshape 2.0 _0.0 3.0 _ 1.0 0.0
+leastSigned source
+numpy.min source
+
+source is 1 2 3 reshape 2.0 0.0 _2.0 _ 1.0 _0.0
+leastSigned source
+numpy.min source

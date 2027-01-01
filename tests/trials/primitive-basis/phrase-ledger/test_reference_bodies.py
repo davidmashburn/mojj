@@ -24,7 +24,7 @@ class ReferenceBodies(unittest.TestCase):
     def test_selected_population_and_generated_outputs(self):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
-            "numpy.std", "numpy.any", "numpy.all", "numpy.count_nonzero", "numpy.ptp", "numpy.max", "numpy.nanmin", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
+            "numpy.std", "numpy.any", "numpy.all", "numpy.count_nonzero", "numpy.ptp", "numpy.min", "numpy.max", "numpy.nanmin", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag",
             "scipy.special.log_expit", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
@@ -69,7 +69,7 @@ class ReferenceBodies(unittest.TestCase):
                           "scipy.integrate.trapezoid"})
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 74)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 75)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 37)
 
     def test_reading_order_covers_each_valence_after_its_dependencies(self):
@@ -167,13 +167,23 @@ class ReferenceBodies(unittest.TestCase):
             self.assertEqual(row["reference_dependencies"], [])
             self.assertEqual(row["terminal_leaves"], [])
 
+    def test_whole_minimum_folds_values_and_signs(self):
+        row = self.monads["numpy.min"]
+        self.assertFalse(row["forwards_axis"])
+        self.assertEqual(row["reference_dependencies"], [])
+        self.assertEqual(row["terminal_leaves"], [
+            "FLOOR_MIN/D", "RAVEL_APPEND/M", "literal/Float64/scalar/0x3ff0000000000000",
+            "modifier/INSERT/M", "numpy_copysign/D",
+        ])
+        self.assertNotIn("NUMPY_MIN/M", {r["id"] for r in self.data["terminals"]})
+
     def test_extrema_share_negation_and_retain_distinct_nan_policies(self):
-        self.assertEqual(self.by_word["numpy.ptp"]["reference_dependencies"], ["NUMPY_MAX/M"])
+        self.assertEqual(self.by_word["numpy.ptp"]["reference_dependencies"], ["NUMPY_MAX/M", "NUMPY_MIN/M"])
         negative = set(self.monads["numpy.negative"]["terminal_leaves"])
-        self.assertEqual(set(self.monads["numpy.ptp"]["terminal_leaves"]), negative | {"NUMPY_MIN/M"})
+        self.assertEqual(set(self.monads["numpy.ptp"]["terminal_leaves"]), negative | set(self.monads["numpy.min"]["terminal_leaves"]))
         skip = self.monads["numpy.nanmin"]
         self.assertFalse(skip["forwards_axis"])
-        self.assertEqual(skip["reference_dependencies"], ["numpy_all/M", "numpy_isnan/M"])
+        self.assertEqual(skip["reference_dependencies"], ["NUMPY_MIN/M", "numpy_all/M", "numpy_isnan/M"])
         self.assertNotIn("numpy_nanmin/M", {r["id"] for r in self.data["terminals"]})
         self.assertEqual(set(self.monads["numpy.nanmax"]["terminal_leaves"]),
                          negative | set(skip["terminal_leaves"]))
@@ -227,8 +237,8 @@ class ReferenceBodies(unittest.TestCase):
         infinities = ["literal/Float64/scalar/0x7ff0000000000000", "literal/Float64/scalar/0xfff0000000000000"]
         comparisons = [*bits, *infinities]
         paired_min = sorted([
-            "RAVEL_APPEND/D", "modifier/RANK/D", "NUMPY_MIN/M",
-            "numpy_copysign/D", "literal/Bool/scalar/0",
+            "RAVEL_APPEND/D", "modifier/RANK/D", "literal/Bool/scalar/0",
+            *self.monads["numpy.min"]["terminal_leaves"],
         ])
         self.assertNotIn("numpy_minimum/D", {r["id"] for r in self.data["terminals"]})
         self.assertIn("numpy_minimum/D", self.dyads["numpy.maximum"]["reference_dependencies"])
@@ -334,7 +344,9 @@ class ReferenceBodies(unittest.TestCase):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
         self.assertEqual(reverse["modifier/INSERT/M"], {
             "STITCH/M", "numpy_all/M", "numpy_any/M", "numpy_count_nonzero/M",
-            "numpy_nanmin/M", "numpy_nanmax/M",
+            "numpy_nanmin/M", "numpy_nanmax/M", "NUMPY_MIN/M", "NUMPY_MAX/M",
+            "numpy_minimum/D", "numpy_maximum/D", "numpy_ptp/M",
+            "scipy_special_log_expit/M", "scipy_special_softplus/M",
         })
         self.assertEqual(reverse["TIMES/D"], {
             "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",

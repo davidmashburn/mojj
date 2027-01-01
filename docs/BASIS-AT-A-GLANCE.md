@@ -40,7 +40,7 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 74 definitions, 59 for one argument and 15 for two. Expand each
+contains 75 definitions, 60 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. That leaves **24 operations, 3 modifier forms and 10 typed literals**.
 The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
@@ -49,14 +49,14 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 74.
+evaluation. Those two spellings add nothing to the 75.
 
 | Family | Operations left after expansion |
 | --- | --- |
-| Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less` with two arguments |
+| Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less`, `min` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
-| NumPy reductions and integration | `min`, `var`, `trapezoid` |
+| NumPy reductions and integration | `var`, `trapezoid` |
 
 The three modifier forms are reduction (`insert`) and applying a word
 at a chosen cell rank (`rank` with one or two arguments). The literals
@@ -94,7 +94,22 @@ uses `right gather (ravel of left)`. Flatten the left array and
 use the integers on the right as positions. The positions determine
 the shape of the answer.
 
-For another example, [`numpy.minimum`](../tests/trials/primitive-basis/pair-min.mojj)
+What if the smallest value occurs twice, once as `-0.0` and once as
+`+0.0`? Ordinary `min` takes the right value on a tie. To make negative
+zero win in either order, [take two minima](../tests/trials/primitive-basis/signed-minimum.mojj).
+
+```mojj
+least is min insert
+signs is 1.0 bind numpy.copysign
+leastSigned is (least numpy.copysign (least of signs)) of ravel
+```
+
+The first fold finds the smallest value. The other replaces each value
+with `-1.0` or `+1.0` and finds the smallest sign. If any sign was
+negative, so is the result. This defines `numpy.min` on nonempty Float64
+arrays without NaNs or a selected axis.
+
+[`numpy.minimum`](../tests/trials/primitive-basis/pair-min.mojj)
 lines up the two arrays and takes the `numpy.min` of each pair. Negating
 both inputs and the result gives `numpy.maximum`. The named minimum
 still uses native code when the right input contains a signaling NaN

@@ -83,7 +83,7 @@ struct _Body(ImplicitlyCopyable):
         # These phrases require the default axis behavior of the name.
         return (self.word == _FLIP_ALL.word or self.word == _ALL.word
                 or self.word == _COUNT_NONZERO.word or self.word == _NANMIN.word
-                or self.word == _DIFF.word)
+                or self.word == _DIFF.word or self.word == _MIN.word)
 
     def paired_bits(self) -> Bool:
         return (self.call == Kind.DYAD and self.ordinary
@@ -128,6 +128,11 @@ comptime _DIFF = _Body(
     boolean_phrase=StringSlice("(behead unequal curtail) rank 1"),
 )
 comptime _IS_NAN = _Body("numpy.isnan", "unequal reflex")
+# Ordinary min takes the right operand on ties. Reducing the signs
+# separately makes negative zero win in either order.
+comptime _MIN = _Body(
+    "numpy.min", "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel",
+)
 comptime _NANMIN = _Body(
     "numpy.nanmin",
     "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel",
@@ -281,6 +286,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
         integral_phrase=StringSlice("right"),
     ))
     result.append(_SIGN_BIT)
+    result.append(_MIN)
     result.append(_MINIMUM)
     result.append(_ALL)
     result.append(_COUNT_NONZERO)
@@ -667,7 +673,7 @@ def _definition_index(
     var name = String()
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
-        Kind.NUMPY_STD, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
+        Kind.NUMPY_STD, Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
         Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE, Kind.NUMPY_DIFF,
     ):

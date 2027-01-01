@@ -456,6 +456,12 @@ struct _Verb[
                 # Rank can materialize a huge prototype even with no rows.
                 if y.length() == 0:
                     return Self._generic_monad(y)
+            elif n.kind == Kind.NUMPY_MIN:
+                _validate_float64(y)
+                # Preserve the no-identity error and first-NaN handling,
+                # including the unchanged bits of a singleton signaling NaN.
+                if y.length() == 0 or _has_nan(y):
+                    return Self._generic_monad(y)
             elif n.kind == Kind.NUMPY_MAX:
                 _validate_float64(y)
             elif n.kind == Kind.SCIENTIFIC_REDUCTION:

@@ -163,7 +163,7 @@ def markdown(data):
         "names in this table. Terminal leaves are what remains after recursively "
         "expanding those names for unqualified calls. A forwarded axis reaches "
         "each reduction in the body. The whole-array definitions of `numpy.flip`, "
-        "`numpy.all`, `numpy.count_nonzero` and `numpy.nanmin` apply only without an axis. For instance, `numpy.any axis 0` "
+        "`numpy.all`, `numpy.count_nonzero`, `numpy.min` and `numpy.nanmin` apply only without an axis. For instance, `numpy.any axis 0` "
         "uses native `numpy.all axis 0` on the negated input.", "",
         "With no axis, `numpy.diff` compares neighbors in the last dimension. "
         "Empty inputs, Int64 overflow and selected axes use native differences. "
@@ -173,6 +173,10 @@ def markdown(data):
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",
         "For `drop`, the name applies cell ranks and converts the counts to an Int64 list. "
         "The [trial](../../drop-take.mojj) names the repeated parts of its phrase.", "",
+        "For `numpy.min`, the [two folds](../../signed-minimum.mojj) take the strict minimum "
+        "of the values and of their unit signs. Copying the latter sign makes negative zero "
+        "win a tie in either order. Empty inputs, NaNs and selected or inherited axes "
+        "use the native reduction.", "",
         "For `numpy.minimum`, the [pair reduction](../../pair-min.mojj) preserves result bits. "
         "A signaling NaN anywhere on the right selects native minimum to preserve "
         "exception flags. This fallback is outside the phrase count.", "",
