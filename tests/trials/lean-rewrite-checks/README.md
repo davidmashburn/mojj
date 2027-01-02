@@ -423,6 +423,14 @@ Float64. On Bool the step is false and both additions are OR. For
 Float64 the proof checks that copying the sign of positive one clears
 only the sign, even for a signaling NaN.
 
+[PiScaling](PiScaling.lean) starts from the stored Float64 value of π.
+It decodes the bits, forms the exact quotients π/180 and 180/π and checks
+the nearest-even rounding of each against the stored conversion factor.
+Both quotients lie strictly between the midpoints to the adjacent values.
+Neither division is exact, so a runtime division can change floating-point
+status even when it gives the expected bits. The model leaves decimal
+parsing, compiler evaluation and hardware flags to separate checks.
+
 [RoundingIdentities](RoundingIdentities.lean) checks ceiling by negating
 before and after floor, and truncation by rounding the magnitude down and
 restoring the sign. The reference algorithms inspect the exponent and
