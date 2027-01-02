@@ -558,6 +558,14 @@ the same offsets in the same order, and every position occurs once.
 For signed iota the magnitude check rejects precisely a control list
 containing Int64's minimum, even after a zero extent.
 
+[AxisDigits](AxisDigits.lean) constructs the digits for a single signed
+axis by folding over one slot per position. Start with the smaller of
+the signed extent and −1. Each step appends the previous last value
+plus one. Discard the seed and take absolute values. At position `i`
+the result is `i` for a forward axis or `width - 1 - i` for a reversed
+one. Width zero leaves no digits. Every intermediate integer fits
+between the negative and positive of any bound covering the width and 1.
+
 These are models of the index calculations with valid controls and
 representable sizes. The rotation proof starts after matching controls
 to axes. Scalar extension, rank checks, allocation, reduction of the
