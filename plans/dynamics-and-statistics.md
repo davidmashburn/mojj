@@ -1,6 +1,52 @@
 # Game physics, constraints and statistics
 
-Revised 1 January 2027. Start with a **2D rigid-body impulse engine**.
+## Implementation results on 1 January 2027
+
+The three tracks are implemented on `feat/rigid-body-impulses` at
+[ad149d3](https://github.com/davidmashburn/mojj/commit/ad149d3f78cea602de6691d7690d8b0105583cb0).
+They remain separate from `main` at `bf29703`. All 19 jobs in the
+[Linux run](https://github.com/davidmashburn/mojj/actions/runs/53199211182)
+passed. The Mac checks passed across multiple runs, including retries
+for six CLI timeouts. No cross-platform bitwise replay comparison was made.
+
+* **Calibration.** A local check of the [disk example](https://github.com/davidmashburn/mojj/blob/ad149d3/examples/impacts.mojo)
+  verified impulse 0.75u and both outgoing velocities at all three speeds.
+  The Poem fit recovered 0.5. Adding 0.1 to the measured rebounds gave
+  0.542857 through the origin and restored the slope of 0.5 with a free
+  intercept. The [world example](https://github.com/davidmashburn/mojj/blob/ad149d3/examples/game_rules.mojo)
+  independently recovered 0.5 from three eligible hits on a static plane.
+  The [event log](https://github.com/davidmashburn/mojj/blob/ad149d3/src/mojj/contact_log.mojo)
+  has no bias flag. The solver keeps corrective velocities separate from
+  the physical velocities used for calibration.
+* **Stack and replay.** Both boxes settled within ten seconds in the
+  [platform trial](https://github.com/davidmashburn/mojj/blob/ad149d3/docs/PLATFORM.md).
+  At one substep and eight sweeps, the longest quiet streak was 445 ticks
+  and peak overlap was 0.1796 box widths. Eight substeps and four sweeps
+  gave 369 quiet ticks and 0.01253 overlap at about four times the row
+  visits. Both met the 0.01 hinge error limit. The [world tests](https://github.com/davidmashburn/mojj/blob/ad149d3/tests/test_world.mojo)
+  compare states and events at 30, 60 and 144 Hz, including missed frames.
+* **Break rule.** A compiled Poem predicate read the joint reaction after
+  each intact tick. It queued one break on tick 1, applied on tick 2 in
+  the same display frame. A stale command could not break a replacement
+  joint. The settling trial kept breaking disabled.
+* **Geometric constraints.** The [symbolic example](https://github.com/davidmashburn/mojj/blob/ad149d3/examples/constraints/symbolic.mojo)
+  reached (3, −4) and (3, 4) from opposite starts. Its Jacobian agreed with
+  centered differences and the distance row after scaling. This check
+  used the separate `feat/symbolic-calculus` checkout at `5b55227`.
+  The native solver accepts a supplied Jacobian without that checkout.
+* **Statistics and springs.** The [import test](https://github.com/davidmashburn/mojj/blob/ad149d3/tests/test_stats.py)
+  reused the same verbs across seven inputs, including the original
+  sample after the offset sample. [Checked Mojo operations](https://github.com/davidmashburn/mojj/blob/ad149d3/docs/STATS.md)
+  handle invalid samples, merge moments and resample fixed draws.
+  The [spring example](https://github.com/davidmashburn/mojj/blob/ad149d3/docs/SPRING.md)
+  built the eleven states with existing verbs and recovered a slope near
+  −1. Copying the growing history costs quadratic work. A general
+  trajectory modifier, seeded sampling and probability intervals remain open.
+
+## Original proposal and acceptance criteria
+
+The sections below preserve the design and experiments that preceded
+implementation. Start with a **2D rigid-body impulse engine**.
 Make one repeatable game scene the target. A ball hits boxes on a hinged
 platform. Can the platform stay attached, the boxes settle and the same
 input produce the same events on replay?

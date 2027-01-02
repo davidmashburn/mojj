@@ -12,8 +12,9 @@ in the standalone prototype or [see Moxi draw a family](research/math-layout/bri
 through partial derivatives, vector fields and integrals with an unknown
 function of the remaining coordinates.
 [Game physics, constraints and statistics](plans/dynamics-and-statistics.md)
-scopes a rigid-body impulse engine, a geometric solver and a statistics
-package for measuring simulated impacts.
+records the verified 2D engine, geometric solver and statistics work on
+`feat/rigid-body-impulses`, including the settling and replay results.
+The implementation is still separate from `main`.
 [Poem assembly](research/poem-assembly.md)
 asks where a list of verbs would help and what existing forks can express.
 
