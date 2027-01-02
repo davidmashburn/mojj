@@ -274,6 +274,7 @@ comptime _RECIPES = List[_Recipe]([
     _VAR.recipe(),
     _Recipe(Kind.DYAD, _PLUS.word, _PLUS.integral_phrase.value()),
     _PLUS.recipe(),
+    _TRANSPOSE.recipe(),
 ])
 
 

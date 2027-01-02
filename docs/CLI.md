@@ -295,6 +295,14 @@ number on the left. That restriction matters for `0.0 plus _9223372036854775808`
 The sum is representable, but the written phrase negates the right integer
 before the subtraction can promote it.
 
+Try `bin/mojj explain --recipe transpose` for the
+[address grid](BASIS-AT-A-GLANCE.md#how-do-we-transpose-any-number-of-axes)
+built by folding axis widths. For a nonempty matrix the compiler can
+move the atoms directly. For scalars and vectors, gathering can rebuild
+storage that native transpose copies unchanged. For empty arrays, an
+intermediate grid can be too wide even when the result has no atoms.
+In both cases a written fold keeps its own behavior.
+
 The sign test `(less bind 0.0) of (1.0 bind numpy.copysign)` can use
 `numpy.signbit` for Float64. The name also accepts integers, but the
 written phrase needs floats. Even inside `numpy.sum`, the phrase still

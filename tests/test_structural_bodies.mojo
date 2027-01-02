@@ -305,7 +305,7 @@ def check_roles_and_aliases() raises:
 comptime LEADING = "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)"
 
 
-comptime FOLD_AXES = "((((iota of left) (plus table) times) insert) of (append bind 0) of reverse of shape) gather ravel"
+comptime FOLD_AXES = "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel"
 
 
 def check_axis_order(y: jj.Noun, bounded: Bool = True) raises:
@@ -316,6 +316,7 @@ def check_axis_order(y: jj.Noun, bounded: Bool = True) raises:
         same_storage(jj.Expr["numpy.transpose", optimize=False].monad(y), native)
         var written = jj.Expr[FOLD_AXES, optimize=False].monad(y)
         same_storage(written, native)
+        same_storage(jj.Expr[FOLD_AXES].monad(y), written)
         same_storage(jj.Expr[FOLD_AXES, optimize=False].monad(written), y)
 
 
@@ -337,6 +338,7 @@ def check_permutation_shapes() raises:
     comptime assert _fits_reverse_indices(Int.MAX // 8)
     comptime assert not _fits_reverse_indices(Int.MAX // 8 + 1)
     comptime assert has_body["transpose"]()
+    comptime assert _Verb[FOLD_AXES, jj.Expr[FOLD_AXES].ast.root].recipe >= 0
     comptime assert not _fits_transpose_grid(0) and not _fits_transpose_grid(Int.MAX)
     comptime assert _fits_transpose_grid(1)
     # Enumerate ranks zero through four, with each axis in 0...3.
@@ -373,6 +375,7 @@ def check_permutation_shapes() raises:
     var vector = jj.Noun(List[Int]([4, 8]))
     vector.int_value = 73
     check_axis_order(vector, False)
+    same_storage(jj.Expr[FOLD_AXES].monad(vector), jj.Expr[FOLD_AXES, optimize=False].monad(vector))
     rows._dimensions[0] = 3
     named_failure["transpose", Transpose](rows, "malformed Int64 noun shape")
     rows._dimensions[0] = 2

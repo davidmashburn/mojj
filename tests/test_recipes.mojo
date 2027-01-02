@@ -33,6 +33,7 @@ comptime INTEGER_CUMPROD = "(((numpy.multiply insert) of (append bind 1) of ((pl
 comptime RADIANS = "times bind 0.017453292519943295"
 comptime DEGREES = "times bind 57.29577951308232"
 comptime RAVEL_ITEM = "ravel of laminate"
+comptime FOLD_AXES = "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel"
 comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
@@ -554,7 +555,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 58
+    comptime assert len(_RECIPES) == 59
     # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
@@ -581,6 +582,7 @@ def check_lookup():
     check_entry[POPULATION_VARIANCE, 55]()
     check_entry[PREFIX_AREA, 10]()
     check_entry[FLIP_ALL, 15]()
+    check_entry[FOLD_AXES, 58]()
     check_entry[INTEGER_SUM, 16]()
     check_entry[INTEGER_PRODUCT, 17]()
     check_entry[INTEGER_CUMSUM, 18]()
@@ -1313,6 +1315,28 @@ def check_ravel_item(data: jj.Noun) raises:
         compare_error[RAVEL_ITEM, False](rows, rows)
 
 
+def check_axis_fold(data: jj.Noun) raises:
+    for other in [
+        "((((iota of left) (times table) plus) insert) of ((append bind 0) of reverse of shape)) gather ravel",
+        "((((iota of left) (plus table) times) insert) of ((append bind 0) of shape)) gather ravel",
+        "((((iota of left) (plus table) times) insert) of ((append bind 1) of reverse of shape)) gather ravel",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root), -1)
+    var fold = parse(String(FOLD_AXES))
+    assert_equal(_recipe_index(fold, fold.root, Kind.DYAD), -1)
+    var matrix = data.with_shape([2, 7])
+    compare[FOLD_AXES](matrix)
+    var env = Session()
+    env.assign("data", matrix.copy())
+    compare_session["(" + FOLD_AXES + ") data"](env)
+    compare["ravel of (" + FOLD_AXES + ")"](matrix)
+    compare["(" + FOLD_AXES + ") rank 2"](data.with_shape([2, 1, 7]))
+    matrix._dimensions[0] = 3
+    compare_error[FOLD_AXES, False](matrix, matrix)
+
+
 def check_flip_all(data: jj.Noun) raises:
     for other in ["shape reshape (ravel of reverse)", "shape reshape reverse", "shape reshape (reverse of shape)"]:
         var ast = parse(String(other))
@@ -1611,6 +1635,7 @@ def main() raises:
         check_integer_recipes()
         check_softplus(data)
         check_flip_all(data)
+        check_axis_fold(data)
         check_ravel_item(data)
         check_angles(data)
         check_range(data)

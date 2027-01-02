@@ -699,6 +699,15 @@ struct _Verb[
                     except:
                         pass
                 return Self._generic_monad(y)
+            elif entry.target_kind() == Kind.TRANSPOSE:
+                # Native identity copies preserve slots that gather rebuilds.
+                # Empty grids can fail before encountering the zero width.
+                if y.rank > VECTOR_RANK and _fits_transpose_grid(y.length()):
+                    try:
+                        return Transpose.monad(y)
+                    except:
+                        pass
+                return Self._generic_monad(y)
             elif entry.target_kind() == Kind.NUMPY_FLIP:
                 # Ravel and reshape admit shapes beyond NumPy's layout limits.
                 try:

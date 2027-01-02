@@ -467,6 +467,8 @@ class ExplainTest(unittest.TestCase):
              "Flatten a nonscalar array directly. A leading axis of length one keeps every atom in order."),
             ("reverse", "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)",
              "Reverse leading items using one signed iota index per atom."),
+            ("transpose", "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel",
+             "Reverse the axis order directly for nonempty arrays of rank two or higher with a representable address grid."),
             ("numpy.flip", "shape reshape (reverse of ravel)",
              "Reverse all axes by reversing the flattened atoms and restoring the shape."),
             ("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)",
