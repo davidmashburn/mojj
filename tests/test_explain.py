@@ -281,8 +281,9 @@ class ExplainTest(unittest.TestCase):
         self.assertIn("  square is times reflex\n", variance)
         self.assertIn("  numpy.var is numpy.mean of square of (right minus numpy.mean)\n", variance)
         std = self.body("numpy.std")
+        self.assertIn("  Empty arrays use native numpy.mean.\n", std)
+        self.assertIn("  Empty arrays and nonfinite inputs use native numpy.var.\n", std)
         for word in ("numpy.mean", "numpy.var"):
-            self.assertIn(f"  Empty arrays and nonfinite inputs use native {word}.\n", std)
             self.assertEqual(std.count(f"  {word} is "), 1)
             for axis in ("0", "_1"):
                 self.assertIn("No reference body", self.body(f"{word} axis {axis}"))
@@ -462,7 +463,7 @@ class ExplainTest(unittest.TestCase):
             ("numpy.ptp axis _1", "numpy.max axis _1 minus numpy.min axis _1",
              "One Float64 argument. The phrase keeps its own errors on other inputs."),
             ("numpy.mean", "numpy.sum divide (tally of ravel)",
-             "Divide the pairwise sum by the full atom count on nonempty finite Float64 inputs."),
+             "Divide the pairwise sum by the full atom count on nonempty Float64 inputs."),
             ("numpy.var", "numpy.mean of square of (right minus numpy.mean)",
              "Average squared deviations from the whole mean on nonempty finite Float64 inputs."),
             ("numpy.std", "numpy.sqrt of numpy.var",

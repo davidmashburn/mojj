@@ -286,7 +286,10 @@ def explain_body(syntax: Syntax):
                 print("  A signaling NaN on the right selects native minimum to preserve exception flags.")
             elif entry.word == "numpy.mean" or entry.word == "numpy.var":
                 print(prefix + String(entry.phrase))
-                print("  Empty arrays and nonfinite inputs use native " + String(entry.word) + ".")
+                if entry.word == "numpy.mean":
+                    print("  Empty arrays use native numpy.mean.")
+                else:
+                    print("  Empty arrays and nonfinite inputs use native numpy.var.")
             elif entry.word == "numpy.trapezoid":
                 print("  panels is " + String(_PANELS))
                 print("  totalArea is numpy.sum of panels")
@@ -411,7 +414,7 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
             elif target == Kind.NUMPY_MEAN:
-                print("  Divide the pairwise sum by the full atom count on nonempty finite Float64 inputs.")
+                print("  Divide the pairwise sum by the full atom count on nonempty Float64 inputs.")
             elif target == Kind.NUMPY_VAR:
                 print("  Average squared deviations from the whole mean on nonempty finite Float64 inputs.")
             elif target == Kind.NUMPY_MIN:

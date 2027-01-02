@@ -57,8 +57,9 @@ For the rows `1.0 2.0 3.0` and `3.0 4.0 5.0`, the six numbers sum to
 squares sum to 10. Divide by 6 to get the population variance.
 
 These steps explain `numpy.mean`, `numpy.var` and `numpy.std` for
-nonempty finite Float64 inputs. The first two names keep their native
-rules for empty arrays, nonfinite inputs and selected axes.
+nonempty finite Float64 inputs. The mean definition also works for
+infinities and NaNs. Variance keeps its native rules for those inputs.
+Both use native reductions for empty arrays and selected axes.
 
 ## What do the definitions use?
 

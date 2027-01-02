@@ -32,7 +32,7 @@ def observe(y: jj.Noun) raises:
     for x in y.float_values:
         if (bitcast[DType.uint64](x) & ~SIGN_BIT) >= INFINITY_BITS:
             admitted = False
-    check["numpy.mean", MEAN](y, admitted)
+    check["numpy.mean", MEAN](y, y.length() > 0)
     check["numpy.var", VARIANCE](y, admitted)
     for raised in [CLEAR_STATUS, PRESET_STATUS]:
         compare["numpy.std", True, "numpy.std", False](y, raised)
@@ -59,5 +59,12 @@ def main() raises:
             values.append(Float64(i % 11 - 5) / 7.0)
         observe(jj.Noun(values.copy()).with_shape([1, width, 1]))
         observe(jj.Noun(values^))
+    # Distinct NaNs in different lanes and halves test which payload survives.
+    for width in [7, 8, 9, 127, 128, 129, 257]:
+        for offset in range(len(atoms)):
+            var mixed = List[Float64]()
+            for i in range(width):
+                mixed.append(atoms[(i + offset) % len(atoms)])
+            check["numpy.mean", MEAN](jj.Noun(mixed^), True)
     _ = external_call["prepare_flags", Int32](CLEAR_STATUS)
     print("Whole means, variance and standard deviation preserved bits and status.")

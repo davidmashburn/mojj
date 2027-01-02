@@ -15,15 +15,19 @@ the squared deviations are read directly from the input instead of
 stored in a temporary array. [The tree proof](../lean-rewrite-checks/README.md#whole-array-mean-and-population-variance)
 spells out what must agree between the two evaluations.
 
-For empty inputs, nonfinite values or an explicit or inherited axis,
-the named mean and variance keep their native behavior. The
+For empty inputs or an explicit or inherited axis, the named mean
+and variance keep their native behavior. Variance also takes that path
+for nonfinite values. The mean definition works with infinities and
+NaNs. An array follows exactly the same addition tree and divides by
+the same positive count. For a scalar both paths add positive zero
+and only the written phrase divides the result by one. The
 [status probe](predicate-status/statistics.mojo) checks both compiler
-modes, including signaling NaNs and a finite input whose first pass
-overflows in both directions.
+modes, including signaling NaNs, distinct payloads across the pairwise
+split and a finite input whose first pass overflows in both directions.
 
 The compiler also recognizes `rawMean` and `spread` in the trial below.
-It can evaluate either with the corresponding native word on nonempty
-finite Float64 inputs. The sum and both means must use the whole array.
+It can evaluate either with the corresponding native word under the
+same conditions. The sum and both means must use the whole array.
 A different divisor, a selected axis, or the opposite subtraction order
 leaves the written operations in place. So does an integer input, for
 which the written sum divided by the count can succeed even though

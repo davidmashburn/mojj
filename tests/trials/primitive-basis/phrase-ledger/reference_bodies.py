@@ -178,8 +178,9 @@ def markdown(data):
         "The [trial](../../drop-take.mojj) names the repeated parts of its phrase.", "",
         "For `numpy.mean` and `numpy.var`, the [whole-array definitions](../../centered.md) "
         "divide by the atom count and use the same pairwise sum for the original "
-        "values and their squared deviations. Empty arrays, nonfinite inputs and "
-        "selected or inherited axes use the native reductions.", "",
+        "values and their squared deviations. Empty arrays and selected or inherited "
+        "axes use native reductions. Variance also uses its native reduction on "
+        "nonfinite inputs.", "",
         "For `numpy.min`, the [two folds](../../signed-minimum.mojj) take the strict minimum "
         "of the values and of their unit signs. Copying the latter sign makes negative zero "
         "win a tie in either order. Empty inputs, NaNs and selected or inherited axes "

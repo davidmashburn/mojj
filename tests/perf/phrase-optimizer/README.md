@@ -1208,3 +1208,24 @@ costs a full scan followed by the written phrase. Empty inputs also
 fall back. For a vector, the inner trapezoid phrase already has a
 shortcut. Recognizing the outer rank saves much more on a matrix,
 where the written phrase visits each row separately.
+
+### Skipping the mean's input scan
+
+The mean now uses the same tree of additions and the same positive
+count even when an array contains infinities or NaNs. This removes
+the preliminary scan. Variance still checks its inputs. In the
+[second run](whole_reductions_no_mean_scan.csv) of the same procedure,
+all 348 pairs again met the target. Here are the mean results.
+
+| Input | Repeated | Alternating |
+| --- | ---: | ---: |
+| Empty vector | 1.00× | 1.02× |
+| 8 values | 5.61× | 4.68× |
+| 1,024 values | 1.35× | 1.35× |
+| 65,536 values | 1.21× | 1.21× |
+| 512 rows of 128 | 1.22× | 1.22× |
+| 1,024 values ending in NaN | 1.34× | 1.35× |
+
+For the long vector, the median repeated call took 60.8 µs with the
+root bypassed and 50.2 µs with it enabled. Each row compares two paths
+in one binary. The two builds ran at different times on a shared machine.

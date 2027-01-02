@@ -452,9 +452,12 @@ struct _Verb[
             elif n.kind in (Kind.NUMPY_MEAN, Kind.NUMPY_VAR):
                 _validate_float64(y)
                 # Empty mean supplies a quiet NaN while variance divides by
-                # zero. Keep the kernels' handling of nonfinite values too.
-                if y.length() == 0 or not _all_finite(y):
+                # zero. Only variance needs to inspect the deviations' inputs.
+                if y.length() == 0:
                     return Self._generic_monad(y)
+                comptime if n.kind == Kind.NUMPY_VAR:
+                    if not _all_finite(y):
+                        return Self._generic_monad(y)
             elif n.kind == Kind.NUMPY_TRAPEZOID:
                 _validate_trapezoid_input(y)
                 # Scalars lack an integration axis. Empty frames may have an
@@ -543,9 +546,12 @@ struct _Verb[
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
             elif entry.target_kind() in (Kind.NUMPY_MEAN, Kind.NUMPY_VAR):
                 # An integer ratio is valid even though numpy.mean rejects it.
-                # Zero counts and nonfinite inputs also need the exact
-                # operations written by the caller.
-                if y.is_float64() and y.length() > 0 and _all_finite(y):
+                # Both means use the same pairwise sum and positive divisor,
+                # even for infinities and NaNs. Only variance forms deviations.
+                if y.is_float64() and y.length() > 0:
+                    comptime if entry.target_kind() == Kind.NUMPY_VAR:
+                        if not _all_finite(y):
+                            return Self._generic_monad(y)
                     try:
                         return NumpyVerb[entry.target_kind()].monad(y)
                     except:

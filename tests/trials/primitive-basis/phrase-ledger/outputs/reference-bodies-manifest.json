@@ -17,16 +17,16 @@
     "src/mojj/dense.mojo": "9599d0b0b1a81f32231e20d096d148661f67bfc5004de769615c82fa5d2d4e51",
     "src/mojj/predicates.mojo": "0c8a62b4e6ca10a789327e207cbb038f4943068fabac64daf1b2cfeb1a801236",
     "src/mojj/real_verbs.mojo": "a49c8a593e21c035f640e719cda79c86b8a56552e7e08a5fd451c69912d5f443",
-    "src/mojj/strings.mojo": "ce6abf790c5c4db74f05f9bdccbfd6ade3f540a37a23c8341f5065bcf690fb98",
+    "src/mojj/strings.mojo": "6089ed56f46877ed1d48f0da4470972998d8bf6a9048c763f33945242470e3fd",
     "src/mojj/verbs.mojo": "a2ea1dc9cd2d0a132926a8a77005cd187c072e61daafa7932c7249bf841c6f38",
     "tests/trials/primitive-basis/phrase-ledger/README.md": "18e401c1e1683b127045238203fd10d450beae3a7f18966bb492cdb40b46f6b9",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",
     "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "ef5244e2dd4b28d84ca0665a49b871f839830b8c01ebed456abbfc61d1847082",
-    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "9b893041c9fb402628c567492346e0cb5497d735257769ec6a16bbc8638b7602"
+    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "844c00a9ced40ddfc2e404b007490f689778b3940f414669cded0aef9053e1a4"
   },
   "outputs": {
     "reference-bodies.json": "d4765acb015b8fdbea33664e45a427bd9cd6d48c210c99043a0f40b4c62156aa",
-    "reference-bodies.md": "24e2c4a47d936cea33953a8f8f2b324cf34546f4f770a9ddab01b9d4ac1fca14",
+    "reference-bodies.md": "0a78177612051b4afbe6d76947de08828e95b2a0d3bf9bc97e76ad1705f22d74",
     "reference-bodies-parser.tsv": "2bd73301e02bcba8be0a4251f7ff3d6cb1e4e54bb403331b58d76b80236a4c4d"
   },
   "counts": {
