@@ -572,6 +572,15 @@ The proof shows that this count is the product of the trailing widths
 and that every offset agrees in order with the native walk. An empty
 list of axes gives one offset, zero. Any zero width gives no offsets.
 
+[SignedGridBounds](SignedGridBounds.lean) checks the size guard for
+the digit fold and its shortcut. Dividing the cell budget by each
+positive width before multiplying accepts exactly the axes within
+both limits. The guard scans from the front. The proof shows why this
+also bounds each trailing grid built from the back, including every
+digit, row base and sum. Excluding zero widths matters here. A shape
+of `0 1000000` has no atoms, yet its last axis alone would require a
+million digits.
+
 These are models of the index calculations with valid controls and
 representable sizes. The rotation proof starts after matching controls
 to axes. Scalar extension, rank checks, allocation, reduction of the

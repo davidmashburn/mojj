@@ -128,6 +128,9 @@ Repeated append copies a growing list,
 so even in reference mode `iota` uses its native loop for widths above 256
 or more than 4,096 output atoms. Framed controls and zero widths also use
 the native path. A zero width can hide an enormous trailing grid.
+A [separate proof](../tests/trials/lean-rewrite-checks/SignedGridBounds.lean)
+checks that the size limits bound the intermediate digits and offsets.
+They cannot guarantee that enough memory is available.
 
 ## How do we transpose any number of axes?
 
