@@ -56,7 +56,7 @@ class ReferenceBodies(unittest.TestCase):
         either = self.monads["numpy.any"]
         self.assertEqual(whole["reference_dependencies"], ["AND/D", "UNEQUAL/D"])
         self.assertEqual(either["reference_dependencies"], ["numpy_all/M", "numpy_logical_not/M"])
-        expected = sorted([*self.dyads["unequal"]["terminal_leaves"], "literal/Bool/scalar/0",
+        expected = sorted([*self.dyads["unequal"]["terminal_leaves"],
                            "RAVEL_APPEND/M", "modifier/INSERT/M"])
         count = self.monads["numpy.count_nonzero"]
         self.assertEqual(count["reference_dependencies"], ["UNEQUAL/D"])
@@ -70,7 +70,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
                          ["NUMPY_TRAPEZOID/M"])
         self.assertEqual(self.data["counts"]["reference_bodies"], 75)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 37)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 36)
 
     def test_reading_order_covers_each_valence_after_its_dependencies(self):
         rows = self.data["definitions"]
@@ -210,10 +210,12 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.by_word["square"]["terminal_leaves"], ["TIMES/D"])
         finite = self.by_word["numpy.isfinite"]
         self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D", "numpy_isinf/M", "numpy_isnan/M"])
+        self.assertEqual(self.monads["numpy.isneginf"]["reference_dependencies"], ["EQUAL/D", "MINUS/M"])
         self.assertEqual(finite["terminal_leaves"],
-                         ["LESS/D", "literal/Bool/scalar/1",
-                          "literal/Float64/scalar/0x7ff0000000000000",
-                          "literal/Float64/scalar/0xfff0000000000000"])
+                         sorted(set(self.dyads["equal"]["terminal_leaves"]) |
+                                set(self.monads["negate"]["terminal_leaves"])))
+        self.assertNotIn("literal/Float64/scalar/0xfff0000000000000",
+                         {leaf["id"] for leaf in self.data["terminals"]})
 
     def test_sign_and_multiply_have_distinct_monads(self):
         sign = self.monads["sign"]
@@ -234,8 +236,7 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_two_argument_definitions(self):
         bits = ["LESS/D", "literal/Bool/scalar/1"]
-        infinities = ["literal/Float64/scalar/0x7ff0000000000000", "literal/Float64/scalar/0xfff0000000000000"]
-        comparisons = [*bits, *infinities]
+        comparisons = sorted([*bits, "literal/Bool/scalar/0", "literal/Float64/scalar/0x7ff0000000000000"])
         paired_min = sorted([
             "RAVEL_APPEND/D", "modifier/RANK/D", "literal/Bool/scalar/0",
             *self.monads["numpy.min"]["terminal_leaves"],
@@ -272,7 +273,7 @@ class ReferenceBodies(unittest.TestCase):
     def test_masks_share_equality_and_order(self):
         self.assertEqual(self.by_word["numpy.isnan"]["reference_dependencies"], ["UNEQUAL/D"])
         self.assertEqual(self.by_word["numpy.logical_not"]["terminal_leaves"],
-                         sorted([*self.dyads["equal"]["terminal_leaves"], "literal/Bool/scalar/0"]))
+                         self.dyads["equal"]["terminal_leaves"])
         self.assertEqual(self.dyads["equal"]["reference_dependencies"],
                          ["AND/D", "DOUBLE/D", "GREATER/D", "OR/D"])
         self.assertEqual(self.by_word["greater_equal"]["reference_dependencies"], ["LESS_EQUAL/D"])

@@ -22,8 +22,11 @@ go one step further. `less_equal` tests `less or equal`. Both tests
 fail on unordered inputs, while flipping the result of `equal` gives
 `unequal` even for NaNs. Applying that last test to the same argument
 twice yields `numpy.isnan`. Binding zero to equality gives
-`numpy.logical_not`. The last five blocks of the trial exercise these
-constructions at the tolerance boundary and on an unordered input.
+`numpy.logical_not`. The trial compares two ways to recognize ordered numbers.
+The test `(less bind _) or (0 bind less)` accepts every number, including
+positive infinity, which passes only the second test. The alternative
+`(less bind _) or (__ bind less)` uses both infinities and agrees on NaNs,
+signed zeros and the tolerance boundary. Both can select native equality.
 
 ## Direct-call proof and limits
 

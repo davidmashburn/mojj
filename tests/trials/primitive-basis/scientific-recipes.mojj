@@ -42,11 +42,13 @@ numpy.isfinite source
 source is specials
 negativeInfinity source
 (equal bind __) source
+(equal bind (negate _)) source
 numpy.isneginf source
 
 source is _0.0
 negativeInfinity source
 (equal bind __) source
+(equal bind (negate _)) source
 numpy.isneginf source
 
 source is specials
@@ -61,6 +63,7 @@ numpy.isposinf source
 
 source is specials
 ((equal bind _) or (equal bind __)) source
+((equal bind _) or (equal bind (negate _))) source
 infinity source
 numpy.isinf source
 

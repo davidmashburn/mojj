@@ -20,7 +20,7 @@ GATE_LINES = (
 )
 EQUAL_LINES = GATE_LINES + (
     "  greater is less reflex\n"
-    "  equal is (less nor greater) and (and bind ((less bind _) or (__ bind less)))\n"
+    "  equal is (less nor greater) and (and bind ((less bind _) or (0 bind less)))\n"
 )
 GATE_NOTE = "  Boolean words check each pair of atoms first. On bits, less bind 1 means not.\n"
 NEGATE_LINES = (
@@ -172,7 +172,8 @@ class ExplainTest(unittest.TestCase):
             "  unequal is (less bind 1) of equal\n"
             "  numpy.isnan is unequal reflex\n"
             "  numpy.isposinf is equal bind _\n"
-            "  numpy.isneginf is equal bind __\n"
+            + NEGATE_LINES +
+            "  numpy.isneginf is equal bind (negate _)\n"
             "  numpy.isinf is numpy.isposinf or numpy.isneginf\n"
             "  numpy.isfinite is numpy.isinf nor numpy.isnan\n"
             + GATE_NOTE + "  No input was evaluated.\n"
@@ -560,10 +561,16 @@ class ExplainTest(unittest.TestCase):
         expected = (f"equal can evaluate\n  {phrase}\n"
                     "  Compare agreeing arguments with tolerance. A NaN is unequal even to itself.\n"
                     "  No input was evaluated.\n")
-        for source in ("equal", phrase, f"x ({phrase}) y", "x equal y"):
+        zero = phrase.replace("__ bind less", "0 bind less")
+        zero_expected = expected.replace(phrase, zero)
+        for source, answer in (
+            ("equal", expected + zero_expected), ("x equal y", expected + zero_expected),
+            (phrase, expected), (f"x ({phrase}) y", expected),
+            (zero, zero_expected), (f"x ({zero}) y", zero_expected),
+        ):
             result = subprocess.run([CLI, "explain", "--recipe", source],
                                     text=True, capture_output=True, check=True, timeout=60)
-            self.assertEqual(result.stdout, expected, source)
+            self.assertEqual(result.stdout, answer, source)
         self.assertIn("No checked phrases", self.recipes("less nor greater"))
 
     def test_join_recipes_require_two_arguments(self):
@@ -665,6 +672,7 @@ class ExplainTest(unittest.TestCase):
         inf = "(equal bind _) or (equal bind __)"
         for phrase, body, name in [
             (inf, "numpy.isposinf or numpy.isneginf", "numpy.isinf"),
+            (inf.replace("__", "(negate _)"), "numpy.isposinf or numpy.isneginf", "numpy.isinf"),
             ("numpy.isposinf or (equal bind __)", "numpy.isposinf or numpy.isneginf", "numpy.isinf"),
             (f"({inf}) nor (unequal reflex)", "numpy.isinf nor numpy.isnan", "numpy.isfinite"),
             ("numpy.isinf nor (unequal reflex)", "numpy.isinf nor numpy.isnan", "numpy.isfinite"),
@@ -690,12 +698,16 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.recipes(f"({phrase}) samples"), expected)
             sign = "numpy.signbit" if literal == "__" else "(numpy.logical_not of numpy.signbit)"
             other = expected.replace(phrase, f"numpy.isinf and {sign}")
+            derived = ""
+            if literal == "__":
+                derived = expected.replace(phrase, "equal bind (negate _)")
+                self.assertEqual(self.recipes("(equal bind (negate _)) samples"), derived)
             for source in (name, f"{name} samples"):
                 result = subprocess.run(
                     [CLI, "explain", "--recipe", source],
                     text=True, capture_output=True, check=True, timeout=60,
                 )
-                self.assertEqual(result.stdout, other + expected)
+                self.assertEqual(result.stdout, other + expected + derived)
             self.assertIn(f"Recognize `{phrase}` as `{name}`.", self.folds(f"numpy.any of ({phrase})"))
         for other in ["equal bind 0.0", "equal bind _0.0", "_ bind equal",
                       "equal bind _ __", "x (unequal reflex) y", "numpy.isposinf or numpy.isnan"]:

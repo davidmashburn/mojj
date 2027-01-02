@@ -42,7 +42,7 @@ Gathering position zero then returns that row. The appended one in
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
 contains 75 definitions, 60 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **24 operations, 3 modifier forms and 10 typed literals**.
+once for calls without a selected axis. That leaves **24 operations, 3 modifier forms and 9 typed literals**.
 The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
 groups the definitions by the earlier words they need. For example,
 `head` uses the basis directly, `tally` uses `head`, and `reverse` uses
@@ -139,12 +139,25 @@ The named gates check that the participating inputs are bits. For
 ordinary numbers, `less reflex` swaps the two inputs to get `greater`.
 To test equality, first ask whether neither input is smaller. That
 alone would also accept NaN, so [the equality definition](../src/mojj/_recipes.mojo)
-checks that both inputs are ordered. From there the chain continues.
+checks that both inputs are ordered.
+
+```mojj
+ordered is (less bind _) or (0 bind less)
+bothOrdered is and bind ordered
+sameByOrder is (less nor greater) and bothOrdered
+```
+
+The underscore means positive infinity. Every number except positive
+infinity is below it, and positive infinity is above zero. NaN fails
+both tests. We can also build negative infinity by negating the positive
+one. That leaves just one infinity in the basis.
 
 | Word | Definition | Reading |
 | --- | --- | --- |
 | `unequal` | `(less bind 1) of equal` | Flip the equality bit. |
 | `numpy.isnan` | `unequal reflex` | Is the value unequal to itself? |
+| `numpy.isposinf` | `equal bind _` | Is the value positive infinity? |
+| `numpy.isneginf` | `equal bind (negate _)` | Is it negative infinity? |
 | `numpy.isinf` | `numpy.isposinf or numpy.isneginf` | Does it equal either infinity? |
 | `numpy.isfinite` | `numpy.isinf nor numpy.isnan` | Is it neither infinite nor NaN? |
 
@@ -203,7 +216,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 37 dependencies describe this set of definitions. Asking how few
+The 36 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

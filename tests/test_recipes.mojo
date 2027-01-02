@@ -71,6 +71,8 @@ def compare_masks(y: jj.Noun) raises:
     compare["equal bind _"](y)
     compare["numpy.any of (equal bind _)"](y)
     compare["equal bind __"](y)
+    compare["equal bind (negate _)"](y)
+    compare["numpy.sum of (((equal bind _) or (equal bind (negate _))) nor (unequal reflex))"](y)
     compare["numpy.any of (equal bind __)"](y)
     compare["numpy.sum of (equal bind 0)"](y)
     compare["numpy.all of (unequal reflex)"](y)
@@ -524,11 +526,10 @@ def check_pattern_reuse() raises:
 
 
 def check_mask_expansions() raises:
-    # Four ways to write the infinity fork. Either NaN spelling can
-    # accompany each of those four forks or the name numpy.isinf.
+    # Either NaN spelling can accompany each infinity fork or the name numpy.isinf.
     var infinities = List[String](["numpy.isinf"])
     for pos in [String("numpy.isposinf"), String("(equal bind _)")]:
-        for neg in [String("numpy.isneginf"), String("(equal bind __)")]:
+        for neg in [String("numpy.isneginf"), String("(equal bind __)"), String("(equal bind (negate _))")]:
             var form = pos + " or " + neg
             var fork = parse(form)
             assert_equal(fork.error, "")
@@ -548,7 +549,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 51
+    comptime assert len(_RECIPES) == 53
     # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
@@ -603,6 +604,7 @@ def check_lookup():
     check_entry[BOOLEAN_DIFF, 48]()
     check_entry[NUMERIC_DIFF, 49]()
     check_entry[SIGNED_MINIMUM, 50]()
+    check_entry["equal bind (negate _)", 51]()
     check_call["((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) ravel samples", 50]()
     check_call["((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) ravel samples", 45]()
     check_call["(and insert) (unequal bind 0) ravel samples", 43]()
@@ -671,6 +673,8 @@ def check_lookup():
         "equal bind 0.0", "equal bind _0.0", "_ bind equal", "equal bind _ __",
         "numpy.isposinf or numpy.isnan", "equal reflex",
         "(equal bind __) or (equal bind _)", "(equal bind _) or (equal bind _)",
+        "equal bind (negate __)", "equal bind (negate 0.0)",
+        "(equal bind _) or (equal bind (negate __))",
         "(equal bind _) or (__ bind equal)", "(equal bind _) and (equal bind __)",
         "(equal bind _) or ((equal bind __) rank 0)",
         "(unequal reflex) nor numpy.isinf", "numpy.isinf nor (equal reflex)",
@@ -927,11 +931,14 @@ def check_dyadic_lookup[phrase: StringLiteral, index: Int]() raises:
 
 
 def check_equality_recipe() raises:
-    comptime phrase = "(less nor greater) and (and bind ((less bind _) or (__ bind less)))"
-    check_dyadic_lookup[phrase, 38]()
+    check_dyadic_lookup["(less nor greater) and (and bind ((less bind _) or (__ bind less)))", 38]()
+    comptime phrase = "(less nor greater) and (and bind ((less bind _) or (0 bind less)))"
+    check_dyadic_lookup[phrase, 52]()
     # In particular, neither less nor greater holds on a NaN.
     for other in [
         "less nor greater",
+        "(less nor greater) and (and bind ((less bind _) or (less bind 0)))",
+        "(less nor greater) and (and bind ((less bind _) or (0.0 bind less)))",
         "(less nor greater) and (or bind ((less bind _) or (__ bind less)))",
         "(less nor greater) and (and bind ((less bind __) or (__ bind less)))",
         "(less nor greater) and (and bind ((less bind _) and (__ bind less)))",

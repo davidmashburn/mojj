@@ -533,13 +533,16 @@ needs two questions. Does either argument come before the other? Can
 both be ordered at all?
 
 ```mojj
-ordered is (less bind _) or (__ bind less)
+ordered is (less bind _) or (0 bind less)
 bothOrdered is and bind ordered
 sameByOrder is (less nor greater) and bothOrdered
 ```
 
-Every number is below positive infinity or above negative infinity,
-including the infinities themselves. A NaN passes neither test.
+Only positive infinity needs the second test. All other numbers,
+including negative infinity, are below positive infinity. A NaN passes
+neither test. The bit `0` keeps integer comparisons exact. Using
+`0.0` instead could raise the inexact flag while converting a large
+integer to Float64.
 Without `bothOrdered`, two NaNs would compare equal because neither is
 less than the other. The [proof](../tests/trials/lean-rewrite-checks/EqualityFromLess.lean)
 uses the same tolerance as the underlying comparison in each direction.
@@ -564,15 +567,16 @@ comparison holds, and finite if it is neither infinite nor NaN.
 
 ```mojj
 positiveInfinity is equal bind _
-negativeInfinity is equal bind __
+negativeInfinity is equal bind (negate _)
 infinite is positiveInfinity or negativeInfinity
 finite is infinite nor numpy.isnan
 ```
 
 Infinities bypass the tolerance test, so the largest finite number
 still compares unequal to `_`. [Lean checks all four results](../tests/trials/lean-rewrite-checks/InfinityLaw.lean)
-against the Float64 fields. The compiler also recognizes the older
-phrases that combine `numpy.isinf` with the sign bit. Keeping these as
+against the Float64 fields. Negating the constant once lets both
+comparisons share the same infinity literal. The compiler also recognizes
+`equal bind __` and the phrases that combine `numpy.isinf` with the sign bit. Keeping these as
 separate recipes avoids a circular definition.
 
 The four gates start with a pair of bits. On bits, `less bind 1`
@@ -664,7 +668,7 @@ selects the same implementation on valid inputs.
 ```mojj
 numpy.isinf nor numpy.isnan
 (numpy.isposinf or (equal bind __)) nor numpy.isnan
-((equal bind _) or (equal bind __)) nor (unequal reflex)
+((equal bind _) or (equal bind (negate _))) nor (unequal reflex)
 ```
 
 The matcher follows the two gates in the definition. At each arm it
@@ -763,7 +767,7 @@ Run it with
 | `equal bind 0` | `numpy.logical_not` | Bool, Int64, Float64 |
 | `(less bind 0.0) of (1.0 bind numpy.copysign)` | `numpy.signbit` | Float64 |
 | `equal bind _` | `numpy.isposinf` | Bool, Int64, Float64 |
-| `equal bind __` | `numpy.isneginf` | Bool, Int64, Float64 |
+| `equal bind (negate _)` or `equal bind __` | `numpy.isneginf` | Bool, Int64, Float64 |
 | `numpy.isposinf or numpy.isneginf` | `numpy.isinf` | Bool, Int64, Float64 |
 | `numpy.isinf nor numpy.isnan` | `numpy.isfinite` | Bool, Int64, Float64 |
 | `numpy.isinf and numpy.signbit` | `numpy.isneginf` | Bool, Int64, Float64 |
@@ -796,6 +800,7 @@ Run it with
 | `(0 bind gather) of (1 bind take)` | `head` | Any valid array, including scalars |
 | `(0 bind gather) of (_1 bind take)` | `tail` | Any valid array, including scalars |
 | `ravel of laminate` | `ravel` | Nonscalar array |
+| `(less nor greater) and (and bind ((less bind _) or (0 bind less)))` | `equal` | Agreeing prefix shapes, including empty arrays. NaNs never compare equal. |
 | `(less nor greater) and (and bind ((less bind _) or (__ bind less)))` | `equal` | Agreeing prefix shapes, including empty arrays. NaNs never compare equal. |
 | `append rank _1` | `stitch` | Nonempty inputs with agreeing frames and a representable padded result. A scalar pair goes straight to `append`. |
 | `append bind asItem` | `laminate` | Two arguments with valid storage. `asItem` expands to the conditional reshape above. |

@@ -109,7 +109,7 @@ comptime _ABSOLUTE = _Body(
     boolean_phrase=StringSlice("right"),
 )
 comptime _EQUAL = _Body(
-    "equal", "(less nor greater) and (and bind ((less bind _) or (__ bind less)))",
+    "equal", "(less nor greater) and (and bind ((less bind _) or (0 bind less)))",
     Kind.EQUAL, call=Kind.DYAD,
 )
 comptime _SIGN_BIT = _Body(
@@ -141,7 +141,8 @@ comptime _COUNT_NONZERO = _Body("numpy.count_nonzero", "(plus bind 0) of sum of 
 comptime _ALL = _Body("numpy.all", "(and insert) of (unequal bind 0) of ravel")
 comptime _IS_ZERO = _Body("numpy.logical_not", "equal bind 0")
 comptime _POS_INF = _Body("numpy.isposinf", "equal bind _")
-comptime _NEG_INF = _Body("numpy.isneginf", "equal bind __")
+comptime _NEG_INF = _Body("numpy.isneginf", "equal bind (negate _)")
+comptime _NEG_INF_LITERAL = _Body("numpy.isneginf", "equal bind __")
 comptime _IS_INF = _Body("numpy.isinf", "numpy.isposinf or numpy.isneginf")
 comptime _IS_FINITE = _Recipe(Kind.MONAD, "numpy.isfinite", "numpy.isinf nor numpy.isnan", definition=True)
 comptime _HEAD = _Body("head", "(0 bind gather) of (1 bind take)", Kind.HEAD)
@@ -226,10 +227,10 @@ comptime _RECIPES = List[_Recipe]([
     _IS_NAN.recipe(),
     _IS_ZERO.recipe(),
     _POS_INF.recipe(),
-    _NEG_INF.recipe(),
+    _NEG_INF_LITERAL.recipe(),
     _IS_INF.recipe(),
     _SIGN_BIT.recipe(),
-    _EQUAL.recipe(),
+    _Recipe(Kind.DYAD, _EQUAL.word, "(less nor greater) and (and bind ((less bind _) or (__ bind less)))"),
     _ABSOLUTE.recipe(),
     _Recipe(Kind.MONAD, _ABSOLUTE.word, "right numpy.multiply ((gather bind 1 _1) of (less bind 0))", int64_only=True),
     _Recipe(Kind.MONAD, _ABSOLUTE.word, _ABSOLUTE.integral_phrase.value(), int64_only=True),
@@ -242,6 +243,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, _DIFF.word, _DIFF.boolean_phrase.value(), whole_input_only=True),
     _Recipe(Kind.MONAD, _DIFF.word, "(behead numpy.subtract curtail) rank 1", whole_input_only=True),
     _MIN.recipe(),
+    _NEG_INF.recipe(),
+    _EQUAL.recipe(),
 ])
 
 
@@ -266,13 +269,13 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_IS_NAN)
     result.append(_IS_ZERO)
     result.append(_POS_INF)
-    result.append(_NEG_INF)
-    result.append(_IS_INF)
     result.append(_Body("divide", "1 bind divide", Kind.DIVIDE))
     result.append(_Body(
         "negate", "right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))",
         Kind.MINUS, integral_phrase=StringSlice("0 bind minus"),
     ))
+    result.append(_NEG_INF)
+    result.append(_IS_INF)
     result.append(_Body("numpy.reciprocal", "divide"))
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
     comptime sign = "(unequal bind 0) minus (double of (less bind 0))"
@@ -454,12 +457,13 @@ def _matches_mask(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool:
     # Only isinf introduces another fork. Its two arms bottom out in
     # bound comparisons, and the other possible leaf is unequal reflex.
     var word = pattern.name_at(expected.position)
-    comptime parts = List[_Body]([_IS_INF, _POS_INF, _NEG_INF, _IS_NAN])
+    comptime parts = List[_Body]([_IS_INF, _POS_INF, _NEG_INF, _NEG_INF_LITERAL, _IS_NAN])
     comptime for i in range(len(parts)):
         comptime body = parts[i]
         if word == body.word:
             var expansion = parse(String(body.phrase))
-            return _matches_mask(ast, index, expansion, expansion.root)
+            if _matches_mask(ast, index, expansion, expansion.root):
+                return True
     return False
 
 

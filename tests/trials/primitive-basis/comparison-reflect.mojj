@@ -29,7 +29,9 @@ source is 0 3 reshape 0
 source (ge_via_le rank 1) source
 source (greater_equal rank 1) source
 
-ordered is (less bind _) or (__ bind less)
+betweenInfinities is (less bind _) or (__ bind less)
+sameByBounds is (less nor greater) and (and bind betweenInfinities)
+ordered is (less bind _) or (0 bind less)
 bothOrdered is and bind ordered
 sameByOrder is (less nor greater) and bothOrdered
 inclusive is less or equal
@@ -39,11 +41,13 @@ boundary is _0.0 0.0 0.99999999999997 1.00000000000006 append unordered
 
 source is boundary
 source sameByOrder 1.0
+source sameByBounds 1.0
 source equal 1.0
 0 0 1 0 0
 
 source is __ _0.0 0.0 _ append unordered
 (sameByOrder reflex) source
+(sameByBounds reflex) source
 (equal reflex) source
 1 1 1 1 0
 
