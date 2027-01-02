@@ -32,7 +32,7 @@ def check_definitions():
         comptime assert _ordered_body(body, i, entry.call)
         comptime if entry.integral_phrase:
             comptime assert (
-                entry.call == Kind.MONAD or entry.word == "plus"
+                entry.call == Kind.MONAD or entry.word == "plus" or entry.word == "max"
                 or entry.word == "numpy.add" or entry.word == "numpy.multiply"
             ), String(entry.word)
             comptime integral = parse(String(entry.integral_phrase.value()))

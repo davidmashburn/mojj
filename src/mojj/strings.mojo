@@ -2,6 +2,8 @@
 from std.collections import List
 from std.math import isnan
 from std.sys import size_of
+from ._atomic import AtomicKernel
+from ._verb_base import _numeric_int
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
     _Syntax, _is_sum_product, _is_sum, _is_pair_mean, _suffix_sum,
@@ -54,6 +56,36 @@ from .verbs import (
     Left, Right, Tally, Insert, Hook, Fork, ComposeAll, Atop,
     BindLeftNoun, BindRightNoun, ConstantNoun,
 )
+
+
+def _dyadic_root[phrase: StringSlice[ImmStaticOrigin], index: Int]() -> Int:
+    comptime syntax = _Syntax[phrase].ast
+    comptime assert syntax.error == "", syntax.error
+    comptime assert syntax.part == Part.VERB
+    comptime assert not syntax.nodes[syntax.root].bad_dyad
+    comptime assert _ordered_body(syntax, index, Kind.DYAD), "forward reference in definition"
+    return syntax.root
+
+
+struct _MaximumBody[Floats: Verb, Integers: Verb, Masks: Verb](AtomicKernel):
+    @staticmethod
+    def describe() -> String:
+        return CeilingMax.describe()
+
+    @staticmethod
+    def dyad_dtype(x: NounDType, y: NounDType) -> NounDType:
+        return CeilingMax.dyad_dtype(x, y)
+
+    @staticmethod
+    def scalar_dyad(x: Noun, y: Noun) raises -> Noun:
+        # Promote after agreement, before reversing the order. In particular
+        # an Int.MIN paired with a float must never be negated as an Int.
+        var dtype = Self.dyad_dtype(x.dtype, y.dtype)
+        if dtype == NounDType.FLOAT64:
+            return Self.Floats.dyad(Noun(x.as_float()), Noun(y.as_float()))
+        if dtype == NounDType.INT:
+            return Self.Integers.dyad(Noun(_numeric_int(x)), Noun(_numeric_int(y)))
+        return Self.Masks.dyad(Noun(x.as_bool()), Noun(y.as_bool()))
 
 
 def _integer_pair[Op: Verb](left: Int, right: Int) raises -> Int:
@@ -880,27 +912,26 @@ struct _Verb[
         comptime ast = Self.ast
         comptime if Self.dyadic_definition >= 0:
             comptime entry = _BODIES[Self.dyadic_definition]
-            comptime syntax = _Syntax[entry.phrase].ast
-            comptime assert syntax.error == "", syntax.error
-            comptime assert syntax.part == Part.VERB
-            comptime assert not syntax.nodes[syntax.root].bad_dyad
-            comptime assert _ordered_body(syntax, Self.dyadic_definition, Kind.DYAD), "forward reference in definition"
-            comptime Body = _Verb[entry.phrase, syntax.root, False, False]
+            comptime root = _dyadic_root[entry.phrase, Self.dyadic_definition]()
+            comptime Body = _Verb[entry.phrase, root, False, False]
             comptime if entry.paired_bits():
                 # An empty result never inspects an unpaired scalar.
                 return _BooleanBody[Body].dyad(x, y)
-            elif n.kind == Kind.PLUS:
+            elif n.kind in (Kind.PLUS, Kind.CEILING_MAX):
                 comptime integral = entry.integral_phrase.value()
-                comptime ints = _Syntax[integral].ast
-                comptime assert ints.error == "" and ints.part == Part.VERB
-                comptime assert not ints.nodes[ints.root].bad_dyad
-                comptime assert _ordered_body(ints, Self.dyadic_definition, Kind.DYAD)
-                comptime Integers = _Verb[integral, ints.root, False, False]
-                # Use the same agreement and promotion as native addition.
-                # In particular, a mixed pair converts Int.MIN before negation.
-                return _numeric_dyad[_add_integer[Integers], _add_float[Body]](
-                    x, y, "Plus dyad", "addition",
-                )
+                comptime ints = _dyadic_root[integral, Self.dyadic_definition]()
+                comptime Integers = _Verb[integral, ints, False, False]
+                comptime if n.kind == Kind.CEILING_MAX:
+                    comptime mask = entry.boolean_phrase.value()
+                    comptime bits = _dyadic_root[mask, Self.dyadic_definition]()
+                    comptime Masks = _Verb[mask, bits, False, False]
+                    return _MaximumBody[Body, Integers, Masks].dyad(x, y)
+                else:
+                    # Use the same agreement and promotion as native addition.
+                    # In particular, a mixed pair converts Int.MIN before negation.
+                    return _numeric_dyad[_add_integer[Integers], _add_float[Body]](
+                        x, y, "Plus dyad", "addition",
+                    )
             elif n.kind == Kind.NUMPY_DIVIDE:
                 return _broadcast[Body](x, y)
             elif n.kind in (Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY):
@@ -909,11 +940,8 @@ struct _Verb[
                 comptime if entry.boolean_phrase:
                     comptime assert entry.integral_phrase.value() == entry.phrase
                     comptime mask = entry.boolean_phrase.value()
-                    comptime bits = _Syntax[mask].ast
-                    comptime assert bits.error == "" and bits.part == Part.VERB
-                    comptime assert not bits.nodes[bits.root].bad_dyad
-                    comptime assert _ordered_body(bits, Self.dyadic_definition, Kind.DYAD)
-                    comptime Masks = _Verb[mask, bits.root, False, False]
+                    comptime bits = _dyadic_root[mask, Self.dyadic_definition]()
+                    comptime Masks = _Verb[mask, bits, False, False]
                     if x.is_bool() and y.is_bool():
                         return _boolean_broadcast[_boolean_pair[Masks]](x, y)
                 if x.is_float64() or y.is_float64():

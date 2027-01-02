@@ -14,6 +14,7 @@ from mojj._verb_base import Verb, WHOLE_NOUN_RANK
 from mojj.array_modifiers import Prefix, Rank
 from mojj.predicates import And, Equal, Greater, GreaterEqual, LessEqual, Nand, Nor, Or, Unequal
 from mojj.arrays import Drop, Laminate, RavelAppend, Stitch
+from mojj.real_verbs import CeilingMax
 from mojj.nouns import NounDType
 from mojj.strings import _Verb, _fits_stitch_cells
 from mojj.verbs import Doubled, Insert, Plus, Squared
@@ -132,6 +133,33 @@ def check_extrema_failure[word: StringLiteral](x: jj.Noun, y: jj.Noun, expected:
 def extrema_failure(x: jj.Noun, y: jj.Noun, expected: String) raises:
     check_extrema_failure["numpy.minimum"](x, y, expected)
     check_extrema_failure["numpy.maximum"](x, y, expected)
+
+
+def check_maximum() raises:
+    var atoms = [
+        jj.Noun(False), jj.Noun(True), jj.Noun(Int.MIN), jj.Noun(Int.MAX),
+        jj.Noun(9007199254740993), jj.Noun(9007199254740992), jj.Noun(-1),
+        jj.Noun(-0.), jj.Noun(0.), jj.Noun(1.), jj.Noun(1.0000000000000002),
+        jj.Noun(-inf[DType.float64]()), jj.Noun(inf[DType.float64]()),
+        jj.Noun(bitcast[DType.float64](UInt64(0xfff8000000000011))),
+        jj.Noun(bitcast[DType.float64](UInt64(0x7ff0000000000042))),
+    ]
+    for i in range(len(atoms)):
+        for j in range(len(atoms)):
+            check["max", CeilingMax](atoms[i], atoms[j])
+    var bits = jj.Noun(List[Bool]([True, False]))
+    var data = jj.Noun(List[Int]([Int.MIN, 1, -1, Int.MAX])).with_shape([2, 2])
+    var floats = jj.Noun(List[Float64]([-0., 0.]))
+    var arrays = [bits.copy(), data.copy(), floats.copy()]
+    for i in range(len(arrays)):
+        for j in range(len(arrays)):
+            check["max", CeilingMax](arrays[i], arrays[j])
+        for y in [jj.Noun(List[Bool]()), jj.Noun(List[Int]()), jj.Noun(List[Float64]())]:
+            check["max", CeilingMax](arrays[i], y.with_shape([2, 2, 0]))
+    failure["max", CeilingMax](bits, jj.Noun(List[Int]([Int.MIN])),
+                               "shape agreement failed: vector lengths 2 and 1 differ")
+    check[">.", CeilingMax](data, floats)
+    check["maximum", CeilingMax](bits, bits)
 
 
 def check_addition() raises:
@@ -961,6 +989,7 @@ def check_flat_take_failures() raises:
 
 
 def main() raises:
+    check_maximum()
     check_addition()
     check_numpy_arithmetic["numpy.add", Kind.NUMPY_ADD]()
     check_numpy_arithmetic["numpy.subtract", Kind.NUMPY_SUBTRACT]()

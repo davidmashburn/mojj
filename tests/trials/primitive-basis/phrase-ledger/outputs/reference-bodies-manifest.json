@@ -7,7 +7,7 @@
     "src/mojj/_axis_reductions.mojo": "a6608c454a2a86797ebe340b00538c7a6ff24a56a2f783dd06971a7d6e56f4c2",
     "src/mojj/_numpy_verbs.mojo": "3acb48390e671412fa9e2509590c91fab679a7f7739772cb7a90225a4782c9b2",
     "src/mojj/_predicate_words.mojo": "e57a240206bfcb722e30f81477c895fc30aeef5756e316030e200be318d41a75",
-    "src/mojj/_recipes.mojo": "0567657432e92ff98112e444c63e838d5fc664923d5b41d8c40cf1a58775ba21",
+    "src/mojj/_recipes.mojo": "b0a497016f47288d8e00b2189ab9b8d5849341e656f5ba0f3401c66661ba85fa",
     "src/mojj/_scientific_dyad_words.mojo": "b4a7deb67b4a031f7d9ffe04fb543c932e1950cd08ef17fcc392af9a78e6a33b",
     "src/mojj/_scientific_names.mojo": "d318fdcb1cfb79dd90e4025c96260763e2f61eefe967dfc56a0f243c53d22c32",
     "src/mojj/_syntax.mojo": "6257ec6733da1c49e58fc8f81fa0d81121b63ca6f156d00129b977f1a6502cd2",
@@ -17,20 +17,20 @@
     "src/mojj/dense.mojo": "9599d0b0b1a81f32231e20d096d148661f67bfc5004de769615c82fa5d2d4e51",
     "src/mojj/predicates.mojo": "0c8a62b4e6ca10a789327e207cbb038f4943068fabac64daf1b2cfeb1a801236",
     "src/mojj/real_verbs.mojo": "a49c8a593e21c035f640e719cda79c86b8a56552e7e08a5fd451c69912d5f443",
-    "src/mojj/strings.mojo": "4c1f008eec4342a19ffb52e999eaf6f10b8539185d757ca3bc4c7ca2f0646cc2",
+    "src/mojj/strings.mojo": "d6f291fb77010c4126912f4f7e22d9b4287b4895976cbbd5b8fde060288ecfd5",
     "src/mojj/verbs.mojo": "5bd6c7c7b95c64c4263159a8a0ce905d3d1cc4ba0ccd98485367a9d8c74423ba",
     "tests/trials/primitive-basis/phrase-ledger/README.md": "18e401c1e1683b127045238203fd10d450beae3a7f18966bb492cdb40b46f6b9",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",
     "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "ef5244e2dd4b28d84ca0665a49b871f839830b8c01ebed456abbfc61d1847082",
-    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "0bc32a84be1731bf19fb9bcd2d8ae2ea82e7c43bdfe074041af49ba94f942399"
+    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "7291428191ad08d0597a76820b1ad66135b5e5cd3a3b6b446e5d85d03a308eb3"
   },
   "outputs": {
-    "reference-bodies.json": "19a7f46f0b4dca92dd02581f6c189ef471788baa906cdda04927ec2b3d49e331",
-    "reference-bodies.md": "7cf9ae3de95b848d3c109d7f2e2e176befed7ed9e8078b537e3f700b997c5c92",
-    "reference-bodies-parser.tsv": "acd5dd4c60abd5aa6859107e7b8650c645dbd0cde28248bb5dc32094815ce3b4"
+    "reference-bodies.json": "7a6b6b8731ef0b0c3eb8f150d53619e2eea46a57801e3b06631e0af8c2c475bf",
+    "reference-bodies.md": "44f81f21ee93912140997f73691d24228bd05ddaf29e2fdc280d57d9412e325e",
+    "reference-bodies-parser.tsv": "b99155f5f6038925be53f71dcff739aa23e5efb81c82ba90cbdb21644d87b485"
   },
   "counts": {
-    "reference_bodies": 85,
+    "reference_bodies": 86,
     "distinct_body_leaves": 77,
     "terminal_leaves": 32
   }

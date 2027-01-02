@@ -58,7 +58,7 @@ Both use native reductions for empty arrays and selected axes.
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 85 definitions, 65 for one argument and 20 for two. Expand each
+contains 86 definitions, 65 for one argument and 21 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. The **32 leaves** comprise
 **19 operations, 4 modifier forms and 9 typed literals**.
@@ -71,7 +71,7 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 85.
+evaluation. Those two spellings add nothing to the 86.
 
 | Family | Operations left after expansion |
 | --- | --- |
@@ -181,6 +181,22 @@ For a Float64 vector containing a NaN, both evaluators run the same
 native right fold for `sum`. When two NaNs meet, swapping the operands
 can change which payload survives. Even with the same scalar addition,
 the compiler can choose different operand orders in two separate loops.
+
+## Can minimum also give us maximum?
+
+Use the same reflection as in addition. For 7 and 4 the reflected
+values are −8 and −5. Their minimum is −8. Reflect again to recover 7.
+
+<pre data-mojj="mojj"><code><em>reflect</em> <em>is</em> <em>_1</em> <ins>bind</ins> <strong>minus</strong>
+<em>maxInts</em> <em>is</em> <em>reflect</em> <ins>of</ins> ((<em>reflect</em> <ins>of</ins> <strong>left</strong>) <strong>min</strong> (<em>reflect</em> <ins>of</ins> <strong>right</strong>))
+<em>maxFloats</em> <em>is</em> <strong>negate</strong> <ins>of</ins> ((<strong>negate</strong> <ins>of</ins> <strong>left</strong>) <strong>min</strong> (<strong>negate</strong> <ins>of</ins> <strong>right</strong>))</code></pre>
+
+For two bits, maximum is simply `or`. For mixed pairs, promote both
+atoms before reversing the order. Ordinary `min` and `max` both choose
+the right input on a tie or when either input is a NaN. That explains
+why [the float formula](../tests/trials/primitive-basis/strict-maximum.mojj)
+gives negative zero for `0.0 max _0.0`. [Lean checks the scalar rules](../tests/trials/lean-rewrite-checks/StrictMaximum.lean)
+after promotion, including the exact bits of a selected NaN.
 
 ## What else can we build?
 

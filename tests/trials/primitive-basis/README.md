@@ -251,6 +251,7 @@ and repeat with invalid and inexact already raised.
 
 | Start with | See how to |
 | --- | --- |
+| [Ordinary maximum](strict-maximum.mojj) | Reverse the order on each side of strict minimum. [Lean](../lean-rewrite-checks/StrictMaximum.lean) checks integer bounds, signed zeros and unordered pairs. |
 | [Whole-array minimum](signed-minimum.mojj) | Take the strict minimum of the values and copy the smallest unit sign onto it. The [status probe](predicate-status/minimum_fold.mojo) checks signed zeros, adjacent values and native NaN handling. |
 | [Pairwise minimum](pair-min.mojj) | Broadcast both inputs with `copysign`, restore their signs and reduce each ordered pair. The [bit proof](../lean-rewrite-checks/PairMinimum.lean) excludes exception flags when a reduction stops at a NaN. |
 | [Ordering](order-reductions.md) | Sort by gathering in stable index order and break ties at the first occurrence, including NaNs. |

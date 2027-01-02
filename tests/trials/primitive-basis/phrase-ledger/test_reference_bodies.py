@@ -28,7 +28,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag",
             "scipy.special.log_expit", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
-            "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
+            "plus", "max", "numpy.real", "numpy.positive", "numpy.conjugate",
             "numpy.add", "numpy.subtract", "numpy.divide",
             "numpy.square", "numpy.multiply", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
             "numpy.absolute", "numpy.ceil", "numpy.trunc",
@@ -73,7 +73,7 @@ class ReferenceBodies(unittest.TestCase):
                          area["terminal_leaves"])
         self.assertIn("NUMPY_SUM/M", area["terminal_leaves"])
         self.assertNotIn("NUMPY_TRAPEZOID/M", area["terminal_leaves"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 85)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 86)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 32)
 
     def test_whole_population_statistics_share_sum(self):
@@ -155,8 +155,16 @@ class ReferenceBodies(unittest.TestCase):
         ])
         self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
         self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
-                         {"numpy.negative", "numpy.add", "numpy.multiply", "numpy.signbit", "negate", "plus",
+                         {"numpy.negative", "numpy.add", "numpy.multiply", "numpy.signbit", "negate", "plus", "max",
                           "numpy.absolute", "numpy.ceil", "numpy.trunc", "sign", "numpy.sign", "numpy.diff"})
+
+    def test_ordinary_maximum_reverses_order_after_promotion(self):
+        row = self.dyads["max"]
+        self.assertEqual(row["phrase"], "negate of ((negate of left) min (negate of right))")
+        self.assertEqual(row["integral_phrase"],
+                         "(_1 bind minus) of (((_1 bind minus) of left) min ((_1 bind minus) of right))")
+        self.assertEqual(row["boolean_phrase"], "or")
+        self.assertEqual(row["reference_dependencies"], ["MINUS/M", "OR/D"])
 
     def test_addition_uses_checked_subtraction_on_both_paths(self):
         add = self.dyads["plus"]
@@ -291,6 +299,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertIn("numpy_minimum/D", self.dyads["numpy.maximum"]["reference_dependencies"])
         expected = {
             "plus": sorted([*self.monads["negate"]["terminal_leaves"], "literal/Int64/scalar/-1"]),
+            "max": sorted(set(bits) | set(self.dyads["plus"]["terminal_leaves"]) | {"FLOOR_MIN/D"}),
             "and": bits, "nand": bits, "or": bits, "nor": bits,
             "equal": comparisons, "unequal": comparisons, "less_equal": comparisons,
             "greater": ["LESS/D"],
@@ -580,7 +589,10 @@ class ReferenceBodies(unittest.TestCase):
         addition = "R\t0\tD\tplus\t0\t0\tfloats\tintegers"
         definitions, _ = references.decode(addition + "\n")
         self.assertEqual(definitions[0].integral_phrase, "integers")
-        for malformed in (addition + "\tbits", product + "\ttimes", product + "\tplus\tand",
+        maximum = addition.replace("plus", "max")
+        definitions, _ = references.decode(maximum + "\tbits\n")
+        self.assertEqual(definitions[0].boolean_phrase, "bits")
+        for malformed in (maximum, addition + "\tbits", product + "\ttimes", product + "\tplus\tand",
                           raw + "\t", raw + "\t ", raw + "\tx\ty\tz",
                           raw + "\t\tright", raw + "\tx\t ",
                           raw.replace("\tM\t", "\tD\t") + "\tx"):

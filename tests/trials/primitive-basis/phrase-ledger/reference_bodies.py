@@ -56,6 +56,8 @@ def valid_alternatives(fields):
         return True
     if fields[2] != ledger.Valence.DYAD:
         return False
+    if fields[3] == "max":
+        return len(fields) == 9
     if fields[3] == "plus":
         return len(fields) == 8
     return fields[3] in MASK_ARITHMETIC and len(fields) == 9 and fields[6] == fields[7]
@@ -187,9 +189,13 @@ def markdown(data):
         "For `numpy.trapezoid`, [rowArea](../../sampled.mojj) sums the averages of adjacent "
         "pairs within each last-axis row. The name retains native validation. Empty inputs, "
         "nonfinite samples and selected or inherited axes use the native kernel.", "",
-        "For [addition](../checked-addition.mojj), leading agreement supplies each pair. "
+        "For [ordinary maximum](../../strict-maximum.mojj), promote each agreed pair "
+        "before reversing the order. Int64 uses reflection around −½, Float64 uses "
+        "sign reversal and two bits use `or`. Strict minimum picks the right value "
+        "on a tie or unordered comparison, including its exact NaN payload.", "",
+        "For [addition](../../checked-addition.mojj), leading agreement supplies each pair. "
         "With a Float64 operand, promote the other atom before negation. Nonfinite pairs "
-        "use native addition. On integers, `_1 bind minus` reflects the whole signed range "
+        "use native addition. Vector sums with NaNs share the native right fold. On integers, `_1 bind minus` reflects the whole signed range "
         "onto itself, so only the middle subtraction can overflow.", "",
         "For `numpy.add`, `numpy.subtract`, `numpy.multiply` and `numpy.divide`, "
         "trailing-axis broadcasting supplies the atom pairs. Division requires two Float64 nouns. "

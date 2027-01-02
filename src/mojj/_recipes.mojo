@@ -308,6 +308,13 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("nand", "(less bind 1) of and", Kind.SQUARE, call=Kind.DYAD))
     result.append(_Body("or", "nand bind (less bind 1)", Kind.OR, call=Kind.DYAD))
     result.append(_Body("nor", "(less bind 1) of or", Kind.DOUBLE, call=Kind.DYAD))
+    # Reverse both orders before taking the minimum, then reverse back.
+    # Reflection in -1/2 keeps both Int64 endpoints representable.
+    result.append(_Body(
+        "max", "negate of ((negate of left) min (negate of right))", Kind.CEILING_MAX, call=Kind.DYAD,
+        integral_phrase=StringSlice("(_1 bind minus) of (((_1 bind minus) of left) min ((_1 bind minus) of right))"),
+        boolean_phrase=StringSlice("or"),
+    ))
     result.append(_Body("greater", "less reflex", Kind.GREATER, call=Kind.DYAD))
     result.append(_EQUAL)
     result.append(_Body("unequal", "(less bind 1) of equal", Kind.UNEQUAL, call=Kind.DYAD))
