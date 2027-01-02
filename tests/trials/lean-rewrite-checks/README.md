@@ -222,6 +222,16 @@ This model starts with two equal-width bit vectors. The
 to the lists of bits in the compiled S/K expressions. The executable
 trial compares the Python reducer with native Mojj on finite fixtures.
 
+[ComplementAddition.lean](ComplementAddition.lean) connects the same
+carry circuit to a second way of adding signed integers. Reflect the
+left operand with `c(x) = -1 - x`, subtract the right operand, then
+reflect the result. Reflection exchanges the ends of the signed range.
+It always fits on a valid input, and the middle subtraction fits exactly
+when the sum does. The theorem `complementAdd_eq_circuit` compares both
+values and overflow for all pairs of 64-bit words. It covers integer
+arithmetic only. Promotion, agreement and floating-point behavior have
+separate evaluator tests.
+
 ## Signed binary text
 
 [BinaryText.lean](BinaryText.lean) models the [S/K text operations](../primitive-basis/constructive/README.md#signed-binary-text)
@@ -311,8 +321,14 @@ always fits, even at the smallest signed integer. Two masks keep their
 Boolean type and use `and`, built from `less` and one. The theorem
 `typed_reference_eq_native` checks these cases for every finite list of
 pairs. Float64 uses a single shared atom operation in both evaluations.
-Its machine behavior, the generation of broadcast offsets, validation
-and the correspondence to the Mojo evaluator remain separate checks.
+[BroadcastProductPaths.lean](BroadcastProductPaths.lean) supplies the
+pairs from the [broadcast plan](BroadcastPaths.lean). For compatible
+shapes it proves that each typed result agrees with independent flat
+enumeration, even if the two input readers differ outside their buffers.
+A checked integer pass fails exactly when some logical output position
+overflows. Zero-sized outputs read no pairs. The model uses natural
+indices and assumes valid inputs. Floating-point machine behavior and
+the correspondence to the Mojo evaluator remain separate checks.
 
 ## Binary64 classification
 
