@@ -581,6 +581,14 @@ the result is `i` for a forward axis or `width - 1 - i` for a reversed
 one. Width zero leaves no digits. Every intermediate integer fits
 between the negative and positive of any bound covering the width and 1.
 
+[RowCounter](RowCounter.lean) reaches the same digits from empty rows.
+The final row starts the list. Each preceding row appends the length
+of the list so far. The stored Int64 counts are exact through a list
+of length 2⁶³. Shifting by `min(extent, −1) + 1` and taking the absolute
+value gives the same ordered digits as `AxisDigits`. The proof assumes
+the row layout. Its arithmetic bound can exceed the runtime limit on
+the number of rows or the size of a result.
+
 [SignedGridFold](SignedGridFold.lean) uses those digits to build a whole
 grid. Each axis takes the number of offsets already built as its stride.
 The proof shows that this count is the product of the trailing widths
