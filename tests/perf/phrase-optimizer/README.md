@@ -1229,3 +1229,34 @@ all 348 pairs again met the target. Here are the mean results.
 For the long vector, the median repeated call took 60.8 µs with the
 root bypassed and 50.2 µs with it enabled. Each row compares two paths
 in one binary. The two builds ran at different times on a shared machine.
+
+## Checked addition from subtraction
+
+Build the [driver](#log-sigmoid-and-adjacent-differences), then run
+`build/shortcuts --add --check` and `build/shortcuts --add`. Each pair
+compares `Implementation.dyad` with `dyad` in the same binary. Both
+paths can optimize child verbs. The left input stays fixed while the
+first atom on the right cycles through four values on nonempty inputs.
+The left input starts as a copy of the right, except in the scalar
+extension cases, which use 17 or 2.5 on the left.
+
+All [204 pairs](checked_addition.csv) met the timing duration target on
+a shared Apple M4 with Mojo 1.1.0, contraction off and the library at
+`d3914028`. Each ratio is the median of six paired times with the root
+bypassed divided by the time with it enabled.
+
+| Input | Repeated | Alternating |
+| --- | ---: | ---: |
+| Int64 scalar | 2.66× | 2.26× |
+| Float64 scalar | 1.75× | 1.59× |
+| Empty Float64 vector | 1.85× | 1.66× |
+| 65,536 integers | 2.99× | 2.99× |
+| 65,536 floats | 7.95× | 7.95× |
+| Scalar plus 1,024 floats | 10.24× | 9.92× |
+| 1,024 floats ending in NaN | 0.98× | 0.99× |
+
+The integer shortcut replaces three checked subtractions with one
+checked addition. For the long Float64 vector, the dense addition
+kernel took 179 µs per repeated call against 1,424 µs for the written
+subtraction of a negation. Empty vectors skip broadcast setup. A NaN
+at the end of the right input costs a full scan before fallback.

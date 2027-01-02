@@ -25,6 +25,9 @@ from mojj.strings import _Verb
 comptime LOG_SUITE = "--log"
 comptime DIFF_SUITE = "--diff"
 comptime MIN_SUITE = "--min"
+comptime ADD_SUITE = "--add"
+comptime ADD_INTS = "(_1 bind minus) of (((_1 bind minus) of left) minus right)"
+comptime ADD_FLOATS = "left minus (negate of right)"
 comptime REDUCTION_SUITE = "--reductions"
 comptime WHOLE_MEAN = "numpy.sum divide (tally of ravel)"
 comptime VARIANCE = "numpy.mean of square of (right minus numpy.mean)"
@@ -41,9 +44,14 @@ comptime MAX_REPS = 65536
 
 
 @no_inline
-def invoke[phrase: StringLiteral, root_on: Bool](y: jj.Noun) raises -> jj.Noun:
+def invoke[phrase: StringLiteral, root_on: Bool](x: jj.Noun, y: jj.Noun) raises -> jj.Noun:
     comptime V = _Verb[phrase, jj.Expr[phrase].ast.root]
-    comptime if root_on:
+    comptime if phrase == ADD_INTS or phrase == ADD_FLOATS:
+        comptime if root_on:
+            return V.dyad(x, y)
+        else:
+            return V.Implementation.dyad(x, y)
+    elif root_on:
         return V.monad(y)
     else:
         return V._generic_monad(y)
@@ -53,7 +61,7 @@ def bits(y: jj.Noun, i: Int) -> UInt64:
     if y.is_bool():
         return UInt64(y.bool_value if y.is_scalar() else y.bool_values[i])
     if y.is_int():
-        return bitcast[DType.uint64](Int64(y.int_values[i]))
+        return bitcast[DType.uint64](Int64(y.int_value if y.is_scalar() else y.int_values[i]))
     return bitcast[DType.uint64](y.float_value if y.is_scalar() else y.float_values[i])
 
 
@@ -87,7 +95,10 @@ def vary(mut y: jj.Noun, state: Int):
     if y.is_bool():
         y.bool_values[0] = Bool(state & 1)
     elif y.is_int():
-        y.int_values[0] = state - 2
+        if y.is_scalar():
+            y.int_value = state - 2
+        else:
+            y.int_values[0] = state - 2
     elif y.is_scalar():
         y.float_value = -0.0 if state == 0 else Float64(state - 2) / 2.
     else:
@@ -95,14 +106,16 @@ def vary(mut y: jj.Noun, state: Int):
 
 
 def measure[phrase: StringLiteral, root_on: Bool](
-    mut y: jj.Noun, reps: Int, offset: Int, wanted: UInt64,
+    x: jj.Noun, mut y: jj.Noun, reps: Int, offset: Int, wanted: UInt64,
 ) raises -> Int:
     var checksum = UInt64(0)
     var start = perf_counter_ns()
     for i in range(reps):
         vary(y, (i + offset) % STATES)
         pin(y)
-        var result = invoke[phrase, root_on](y)
+        comptime if phrase == ADD_INTS or phrase == ADD_FLOATS:
+            pin(x)
+        var result = invoke[phrase, root_on](x, y)
         pin(result)
         checksum += witness(result)
     var elapsed = Int(perf_counter_ns() - start)
@@ -112,7 +125,7 @@ def measure[phrase: StringLiteral, root_on: Bool](
 
 
 def pair[phrase: StringLiteral](
-    mut y: jj.Noun, states: List[UInt64], cycle: UInt64, reps: Int,
+    x: jj.Noun, mut y: jj.Noun, states: List[UInt64], cycle: UInt64, reps: Int,
     alternating: Bool, reverse: Bool,
 ) raises -> Tuple[Int, Int]:
     var off = 0
@@ -123,23 +136,35 @@ def pair[phrase: StringLiteral](
         var state = i % STATES if alternating else 0
         var wanted = states[state] if alternating else cycle * UInt64(reps // STATES)
         if Bool(i & 1) != reverse:
-            on += measure[phrase, True](y, calls, state, wanted)
-            off += measure[phrase, False](y, calls, state, wanted)
+            on += measure[phrase, True](x, y, calls, state, wanted)
+            off += measure[phrase, False](x, y, calls, state, wanted)
         else:
-            off += measure[phrase, False](y, calls, state, wanted)
-            on += measure[phrase, True](y, calls, state, wanted)
+            off += measure[phrase, False](x, y, calls, state, wanted)
+            on += measure[phrase, True](x, y, calls, state, wanted)
     return off, on
 
 
-def run[phrase: StringLiteral](name: String, var y: jj.Noun, timed: Bool) raises:
+def run[phrase: StringLiteral](
+    name: String, var y: jj.Noun, timed: Bool, scalar_left: Bool = False,
+) raises:
     comptime V = _Verb[phrase, jj.Expr[phrase].ast.root]
-    assert_true(V.recipe >= 0)  # Reject measurements of a missing root shortcut.
+    # Reject measurements of a missing root shortcut.
+    comptime dyad = phrase == ADD_INTS or phrase == ADD_FLOATS
+    var x = jj.Noun(0)
+    comptime if dyad:
+        assert_true(V.dyadic_recipe >= 0)
+        if scalar_left:
+            x = jj.Noun(17) if y.is_int() else jj.Noun(2.5)
+        else:
+            x = y.copy()
+    else:
+        assert_true(V.recipe >= 0)
     var dims = y.dims()
     comptime if phrase == MINIMUM or phrase == WHOLE_MEAN or phrase == VARIANCE:
         dims = List[Int]()
     elif phrase == AREA:
         _ = dims.pop()
-    elif phrase != LOG:
+    elif phrase != LOG and not dyad:
         dims[len(dims) - 1] = max(0, dims[len(dims) - 1] - 1)
     var output_atoms = 1
     for d in dims:
@@ -149,10 +174,13 @@ def run[phrase: StringLiteral](name: String, var y: jj.Noun, timed: Bool) raises
     for state in range(STATES):
         vary(y, state)
         var before = y.copy()
-        var off = invoke[phrase, False](y)
+        var left_before = x.copy()
+        var off = invoke[phrase, False](x, y)
         same(y, before)
-        var on = invoke[phrase, True](y)
+        same(x, left_before)
+        var on = invoke[phrase, True](x, y)
         same(y, before)
+        same(x, left_before)
         assert_true(off.dtype == y.dtype)
         same(on, off)
         assert_equal(off.rank, len(dims))
@@ -164,7 +192,7 @@ def run[phrase: StringLiteral](name: String, var y: jj.Noun, timed: Bool) raises
         return
     var reps = STATES
     while True:
-        var sample = pair[phrase](y, states, cycle, reps, False, False)
+        var sample = pair[phrase](x, y, states, cycle, reps, False, False)
         if min(sample[0], sample[1]) >= 2 * TARGET_NS or reps == MAX_REPS:
             break
         reps *= 2
@@ -173,7 +201,7 @@ def run[phrase: StringLiteral](name: String, var y: jj.Noun, timed: Bool) raises
         for slot in range(2):
             var alternating = Bool((slot + block // 3 + (block % 3) // 2) % 2)
             var reverse = Bool(block & 1)
-            var ns = pair[phrase](y, states, cycle, reps, alternating, reverse)
+            var ns = pair[phrase](x, y, states, cycle, reps, alternating, reverse)
             print(name, dtype, y.rank, y.length(),
                   "alternating" if alternating else "repeated", block,
                   "root_on" if reverse else "root_off", reps, ns[0], ns[1],
@@ -214,6 +242,16 @@ def differences(name: String, dims: List[Int], timed: Bool) raises:
     run[DIFF]("checked_" + name, integers^, timed)
 
 
+def additions(name: String, dims: List[Int], timed: Bool, scalar_left: Bool = False) raises:
+    var floats = source[False](dims)
+    var values = List[Int](capacity=floats.length())
+    for i in range(floats.length()):
+        values.append((i * 37) % 257 - 128)
+    var integers = jj.Noun(values^).with_shape(dims)
+    run[ADD_INTS]("reflect_" + name, integers^, timed, scalar_left)
+    run[ADD_FLOATS]("negate_" + name, floats^, timed, scalar_left)
+
+
 def reductions(name: String, dims: List[Int], timed: Bool, last_nan: Bool = False) raises:
     var y = source[False](dims, last_nan)
     run[WHOLE_MEAN]("mean_" + name, y.copy(), timed)
@@ -228,15 +266,22 @@ def main() raises:
     var args = argv()
     for i in range(1, len(args)):
         if (args[i] == DIFF_SUITE or args[i] == LOG_SUITE
-            or args[i] == MIN_SUITE or args[i] == REDUCTION_SUITE):
+            or args[i] == MIN_SUITE or args[i] == REDUCTION_SUITE or args[i] == ADD_SUITE):
             suite = String(args[i])
         elif args[i] == "--check":
             timed = False
         else:
-            raise Error("usage: shortcuts [--log|--diff|--min|--reductions] [--check]")
+            raise Error("usage: shortcuts [--log|--diff|--min|--reductions|--add] [--check]")
     if timed:
         print("case,dtype,rank,input_atoms,method,block,initial_first,calls_per_path,root_bypass_ns,root_enabled_ns,target_met")
-    if suite == REDUCTION_SUITE:
+    if suite == ADD_SUITE:
+        additions("scalar", List[Int](), timed)
+        for n in [0, 1, 8, 1024, 65536]:
+            additions("vector" + String(n), [n], timed)
+        additions("rows4x128", [4, 128], timed)
+        additions("scalar_left1024", [1024], timed, True)
+        run[ADD_FLOATS]("negate_last_nan1024", source[False]([1024], True), timed)
+    elif suite == REDUCTION_SUITE:
         reductions("scalar", List[Int](), timed)
         for n in [0, 1, 8, 129, 1024, 65536]:
             reductions("vector" + String(n), [n], timed)
