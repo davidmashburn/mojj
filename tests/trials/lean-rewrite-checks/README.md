@@ -618,6 +618,14 @@ offsets with the carry loop and its strided inner runs.
 and proves agreement on rejection or the output shape and offset list,
 including rank zero and empty axes.
 
+[TransposeFold.lean](TransposeFold.lean) builds the addresses by adding one
+axis at a time. For width `w`, digit `d` and old address `s`, the new
+address is `d + w * s`. At every valid output coordinate, the fold gives
+the row-major source address with the coordinates reversed. A bound on
+the source size also bounds the intermediate arithmetic for each such
+coordinate. With an empty axis there are no coordinates, so this bound
+alone cannot rule out a large temporary grid.
+
 These are list and natural-number models. They assume representable
 buffers and arithmetic. They do not check allocation, compilation, or
 the reduction budget of the S/K evaluator.
