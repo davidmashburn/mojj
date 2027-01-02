@@ -190,6 +190,18 @@ comptime _STACK = _Body(
 )
 
 
+# Grow consecutive numbers from min(extent, -1). Drop the seed and
+# take absolute values to read a negative axis in descending order.
+comptime _GROW = "right append (increment of tail of right)"
+comptime _SLOTS = "(reshape bind 0) of numpy.absolute"
+comptime _DIGITS = (
+    "numpy.absolute of behead of ((" + _GROW + ") insert) of ((" + _SLOTS + ") append (min bind _1))"
+)
+comptime _EXTEND_GRID = "ravel of ((((" + _DIGITS + ") of left) times (tally of right)) (plus table) right)"
+comptime _OFFSETS = "((" + _EXTEND_GRID + ") insert) of (append bind 0) of ravel"
+comptime _IOTA = _Body("iota", "(numpy.absolute of ravel) reshape (" + _OFFSETS + ")", Kind.IOTA)
+
+
 # Negate just the leading extent. A signed iota produces one index per
 # atom, even when an enormous leading dimension precedes an empty axis.
 comptime _LEADING_REVERSE = _Body(
@@ -351,7 +363,8 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
     result.append(_Body("laminate", "((1 bind append) of shape) reshape ravel", Kind.LAMINATE))
     result.append(_Body("stitch", "(tally append ((times insert) of behead of shape)) reshape ravel", Kind.STITCH))
-    # The reverse recipe above depends on the earlier tally and behead bodies.
+    result.append(_IOTA)
+    # The signed first axis supplies the indices in reverse order.
     result.append(_LEADING_REVERSE)
     result.append(_FLIP_ALL)
     result.append(_JOIN_ROWS)

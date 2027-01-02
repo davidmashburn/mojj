@@ -12,11 +12,12 @@ from std.testing import assert_equal, assert_true
 
 import mojj as jj
 from mojj._numpy_verbs import NumpyVerb
+from mojj._recipes import _IOTA
 from mojj._syntax import Kind
 from mojj._verb_base import Verb
-from mojj.arrays import Curtail, Drop, Head, Tail, Laminate, ReverseRotate, Stitch, Transpose
+from mojj.arrays import Curtail, Drop, Head, Tail, Iota, Laminate, ReverseRotate, Stitch, Transpose
 from mojj.nouns import NounDType
-from mojj.strings import _Verb, _fits_reverse_indices, _fits_transpose_grid
+from mojj.strings import _Verb, _fits_iota_fold, _fits_reverse_indices, _fits_transpose_grid
 from mojj.verbs import Tally
 from test_reference_expr import same
 from test_composed_folds import compare_error
@@ -306,6 +307,46 @@ comptime LEADING = "shape reshape ((ravel of iota of ((negate of tally) append (
 
 
 comptime FOLD_AXES = "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel"
+
+
+def check_iota() raises:
+    comptime V = _Verb["iota", jj.Expr["iota"].ast.root, False, False]
+    comptime assert has_body["iota"]() and has_body["i."]()
+    assert_true(_fits_iota_fold([256, -16]))
+    for extent in [257, -257, 0, Int.MIN]:
+        assert_true(not _fits_iota_fold([extent]))
+    assert_true(not _fits_iota_fold([256, 17]))
+    assert_true(not _fits_iota_fold([Int.MAX, 0]))
+    # Every signed control vector of length 0...4 over -3...3. Include
+    # raw folds on bounded empty axes even when the name skips the grid.
+    var cases = 1
+    for rank in range(5):
+        for code in range(cases):
+            var rest = code
+            var dims = List[Int]()
+            for _ in range(rank):
+                dims.append(rest % 7 - 3)
+                rest //= 7
+            var y = jj.Noun(dims^)
+            var native = Iota.monad(y)
+            same_storage(jj.Expr["iota", optimize=False].monad(y), native)
+            same_storage(V._evaluate_body[_IOTA.phrase](y), native)
+        cases *= 7
+    for y in [
+        jj.Noun(True), jj.Noun(False), jj.Noun(-4), jj.Noun(256), jj.Noun(-257),
+        jj.Noun(List[Int]([256, -16])), jj.Noun(List[Int]([256, -17])),
+        jj.Noun(List[Float64]([-2.0000000000000004, 3.])), jj.Noun(List[Float64]()),
+        jj.Noun(List[Bool]([True, True])), jj.Noun(List[Bool]([True, False])),
+        jj.Noun(List[Int]([2, 3, -2, 3])).with_shape([2, 2]),
+        jj.Noun(List[Int]([0, Int.MAX, Int.MAX])), jj.Noun(List[Int]([Int.MAX, 2, 0])),
+        jj.Noun(List[Int](length=65, fill=-1)),
+    ]:
+        same_storage(jj.Expr["i.", optimize=False].monad(y), Iota.monad(y))
+    for y in [jj.Noun(2.5), jj.Noun(inf[DType.float64]()), jj.Noun(List[Float64]([0., 1.5]))]:
+        named_failure["iota", Iota](y, "iota requires an integer within Int64 range")
+    named_failure["iota", Iota](jj.Noun(List[Int]([0, Int.MIN])), "array extent exceeds Int64 range")
+    named_failure["iota", Iota](jj.Noun(List[Int]([Int.MAX, 2])), "shape atom count overflows Int")
+    named_failure["iota", Iota](jj.Noun(Int.MAX), "array storage byte count overflows Int")
 
 
 def check_axis_order(y: jj.Noun, bounded: Bool = True) raises:
@@ -682,6 +723,7 @@ def check_differences() raises:
 def main() raises:
     check_differences()
     check_reshape_storage()
+    check_iota()
     check_permutation_shapes()
     check_valid_inputs()
     check_malformed_inputs()

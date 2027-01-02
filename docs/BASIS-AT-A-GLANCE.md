@@ -58,9 +58,10 @@ Both use native reductions for empty arrays and selected axes.
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 84 definitions, 64 for one argument and 20 for two. Expand each
+contains 85 definitions, 65 for one argument and 20 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **20 operations, 4 modifier forms and 9 typed literals**.
+once for calls without a selected axis. The **32 leaves** comprise
+**19 operations, 4 modifier forms and 9 typed literals**.
 This count covers the written phrases. The evaluator still checks inputs,
 pairs broadcast atoms and handles cases such as integer overflow.
 
@@ -70,12 +71,12 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 84.
+evaluation. Those two spellings add nothing to the 85.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `minus`, `times`, `divide`, `less`, `min` with two arguments |
-| Array structure | `shape`, `ravel`, `iota` with one argument, and `reshape`, `append`, `take`, `gather` with two |
+| Array structure | `shape` and `ravel` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
 | NumPy reduction | `sum` |
 
@@ -87,6 +88,41 @@ lookup table for angles. For example, `1` and `1.0` count separately because the
 have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
 let us connect inputs and outputs freely with projections, composition,
 binding, argument reuse or exchange, and trains such as `sum divide tally`.
+
+## How do we count without a counting primitive?
+
+For an axis of length three we need three steps. Reshape zero to get
+three slots. The value in each slot is irrelevant. Each step appends
+one more than the last number we have.
+
+<pre data-mojj="mojj"><code><em>grow</em> <em>is</em> <strong>right</strong> <strong>append</strong> (<strong>increment</strong> <ins>of</ins> <strong>tail</strong> <ins>of</ins> <strong>right</strong>)
+<em>slots</em> <em>is</em> (<strong>reshape</strong> <ins>bind</ins> <em>0</em>) <ins>of</ins> <strong>numpy.absolute</strong>
+<em>digits</em> <em>is</em> <strong>numpy.absolute</strong> <ins>of</ins> <strong>behead</strong> <ins>of</ins> (<em>grow</em> <ins>insert</ins>) <ins>of</ins> (<em>slots</em> <strong>append</strong> (<strong>min</strong> <ins>bind</ins> <em>_1</em>))</code></pre>
+
+The starting number is the smaller of the signed extent and −1.
+Discard it after the fold, then take absolute values.
+
+| Extent | Seed | After all steps | Digits |
+| --- | ---: | --- | --- |
+| 3 | −1 | −1, 0, 1, 2 | 0, 1, 2 |
+| −3 | −3 | −3, −2, −1, 0 | 2, 1, 0 |
+| 0 | −1 | −1 | empty |
+
+For several axes, build the last axis first. If the trailing grid
+contains three positions, the next axis starts a new row every three
+positions. Multiply its digits by three and add the trailing offsets
+to each. For `2 _3`, the two rows are `2 1 0` and `5 4 3`.
+
+<pre data-mojj="mojj"><code><em>extendGrid</em> <em>is</em> <strong>ravel</strong> <ins>of</ins> (((<em>digits</em> <ins>of</ins> <strong>left</strong>) <strong>times</strong> (<strong>tally</strong> <ins>of</ins> <strong>right</strong>)) (<strong>plus</strong> <ins>table</ins>) <strong>right</strong>)
+<em>offsets</em> <em>is</em> (<em>extendGrid</em> <ins>insert</ins>) <ins>of</ins> (<strong>append</strong> <ins>bind</ins> <em>0</em>) <ins>of</ins> <strong>ravel</strong>
+<em>enumerateGrid</em> <em>is</em> (<strong>numpy.absolute</strong> <ins>of</ins> <strong>ravel</strong>) <strong>reshape</strong> <em>offsets</em></code></pre>
+
+The [runnable definition](../tests/trials/primitive-basis/iota-digits.mojj)
+starts with signed integer controls. [Lean](../tests/trials/lean-rewrite-checks/AxisDigits.lean)
+checks the digit rule for any width. Repeated append copies a growing list,
+so even in reference mode `iota` uses its native loop for widths above 256
+or more than 4,096 output atoms. Framed controls and zero widths also use
+the native path. A zero width can hide an enormous trailing grid.
 
 ## How do we transpose any number of axes?
 

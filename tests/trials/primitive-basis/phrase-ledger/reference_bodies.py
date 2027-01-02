@@ -200,6 +200,11 @@ def markdown(data):
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",
+        "For [`iota`](../../iota-digits.mojj), the name converts controls to signed Int64 "
+        "extents. The [digit fold](../../../lean-rewrite-checks/AxisDigits.lean) counts up "
+        "from the smaller of the extent and −1, then drops the seed and takes absolute values. "
+        "The evaluator keeps the native rank driver for framed controls. Zero widths, widths "
+        "above 256 and grids larger than 4,096 atoms use the native loop.", "",
         "For [`transpose`](../../transpose-fold.mojj), each axis prepends one dimension to "
         "the address grid. The table uses the dyadic form of `insert`. Identity permutations, "
         "empty arrays and oversized grids use native transpose. The [fold proof](../../../lean-rewrite-checks/TransposeFold.lean) "

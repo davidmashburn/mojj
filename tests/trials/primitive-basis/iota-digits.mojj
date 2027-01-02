@@ -1,0 +1,42 @@
+grow is right append (increment of tail of right)
+slots is (reshape bind 0) of numpy.absolute
+digits is numpy.absolute of behead of (grow insert) of (slots append (min bind _1))
+extendGrid is ravel of (((digits of left) times (tally of right)) (plus table) right)
+offsets is (extendGrid insert) of (append bind 0) of ravel
+enumerateGrid is (numpy.absolute of ravel) reshape offsets
+
+source is 4
+enumerateGrid source
+iota source
+
+source is _4
+enumerateGrid source
+iota source
+
+source is 0 plus 0
+enumerateGrid source
+iota source
+
+source is 2 _3 4
+enumerateGrid source
+iota source
+
+source is _2 _1 _3
+enumerateGrid source
+iota source
+
+source is 2 0 3
+enumerateGrid source
+iota source
+
+source is 0 2 _3
+enumerateGrid source
+iota source
+
+source is 0 reshape 2
+enumerateGrid source
+iota source
+
+source is 2 _1 1 _2
+enumerateGrid source
+iota source

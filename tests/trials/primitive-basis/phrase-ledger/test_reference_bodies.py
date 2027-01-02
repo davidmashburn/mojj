@@ -32,7 +32,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.add", "numpy.subtract", "numpy.divide",
             "numpy.square", "numpy.multiply", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
             "numpy.absolute", "numpy.ceil", "numpy.trunc",
-            "transpose", "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr", "numpy.diff",
+            "iota", "transpose", "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr", "numpy.diff",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "numpy.trapezoid", "scipy.integrate.trapezoid",
             "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.minimum", "numpy.maximum", "numpy.take",
@@ -73,8 +73,8 @@ class ReferenceBodies(unittest.TestCase):
                          area["terminal_leaves"])
         self.assertIn("NUMPY_SUM/M", area["terminal_leaves"])
         self.assertNotIn("NUMPY_TRAPEZOID/M", area["terminal_leaves"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 84)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 33)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 85)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 32)
 
     def test_whole_population_statistics_share_sum(self):
         mean = self.monads["numpy.mean"]
@@ -377,17 +377,27 @@ class ReferenceBodies(unittest.TestCase):
             self.assertEqual(self.monads[word]["reference_dependencies"], ["DROP/D"])
             self.assertNotIn("DROP/D", self.monads[word]["terminal_leaves"])
 
+    def test_signed_digits_need_no_index_generator(self):
+        row = self.monads["iota"]
+        self.assertEqual(row["reference_dependencies"], [
+            "DROP/M", "GREATER_EQUAL/M", "PLUS/D", "TAIL/M", "TALLY/M", "numpy_absolute/M",
+        ])
+        self.assertTrue({"FLOOR_MIN/D", "modifier/INSERT/M", "modifier/INSERT/D"}
+                        .issubset(row["terminal_leaves"]))
+        for name in ("IOTA/M", "REVERSE_ROTATE/M", "numpy_cumsum/M", "modifier/PREFIX/M"):
+            self.assertNotIn(name, row["terminal_leaves"])
+
     def test_reverse_uses_signed_iota_and_the_leading_dimension(self):
         reverse = self.by_word["reverse"]
-        self.assertEqual(reverse["reference_dependencies"], ["DROP/M", "MINUS/M", "TALLY/M"])
-        self.assertTrue({"MINUS/D", "IOTA/M", "GATHER/D"}.issubset(reverse["terminal_leaves"]))
+        self.assertEqual(reverse["reference_dependencies"], ["DROP/M", "IOTA/M", "MINUS/M", "TALLY/M"])
+        self.assertTrue({"MINUS/D", "modifier/INSERT/D", "GATHER/D"}.issubset(reverse["terminal_leaves"]))
         self.assertNotIn("REVERSE_ROTATE/M", reverse["terminal_leaves"])
 
     def test_transpose_builds_the_address_grid(self):
         transpose = self.monads["transpose"]
         numpy = self.monads["numpy.transpose"]
         self.assertEqual(numpy["reference_dependencies"], ["TRANSPOSE/M"])
-        self.assertEqual(transpose["reference_dependencies"], ["PLUS/D", "REVERSE_ROTATE/M"])
+        self.assertEqual(transpose["reference_dependencies"], ["IOTA/M", "PLUS/D", "REVERSE_ROTATE/M"])
         self.assertEqual(numpy["terminal_leaves"], transpose["terminal_leaves"])
         self.assertNotIn("TRANSPOSE/M", transpose["terminal_leaves"])
         self.assertEqual(set(transpose["terminal_leaves"]), set(self.monads["reverse"]["terminal_leaves"])
@@ -405,16 +415,20 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
-        self.assertEqual(reverse["modifier/INSERT/D"], {"TRANSPOSE/M", "NUMPY_TRANSPOSE/M"})
-        self.assertEqual(reverse["modifier/INSERT/M"], {
+        grids = {
+            "IOTA/M", "REVERSE_ROTATE/M", "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M",
             "TRANSPOSE/M", "NUMPY_TRANSPOSE/M",
+        }
+        self.assertNotIn("IOTA/M", reverse)
+        self.assertEqual(reverse["modifier/INSERT/D"], grids)
+        self.assertEqual(reverse["modifier/INSERT/M"], grids | {
             "STITCH/M", "numpy_all/M", "numpy_any/M", "numpy_count_nonzero/M",
             "numpy_nanmin/M", "numpy_nanmax/M", "NUMPY_MIN/M", "NUMPY_MAX/M",
             "numpy_minimum/D", "numpy_maximum/D", "numpy_ptp/M",
             "scipy_special_log_expit/M", "scipy_special_softplus/M",
         })
         self.assertEqual(reverse["TIMES/D"], {
-            "TRANSPOSE/M", "NUMPY_TRANSPOSE/M",
+            "IOTA/M", "TRANSPOSE/M", "NUMPY_TRANSPOSE/M",
             "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
             "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M", "NUMPY_DIFF/M",

@@ -30,7 +30,7 @@ from ._scalar_derivative import ScalarDerivative
 from .array_modifiers import Dot, Prefix, Rank, Suffix, rank_dyad
 from .arrays import (
     ShapeReshape, Iota, RavelAppend, Stitch, Laminate, Gather, Head, Tail,
-    Drop, Curtail, ReverseRotate, Transpose, _slice_counts,
+    Drop, Curtail, ReverseRotate, Transpose, _control, _slice_counts,
 )
 from .circle import Circle
 from .numpy_unary import UnaryRegistry
@@ -84,6 +84,22 @@ def _boolean_pair[Op: Verb](left: Bool, right: Bool) raises -> Bool:
 def _fits_reverse_indices(atoms: Int) -> Bool:
     # Signed iota builds Int indices even for one-byte Bool atoms.
     return atoms <= Int.MAX // size_of[Int]()
+
+
+def _fits_iota_fold(extents: List[Int]) -> Bool:
+    # Repeated append copies each partial digit vector. Bound this work
+    # and the Cartesian table in reference mode, even for skinny grids.
+    comptime MAX_WIDTH = 256
+    comptime MAX_CELLS = 4096
+    var cells = 1
+    for extent in extents:
+        # A zero can conceal a huge suffix. Check before abs(Int.MIN).
+        if extent == 0 or extent < -MAX_WIDTH or extent > MAX_WIDTH:
+            return False
+        cells *= abs(extent)
+        if cells > MAX_CELLS:
+            return False
+    return True
 
 
 def _fits_transpose_grid(atoms: Int) -> Bool:
@@ -528,6 +544,14 @@ struct _Verb[
                     # An empty frame can still have a huge cell prototype.
                     if y.length() < 2:
                         return y.copy()
+            elif n.kind == Kind.IOTA:
+                # Keep the public rank driver and tolerant control conversion.
+                if y.rank > VECTOR_RANK:
+                    return Self._generic_monad(y)
+                var extents = _control(y, "iota")
+                if not _fits_iota_fold(extents):
+                    return Self._generic_monad(y)
+                return Self._evaluate_body[entry.phrase](Noun(extents^))
             elif entry.ordinary:
                 comptime if n.kind == Kind.REVERSE_ROTATE:
                     if not _fits_reverse_indices(y.length()):

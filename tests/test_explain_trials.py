@@ -104,6 +104,13 @@ class TrialRecipes(unittest.TestCase):
         self.assertEqual(matches, [statement.source])
         return "\n".join(lines) + "\n"
 
+    def test_signed_digits_build_the_iota_grid(self):
+        body = self.helper_lines("iota-digits.mojj", "enumerateGrid", "iota")
+        for phrase in ("iota", "i. data", "reverse", "transpose"):
+            output = explain("--body", phrase)
+            self.assertIn(body, output)
+            self.assertIn("empty grids and large folds use native iota", output)
+
     def test_axis_fold_builds_the_monadic_transpose(self):
         body = self.helper_lines("transpose-fold.mojj", "swapAxes", "transpose")
         for phrase in ("transpose", "|: data", "numpy.transpose"):

@@ -6,7 +6,7 @@ from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
 from mojj._recipes import (
-    _ADD_AXIS, _WIDTHS, _BODIES, _BROADCAST_LEFT, _DROP_DIRECTION, _DROP_WIDTHS, _PAIR_MIN, _PANELS, _RECIPES,
+    _GROW, _SLOTS, _ADD_AXIS, _WIDTHS, _BODIES, _BROADCAST_LEFT, _DROP_DIRECTION, _DROP_WIDTHS, _PAIR_MIN, _PANELS, _RECIPES,
     _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction,
 )
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
@@ -274,6 +274,14 @@ def explain_body(syntax: Syntax):
                 print("  crossed is left (unequal bind numpy.signbit) shifted")
                 print("  retained is shifted times crossed")
                 print(prefix + "retained take right")
+            elif entry.word == "iota":
+                print("  grow is " + String(_GROW))
+                print("  slots is " + String(_SLOTS))
+                print("  digits is numpy.absolute of behead of (grow insert) of (slots append (min bind _1))")
+                print("  extendGrid is ravel of (((digits of left) times (tally of right)) (plus table) right)")
+                print("  offsets is (extendGrid insert) of (append bind 0) of ravel")
+                print(prefix + "(numpy.absolute of ravel) reshape offsets")
+                print("  Use signed Int64 extents. Framed controls, empty grids and large folds use native iota.")
             elif entry.word == "transpose":
                 print("  addAxis is " + String(_ADD_AXIS))
                 print("  widths is " + String(_WIDTHS))
