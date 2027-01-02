@@ -216,11 +216,9 @@ inputs using NumPy's trailing-axis broadcasting. A second `copysign`
 restores the original sign of each left value. Swap the inputs for the
 right values, then [reduce each two-item list](../tests/trials/primitive-basis/pair-min.mojj).
 
-```mojj
-broadcastLeft is numpy.copysign numpy.copysign left
-pairMin is (numpy.min of append) rank 0
-minimumByPairs is broadcastLeft pairMin (broadcastLeft reflex)
-```
+<pre data-mojj="mojj"><code><em>broadcastLeft</em> <em>is</em> <strong>numpy.copysign</strong> <strong>numpy.copysign</strong> <strong>left</strong>
+<em>pairMin</em> <em>is</em> (<strong>numpy.min</strong> <ins>of</ins> <strong>append</strong>) <ins>rank</ins> <em>0</em>
+<em>minimumByPairs</em> <em>is</em> <em>broadcastLeft</em> <em>pairMin</em> (<em>broadcastLeft</em> <ins>reflex</ins>)</code></pre>
 
 The [proof](../tests/trials/lean-rewrite-checks/PairMinimum.lean) covers
 the result bits once the operands are aligned. A pair reduction can stop
@@ -236,11 +234,9 @@ checks result bits and exception flags separately.
 We can take [the minimum of an entire array](../tests/trials/primitive-basis/signed-minimum.mojj)
 using only the two-argument `min`, `numpy.copysign`, `insert`, `ravel` and `1.0`.
 
-```mojj
-least is min insert
-signs is 1.0 bind numpy.copysign
-leastSigned is (least numpy.copysign (least of signs)) of ravel
-```
+<pre data-mojj="mojj"><code><em>least</em> <em>is</em> <strong>min</strong> <ins>insert</ins>
+<em>signs</em> <em>is</em> <em>1.0</em> <ins>bind</ins> <strong>numpy.copysign</strong>
+<em>leastSigned</em> <em>is</em> (<em>least</em> <strong>numpy.copysign</strong> (<em>least</em> <ins>of</ins> <em>signs</em>)) <ins>of</ins> <strong>ravel</strong></code></pre>
 
 Ordinary `min` compares strictly, so adjacent floats stay distinct. On
 equal zeros the right one wins. The sign fold supplies the missing rule.
@@ -258,11 +254,9 @@ compares bits and exception flags, including the first-NaN policy.
 A value is finite when it is neither infinite nor NaN. Write that test once
 and use it inside a larger expression.
 
-```mojj
-finite is numpy.isinf nor numpy.isnan
-allFinite is numpy.all of finite
-allFinite 1.0 2.0 3.0
-```
+<pre data-mojj="mojj"><code><em>finite</em> <em>is</em> <strong>numpy.isinf</strong> <strong>nor</strong> <strong>numpy.isnan</strong>
+<em>allFinite</em> <em>is</em> <strong>numpy.all</strong> <ins>of</ins> <em>finite</em>
+<em>allFinite</em> <em>1.0</em> <em>2.0</em> <em>3.0</em></code></pre>
 
 ### Named reference bodies
 
@@ -280,18 +274,18 @@ Two words, `stitch` and `laminate`, have definitions for both argument counts.
 
 | Word | Reference phrase |
 | --- | --- |
-| `behead` | `1 bind drop` |
-| `curtail` | `_1 bind drop` |
-| `head` | `(0 bind gather) of (1 bind take)` |
-| `tail` | `(0 bind gather) of (_1 bind take)` |
-| `tally` | `head of (append bind 1) of shape` |
-| `laminate` | `((1 bind append) of shape) reshape ravel` |
-| `stitch` | `(tally append ((times insert) of behead of shape)) reshape ravel` |
-| `reverse` | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/README.md#reverse-leading-items-at-any-rank) |
-| `numpy.transpose` | `transpose` |
-| `numpy.flip` without an axis | `shape reshape (reverse of ravel)` |
-| `numpy.flipud` | `reverse` |
-| `numpy.fliplr` | `reverse rank _1` |
+| <code data-mojj><strong>behead</strong></code> | `1 bind drop` |
+| <code data-mojj><strong>curtail</strong></code> | `_1 bind drop` |
+| <code data-mojj><strong>head</strong></code> | `(0 bind gather) of (1 bind take)` |
+| <code data-mojj><strong>tail</strong></code> | `(0 bind gather) of (_1 bind take)` |
+| <code data-mojj><strong>tally</strong></code> | `head of (append bind 1) of shape` |
+| <code data-mojj><strong>laminate</strong></code> | `((1 bind append) of shape) reshape ravel` |
+| <code data-mojj><strong>stitch</strong></code> | `(tally append ((times insert) of behead of shape)) reshape ravel` |
+| <code data-mojj><strong>reverse</strong></code> | [`shape reshape (backwardSites gather ravel)`](../tests/trials/primitive-basis/README.md#reverse-leading-items-at-any-rank) |
+| <code data-mojj><strong>numpy.transpose</strong></code> | `transpose` |
+| <code data-mojj><strong>numpy.flip</strong></code> without an axis | `shape reshape (reverse of ravel)` |
+| <code data-mojj><strong>numpy.flipud</strong></code> | `reverse` |
+| <code data-mojj><strong>numpy.fliplr</strong></code> | `reverse rank _1` |
 
 To flip every axis, reverse the atoms in row-major order and restore
 the shape. [Lean checks the index identity](../tests/trials/lean-rewrite-checks/FlipAll.lean)
@@ -357,13 +351,13 @@ holds the second argument fixed. Binding on the left fixes the first.
 
 | Word | Reference phrase | With two arguments the glyph means |
 | --- | --- | --- |
-| `square` | `times reflex` | `nand` |
-| `double` | `plus reflex` | `nor` |
-| `increment` | `plus bind 1` | `greater_equal` |
-| `decrement` | `minus bind 1` | `less_equal` |
-| `halve` | `divide bind (1 plus 1)` | `match` |
-| `divide` | `1 bind divide` | division |
-| `negate` | `0 bind minus` for Bool and Int64, `changeSign` below for Float64 | subtraction |
+| <code data-mojj><strong>square</strong></code> | `times reflex` | `nand` |
+| <code data-mojj><strong>double</strong></code> | `plus reflex` | `nor` |
+| <code data-mojj><strong>increment</strong></code> | `plus bind 1` | `greater_equal` |
+| <code data-mojj><strong>decrement</strong></code> | `minus bind 1` | `less_equal` |
+| <code data-mojj><strong>halve</strong></code> | `divide bind (1 plus 1)` | `match` |
+| <code data-mojj><strong>divide</strong></code> | `1 bind divide` | division |
+| <code data-mojj><strong>negate</strong></code> | `0 bind minus` for Bool and Int64, `changeSign` below for Float64 | subtraction |
 
 The denominator of `halve` is a closed expression. Its two ones are
 the same bit used by `increment`, and adding them yields the integer two.
@@ -375,11 +369,9 @@ Why does negating a float take more work? Subtracting positive zero
 from zero can give positive zero. We need negative zero. And arithmetic
 on a signaling NaN can change its bits.
 
-```mojj
-signedUnit is 1.0 bind numpy.copysign
-oppositeUnit is (0 bind minus) of signedUnit
-changeSign is right numpy.copysign oppositeUnit
-```
+<pre data-mojj="mojj"><code><em>signedUnit</em> <em>is</em> <em>1.0</em> <ins>bind</ins> <strong>numpy.copysign</strong>
+<em>oppositeUnit</em> <em>is</em> (<em>0</em> <ins>bind</ins> <strong>minus</strong>) <ins>of</ins> <em>signedUnit</em>
+<em>changeSign</em> <em>is</em> <strong>right</strong> <strong>numpy.copysign</strong> <em>oppositeUnit</em></code></pre>
 
 Copy the input's sign onto one. Subtract that unit from zero, then
 copy the opposite sign back onto the input. Only one and minus one
@@ -398,13 +390,11 @@ sign from multiplication. With one argument, `*` means `sign`. With two it
 multiplies. The word `times` always multiplies, supplying one on the left
 when given just one argument.
 
-```mojj
-nonzero is unequal bind 0
-negative is less bind 0
-signed is nonzero minus (double of negative)
-floatSign is (plus bind 0.0) of signed
-multiplied is 1 bind times
-```
+<pre data-mojj="mojj"><code><em>nonzero</em> <em>is</em> <strong>unequal</strong> <ins>bind</ins> <em>0</em>
+<em>negative</em> <em>is</em> <strong>less</strong> <ins>bind</ins> <em>0</em>
+<em>signed</em> <em>is</em> <em>nonzero</em> <strong>minus</strong> (<strong>double</strong> <ins>of</ins> <em>negative</em>)
+<em>floatSign</em> <em>is</em> (<strong>plus</strong> <ins>bind</ins> <em>0.0</em>) <ins>of</ins> <em>signed</em>
+<em>multiplied</em> <em>is</em> <em>1</em> <ins>bind</ins> <strong>times</strong></code></pre>
 
 For a negative number, subtracting two turns one into minus one.
 Both zeros give zero. A NaN is unequal to zero and never less than zero,
@@ -429,11 +419,11 @@ The name checks its input first, then selects one phrase for the whole array.
 
 | Word | Float64 | Int64 | Bool |
 | --- | --- | --- | --- |
-| `numpy.negative` | `negate` | `numpy.multiply bind _1` | rejected |
-| `numpy.signbit` | `(less bind 0.0) of (1.0 bind numpy.copysign)` | `less bind 0` | `less bind 0` |
-| `numpy.absolute` | `numpy.copysign bind 1.0` | `wrappedMagnitude` | `right` |
-| `numpy.ceil` | `negate of numpy.floor of negate` | `right` | `right` |
-| `numpy.trunc` | `(numpy.floor of numpy.absolute) numpy.copysign right` | `right` | `right` |
+| <code data-mojj><strong>numpy.negative</strong></code> | `negate` | `numpy.multiply bind _1` | rejected |
+| <code data-mojj><strong>numpy.signbit</strong></code> | `(less bind 0.0) of (1.0 bind numpy.copysign)` | `less bind 0` | `less bind 0` |
+| <code data-mojj><strong>numpy.absolute</strong></code> | `numpy.copysign bind 1.0` | `wrappedMagnitude` | `right` |
+| <code data-mojj><strong>numpy.ceil</strong></code> | `negate of numpy.floor of negate` | `right` | `right` |
+| <code data-mojj><strong>numpy.trunc</strong></code> | `(numpy.floor of numpy.absolute) numpy.copysign right` | `right` | `right` |
 
 Why two ways to negate? The smallest Int64 has no positive counterpart.
 Ordinary `negate` reports overflow there, while NumPy multiplication
@@ -449,9 +439,7 @@ For an integer, multiply by its own sign. [Multiplication wraps](../tests/trials
 so the smallest Int64 stays unchanged. A Boolean is already its own
 magnitude. Returning it directly preserves its type.
 
-```mojj
-wrappedMagnitude is right numpy.multiply sign
-```
+<pre data-mojj="mojj"><code><em>wrappedMagnitude</em> <em>is</em> <strong>right</strong> <strong>numpy.multiply</strong> <strong>sign</strong></code></pre>
 
 For floats, copy the positive sign of one to get the magnitude.
 [Rounding toward zero](../tests/trials/primitive-basis/rounding.mojj)
@@ -474,10 +462,8 @@ Four more [runnable definitions](../tests/trials/primitive-basis/selection.mojj)
 cover sign, angle, imaginary part and softplus. On integers, `numpy.sign`
 is ordinary `sign`. On floats, keep the original atom for zeros and NaNs.
 
-```mojj
-keepOriginal is numpy.isnan or numpy.logical_not
-selectSign is (keepOriginal gather (sign append right)) rank 0
-```
+<pre data-mojj="mojj"><code><em>keepOriginal</em> <em>is</em> <strong>numpy.isnan</strong> <strong>or</strong> <strong>numpy.logical_not</strong>
+<em>selectSign</em> <em>is</em> (<em>keepOriginal</em> <strong>gather</strong> (<strong>sign</strong> <strong>append</strong> <strong>right</strong>)) <ins>rank</ins> <em>0</em></code></pre>
 
 This [selection](../tests/trials/lean-rewrite-checks/ReuseSign.lean)
 preserves negative zero and NaN payloads. For [angle](../tests/trials/lean-rewrite-checks/Selection.lean),
@@ -532,11 +518,9 @@ covers shape and atom order for agreeing frames.
 needs two questions. Does either argument come before the other? Can
 both be ordered at all?
 
-```mojj
-ordered is (less bind _) or (0 bind less)
-bothOrdered is and bind ordered
-sameByOrder is (less nor greater) and bothOrdered
-```
+<pre data-mojj="mojj"><code><em>ordered</em> <em>is</em> (<strong>less</strong> <ins>bind</ins> <em>_</em>) <strong>or</strong> (<em>0</em> <ins>bind</ins> <strong>less</strong>)
+<em>bothOrdered</em> <em>is</em> <strong>and</strong> <ins>bind</ins> <em>ordered</em>
+<em>sameByOrder</em> <em>is</em> (<strong>less</strong> <strong>nor</strong> <strong>greater</strong>) <strong>and</strong> <em>bothOrdered</em></code></pre>
 
 Only positive infinity needs the second test. All other numbers,
 including negative infinity, are below positive infinity. A NaN passes
@@ -565,12 +549,10 @@ check the bits before doing arithmetic that could raise a floating-point flag.
 Compare directly with each infinity. A value is infinite if either
 comparison holds, and finite if it is neither infinite nor NaN.
 
-```mojj
-positiveInfinity is equal bind _
-negativeInfinity is equal bind (negate _)
-infinite is positiveInfinity or negativeInfinity
-finite is infinite nor numpy.isnan
-```
+<pre data-mojj="mojj"><code><em>positiveInfinity</em> <em>is</em> <strong>equal</strong> <ins>bind</ins> <em>_</em>
+<em>negativeInfinity</em> <em>is</em> <strong>equal</strong> <ins>bind</ins> (<strong>negate</strong> <em>_</em>)
+<em>infinite</em> <em>is</em> <em>positiveInfinity</em> <strong>or</strong> <em>negativeInfinity</em>
+<em>finite</em> <em>is</em> <em>infinite</em> <strong>nor</strong> <strong>numpy.isnan</strong></code></pre>
 
 Infinities bypass the tolerance test, so the largest finite number
 still compares unequal to `_`. [Lean checks all four results](../tests/trials/lean-rewrite-checks/InfinityLaw.lean)
@@ -665,11 +647,9 @@ arrays with an explicit axis to retain its size checks.
 You can write out either side of the test. Each of these phrases
 selects the same implementation on valid inputs.
 
-```mojj
-numpy.isinf nor numpy.isnan
-(numpy.isposinf or (equal bind __)) nor numpy.isnan
-((equal bind _) or (equal bind (negate _))) nor (unequal reflex)
-```
+<pre data-mojj="mojj"><code><strong>numpy.isinf</strong> <strong>nor</strong> <strong>numpy.isnan</strong>
+(<strong>numpy.isposinf</strong> <strong>or</strong> (<strong>equal</strong> <ins>bind</ins> <em>__</em>)) <strong>nor</strong> <strong>numpy.isnan</strong>
+((<strong>equal</strong> <ins>bind</ins> <em>_</em>) <strong>or</strong> (<strong>equal</strong> <ins>bind</ins> (<strong>negate</strong> <em>_</em>))) <strong>nor</strong> (<strong>unequal</strong> <ins>reflex</ins>)</code></pre>
 
 The matcher follows the two gates in the definition. At each arm it
 accepts the exact name or its comparison-based definition. Reversing the
@@ -851,12 +831,10 @@ checks the count and table limits even when the source has no columns.
 The maximum recipe negates both arguments, picks the minimum and
 negates the result. Giving the two projections names makes their roles clear.
 
-```mojj
-negativeLeft is numpy.negative of left
-negativeRight is numpy.negative of right
-larger is numpy.negative of (negativeLeft numpy.minimum negativeRight)
-1.0 4.0 larger 2.0
-```
+<pre data-mojj="mojj"><code><em>negativeLeft</em> <em>is</em> <strong>numpy.negative</strong> <ins>of</ins> <strong>left</strong>
+<em>negativeRight</em> <em>is</em> <strong>numpy.negative</strong> <ins>of</ins> <strong>right</strong>
+<em>larger</em> <em>is</em> <strong>numpy.negative</strong> <ins>of</ins> (<em>negativeLeft</em> <strong>numpy.minimum</strong> <em>negativeRight</em>)
+<em>1.0</em> <em>4.0</em> <em>larger</em> <em>2.0</em></code></pre>
 
 The answer is `2.0 4.0`. With two Float64 nouns and compatible trailing
 dimensions, the compiler can call `numpy.maximum` for the entire phrase.
@@ -869,10 +847,8 @@ also exercises the two argument orders and empty results.
 The two-argument [insertion phrase](../tests/trials/primitive-basis/insertion.md)
 counts how many rows precede each key. Read it from the right.
 
-```mojj
-insertion is (plus insert) of (plus bind 0) of (less insert)
-2 2 7 insertion 1 2 3 9
-```
+<pre data-mojj="mojj"><code><em>insertion</em> <em>is</em> (<strong>plus</strong> <ins>insert</ins>) <ins>of</ins> (<strong>plus</strong> <ins>bind</ins> <em>0</em>) <ins>of</ins> (<strong>less</strong> <ins>insert</ins>)
+<em>2</em> <em>2</em> <em>7</em> <em>insertion</em> <em>1</em> <em>2</em> <em>3</em> <em>9</em></code></pre>
 
 Compare every row with every key, add zero to turn the Booleans into
 integers, then sum each column. The answer is `0 0 2 3`. On an ascending
@@ -921,12 +897,10 @@ also cover empty axes, malformed inputs and Bool rejection at negation.
 For [whole-array `numpy.nanmin`](../tests/trials/primitive-basis/skip-minimum.mojj),
 we can use ordinary minimum twice.
 
-```mojj
-replaceNaN is (numpy.isnan gather (append bind _)) rank 0
-leastNumber is numpy.min of replaceNaN
-onlyNaNs is numpy.all of numpy.isnan
-skipMinimum is (onlyNaNs gather (leastNumber append numpy.min)) of ravel
-```
+<pre data-mojj="mojj"><code><em>replaceNaN</em> <em>is</em> (<strong>numpy.isnan</strong> <strong>gather</strong> (<strong>append</strong> <ins>bind</ins> <em>_</em>)) <ins>rank</ins> <em>0</em>
+<em>leastNumber</em> <em>is</em> <strong>numpy.min</strong> <ins>of</ins> <em>replaceNaN</em>
+<em>onlyNaNs</em> <em>is</em> <strong>numpy.all</strong> <ins>of</ins> <strong>numpy.isnan</strong>
+<em>skipMinimum</em> <em>is</em> (<em>onlyNaNs</em> <strong>gather</strong> (<em>leastNumber</em> <strong>append</strong> <strong>numpy.min</strong>)) <ins>of</ins> <strong>ravel</strong></code></pre>
 
 Flatten first so the predicates see a vector even when the source has
 more than 64 dimensions. At rank zero, append positive infinity (`_`) to each atom. The NaN bit

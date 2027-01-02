@@ -3,10 +3,8 @@
 Start with a question about a list of numbers. What is their mean?
 Here are the definitions as you would read them for one input.
 
-```mojj
-sum is plus insert
-mean is sum divide #
-```
+<pre data-mojj="mojj"><code><strong>sum</strong> <em>is</em> <strong>plus</strong> <ins>insert</ins>
+<strong>mean</strong> <em>is</em> <strong>sum</strong> <strong>divide</strong> <strong>#</strong></code></pre>
 
 Read the second line as “sum divided by tally.” With one input, `#`
 means `tally`. With two it [has a different job](CLI.md#read-a-named-verb).
@@ -16,10 +14,8 @@ There are no variables to thread through the two calculations.
 
 ## Where does the count come from?
 
-```mojj
-head is (0 bind gather) of (1 bind take)
-tally is head of (append bind 1) of shape
-```
+<pre data-mojj="mojj"><code><strong>head</strong> <em>is</em> (<em>0</em> <ins>bind</ins> <strong>gather</strong>) <ins>of</ins> (<em>1</em> <ins>bind</ins> <strong>take</strong>)
+<strong>tally</strong> <em>is</em> <strong>head</strong> <ins>of</ins> (<strong>append</strong> <ins>bind</ins> <em>1</em>) <ins>of</ins> <strong>shape</strong></code></pre>
 
 Read `of` from right to left. `bind` fixes one argument on the side
 where you see it. So `tally` gets the shape, appends a one, then reads
@@ -44,13 +40,11 @@ answer per column. Ravel first and the tally counts every atom. The
 [whole-array definitions](../tests/trials/primitive-basis/centered.md)
 use that count and the pairwise grouping of `numpy.sum`.
 
-```mojj
-atomCount is tally of ravel
-wholeMean is numpy.sum divide atomCount
-deviations is right minus wholeMean
-populationVariance is wholeMean of square of deviations
-populationStd is numpy.sqrt of populationVariance
-```
+<pre data-mojj="mojj"><code><em>atomCount</em> <em>is</em> <strong>tally</strong> <ins>of</ins> <strong>ravel</strong>
+<em>wholeMean</em> <em>is</em> <strong>numpy.sum</strong> <strong>divide</strong> <em>atomCount</em>
+<em>deviations</em> <em>is</em> <strong>right</strong> <strong>minus</strong> <em>wholeMean</em>
+<em>populationVariance</em> <em>is</em> <em>wholeMean</em> <ins>of</ins> <strong>square</strong> <ins>of</ins> <em>deviations</em>
+<em>populationStd</em> <em>is</em> <strong>numpy.sqrt</strong> <ins>of</ins> <em>populationVariance</em></code></pre>
 
 For the rows `1.0 2.0 3.0` and `3.0 4.0 5.0`, the six numbers sum to
 18. Their mean is 3. The deviations are `_2 _1 0` and `0 1 2`, so their
@@ -95,11 +89,9 @@ binding, argument reuse or exchange, and trains such as `sum divide tally`.
 
 ## How can subtraction give us addition?
 
-```mojj
-reflect is _1 bind minus
-addInts is reflect of ((reflect of left) minus right)
-addFloats is left minus (negate of right)
-```
+<pre data-mojj="mojj"><code><em>reflect</em> <em>is</em> <em>_1</em> <ins>bind</ins> <strong>minus</strong>
+<em>addInts</em> <em>is</em> <em>reflect</em> <ins>of</ins> ((<em>reflect</em> <ins>of</ins> <strong>left</strong>) <strong>minus</strong> <strong>right</strong>)
+<em>addFloats</em> <em>is</em> <strong>left</strong> <strong>minus</strong> (<strong>negate</strong> <ins>of</ins> <strong>right</strong>)</code></pre>
 
 To add 7 and 4, reflect 7 to get −8, subtract 4 to get −12, then
 reflect again to get 11. Why reflect around the gap between −1 and 0?
@@ -123,11 +115,9 @@ Trapezoidal integration builds on that average. At unit spacing, each
 interval contributes the average of its two samples. Apply the same
 [three steps](../tests/trials/primitive-basis/sampled.md) to each row.
 
-```mojj
-panels is halve of (behead plus curtail)
-totalArea is numpy.sum of panels
-rowArea is totalArea rank 1
-```
+<pre data-mojj="mojj"><code><em>panels</em> <em>is</em> <strong>halve</strong> <ins>of</ins> (<strong>behead</strong> <strong>plus</strong> <strong>curtail</strong>)
+<em>totalArea</em> <em>is</em> <strong>numpy.sum</strong> <ins>of</ins> <em>panels</em>
+<em>rowArea</em> <em>is</em> <em>totalArea</em> <ins>rank</ins> <em>1</em></code></pre>
 
 The choice of `numpy.sum` fixes how panel areas are grouped. A different
 grouping can change the answer when large terms cancel.
@@ -142,10 +132,8 @@ Use both ends to find [adjacent differences](../tests/trials/primitive-basis/sca
 For `1 4 9`, `behead` gives `4 9` and `curtail` gives `1 4`.
 Subtract the two lists to get `3 5`.
 
-```mojj
-differences is (behead minus curtail) rank 1
-changes is (behead unequal curtail) rank 1
-```
+<pre data-mojj="mojj"><code><em>differences</em> <em>is</em> (<strong>behead</strong> <strong>minus</strong> <strong>curtail</strong>) <ins>rank</ins> <em>1</em>
+<em>changes</em> <em>is</em> (<strong>behead</strong> <strong>unequal</strong> <strong>curtail</strong>) <ins>rank</ins> <em>1</em></code></pre>
 
 `rank 1` repeats the calculation for each row. By default, `numpy.diff`
 uses the second phrase on Boolean inputs. For integers it wraps on
@@ -160,11 +148,9 @@ What if the smallest value occurs twice, once as `-0.0` and once as
 `+0.0`? Ordinary `min` takes the right value on a tie. To make negative
 zero win in either order, [take two minima](../tests/trials/primitive-basis/signed-minimum.mojj).
 
-```mojj
-least is min insert
-signs is 1.0 bind numpy.copysign
-leastSigned is (least numpy.copysign (least of signs)) of ravel
-```
+<pre data-mojj="mojj"><code><em>least</em> <em>is</em> <strong>min</strong> <ins>insert</ins>
+<em>signs</em> <em>is</em> <em>1.0</em> <ins>bind</ins> <strong>numpy.copysign</strong>
+<em>leastSigned</em> <em>is</em> (<em>least</em> <strong>numpy.copysign</strong> (<em>least</em> <ins>of</ins> <em>signs</em>)) <ins>of</ins> <strong>ravel</strong></code></pre>
 
 The first fold finds the smallest value. The other replaces each value
 with `-1.0` or `+1.0` and finds the smallest sign. If any sign was
@@ -190,12 +176,10 @@ On bits, only zero is less than one. So `less bind 1` flips a bit.
 Now compare the flipped left bit with the right bit. The only way
 the comparison succeeds is if both original bits were one.
 
-```mojj
-and is ((less bind 1) of left) less right
-nand is (less bind 1) of and
-or is nand bind (less bind 1)
-nor is (less bind 1) of or
-```
+<pre data-mojj="mojj"><code><strong>and</strong> <em>is</em> ((<strong>less</strong> <ins>bind</ins> <em>1</em>) <ins>of</ins> <strong>left</strong>) <strong>less</strong> <strong>right</strong>
+<strong>nand</strong> <em>is</em> (<strong>less</strong> <ins>bind</ins> <em>1</em>) <ins>of</ins> <strong>and</strong>
+<strong>or</strong> <em>is</em> <strong>nand</strong> <ins>bind</ins> (<strong>less</strong> <ins>bind</ins> <em>1</em>)
+<strong>nor</strong> <em>is</em> (<strong>less</strong> <ins>bind</ins> <em>1</em>) <ins>of</ins> <strong>or</strong></code></pre>
 
 The named gates check that the participating inputs are bits. For
 ordinary numbers, `less reflex` swaps the two inputs to get `greater`.
@@ -203,11 +187,9 @@ To test equality, first ask whether neither input is smaller. That
 alone would also accept NaN, so [the equality definition](../src/mojj/_recipes.mojo)
 checks that both inputs are ordered.
 
-```mojj
-ordered is (less bind _) or (0 bind less)
-bothOrdered is and bind ordered
-sameByOrder is (less nor greater) and bothOrdered
-```
+<pre data-mojj="mojj"><code><em>ordered</em> <em>is</em> (<strong>less</strong> <ins>bind</ins> <em>_</em>) <strong>or</strong> (<em>0</em> <ins>bind</ins> <strong>less</strong>)
+<em>bothOrdered</em> <em>is</em> <strong>and</strong> <ins>bind</ins> <em>ordered</em>
+<em>sameByOrder</em> <em>is</em> (<strong>less</strong> <strong>nor</strong> <strong>greater</strong>) <strong>and</strong> <em>bothOrdered</em></code></pre>
 
 The underscore means positive infinity. Every number except positive
 infinity is below it, and positive infinity is above zero. NaN fails
@@ -216,12 +198,12 @@ one. That leaves just one infinity in the basis.
 
 | Word | Definition | Reading |
 | --- | --- | --- |
-| `unequal` | `(less bind 1) of equal` | Flip the equality bit. |
-| `numpy.isnan` | `unequal reflex` | Is the value unequal to itself? |
-| `numpy.isposinf` | `equal bind _` | Is the value positive infinity? |
-| `numpy.isneginf` | `equal bind (negate _)` | Is it negative infinity? |
-| `numpy.isinf` | `numpy.isposinf or numpy.isneginf` | Does it equal either infinity? |
-| `numpy.isfinite` | `numpy.isinf nor numpy.isnan` | Is it neither infinite nor NaN? |
+| <code data-mojj><strong>unequal</strong></code> | `(less bind 1) of equal` | Flip the equality bit. |
+| <code data-mojj><strong>numpy.isnan</strong></code> | `unequal reflex` | Is the value unequal to itself? |
+| <code data-mojj><strong>numpy.isposinf</strong></code> | `equal bind _` | Is the value positive infinity? |
+| <code data-mojj><strong>numpy.isneginf</strong></code> | `equal bind (negate _)` | Is it negative infinity? |
+| <code data-mojj><strong>numpy.isinf</strong></code> | `numpy.isposinf or numpy.isneginf` | Does it equal either infinity? |
+| <code data-mojj><strong>numpy.isfinite</strong></code> | `numpy.isinf nor numpy.isnan` | Is it neither infinite nor NaN? |
 
 With a single input, `reflex` feeds it to both sides. That's also how
 `plus reflex` doubles a number and `times reflex` squares it. Longer
@@ -252,9 +234,7 @@ apply `numpy.all`, then negate the result.
 To count nonzero entries, sum those same bits. A one-item sum leaves
 its bit unchanged, so adding zero converts the result to an integer.
 
-```mojj
-countNonzero is (plus bind 0) of sum of (unequal bind 0) of ravel
-```
+<pre data-mojj="mojj"><code><em>countNonzero</em> <em>is</em> (<strong>plus</strong> <ins>bind</ins> <em>0</em>) <ins>of</ins> <strong>sum</strong> <ins>of</ins> (<strong>unequal</strong> <ins>bind</ins> <em>0</em>) <ins>of</ins> <strong>ravel</strong></code></pre>
 
 With a selected axis, `numpy.all` and `numpy.count_nonzero` use native
 reductions so the other dimensions survive.
@@ -266,12 +246,10 @@ uses an exponential whose input is always zero or negative. That keeps
 the exponential from overflowing. Subtract the same correction on both
 sides of zero.
 
-```mojj
-negativePart is numpy.minimum bind (negate 0.0)
-correction is numpy.log1p of numpy.exp of numpy.negative of numpy.absolute
-logSigmoid is negativePart minus correction
-softplus is numpy.negative of logSigmoid of numpy.negative
-```
+<pre data-mojj="mojj"><code><em>negativePart</em> <em>is</em> <strong>numpy.minimum</strong> <ins>bind</ins> (<strong>negate</strong> <em>0.0</em>)
+<em>correction</em> <em>is</em> <strong>numpy.log1p</strong> <ins>of</ins> <strong>numpy.exp</strong> <ins>of</ins> <strong>numpy.negative</strong> <ins>of</ins> <strong>numpy.absolute</strong>
+<em>logSigmoid</em> <em>is</em> <em>negativePart</em> <strong>minus</strong> <em>correction</em>
+<em>softplus</em> <em>is</em> <strong>numpy.negative</strong> <ins>of</ins> <em>logSigmoid</em> <ins>of</ins> <strong>numpy.negative</strong></code></pre>
 
 At `1000.0` the correction rounds to zero. Starting from negative zero
 keeps the log sigmoid negative even there. For NaNs, the named log
