@@ -77,6 +77,13 @@ def _add_float[Body: Verb](left: Float64, right: Float64) raises -> Float64:
     return Body.dyad(x, y).as_float()
 
 
+@no_inline
+def _native_vector_sum(y: Noun) raises -> Noun:
+    # Keep a single addition loop. A compiler can swap the operands of
+    # floating addition, changing which of two NaN payloads survives.
+    return Insert[Plus].monad(y)
+
+
 def _boolean_pair[Op: Verb](left: Bool, right: Bool) raises -> Bool:
     return Op.dyad(Noun(left), Noun(right)).as_bool()
 
@@ -595,6 +602,16 @@ struct _Verb[
                     else:
                         result.bool_value = y.bool_value
             return result^
+        elif _is_sum(ast, Self.node):
+            if y.is_vector() and y.is_float64():
+                comptime if Self.optimize:
+                    return _native_vector_sum(y)
+                else:
+                    # Native addition inside each reference pair alone
+                    # cannot guarantee the loop's NaN operand order.
+                    if _has_nan(y):
+                        return _native_vector_sum(y)
+            return Self._generic_monad(y)
         elif not Self.optimize:
             return Self._generic_monad(y)
         elif Self.recipe >= 0:

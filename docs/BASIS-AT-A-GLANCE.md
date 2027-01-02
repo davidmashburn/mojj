@@ -177,6 +177,11 @@ Nonfinite pairs use native addition to preserve NaN bits and exception
 flags. The [trial](../tests/trials/primitive-basis/checked-addition.mojj)
 compares the two formulas with `plus`, which uses native addition by default.
 
+For a Float64 vector containing a NaN, both evaluators run the same
+native right fold for `sum`. When two NaNs meet, swapping the operands
+can change which payload survives. Even with the same scalar addition,
+the compiler can choose different operand orders in two separate loops.
+
 ## What else can we build?
 
 A fixed argument can itself be a calculation. For example,

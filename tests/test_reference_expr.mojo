@@ -128,6 +128,24 @@ def check_inputs() raises:
          jj.Expr["sum of (times reflex)", False].dyad(left, right))
 
 
+def check_nan_sums() raises:
+    # Two distinct payloads expose an operand swap in the unboxed loop.
+    for a in [UInt64(0x7ff8000000000011), UInt64(0xfff0000000000022)]:
+        for b in [UInt64(0xfff8000000000042), UInt64(0x7ff0000000000033)]:
+            var left = bitcast[DType.float64](a)
+            var right = bitcast[DType.float64](b)
+            for y in [
+                jj.Noun(List[Float64]([left, right])),
+                jj.Noun(List[Float64]([right, left, 1.])),
+                jj.Noun(List[Float64]([left, inf[DType.float64](), -inf[DType.float64]()])),
+            ]:
+                compare["sum"](y)
+                compare["+/"](y)
+                compare["mean"](y)
+                compare["sum suffix"](y)
+                compare["sum of square"](y)
+
+
 def check_reflex_maps() raises:
     var values = List[Float64]([
         -0., inf[DType.float64](), bitcast[DType.float64](UInt64(0x7ff8000000000011)),
@@ -221,6 +239,7 @@ def main() raises:
     check_recursive_mode()
     check_consumers()
     check_inputs()
+    check_nan_sums()
     check_reflex_maps()
     check_errors()
     check_session()
