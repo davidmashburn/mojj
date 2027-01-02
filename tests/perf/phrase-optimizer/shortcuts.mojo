@@ -26,8 +26,10 @@ comptime LOG_SUITE = "--log"
 comptime DIFF_SUITE = "--diff"
 comptime MIN_SUITE = "--min"
 comptime ADD_SUITE = "--add"
+comptime TRANSPOSE_SUITE = "--transpose"
 comptime ADD_INTS = "(_1 bind minus) of (((_1 bind minus) of left) minus right)"
 comptime ADD_FLOATS = "left minus (negate of right)"
+comptime TRANSPOSE = "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel"
 comptime REDUCTION_SUITE = "--reductions"
 comptime WHOLE_MEAN = "numpy.sum divide (tally of ravel)"
 comptime VARIANCE = "numpy.mean of square of (right minus numpy.mean)"
@@ -93,7 +95,10 @@ def vary(mut y: jj.Noun, state: Int):
     if y.length() == 0:
         return
     if y.is_bool():
-        y.bool_values[0] = Bool(state & 1)
+        if y.is_scalar():
+            y.bool_value = Bool(state & 1)
+        else:
+            y.bool_values[0] = Bool(state & 1)
     elif y.is_int():
         if y.is_scalar():
             y.int_value = state - 2
@@ -164,6 +169,11 @@ def run[phrase: StringLiteral](
         dims = List[Int]()
     elif phrase == AREA:
         _ = dims.pop()
+    elif phrase == TRANSPOSE:
+        var reversed_dims = List[Int](capacity=len(dims))
+        for axis in range(len(dims)):
+            reversed_dims.append(dims[len(dims) - 1 - axis])
+        dims = reversed_dims^
     elif phrase != LOG and not dyad:
         dims[len(dims) - 1] = max(0, dims[len(dims) - 1] - 1)
     var output_atoms = 1
@@ -252,6 +262,16 @@ def additions(name: String, dims: List[Int], timed: Bool, scalar_left: Bool = Fa
     run[ADD_FLOATS]("negate_" + name, floats^, timed, scalar_left)
 
 
+def transposes(name: String, dims: List[Int], timed: Bool) raises:
+    var floats = source[False](dims)
+    var values = List[Int](capacity=floats.length())
+    for i in range(floats.length()):
+        values.append((i * 37) % 257 - 128)
+    run[TRANSPOSE]("transpose_" + name, jj.Noun(values^).with_shape(dims), timed)
+    run[TRANSPOSE]("transpose_" + name, floats^, timed)
+    run[TRANSPOSE]("transpose_" + name, source[True](dims), timed)
+
+
 def reductions(name: String, dims: List[Int], timed: Bool, last_nan: Bool = False) raises:
     var y = source[False](dims, last_nan)
     run[WHOLE_MEAN]("mean_" + name, y.copy(), timed)
@@ -266,12 +286,13 @@ def main() raises:
     var args = argv()
     for i in range(1, len(args)):
         if (args[i] == DIFF_SUITE or args[i] == LOG_SUITE
-            or args[i] == MIN_SUITE or args[i] == REDUCTION_SUITE or args[i] == ADD_SUITE):
+            or args[i] == MIN_SUITE or args[i] == REDUCTION_SUITE
+            or args[i] == ADD_SUITE or args[i] == TRANSPOSE_SUITE):
             suite = String(args[i])
         elif args[i] == "--check":
             timed = False
         else:
-            raise Error("usage: shortcuts [--log|--diff|--min|--reductions|--add] [--check]")
+            raise Error("usage: shortcuts [--log|--diff|--min|--reductions|--add|--transpose] [--check]")
     if timed:
         print("case,dtype,rank,input_atoms,method,block,initial_first,calls_per_path,root_bypass_ns,root_enabled_ns,target_met")
     if suite == ADD_SUITE:
@@ -281,6 +302,18 @@ def main() raises:
         additions("rows4x128", [4, 128], timed)
         additions("scalar_left1024", [1024], timed, True)
         run[ADD_FLOATS]("negate_last_nan1024", source[False]([1024], True), timed)
+    elif suite == TRANSPOSE_SUITE:
+        transposes("scalar", List[Int](), timed)
+        for n in [0, 1, 8, 1024, 65536]:
+            transposes("vector" + String(n), [n], timed)
+        transposes("axes2x3", [2, 3], timed)
+        transposes("axes128x512", [128, 512], timed)
+        transposes("axes2x3x5", [2, 3, 5], timed)
+        transposes("axes2x1x3x5", [2, 1, 3, 5], timed)
+        transposes("empty0x3", [0, 3], timed)
+        transposes("empty2x0x3", [2, 0, 3], timed)
+        transposes("empty2x3x0", [2, 3, 0], timed)
+        run[TRANSPOSE]("transpose_last_nan2x3", source[False]([2, 3], True), timed)
     elif suite == REDUCTION_SUITE:
         reductions("scalar", List[Int](), timed)
         for n in [0, 1, 8, 129, 1024, 65536]:

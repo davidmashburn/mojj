@@ -1260,3 +1260,35 @@ checked addition. For the long Float64 vector, the dense addition
 kernel took 179 µs per repeated call against 1,424 µs for the written
 subtraction of a negation. Empty vectors skip broadcast setup. A NaN
 at the end of the right input costs a full scan before fallback.
+
+## Transpose by folding axis widths
+
+Build the [driver](#log-sigmoid-and-adjacent-differences), then run
+`build/shortcuts --transpose --check` and `build/shortcuts --transpose`.
+The [phrase](../../trials/primitive-basis/transpose-fold.mojj) builds
+a grid of source addresses and gathers the atoms. Enabling the root
+shortcut lets native transpose move them directly. Both paths keep
+child optimizations. Preflight checks the reversed dimensions, dtype,
+atom bits and unchanged input across four input states.
+
+All [480 timing pairs](transpose_fold.csv) met the duration target on a
+shared Apple M4 with Mojo 1.1.0, contraction off and the library at
+`915b8f1f`. Each entry is the median of six paired ratios of time
+with the root bypassed to time with it enabled.
+
+| Input | Repeated | Alternating |
+| --- | ---: | ---: |
+| Float64 vector of length 1,024 | 1.00× | 1.00× |
+| Float64 matrix of shape 0 × 3 | 0.99× | 1.00× |
+| Float64 matrix of shape 2 × 3 | 12.32× | 11.28× |
+| Float64 matrix of shape 2 × 3 ending in NaN | 12.83× | 11.10× |
+| Float64 array of shape 2 × 1 × 3 × 5 | 26.58× | 24.68× |
+| Int64 matrix of shape 128 × 512 | 61.61× | 65.68× |
+| Float64 matrix of shape 128 × 512 | 73.16× | 72.35× |
+| Bool matrix of shape 128 × 512 | 93.51× | 92.13× |
+
+For the largest Float64 matrix the repeated median fell from 6.90 ms
+to 94 µs per call. Vectors and empty arrays keep the written path in
+both runs. The ratios measure the cost of spelling out the fold versus
+recognizing it. A call already written as `transpose` uses the native
+implementation by default.
