@@ -27,9 +27,16 @@ comptime DIFF_SUITE = "--diff"
 comptime MIN_SUITE = "--min"
 comptime ADD_SUITE = "--add"
 comptime TRANSPOSE_SUITE = "--transpose"
+comptime IOTA_SUITE = "--iota"
 comptime ADD_INTS = "(_1 bind minus) of (((_1 bind minus) of left) minus right)"
 comptime ADD_FLOATS = "left minus (negate of right)"
 comptime TRANSPOSE = "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel"
+comptime SIGNED_GRID = (
+    "(numpy.absolute of ravel) reshape (((ravel of ((((numpy.absolute of behead of "
+    + "((right append (increment of tail of right)) insert) of (((reshape bind 0) of numpy.absolute)"
+    + " append (min bind _1))) of left) times (tally of right)) (plus table) right)) insert)"
+    + " of (append bind 0) of ravel)"
+)
 comptime REDUCTION_SUITE = "--reductions"
 comptime WHOLE_MEAN = "numpy.sum divide (tally of ravel)"
 comptime VARIANCE = "numpy.mean of square of (right minus numpy.mean)"
@@ -91,8 +98,21 @@ def witness(y: jj.Noun) -> UInt64:
     return bits(y, 0) + UInt64(2) * bits(y, y.length() // 2) + UInt64(4) * bits(y, y.length() - 1)
 
 
-def vary(mut y: jj.Noun, state: Int):
+def vary[phrase: StringLiteral](mut y: jj.Noun, state: Int):
     if y.length() == 0:
+        return
+    comptime if phrase == SIGNED_GRID:
+        # Change orientation while preserving every output extent.
+        var negative = Bool(state & 1)
+        if y.is_scalar():
+            var width = abs(y.int_value)
+            y.int_value = -width if negative else width
+        else:
+            for i in range(y.length()):
+                var width = abs(y.int_values[i])
+                if width != 0:
+                    y.int_values[i] = -width if negative else width
+                    break
         return
     if y.is_bool():
         if y.is_scalar():
@@ -116,7 +136,7 @@ def measure[phrase: StringLiteral, root_on: Bool](
     var checksum = UInt64(0)
     var start = perf_counter_ns()
     for i in range(reps):
-        vary(y, (i + offset) % STATES)
+        vary[phrase](y, (i + offset) % STATES)
         pin(y)
         comptime if phrase == ADD_INTS or phrase == ADD_FLOATS:
             pin(x)
@@ -165,7 +185,14 @@ def run[phrase: StringLiteral](
     else:
         assert_true(V.recipe >= 0)
     var dims = y.dims()
-    comptime if phrase == MINIMUM or phrase == WHOLE_MEAN or phrase == VARIANCE:
+    comptime if phrase == SIGNED_GRID:
+        dims = List[Int](capacity=y.length())
+        if y.is_scalar():
+            dims.append(abs(y.int_value))
+        else:
+            for extent in y.int_values:
+                dims.append(abs(extent))
+    elif phrase == MINIMUM or phrase == WHOLE_MEAN or phrase == VARIANCE:
         dims = List[Int]()
     elif phrase == AREA:
         _ = dims.pop()
@@ -182,7 +209,7 @@ def run[phrase: StringLiteral](
     var states = List[UInt64](capacity=STATES)
     var cycle = UInt64(0)
     for state in range(STATES):
-        vary(y, state)
+        vary[phrase](y, state)
         var before = y.copy()
         var left_before = x.copy()
         var off = invoke[phrase, False](x, y)
@@ -287,12 +314,13 @@ def main() raises:
     for i in range(1, len(args)):
         if (args[i] == DIFF_SUITE or args[i] == LOG_SUITE
             or args[i] == MIN_SUITE or args[i] == REDUCTION_SUITE
-            or args[i] == ADD_SUITE or args[i] == TRANSPOSE_SUITE):
+            or args[i] == ADD_SUITE or args[i] == TRANSPOSE_SUITE
+            or args[i] == IOTA_SUITE):
             suite = String(args[i])
         elif args[i] == "--check":
             timed = False
         else:
-            raise Error("usage: shortcuts [--log|--diff|--min|--reductions|--add|--transpose] [--check]")
+            raise Error("usage: shortcuts [--log|--diff|--min|--reductions|--add|--transpose|--iota] [--check]")
     if timed:
         print("case,dtype,rank,input_atoms,method,block,initial_first,calls_per_path,root_bypass_ns,root_enabled_ns,target_met")
     if suite == ADD_SUITE:
@@ -314,6 +342,18 @@ def main() raises:
         transposes("empty2x0x3", [2, 0, 3], timed)
         transposes("empty2x3x0", [2, 3, 0], timed)
         run[TRANSPOSE]("transpose_last_nan2x3", source[False]([2, 3], True), timed)
+    elif suite == IOTA_SUITE:
+        for width in [0, 1, 2, 8]:
+            run[SIGNED_GRID]("iota_scalar" + String(width), jj.Noun(width), timed)
+            run[SIGNED_GRID]("iota_vector" + String(width), jj.Noun(List[Int]([width])), timed)
+        run[SIGNED_GRID]("iota_mixed2x3", jj.Noun(List[Int]([2, -3])), timed)
+        run[SIGNED_GRID]("iota_axes2x3x4", jj.Noun(List[Int]([2, 3, 4])), timed)
+        run[SIGNED_GRID]("iota_empty0x3", jj.Noun(List[Int]([0, 3])), timed)
+        run[SIGNED_GRID]("iota_empty2x0x3", jj.Noun(List[Int]([2, 0, 3])), timed)
+        run[SIGNED_GRID]("iota_empty2x3x0", jj.Noun(List[Int]([2, 3, 0])), timed)
+        run[SIGNED_GRID]("iota_empty_control", jj.Noun(List[Int]()), timed)
+        run[SIGNED_GRID]("iota_vector257", jj.Noun(List[Int]([257])), timed)
+        run[SIGNED_GRID]("iota_axes64x65", jj.Noun(List[Int]([64, 65])), timed)
     elif suite == REDUCTION_SUITE:
         reductions("scalar", List[Int](), timed)
         for n in [0, 1, 8, 129, 1024, 65536]:

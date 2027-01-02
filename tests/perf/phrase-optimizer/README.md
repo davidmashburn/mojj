@@ -1292,3 +1292,37 @@ to 94 µs per call. Vectors and empty arrays keep the written path in
 both runs. The ratios measure the cost of spelling out the fold versus
 recognizing it. A call already written as `transpose` uses the native
 implementation by default.
+
+## Signed iota from growing digits
+
+Run `build/shortcuts --iota --check` for preflight and
+`build/shortcuts --iota` for timings. The
+[written fold](../../trials/primitive-basis/iota-digits.mojj) grows one
+list of digits per axis and adds shifted rows to the trailing grid.
+The shortcut computes the offsets directly. Both paths keep child
+optimizations. Where possible, each call flips the sign of the first
+nonzero extent without changing the dimensions. Preflight checks
+dimensions, Int64 storage, every atom and the unchanged control.
+
+All [192 timing pairs](iota_digits.csv) met the duration target on a
+shared Apple M4 with Mojo 1.1.0, contraction off and the library at
+`722b8098`. Each entry is the median of six paired ratios of time
+with the root bypassed to time with it enabled.
+
+| Int64 control | Repeated | Alternating |
+| --- | ---: | ---: |
+| Empty list, one scalar result | 4.80× | 4.26× |
+| Scalar of magnitude 1 | 9.80× | 8.40× |
+| Scalar of magnitude 8 | 31.45× | 26.87× |
+| List with magnitudes 2, 3 | 18.67× | 17.46× |
+| List with magnitudes 2, 3, 4 | 24.21× | 22.87× |
+| List with magnitudes 2, 0, 3 | 0.99× | 0.98× |
+| List with magnitude 257 | 882.07× | 810.71× |
+| List with magnitudes 64, 65 | 33.22× | 32.33× |
+
+Repeated append copies every partial digit list. For width 257 the
+repeated median fell from 1.41 ms to 1.60 µs. Even in reference mode,
+the name `iota` already skips the fold for widths above 256 or grids
+above 4,096 atoms. These ratios apply to the spelled-out expression.
+With a zero width the guard keeps that expression and adds a small
+cost in this run.
