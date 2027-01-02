@@ -298,6 +298,12 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_IS_INF)
     result.append(_Body("numpy.reciprocal", "divide"))
     result.append(_Body(
+        "numpy.add", "plus", call=Kind.DYAD,
+        integral_phrase=StringSlice("plus"), boolean_phrase=StringSlice("or"),
+    ))
+    result.append(_Body("numpy.subtract", "minus", call=Kind.DYAD))
+    result.append(_Body("numpy.divide", "divide", call=Kind.DYAD))
+    result.append(_Body(
         "numpy.multiply", "times", call=Kind.DYAD,
         integral_phrase=StringSlice("times"), boolean_phrase=StringSlice("and"),
     ))
@@ -710,7 +716,8 @@ def _definition_index(
     var name = String()
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
-        Kind.NUMPY_MEAN, Kind.NUMPY_VAR, Kind.NUMPY_STD, Kind.NUMPY_MULTIPLY,
+        Kind.NUMPY_MEAN, Kind.NUMPY_VAR, Kind.NUMPY_STD,
+        Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY, Kind.NUMPY_DIVIDE,
         Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
         Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE, Kind.NUMPY_DIFF,

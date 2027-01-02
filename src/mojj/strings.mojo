@@ -15,7 +15,7 @@ from .numpy_predicates import _validate_predicate_input
 from .numpy_trapezoid import _validate_trapezoid_input
 from .numpy_arrays import (
     _all_finite, _has_nan, _has_signaling_nan, _validate_diff_input,
-    _boolean_broadcast, _numeric_broadcast, numpy_add,
+    _boolean_broadcast, _broadcast, _numeric_broadcast, numpy_add,
 )
 from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
@@ -828,26 +828,29 @@ struct _Verb[
                 return _numeric_dyad[_add_integer[Integers], _add_float[Body]](
                     x, y, "Plus dyad", "addition",
                 )
-            elif n.kind == Kind.NUMPY_MULTIPLY:
-                # Broadcast before applying the phrases. Ordinary times uses
-                # leading agreement and widens a pair of masks to Int64.
-                comptime assert entry.integral_phrase.value() == entry.phrase
-                comptime mask = entry.boolean_phrase.value()
-                comptime bits = _Syntax[mask].ast
-                comptime assert bits.error == "" and bits.part == Part.VERB
-                comptime assert not bits.nodes[bits.root].bad_dyad
-                comptime assert _ordered_body(bits, Self.dyadic_definition, Kind.DYAD)
-                comptime Masks = _Verb[mask, bits.root, False, False]
-                if x.is_bool() and y.is_bool():
-                    return _boolean_broadcast[_boolean_pair[Masks]](x, y)
-                if x.is_int() and y.is_int():
-                    try:
-                        return _numeric_broadcast[Body, _integer_pair[Body]](x, y)
-                    except:
-                        # On checked overflow, retry the whole wrapping product.
-                        return Self.Implementation.dyad(x, y)
-                # A mixed integer pair multiplies by zero or one and always fits.
-                return _numeric_broadcast[Body, _integer_pair[Body]](x, y)
+            elif n.kind == Kind.NUMPY_DIVIDE:
+                return _broadcast[Body](x, y)
+            elif n.kind in (Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY):
+                # Broadcast first. Ordinary arithmetic uses leading agreement
+                # and would widen two masks instead of combining their bits.
+                comptime if entry.boolean_phrase:
+                    comptime assert entry.integral_phrase.value() == entry.phrase
+                    comptime mask = entry.boolean_phrase.value()
+                    comptime bits = _Syntax[mask].ast
+                    comptime assert bits.error == "" and bits.part == Part.VERB
+                    comptime assert not bits.nodes[bits.root].bad_dyad
+                    comptime assert _ordered_body(bits, Self.dyadic_definition, Kind.DYAD)
+                    comptime Masks = _Verb[mask, bits.root, False, False]
+                    if x.is_bool() and y.is_bool():
+                        return _boolean_broadcast[_boolean_pair[Masks]](x, y)
+                if x.is_float64() or y.is_float64():
+                    return _numeric_broadcast[Body, _integer_pair[Body]](x, y)
+                try:
+                    return _numeric_broadcast[Body, _integer_pair[Body]](x, y)
+                except:
+                    # Even a mixed mask/integer sum or difference can overflow.
+                    # Retry the original inputs so every pair wraps together.
+                    return Self.Implementation.dyad(x, y)
             elif n.kind == Kind.NUMPY_TAKE:
                 # Flat output has the index shape and at most its byte width.
                 # Gather accepts more controls and reports different bounds errors.

@@ -305,11 +305,17 @@ def explain_body(syntax: Syntax):
                 print("  Nonfinite pairs use native addition.")
                 print("  reflect is _1 bind minus")
                 print(prefix + "reflect of ((reflect of left) minus right) for Int64 and Bool pairs")
-            elif entry.word == "numpy.multiply":
+            elif entry.word == "numpy.divide":
+                print("  Pair Float64 atoms by trailing-axis broadcasting.")
+                print(prefix + String(entry.phrase))
+            elif entry.word == "numpy.add" or entry.word == "numpy.subtract" or entry.word == "numpy.multiply":
                 print("  Pair atoms by trailing-axis broadcasting. A mask paired with an integer supplies zero or one.")
                 print(prefix + String(entry.phrase) + " for numeric pairs")
-                print(prefix + String(entry.boolean_phrase.value()) + " for two masks")
-                print("  If an Int64 product overflows, retry the whole product with wraparound.")
+                comptime if entry.boolean_phrase:
+                    print(prefix + String(entry.boolean_phrase.value()) + " for two masks")
+                else:
+                    print("  Two masks cannot be subtracted.")
+                print("  On Int64 overflow, retry the whole operation with wraparound.")
             elif entry.integral_phrase:
                 print(prefix + String(entry.phrase) + " for Float64")
                 comptime if entry.boolean_phrase:

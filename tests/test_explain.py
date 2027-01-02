@@ -13,11 +13,11 @@ from unittest.mock import patch
 CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
 AND_LINE = "  and is ((less bind 1) of left) less right\n"
-GATE_LINES = AND_LINE + (
+OR_LINES = AND_LINE + (
     "  nand is (less bind 1) of and\n"
     "  or is nand bind (less bind 1)\n"
-    "  nor is (less bind 1) of or\n"
 )
+GATE_LINES = OR_LINES + "  nor is (less bind 1) of or\n"
 EQUAL_LINES = GATE_LINES + (
     "  greater is less reflex\n"
     "  equal is (less nor greater) and (and bind ((less bind _) or (0 bind less)))\n"
@@ -39,12 +39,12 @@ SIGN_LINES = (
     "  sign is (unequal bind 0) minus (double of (less bind 0)) for other accepted inputs\n"
     "  A signaling NaN selects native sign to preserve exception flags.\n"
 )
-MULTIPLY_LINES = (
-    "  Pair atoms by trailing-axis broadcasting. A mask paired with an integer supplies zero or one.\n"
+BROADCAST_LINE = "  Pair atoms by trailing-axis broadcasting. A mask paired with an integer supplies zero or one.\n"
+WRAP_LINE = "  On Int64 overflow, retry the whole operation with wraparound.\n"
+MULTIPLY_LINES = BROADCAST_LINE + (
     "  numpy.multiply is times for numeric pairs\n"
     "  numpy.multiply is and for two masks\n"
-    "  If an Int64 product overflows, retry the whole product with wraparound.\n"
-)
+) + WRAP_LINE
 ABSOLUTE_LINES = PLUS_LINES + "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less bind 1) of equal\n" + MULTIPLY_LINES + SIGN_LINES + (
     "  numpy.absolute is numpy.copysign bind 1.0 for Float64\n"
     "  numpy.absolute is right numpy.multiply sign for Int64\n"
@@ -233,6 +233,12 @@ class ExplainTest(unittest.TestCase):
             ("greater", ">", "  greater is less reflex\n"),
             ("numpy.take", "numpy.take", "  numpy.take is right gather (ravel of left)\n"),
             ("numpy.minimum", "numpy.minimum", MINIMUM_LINES),
+            ("numpy.add", "numpy.add", PLUS_LINES + OR_LINES + BROADCAST_LINE +
+             "  numpy.add is plus for numeric pairs\n  numpy.add is or for two masks\n" + WRAP_LINE + GATE_NOTE),
+            ("numpy.subtract", "numpy.subtract", BROADCAST_LINE +
+             "  numpy.subtract is minus for numeric pairs\n  Two masks cannot be subtracted.\n" + WRAP_LINE),
+            ("numpy.divide", "numpy.divide",
+             "  Pair Float64 atoms by trailing-axis broadcasting.\n  numpy.divide is divide\n"),
             ("numpy.multiply", "numpy.multiply", AND_LINE + MULTIPLY_LINES + GATE_NOTE),
             ("numpy.maximum", "numpy.maximum", NUMPY_NEGATIVE_LINES + MINIMUM_LINES +
              "  numpy.maximum is numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))\n"

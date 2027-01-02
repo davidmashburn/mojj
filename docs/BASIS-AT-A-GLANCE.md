@@ -58,7 +58,7 @@ Both use native reductions for empty arrays and selected axes.
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 80 definitions, 63 for one argument and 17 for two. Expand each
+contains 83 definitions, 63 for one argument and 20 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. That leaves **21 operations, 3 modifier forms and 9 typed literals**.
 This count covers the written phrases. The evaluator still checks inputs,
@@ -70,7 +70,7 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 80.
+evaluation. Those two spellings add nothing to the 83.
 
 | Family | Operations left after expansion |
 | --- | --- |
@@ -217,12 +217,18 @@ original numbers by those signs to get `8 0 5`. This is the Int64 body
 of `numpy.absolute`, written `right numpy.multiply sign`. The smallest
 Int64 wraps back to itself.
 
-For `numpy.multiply`, first line up the axes from the right. A vector
-of two numbers scales the two columns of a matrix. For each pair of
-numbers use `times`. A single mask contributes zero or one to an
-integer product. Two masks use `and`, so their result is still a mask.
-If any integer product overflows, the name retries the whole operation
-with [wrapping arithmetic](../tests/trials/lean-rewrite-checks/README.md#multiplying-broadcast-pairs).
+To [add a vector to a matrix](../tests/trials/primitive-basis/broadcast-arithmetic.mojj)
+with `numpy.add`, line up the axes from the right. Adding `10 20 30`
+to a matrix with three columns adds 10 to the first column, 20 to the
+second and 30 to the third. Once the pairs are chosen, use `plus`.
+The same pairing works for `numpy.subtract`, `numpy.multiply` and
+`numpy.divide`. Their words are `minus`, `times` and `divide`.
+
+Division takes two Float64 inputs. The other three accept two Float64
+inputs or a pair of integers, where a mask can supply one integer as
+zero or one. Two masks add by `or` and multiply by `and`. Subtraction
+rejects two masks. If any integer result overflows, the name retries
+the whole operation with [wrapping arithmetic](../tests/trials/lean-rewrite-checks/README.md#multiplying-broadcast-pairs).
 This also explains `numpy.square`, which uses `numpy.multiply reflex`.
 
 For a whole array, [`numpy.all`](../tests/trials/primitive-basis/truth-reductions.mojj)

@@ -33,6 +33,12 @@ def check[word: StringLiteral, optimize: Bool](x: jj.Noun, y: jj.Noun, raised: I
         expected = jj.Expr[ADD_FLOATS, optimize=False].dyad(x, y)
     elif word == "plus":
         expected = Plus.dyad(x, y)
+    elif word == "numpy.add":
+        expected = jj.numpy_add(x, y)
+    elif word == "numpy.subtract":
+        expected = jj.numpy_subtract(x, y)
+    elif word == "numpy.divide":
+        expected = jj.numpy_divide(x, y)
     elif word == "numpy.multiply":
         expected = jj.numpy_multiply(x, y)
     elif word == "numpy.maximum":
@@ -84,6 +90,9 @@ def observe(x: jj.Noun, y: jj.Noun) raises:
             check["numpy.minimum", optimize](x, y, raised)
             check["numpy.maximum", optimize](x, y, raised)
             check["numpy.multiply", optimize](x, y, raised)
+            check["numpy.add", optimize](x, y, raised)
+            check["numpy.subtract", optimize](x, y, raised)
+            check["numpy.divide", optimize](x, y, raised)
 
 
 @no_inline

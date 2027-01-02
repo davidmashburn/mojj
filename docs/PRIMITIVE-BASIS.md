@@ -486,6 +486,11 @@ Its glyph `+:` would mean `double` with one argument.
 
 | Two-argument word | Reference phrase |
 | --- | --- |
+| `plus` | `reflect of ((reflect of left) minus right)` on integers and bits, `left minus (negate of right)` on finite floats |
+| `numpy.add` | `plus` on numeric pairs, `or` on two masks |
+| `numpy.subtract` | `minus` on numeric pairs |
+| `numpy.multiply` | `times` on numeric pairs, `and` on two masks |
+| `numpy.divide` | `divide` on Float64 pairs |
 | `and` | `((less bind 1) of left) less right` |
 | `nand` | `(less bind 1) of and` |
 | `or` | `nand bind (less bind 1)` |
@@ -499,6 +504,15 @@ Its glyph `+:` would mean `double` with one argument.
 | `numpy.maximum` | `numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))` |
 | `stitch` | `append rank _1` |
 | `laminate` | `append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)` |
+
+For `plus`, `reflect` is `_1 bind minus`. Pair atoms by leading
+agreement and promote before negation. Nonfinite pairs use native addition.
+The [four NumPy arithmetic words](../tests/trials/primitive-basis/broadcast-arithmetic.mojj)
+line up axes from the right instead. A mask paired with an integer
+supplies zero or one. Subtracting two masks is an error. Even one bit
+can cause overflow. Adding true to the largest Int64 or subtracting
+true from the smallest makes the name retry the whole operation with
+[wrapping arithmetic](../tests/trials/lean-rewrite-checks/README.md#multiplying-broadcast-pairs).
 
 Try [the two joins](../tests/trials/primitive-basis/assemble-items.mojj)
 on `1 2` and `3 4`. Stitch appends corresponding items, giving rows

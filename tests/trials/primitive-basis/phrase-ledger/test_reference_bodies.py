@@ -29,6 +29,7 @@ class ReferenceBodies(unittest.TestCase):
             "scipy.special.log_expit", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
             "plus", "numpy.real", "numpy.positive", "numpy.conjugate",
+            "numpy.add", "numpy.subtract", "numpy.divide",
             "numpy.square", "numpy.multiply", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
             "numpy.absolute", "numpy.ceil", "numpy.trunc",
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr", "numpy.diff",
@@ -72,7 +73,7 @@ class ReferenceBodies(unittest.TestCase):
                          area["terminal_leaves"])
         self.assertIn("NUMPY_SUM/M", area["terminal_leaves"])
         self.assertNotIn("NUMPY_TRAPEZOID/M", area["terminal_leaves"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 80)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 83)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 33)
 
     def test_whole_population_statistics_share_sum(self):
@@ -154,7 +155,7 @@ class ReferenceBodies(unittest.TestCase):
         ])
         self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
         self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
-                         {"numpy.negative", "numpy.multiply", "numpy.signbit", "negate", "plus",
+                         {"numpy.negative", "numpy.add", "numpy.multiply", "numpy.signbit", "negate", "plus",
                           "numpy.absolute", "numpy.ceil", "numpy.trunc", "sign", "numpy.sign", "numpy.diff"})
 
     def test_addition_uses_checked_subtraction_on_both_paths(self):
@@ -164,6 +165,14 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(add["body_leaves"], ["MINUS/D", "MINUS/M", "literal/Int64/scalar/-1"])
         self.assertEqual(add["reference_dependencies"], ["MINUS/M"])
         self.assertNotIn("PLUS/D", {row["id"] for row in self.data["terminals"]})
+
+    def test_sum_uses_numeric_and_boolean_pairs(self):
+        total = self.dyads["numpy.add"]
+        self.assertEqual(total["phrase"], "plus")
+        self.assertEqual(total["integral_phrase"], total["phrase"])
+        self.assertEqual(total["boolean_phrase"], "or")
+        self.assertEqual(total["body_leaves"], ["OR/D", "PLUS/D"])
+        self.assertEqual(total["reference_dependencies"], ["OR/D", "PLUS/D"])
 
     def test_product_uses_numeric_and_boolean_pairs(self):
         product = self.dyads["numpy.multiply"]
@@ -287,6 +296,9 @@ class ReferenceBodies(unittest.TestCase):
             "greater": ["LESS/D"],
             "greater_equal": comparisons,
             "numpy.minimum": paired_min,
+            "numpy.add": sorted(set(bits) | set(self.dyads["plus"]["terminal_leaves"])),
+            "numpy.subtract": ["MINUS/D"],
+            "numpy.divide": ["DIVIDE/D"],
             "numpy.multiply": ["LESS/D", "TIMES/D", "literal/Bool/scalar/1"],
             "numpy.take": ["GATHER/D", "RAVEL_APPEND/M"],
             "numpy.maximum": sorted(set(self.monads["numpy.negative"]["terminal_leaves"]) | set(paired_min)),

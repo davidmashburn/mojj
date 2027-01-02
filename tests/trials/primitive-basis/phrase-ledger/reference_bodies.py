@@ -44,6 +44,9 @@ class Definition:
         return f"reference:{self.index}:{part}"
 
 
+MASK_ARITHMETIC = {"numpy.add", "numpy.multiply"}
+
+
 def valid_alternatives(fields):
     if len(fields) == 7:
         return True
@@ -55,7 +58,7 @@ def valid_alternatives(fields):
         return False
     if fields[3] == "plus":
         return len(fields) == 8
-    return fields[3] == "numpy.multiply" and len(fields) == 9 and fields[6] == fields[7]
+    return fields[3] in MASK_ARITHMETIC and len(fields) == 9 and fields[6] == fields[7]
 
 
 def decode(raw):
@@ -188,9 +191,11 @@ def markdown(data):
         "With a Float64 operand, promote the other atom before negation. Nonfinite pairs "
         "use native addition. On integers, `_1 bind minus` reflects the whole signed range "
         "onto itself, so only the middle subtraction can overflow.", "",
-        "For `numpy.multiply`, trailing-axis broadcasting supplies the atom pairs. "
-        "Two masks use `and`. A single mask contributes zero or one to an Int64 product. "
-        "If checked integer multiplication overflows, the whole product retries with "
+        "For `numpy.add`, `numpy.subtract`, `numpy.multiply` and `numpy.divide`, "
+        "trailing-axis broadcasting supplies the atom pairs. Division requires two Float64 nouns. "
+        "Two masks use `or` for addition and `and` for multiplication. Subtraction rejects two masks. "
+        "A mask paired with an integer contributes zero or one. "
+        "On checked integer overflow, the whole operation retries with "
         "[wrapping arithmetic](../../../lean-rewrite-checks/README.md#multiplying-broadcast-pairs).", "",
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
@@ -246,7 +251,7 @@ def markdown(data):
         axis = "yes" if row["forwards_axis"] else "no"
         paired = "yes" if row["paired_bits"] else "no"
         body = f"`{row['phrase']}`"
-        if row["word"] == "numpy.multiply":
+        if row["word"] in MASK_ARITHMETIC:
             body = f"{body} for numeric pairs<br>`{row['boolean_phrase']}` for two masks"
         elif row["id"] == "PLUS/D":
             body = f"{body} for finite Float64 pairs<br>`{row['integral_phrase']}` for Int64 and Bool pairs"

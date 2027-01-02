@@ -177,72 +177,167 @@ def check_addition() raises:
     check["plus", Plus](jj.Noun(0), extra)
 
 
-def check_products() raises:
-    comptime Native = NumpyVerb[Kind.NUMPY_MULTIPLY]
-    comptime Ref = _Verb["numpy.multiply", jj.Expr["numpy.multiply"].ast.root, False, False]
-    comptime entry = _BODIES[Ref.dyadic_definition]
-    comptime assert entry.phrase == "times" and entry.integral_phrase.value() == "times"
-    comptime assert entry.boolean_phrase.value() == "and"
+def check_numpy_floats[word: StringLiteral, Native: Verb]() raises:
+    var nan = bitcast[DType.float64](UInt64(0x7ff8000000000011))
+    var signaling = bitcast[DType.float64](UInt64(0xfff0000000000022))
+    var infinity = inf[DType.float64]()
+    var x = jj.Noun(List[Float64]([
+        -0., -0., 0., 1., -1., nan, signaling, infinity,
+        -infinity, 5.e-324, 1.e308, -1.e308, 1., 0., nan, signaling,
+    ])).with_shape([4, 4])
+    var y = jj.Noun(List[Float64]([
+        0., -0., -0., 0., -0., 1., nan, -infinity,
+        infinity, 5.e-324, 1.e308, 1.e308, nan, signaling, signaling, nan,
+    ])).with_shape([4, 4])
+    check[word, Native](x, y)
+    check[word, Native](y, x)
+    for i in range(x.length()):
+        check[word, Native](x.at(i), y.at(i))
+    check[word, Native](x, jj.Noun(-0.))
+    check[word, Native](jj.Noun(-0.), x)
+    var a = jj.Noun(List[Float64]([1., 2., 3., 4., 5., 6.])).with_shape([2, 1, 3])
+    var b = jj.Noun(List[Float64]([1., -2., 0., -0.])).with_shape([1, 4, 1])
+    check[word, Native](a, b)
+    check[word, Native](b, a)
+    var row = jj.Noun(List[Float64]([3., 2., 1.]))
+    check[word, Native](a, row)
+    check[word, Native](row, a)
+    for empty in [
+        jj.Noun(List[Float64]()),
+        jj.Noun(List[Float64]()).with_shape([2, 0, 3]),
+        jj.Noun(List[Float64]()).with_shape([Int.MAX, Int.MAX, 0]),
+    ]:
+        check[word, Native](empty, jj.Noun(-0.))
+        check[word, Native](jj.Noun(-0.), empty)
+    var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])
+    check[word, Native](empty, row)
+    check[word, Native](row, empty)
+
+
+def check_numpy_integers[word: StringLiteral, kind: Kind]() raises:
+    comptime Native = NumpyVerb[kind]
     for left in [False, True]:
-        for right in [False, True]:
-            check["numpy.multiply", Native](jj.Noun(left), jj.Noun(right))
+        comptime if kind != Kind.NUMPY_SUBTRACT:
+            for right in [False, True]:
+                check[word, Native](jj.Noun(left), jj.Noun(right))
         for n in [Int.MIN, -1, 0, 1, Int.MAX]:
-            check["numpy.multiply", Native](jj.Noun(left), jj.Noun(n))
-            check["numpy.multiply", Native](jj.Noun(n), jj.Noun(left))
-    check["numpy.multiply", Native](jj.Noun(Int.MIN), jj.Noun(-1))
-    check["numpy.multiply", Native](jj.Noun(Int.MAX), jj.Noun(2))
-    check["numpy.multiply", Native](jj.Noun(-0.), jj.Noun(-2.))
+            check[word, Native](jj.Noun(left), jj.Noun(n))
+            check[word, Native](jj.Noun(n), jj.Noun(left))
+    check[word, Native](jj.Noun(Int.MIN), jj.Noun(-1))
+    check[word, Native](jj.Noun(Int.MAX), jj.Noun(2))
 
     # The length-two argument pairs with columns, even for a square array.
     var a = jj.Noun(List[Int]([1, 2, 3, Int.MAX])).with_shape([2, 2])
     var b = jj.Noun(List[Int]([3, 2]))
     var mask = jj.Noun(List[Bool]([False, True]))
     var col = jj.Noun(List[Bool]([True, False])).with_shape([2, 1])
-    check["numpy.multiply", Native](a, b)
-    check["numpy.multiply", Native](b, a)
-    check["numpy.multiply", Native](mask, a)
-    check["numpy.multiply", Native](a, mask)
-    check["numpy.multiply", Native](col, mask)
-    check["numpy.multiply", Native](col, b)
-    var result = jj.Expr["numpy.multiply", optimize=False].dyad(a, b)
-    same_storage(result, jj.Noun(List[Int]([3, 4, 9, -2])).with_shape([2, 2]))
+    check[word, Native](a, b)
+    check[word, Native](b, a)
+    check[word, Native](mask, a)
+    check[word, Native](a, mask)
+    comptime if kind != Kind.NUMPY_SUBTRACT:
+        check[word, Native](col, mask)
+        check[word, Native](mask, col)
+    check[word, Native](col, b)
+    check[word, Native](b, col)
+    var result = jj.Expr[word, optimize=False].dyad(a, b)
+    comptime if kind == Kind.NUMPY_MULTIPLY:
+        same_storage(result, jj.Noun(List[Int]([3, 4, 9, -2])).with_shape([2, 2]))
     result.int_values[0] = 0
     assert_equal(a.int_values[0], 1)
     assert_equal(b.int_values[0], 3)
     var large = jj.Noun(List[Int]([Int.MAX, Int.MIN, 0]))
-    check["numpy.multiply", Native](large, jj.Noun(-1))
-    check["numpy.multiply", Native](jj.Noun(2), large)
+    check[word, Native](large, jj.Noun(-1))
+    check[word, Native](jj.Noun(2), large)
+
+    # Mixed addition/subtraction wrap only after a successful output prefix.
+    # Alternating singleton axes also distinguish trailing from leading agreement.
+    var edges = jj.Noun(List[Int]([0, 1, Int.MAX, Int.MIN])).with_shape([2, 1, 2])
+    var flags = jj.Noun(List[Bool]([False, True])).with_shape([2, 1])
+    check[word, Native](edges, flags)
+    check[word, Native](flags, edges)
     var empty = jj.Noun(List[Bool]()).with_shape([0, 2])
-    check["numpy.multiply", Native](empty, mask)
-    check["numpy.multiply", Native](b, empty)
-    check["numpy.multiply", Native](empty, b)
-    check["numpy.multiply", Native](jj.Noun(List[Int]()), jj.Noun(Int.MIN))
-    check["numpy.multiply", Native](jj.Noun(List[Float64]()), jj.Noun(-0.))
+    comptime if kind != Kind.NUMPY_SUBTRACT:
+        check[word, Native](empty, mask)
+        check[word, Native](mask, empty)
+    check[word, Native](b, empty)
+    check[word, Native](empty, b)
+    check[word, Native](jj.Noun(List[Int]()), jj.Noun(Int.MIN))
+    check[word, Native](jj.Noun(Int.MIN), jj.Noun(List[Int]()))
 
 
-def check_product_errors() raises:
-    comptime Native = NumpyVerb[Kind.NUMPY_MULTIPLY]
+def check_numpy_arithmetic_errors[word: StringLiteral, kind: Kind]() raises:
+    comptime Native = NumpyVerb[kind]
     var dtype = (
         "NumPy arithmetic operands require Float64 or Int64 nouns of the same dtype"
         " or one Bool and one Int64 noun"
     )
+    comptime if kind == Kind.NUMPY_DIVIDE:
+        dtype = "numpy kernels require Float64 nouns"
     var floats = jj.Noun(List[Float64]())
-    for x in [jj.Noun(2), jj.Noun(True)]:
-        failure["numpy.multiply", Native](x, floats, dtype)
-        failure["numpy.multiply", Native](floats, x, dtype)
-    var table = jj.Noun(List[Int]([1, 2, 3, 4, 5, 6])).with_shape([2, 3])
-    for y in [jj.Noun(List[Int]([2, 3])), jj.Noun(List[Bool]([False, True]))]:
-        failure["numpy.multiply", Native](table, y, "numpy broadcast shape mismatch")
-    var mask = jj.Noun(False)
-    mask.int_values.append(0)
-    table._dimensions[0] = 3
-    # Mixed broadcasting validates the mask first in either order.
-    failure["numpy.multiply", Native](table, mask, "malformed Bool noun storage")
-    failure["numpy.multiply", Native](mask, table, "malformed Bool noun storage")
-    failure["numpy.multiply", Native](table, jj.Noun(0), "malformed Int64 noun shape")
-    failure["numpy.multiply", Native](table, floats, dtype)
-    assert_equal(diagnostic["numpy.multiply", False, True](mask, table), "numpy_multiply requires two arguments")
-    assert_equal(diagnostic["numpy.multiply", True, True](mask, table), "numpy_multiply requires two arguments")
+    for x in [jj.Noun(2), jj.Noun(True), jj.Noun(List[Int]()), jj.Noun(List[Bool]())]:
+        failure[word, Native](x, floats, dtype)
+        failure[word, Native](floats, x, dtype)
+        comptime if kind == Kind.NUMPY_DIVIDE:
+            failure[word, Native](x, x, dtype)
+    comptime if kind == Kind.NUMPY_SUBTRACT:
+        failure[word, Native](jj.Noun(False), jj.Noun(True), dtype)
+        failure[word, Native](jj.Noun(List[Bool]()), jj.Noun(List[Bool]()), dtype)
+    elif kind == Kind.NUMPY_DIVIDE:
+        failure[word, Native](jj.Noun(False), jj.Noun(2), dtype)
+        failure[word, Native](jj.Noun(2), jj.Noun(False), dtype)
+    var float_table = jj.Noun(List[Float64]([1., 2., 3., 4., 5., 6.])).with_shape([2, 3])
+    failure[word, Native](float_table, jj.Noun(List[Float64]([1., 2.])), "numpy broadcast shape mismatch")
+    failure[word, Native](jj.Noun(List[Float64]()).with_shape([0, 3]),
+                          jj.Noun(List[Float64]()).with_shape([0, 2]), "numpy broadcast shape mismatch")
+    float_table._dimensions[0] = 3
+    failure[word, Native](float_table, jj.Noun(0.), "malformed Float64 noun shape")
+    failure[word, Native](jj.Noun(0.), float_table, "malformed Float64 noun shape")
+    var stale = jj.Noun(0.)
+    stale.int_values.append(0)
+    failure[word, Native](stale, floats, "malformed Float64 noun storage")
+    failure[word, Native](floats, stale, "malformed Float64 noun storage")
+    var unknown = jj.Noun(0)
+    unknown.dtype = NounDType(99)
+    failure[word, Native](unknown, floats, dtype)
+    failure[word, Native](floats, unknown, dtype)
+    comptime if kind != Kind.NUMPY_DIVIDE:
+        var table = jj.Noun(List[Int]([1, 2, 3, 4, 5, 6])).with_shape([2, 3])
+        for y in [jj.Noun(List[Int]([2, 3])), jj.Noun(List[Bool]([False, True]))]:
+            failure[word, Native](table, y, "numpy broadcast shape mismatch")
+            failure[word, Native](y, table, "numpy broadcast shape mismatch")
+        var mask = jj.Noun(False)
+        mask.int_values.append(0)
+        table._dimensions[0] = 3
+        # Mixed broadcasting validates the mask first in either order.
+        failure[word, Native](table, mask, "malformed Bool noun storage")
+        failure[word, Native](mask, table, "malformed Bool noun storage")
+        failure[word, Native](table, jj.Noun(0), "malformed Int64 noun shape")
+        failure[word, Native](jj.Noun(0), table, "malformed Int64 noun shape")
+        failure[word, Native](table, floats, dtype)
+    var monad = Native.describe() + " requires two arguments"
+    assert_equal(diagnostic[word, False, True](floats, floats), monad)
+    assert_equal(diagnostic[word, True, True](floats, floats), monad)
+
+
+def check_numpy_arithmetic[word: StringLiteral, kind: Kind]() raises:
+    comptime Ref = _Verb[word, jj.Expr[word].ast.root, False, False]
+    comptime entry = _BODIES[Ref.dyadic_definition]
+    comptime if kind == Kind.NUMPY_ADD:
+        comptime assert entry.phrase == "plus" and entry.integral_phrase.value() == "plus"
+        comptime assert entry.boolean_phrase.value() == "or"
+    elif kind == Kind.NUMPY_SUBTRACT:
+        comptime assert entry.phrase == "minus" and not entry.integral_phrase
+        comptime assert not entry.boolean_phrase
+    elif kind == Kind.NUMPY_MULTIPLY:
+        comptime assert entry.phrase == "times" and entry.integral_phrase.value() == "times"
+        comptime assert entry.boolean_phrase.value() == "and"
+    else:
+        comptime assert kind == Kind.NUMPY_DIVIDE and entry.phrase == "divide"
+    check_numpy_floats[word, NumpyVerb[kind]]()
+    comptime if kind != Kind.NUMPY_DIVIDE:
+        check_numpy_integers[word, kind]()
+    check_numpy_arithmetic_errors[word, kind]()
 
 
 def check_booleans() raises:
@@ -867,8 +962,10 @@ def check_flat_take_failures() raises:
 
 def main() raises:
     check_addition()
-    check_products()
-    check_product_errors()
+    check_numpy_arithmetic["numpy.add", Kind.NUMPY_ADD]()
+    check_numpy_arithmetic["numpy.subtract", Kind.NUMPY_SUBTRACT]()
+    check_numpy_arithmetic["numpy.multiply", Kind.NUMPY_MULTIPLY]()
+    check_numpy_arithmetic["numpy.divide", Kind.NUMPY_DIVIDE]()
     check_flat_take()
     check_flat_take_failures()
     check_drop_counts()

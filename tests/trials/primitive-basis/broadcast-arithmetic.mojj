@@ -1,0 +1,31 @@
+source is 2 3 reshape iota 6
+source (plus rank 1) 10 20 30
+source numpy.add 10 20 30
+
+source is 2 3 reshape iota 6
+source (minus rank 1) 10 20 30
+source numpy.subtract 10 20 30
+
+source is 2 3 reshape 1.0 2.0 3.0 4.0 5.0 6.0
+source (divide rank 1) 1.0 2.0 4.0
+source numpy.divide 1.0 2.0 4.0
+
+source is 2 3 reshape 0 0 1 1 0 1
+source (or rank 1) 0 1 0
+source numpy.add 0 1 0
+
+source is 2 3 reshape 0 0 1 1 0 1
+source (and rank 1) 0 1 0
+source numpy.multiply 0 1 0
+
+source is 4 9223372036854775807 _2
+5 _9223372036854775808 _2
+source numpy.add 1 1 0
+
+source is 4 _9223372036854775808 _2
+3 9223372036854775807 _2
+source numpy.subtract 1 1 0
+
+source is 4 _9223372036854775808 _2
+_3 _9223372036854775808 2
+1 0 0 numpy.subtract source
