@@ -19,15 +19,17 @@
     "src/mojj/real_verbs.mojo": "a49c8a593e21c035f640e719cda79c86b8a56552e7e08a5fd451c69912d5f443",
     "src/mojj/strings.mojo": "d6f291fb77010c4126912f4f7e22d9b4287b4895976cbbd5b8fde060288ecfd5",
     "src/mojj/verbs.mojo": "5bd6c7c7b95c64c4263159a8a0ce905d3d1cc4ba0ccd98485367a9d8c74423ba",
-    "tests/trials/primitive-basis/phrase-ledger/README.md": "18e401c1e1683b127045238203fd10d450beae3a7f18966bb492cdb40b46f6b9",
+    "tests/trials/primitive-basis/one-constant.mojj": "756abbef83b83b1fb4bbce4cc94f867d9f4559602526a82244622adf742866c8",
+    "tests/trials/primitive-basis/phrase-ledger/README.md": "4939dd0dfebb3fc5b6afa25ca940ee1ddcb26bc6335c42f694dda92736077b5e",
     "tests/trials/primitive-basis/phrase-ledger/ledger.py": "dd9ad49710e5899562cfd5dcb0b782d2560a10a6a74015febc04102f435f1a43",
+    "tests/trials/primitive-basis/phrase-ledger/literal_basis.py": "4e026e7ac2f6ab109ef8a16da1e3ec9bdf723d20a89bf17b72041db7117069c0",
     "tests/trials/primitive-basis/phrase-ledger/probe.mojo": "ef5244e2dd4b28d84ca0665a49b871f839830b8c01ebed456abbfc61d1847082",
-    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "7291428191ad08d0597a76820b1ad66135b5e5cd3a3b6b446e5d85d03a308eb3"
+    "tests/trials/primitive-basis/phrase-ledger/reference_bodies.py": "b8965c3d1001add7e4f032ae7d81ae04c24c1330da7be08c5f328a2e1595794c"
   },
   "outputs": {
-    "reference-bodies.json": "7a6b6b8731ef0b0c3eb8f150d53619e2eea46a57801e3b06631e0af8c2c475bf",
-    "reference-bodies.md": "44f81f21ee93912140997f73691d24228bd05ddaf29e2fdc280d57d9412e325e",
-    "reference-bodies-parser.tsv": "b99155f5f6038925be53f71dcff739aa23e5efb81c82ba90cbdb21644d87b485"
+    "reference-bodies.json": "3be7232ad109201f26310bd95e2cf6c099a8d9b0868fbd358f5859abe23f260f",
+    "reference-bodies.md": "b399a44db2933abf04f56cf2495206bd7daf94b4a8668cba802df69c1a674585",
+    "reference-bodies-parser.tsv": "830a5cac5738caaddf6ea376f165d40fbdc608cefe9b10c79b8dd94d8c13a4f0"
   },
   "counts": {
     "reference_bodies": 86,

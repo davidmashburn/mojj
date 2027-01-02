@@ -47,6 +47,17 @@ shows direct body leaves, the terminal union after expanding selected bodies,
 reverse dependencies, optional axis forwarding and the paired-bit input rule. Its [JSON data](outputs/reference-bodies.json)
 and captured parser output have a separate source manifest.
 
+The [one-constant trial](../one-constant.mojj) also gives a second count
+for the same definitions. Each assignment before the first blank line
+builds a closed noun from earlier assignments. Each subsequent block
+pairs a constructed noun with a literal fixture. The parser records both
+sides separately. [The counter](literal_basis.py) expands every referenced
+word before checking for cycles. For example, using `plus` to build −1
+would depend on −1 through integer addition. The counter rejects unused
+assignments and requires exactly one fixture per typed literal. Run
+`pixi run test-primitive-basis-compiled --exact --reference tests/trials/primitive-basis/one-constant.mojj`
+to check values, types and shapes independently of this count.
+
 The named calls still supply public ranks, input checks, descriptions and
 diagnostics. Counting their dependencies leaves these responsibilities in place.
 For the four Boolean gates, the named word first pairs atoms and converts

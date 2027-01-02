@@ -226,9 +226,18 @@ and checks the staged expressions against the typed replay. It bills 17
 distinct leaves for the cell, 18 with rank, including literals, both uses
 of insert and the inclusive `numpy.cumsum` scan.
 
+### 7. Counting with empty rows
+
+The [empty-row construction](empty-rows.md) has a four-leaf core for
+nonnegative scalar counts. A right fold appends the current shape of
+its accumulator, starting from the empty vector. The signed extension
+constructs the same digits as the [named definition](iota-digits.mojj)
+without discarding a seed. Both versions can build the trailing axes
+first and combine their offsets with a table.
+
 ## Verdict
 
-The signed fold eliminates the `iota` leaf on the tested inputs. It handles
+The scan-based fold in section 6 eliminates the `iota` leaf on the tested inputs. It handles
 the empty leading axis that defeated the rank-two phrase. It still allocates
 a full-size array just to obtain the dimensions and constructs intermediate
 tables. Large nonempty grids can exhaust resources earlier than the native

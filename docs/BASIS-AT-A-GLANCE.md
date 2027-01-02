@@ -89,8 +89,42 @@ have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
 let us connect inputs and outputs freely with projections, composition,
 binding, argument reuse or exchange, and trains such as `sum divide tally`.
 
+## Could we start with just π?
+
+Yes, for the values in this table. Start with the Float64 approximation
+of π. Subtract it from itself to make floating-point zero. Divide it by
+itself to make floating-point one. Two comparisons give the bits.
+
+<pre data-mojj="mojj"><code><em>circleRatio</em> <em>is</em> <em>3.141592653589793</em>
+<em>zeroFloat</em> <em>is</em> <em>circleRatio</em> <strong>minus</strong> <em>circleRatio</em>
+<em>oneFloat</em> <em>is</em> <em>circleRatio</em> <strong>divide</strong> <em>circleRatio</em>
+<em>zeroBit</em> <em>is</em> <em>circleRatio</em> <strong>less</strong> <em>circleRatio</em>
+<em>oneBit</em> <em>is</em> <em>zeroFloat</em> <strong>less</strong> <em>circleRatio</em></code></pre>
+
+Subtract the true bit from the false bit to get the integer −1. Reshape
+π into an empty vector and take its minimum to get positive infinity.
+Append π to floating-point zero for the angle table. Build 180 as
+5 × 6² and divide π by 180 and 180 by π for the conversion factors.
+
+The [complete trial](../tests/trials/primitive-basis/one-constant.mojj)
+constructs all nine literals. Expanding those nouns leaves **24 distinct
+dependencies** in the [same 86 definitions](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#constructing-the-literals).
+That counts 19 operations, four modifier forms and one constant.
+[Lean](../tests/trials/lean-rewrite-checks/PiScaling.lean) checks the
+two quotients under nearest-even rounding. The evaluator keeps the stored
+factors because [runtime division](../tests/trials/primitive-basis/predicate-status/scales.mojo)
+can raise the inexact flag even when every bit of the result agrees.
+
 ## How do we count without a counting primitive?
 
+For a nonnegative scalar we can even count without addition.
+[Start with empty rows](../tests/trials/primitive-basis/empty-rows.md).
+The last row is an empty list. For each preceding row, append the shape
+of the current list. Its shape is its length as a one-element vector.
+After three steps we have `0 1 2`. The only dependencies are `shape`,
+`reshape`, `append` and `insert`.
+
+The named `iota` definition also handles reversed axes.
 For an axis of length three we need three steps. Reshape zero to get
 three slots. The value in each slot is irrelevant. Each step appends
 one more than the last number we have.

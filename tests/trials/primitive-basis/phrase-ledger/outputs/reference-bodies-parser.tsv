@@ -2085,3 +2085,168 @@ N	reference:85:boolean	4	11	0	1	0	1	0
 N	reference:85:boolean	5	17	1	2	3	behead	0
 N	reference:85:boolean	6	53	5	4	0	rank	0
 L	reference:85:boolean	0	0	1	4607182418800017408
+P	stage:circleRatio	1	2
+T	stage:circleRatio	2	0	1	0
+N	stage:circleRatio	1	11	0	1	0	3	0
+L	stage:circleRatio	0	2	0	4614256656552045848
+P	stage:zeroFloat	4	2
+T	stage:zeroFloat	2	0	1	0
+T	stage:zeroFloat	1	3	2	12
+T	stage:zeroFloat	2	0	3	18
+N	stage:zeroFloat	1	58	0	0	0	circleRatio	0
+N	stage:zeroFloat	2	3	0	0	0	minus	0
+N	stage:zeroFloat	3	58	0	0	0	circleRatio	0
+N	stage:zeroFloat	4	22	2	1	3	minus	0
+P	stage:oneFloat	4	2
+T	stage:oneFloat	2	0	1	0
+T	stage:oneFloat	1	5	2	12
+T	stage:oneFloat	2	0	3	19
+N	stage:oneFloat	1	58	0	0	0	circleRatio	0
+N	stage:oneFloat	2	5	0	0	0	divide	0
+N	stage:oneFloat	3	58	0	0	0	circleRatio	0
+N	stage:oneFloat	4	22	2	1	3	divide	0
+P	stage:zeroBit	4	2
+T	stage:zeroBit	2	0	1	0
+T	stage:zeroBit	1	25	2	12
+T	stage:zeroBit	2	0	3	17
+N	stage:zeroBit	1	58	0	0	0	circleRatio	0
+N	stage:zeroBit	2	25	0	0	0	less	0
+N	stage:zeroBit	3	58	0	0	0	circleRatio	0
+N	stage:zeroBit	4	22	2	1	3	less	0
+P	stage:oneBit	4	2
+T	stage:oneBit	2	0	1	0
+T	stage:oneBit	1	25	2	10
+T	stage:oneBit	2	0	3	15
+N	stage:oneBit	1	58	0	0	0	zeroFloat	0
+N	stage:oneBit	2	25	0	0	0	less	0
+N	stage:oneBit	3	58	0	0	0	circleRatio	0
+N	stage:oneBit	4	22	2	1	3	less	0
+P	stage:negativeOne	4	2
+T	stage:negativeOne	2	0	1	0
+T	stage:negativeOne	1	3	2	8
+T	stage:negativeOne	2	0	3	14
+N	stage:negativeOne	1	58	0	0	0	zeroBit	0
+N	stage:negativeOne	2	3	0	0	0	minus	0
+N	stage:negativeOne	3	58	0	0	0	oneBit	0
+N	stage:negativeOne	4	22	2	1	3	minus	0
+P	stage:positiveInfinity	7	2
+T	stage:positiveInfinity	5	0	0	0
+T	stage:positiveInfinity	1	33	1	1
+T	stage:positiveInfinity	3	12	0	5
+T	stage:positiveInfinity	6	0	0	11
+T	stage:positiveInfinity	5	0	0	13
+T	stage:positiveInfinity	2	0	2	14
+T	stage:positiveInfinity	1	41	3	22
+T	stage:positiveInfinity	2	0	4	30
+T	stage:positiveInfinity	6	0	0	41
+N	stage:positiveInfinity	1	33	0	0	0	min	2
+N	stage:positiveInfinity	2	58	0	0	0	zeroBit	0
+N	stage:positiveInfinity	3	41	0	0	0	reshape	2
+N	stage:positiveInfinity	4	58	0	0	0	circleRatio	0
+N	stage:positiveInfinity	5	22	3	2	4	reshape	0
+N	stage:positiveInfinity	6	12	1	0	0	insert	0
+N	stage:positiveInfinity	7	21	6	5	0	insert	0
+P	stage:angleTable	4	2
+T	stage:angleTable	2	0	1	0
+T	stage:angleTable	1	43	2	10
+T	stage:angleTable	2	0	3	17
+N	stage:angleTable	1	58	0	0	0	zeroFloat	0
+N	stage:angleTable	2	43	0	0	0	append	2
+N	stage:angleTable	3	58	0	0	0	circleRatio	0
+N	stage:angleTable	4	22	2	1	3	append	0
+P	stage:two	4	2
+T	stage:two	2	0	1	0
+T	stage:two	1	2	2	7
+T	stage:two	2	0	3	12
+N	stage:two	1	58	0	0	0	oneBit	0
+N	stage:two	2	2	0	0	0	plus	0
+N	stage:two	3	58	0	0	0	oneBit	0
+N	stage:two	4	22	2	1	3	plus	0
+P	stage:three	4	2
+T	stage:three	2	0	1	0
+T	stage:three	1	2	2	4
+T	stage:three	2	0	3	9
+N	stage:three	1	58	0	0	0	two	0
+N	stage:three	2	2	0	0	0	plus	0
+N	stage:three	3	58	0	0	0	oneBit	0
+N	stage:three	4	22	2	1	3	plus	0
+P	stage:five	4	2
+T	stage:five	2	0	1	0
+T	stage:five	1	2	2	4
+T	stage:five	2	0	3	9
+N	stage:five	1	58	0	0	0	two	0
+N	stage:five	2	2	0	0	0	plus	0
+N	stage:five	3	58	0	0	0	three	0
+N	stage:five	4	22	2	1	3	plus	0
+P	stage:six	4	2
+T	stage:six	2	0	1	0
+T	stage:six	1	4	2	4
+T	stage:six	2	0	3	10
+N	stage:six	1	58	0	0	0	two	0
+N	stage:six	2	4	0	0	0	times	3
+N	stage:six	3	58	0	0	0	three	0
+N	stage:six	4	22	2	1	3	times	0
+P	stage:halfTurn	6	2
+T	stage:halfTurn	2	0	1	0
+T	stage:halfTurn	1	4	2	5
+T	stage:halfTurn	1	6	3	11
+T	stage:halfTurn	2	0	4	18
+N	stage:halfTurn	1	58	0	0	0	five	0
+N	stage:halfTurn	2	4	0	0	0	times	3
+N	stage:halfTurn	3	6	0	0	0	square	1
+N	stage:halfTurn	4	58	0	0	0	six	0
+N	stage:halfTurn	5	21	3	4	0	square	0
+N	stage:halfTurn	6	22	2	1	5	times	0
+P	stage:toRadians	4	2
+T	stage:toRadians	2	0	1	0
+T	stage:toRadians	1	5	2	12
+T	stage:toRadians	2	0	3	19
+N	stage:toRadians	1	58	0	0	0	circleRatio	0
+N	stage:toRadians	2	5	0	0	0	divide	0
+N	stage:toRadians	3	58	0	0	0	halfTurn	0
+N	stage:toRadians	4	22	2	1	3	divide	0
+P	stage:toDegrees	4	2
+T	stage:toDegrees	2	0	1	0
+T	stage:toDegrees	1	5	2	9
+T	stage:toDegrees	2	0	3	16
+N	stage:toDegrees	1	58	0	0	0	halfTurn	0
+N	stage:toDegrees	2	5	0	0	0	divide	0
+N	stage:toDegrees	3	58	0	0	0	circleRatio	0
+N	stage:toDegrees	4	22	2	1	3	divide	0
+P	literal:zeroFloat	1	2
+T	literal:zeroFloat	2	0	1	0
+N	literal:zeroFloat	1	11	0	1	0	0	0
+L	literal:zeroFloat	0	2	0	0
+P	literal:oneFloat	1	2
+T	literal:oneFloat	2	0	1	0
+N	literal:oneFloat	1	11	0	1	0	1	0
+L	literal:oneFloat	0	2	0	4607182418800017408
+P	literal:zeroBit	1	2
+T	literal:zeroBit	2	0	1	0
+N	literal:zeroBit	1	11	0	1	0	0	0
+L	literal:zeroBit	0	0	0	0
+P	literal:oneBit	1	2
+T	literal:oneBit	2	0	1	0
+N	literal:oneBit	1	11	0	1	0	1	0
+L	literal:oneBit	0	0	1	4607182418800017408
+P	literal:negativeOne	1	2
+T	literal:negativeOne	2	0	1	0
+N	literal:negativeOne	1	11	0	1	0	_1	0
+L	literal:negativeOne	0	1	-1	13830554455654793216
+P	literal:positiveInfinity	1	2
+T	literal:positiveInfinity	2	0	1	0
+N	literal:positiveInfinity	1	11	0	1	0	_	0
+L	literal:positiveInfinity	0	2	0	9218868437227405312
+P	literal:angleTable	1	2
+T	literal:angleTable	2	0	1	0
+N	literal:angleTable	1	11	0	2	0	0	0
+L	literal:angleTable	0	2	0	0
+L	literal:angleTable	1	2	0	4614256656552045848
+P	literal:toRadians	1	2
+T	literal:toRadians	2	0	1	0
+N	literal:toRadians	1	11	0	1	0	0	0
+L	literal:toRadians	0	2	0	4580687790476533049
+P	literal:toDegrees	1	2
+T	literal:toDegrees	2	0	1	0
+N	literal:toDegrees	1	11	0	1	0	57	0
+L	literal:toDegrees	0	2	0	4633260481411531256

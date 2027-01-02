@@ -22,6 +22,18 @@ class ConstructionChecks(unittest.TestCase):
         )
         cls.asts, _, _ = ledger.run_probe({expr: ("parse", expr) for expr in examples})
 
+    def test_unsigned_counter_uses_only_four_structural_leaves(self):
+        witness = w.Witness("empty-rows", "iota", "countUp")
+        self.assertIn(witness, w.WITNESSES)
+        recipes, requests = w.prepare([witness])
+        asts, _, _ = ledger.run_probe(requests)
+        [(observed, target, dependencies)] = w.audit(recipes, asts, self.leaves)
+        self.assertEqual(observed, witness)
+        self.assertEqual(target, "IOTA/M")
+        self.assertEqual(dependencies, {
+            "RAVEL_APPEND/D", "SHAPE_RESHAPE/M", "SHAPE_RESHAPE/D", "modifier/INSERT/M",
+        })
+
     def direct(self, *pairs):
         recipes = {}
         asts = dict(self.asts)

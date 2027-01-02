@@ -13,6 +13,7 @@ from graphlib import CycleError, TopologicalSorter
 import subprocess
 
 import ledger
+import literal_basis
 
 
 PROBE_REQUEST = "reference-bodies\treferences\t\n"
@@ -151,6 +152,13 @@ def build(definitions, asts, leaves):
                 definitions=rows, terminals=reverse)
 
 
+def inventory(definitions, asts, leaves, sources):
+    constants = {key: asts[key] for key in sources if key in asts}
+    data = build(definitions, {k: v for k, v in asts.items() if k not in sources}, leaves)
+    data["literal_basis"] = literal_basis.expand(data, constants, leaves, sources)
+    return data
+
+
 def definition_levels(rows):
     """Group names by their longest chain of named dependencies."""
     depths = {}
@@ -240,6 +248,7 @@ def markdown(data):
         "counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. "
         "These dependencies alone establish neither irreducibility nor complete "
         "elimination of a primitive.", "",
+        *literal_basis.report(data["literal_basis"]),
         "## Reading order", "",
         "Level 1 uses only the [terminal dependencies](#terminal-dependencies) and wiring. "
         "Each subsequent level introduces names that need earlier definitions. "
@@ -292,13 +301,16 @@ def source_paths():
                *ledger.SIGNATURE_SOURCES, "pixi.toml", "pixi.lock"]
     sources.extend(str((ledger.HERE / name).relative_to(ledger.ROOT))
                    for name in ("ledger.py", "probe.mojo", "reference_bodies.py", "README.md"))
+    sources.extend(str(file.relative_to(ledger.ROOT)) for file in
+                   (ledger.HERE / "literal_basis.py", literal_basis.TRIAL))
     return sorted(sources)
 
 
-def run_probe(mojo=None):
+def run_probe(phrases, mojo=None):
     command = [str(mojo)] if mojo else ["pixi", "run", "mojo"]
     command += ["run", "-I", "src", PROBE]
-    result = subprocess.run(command, input=PROBE_REQUEST, cwd=ledger.ROOT,
+    request = PROBE_REQUEST + "".join(f"{key}\tparse\t{body}\n" for key, body in phrases.items())
+    result = subprocess.run(command, input=request, cwd=ledger.ROOT,
                             text=True, capture_output=True, timeout=180)
     if result.returncode:
         raise RuntimeError("Reference parser probe failed:\n" + result.stderr[-6000:])
@@ -314,9 +326,10 @@ def main():
     args = parser.parse_args()
     sources = source_paths()
     hashes = ledger.source_hashes(ledger.ROOT, sources)
-    raw = run_probe(args.mojo)
+    phrases = literal_basis.phrases(literal_basis.TRIAL.read_text())
+    raw = run_probe(phrases, args.mojo)
     definitions, asts = decode(raw)
-    data = build(definitions, asts, ledger.Leaves(*ledger.discover()[:2]))
+    data = inventory(definitions, asts, ledger.Leaves(*ledger.discover()[:2]), phrases)
     outputs = {REPORT + ".json": ledger.encoded(data).encode(),
                REPORT + ".md": markdown(data).encode(),
                REPORT + "-parser.tsv": raw.replace("\t\n", "\n").encode()}

@@ -1,0 +1,48 @@
+emptyRows is (identity append (shape of shape)) reshape shape
+grow is right append (shape of right)
+countUp is (grow insert) of (emptyRows append shape)
+start is increment of (min bind _1)
+digits is numpy.absolute of (start plus (countUp of numpy.absolute))
+extendGrid is ravel of (((digits of left) times ((times insert) of shape of right)) (plus table) right)
+
+source is 0
+countUp source
+iota source
+
+source is 1
+countUp source
+iota source
+
+source is 5
+countUp source
+iota source
+
+source is _4
+digits source
+iota source
+
+source is _1
+digits source
+iota source
+
+source is 0
+digits source
+iota source
+
+source is 2 _3
+axes is (ravel source) append 0
+locations is (extendGrid insert) axes
+(numpy.absolute ravel source) reshape locations
+iota source
+
+source is _2 3 _2
+axes is (ravel source) append 0
+locations is (extendGrid insert) axes
+(numpy.absolute ravel source) reshape locations
+iota source
+
+source is 2 0 _3
+axes is (ravel source) append 0
+locations is (extendGrid insert) axes
+(numpy.absolute ravel source) reshape locations
+iota source

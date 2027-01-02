@@ -1,0 +1,51 @@
+circleRatio is 3.141592653589793
+zeroFloat is circleRatio minus circleRatio
+oneFloat is circleRatio divide circleRatio
+zeroBit is circleRatio less circleRatio
+oneBit is zeroFloat less circleRatio
+negativeOne is zeroBit minus oneBit
+positiveInfinity is (min insert) (zeroBit reshape circleRatio)
+angleTable is zeroFloat append circleRatio
+two is oneBit plus oneBit
+three is two plus oneBit
+five is two plus three
+six is two times three
+halfTurn is five times square six
+toRadians is circleRatio divide halfTurn
+toDegrees is halfTurn divide circleRatio
+
+source is 0.0
+zeroFloat
+source
+
+source is 1.0
+oneFloat
+source
+
+source is 0
+zeroBit
+source
+
+source is 1
+oneBit
+source
+
+source is _1
+negativeOne
+source
+
+source is _
+positiveInfinity
+source
+
+source is 0.0 3.141592653589793
+angleTable
+source
+
+source is 0.017453292519943295
+toRadians
+source
+
+source is 57.29577951308232
+toDegrees
+source

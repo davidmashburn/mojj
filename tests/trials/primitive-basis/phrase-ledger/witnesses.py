@@ -29,6 +29,8 @@ class Witness:
 # Each entry points at definitions in a runnable trial. No formula is copied
 # here. Separate rows preserve domain splits, such as odd/even sample counts.
 WITNESSES = (
+    Witness("empty-rows", "iota", "countUp"),
+    Witness("empty-rows", "iota", "digits"),
     Witness("copy-gather", "copy", "copyItems", D),
     Witness("flat-take", "numpy.take", "flatTake", D),
     Witness("maximum-minimum", "numpy.maximum", "maximumFromMinimum", D),

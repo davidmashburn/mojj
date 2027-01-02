@@ -8,3 +8,5 @@ int prepare_flags(int raised) {
 }
 
 int read_flags(void) { return fetestexcept(FE_ALL_EXCEPT); }
+
+int inexact_flag(void) { return FE_INEXACT; }

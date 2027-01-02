@@ -6,6 +6,7 @@ import json
 import unittest
 
 import ledger
+import literal_basis
 import reference_bodies as references
 
 
@@ -15,7 +16,8 @@ class ReferenceBodies(unittest.TestCase):
         raw = (references.OUTPUTS / "reference-bodies-parser.tsv").read_text()
         cls.definitions, cls.asts = references.decode(raw)
         cls.leaves = ledger.Leaves(*ledger.discover()[:2])
-        cls.data = references.build(cls.definitions, cls.asts, cls.leaves)
+        cls.constants = literal_basis.phrases(literal_basis.TRIAL.read_text())
+        cls.data = references.inventory(cls.definitions, cls.asts, cls.leaves, cls.constants)
         rows = cls.data["definitions"]
         cls.monads = {r["word"]: r for r in rows if r["valence"] == ledger.Valence.MONAD}
         cls.dyads = {r["word"]: r for r in rows if r["valence"] == ledger.Valence.DYAD}
@@ -41,6 +43,43 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(self.data, json.loads((references.OUTPUTS / "reference-bodies.json").read_text()))
         self.assertEqual(references.markdown(self.data),
                          (references.OUTPUTS / "reference-bodies.md").read_text())
+
+    def test_one_constant_constructs_every_typed_literal(self):
+        basis = self.data["literal_basis"]
+        expected = {r["id"] for r in self.data["terminals"] if not r["id"].startswith("literal/")}
+        expected.add("literal/Float64/scalar/0x400921fb54442d18")
+        self.assertEqual(basis["terminal_leaves"], sorted(expected))
+        self.assertEqual(len(basis["constructions"]), 9)
+        self.assertEqual(len(expected), 24)
+
+    def test_reject_direct_and_hidden_literal_cycles(self):
+        for key, replacement in [("stage:zeroBit", "literal:zeroBit"),
+                                 ("stage:negativeOne", "stage:two")]:
+            with self.subTest(key=key):
+                asts = {**self.asts, key: self.asts[replacement]}
+                with self.assertRaisesRegex(ValueError, "Cyclic literal"):
+                    references.inventory(self.definitions, asts, self.leaves, self.constants)
+
+    def test_require_distinct_literal_fixtures_and_closed_nouns(self):
+        for replacement, error in [("literal:oneBit", "Duplicate literal"),
+                                   ("stage:zeroBit", "Expected a literal")]:
+            asts = {**self.asts, "literal:zeroBit": self.asts[replacement]}
+            with self.assertRaisesRegex(ValueError, error):
+                references.inventory(self.definitions, asts, self.leaves, self.constants)
+        asts = {**self.asts, "stage:circleRatio": self.asts["stage:oneFloat"]}
+        with self.assertRaisesRegex(ValueError, "Unbound noun"):
+            references.inventory(self.definitions, asts, self.leaves, self.constants)
+
+    def test_reject_incomplete_literal_coverage_and_dead_assignments(self):
+        missing = "literal:angleTable"
+        sources = {k: v for k, v in self.constants.items() if k != missing}
+        asts = {k: v for k, v in self.asts.items() if k != missing}
+        with self.assertRaisesRegex(ValueError, "differ from the reference terminals"):
+            references.inventory(self.definitions, asts, self.leaves, sources)
+        sources = {**self.constants, "stage:dead": "0"}
+        asts = {**self.asts, "stage:dead": self.asts["literal:zeroBit"]}
+        with self.assertRaisesRegex(ValueError, "Unused constant assignments"):
+            references.inventory(self.definitions, asts, self.leaves, sources)
 
     def test_body_leaves_keep_valence_and_literals(self):
         self.assertEqual(self.by_word["numpy.isfinite"]["body_leaves"],

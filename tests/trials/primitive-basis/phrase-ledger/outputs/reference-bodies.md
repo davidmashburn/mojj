@@ -36,6 +36,22 @@ For `numpy.nanmin`, the [whole-array phrase](../../skip-minimum.mojj) replaces N
 
 Each name still supplies its public ranks, domain checks, description and diagnostics. Optimized calls can use native code. The [inline substitution counts](ledger.md) and [trial witnesses](witnesses.md) answer separate questions. These dependencies alone establish neither irreducibility nor complete elimination of a primitive.
 
+## Constructing the literals
+
+The [one-constant trial](../../one-constant.mojj) reduces the written total to **24 leaves** if we also expand closed nouns. It starts with the Float64 approximation to π. The parser checks the dependencies of the assignments separately from the expected literals below. The exact trial checks values, shapes and types. This count leaves the evaluator unchanged. Computing the angle factors at runtime can raise the floating-point inexact flag.
+
+| Constructed noun | Last step | Expected literal |
+| --- | --- | --- |
+| `zeroFloat` | `circleRatio minus circleRatio` | `0.0` |
+| `oneFloat` | `circleRatio divide circleRatio` | `1.0` |
+| `zeroBit` | `circleRatio less circleRatio` | `0` |
+| `oneBit` | `zeroFloat less circleRatio` | `1` |
+| `negativeOne` | `zeroBit minus oneBit` | `_1` |
+| `positiveInfinity` | `(min insert) (zeroBit reshape circleRatio)` | `_` |
+| `angleTable` | `zeroFloat append circleRatio` | `0.0 3.141592653589793` |
+| `toRadians` | `circleRatio divide halfTurn` | `0.017453292519943295` |
+| `toDegrees` | `halfTurn divide circleRatio` | `57.29577951308232` |
+
 ## Reading order
 
 Level 1 uses only the [terminal dependencies](#terminal-dependencies) and wiring. Each subsequent level introduces names that need earlier definitions. For example, `and` gives us `nand`, then `or`, then `nor`. A name appears one level after its deepest dependency across all input types. An optimized call can skip intermediate steps.

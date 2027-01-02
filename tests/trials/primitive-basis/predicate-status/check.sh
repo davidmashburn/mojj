@@ -11,7 +11,7 @@ case $(uname) in
        lib="$work/flags.so" ;;
 esac
 check() {
-    for probe in check rounding minimum log_expit difference minimum_fold panels statistics; do
+    for probe in check rounding minimum log_expit difference minimum_fold panels statistics scales; do
         mojo build "$@" -I src -Xlinker "$lib" "$here/$probe.mojo" -o "$work/$probe"
         "$work/$probe"
     done

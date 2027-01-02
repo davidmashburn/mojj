@@ -3330,5 +3330,89 @@
         "NUMPY_STD/M"
       ]
     }
-  ]
+  ],
+  "literal_basis": {
+    "constructions": [
+      {
+        "name": "zeroFloat",
+        "phrase": "circleRatio minus circleRatio",
+        "source": "0.0",
+        "target": "literal/Float64/scalar/0x0000000000000000"
+      },
+      {
+        "name": "oneFloat",
+        "phrase": "circleRatio divide circleRatio",
+        "source": "1.0",
+        "target": "literal/Float64/scalar/0x3ff0000000000000"
+      },
+      {
+        "name": "zeroBit",
+        "phrase": "circleRatio less circleRatio",
+        "source": "0",
+        "target": "literal/Bool/scalar/0"
+      },
+      {
+        "name": "oneBit",
+        "phrase": "zeroFloat less circleRatio",
+        "source": "1",
+        "target": "literal/Bool/scalar/1"
+      },
+      {
+        "name": "negativeOne",
+        "phrase": "zeroBit minus oneBit",
+        "source": "_1",
+        "target": "literal/Int64/scalar/-1"
+      },
+      {
+        "name": "positiveInfinity",
+        "phrase": "(min insert) (zeroBit reshape circleRatio)",
+        "source": "_",
+        "target": "literal/Float64/scalar/0x7ff0000000000000"
+      },
+      {
+        "name": "angleTable",
+        "phrase": "zeroFloat append circleRatio",
+        "source": "0.0 3.141592653589793",
+        "target": "literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18"
+      },
+      {
+        "name": "toRadians",
+        "phrase": "circleRatio divide halfTurn",
+        "source": "0.017453292519943295",
+        "target": "literal/Float64/scalar/0x3f91df46a2529d39"
+      },
+      {
+        "name": "toDegrees",
+        "phrase": "halfTurn divide circleRatio",
+        "source": "57.29577951308232",
+        "target": "literal/Float64/scalar/0x404ca5dc1a63c1f8"
+      }
+    ],
+    "terminal_leaves": [
+      "DIVIDE/D",
+      "FLOOR_MIN/D",
+      "GATHER/D",
+      "HEAD/D",
+      "LESS/D",
+      "MINUS/D",
+      "NUMPY_SUM/M",
+      "RAVEL_APPEND/D",
+      "RAVEL_APPEND/M",
+      "SHAPE_RESHAPE/D",
+      "SHAPE_RESHAPE/M",
+      "TIMES/D",
+      "literal/Float64/scalar/0x400921fb54442d18",
+      "modifier/INSERT/D",
+      "modifier/INSERT/M",
+      "modifier/RANK/D",
+      "modifier/RANK/M",
+      "numpy_cbrt/M",
+      "numpy_copysign/D",
+      "numpy_exp/M",
+      "numpy_floor/M",
+      "numpy_i0/M",
+      "numpy_log1p/M",
+      "numpy_sqrt/M"
+    ]
+  }
 }

@@ -1,15 +1,17 @@
 # Direct dependencies of trial phrases
 
-56 constructions for 49 distinct target arms across 24 trials. The combined dependency graph is acyclic.
+58 constructions for 50 distinct target arms across 25 trials. The combined dependency graph is acyclic.
 
 Each row follows one paired display in the linked trial. Read its domain note before reusing a formula. Multiple alternatives can require different input types, lengths or shapes. An edge to another target does not establish that its domain fits.
 
 The [ledger rules](../README.md) distinguish monads (M) and dyads (D), count concrete literals, and omit free wiring. A stage passes a computed noun to another verb. Fixture inputs and the reference call are outside the construction. These rows neither establish equivalence nor change the withholding experiment.
 
-Targets also used as dependencies: `TALLY/D`, `numpy_expm1/M`, `numpy_maximum/D`, `numpy_sin/M`.
+Targets also used as dependencies: `IOTA/M`, `TALLY/D`, `numpy_expm1/M`, `numpy_maximum/D`, `numpy_sin/M`.
 
 | Target and domain | Trial verbs in evaluation order | Direct leaves after expanding local verbs |
 | --- | --- | --- |
+| [`iota/M`](../../empty-rows.md) | [`countUp`](../../empty-rows.mojj) | `RAVEL_APPEND/D`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `modifier/INSERT/M` |
+| [`iota/M`](../../empty-rows.md) | [`digits`](../../empty-rows.mojj) | `FLOOR_MIN/D`, `GREATER_EQUAL/M`, `PLUS/D`, `RAVEL_APPEND/D`, `SHAPE_RESHAPE/D`, `SHAPE_RESHAPE/M`, `literal/Int64/scalar/-1`, `modifier/INSERT/M`, `numpy_absolute/M` |
 | [`copy/D`](../../copy-gather.md) | [`copyItems`](../../copy-gather.mojj) | `GATHER/D`, `IOTA/M`, `LESS_EQUAL/D`, `PLUS/D`, `modifier/INSERT/D`, `modifier/INSERT/M`, `modifier/PREFIX/M` |
 | [`numpy.take/D`](../../flat-take.md) | [`flatTake`](../../flat-take.mojj) | `GATHER/D`, `RAVEL_APPEND/M` |
 | [`numpy.maximum/D`](../../maximum-minimum.md) | [`maximumFromMinimum`](../../maximum-minimum.mojj) | `numpy_minimum/D`, `numpy_negative/M` |
