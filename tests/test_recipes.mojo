@@ -554,7 +554,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 56
+    comptime assert len(_RECIPES) == 58
     # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
@@ -961,6 +961,65 @@ def check_dyadic_lookup[phrase: StringLiteral, index: Int]() raises:
     for rank in [0, 1, 3]:
         assert_equal(Optimized.left_cell_rank(rank), Written.left_cell_rank(rank))
         assert_equal(Optimized.right_cell_rank(rank), Written.right_cell_rank(rank))
+
+
+def check_addition_recipes() raises:
+    comptime integers = "(_1 bind minus) of (((_1 bind minus) of left) minus right)"
+    comptime floats = "left minus (negate of right)"
+    check_dyadic_lookup[integers, 56]()
+    check_dyadic_lookup[floats, 57]()
+    for other in [
+        "(1 bind minus) of (((_1 bind minus) of left) minus right)",
+        "(_1 bind minus) of (((_1.0 bind minus) of left) minus right)",
+        "(_1 bind minus) of (((_1 bind minus) of right) minus right)",
+        "right minus (negate of right)",
+        "left minus (negate of left)",
+    ]:
+        var ast = parse(String(other))
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root, Kind.DYAD), -1, other)
+    var bits = jj.Noun(List[Bool]([False, True]))
+    var matrix = jj.Noun(List[Int]([Int.MIN, Int.MAX, -1, 0])).with_shape([2, 2])
+    for x in [matrix.copy(), bits.copy(), jj.Noun(0), jj.Noun(False)]:
+        compare_dyad[integers](x, bits)
+        compare_dyad[integers](bits, x)
+        compare_dyad[floats](x, jj.Noun(-0.))
+    compare_dyad[integers](jj.Noun(Int.MAX), jj.Noun(Int.MIN))
+    compare_dyad[integers](bits, jj.Noun(List[Int]()).with_shape([2, 0]))
+    compare_dyad[floats](jj.Noun(List[Float64]([0., -0.])), jj.Noun(1.))
+    # A length-two prefix pairs with rows, even on a square matrix.
+    var prefix = jj.Noun(List[Float64]([1., -1.]))
+    var square = jj.Noun(List[Float64]([3., -0., 0., -3.])).with_shape([2, 2])
+    compare_dyad[floats](square, prefix)
+    compare_dyad[floats](prefix, square)
+    compare_dyad[floats](square, square)
+    compare_dyad[floats](jj.Noun(1.), square)
+    compare_dyad[floats](square, jj.Noun(-0.))
+    var empty = jj.Noun(List[Float64]()).with_shape([2, 0])
+    compare_dyad[floats](empty, jj.Noun(-0.))
+    compare_dyad[floats](jj.Noun(-0.), empty)
+    compare_dyad[floats](empty, empty)
+    # A trailing singleton expands under NumPy rules alone.
+    compare_error[floats, True](square, prefix.with_shape([2, 1]))
+    compare_dyad["(" + integers + ") rank 1"](matrix, jj.Noun(0))
+    compare_error[integers, True](jj.Noun(Int.MIN), jj.Noun(-1))
+    compare_error[integers, True](jj.Noun(Int.MAX), jj.Noun(1))
+    assert_equal(diagnostic[integers, True, True](jj.Noun(Int.MAX), jj.Noun(1)),
+                 "Int overflow in subtraction")
+    compare_error[floats, True](jj.Noun(0.), jj.Noun(Int.MIN))
+    compare_error[floats, True](jj.Noun(List[Float64]()), jj.Noun(Int.MIN))
+    compare_error[floats, True](bits, jj.Noun(List[Float64]([1.])))
+    compare_error[integers, True](bits, jj.Noun(List[Int]([1])))
+    # Reflection on Float64 rounds differently. 1 + 2^-54 rounds to 1.
+    compare_dyad[integers](jj.Noun(5.551115123125783e-17), jj.Noun(0))
+    compare_dyad[integers](jj.Noun(-0.), jj.Noun(-0.))
+    var extra = jj.Noun(Int.MIN)
+    extra.bool_values.append(True)
+    compare_dyad[integers](extra, jj.Noun(0))
+    var env = Session()
+    env.assign("x", matrix.copy())
+    env.assign("y", bits.copy())
+    compare_session["x (" + integers + ") y"](env)
 
 
 def check_equality_recipe() raises:
@@ -1534,6 +1593,7 @@ def main() raises:
         check_insertion()
         check_join_recipes()
         check_equality_recipe()
+        check_addition_recipes()
         check_difference_recipes()
     comptime if lookup:
         check_lookup()

@@ -15,7 +15,7 @@ from .numpy_predicates import _validate_predicate_input
 from .numpy_trapezoid import _validate_trapezoid_input
 from .numpy_arrays import (
     _all_finite, _has_nan, _has_signaling_nan, _validate_diff_input,
-    _boolean_broadcast, _numeric_broadcast,
+    _boolean_broadcast, _numeric_broadcast, numpy_add,
 )
 from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
@@ -899,6 +899,28 @@ struct _Verb[
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 if _insertion_input(x, y):
                     return NumpyVerb[target].dyad(x, y)
+            elif target == Kind.PLUS:
+                try:
+                    _validate_owned(x)
+                    _validate_owned(y)
+                    comptime if entry.reflects_integers():
+                        if not x.is_float64() and not y.is_float64():
+                            return Plus.dyad(x, y)
+                    else:
+                        # The written fork negates the right argument before
+                        # promotion. An integer right argument can overflow.
+                        if y.is_float64() and _all_finite(y) and (not x.is_float64() or _all_finite(x)):
+                            # Leading and trailing agreement coincide on
+                            # identical shapes and scalar extension.
+                            # Skip broadcast setup when there is no array work.
+                            if (x.is_float64() and x.length() and y.length()
+                                    and not (x.is_scalar() and y.is_scalar())
+                                    and (x.is_scalar() or y.is_scalar() or x.same_shape(y))):
+                                return numpy_add(x, y)
+                            return Plus.dyad(x, y)
+                except:
+                    # Preserve the written subtraction's first error.
+                    pass
             elif target == Kind.EQUAL:
                 # The fork also checks each argument against both infinities.
                 # Preserve its evaluation order on bad storage or shapes.

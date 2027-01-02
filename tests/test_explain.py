@@ -669,6 +669,21 @@ class ExplainTest(unittest.TestCase):
             )
             self.assertEqual(result.stdout, expected, source)
 
+    def test_addition_recipes_keep_their_own_domains(self):
+        integers = "(_1 bind minus) of (((_1 bind minus) of left) minus right)"
+        floats = "left minus (negate of right)"
+        native = subprocess.check_output([CLI, "explain", "--recipe", "2 plus 3"], text=True, timeout=60)
+        self.assertEqual(native.count("plus can evaluate"), 2)
+        for phrase, guard in (
+            (integers, "Two Int64 or Bool arguments. Overflow keeps the subtraction error."),
+            (floats, "A finite Float64 right argument and a finite numeric left argument."),
+        ):
+            expected = f"plus can evaluate\n  {phrase}\n  {guard}\n  No input was evaluated.\n"
+            self.assertIn(expected, native)
+            self.assertEqual(self.recipes(f"x ({phrase}) y"), expected)
+            self.assertNotIn("plus can evaluate", self.recipes(f"({phrase}) y"))
+            self.assertNotIn("plus can evaluate", self.recipes(f"x ({phrase.replace('left', 'right')}) y"))
+
     def test_recipe_lookup_for_pair_minimum(self):
         phrase = ("(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) "
                   "((numpy.copysign numpy.copysign left) reflex)")
@@ -808,7 +823,7 @@ class ExplainTest(unittest.TestCase):
 
     def test_recipe_lookup_keeps_arity_and_outer_verb(self):
         for phrase in ["numpy.isinf and numpy.isnan", "numpy.isinf nor numpy.isnan rank 0",
-                       "numpy.any of (numpy.isinf nor numpy.isnan)", "2 plus 3",
+                       "numpy.any of (numpy.isinf nor numpy.isnan)", "plus 3", "2 minus 3",
                        "((plus insert) of (plus bind 0) of (less insert)) keys",
                        "rows ((plus insert) of (plus bind 0.0) of (less insert)) keys",
                        "numpy.sum axis 0", "numpy.prod axis _1",

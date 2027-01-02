@@ -384,6 +384,11 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
             comptime index = reduction_index(scientific_name(String(entry.word)))
             comptime if target == Kind.NUMPY_SEARCHSORTED:
                 print("  Ascending Int64 vector on the left, Int64 keys on the right. Count strictly smaller rows.")
+            elif target == Kind.PLUS:
+                comptime if entry.reflects_integers():
+                    print("  Two Int64 or Bool arguments. Overflow keeps the subtraction error.")
+                else:
+                    print("  A finite Float64 right argument and a finite numeric left argument.")
             elif target == Kind.EQUAL:
                 print("  Compare agreeing arguments with tolerance. A NaN is unequal even to itself.")
             elif target == Kind.STITCH:

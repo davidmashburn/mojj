@@ -286,6 +286,15 @@ Try `bin/mojj explain --recipe equal` to see how a pair of strict comparisons
 can implement equality. The shorter `less nor greater` fails on NaNs. Only
 the full phrase, which checks that both arguments are ordered, qualifies.
 
+Try `bin/mojj explain --recipe '2 plus 3'` to see the two
+[addition phrases](BASIS-AT-A-GLANCE.md#how-can-subtraction-give-us-addition).
+The integer phrase can use native addition on Int64 and Bool inputs.
+If the sum overflows, the written subtraction still reports the error.
+The floating phrase requires a finite Float64 on the right and a finite
+number on the left. That restriction matters for `0.0 plus _9223372036854775808`.
+The sum is representable, but the written phrase negates the right integer
+before the subtraction can promote it.
+
 The sign test `(less bind 0.0) of (1.0 bind numpy.copysign)` can use
 `numpy.signbit` for Float64. The name also accepts integers, but the
 written phrase needs floats. Even inside `numpy.sum`, the phrase still

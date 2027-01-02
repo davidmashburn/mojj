@@ -18,6 +18,8 @@ with patch.object(sys, "path", [str(TRIALS), *sys.path]):
 # Choose a display, never its expansion. The classifier supplies the full
 # registry independently, so adding a recipe requires a runnable example.
 EXAMPLES = (
+    ("checked-addition", "0 addInts source", "plus"),
+    ("checked-addition", "source addFloats 0.0 _0.0 0.0 _0.0", "plus"),
     ("scientific-recipes", "finite source", "numpy.isfinite"),
     ("scientific-recipes", "negativeInfinity source", "numpy.isneginf"),
     ("scientific-recipes", "positiveInfinity source", "numpy.isposinf"),

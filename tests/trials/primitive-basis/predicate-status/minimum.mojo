@@ -11,6 +11,7 @@ from mojj.numpy_arrays import _has_signaling_nan
 from mojj.verbs import Plus
 
 comptime SKIP = "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel"
+comptime ADD_FLOATS = "left minus (negate of right)"
 comptime PAIRS = "(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)"
 
 
@@ -27,7 +28,10 @@ def retain(y: jj.Noun):
 def check[word: StringLiteral, optimize: Bool](x: jj.Noun, y: jj.Noun, raised: Int32) raises:
     var native_before = external_call["prepare_flags", Int32](raised)
     var expected: jj.Noun
-    comptime if word == "plus":
+    comptime if word == ADD_FLOATS:
+        # Subtraction may propagate a different NaN than native addition.
+        expected = jj.Expr[ADD_FLOATS, optimize=False].dyad(x, y)
+    elif word == "plus":
         expected = Plus.dyad(x, y)
     elif word == "numpy.multiply":
         expected = jj.numpy_multiply(x, y)
@@ -68,6 +72,8 @@ def observe_addition(x: jj.Noun, y: jj.Noun) raises:
     for raised in [Int32(0), Int32(1)]:
         check["plus", False](x, y, raised)
         check["plus", True](x, y, raised)
+        if y.is_float64():
+            check[ADD_FLOATS, True](x, y, raised)
 
 
 def observe(x: jj.Noun, y: jj.Noun) raises:
@@ -154,6 +160,11 @@ def main() raises:
     var row = jj.Noun(atoms.copy()).with_shape([1, n])
     var column = jj.Noun(atoms.copy()).with_shape([n, 1])
     observe_addition(row, row)
+    # Exercise the dense Float64 path with overflowing sums and signed zeros.
+    var finite = jj.Noun(List[Float64]([atoms[8], atoms[9], -0., 0.])).with_shape([2, 2])
+    observe_addition(finite, finite)
+    observe_addition(jj.Noun(atoms[8]), finite)
+    observe_addition(finite, jj.Noun(-0.))
     var integers = jj.Noun(List[Int]([Int.MIN, Int.MAX, (1 << 53) + 1]))
     observe_addition(integers, jj.Noun(-0.))
     observe_addition(jj.Noun(0.5), integers)

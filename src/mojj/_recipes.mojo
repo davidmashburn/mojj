@@ -47,6 +47,9 @@ struct _Recipe(ImplicitlyCopyable):
     def uses_float_sign(self) -> Bool:
         return self.word == _SIGN_BIT.word
 
+    def reflects_integers(self) -> Bool:
+        return self.word == _PLUS.word and self.phrase == _PLUS.integral_phrase.value()
+
     def wraps_square(self) -> Bool:
         return self.word == "numpy.square"
 
@@ -105,6 +108,12 @@ struct _Body(ImplicitlyCopyable):
         self.call = call
 
 
+# Reflection c(x) = -1 - x maps both endpoints into range.
+# c(c(x) - y) therefore checks overflow exactly where x + y would.
+comptime _PLUS = _Body(
+    "plus", "left minus (negate of right)", Kind.PLUS, call=Kind.DYAD,
+    integral_phrase=StringSlice("(_1 bind minus) of (((_1 bind minus) of left) minus right)"),
+)
 comptime _ABSOLUTE = _Body(
     "numpy.absolute", "numpy.copysign bind 1.0",
     integral_phrase=StringSlice("right numpy.multiply sign"),
@@ -254,6 +263,8 @@ comptime _RECIPES = List[_Recipe]([
     _TRAPEZOID.recipe(),
     _MEAN.recipe(),
     _VAR.recipe(),
+    _Recipe(Kind.DYAD, _PLUS.word, _PLUS.integral_phrase.value()),
+    _PLUS.recipe(),
 ])
 
 
@@ -263,12 +274,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
         "negate", "right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))",
         Kind.MINUS, integral_phrase=StringSlice("0 bind minus"),
     ))
-    # The integer reflection c(x) = -1 - x maps both endpoints into range.
-    # c(c(x) - y) therefore checks overflow exactly where x + y would.
-    result.append(_Body(
-        "plus", "left minus (negate of right)", Kind.PLUS, call=Kind.DYAD,
-        integral_phrase=StringSlice("(_1 bind minus) of (((_1 bind minus) of left) minus right)"),
-    ))
+    result.append(_PLUS)
     result.append(_Body("increment", "plus bind 1", Kind.GREATER_EQUAL))
     result.append(_Body("decrement", "minus bind 1", Kind.LESS_EQUAL))
     result.append(_Body("double", "plus reflex", Kind.DOUBLE))
