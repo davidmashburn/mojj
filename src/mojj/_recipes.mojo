@@ -84,7 +84,8 @@ struct _Body(ImplicitlyCopyable):
         return (self.word == _FLIP_ALL.word or self.word == _ALL.word
                 or self.word == _COUNT_NONZERO.word or self.word == _NANMIN.word
                 or self.word == _DIFF.word or self.word == _MIN.word
-                or self.word == _TRAPEZOID.word)
+                or self.word == _TRAPEZOID.word
+                or self.word == _MEAN.word or self.word == _VAR.word)
 
     def paired_bits(self) -> Bool:
         return (self.call == Kind.DYAD and self.ordinary
@@ -124,6 +125,8 @@ comptime _LOG_EXPIT = _Body(
 )
 
 comptime _PANELS = "halve of (behead plus curtail)"
+comptime _MEAN = _Body("numpy.mean", "numpy.sum divide (tally of ravel)")
+comptime _VAR = _Body("numpy.var", "numpy.mean of square of (right minus numpy.mean)")
 comptime _TRAPEZOID = _Body("numpy.trapezoid", "(numpy.sum of (" + _PANELS + ")) rank 1")
 comptime _NUMERIC_DIFF = "(behead minus curtail) rank 1"
 comptime _DIFF = _Body(
@@ -300,13 +303,16 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_COUNT_NONZERO)
     result.append(_NANMIN)
     result.append(_LOG_EXPIT)
-    for entry in recipes:
-        if entry.definition:
-            result.append(_Body(entry.word, entry.phrase, call=entry.call))
     result.append(_HEAD)
     result.append(_TAIL)
     result.append(_Body("times", "1 bind times", Kind.TIMES))
     result.append(_Body("tally", "head of (append bind 1) of shape", Kind.TALLY))
+    # The default standard deviation uses variance, which uses mean.
+    result.append(_MEAN)
+    result.append(_VAR)
+    for entry in recipes:
+        if entry.definition:
+            result.append(_Body(entry.word, entry.phrase, call=entry.call))
     result.append(_DROP)
     result.append(_Body("behead", "1 bind drop", Kind.DROP))
     result.append(_Body("curtail", "_1 bind drop", Kind.CURTAIL))
@@ -685,7 +691,8 @@ def _definition_index(
     var name = String()
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
-        Kind.NUMPY_STD, Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
+        Kind.NUMPY_MEAN, Kind.NUMPY_VAR, Kind.NUMPY_STD,
+        Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
         Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE, Kind.NUMPY_DIFF,
     ):

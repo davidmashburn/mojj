@@ -252,6 +252,8 @@ def float_words(y: jj.Noun) raises:
     compare["numpy.multiply reflex"](y)
     named["numpy.reciprocal"](y, jj.numpy_reciprocal(y))
     scientific_aliases(y)
+    named["numpy.mean"](y, jj.numpy_mean(y))
+    named["numpy.var"](y, jj.numpy_var(y))
     named["numpy.std"](y, jj.numpy_std(y))
     named["numpy.any"](y, jj.numpy_any(y))
     named["numpy.count_nonzero"](y, jj.numpy_count_nonzero(y))
@@ -273,6 +275,8 @@ def float_errors(y: jj.Noun, contains: String) raises:
     error["scipy.special.cbrt"](y, contains)
     error["scipy.special.log1p"](y, contains)
     error["scipy.special.i0"](y, contains)
+    error["numpy.mean"](y, contains)
+    error["numpy.var"](y, contains)
     error["numpy.std"](y, contains)
     error["numpy.ptp"](y, contains)
     error["scipy.special.expit"](y, contains)
@@ -480,6 +484,13 @@ def check_all(y: jj.Noun) raises:
     named["numpy.any axis _1"](y, jj.numpy_any(y, -1))
 
 
+def check_whole_statistic[word: StringLiteral]():
+    comptime ast = parse(String(word))
+    comptime assert _definition_index(ast, ast.root, inherited_axis=True) == -1
+    comptime selected = parse(String(word) + " axis 0")
+    comptime assert _definition_index(selected, selected.root) == -1
+
+
 def check_axes() raises:
     monad_contract["numpy.count_nonzero", "(plus bind 0) of sum of (unequal bind 0) of ravel"]()
     monad_contract["numpy.all", "(and insert) of (unequal bind 0) of ravel"]()
@@ -493,6 +504,10 @@ def check_axes() raises:
     ]:
         check_all(truth)
     var y = jj.Noun(List[Float64]([-0., 2., 4., -6., 8., 10.])).with_shape([2, 3])
+    check_whole_statistic["numpy.mean"]()
+    check_whole_statistic["numpy.var"]()
+    same(jj.Expr["numpy.mean axis 0", optimize=False].monad(y), jj.numpy_mean(y, 0))
+    same(jj.Expr["numpy.var axis _1", optimize=False].monad(y), jj.numpy_var(y, -1))
     named["numpy.std axis 0"](y, jj.numpy_std(y, 0))
     named["numpy.std axis _1"](y, jj.numpy_std(y, -1))
     named["numpy.ptp axis 0"](y, jj.numpy_ptp(y, 0))
@@ -514,6 +529,8 @@ def check_axes() raises:
     named["numpy.ptp axis 0"](empty, jj.numpy_ptp(empty, 0))
     error["numpy.ptp axis _1"](empty, "zero-size array")
     for source in [y.copy(), jj.Noun(1.)]:
+        error["numpy.mean axis 2"](source, "axis out of range")
+        error["numpy.var axis 2"](source, "axis out of range")
         error["numpy.std axis 2"](source, "axis out of range")
         error["numpy.ptp axis _3"](source, "axis out of range")
         error["numpy.any axis 2"](source, "axis out of range")
@@ -720,6 +737,8 @@ def check_nested_and_session() raises:
         compare_session["numpy.signbit samples"](env)
         compare_session["(numpy.multiply reflex) samples"](env)
         compare_session["numpy.reciprocal samples"](env)
+        compare_session["numpy.mean samples"](env)
+        compare_session["numpy.var samples"](env)
         compare_session["numpy.std samples"](env)
         compare_session["numpy.ptp samples"](env)
         compare_session["numpy.isnan samples"](env)
@@ -766,6 +785,8 @@ def main() raises:
     alias_contract["scipy.special.cbrt", "numpy.cbrt"]()
     alias_contract["scipy.special.log1p", "numpy.log1p"]()
     alias_contract["scipy.special.i0", "numpy.i0"]()
+    alias_contract["numpy.mean", "numpy.sum divide (tally of ravel)"]()
+    alias_contract["numpy.var", "numpy.mean of square of (right minus numpy.mean)"]()
     check_trapezoid_alias()
     check_values()
     check_square()

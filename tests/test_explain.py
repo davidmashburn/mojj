@@ -273,6 +273,21 @@ class ExplainTest(unittest.TestCase):
             ))
         self.assertNotIn("axis", self.body("numpy.std"))
 
+    def test_mean_and_population_variance_use_the_whole_input(self):
+        mean = self.body("numpy.mean")
+        self.assertIn("  tally is head of (append bind 1) of shape\n", mean)
+        self.assertIn("  numpy.mean is numpy.sum divide (tally of ravel)\n", mean)
+        variance = self.body("numpy.var")
+        self.assertIn("  square is times reflex\n", variance)
+        self.assertIn("  numpy.var is numpy.mean of square of (right minus numpy.mean)\n", variance)
+        std = self.body("numpy.std")
+        for word in ("numpy.mean", "numpy.var"):
+            self.assertIn(f"  Empty arrays and nonfinite inputs use native {word}.\n", std)
+            self.assertEqual(std.count(f"  {word} is "), 1)
+            for axis in ("0", "_1"):
+                self.assertIn("No reference body", self.body(f"{word} axis {axis}"))
+                self.assertNotIn(f"  {word} is ", self.body(f"numpy.std axis {axis}"))
+
     def test_whole_input_truth_body_stops_at_a_selected_axis(self):
         header = "Reference definitions for one argument\n" + EQUAL_LINES
         unequal = "  unequal is (less bind 1) of equal\n"

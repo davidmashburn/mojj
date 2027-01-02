@@ -1,5 +1,28 @@
 # Whole-array mean and centered variance
 
+For a nonempty finite Float64 input, read these whole-array definitions
+from the top down.
+
+```text
+numpy.mean is numpy.sum divide (tally of ravel)
+numpy.var is numpy.mean of square of (right minus numpy.mean)
+numpy.std is numpy.sqrt of numpy.var
+```
+
+The first line counts all atoms. The second averages squared distances
+from the mean. The same pairwise sum runs in both passes, even when
+the squared deviations are read directly from the input instead of
+stored in a temporary array. [The tree proof](../lean-rewrite-checks/README.md#whole-array-mean-and-population-variance)
+spells out what must agree between the two evaluations.
+
+For empty inputs, nonfinite values or an explicit or inherited axis,
+the named mean and variance keep their native behavior. The
+[status probe](predicate-status/statistics.mojo) checks both compiler
+modes, including signaling NaNs and a finite input whose first pass
+overflows in both directions.
+
+## Extending the construction to empty inputs
+
 [centered.mojj](centered.mojj) constructs bare `numpy.mean`, `numpy.var`,
 and `numpy.std` for canonical Float64 nouns. Each phrase is a callable
 verb. None captures a particular source noun. `numpy.sum` remains a leaf.
@@ -36,7 +59,7 @@ empty variance performs the zero division and retains its NaN sign.
 `stdAll` takes the square root of that result, as the native standard
 deviation does.
 
-Keeping `numpy.sum` matters for bits, not just the mathematical result.
+Keeping `numpy.sum` preserves the grouping of rounded additions.
 Both native passes use the [fixed contiguous pairwise grouping](../../../src/mojj/_pairwise_sum.mojo).
 A sequential fold, a one-pass running variance, or the algebraic
 formula `mean(square(y)) - square(mean(y))` need not agree. The trial

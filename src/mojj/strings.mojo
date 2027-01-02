@@ -449,6 +449,12 @@ struct _Verb[
                     # Subtracting a NaN can select a different payload or sign.
                     if _has_nan(y):
                         return Self._generic_monad(y)
+            elif n.kind in (Kind.NUMPY_MEAN, Kind.NUMPY_VAR):
+                _validate_float64(y)
+                # Empty mean supplies a quiet NaN while variance divides by
+                # zero. Keep the kernels' handling of nonfinite values too.
+                if y.length() == 0 or not _all_finite(y):
+                    return Self._generic_monad(y)
             elif n.kind == Kind.NUMPY_TRAPEZOID:
                 _validate_trapezoid_input(y)
                 # Scalars lack an integration axis. Empty frames may have an

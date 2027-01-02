@@ -37,26 +37,49 @@ own. Taking one item from an empty matrix supplies a row of fill values.
 Gathering position zero then returns that row. The appended one in
 `tally` already guarantees a nonempty list of dimensions.
 
+## How do we average every atom?
+
+For a matrix, ordinary `mean` averages the leading items, giving one
+answer per column. Ravel first and the tally counts every atom. The
+[whole-array definitions](../tests/trials/primitive-basis/centered.md)
+use that count and the pairwise grouping of `numpy.sum`.
+
+```mojj
+atomCount is tally of ravel
+wholeMean is numpy.sum divide atomCount
+deviations is right minus wholeMean
+populationVariance is wholeMean of square of deviations
+populationStd is numpy.sqrt of populationVariance
+```
+
+For the rows `1.0 2.0 3.0` and `3.0 4.0 5.0`, the six numbers sum to
+18. Their mean is 3. The deviations are `_2 _1 0` and `0 1 2`, so their
+squares sum to 10. Divide by 6 to get the population variance.
+
+These steps explain `numpy.mean`, `numpy.var` and `numpy.std` for
+nonempty finite Float64 inputs. The first two names keep their native
+rules for empty arrays, nonfinite inputs and selected axes.
+
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 76 definitions, 61 for one argument and 15 for two. Expand each
+contains 78 definitions, 63 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **24 operations, 3 modifier forms and 9 typed literals**.
+once for calls without a selected axis. That leaves **23 operations, 3 modifier forms and 9 typed literals**.
 The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
 groups the definitions by the earlier words they need. For example,
 `head` uses the basis directly, `tally` uses `head`, and `reverse` uses
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 76.
+evaluation. Those two spellings add nothing to the 78.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less`, `min` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
-| NumPy reductions | `var`, `sum` |
+| NumPy reduction | `sum` |
 
 The three modifier forms are reduction (`insert`) and applying a word
 at a chosen cell rank (`rank` with one or two arguments). The literals
@@ -229,7 +252,7 @@ The reference path still evaluates the written operations for comparison.
 A name also owns its input checks, ranks, description and errors. An
 integer overflow in `square` should still identify `square`.
 
-The 36 dependencies describe this set of definitions. Asking how few
+The 35 dependencies describe this set of definitions. Asking how few
 operations suffice for [encoded computation](PRIMITIVE-BASIS.md#how-small-can-an-encoded-computational-basis-be)
 or how many public words can be [replaced everywhere by a fixed expression](PRIMITIVE-BASIS.md#how-much-can-fixed-inline-substitution-remove)
 changes the question. The latter has to preserve behavior even inside

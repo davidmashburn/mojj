@@ -284,6 +284,9 @@ def explain_body(syntax: Syntax):
                 print("  pairMin is " + String(_PAIR_MIN))
                 print(prefix + "broadcastLeft pairMin (broadcastLeft reflex)")
                 print("  A signaling NaN on the right selects native minimum to preserve exception flags.")
+            elif entry.word == "numpy.mean" or entry.word == "numpy.var":
+                print(prefix + String(entry.phrase))
+                print("  Empty arrays and nonfinite inputs use native " + String(entry.word) + ".")
             elif entry.word == "numpy.trapezoid":
                 print("  panels is " + String(_PANELS))
                 print("  totalArea is numpy.sum of panels")

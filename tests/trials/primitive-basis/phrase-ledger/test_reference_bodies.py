@@ -24,7 +24,7 @@ class ReferenceBodies(unittest.TestCase):
     def test_selected_population_and_generated_outputs(self):
         self.assertEqual(set(self.by_word), {
             "numpy.isfinite", "numpy.isneginf", "numpy.isposinf", "scipy.special.expit",
-            "numpy.std", "numpy.any", "numpy.all", "numpy.count_nonzero", "numpy.ptp", "numpy.min", "numpy.max", "numpy.nanmin", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
+            "numpy.mean", "numpy.var", "numpy.std", "numpy.any", "numpy.all", "numpy.count_nonzero", "numpy.ptp", "numpy.min", "numpy.max", "numpy.nanmin", "numpy.nanmax", "numpy.deg2rad", "numpy.rad2deg",
             "numpy.isinf", "numpy.isnan", "numpy.logical_not", "numpy.sign", "numpy.angle", "numpy.imag",
             "scipy.special.log_expit", "scipy.special.softplus",
             "increment", "decrement", "square", "double", "halve", "sign", "times", "negate", "divide",
@@ -72,8 +72,22 @@ class ReferenceBodies(unittest.TestCase):
                          area["terminal_leaves"])
         self.assertIn("NUMPY_SUM/M", area["terminal_leaves"])
         self.assertNotIn("NUMPY_TRAPEZOID/M", area["terminal_leaves"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 76)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 36)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 78)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 35)
+
+    def test_whole_population_statistics_share_sum(self):
+        mean = self.monads["numpy.mean"]
+        variance = self.monads["numpy.var"]
+        std = self.monads["numpy.std"]
+        self.assertEqual(mean["reference_dependencies"], ["TALLY/M"])
+        self.assertEqual(variance["reference_dependencies"], ["NUMPY_MEAN/M", "SQUARE/M"])
+        self.assertEqual(std["reference_dependencies"], ["NUMPY_VAR/M"])
+        self.assertIn("NUMPY_SUM/M", mean["terminal_leaves"])
+        self.assertEqual(set(variance["terminal_leaves"]),
+                         set(mean["terminal_leaves"]) | {"TIMES/D", "MINUS/D"})
+        self.assertEqual(set(std["terminal_leaves"]),
+                         set(variance["terminal_leaves"]) | {"numpy_sqrt/M"})
+        self.assertFalse(mean["forwards_axis"] or variance["forwards_axis"])
 
     def test_reading_order_covers_each_valence_after_its_dependencies(self):
         rows = self.data["definitions"]
@@ -356,7 +370,7 @@ class ReferenceBodies(unittest.TestCase):
             "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
             "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M", "NUMPY_DIFF/M",
-            "NUMPY_TRAPEZOID/M", "SCIPY_INTEGRATE_TRAPEZOID/M",
+            "NUMPY_TRAPEZOID/M", "SCIPY_INTEGRATE_TRAPEZOID/M", "NUMPY_VAR/M", "NUMPY_STD/M",
         })
         self.assertTrue({"numpy_signbit/M", "numpy_angle/M", "MINUS/M",
                          "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])

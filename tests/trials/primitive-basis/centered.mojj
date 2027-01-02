@@ -5,12 +5,15 @@ meanAll is ((0 bind equal) of atomCount) gather (rawMean append quietNan)
 centered is identity minus meanAll
 varianceAll is rawMean of square of centered
 stdAll is sqrt of varianceAll
+spread is numpy.mean of square of (right minus numpy.mean)
 
 source is 2 3 reshape 1.0 2.0 3.0 3.0 4.0 5.0
+rawMean source
 meanAll source
 numpy.mean source
 
 source is 2 3 reshape 1.0 2.0 3.0 3.0 4.0 5.0
+spread source
 varianceAll source
 numpy.var source
 
@@ -19,10 +22,12 @@ stdAll source
 numpy.std source
 
 source is _0.0
+rawMean source
 meanAll source
 numpy.mean source
 
 source is _0.0
+spread source
 varianceAll source
 numpy.var source
 
@@ -31,10 +36,12 @@ stdAll source
 numpy.std source
 
 source is 8 reshape _0.0
+rawMean source
 meanAll source
 numpy.mean source
 
 source is 8 reshape _0.0
+spread source
 varianceAll source
 numpy.var source
 
@@ -71,26 +78,32 @@ varianceAll source
 numpy.var source
 
 source is 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+rawMean source
 meanAll source
 numpy.mean source
 
 source is 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+spread source
 varianceAll source
 numpy.var source
 
 source is 129 reshape 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+rawMean source
 meanAll source
 numpy.mean source
 
 source is 129 reshape 1.0e16 1.0 _1.0e16 1.0 1.0 1.0 1.0 1.0 1.0
+spread source
 varianceAll source
 numpy.var source
 
 source is 1.0e16 10000000000000002.0 10000000000000004.0
+rawMean source
 meanAll source
 numpy.mean source
 
 source is 1.0e16 10000000000000002.0 10000000000000004.0
+spread source
 varianceAll source
 numpy.var source
 
