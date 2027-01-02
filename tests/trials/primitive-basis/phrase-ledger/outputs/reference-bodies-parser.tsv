@@ -1,130 +1,186 @@
-R	0	M	increment	0	0	plus bind 1
+R	0	M	negate	0	0	right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))	0 bind minus
 P	reference:0:target	1	1
-T	reference:0:target	1	28	1	0
-N	reference:0:target	1	28	0	0	0	increment	1
-P	reference:0:body	3	1
-T	reference:0:body	1	2	1	0
-T	reference:0:body	4	15	0	5
-T	reference:0:body	2	0	2	10
-N	reference:0:body	1	2	0	0	0	plus	0
-N	reference:0:body	2	11	0	1	0	1	0
-N	reference:0:body	3	19	1	2	0	bind	0
-L	reference:0:body	0	0	1	4607182418800017408
-R	1	M	decrement	0	0	minus bind 1
+T	reference:0:target	1	3	1	0
+N	reference:0:target	1	3	0	0	0	negate	1
+P	reference:0:body	10	1
+T	reference:0:body	1	0	1	0
+T	reference:0:body	1	80	2	6
+T	reference:0:body	5	0	0	21
+T	reference:0:body	5	0	0	22
+T	reference:0:body	2	0	3	23
+T	reference:0:body	4	15	0	25
+T	reference:0:body	1	3	4	30
+T	reference:0:body	6	0	0	35
+T	reference:0:body	4	13	0	37
+T	reference:0:body	5	0	0	40
+T	reference:0:body	2	0	5	41
+T	reference:0:body	4	15	0	45
+T	reference:0:body	1	80	6	50
+T	reference:0:body	6	0	0	64
+T	reference:0:body	6	0	0	65
+N	reference:0:body	1	0	0	0	0	right	0
+N	reference:0:body	2	80	0	0	0	numpy.copysign	0
+N	reference:0:body	3	11	0	1	0	0	0
+N	reference:0:body	4	3	0	0	0	minus	0
+N	reference:0:body	5	11	1	1	0	1	0
+N	reference:0:body	6	80	0	0	0	numpy.copysign	0
+N	reference:0:body	7	18	5	6	0	bind	0
+N	reference:0:body	8	18	3	4	0	bind	0
+N	reference:0:body	9	13	8	7	0	of	0
+N	reference:0:body	10	17	1	2	9	right	0
+L	reference:0:body	0	0	0	0
+L	reference:0:body	1	2	0	4607182418800017408
+P	reference:0:integral	3	1
+T	reference:0:integral	2	0	1	0
+T	reference:0:integral	4	15	0	2
+T	reference:0:integral	1	3	2	7
+N	reference:0:integral	1	11	0	1	0	0	0
+N	reference:0:integral	2	3	0	0	0	minus	0
+N	reference:0:integral	3	18	1	2	0	bind	0
+L	reference:0:integral	0	0	0	0
+R	1	D	plus	0	0	left minus (negate of right)	(_1 bind minus) of (((_1 bind minus) of left) minus right)
 P	reference:1:target	1	1
-T	reference:1:target	1	27	1	0
-N	reference:1:target	1	27	0	0	0	decrement	1
-P	reference:1:body	3	1
-T	reference:1:body	1	3	1	0
-T	reference:1:body	4	15	0	6
-T	reference:1:body	2	0	2	11
-N	reference:1:body	1	3	0	0	0	minus	0
-N	reference:1:body	2	11	0	1	0	1	0
-N	reference:1:body	3	19	1	2	0	bind	0
-L	reference:1:body	0	0	1	4607182418800017408
-R	2	M	double	0	0	plus reflex
+T	reference:1:target	1	2	1	0
+N	reference:1:target	1	2	0	0	0	plus	0
+P	reference:1:body	6	1
+T	reference:1:body	1	1	1	0
+T	reference:1:body	1	3	2	5
+T	reference:1:body	5	0	0	11
+T	reference:1:body	1	3	3	12
+T	reference:1:body	4	13	0	19
+T	reference:1:body	1	0	4	22
+T	reference:1:body	6	0	0	27
+N	reference:1:body	1	1	0	0	0	left	0
+N	reference:1:body	2	3	0	0	0	minus	0
+N	reference:1:body	3	3	0	0	0	negate	1
+N	reference:1:body	4	0	0	0	0	right	0
+N	reference:1:body	5	13	3	4	0	of	0
+N	reference:1:body	6	17	1	2	5	left	0
+P	reference:1:integral	12	1
+T	reference:1:integral	5	0	0	0
+T	reference:1:integral	2	0	1	1
+T	reference:1:integral	4	15	0	4
+T	reference:1:integral	1	3	2	9
+T	reference:1:integral	6	0	0	14
+T	reference:1:integral	4	13	0	16
+T	reference:1:integral	5	0	0	19
+T	reference:1:integral	5	0	0	20
+T	reference:1:integral	5	0	0	21
+T	reference:1:integral	2	0	3	22
+T	reference:1:integral	4	15	0	25
+T	reference:1:integral	1	3	4	30
+T	reference:1:integral	6	0	0	35
+T	reference:1:integral	4	13	0	37
+T	reference:1:integral	1	1	5	40
+T	reference:1:integral	6	0	0	44
+T	reference:1:integral	1	3	6	46
+T	reference:1:integral	1	0	7	52
+T	reference:1:integral	6	0	0	57
+N	reference:1:integral	1	11	0	1	0	_1	0
+N	reference:1:integral	2	3	0	0	0	minus	0
+N	reference:1:integral	3	11	1	1	0	_1	0
+N	reference:1:integral	4	3	0	0	0	minus	0
+N	reference:1:integral	5	1	0	0	0	left	0
+N	reference:1:integral	6	3	0	0	0	minus	0
+N	reference:1:integral	7	0	0	0	0	right	0
+N	reference:1:integral	8	18	3	4	0	bind	0
+N	reference:1:integral	9	13	8	5	0	of	0
+N	reference:1:integral	10	17	9	6	7	of	0
+N	reference:1:integral	11	18	1	2	0	bind	0
+N	reference:1:integral	12	13	11	10	0	of	0
+L	reference:1:integral	0	1	-1	13830554455654793216
+L	reference:1:integral	1	1	-1	13830554455654793216
+R	2	M	increment	0	0	plus bind 1
 P	reference:2:target	1	1
-T	reference:2:target	1	7	1	0
-N	reference:2:target	1	7	0	0	0	double	1
-P	reference:2:body	2	1
+T	reference:2:target	1	28	1	0
+N	reference:2:target	1	28	0	0	0	increment	1
+P	reference:2:body	3	1
 T	reference:2:body	1	2	1	0
-T	reference:2:body	3	40	0	5
+T	reference:2:body	4	15	0	5
+T	reference:2:body	2	0	2	10
 N	reference:2:body	1	2	0	0	0	plus	0
-N	reference:2:body	2	40	1	0	0	reflex	0
-R	3	M	square	0	0	times reflex
+N	reference:2:body	2	11	0	1	0	1	0
+N	reference:2:body	3	19	1	2	0	bind	0
+L	reference:2:body	0	0	1	4607182418800017408
+R	3	M	decrement	0	0	minus bind 1
 P	reference:3:target	1	1
-T	reference:3:target	1	6	1	0
-N	reference:3:target	1	6	0	0	0	square	1
-P	reference:3:body	2	1
-T	reference:3:body	1	4	1	0
-T	reference:3:body	3	40	0	6
-N	reference:3:body	1	4	0	0	0	times	3
-N	reference:3:body	2	40	1	0	0	reflex	0
-R	4	M	halve	0	0	divide bind (1 plus 1)
+T	reference:3:target	1	27	1	0
+N	reference:3:target	1	27	0	0	0	decrement	1
+P	reference:3:body	3	1
+T	reference:3:body	1	3	1	0
+T	reference:3:body	4	15	0	6
+T	reference:3:body	2	0	2	11
+N	reference:3:body	1	3	0	0	0	minus	0
+N	reference:3:body	2	11	0	1	0	1	0
+N	reference:3:body	3	19	1	2	0	bind	0
+L	reference:3:body	0	0	1	4607182418800017408
+R	4	M	double	0	0	plus reflex
 P	reference:4:target	1	1
-T	reference:4:target	1	29	1	0
-N	reference:4:target	1	29	0	0	0	halve	1
-P	reference:4:body	6	1
-T	reference:4:body	1	5	1	0
-T	reference:4:body	4	15	0	7
-T	reference:4:body	5	0	0	12
-T	reference:4:body	2	0	2	13
-T	reference:4:body	1	2	3	15
-T	reference:4:body	2	0	4	20
-T	reference:4:body	6	0	0	21
-N	reference:4:body	1	5	0	0	0	divide	0
-N	reference:4:body	2	11	0	1	0	1	0
-N	reference:4:body	3	2	0	0	0	plus	0
-N	reference:4:body	4	11	1	1	0	1	0
-N	reference:4:body	5	22	3	2	4	plus	0
-N	reference:4:body	6	19	1	5	0	bind	0
-L	reference:4:body	0	0	1	4607182418800017408
-L	reference:4:body	1	0	1	4607182418800017408
-R	5	D	and	0	1	((less bind 1) of left) less right
+T	reference:4:target	1	7	1	0
+N	reference:4:target	1	7	0	0	0	double	1
+P	reference:4:body	2	1
+T	reference:4:body	1	2	1	0
+T	reference:4:body	3	40	0	5
+N	reference:4:body	1	2	0	0	0	plus	0
+N	reference:4:body	2	40	1	0	0	reflex	0
+R	5	M	square	0	0	times reflex
 P	reference:5:target	1	1
-T	reference:5:target	1	32	1	0
-N	reference:5:target	1	32	0	0	0	and	0
-P	reference:5:body	8	1
-T	reference:5:body	5	0	0	0
-T	reference:5:body	5	0	0	1
-T	reference:5:body	1	25	1	2
-T	reference:5:body	4	15	0	7
-T	reference:5:body	2	0	2	12
-T	reference:5:body	6	0	0	13
-T	reference:5:body	4	13	0	15
-T	reference:5:body	1	1	3	18
-T	reference:5:body	6	0	0	22
-T	reference:5:body	1	25	4	24
-T	reference:5:body	1	0	5	29
-N	reference:5:body	1	25	0	0	0	less	0
-N	reference:5:body	2	11	0	1	0	1	0
-N	reference:5:body	3	1	0	0	0	left	0
-N	reference:5:body	4	25	0	0	0	less	0
-N	reference:5:body	5	0	0	0	0	right	0
-N	reference:5:body	6	19	1	2	0	bind	0
-N	reference:5:body	7	13	6	3	0	of	0
-N	reference:5:body	8	17	7	4	5	of	0
-L	reference:5:body	0	0	1	4607182418800017408
-R	6	D	nand	0	1	(less bind 1) of and
+T	reference:5:target	1	6	1	0
+N	reference:5:target	1	6	0	0	0	square	1
+P	reference:5:body	2	1
+T	reference:5:body	1	4	1	0
+T	reference:5:body	3	40	0	6
+N	reference:5:body	1	4	0	0	0	times	3
+N	reference:5:body	2	40	1	0	0	reflex	0
+R	6	M	halve	0	0	divide bind (1 plus 1)
 P	reference:6:target	1	1
-T	reference:6:target	1	6	1	0
-N	reference:6:target	1	6	0	0	0	nand	2
-P	reference:6:body	5	1
-T	reference:6:body	5	0	0	0
-T	reference:6:body	1	25	1	1
-T	reference:6:body	4	15	0	6
-T	reference:6:body	2	0	2	11
-T	reference:6:body	6	0	0	12
-T	reference:6:body	4	13	0	14
-T	reference:6:body	1	32	3	17
-N	reference:6:body	1	25	0	0	0	less	0
+T	reference:6:target	1	29	1	0
+N	reference:6:target	1	29	0	0	0	halve	1
+P	reference:6:body	6	1
+T	reference:6:body	1	5	1	0
+T	reference:6:body	4	15	0	7
+T	reference:6:body	5	0	0	12
+T	reference:6:body	2	0	2	13
+T	reference:6:body	1	2	3	15
+T	reference:6:body	2	0	4	20
+T	reference:6:body	6	0	0	21
+N	reference:6:body	1	5	0	0	0	divide	0
 N	reference:6:body	2	11	0	1	0	1	0
-N	reference:6:body	3	32	0	0	0	and	0
-N	reference:6:body	4	19	1	2	0	bind	0
-N	reference:6:body	5	13	4	3	0	of	0
+N	reference:6:body	3	2	0	0	0	plus	0
+N	reference:6:body	4	11	1	1	0	1	0
+N	reference:6:body	5	22	3	2	4	plus	0
+N	reference:6:body	6	19	1	5	0	bind	0
 L	reference:6:body	0	0	1	4607182418800017408
-R	7	D	or	0	1	nand bind (less bind 1)
+L	reference:6:body	1	0	1	4607182418800017408
+R	7	D	and	0	1	((less bind 1) of left) less right
 P	reference:7:target	1	1
-T	reference:7:target	1	31	1	0
-N	reference:7:target	1	31	0	0	0	or	0
-P	reference:7:body	5	1
-T	reference:7:body	1	6	1	0
-T	reference:7:body	4	15	0	5
-T	reference:7:body	5	0	0	10
-T	reference:7:body	1	25	2	11
-T	reference:7:body	4	15	0	16
-T	reference:7:body	2	0	3	21
+T	reference:7:target	1	32	1	0
+N	reference:7:target	1	32	0	0	0	and	0
+P	reference:7:body	8	1
+T	reference:7:body	5	0	0	0
+T	reference:7:body	5	0	0	1
+T	reference:7:body	1	25	1	2
+T	reference:7:body	4	15	0	7
+T	reference:7:body	2	0	2	12
+T	reference:7:body	6	0	0	13
+T	reference:7:body	4	13	0	15
+T	reference:7:body	1	1	3	18
 T	reference:7:body	6	0	0	22
-N	reference:7:body	1	6	0	0	0	nand	2
-N	reference:7:body	2	25	0	0	0	less	0
-N	reference:7:body	3	11	0	1	0	1	0
-N	reference:7:body	4	19	2	3	0	bind	0
-N	reference:7:body	5	39	1	4	0	bind	0
+T	reference:7:body	1	25	4	24
+T	reference:7:body	1	0	5	29
+N	reference:7:body	1	25	0	0	0	less	0
+N	reference:7:body	2	11	0	1	0	1	0
+N	reference:7:body	3	1	0	0	0	left	0
+N	reference:7:body	4	25	0	0	0	less	0
+N	reference:7:body	5	0	0	0	0	right	0
+N	reference:7:body	6	19	1	2	0	bind	0
+N	reference:7:body	7	13	6	3	0	of	0
+N	reference:7:body	8	17	7	4	5	of	0
 L	reference:7:body	0	0	1	4607182418800017408
-R	8	D	nor	0	1	(less bind 1) of or
+R	8	D	nand	0	1	(less bind 1) of and
 P	reference:8:target	1	1
-T	reference:8:target	1	7	1	0
-N	reference:8:target	1	7	0	0	0	nor	2
+T	reference:8:target	1	6	1	0
+N	reference:8:target	1	6	0	0	0	nand	2
 P	reference:8:body	5	1
 T	reference:8:body	5	0	0	0
 T	reference:8:body	1	25	1	1
@@ -132,691 +188,662 @@ T	reference:8:body	4	15	0	6
 T	reference:8:body	2	0	2	11
 T	reference:8:body	6	0	0	12
 T	reference:8:body	4	13	0	14
-T	reference:8:body	1	31	3	17
+T	reference:8:body	1	32	3	17
 N	reference:8:body	1	25	0	0	0	less	0
 N	reference:8:body	2	11	0	1	0	1	0
-N	reference:8:body	3	31	0	0	0	or	0
+N	reference:8:body	3	32	0	0	0	and	0
 N	reference:8:body	4	19	1	2	0	bind	0
 N	reference:8:body	5	13	4	3	0	of	0
 L	reference:8:body	0	0	1	4607182418800017408
-R	9	D	greater	0	0	less reflex
+R	9	D	or	0	1	nand bind (less bind 1)
 P	reference:9:target	1	1
-T	reference:9:target	1	26	1	0
-N	reference:9:target	1	26	0	0	0	greater	0
-P	reference:9:body	2	1
-T	reference:9:body	1	25	1	0
-T	reference:9:body	3	40	0	5
-N	reference:9:body	1	25	0	0	0	less	0
-N	reference:9:body	2	40	1	0	0	reflex	0
-R	10	D	equal	0	0	(less nor greater) and (and bind ((less bind _) or (0 bind less)))
+T	reference:9:target	1	31	1	0
+N	reference:9:target	1	31	0	0	0	or	0
+P	reference:9:body	5	1
+T	reference:9:body	1	6	1	0
+T	reference:9:body	4	15	0	5
+T	reference:9:body	5	0	0	10
+T	reference:9:body	1	25	2	11
+T	reference:9:body	4	15	0	16
+T	reference:9:body	2	0	3	21
+T	reference:9:body	6	0	0	22
+N	reference:9:body	1	6	0	0	0	nand	2
+N	reference:9:body	2	25	0	0	0	less	0
+N	reference:9:body	3	11	0	1	0	1	0
+N	reference:9:body	4	19	2	3	0	bind	0
+N	reference:9:body	5	39	1	4	0	bind	0
+L	reference:9:body	0	0	1	4607182418800017408
+R	10	D	nor	0	1	(less bind 1) of or
 P	reference:10:target	1	1
-T	reference:10:target	1	23	1	0
-N	reference:10:target	1	23	0	0	0	equal	0
-P	reference:10:body	16	1
+T	reference:10:target	1	7	1	0
+N	reference:10:target	1	7	0	0	0	nor	2
+P	reference:10:body	5	1
 T	reference:10:body	5	0	0	0
 T	reference:10:body	1	25	1	1
-T	reference:10:body	1	7	2	6
-T	reference:10:body	1	26	3	10
-T	reference:10:body	6	0	0	17
-T	reference:10:body	1	32	4	19
-T	reference:10:body	5	0	0	23
-T	reference:10:body	1	32	5	24
-T	reference:10:body	4	15	0	28
-T	reference:10:body	5	0	0	33
-T	reference:10:body	5	0	0	34
-T	reference:10:body	1	25	6	35
-T	reference:10:body	4	15	0	40
-T	reference:10:body	2	0	7	45
-T	reference:10:body	6	0	0	46
-T	reference:10:body	1	31	8	48
-T	reference:10:body	5	0	0	51
-T	reference:10:body	2	0	9	52
-T	reference:10:body	4	15	0	54
-T	reference:10:body	1	25	10	59
-T	reference:10:body	6	0	0	63
-T	reference:10:body	6	0	0	64
-T	reference:10:body	6	0	0	65
+T	reference:10:body	4	15	0	6
+T	reference:10:body	2	0	2	11
+T	reference:10:body	6	0	0	12
+T	reference:10:body	4	13	0	14
+T	reference:10:body	1	31	3	17
 N	reference:10:body	1	25	0	0	0	less	0
-N	reference:10:body	2	7	0	0	0	nor	2
-N	reference:10:body	3	26	0	0	0	greater	0
-N	reference:10:body	4	32	0	0	0	and	0
-N	reference:10:body	5	32	0	0	0	and	0
-N	reference:10:body	6	25	0	0	0	less	0
-N	reference:10:body	7	11	0	1	0	_	0
-N	reference:10:body	8	31	0	0	0	or	0
-N	reference:10:body	9	11	1	1	0	0	0
-N	reference:10:body	10	25	0	0	0	less	0
-N	reference:10:body	11	18	9	10	0	bind	0
-N	reference:10:body	12	19	6	7	0	bind	0
-N	reference:10:body	13	17	12	8	11	bind	0
-N	reference:10:body	14	39	5	13	0	bind	0
-N	reference:10:body	15	17	1	2	3	less	0
-N	reference:10:body	16	17	15	4	14	less	0
-L	reference:10:body	0	2	0	9218868437227405312
-L	reference:10:body	1	0	0	0
-R	11	D	unequal	0	0	(less bind 1) of equal
+N	reference:10:body	2	11	0	1	0	1	0
+N	reference:10:body	3	31	0	0	0	or	0
+N	reference:10:body	4	19	1	2	0	bind	0
+N	reference:10:body	5	13	4	3	0	of	0
+L	reference:10:body	0	0	1	4607182418800017408
+R	11	D	greater	0	0	less reflex
 P	reference:11:target	1	1
-T	reference:11:target	1	24	1	0
-N	reference:11:target	1	24	0	0	0	unequal	0
-P	reference:11:body	5	1
-T	reference:11:body	5	0	0	0
-T	reference:11:body	1	25	1	1
-T	reference:11:body	4	15	0	6
-T	reference:11:body	2	0	2	11
-T	reference:11:body	6	0	0	12
-T	reference:11:body	4	13	0	14
-T	reference:11:body	1	23	3	17
+T	reference:11:target	1	26	1	0
+N	reference:11:target	1	26	0	0	0	greater	0
+P	reference:11:body	2	1
+T	reference:11:body	1	25	1	0
+T	reference:11:body	3	40	0	5
 N	reference:11:body	1	25	0	0	0	less	0
-N	reference:11:body	2	11	0	1	0	1	0
-N	reference:11:body	3	23	0	0	0	equal	0
-N	reference:11:body	4	19	1	2	0	bind	0
-N	reference:11:body	5	13	4	3	0	of	0
-L	reference:11:body	0	0	1	4607182418800017408
-R	12	D	less_equal	0	0	less or equal
+N	reference:11:body	2	40	1	0	0	reflex	0
+R	12	D	equal	0	0	(less nor greater) and (and bind ((less bind _) or (0 bind less)))
 P	reference:12:target	1	1
-T	reference:12:target	1	27	1	0
-N	reference:12:target	1	27	0	0	0	less_equal	2
-P	reference:12:body	4	1
-T	reference:12:body	1	25	1	0
-T	reference:12:body	1	31	2	5
-T	reference:12:body	1	23	3	8
+T	reference:12:target	1	23	1	0
+N	reference:12:target	1	23	0	0	0	equal	0
+P	reference:12:body	16	1
+T	reference:12:body	5	0	0	0
+T	reference:12:body	1	25	1	1
+T	reference:12:body	1	7	2	6
+T	reference:12:body	1	26	3	10
+T	reference:12:body	6	0	0	17
+T	reference:12:body	1	32	4	19
+T	reference:12:body	5	0	0	23
+T	reference:12:body	1	32	5	24
+T	reference:12:body	4	15	0	28
+T	reference:12:body	5	0	0	33
+T	reference:12:body	5	0	0	34
+T	reference:12:body	1	25	6	35
+T	reference:12:body	4	15	0	40
+T	reference:12:body	2	0	7	45
+T	reference:12:body	6	0	0	46
+T	reference:12:body	1	31	8	48
+T	reference:12:body	5	0	0	51
+T	reference:12:body	2	0	9	52
+T	reference:12:body	4	15	0	54
+T	reference:12:body	1	25	10	59
+T	reference:12:body	6	0	0	63
+T	reference:12:body	6	0	0	64
+T	reference:12:body	6	0	0	65
 N	reference:12:body	1	25	0	0	0	less	0
-N	reference:12:body	2	31	0	0	0	or	0
-N	reference:12:body	3	23	0	0	0	equal	0
-N	reference:12:body	4	17	1	2	3	less	0
-R	13	D	greater_equal	0	0	less_equal reflex
+N	reference:12:body	2	7	0	0	0	nor	2
+N	reference:12:body	3	26	0	0	0	greater	0
+N	reference:12:body	4	32	0	0	0	and	0
+N	reference:12:body	5	32	0	0	0	and	0
+N	reference:12:body	6	25	0	0	0	less	0
+N	reference:12:body	7	11	0	1	0	_	0
+N	reference:12:body	8	31	0	0	0	or	0
+N	reference:12:body	9	11	1	1	0	0	0
+N	reference:12:body	10	25	0	0	0	less	0
+N	reference:12:body	11	18	9	10	0	bind	0
+N	reference:12:body	12	19	6	7	0	bind	0
+N	reference:12:body	13	17	12	8	11	bind	0
+N	reference:12:body	14	39	5	13	0	bind	0
+N	reference:12:body	15	17	1	2	3	less	0
+N	reference:12:body	16	17	15	4	14	less	0
+L	reference:12:body	0	2	0	9218868437227405312
+L	reference:12:body	1	0	0	0
+R	13	D	unequal	0	0	(less bind 1) of equal
 P	reference:13:target	1	1
-T	reference:13:target	1	28	1	0
-N	reference:13:target	1	28	0	0	0	greater_equal	2
-P	reference:13:body	2	1
-T	reference:13:body	1	27	1	0
-T	reference:13:body	3	40	0	11
-N	reference:13:body	1	27	0	0	0	less_equal	2
-N	reference:13:body	2	40	1	0	0	reflex	0
-R	14	M	numpy.isnan	0	0	unequal reflex
+T	reference:13:target	1	24	1	0
+N	reference:13:target	1	24	0	0	0	unequal	0
+P	reference:13:body	5	1
+T	reference:13:body	5	0	0	0
+T	reference:13:body	1	25	1	1
+T	reference:13:body	4	15	0	6
+T	reference:13:body	2	0	2	11
+T	reference:13:body	6	0	0	12
+T	reference:13:body	4	13	0	14
+T	reference:13:body	1	23	3	17
+N	reference:13:body	1	25	0	0	0	less	0
+N	reference:13:body	2	11	0	1	0	1	0
+N	reference:13:body	3	23	0	0	0	equal	0
+N	reference:13:body	4	19	1	2	0	bind	0
+N	reference:13:body	5	13	4	3	0	of	0
+L	reference:13:body	0	0	1	4607182418800017408
+R	14	D	less_equal	0	0	less or equal
 P	reference:14:target	1	1
-T	reference:14:target	1	78	1	0
-N	reference:14:target	1	78	0	0	0	numpy.isnan	0
-P	reference:14:body	2	1
-T	reference:14:body	1	24	1	0
-T	reference:14:body	3	40	0	8
-N	reference:14:body	1	24	0	0	0	unequal	0
-N	reference:14:body	2	40	1	0	0	reflex	0
-R	15	M	numpy.logical_not	0	0	equal bind 0
+T	reference:14:target	1	27	1	0
+N	reference:14:target	1	27	0	0	0	less_equal	2
+P	reference:14:body	4	1
+T	reference:14:body	1	25	1	0
+T	reference:14:body	1	31	2	5
+T	reference:14:body	1	23	3	8
+N	reference:14:body	1	25	0	0	0	less	0
+N	reference:14:body	2	31	0	0	0	or	0
+N	reference:14:body	3	23	0	0	0	equal	0
+N	reference:14:body	4	17	1	2	3	less	0
+R	15	D	greater_equal	0	0	less_equal reflex
 P	reference:15:target	1	1
-T	reference:15:target	1	78	1	0
-N	reference:15:target	1	78	0	0	0	numpy.logical_not	0
-P	reference:15:body	3	1
-T	reference:15:body	1	23	1	0
-T	reference:15:body	4	15	0	6
-T	reference:15:body	2	0	2	11
-N	reference:15:body	1	23	0	0	0	equal	0
-N	reference:15:body	2	11	0	1	0	0	0
-N	reference:15:body	3	19	1	2	0	bind	0
-L	reference:15:body	0	0	0	0
-R	16	M	numpy.isposinf	0	0	equal bind _
+T	reference:15:target	1	28	1	0
+N	reference:15:target	1	28	0	0	0	greater_equal	2
+P	reference:15:body	2	1
+T	reference:15:body	1	27	1	0
+T	reference:15:body	3	40	0	11
+N	reference:15:body	1	27	0	0	0	less_equal	2
+N	reference:15:body	2	40	1	0	0	reflex	0
+R	16	M	numpy.isnan	0	0	unequal reflex
 P	reference:16:target	1	1
 T	reference:16:target	1	78	1	0
-N	reference:16:target	1	78	0	0	0	numpy.isposinf	0
-P	reference:16:body	3	1
-T	reference:16:body	1	23	1	0
-T	reference:16:body	4	15	0	6
-T	reference:16:body	2	0	2	11
-N	reference:16:body	1	23	0	0	0	equal	0
-N	reference:16:body	2	11	0	1	0	_	0
-N	reference:16:body	3	19	1	2	0	bind	0
-L	reference:16:body	0	2	0	9218868437227405312
-R	17	M	divide	0	0	1 bind divide
+N	reference:16:target	1	78	0	0	0	numpy.isnan	0
+P	reference:16:body	2	1
+T	reference:16:body	1	24	1	0
+T	reference:16:body	3	40	0	8
+N	reference:16:body	1	24	0	0	0	unequal	0
+N	reference:16:body	2	40	1	0	0	reflex	0
+R	17	M	numpy.logical_not	0	0	equal bind 0
 P	reference:17:target	1	1
-T	reference:17:target	1	5	1	0
-N	reference:17:target	1	5	0	0	0	divide	0
+T	reference:17:target	1	78	1	0
+N	reference:17:target	1	78	0	0	0	numpy.logical_not	0
 P	reference:17:body	3	1
-T	reference:17:body	2	0	1	0
-T	reference:17:body	4	15	0	2
-T	reference:17:body	1	5	2	7
-N	reference:17:body	1	11	0	1	0	1	0
-N	reference:17:body	2	5	0	0	0	divide	0
-N	reference:17:body	3	18	1	2	0	bind	0
-L	reference:17:body	0	0	1	4607182418800017408
-R	18	M	negate	0	0	right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))	0 bind minus
+T	reference:17:body	1	23	1	0
+T	reference:17:body	4	15	0	6
+T	reference:17:body	2	0	2	11
+N	reference:17:body	1	23	0	0	0	equal	0
+N	reference:17:body	2	11	0	1	0	0	0
+N	reference:17:body	3	19	1	2	0	bind	0
+L	reference:17:body	0	0	0	0
+R	18	M	numpy.isposinf	0	0	equal bind _
 P	reference:18:target	1	1
-T	reference:18:target	1	3	1	0
-N	reference:18:target	1	3	0	0	0	negate	1
-P	reference:18:body	10	1
-T	reference:18:body	1	0	1	0
-T	reference:18:body	1	80	2	6
-T	reference:18:body	5	0	0	21
-T	reference:18:body	5	0	0	22
-T	reference:18:body	2	0	3	23
-T	reference:18:body	4	15	0	25
-T	reference:18:body	1	3	4	30
-T	reference:18:body	6	0	0	35
-T	reference:18:body	4	13	0	37
-T	reference:18:body	5	0	0	40
-T	reference:18:body	2	0	5	41
-T	reference:18:body	4	15	0	45
-T	reference:18:body	1	80	6	50
-T	reference:18:body	6	0	0	64
-T	reference:18:body	6	0	0	65
-N	reference:18:body	1	0	0	0	0	right	0
-N	reference:18:body	2	80	0	0	0	numpy.copysign	0
-N	reference:18:body	3	11	0	1	0	0	0
-N	reference:18:body	4	3	0	0	0	minus	0
-N	reference:18:body	5	11	1	1	0	1	0
-N	reference:18:body	6	80	0	0	0	numpy.copysign	0
-N	reference:18:body	7	18	5	6	0	bind	0
-N	reference:18:body	8	18	3	4	0	bind	0
-N	reference:18:body	9	13	8	7	0	of	0
-N	reference:18:body	10	17	1	2	9	right	0
-L	reference:18:body	0	0	0	0
-L	reference:18:body	1	2	0	4607182418800017408
-P	reference:18:integral	3	1
-T	reference:18:integral	2	0	1	0
-T	reference:18:integral	4	15	0	2
-T	reference:18:integral	1	3	2	7
-N	reference:18:integral	1	11	0	1	0	0	0
-N	reference:18:integral	2	3	0	0	0	minus	0
-N	reference:18:integral	3	18	1	2	0	bind	0
-L	reference:18:integral	0	0	0	0
-R	19	M	numpy.isneginf	0	0	equal bind (negate _)
+T	reference:18:target	1	78	1	0
+N	reference:18:target	1	78	0	0	0	numpy.isposinf	0
+P	reference:18:body	3	1
+T	reference:18:body	1	23	1	0
+T	reference:18:body	4	15	0	6
+T	reference:18:body	2	0	2	11
+N	reference:18:body	1	23	0	0	0	equal	0
+N	reference:18:body	2	11	0	1	0	_	0
+N	reference:18:body	3	19	1	2	0	bind	0
+L	reference:18:body	0	2	0	9218868437227405312
+R	19	M	divide	0	0	1 bind divide
 P	reference:19:target	1	1
-T	reference:19:target	1	78	1	0
-N	reference:19:target	1	78	0	0	0	numpy.isneginf	0
-P	reference:19:body	5	1
-T	reference:19:body	1	23	1	0
-T	reference:19:body	4	15	0	6
-T	reference:19:body	5	0	0	11
-T	reference:19:body	1	3	2	12
-T	reference:19:body	2	0	3	19
-T	reference:19:body	6	0	0	20
-N	reference:19:body	1	23	0	0	0	equal	0
-N	reference:19:body	2	3	0	0	0	negate	1
-N	reference:19:body	3	11	0	1	0	_	0
-N	reference:19:body	4	21	2	3	0	negate	0
-N	reference:19:body	5	19	1	4	0	bind	0
-L	reference:19:body	0	2	0	9218868437227405312
-R	20	M	numpy.isinf	0	0	numpy.isposinf or numpy.isneginf
+T	reference:19:target	1	5	1	0
+N	reference:19:target	1	5	0	0	0	divide	0
+P	reference:19:body	3	1
+T	reference:19:body	2	0	1	0
+T	reference:19:body	4	15	0	2
+T	reference:19:body	1	5	2	7
+N	reference:19:body	1	11	0	1	0	1	0
+N	reference:19:body	2	5	0	0	0	divide	0
+N	reference:19:body	3	18	1	2	0	bind	0
+L	reference:19:body	0	0	1	4607182418800017408
+R	20	M	numpy.isneginf	0	0	equal bind (negate _)
 P	reference:20:target	1	1
 T	reference:20:target	1	78	1	0
-N	reference:20:target	1	78	0	0	0	numpy.isinf	0
-P	reference:20:body	4	1
-T	reference:20:body	1	78	1	0
-T	reference:20:body	1	31	2	15
-T	reference:20:body	1	78	3	18
-N	reference:20:body	1	78	0	0	0	numpy.isposinf	0
-N	reference:20:body	2	31	0	0	0	or	0
-N	reference:20:body	3	78	0	0	0	numpy.isneginf	0
-N	reference:20:body	4	17	1	2	3	numpy.isposinf	0
-R	21	M	numpy.reciprocal	0	0	divide
+N	reference:20:target	1	78	0	0	0	numpy.isneginf	0
+P	reference:20:body	5	1
+T	reference:20:body	1	23	1	0
+T	reference:20:body	4	15	0	6
+T	reference:20:body	5	0	0	11
+T	reference:20:body	1	3	2	12
+T	reference:20:body	2	0	3	19
+T	reference:20:body	6	0	0	20
+N	reference:20:body	1	23	0	0	0	equal	0
+N	reference:20:body	2	3	0	0	0	negate	1
+N	reference:20:body	3	11	0	1	0	_	0
+N	reference:20:body	4	21	2	3	0	negate	0
+N	reference:20:body	5	19	1	4	0	bind	0
+L	reference:20:body	0	2	0	9218868437227405312
+R	21	M	numpy.isinf	0	0	numpy.isposinf or numpy.isneginf
 P	reference:21:target	1	1
-T	reference:21:target	1	70	1	0
-N	reference:21:target	1	70	0	0	0	numpy.reciprocal	0
-P	reference:21:body	1	1
-T	reference:21:body	1	5	1	0
-N	reference:21:body	1	5	0	0	0	divide	0
-R	22	D	numpy.multiply	0	0	times	times	and
+T	reference:21:target	1	78	1	0
+N	reference:21:target	1	78	0	0	0	numpy.isinf	0
+P	reference:21:body	4	1
+T	reference:21:body	1	78	1	0
+T	reference:21:body	1	31	2	15
+T	reference:21:body	1	78	3	18
+N	reference:21:body	1	78	0	0	0	numpy.isposinf	0
+N	reference:21:body	2	31	0	0	0	or	0
+N	reference:21:body	3	78	0	0	0	numpy.isneginf	0
+N	reference:21:body	4	17	1	2	3	numpy.isposinf	0
+R	22	M	numpy.reciprocal	0	0	divide
 P	reference:22:target	1	1
-T	reference:22:target	1	66	1	0
-N	reference:22:target	1	66	0	0	0	numpy.multiply	0
+T	reference:22:target	1	70	1	0
+N	reference:22:target	1	70	0	0	0	numpy.reciprocal	0
 P	reference:22:body	1	1
-T	reference:22:body	1	4	1	0
-N	reference:22:body	1	4	0	0	0	times	3
-P	reference:22:integral	1	1
-T	reference:22:integral	1	4	1	0
-N	reference:22:integral	1	4	0	0	0	times	3
-P	reference:22:boolean	1	1
-T	reference:22:boolean	1	32	1	0
-N	reference:22:boolean	1	32	0	0	0	and	0
-R	23	M	numpy.negative	0	0	negate	numpy.multiply bind _1
+T	reference:22:body	1	5	1	0
+N	reference:22:body	1	5	0	0	0	divide	0
+R	23	D	numpy.multiply	0	0	times	times	and
 P	reference:23:target	1	1
-T	reference:23:target	1	70	1	0
-N	reference:23:target	1	70	0	0	0	numpy.negative	0
+T	reference:23:target	1	66	1	0
+N	reference:23:target	1	66	0	0	0	numpy.multiply	0
 P	reference:23:body	1	1
-T	reference:23:body	1	3	1	0
-N	reference:23:body	1	3	0	0	0	negate	1
-P	reference:23:integral	3	1
-T	reference:23:integral	1	66	1	0
-T	reference:23:integral	4	15	0	15
-T	reference:23:integral	2	0	2	20
-N	reference:23:integral	1	66	0	0	0	numpy.multiply	0
-N	reference:23:integral	2	11	0	1	0	_1	0
-N	reference:23:integral	3	19	1	2	0	bind	0
-L	reference:23:integral	0	1	-1	13830554455654793216
-R	24	M	sign	0	0	(plus bind 0.0) of ((unequal bind 0) minus (double of (less bind 0)))	(unequal bind 0) minus (double of (less bind 0))
+T	reference:23:body	1	4	1	0
+N	reference:23:body	1	4	0	0	0	times	3
+P	reference:23:integral	1	1
+T	reference:23:integral	1	4	1	0
+N	reference:23:integral	1	4	0	0	0	times	3
+P	reference:23:boolean	1	1
+T	reference:23:boolean	1	32	1	0
+N	reference:23:boolean	1	32	0	0	0	and	0
+R	24	M	numpy.negative	0	0	negate	numpy.multiply bind _1
 P	reference:24:target	1	1
-T	reference:24:target	1	4	1	0
-N	reference:24:target	1	4	0	0	0	sign	1
-P	reference:24:body	14	1
-T	reference:24:body	5	0	0	0
-T	reference:24:body	1	2	1	1
-T	reference:24:body	4	15	0	6
-T	reference:24:body	2	0	2	11
-T	reference:24:body	6	0	0	14
-T	reference:24:body	4	13	0	16
-T	reference:24:body	5	0	0	19
-T	reference:24:body	5	0	0	20
-T	reference:24:body	1	24	3	21
-T	reference:24:body	4	15	0	29
-T	reference:24:body	2	0	4	34
-T	reference:24:body	6	0	0	35
-T	reference:24:body	1	3	5	37
-T	reference:24:body	5	0	0	43
-T	reference:24:body	1	7	6	44
-T	reference:24:body	4	13	0	51
-T	reference:24:body	5	0	0	54
-T	reference:24:body	1	25	7	55
-T	reference:24:body	4	15	0	60
-T	reference:24:body	2	0	8	65
-T	reference:24:body	6	0	0	66
-T	reference:24:body	6	0	0	67
-T	reference:24:body	6	0	0	68
-N	reference:24:body	1	2	0	0	0	plus	0
-N	reference:24:body	2	11	0	1	0	0	0
-N	reference:24:body	3	24	0	0	0	unequal	0
-N	reference:24:body	4	11	1	1	0	0	0
-N	reference:24:body	5	3	0	0	0	minus	0
-N	reference:24:body	6	7	0	0	0	double	1
-N	reference:24:body	7	25	0	0	0	less	0
-N	reference:24:body	8	11	2	1	0	0	0
-N	reference:24:body	9	19	7	8	0	bind	0
-N	reference:24:body	10	13	6	9	0	of	0
-N	reference:24:body	11	19	3	4	0	bind	0
-N	reference:24:body	12	17	11	5	10	bind	0
-N	reference:24:body	13	19	1	2	0	bind	0
-N	reference:24:body	14	13	13	12	0	of	0
-L	reference:24:body	0	2	0	0
-L	reference:24:body	1	0	0	0
-L	reference:24:body	2	0	0	0
-P	reference:24:integral	10	1
-T	reference:24:integral	5	0	0	0
-T	reference:24:integral	1	24	1	1
-T	reference:24:integral	4	15	0	9
-T	reference:24:integral	2	0	2	14
-T	reference:24:integral	6	0	0	15
-T	reference:24:integral	1	3	3	17
-T	reference:24:integral	5	0	0	23
-T	reference:24:integral	1	7	4	24
-T	reference:24:integral	4	13	0	31
-T	reference:24:integral	5	0	0	34
-T	reference:24:integral	1	25	5	35
-T	reference:24:integral	4	15	0	40
-T	reference:24:integral	2	0	6	45
-T	reference:24:integral	6	0	0	46
-T	reference:24:integral	6	0	0	47
-N	reference:24:integral	1	24	0	0	0	unequal	0
-N	reference:24:integral	2	11	0	1	0	0	0
-N	reference:24:integral	3	3	0	0	0	minus	0
-N	reference:24:integral	4	7	0	0	0	double	1
-N	reference:24:integral	5	25	0	0	0	less	0
-N	reference:24:integral	6	11	1	1	0	0	0
-N	reference:24:integral	7	19	5	6	0	bind	0
-N	reference:24:integral	8	13	4	7	0	of	0
-N	reference:24:integral	9	19	1	2	0	bind	0
-N	reference:24:integral	10	17	9	3	8	bind	0
-L	reference:24:integral	0	0	0	0
-L	reference:24:integral	1	0	0	0
-R	25	M	numpy.absolute	0	0	numpy.copysign bind 1.0	right numpy.multiply sign	right
+T	reference:24:target	1	70	1	0
+N	reference:24:target	1	70	0	0	0	numpy.negative	0
+P	reference:24:body	1	1
+T	reference:24:body	1	3	1	0
+N	reference:24:body	1	3	0	0	0	negate	1
+P	reference:24:integral	3	1
+T	reference:24:integral	1	66	1	0
+T	reference:24:integral	4	15	0	15
+T	reference:24:integral	2	0	2	20
+N	reference:24:integral	1	66	0	0	0	numpy.multiply	0
+N	reference:24:integral	2	11	0	1	0	_1	0
+N	reference:24:integral	3	19	1	2	0	bind	0
+L	reference:24:integral	0	1	-1	13830554455654793216
+R	25	M	sign	0	0	(plus bind 0.0) of ((unequal bind 0) minus (double of (less bind 0)))	(unequal bind 0) minus (double of (less bind 0))
 P	reference:25:target	1	1
-T	reference:25:target	1	70	1	0
-N	reference:25:target	1	70	0	0	0	numpy.absolute	0
-P	reference:25:body	3	1
-T	reference:25:body	1	80	1	0
-T	reference:25:body	4	15	0	15
-T	reference:25:body	2	0	2	20
-N	reference:25:body	1	80	0	0	0	numpy.copysign	0
-N	reference:25:body	2	11	0	1	0	1	0
-N	reference:25:body	3	19	1	2	0	bind	0
-L	reference:25:body	0	2	0	4607182418800017408
-P	reference:25:integral	4	1
-T	reference:25:integral	1	0	1	0
-T	reference:25:integral	1	66	2	6
-T	reference:25:integral	1	4	3	21
-N	reference:25:integral	1	0	0	0	0	right	0
-N	reference:25:integral	2	66	0	0	0	numpy.multiply	0
-N	reference:25:integral	3	4	0	0	0	sign	1
-N	reference:25:integral	4	17	1	2	3	right	0
-P	reference:25:boolean	1	1
-T	reference:25:boolean	1	0	1	0
-N	reference:25:boolean	1	0	0	0	0	right	0
-R	26	M	numpy.ceil	0	0	negate of numpy.floor of negate	right
+T	reference:25:target	1	4	1	0
+N	reference:25:target	1	4	0	0	0	sign	1
+P	reference:25:body	14	1
+T	reference:25:body	5	0	0	0
+T	reference:25:body	1	2	1	1
+T	reference:25:body	4	15	0	6
+T	reference:25:body	2	0	2	11
+T	reference:25:body	6	0	0	14
+T	reference:25:body	4	13	0	16
+T	reference:25:body	5	0	0	19
+T	reference:25:body	5	0	0	20
+T	reference:25:body	1	24	3	21
+T	reference:25:body	4	15	0	29
+T	reference:25:body	2	0	4	34
+T	reference:25:body	6	0	0	35
+T	reference:25:body	1	3	5	37
+T	reference:25:body	5	0	0	43
+T	reference:25:body	1	7	6	44
+T	reference:25:body	4	13	0	51
+T	reference:25:body	5	0	0	54
+T	reference:25:body	1	25	7	55
+T	reference:25:body	4	15	0	60
+T	reference:25:body	2	0	8	65
+T	reference:25:body	6	0	0	66
+T	reference:25:body	6	0	0	67
+T	reference:25:body	6	0	0	68
+N	reference:25:body	1	2	0	0	0	plus	0
+N	reference:25:body	2	11	0	1	0	0	0
+N	reference:25:body	3	24	0	0	0	unequal	0
+N	reference:25:body	4	11	1	1	0	0	0
+N	reference:25:body	5	3	0	0	0	minus	0
+N	reference:25:body	6	7	0	0	0	double	1
+N	reference:25:body	7	25	0	0	0	less	0
+N	reference:25:body	8	11	2	1	0	0	0
+N	reference:25:body	9	19	7	8	0	bind	0
+N	reference:25:body	10	13	6	9	0	of	0
+N	reference:25:body	11	19	3	4	0	bind	0
+N	reference:25:body	12	17	11	5	10	bind	0
+N	reference:25:body	13	19	1	2	0	bind	0
+N	reference:25:body	14	13	13	12	0	of	0
+L	reference:25:body	0	2	0	0
+L	reference:25:body	1	0	0	0
+L	reference:25:body	2	0	0	0
+P	reference:25:integral	10	1
+T	reference:25:integral	5	0	0	0
+T	reference:25:integral	1	24	1	1
+T	reference:25:integral	4	15	0	9
+T	reference:25:integral	2	0	2	14
+T	reference:25:integral	6	0	0	15
+T	reference:25:integral	1	3	3	17
+T	reference:25:integral	5	0	0	23
+T	reference:25:integral	1	7	4	24
+T	reference:25:integral	4	13	0	31
+T	reference:25:integral	5	0	0	34
+T	reference:25:integral	1	25	5	35
+T	reference:25:integral	4	15	0	40
+T	reference:25:integral	2	0	6	45
+T	reference:25:integral	6	0	0	46
+T	reference:25:integral	6	0	0	47
+N	reference:25:integral	1	24	0	0	0	unequal	0
+N	reference:25:integral	2	11	0	1	0	0	0
+N	reference:25:integral	3	3	0	0	0	minus	0
+N	reference:25:integral	4	7	0	0	0	double	1
+N	reference:25:integral	5	25	0	0	0	less	0
+N	reference:25:integral	6	11	1	1	0	0	0
+N	reference:25:integral	7	19	5	6	0	bind	0
+N	reference:25:integral	8	13	4	7	0	of	0
+N	reference:25:integral	9	19	1	2	0	bind	0
+N	reference:25:integral	10	17	9	3	8	bind	0
+L	reference:25:integral	0	0	0	0
+L	reference:25:integral	1	0	0	0
+R	26	M	numpy.absolute	0	0	numpy.copysign bind 1.0	right numpy.multiply sign	right
 P	reference:26:target	1	1
 T	reference:26:target	1	70	1	0
-N	reference:26:target	1	70	0	0	0	numpy.ceil	0
-P	reference:26:body	5	1
-T	reference:26:body	1	3	1	0
-T	reference:26:body	4	13	0	7
-T	reference:26:body	1	70	2	10
-T	reference:26:body	4	13	0	22
-T	reference:26:body	1	3	3	25
-N	reference:26:body	1	3	0	0	0	negate	1
-N	reference:26:body	2	70	0	0	0	numpy.floor	0
-N	reference:26:body	3	3	0	0	0	negate	1
-N	reference:26:body	4	13	1	2	0	of	0
-N	reference:26:body	5	13	4	3	0	of	0
-P	reference:26:integral	1	1
+N	reference:26:target	1	70	0	0	0	numpy.absolute	0
+P	reference:26:body	3	1
+T	reference:26:body	1	80	1	0
+T	reference:26:body	4	15	0	15
+T	reference:26:body	2	0	2	20
+N	reference:26:body	1	80	0	0	0	numpy.copysign	0
+N	reference:26:body	2	11	0	1	0	1	0
+N	reference:26:body	3	19	1	2	0	bind	0
+L	reference:26:body	0	2	0	4607182418800017408
+P	reference:26:integral	4	1
 T	reference:26:integral	1	0	1	0
+T	reference:26:integral	1	66	2	6
+T	reference:26:integral	1	4	3	21
 N	reference:26:integral	1	0	0	0	0	right	0
-R	27	M	numpy.trunc	0	0	(numpy.floor of numpy.absolute) numpy.copysign right	right
+N	reference:26:integral	2	66	0	0	0	numpy.multiply	0
+N	reference:26:integral	3	4	0	0	0	sign	1
+N	reference:26:integral	4	17	1	2	3	right	0
+P	reference:26:boolean	1	1
+T	reference:26:boolean	1	0	1	0
+N	reference:26:boolean	1	0	0	0	0	right	0
+R	27	M	numpy.ceil	0	0	negate of numpy.floor of negate	right
 P	reference:27:target	1	1
 T	reference:27:target	1	70	1	0
-N	reference:27:target	1	70	0	0	0	numpy.trunc	0
-P	reference:27:body	6	1
-T	reference:27:body	5	0	0	0
-T	reference:27:body	1	70	1	1
-T	reference:27:body	4	13	0	13
-T	reference:27:body	1	70	2	16
-T	reference:27:body	6	0	0	30
-T	reference:27:body	1	80	3	32
-T	reference:27:body	1	0	4	47
-N	reference:27:body	1	70	0	0	0	numpy.floor	0
-N	reference:27:body	2	70	0	0	0	numpy.absolute	0
-N	reference:27:body	3	80	0	0	0	numpy.copysign	0
-N	reference:27:body	4	0	0	0	0	right	0
-N	reference:27:body	5	13	1	2	0	of	0
-N	reference:27:body	6	17	5	3	4	of	0
+N	reference:27:target	1	70	0	0	0	numpy.ceil	0
+P	reference:27:body	5	1
+T	reference:27:body	1	3	1	0
+T	reference:27:body	4	13	0	7
+T	reference:27:body	1	70	2	10
+T	reference:27:body	4	13	0	22
+T	reference:27:body	1	3	3	25
+N	reference:27:body	1	3	0	0	0	negate	1
+N	reference:27:body	2	70	0	0	0	numpy.floor	0
+N	reference:27:body	3	3	0	0	0	negate	1
+N	reference:27:body	4	13	1	2	0	of	0
+N	reference:27:body	5	13	4	3	0	of	0
 P	reference:27:integral	1	1
 T	reference:27:integral	1	0	1	0
 N	reference:27:integral	1	0	0	0	0	right	0
-R	28	M	numpy.signbit	0	0	(less bind 0.0) of (1.0 bind numpy.copysign)	less bind 0
+R	28	M	numpy.trunc	0	0	(numpy.floor of numpy.absolute) numpy.copysign right	right
 P	reference:28:target	1	1
-T	reference:28:target	1	78	1	0
-N	reference:28:target	1	78	0	0	0	numpy.signbit	0
-P	reference:28:body	7	1
+T	reference:28:target	1	70	1	0
+N	reference:28:target	1	70	0	0	0	numpy.trunc	0
+P	reference:28:body	6	1
 T	reference:28:body	5	0	0	0
-T	reference:28:body	1	25	1	1
-T	reference:28:body	4	15	0	6
-T	reference:28:body	2	0	2	11
-T	reference:28:body	6	0	0	14
-T	reference:28:body	4	13	0	16
-T	reference:28:body	5	0	0	19
-T	reference:28:body	2	0	3	20
-T	reference:28:body	4	15	0	24
-T	reference:28:body	1	80	4	29
-T	reference:28:body	6	0	0	43
-N	reference:28:body	1	25	0	0	0	less	0
-N	reference:28:body	2	11	0	1	0	0	0
-N	reference:28:body	3	11	1	1	0	1	0
-N	reference:28:body	4	80	0	0	0	numpy.copysign	0
-N	reference:28:body	5	18	3	4	0	bind	0
-N	reference:28:body	6	19	1	2	0	bind	0
-N	reference:28:body	7	13	6	5	0	of	0
-L	reference:28:body	0	2	0	0
-L	reference:28:body	1	2	0	4607182418800017408
-P	reference:28:integral	3	1
-T	reference:28:integral	1	25	1	0
-T	reference:28:integral	4	15	0	5
-T	reference:28:integral	2	0	2	10
-N	reference:28:integral	1	25	0	0	0	less	0
-N	reference:28:integral	2	11	0	1	0	0	0
-N	reference:28:integral	3	19	1	2	0	bind	0
-L	reference:28:integral	0	0	0	0
-R	29	M	numpy.min	0	0	((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel
+T	reference:28:body	1	70	1	1
+T	reference:28:body	4	13	0	13
+T	reference:28:body	1	70	2	16
+T	reference:28:body	6	0	0	30
+T	reference:28:body	1	80	3	32
+T	reference:28:body	1	0	4	47
+N	reference:28:body	1	70	0	0	0	numpy.floor	0
+N	reference:28:body	2	70	0	0	0	numpy.absolute	0
+N	reference:28:body	3	80	0	0	0	numpy.copysign	0
+N	reference:28:body	4	0	0	0	0	right	0
+N	reference:28:body	5	13	1	2	0	of	0
+N	reference:28:body	6	17	5	3	4	of	0
+P	reference:28:integral	1	1
+T	reference:28:integral	1	0	1	0
+N	reference:28:integral	1	0	0	0	0	right	0
+R	29	M	numpy.signbit	0	0	(less bind 0.0) of (1.0 bind numpy.copysign)	less bind 0
 P	reference:29:target	1	1
-T	reference:29:target	1	75	1	0
-N	reference:29:target	1	75	0	0	0	numpy.min	0
-P	reference:29:body	12	1
+T	reference:29:target	1	78	1	0
+N	reference:29:target	1	78	0	0	0	numpy.signbit	0
+P	reference:29:body	7	1
 T	reference:29:body	5	0	0	0
-T	reference:29:body	5	0	0	1
-T	reference:29:body	1	33	1	2
-T	reference:29:body	3	12	0	6
-T	reference:29:body	6	0	0	12
-T	reference:29:body	1	80	2	14
-T	reference:29:body	5	0	0	29
-T	reference:29:body	5	0	0	30
-T	reference:29:body	1	33	3	31
-T	reference:29:body	3	12	0	35
-T	reference:29:body	6	0	0	41
-T	reference:29:body	4	13	0	43
-T	reference:29:body	5	0	0	46
-T	reference:29:body	2	0	4	47
-T	reference:29:body	4	15	0	51
-T	reference:29:body	1	80	5	56
-T	reference:29:body	6	0	0	70
-T	reference:29:body	6	0	0	71
-T	reference:29:body	6	0	0	72
-T	reference:29:body	4	13	0	74
-T	reference:29:body	1	43	6	77
-N	reference:29:body	1	33	0	0	0	min	2
-N	reference:29:body	2	80	0	0	0	numpy.copysign	0
-N	reference:29:body	3	33	0	0	0	min	2
-N	reference:29:body	4	11	0	1	0	1	0
-N	reference:29:body	5	80	0	0	0	numpy.copysign	0
-N	reference:29:body	6	43	0	0	0	ravel	1
-N	reference:29:body	7	18	4	5	0	bind	0
-N	reference:29:body	8	12	3	0	0	insert	0
-N	reference:29:body	9	13	8	7	0	of	0
-N	reference:29:body	10	12	1	0	0	insert	0
-N	reference:29:body	11	17	10	2	9	insert	0
-N	reference:29:body	12	13	11	6	0	of	0
-L	reference:29:body	0	2	0	4607182418800017408
-R	30	D	numpy.minimum	0	0	(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)
+T	reference:29:body	1	25	1	1
+T	reference:29:body	4	15	0	6
+T	reference:29:body	2	0	2	11
+T	reference:29:body	6	0	0	14
+T	reference:29:body	4	13	0	16
+T	reference:29:body	5	0	0	19
+T	reference:29:body	2	0	3	20
+T	reference:29:body	4	15	0	24
+T	reference:29:body	1	80	4	29
+T	reference:29:body	6	0	0	43
+N	reference:29:body	1	25	0	0	0	less	0
+N	reference:29:body	2	11	0	1	0	0	0
+N	reference:29:body	3	11	1	1	0	1	0
+N	reference:29:body	4	80	0	0	0	numpy.copysign	0
+N	reference:29:body	5	18	3	4	0	bind	0
+N	reference:29:body	6	19	1	2	0	bind	0
+N	reference:29:body	7	13	6	5	0	of	0
+L	reference:29:body	0	2	0	0
+L	reference:29:body	1	2	0	4607182418800017408
+P	reference:29:integral	3	1
+T	reference:29:integral	1	25	1	0
+T	reference:29:integral	4	15	0	5
+T	reference:29:integral	2	0	2	10
+N	reference:29:integral	1	25	0	0	0	less	0
+N	reference:29:integral	2	11	0	1	0	0	0
+N	reference:29:integral	3	19	1	2	0	bind	0
+L	reference:29:integral	0	0	0	0
+R	30	M	numpy.min	0	0	((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel
 P	reference:30:target	1	1
-T	reference:30:target	1	80	1	0
-N	reference:30:target	1	80	0	0	0	numpy.minimum	0
-P	reference:30:body	15	1
+T	reference:30:target	1	75	1	0
+N	reference:30:target	1	75	0	0	0	numpy.min	0
+P	reference:30:body	12	1
 T	reference:30:body	5	0	0	0
-T	reference:30:body	1	80	1	1
-T	reference:30:body	1	80	2	16
-T	reference:30:body	1	1	3	31
-T	reference:30:body	6	0	0	35
-T	reference:30:body	5	0	0	37
-T	reference:30:body	5	0	0	38
-T	reference:30:body	1	75	4	39
-T	reference:30:body	4	13	0	49
-T	reference:30:body	1	43	5	52
-T	reference:30:body	6	0	0	58
-T	reference:30:body	4	53	0	60
-T	reference:30:body	2	0	6	65
-T	reference:30:body	6	0	0	66
-T	reference:30:body	5	0	0	68
-T	reference:30:body	5	0	0	69
-T	reference:30:body	1	80	7	70
-T	reference:30:body	1	80	8	85
-T	reference:30:body	1	1	9	100
-T	reference:30:body	6	0	0	104
-T	reference:30:body	3	40	0	106
-T	reference:30:body	6	0	0	112
-N	reference:30:body	1	80	0	0	0	numpy.copysign	0
+T	reference:30:body	5	0	0	1
+T	reference:30:body	1	33	1	2
+T	reference:30:body	3	12	0	6
+T	reference:30:body	6	0	0	12
+T	reference:30:body	1	80	2	14
+T	reference:30:body	5	0	0	29
+T	reference:30:body	5	0	0	30
+T	reference:30:body	1	33	3	31
+T	reference:30:body	3	12	0	35
+T	reference:30:body	6	0	0	41
+T	reference:30:body	4	13	0	43
+T	reference:30:body	5	0	0	46
+T	reference:30:body	2	0	4	47
+T	reference:30:body	4	15	0	51
+T	reference:30:body	1	80	5	56
+T	reference:30:body	6	0	0	70
+T	reference:30:body	6	0	0	71
+T	reference:30:body	6	0	0	72
+T	reference:30:body	4	13	0	74
+T	reference:30:body	1	43	6	77
+N	reference:30:body	1	33	0	0	0	min	2
 N	reference:30:body	2	80	0	0	0	numpy.copysign	0
-N	reference:30:body	3	1	0	0	0	left	0
-N	reference:30:body	4	75	0	0	0	numpy.min	0
-N	reference:30:body	5	43	0	0	0	append	2
-N	reference:30:body	6	11	0	1	0	0	0
-N	reference:30:body	7	80	0	0	0	numpy.copysign	0
-N	reference:30:body	8	80	0	0	0	numpy.copysign	0
-N	reference:30:body	9	1	0	0	0	left	0
-N	reference:30:body	10	17	7	8	9	numpy.copysign	0
-N	reference:30:body	11	40	10	0	0	reflex	0
-N	reference:30:body	12	13	4	5	0	of	0
-N	reference:30:body	13	53	12	6	0	rank	0
-N	reference:30:body	14	17	1	2	3	numpy.copysign	0
-N	reference:30:body	15	17	14	13	11	numpy.copysign	0
-L	reference:30:body	0	0	0	0
-R	31	M	numpy.all	0	0	(and insert) of (unequal bind 0) of ravel
+N	reference:30:body	3	33	0	0	0	min	2
+N	reference:30:body	4	11	0	1	0	1	0
+N	reference:30:body	5	80	0	0	0	numpy.copysign	0
+N	reference:30:body	6	43	0	0	0	ravel	1
+N	reference:30:body	7	18	4	5	0	bind	0
+N	reference:30:body	8	12	3	0	0	insert	0
+N	reference:30:body	9	13	8	7	0	of	0
+N	reference:30:body	10	12	1	0	0	insert	0
+N	reference:30:body	11	17	10	2	9	insert	0
+N	reference:30:body	12	13	11	6	0	of	0
+L	reference:30:body	0	2	0	4607182418800017408
+R	31	D	numpy.minimum	0	0	(numpy.copysign numpy.copysign left) ((numpy.min of append) rank 0) ((numpy.copysign numpy.copysign left) reflex)
 P	reference:31:target	1	1
-T	reference:31:target	1	77	1	0
-N	reference:31:target	1	77	0	0	0	numpy.all	0
-P	reference:31:body	8	1
+T	reference:31:target	1	80	1	0
+N	reference:31:target	1	80	0	0	0	numpy.minimum	0
+P	reference:31:body	15	1
 T	reference:31:body	5	0	0	0
-T	reference:31:body	1	32	1	1
-T	reference:31:body	3	12	0	5
-T	reference:31:body	6	0	0	11
-T	reference:31:body	4	13	0	13
-T	reference:31:body	5	0	0	16
-T	reference:31:body	1	24	2	17
-T	reference:31:body	4	15	0	25
-T	reference:31:body	2	0	3	30
-T	reference:31:body	6	0	0	31
-T	reference:31:body	4	13	0	33
-T	reference:31:body	1	43	4	36
-N	reference:31:body	1	32	0	0	0	and	0
-N	reference:31:body	2	24	0	0	0	unequal	0
-N	reference:31:body	3	11	0	1	0	0	0
-N	reference:31:body	4	43	0	0	0	ravel	1
-N	reference:31:body	5	19	2	3	0	bind	0
-N	reference:31:body	6	12	1	0	0	insert	0
-N	reference:31:body	7	13	6	5	0	of	0
-N	reference:31:body	8	13	7	4	0	of	0
+T	reference:31:body	1	80	1	1
+T	reference:31:body	1	80	2	16
+T	reference:31:body	1	1	3	31
+T	reference:31:body	6	0	0	35
+T	reference:31:body	5	0	0	37
+T	reference:31:body	5	0	0	38
+T	reference:31:body	1	75	4	39
+T	reference:31:body	4	13	0	49
+T	reference:31:body	1	43	5	52
+T	reference:31:body	6	0	0	58
+T	reference:31:body	4	53	0	60
+T	reference:31:body	2	0	6	65
+T	reference:31:body	6	0	0	66
+T	reference:31:body	5	0	0	68
+T	reference:31:body	5	0	0	69
+T	reference:31:body	1	80	7	70
+T	reference:31:body	1	80	8	85
+T	reference:31:body	1	1	9	100
+T	reference:31:body	6	0	0	104
+T	reference:31:body	3	40	0	106
+T	reference:31:body	6	0	0	112
+N	reference:31:body	1	80	0	0	0	numpy.copysign	0
+N	reference:31:body	2	80	0	0	0	numpy.copysign	0
+N	reference:31:body	3	1	0	0	0	left	0
+N	reference:31:body	4	75	0	0	0	numpy.min	0
+N	reference:31:body	5	43	0	0	0	append	2
+N	reference:31:body	6	11	0	1	0	0	0
+N	reference:31:body	7	80	0	0	0	numpy.copysign	0
+N	reference:31:body	8	80	0	0	0	numpy.copysign	0
+N	reference:31:body	9	1	0	0	0	left	0
+N	reference:31:body	10	17	7	8	9	numpy.copysign	0
+N	reference:31:body	11	40	10	0	0	reflex	0
+N	reference:31:body	12	13	4	5	0	of	0
+N	reference:31:body	13	53	12	6	0	rank	0
+N	reference:31:body	14	17	1	2	3	numpy.copysign	0
+N	reference:31:body	15	17	14	13	11	numpy.copysign	0
 L	reference:31:body	0	0	0	0
-R	32	M	numpy.count_nonzero	0	0	(plus bind 0) of sum of (unequal bind 0) of ravel
+R	32	M	numpy.all	0	0	(and insert) of (unequal bind 0) of ravel
 P	reference:32:target	1	1
 T	reference:32:target	1	77	1	0
-N	reference:32:target	1	77	0	0	0	numpy.count_nonzero	0
-P	reference:32:body	12	1
+N	reference:32:target	1	77	0	0	0	numpy.all	0
+P	reference:32:body	8	1
 T	reference:32:body	5	0	0	0
-T	reference:32:body	1	2	1	1
-T	reference:32:body	4	15	0	6
-T	reference:32:body	2	0	2	11
-T	reference:32:body	6	0	0	12
-T	reference:32:body	4	13	0	14
-T	reference:32:body	1	0	4	17
-T	reference:32:body	4	13	0	21
-T	reference:32:body	5	0	0	24
-T	reference:32:body	1	24	5	25
-T	reference:32:body	4	15	0	33
-T	reference:32:body	2	0	6	38
-T	reference:32:body	6	0	0	39
-T	reference:32:body	4	13	0	41
-T	reference:32:body	1	43	7	44
-N	reference:32:body	1	2	0	0	0	plus	0
-N	reference:32:body	2	11	0	1	0	0	0
-N	reference:32:body	3	2	0	0	0	sum	0
-N	reference:32:body	4	12	3	0	0	sum	0
-N	reference:32:body	5	24	0	0	0	unequal	0
-N	reference:32:body	6	11	1	1	0	0	0
-N	reference:32:body	7	43	0	0	0	ravel	1
-N	reference:32:body	8	19	5	6	0	bind	0
-N	reference:32:body	9	19	1	2	0	bind	0
-N	reference:32:body	10	13	9	4	0	of	0
-N	reference:32:body	11	13	10	8	0	of	0
-N	reference:32:body	12	13	11	7	0	of	0
+T	reference:32:body	1	32	1	1
+T	reference:32:body	3	12	0	5
+T	reference:32:body	6	0	0	11
+T	reference:32:body	4	13	0	13
+T	reference:32:body	5	0	0	16
+T	reference:32:body	1	24	2	17
+T	reference:32:body	4	15	0	25
+T	reference:32:body	2	0	3	30
+T	reference:32:body	6	0	0	31
+T	reference:32:body	4	13	0	33
+T	reference:32:body	1	43	4	36
+N	reference:32:body	1	32	0	0	0	and	0
+N	reference:32:body	2	24	0	0	0	unequal	0
+N	reference:32:body	3	11	0	1	0	0	0
+N	reference:32:body	4	43	0	0	0	ravel	1
+N	reference:32:body	5	19	2	3	0	bind	0
+N	reference:32:body	6	12	1	0	0	insert	0
+N	reference:32:body	7	13	6	5	0	of	0
+N	reference:32:body	8	13	7	4	0	of	0
 L	reference:32:body	0	0	0	0
-L	reference:32:body	1	0	0	0
-R	33	M	numpy.nanmin	0	0	((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel
+R	33	M	numpy.count_nonzero	0	0	(plus bind 0) of sum of (unequal bind 0) of ravel
 P	reference:33:target	1	1
 T	reference:33:target	1	77	1	0
-N	reference:33:target	1	77	0	0	0	numpy.nanmin	0
-P	reference:33:body	20	1
+N	reference:33:target	1	77	0	0	0	numpy.count_nonzero	0
+P	reference:33:body	12	1
 T	reference:33:body	5	0	0	0
-T	reference:33:body	5	0	0	1
-T	reference:33:body	1	77	1	2
-T	reference:33:body	4	13	0	12
-T	reference:33:body	1	78	2	15
-T	reference:33:body	6	0	0	26
-T	reference:33:body	1	46	3	28
-T	reference:33:body	5	0	0	35
-T	reference:33:body	5	0	0	36
-T	reference:33:body	1	75	4	37
-T	reference:33:body	4	13	0	47
-T	reference:33:body	5	0	0	50
-T	reference:33:body	5	0	0	51
-T	reference:33:body	1	78	5	52
-T	reference:33:body	1	46	6	64
-T	reference:33:body	5	0	0	71
-T	reference:33:body	1	43	7	72
-T	reference:33:body	4	15	0	79
-T	reference:33:body	2	0	8	84
-T	reference:33:body	6	0	0	85
-T	reference:33:body	6	0	0	86
-T	reference:33:body	4	53	0	88
-T	reference:33:body	2	0	9	93
-T	reference:33:body	6	0	0	94
-T	reference:33:body	6	0	0	95
-T	reference:33:body	1	43	10	97
-T	reference:33:body	1	75	11	104
-T	reference:33:body	6	0	0	113
-T	reference:33:body	6	0	0	114
-T	reference:33:body	4	13	0	116
-T	reference:33:body	1	43	12	119
-N	reference:33:body	1	77	0	0	0	numpy.all	0
-N	reference:33:body	2	78	0	0	0	numpy.isnan	0
-N	reference:33:body	3	46	0	0	0	gather	0
-N	reference:33:body	4	75	0	0	0	numpy.min	0
-N	reference:33:body	5	78	0	0	0	numpy.isnan	0
-N	reference:33:body	6	46	0	0	0	gather	0
-N	reference:33:body	7	43	0	0	0	append	2
-N	reference:33:body	8	11	0	1	0	_	0
-N	reference:33:body	9	11	1	1	0	0	0
-N	reference:33:body	10	43	0	0	0	append	2
-N	reference:33:body	11	75	0	0	0	numpy.min	0
-N	reference:33:body	12	43	0	0	0	ravel	1
-N	reference:33:body	13	19	7	8	0	bind	0
-N	reference:33:body	14	17	5	6	13	numpy.isnan	0
-N	reference:33:body	15	53	14	9	0	rank	0
-N	reference:33:body	16	13	4	15	0	of	0
-N	reference:33:body	17	17	16	10	11	of	0
-N	reference:33:body	18	13	1	2	0	of	0
-N	reference:33:body	19	17	18	3	17	of	0
-N	reference:33:body	20	13	19	12	0	of	0
-L	reference:33:body	0	2	0	9218868437227405312
+T	reference:33:body	1	2	1	1
+T	reference:33:body	4	15	0	6
+T	reference:33:body	2	0	2	11
+T	reference:33:body	6	0	0	12
+T	reference:33:body	4	13	0	14
+T	reference:33:body	1	0	4	17
+T	reference:33:body	4	13	0	21
+T	reference:33:body	5	0	0	24
+T	reference:33:body	1	24	5	25
+T	reference:33:body	4	15	0	33
+T	reference:33:body	2	0	6	38
+T	reference:33:body	6	0	0	39
+T	reference:33:body	4	13	0	41
+T	reference:33:body	1	43	7	44
+N	reference:33:body	1	2	0	0	0	plus	0
+N	reference:33:body	2	11	0	1	0	0	0
+N	reference:33:body	3	2	0	0	0	sum	0
+N	reference:33:body	4	12	3	0	0	sum	0
+N	reference:33:body	5	24	0	0	0	unequal	0
+N	reference:33:body	6	11	1	1	0	0	0
+N	reference:33:body	7	43	0	0	0	ravel	1
+N	reference:33:body	8	19	5	6	0	bind	0
+N	reference:33:body	9	19	1	2	0	bind	0
+N	reference:33:body	10	13	9	4	0	of	0
+N	reference:33:body	11	13	10	8	0	of	0
+N	reference:33:body	12	13	11	7	0	of	0
+L	reference:33:body	0	0	0	0
 L	reference:33:body	1	0	0	0
-R	34	M	scipy.special.log_expit	0	0	(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)
+R	34	M	numpy.nanmin	0	0	((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append numpy.min)) of ravel
 P	reference:34:target	1	1
-T	reference:34:target	1	70	1	0
-N	reference:34:target	1	70	0	0	0	scipy.special.log_expit	0
-P	reference:34:body	14	1
+T	reference:34:target	1	77	1	0
+N	reference:34:target	1	77	0	0	0	numpy.nanmin	0
+P	reference:34:body	20	1
 T	reference:34:body	5	0	0	0
-T	reference:34:body	1	80	1	1
-T	reference:34:body	4	15	0	15
-T	reference:34:body	5	0	0	20
-T	reference:34:body	1	3	2	21
-T	reference:34:body	2	0	3	28
-T	reference:34:body	6	0	0	31
-T	reference:34:body	6	0	0	32
-T	reference:34:body	1	3	4	34
-T	reference:34:body	5	0	0	40
-T	reference:34:body	1	70	5	41
-T	reference:34:body	4	13	0	53
-T	reference:34:body	1	70	6	56
-T	reference:34:body	4	13	0	66
-T	reference:34:body	1	70	7	69
-T	reference:34:body	4	13	0	84
-T	reference:34:body	1	70	8	87
-T	reference:34:body	6	0	0	101
-N	reference:34:body	1	80	0	0	0	numpy.minimum	0
-N	reference:34:body	2	3	0	0	0	negate	1
-N	reference:34:body	3	11	0	1	0	0	0
-N	reference:34:body	4	3	0	0	0	minus	0
-N	reference:34:body	5	70	0	0	0	numpy.log1p	0
-N	reference:34:body	6	70	0	0	0	numpy.exp	0
-N	reference:34:body	7	70	0	0	0	numpy.negative	0
-N	reference:34:body	8	70	0	0	0	numpy.absolute	0
-N	reference:34:body	9	13	5	6	0	of	0
-N	reference:34:body	10	13	9	7	0	of	0
-N	reference:34:body	11	13	10	8	0	of	0
-N	reference:34:body	12	21	2	3	0	negate	0
-N	reference:34:body	13	19	1	12	0	bind	0
-N	reference:34:body	14	17	13	4	11	bind	0
-L	reference:34:body	0	2	0	0
-R	35	M	head	0	0	(0 bind gather) of (1 bind take)
+T	reference:34:body	5	0	0	1
+T	reference:34:body	1	77	1	2
+T	reference:34:body	4	13	0	12
+T	reference:34:body	1	78	2	15
+T	reference:34:body	6	0	0	26
+T	reference:34:body	1	46	3	28
+T	reference:34:body	5	0	0	35
+T	reference:34:body	5	0	0	36
+T	reference:34:body	1	75	4	37
+T	reference:34:body	4	13	0	47
+T	reference:34:body	5	0	0	50
+T	reference:34:body	5	0	0	51
+T	reference:34:body	1	78	5	52
+T	reference:34:body	1	46	6	64
+T	reference:34:body	5	0	0	71
+T	reference:34:body	1	43	7	72
+T	reference:34:body	4	15	0	79
+T	reference:34:body	2	0	8	84
+T	reference:34:body	6	0	0	85
+T	reference:34:body	6	0	0	86
+T	reference:34:body	4	53	0	88
+T	reference:34:body	2	0	9	93
+T	reference:34:body	6	0	0	94
+T	reference:34:body	6	0	0	95
+T	reference:34:body	1	43	10	97
+T	reference:34:body	1	75	11	104
+T	reference:34:body	6	0	0	113
+T	reference:34:body	6	0	0	114
+T	reference:34:body	4	13	0	116
+T	reference:34:body	1	43	12	119
+N	reference:34:body	1	77	0	0	0	numpy.all	0
+N	reference:34:body	2	78	0	0	0	numpy.isnan	0
+N	reference:34:body	3	46	0	0	0	gather	0
+N	reference:34:body	4	75	0	0	0	numpy.min	0
+N	reference:34:body	5	78	0	0	0	numpy.isnan	0
+N	reference:34:body	6	46	0	0	0	gather	0
+N	reference:34:body	7	43	0	0	0	append	2
+N	reference:34:body	8	11	0	1	0	_	0
+N	reference:34:body	9	11	1	1	0	0	0
+N	reference:34:body	10	43	0	0	0	append	2
+N	reference:34:body	11	75	0	0	0	numpy.min	0
+N	reference:34:body	12	43	0	0	0	ravel	1
+N	reference:34:body	13	19	7	8	0	bind	0
+N	reference:34:body	14	17	5	6	13	numpy.isnan	0
+N	reference:34:body	15	53	14	9	0	rank	0
+N	reference:34:body	16	13	4	15	0	of	0
+N	reference:34:body	17	17	16	10	11	of	0
+N	reference:34:body	18	13	1	2	0	of	0
+N	reference:34:body	19	17	18	3	17	of	0
+N	reference:34:body	20	13	19	12	0	of	0
+L	reference:34:body	0	2	0	9218868437227405312
+L	reference:34:body	1	0	0	0
+R	35	M	scipy.special.log_expit	0	0	(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)
 P	reference:35:target	1	1
-T	reference:35:target	1	47	1	0
-N	reference:35:target	1	47	0	0	0	head	1
-P	reference:35:body	7	1
+T	reference:35:target	1	70	1	0
+N	reference:35:target	1	70	0	0	0	scipy.special.log_expit	0
+P	reference:35:body	14	1
 T	reference:35:body	5	0	0	0
-T	reference:35:body	2	0	1	1
-T	reference:35:body	4	15	0	3
-T	reference:35:body	1	46	2	8
-T	reference:35:body	6	0	0	14
-T	reference:35:body	4	13	0	16
-T	reference:35:body	5	0	0	19
-T	reference:35:body	2	0	3	20
-T	reference:35:body	4	15	0	22
-T	reference:35:body	1	47	4	27
+T	reference:35:body	1	80	1	1
+T	reference:35:body	4	15	0	15
+T	reference:35:body	5	0	0	20
+T	reference:35:body	1	3	2	21
+T	reference:35:body	2	0	3	28
 T	reference:35:body	6	0	0	31
-N	reference:35:body	1	11	0	1	0	0	0
-N	reference:35:body	2	46	0	0	0	gather	0
-N	reference:35:body	3	11	1	1	0	1	0
-N	reference:35:body	4	47	0	0	0	take	2
-N	reference:35:body	5	18	3	4	0	bind	0
-N	reference:35:body	6	18	1	2	0	bind	0
-N	reference:35:body	7	13	6	5	0	of	0
-L	reference:35:body	0	0	0	0
-L	reference:35:body	1	0	1	4607182418800017408
-R	36	M	tail	0	0	(0 bind gather) of (_1 bind take)
+T	reference:35:body	6	0	0	32
+T	reference:35:body	1	3	4	34
+T	reference:35:body	5	0	0	40
+T	reference:35:body	1	70	5	41
+T	reference:35:body	4	13	0	53
+T	reference:35:body	1	70	6	56
+T	reference:35:body	4	13	0	66
+T	reference:35:body	1	70	7	69
+T	reference:35:body	4	13	0	84
+T	reference:35:body	1	70	8	87
+T	reference:35:body	6	0	0	101
+N	reference:35:body	1	80	0	0	0	numpy.minimum	0
+N	reference:35:body	2	3	0	0	0	negate	1
+N	reference:35:body	3	11	0	1	0	0	0
+N	reference:35:body	4	3	0	0	0	minus	0
+N	reference:35:body	5	70	0	0	0	numpy.log1p	0
+N	reference:35:body	6	70	0	0	0	numpy.exp	0
+N	reference:35:body	7	70	0	0	0	numpy.negative	0
+N	reference:35:body	8	70	0	0	0	numpy.absolute	0
+N	reference:35:body	9	13	5	6	0	of	0
+N	reference:35:body	10	13	9	7	0	of	0
+N	reference:35:body	11	13	10	8	0	of	0
+N	reference:35:body	12	21	2	3	0	negate	0
+N	reference:35:body	13	19	1	12	0	bind	0
+N	reference:35:body	14	17	13	4	11	bind	0
+L	reference:35:body	0	2	0	0
+R	36	M	head	0	0	(0 bind gather) of (1 bind take)
 P	reference:36:target	1	1
-T	reference:36:target	1	48	1	0
-N	reference:36:target	1	48	0	0	0	tail	0
+T	reference:36:target	1	47	1	0
+N	reference:36:target	1	47	0	0	0	head	1
 P	reference:36:body	7	1
 T	reference:36:body	5	0	0	0
 T	reference:36:body	2	0	1	1
@@ -826,910 +853,935 @@ T	reference:36:body	6	0	0	14
 T	reference:36:body	4	13	0	16
 T	reference:36:body	5	0	0	19
 T	reference:36:body	2	0	3	20
-T	reference:36:body	4	15	0	23
-T	reference:36:body	1	47	4	28
-T	reference:36:body	6	0	0	32
+T	reference:36:body	4	15	0	22
+T	reference:36:body	1	47	4	27
+T	reference:36:body	6	0	0	31
 N	reference:36:body	1	11	0	1	0	0	0
 N	reference:36:body	2	46	0	0	0	gather	0
-N	reference:36:body	3	11	1	1	0	_1	0
+N	reference:36:body	3	11	1	1	0	1	0
 N	reference:36:body	4	47	0	0	0	take	2
 N	reference:36:body	5	18	3	4	0	bind	0
 N	reference:36:body	6	18	1	2	0	bind	0
 N	reference:36:body	7	13	6	5	0	of	0
 L	reference:36:body	0	0	0	0
-L	reference:36:body	1	1	-1	13830554455654793216
-R	37	M	times	0	0	1 bind times
+L	reference:36:body	1	0	1	4607182418800017408
+R	37	M	tail	0	0	(0 bind gather) of (_1 bind take)
 P	reference:37:target	1	1
-T	reference:37:target	1	4	1	0
-N	reference:37:target	1	4	0	0	0	times	3
-P	reference:37:body	3	1
-T	reference:37:body	2	0	1	0
-T	reference:37:body	4	15	0	2
-T	reference:37:body	1	4	2	7
-N	reference:37:body	1	11	0	1	0	1	0
-N	reference:37:body	2	4	0	0	0	times	3
-N	reference:37:body	3	18	1	2	0	bind	0
-L	reference:37:body	0	0	1	4607182418800017408
-R	38	M	tally	0	0	head of (append bind 1) of shape
+T	reference:37:target	1	48	1	0
+N	reference:37:target	1	48	0	0	0	tail	0
+P	reference:37:body	7	1
+T	reference:37:body	5	0	0	0
+T	reference:37:body	2	0	1	1
+T	reference:37:body	4	15	0	3
+T	reference:37:body	1	46	2	8
+T	reference:37:body	6	0	0	14
+T	reference:37:body	4	13	0	16
+T	reference:37:body	5	0	0	19
+T	reference:37:body	2	0	3	20
+T	reference:37:body	4	15	0	23
+T	reference:37:body	1	47	4	28
+T	reference:37:body	6	0	0	32
+N	reference:37:body	1	11	0	1	0	0	0
+N	reference:37:body	2	46	0	0	0	gather	0
+N	reference:37:body	3	11	1	1	0	_1	0
+N	reference:37:body	4	47	0	0	0	take	2
+N	reference:37:body	5	18	3	4	0	bind	0
+N	reference:37:body	6	18	1	2	0	bind	0
+N	reference:37:body	7	13	6	5	0	of	0
+L	reference:37:body	0	0	0	0
+L	reference:37:body	1	1	-1	13830554455654793216
+R	38	M	times	0	0	1 bind times
 P	reference:38:target	1	1
-T	reference:38:target	1	9	1	0
-N	reference:38:target	1	9	0	0	0	tally	1
-P	reference:38:body	7	1
-T	reference:38:body	1	47	1	0
-T	reference:38:body	4	13	0	5
-T	reference:38:body	5	0	0	8
-T	reference:38:body	1	43	2	9
-T	reference:38:body	4	15	0	16
-T	reference:38:body	2	0	3	21
-T	reference:38:body	6	0	0	22
-T	reference:38:body	4	13	0	24
-T	reference:38:body	1	41	4	27
-N	reference:38:body	1	47	0	0	0	head	1
-N	reference:38:body	2	43	0	0	0	append	2
-N	reference:38:body	3	11	0	1	0	1	0
-N	reference:38:body	4	41	0	0	0	shape	1
-N	reference:38:body	5	19	2	3	0	bind	0
-N	reference:38:body	6	13	1	5	0	of	0
-N	reference:38:body	7	13	6	4	0	of	0
+T	reference:38:target	1	4	1	0
+N	reference:38:target	1	4	0	0	0	times	3
+P	reference:38:body	3	1
+T	reference:38:body	2	0	1	0
+T	reference:38:body	4	15	0	2
+T	reference:38:body	1	4	2	7
+N	reference:38:body	1	11	0	1	0	1	0
+N	reference:38:body	2	4	0	0	0	times	3
+N	reference:38:body	3	18	1	2	0	bind	0
 L	reference:38:body	0	0	1	4607182418800017408
-R	39	M	numpy.mean	0	0	numpy.sum divide (tally of ravel)
+R	39	M	tally	0	0	head of (append bind 1) of shape
 P	reference:39:target	1	1
-T	reference:39:target	1	71	1	0
-N	reference:39:target	1	71	0	0	0	numpy.mean	0
-P	reference:39:body	6	1
-T	reference:39:body	1	64	1	0
-T	reference:39:body	1	5	2	10
-T	reference:39:body	5	0	0	17
-T	reference:39:body	1	9	3	18
+T	reference:39:target	1	9	1	0
+N	reference:39:target	1	9	0	0	0	tally	1
+P	reference:39:body	7	1
+T	reference:39:body	1	47	1	0
+T	reference:39:body	4	13	0	5
+T	reference:39:body	5	0	0	8
+T	reference:39:body	1	43	2	9
+T	reference:39:body	4	15	0	16
+T	reference:39:body	2	0	3	21
+T	reference:39:body	6	0	0	22
 T	reference:39:body	4	13	0	24
-T	reference:39:body	1	43	4	27
-T	reference:39:body	6	0	0	32
-N	reference:39:body	1	64	0	0	0	numpy.sum	0
-N	reference:39:body	2	5	0	0	0	divide	0
-N	reference:39:body	3	9	0	0	0	tally	1
-N	reference:39:body	4	43	0	0	0	ravel	1
-N	reference:39:body	5	13	3	4	0	of	0
-N	reference:39:body	6	17	1	2	5	numpy.sum	0
-R	40	M	numpy.var	0	0	numpy.mean of square of (right minus numpy.mean)
+T	reference:39:body	1	41	4	27
+N	reference:39:body	1	47	0	0	0	head	1
+N	reference:39:body	2	43	0	0	0	append	2
+N	reference:39:body	3	11	0	1	0	1	0
+N	reference:39:body	4	41	0	0	0	shape	1
+N	reference:39:body	5	19	2	3	0	bind	0
+N	reference:39:body	6	13	1	5	0	of	0
+N	reference:39:body	7	13	6	4	0	of	0
+L	reference:39:body	0	0	1	4607182418800017408
+R	40	M	numpy.mean	0	0	numpy.sum divide (tally of ravel)
 P	reference:40:target	1	1
-T	reference:40:target	1	73	1	0
-N	reference:40:target	1	73	0	0	0	numpy.var	0
-P	reference:40:body	8	1
-T	reference:40:body	1	71	1	0
-T	reference:40:body	4	13	0	11
-T	reference:40:body	1	6	2	14
-T	reference:40:body	4	13	0	21
-T	reference:40:body	5	0	0	24
-T	reference:40:body	1	0	3	25
-T	reference:40:body	1	3	4	31
-T	reference:40:body	1	71	5	37
-T	reference:40:body	6	0	0	47
-N	reference:40:body	1	71	0	0	0	numpy.mean	0
-N	reference:40:body	2	6	0	0	0	square	1
-N	reference:40:body	3	0	0	0	0	right	0
-N	reference:40:body	4	3	0	0	0	minus	0
-N	reference:40:body	5	71	0	0	0	numpy.mean	0
-N	reference:40:body	6	17	3	4	5	right	0
-N	reference:40:body	7	13	1	2	0	of	0
-N	reference:40:body	8	13	7	6	0	of	0
-R	41	M	numpy.isfinite	0	0	numpy.isinf nor numpy.isnan
+T	reference:40:target	1	71	1	0
+N	reference:40:target	1	71	0	0	0	numpy.mean	0
+P	reference:40:body	6	1
+T	reference:40:body	1	64	1	0
+T	reference:40:body	1	5	2	10
+T	reference:40:body	5	0	0	17
+T	reference:40:body	1	9	3	18
+T	reference:40:body	4	13	0	24
+T	reference:40:body	1	43	4	27
+T	reference:40:body	6	0	0	32
+N	reference:40:body	1	64	0	0	0	numpy.sum	0
+N	reference:40:body	2	5	0	0	0	divide	0
+N	reference:40:body	3	9	0	0	0	tally	1
+N	reference:40:body	4	43	0	0	0	ravel	1
+N	reference:40:body	5	13	3	4	0	of	0
+N	reference:40:body	6	17	1	2	5	numpy.sum	0
+R	41	M	numpy.var	0	0	numpy.mean of square of (right minus numpy.mean)
 P	reference:41:target	1	1
-T	reference:41:target	1	78	1	0
-N	reference:41:target	1	78	0	0	0	numpy.isfinite	0
-P	reference:41:body	4	1
-T	reference:41:body	1	78	1	0
-T	reference:41:body	1	7	2	12
-T	reference:41:body	1	78	3	16
-N	reference:41:body	1	78	0	0	0	numpy.isinf	0
-N	reference:41:body	2	7	0	0	0	nor	2
-N	reference:41:body	3	78	0	0	0	numpy.isnan	0
-N	reference:41:body	4	17	1	2	3	numpy.isinf	0
-R	42	M	scipy.special.expit	0	0	numpy.reciprocal of increment of numpy.exp of numpy.negative
+T	reference:41:target	1	73	1	0
+N	reference:41:target	1	73	0	0	0	numpy.var	0
+P	reference:41:body	8	1
+T	reference:41:body	1	71	1	0
+T	reference:41:body	4	13	0	11
+T	reference:41:body	1	6	2	14
+T	reference:41:body	4	13	0	21
+T	reference:41:body	5	0	0	24
+T	reference:41:body	1	0	3	25
+T	reference:41:body	1	3	4	31
+T	reference:41:body	1	71	5	37
+T	reference:41:body	6	0	0	47
+N	reference:41:body	1	71	0	0	0	numpy.mean	0
+N	reference:41:body	2	6	0	0	0	square	1
+N	reference:41:body	3	0	0	0	0	right	0
+N	reference:41:body	4	3	0	0	0	minus	0
+N	reference:41:body	5	71	0	0	0	numpy.mean	0
+N	reference:41:body	6	17	3	4	5	right	0
+N	reference:41:body	7	13	1	2	0	of	0
+N	reference:41:body	8	13	7	6	0	of	0
+R	42	M	numpy.isfinite	0	0	numpy.isinf nor numpy.isnan
 P	reference:42:target	1	1
-T	reference:42:target	1	70	1	0
-N	reference:42:target	1	70	0	0	0	scipy.special.expit	0
-P	reference:42:body	7	1
-T	reference:42:body	1	70	1	0
-T	reference:42:body	4	13	0	17
-T	reference:42:body	1	28	2	20
-T	reference:42:body	4	13	0	30
-T	reference:42:body	1	70	3	33
-T	reference:42:body	4	13	0	43
-T	reference:42:body	1	70	4	46
-N	reference:42:body	1	70	0	0	0	numpy.reciprocal	0
-N	reference:42:body	2	28	0	0	0	increment	1
-N	reference:42:body	3	70	0	0	0	numpy.exp	0
-N	reference:42:body	4	70	0	0	0	numpy.negative	0
-N	reference:42:body	5	13	1	2	0	of	0
-N	reference:42:body	6	13	5	3	0	of	0
-N	reference:42:body	7	13	6	4	0	of	0
-R	43	M	numpy.std	1	0	numpy.sqrt of numpy.var
+T	reference:42:target	1	78	1	0
+N	reference:42:target	1	78	0	0	0	numpy.isfinite	0
+P	reference:42:body	4	1
+T	reference:42:body	1	78	1	0
+T	reference:42:body	1	7	2	12
+T	reference:42:body	1	78	3	16
+N	reference:42:body	1	78	0	0	0	numpy.isinf	0
+N	reference:42:body	2	7	0	0	0	nor	2
+N	reference:42:body	3	78	0	0	0	numpy.isnan	0
+N	reference:42:body	4	17	1	2	3	numpy.isinf	0
+R	43	M	scipy.special.expit	0	0	numpy.reciprocal of increment of numpy.exp of numpy.negative
 P	reference:43:target	1	1
-T	reference:43:target	1	74	1	0
-N	reference:43:target	1	74	0	0	0	numpy.std	0
-P	reference:43:body	3	1
+T	reference:43:target	1	70	1	0
+N	reference:43:target	1	70	0	0	0	scipy.special.expit	0
+P	reference:43:body	7	1
 T	reference:43:body	1	70	1	0
-T	reference:43:body	4	13	0	11
-T	reference:43:body	1	73	2	14
-N	reference:43:body	1	70	0	0	0	numpy.sqrt	0
-N	reference:43:body	2	73	0	0	0	numpy.var	0
-N	reference:43:body	3	13	1	2	0	of	0
-R	44	M	numpy.any	1	0	numpy.logical_not of numpy.all of numpy.logical_not
+T	reference:43:body	4	13	0	17
+T	reference:43:body	1	28	2	20
+T	reference:43:body	4	13	0	30
+T	reference:43:body	1	70	3	33
+T	reference:43:body	4	13	0	43
+T	reference:43:body	1	70	4	46
+N	reference:43:body	1	70	0	0	0	numpy.reciprocal	0
+N	reference:43:body	2	28	0	0	0	increment	1
+N	reference:43:body	3	70	0	0	0	numpy.exp	0
+N	reference:43:body	4	70	0	0	0	numpy.negative	0
+N	reference:43:body	5	13	1	2	0	of	0
+N	reference:43:body	6	13	5	3	0	of	0
+N	reference:43:body	7	13	6	4	0	of	0
+R	44	M	numpy.std	1	0	numpy.sqrt of numpy.var
 P	reference:44:target	1	1
-T	reference:44:target	1	77	1	0
-N	reference:44:target	1	77	0	0	0	numpy.any	0
-P	reference:44:body	5	1
-T	reference:44:body	1	78	1	0
-T	reference:44:body	4	13	0	18
-T	reference:44:body	1	77	2	21
-T	reference:44:body	4	13	0	31
-T	reference:44:body	1	78	3	34
-N	reference:44:body	1	78	0	0	0	numpy.logical_not	0
-N	reference:44:body	2	77	0	0	0	numpy.all	0
-N	reference:44:body	3	78	0	0	0	numpy.logical_not	0
-N	reference:44:body	4	13	1	2	0	of	0
-N	reference:44:body	5	13	4	3	0	of	0
-R	45	M	numpy.max	1	0	numpy.negative of numpy.min of numpy.negative
+T	reference:44:target	1	74	1	0
+N	reference:44:target	1	74	0	0	0	numpy.std	0
+P	reference:44:body	3	1
+T	reference:44:body	1	70	1	0
+T	reference:44:body	4	13	0	11
+T	reference:44:body	1	73	2	14
+N	reference:44:body	1	70	0	0	0	numpy.sqrt	0
+N	reference:44:body	2	73	0	0	0	numpy.var	0
+N	reference:44:body	3	13	1	2	0	of	0
+R	45	M	numpy.any	1	0	numpy.logical_not of numpy.all of numpy.logical_not
 P	reference:45:target	1	1
-T	reference:45:target	1	76	1	0
-N	reference:45:target	1	76	0	0	0	numpy.max	0
+T	reference:45:target	1	77	1	0
+N	reference:45:target	1	77	0	0	0	numpy.any	0
 P	reference:45:body	5	1
-T	reference:45:body	1	70	1	0
-T	reference:45:body	4	13	0	15
-T	reference:45:body	1	75	2	18
-T	reference:45:body	4	13	0	28
-T	reference:45:body	1	70	3	31
-N	reference:45:body	1	70	0	0	0	numpy.negative	0
-N	reference:45:body	2	75	0	0	0	numpy.min	0
-N	reference:45:body	3	70	0	0	0	numpy.negative	0
+T	reference:45:body	1	78	1	0
+T	reference:45:body	4	13	0	18
+T	reference:45:body	1	77	2	21
+T	reference:45:body	4	13	0	31
+T	reference:45:body	1	78	3	34
+N	reference:45:body	1	78	0	0	0	numpy.logical_not	0
+N	reference:45:body	2	77	0	0	0	numpy.all	0
+N	reference:45:body	3	78	0	0	0	numpy.logical_not	0
 N	reference:45:body	4	13	1	2	0	of	0
 N	reference:45:body	5	13	4	3	0	of	0
-R	46	D	numpy.maximum	0	0	numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))
+R	46	M	numpy.max	1	0	numpy.negative of numpy.min of numpy.negative
 P	reference:46:target	1	1
-T	reference:46:target	1	80	1	0
-N	reference:46:target	1	80	0	0	0	numpy.maximum	0
-P	reference:46:body	10	1
+T	reference:46:target	1	76	1	0
+N	reference:46:target	1	76	0	0	0	numpy.max	0
+P	reference:46:body	5	1
 T	reference:46:body	1	70	1	0
 T	reference:46:body	4	13	0	15
-T	reference:46:body	5	0	0	18
-T	reference:46:body	5	0	0	19
-T	reference:46:body	1	70	2	20
-T	reference:46:body	4	13	0	35
-T	reference:46:body	1	1	3	38
-T	reference:46:body	6	0	0	42
-T	reference:46:body	1	80	4	44
-T	reference:46:body	5	0	0	58
-T	reference:46:body	1	70	5	59
-T	reference:46:body	4	13	0	74
-T	reference:46:body	1	0	6	77
-T	reference:46:body	6	0	0	82
-T	reference:46:body	6	0	0	83
+T	reference:46:body	1	75	2	18
+T	reference:46:body	4	13	0	28
+T	reference:46:body	1	70	3	31
 N	reference:46:body	1	70	0	0	0	numpy.negative	0
-N	reference:46:body	2	70	0	0	0	numpy.negative	0
-N	reference:46:body	3	1	0	0	0	left	0
-N	reference:46:body	4	80	0	0	0	numpy.minimum	0
-N	reference:46:body	5	70	0	0	0	numpy.negative	0
-N	reference:46:body	6	0	0	0	0	right	0
-N	reference:46:body	7	13	5	6	0	of	0
-N	reference:46:body	8	13	2	3	0	of	0
-N	reference:46:body	9	17	8	4	7	of	0
-N	reference:46:body	10	13	1	9	0	of	0
-R	47	D	numpy.take	0	0	right gather (ravel of left)
+N	reference:46:body	2	75	0	0	0	numpy.min	0
+N	reference:46:body	3	70	0	0	0	numpy.negative	0
+N	reference:46:body	4	13	1	2	0	of	0
+N	reference:46:body	5	13	4	3	0	of	0
+R	47	D	numpy.maximum	0	0	numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))
 P	reference:47:target	1	1
-T	reference:47:target	1	94	1	0
-N	reference:47:target	1	94	0	0	0	numpy.take	0
-P	reference:47:body	6	1
-T	reference:47:body	1	0	1	0
-T	reference:47:body	1	46	2	6
-T	reference:47:body	5	0	0	13
-T	reference:47:body	1	43	3	14
-T	reference:47:body	4	13	0	20
-T	reference:47:body	1	1	4	23
-T	reference:47:body	6	0	0	27
-N	reference:47:body	1	0	0	0	0	right	0
-N	reference:47:body	2	46	0	0	0	gather	0
-N	reference:47:body	3	43	0	0	0	ravel	1
-N	reference:47:body	4	1	0	0	0	left	0
-N	reference:47:body	5	13	3	4	0	of	0
-N	reference:47:body	6	17	1	2	5	right	0
-R	48	M	numpy.deg2rad	0	0	times bind 0.017453292519943295
+T	reference:47:target	1	80	1	0
+N	reference:47:target	1	80	0	0	0	numpy.maximum	0
+P	reference:47:body	10	1
+T	reference:47:body	1	70	1	0
+T	reference:47:body	4	13	0	15
+T	reference:47:body	5	0	0	18
+T	reference:47:body	5	0	0	19
+T	reference:47:body	1	70	2	20
+T	reference:47:body	4	13	0	35
+T	reference:47:body	1	1	3	38
+T	reference:47:body	6	0	0	42
+T	reference:47:body	1	80	4	44
+T	reference:47:body	5	0	0	58
+T	reference:47:body	1	70	5	59
+T	reference:47:body	4	13	0	74
+T	reference:47:body	1	0	6	77
+T	reference:47:body	6	0	0	82
+T	reference:47:body	6	0	0	83
+N	reference:47:body	1	70	0	0	0	numpy.negative	0
+N	reference:47:body	2	70	0	0	0	numpy.negative	0
+N	reference:47:body	3	1	0	0	0	left	0
+N	reference:47:body	4	80	0	0	0	numpy.minimum	0
+N	reference:47:body	5	70	0	0	0	numpy.negative	0
+N	reference:47:body	6	0	0	0	0	right	0
+N	reference:47:body	7	13	5	6	0	of	0
+N	reference:47:body	8	13	2	3	0	of	0
+N	reference:47:body	9	17	8	4	7	of	0
+N	reference:47:body	10	13	1	9	0	of	0
+R	48	D	numpy.take	0	0	right gather (ravel of left)
 P	reference:48:target	1	1
-T	reference:48:target	1	70	1	0
-N	reference:48:target	1	70	0	0	0	numpy.deg2rad	0
-P	reference:48:body	3	1
-T	reference:48:body	1	4	1	0
-T	reference:48:body	4	15	0	6
-T	reference:48:body	2	0	2	11
-N	reference:48:body	1	4	0	0	0	times	3
-N	reference:48:body	2	11	0	1	0	0	0
-N	reference:48:body	3	19	1	2	0	bind	0
-L	reference:48:body	0	2	0	4580687790476533049
-R	49	M	numpy.rad2deg	0	0	times bind 57.29577951308232
+T	reference:48:target	1	94	1	0
+N	reference:48:target	1	94	0	0	0	numpy.take	0
+P	reference:48:body	6	1
+T	reference:48:body	1	0	1	0
+T	reference:48:body	1	46	2	6
+T	reference:48:body	5	0	0	13
+T	reference:48:body	1	43	3	14
+T	reference:48:body	4	13	0	20
+T	reference:48:body	1	1	4	23
+T	reference:48:body	6	0	0	27
+N	reference:48:body	1	0	0	0	0	right	0
+N	reference:48:body	2	46	0	0	0	gather	0
+N	reference:48:body	3	43	0	0	0	ravel	1
+N	reference:48:body	4	1	0	0	0	left	0
+N	reference:48:body	5	13	3	4	0	of	0
+N	reference:48:body	6	17	1	2	5	right	0
+R	49	M	numpy.deg2rad	0	0	times bind 0.017453292519943295
 P	reference:49:target	1	1
 T	reference:49:target	1	70	1	0
-N	reference:49:target	1	70	0	0	0	numpy.rad2deg	0
+N	reference:49:target	1	70	0	0	0	numpy.deg2rad	0
 P	reference:49:body	3	1
 T	reference:49:body	1	4	1	0
 T	reference:49:body	4	15	0	6
 T	reference:49:body	2	0	2	11
 N	reference:49:body	1	4	0	0	0	times	3
-N	reference:49:body	2	11	0	1	0	57	0
+N	reference:49:body	2	11	0	1	0	0	0
 N	reference:49:body	3	19	1	2	0	bind	0
-L	reference:49:body	0	2	0	4633260481411531256
-R	50	M	numpy.nanmax	1	0	numpy.negative of numpy.nanmin of numpy.negative
+L	reference:49:body	0	2	0	4580687790476533049
+R	50	M	numpy.rad2deg	0	0	times bind 57.29577951308232
 P	reference:50:target	1	1
-T	reference:50:target	1	77	1	0
-N	reference:50:target	1	77	0	0	0	numpy.nanmax	0
-P	reference:50:body	5	1
-T	reference:50:body	1	70	1	0
-T	reference:50:body	4	13	0	15
-T	reference:50:body	1	77	2	18
-T	reference:50:body	4	13	0	31
-T	reference:50:body	1	70	3	34
-N	reference:50:body	1	70	0	0	0	numpy.negative	0
-N	reference:50:body	2	77	0	0	0	numpy.nanmin	0
-N	reference:50:body	3	70	0	0	0	numpy.negative	0
-N	reference:50:body	4	13	1	2	0	of	0
-N	reference:50:body	5	13	4	3	0	of	0
-R	51	M	numpy.ptp	1	0	numpy.max minus numpy.min
+T	reference:50:target	1	70	1	0
+N	reference:50:target	1	70	0	0	0	numpy.rad2deg	0
+P	reference:50:body	3	1
+T	reference:50:body	1	4	1	0
+T	reference:50:body	4	15	0	6
+T	reference:50:body	2	0	2	11
+N	reference:50:body	1	4	0	0	0	times	3
+N	reference:50:body	2	11	0	1	0	57	0
+N	reference:50:body	3	19	1	2	0	bind	0
+L	reference:50:body	0	2	0	4633260481411531256
+R	51	M	numpy.nanmax	1	0	numpy.negative of numpy.nanmin of numpy.negative
 P	reference:51:target	1	1
 T	reference:51:target	1	77	1	0
-N	reference:51:target	1	77	0	0	0	numpy.ptp	0
-P	reference:51:body	4	1
-T	reference:51:body	1	76	1	0
-T	reference:51:body	1	3	2	10
-T	reference:51:body	1	75	3	16
-N	reference:51:body	1	76	0	0	0	numpy.max	0
-N	reference:51:body	2	3	0	0	0	minus	0
-N	reference:51:body	3	75	0	0	0	numpy.min	0
-N	reference:51:body	4	17	1	2	3	numpy.max	0
-R	52	M	scipy.special.softplus	0	0	numpy.negative of scipy.special.log_expit of numpy.negative
+N	reference:51:target	1	77	0	0	0	numpy.nanmax	0
+P	reference:51:body	5	1
+T	reference:51:body	1	70	1	0
+T	reference:51:body	4	13	0	15
+T	reference:51:body	1	77	2	18
+T	reference:51:body	4	13	0	31
+T	reference:51:body	1	70	3	34
+N	reference:51:body	1	70	0	0	0	numpy.negative	0
+N	reference:51:body	2	77	0	0	0	numpy.nanmin	0
+N	reference:51:body	3	70	0	0	0	numpy.negative	0
+N	reference:51:body	4	13	1	2	0	of	0
+N	reference:51:body	5	13	4	3	0	of	0
+R	52	M	numpy.ptp	1	0	numpy.max minus numpy.min
 P	reference:52:target	1	1
-T	reference:52:target	1	70	1	0
-N	reference:52:target	1	70	0	0	0	scipy.special.softplus	0
-P	reference:52:body	5	1
-T	reference:52:body	1	70	1	0
-T	reference:52:body	4	13	0	15
-T	reference:52:body	1	70	2	18
-T	reference:52:body	4	13	0	42
-T	reference:52:body	1	70	3	45
-N	reference:52:body	1	70	0	0	0	numpy.negative	0
-N	reference:52:body	2	70	0	0	0	scipy.special.log_expit	0
-N	reference:52:body	3	70	0	0	0	numpy.negative	0
-N	reference:52:body	4	13	1	2	0	of	0
-N	reference:52:body	5	13	4	3	0	of	0
-R	53	M	numpy.square	0	0	numpy.multiply reflex
+T	reference:52:target	1	77	1	0
+N	reference:52:target	1	77	0	0	0	numpy.ptp	0
+P	reference:52:body	4	1
+T	reference:52:body	1	76	1	0
+T	reference:52:body	1	3	2	10
+T	reference:52:body	1	75	3	16
+N	reference:52:body	1	76	0	0	0	numpy.max	0
+N	reference:52:body	2	3	0	0	0	minus	0
+N	reference:52:body	3	75	0	0	0	numpy.min	0
+N	reference:52:body	4	17	1	2	3	numpy.max	0
+R	53	M	scipy.special.softplus	0	0	numpy.negative of scipy.special.log_expit of numpy.negative
 P	reference:53:target	1	1
 T	reference:53:target	1	70	1	0
-N	reference:53:target	1	70	0	0	0	numpy.square	0
-P	reference:53:body	2	1
-T	reference:53:body	1	66	1	0
-T	reference:53:body	3	40	0	15
-N	reference:53:body	1	66	0	0	0	numpy.multiply	0
-N	reference:53:body	2	40	1	0	0	reflex	0
-R	54	D	drop	0	0	((left plus ((decrement of double of numpy.signbit of left) times (increment of ((tally of left) take (decrement of shape of right))))) times (left (unequal bind numpy.signbit) (left plus ((decrement of double of numpy.signbit of left) times (increment of ((tally of left) take (decrement of shape of right))))))) take right
+N	reference:53:target	1	70	0	0	0	scipy.special.softplus	0
+P	reference:53:body	5	1
+T	reference:53:body	1	70	1	0
+T	reference:53:body	4	13	0	15
+T	reference:53:body	1	70	2	18
+T	reference:53:body	4	13	0	42
+T	reference:53:body	1	70	3	45
+N	reference:53:body	1	70	0	0	0	numpy.negative	0
+N	reference:53:body	2	70	0	0	0	scipy.special.log_expit	0
+N	reference:53:body	3	70	0	0	0	numpy.negative	0
+N	reference:53:body	4	13	1	2	0	of	0
+N	reference:53:body	5	13	4	3	0	of	0
+R	54	M	numpy.square	0	0	numpy.multiply reflex
 P	reference:54:target	1	1
-T	reference:54:target	1	49	1	0
-N	reference:54:target	1	49	0	0	0	drop	2
-P	reference:54:body	58	1
-T	reference:54:body	5	0	0	0
-T	reference:54:body	5	0	0	1
-T	reference:54:body	1	1	1	2
-T	reference:54:body	1	2	2	7
-T	reference:54:body	5	0	0	12
-T	reference:54:body	5	0	0	13
-T	reference:54:body	1	27	3	14
-T	reference:54:body	4	13	0	24
-T	reference:54:body	1	7	4	27
-T	reference:54:body	4	13	0	34
-T	reference:54:body	1	78	5	37
-T	reference:54:body	4	13	0	51
-T	reference:54:body	1	1	6	54
-T	reference:54:body	6	0	0	58
-T	reference:54:body	1	4	7	60
-T	reference:54:body	5	0	0	66
-T	reference:54:body	1	28	8	67
-T	reference:54:body	4	13	0	77
-T	reference:54:body	5	0	0	80
-T	reference:54:body	5	0	0	81
-T	reference:54:body	1	9	9	82
-T	reference:54:body	4	13	0	88
-T	reference:54:body	1	1	10	91
-T	reference:54:body	6	0	0	95
-T	reference:54:body	1	47	11	97
-T	reference:54:body	5	0	0	102
-T	reference:54:body	1	27	12	103
-T	reference:54:body	4	13	0	113
-T	reference:54:body	1	41	13	116
-T	reference:54:body	4	13	0	122
-T	reference:54:body	1	0	14	125
-T	reference:54:body	6	0	0	130
-T	reference:54:body	6	0	0	131
-T	reference:54:body	6	0	0	132
-T	reference:54:body	6	0	0	133
-T	reference:54:body	6	0	0	134
-T	reference:54:body	1	4	15	136
-T	reference:54:body	5	0	0	142
-T	reference:54:body	1	1	16	143
-T	reference:54:body	5	0	0	148
-T	reference:54:body	1	24	17	149
-T	reference:54:body	4	15	0	157
-T	reference:54:body	1	78	18	162
-T	reference:54:body	6	0	0	175
-T	reference:54:body	5	0	0	177
-T	reference:54:body	1	1	19	178
-T	reference:54:body	1	2	20	183
-T	reference:54:body	5	0	0	188
-T	reference:54:body	5	0	0	189
-T	reference:54:body	1	27	21	190
-T	reference:54:body	4	13	0	200
-T	reference:54:body	1	7	22	203
-T	reference:54:body	4	13	0	210
-T	reference:54:body	1	78	23	213
-T	reference:54:body	4	13	0	227
-T	reference:54:body	1	1	24	230
-T	reference:54:body	6	0	0	234
-T	reference:54:body	1	4	25	236
-T	reference:54:body	5	0	0	242
-T	reference:54:body	1	28	26	243
-T	reference:54:body	4	13	0	253
-T	reference:54:body	5	0	0	256
-T	reference:54:body	5	0	0	257
-T	reference:54:body	1	9	27	258
-T	reference:54:body	4	13	0	264
-T	reference:54:body	1	1	28	267
-T	reference:54:body	6	0	0	271
-T	reference:54:body	1	47	29	273
-T	reference:54:body	5	0	0	278
-T	reference:54:body	1	27	30	279
-T	reference:54:body	4	13	0	289
-T	reference:54:body	1	41	31	292
-T	reference:54:body	4	13	0	298
-T	reference:54:body	1	0	32	301
-T	reference:54:body	6	0	0	306
-T	reference:54:body	6	0	0	307
-T	reference:54:body	6	0	0	308
-T	reference:54:body	6	0	0	309
-T	reference:54:body	6	0	0	310
-T	reference:54:body	6	0	0	311
-T	reference:54:body	6	0	0	312
-T	reference:54:body	1	47	33	314
-T	reference:54:body	1	0	34	319
-N	reference:54:body	1	1	0	0	0	left	0
-N	reference:54:body	2	2	0	0	0	plus	0
-N	reference:54:body	3	27	0	0	0	decrement	1
-N	reference:54:body	4	7	0	0	0	double	1
-N	reference:54:body	5	78	0	0	0	numpy.signbit	0
-N	reference:54:body	6	1	0	0	0	left	0
-N	reference:54:body	7	4	0	0	0	times	3
-N	reference:54:body	8	28	0	0	0	increment	1
-N	reference:54:body	9	9	0	0	0	tally	1
-N	reference:54:body	10	1	0	0	0	left	0
-N	reference:54:body	11	47	0	0	0	take	2
-N	reference:54:body	12	27	0	0	0	decrement	1
-N	reference:54:body	13	41	0	0	0	shape	1
-N	reference:54:body	14	0	0	0	0	right	0
-N	reference:54:body	15	4	0	0	0	times	3
-N	reference:54:body	16	1	0	0	0	left	0
-N	reference:54:body	17	24	0	0	0	unequal	0
-N	reference:54:body	18	78	0	0	0	numpy.signbit	0
-N	reference:54:body	19	1	0	0	0	left	0
-N	reference:54:body	20	2	0	0	0	plus	0
-N	reference:54:body	21	27	0	0	0	decrement	1
-N	reference:54:body	22	7	0	0	0	double	1
-N	reference:54:body	23	78	0	0	0	numpy.signbit	0
-N	reference:54:body	24	1	0	0	0	left	0
-N	reference:54:body	25	4	0	0	0	times	3
-N	reference:54:body	26	28	0	0	0	increment	1
-N	reference:54:body	27	9	0	0	0	tally	1
-N	reference:54:body	28	1	0	0	0	left	0
-N	reference:54:body	29	47	0	0	0	take	2
-N	reference:54:body	30	27	0	0	0	decrement	1
-N	reference:54:body	31	41	0	0	0	shape	1
-N	reference:54:body	32	0	0	0	0	right	0
-N	reference:54:body	33	47	0	0	0	take	2
-N	reference:54:body	34	0	0	0	0	right	0
-N	reference:54:body	35	13	30	31	0	of	0
-N	reference:54:body	36	13	35	32	0	of	0
-N	reference:54:body	37	13	27	28	0	of	0
-N	reference:54:body	38	17	37	29	36	of	0
-N	reference:54:body	39	13	26	38	0	of	0
-N	reference:54:body	40	13	21	22	0	of	0
-N	reference:54:body	41	13	40	23	0	of	0
-N	reference:54:body	42	13	41	24	0	of	0
-N	reference:54:body	43	17	42	25	39	of	0
-N	reference:54:body	44	17	19	20	43	left	0
-N	reference:54:body	45	39	17	18	0	bind	0
-N	reference:54:body	46	17	16	45	44	left	0
-N	reference:54:body	47	13	12	13	0	of	0
-N	reference:54:body	48	13	47	14	0	of	0
-N	reference:54:body	49	13	9	10	0	of	0
-N	reference:54:body	50	17	49	11	48	of	0
-N	reference:54:body	51	13	8	50	0	of	0
-N	reference:54:body	52	13	3	4	0	of	0
-N	reference:54:body	53	13	52	5	0	of	0
-N	reference:54:body	54	13	53	6	0	of	0
-N	reference:54:body	55	17	54	7	51	of	0
-N	reference:54:body	56	17	1	2	55	left	0
-N	reference:54:body	57	17	56	15	46	left	0
-N	reference:54:body	58	17	57	33	34	left	0
-R	55	M	behead	0	0	1 bind drop
+T	reference:54:target	1	70	1	0
+N	reference:54:target	1	70	0	0	0	numpy.square	0
+P	reference:54:body	2	1
+T	reference:54:body	1	66	1	0
+T	reference:54:body	3	40	0	15
+N	reference:54:body	1	66	0	0	0	numpy.multiply	0
+N	reference:54:body	2	40	1	0	0	reflex	0
+R	55	D	drop	0	0	((left plus ((decrement of double of numpy.signbit of left) times (increment of ((tally of left) take (decrement of shape of right))))) times (left (unequal bind numpy.signbit) (left plus ((decrement of double of numpy.signbit of left) times (increment of ((tally of left) take (decrement of shape of right))))))) take right
 P	reference:55:target	1	1
 T	reference:55:target	1	49	1	0
-N	reference:55:target	1	49	0	0	0	behead	1
-P	reference:55:body	3	1
-T	reference:55:body	2	0	1	0
-T	reference:55:body	4	15	0	2
-T	reference:55:body	1	49	2	7
-N	reference:55:body	1	11	0	1	0	1	0
-N	reference:55:body	2	49	0	0	0	drop	2
-N	reference:55:body	3	18	1	2	0	bind	0
-L	reference:55:body	0	0	1	4607182418800017408
-R	56	M	curtail	0	0	_1 bind drop
+N	reference:55:target	1	49	0	0	0	drop	2
+P	reference:55:body	58	1
+T	reference:55:body	5	0	0	0
+T	reference:55:body	5	0	0	1
+T	reference:55:body	1	1	1	2
+T	reference:55:body	1	2	2	7
+T	reference:55:body	5	0	0	12
+T	reference:55:body	5	0	0	13
+T	reference:55:body	1	27	3	14
+T	reference:55:body	4	13	0	24
+T	reference:55:body	1	7	4	27
+T	reference:55:body	4	13	0	34
+T	reference:55:body	1	78	5	37
+T	reference:55:body	4	13	0	51
+T	reference:55:body	1	1	6	54
+T	reference:55:body	6	0	0	58
+T	reference:55:body	1	4	7	60
+T	reference:55:body	5	0	0	66
+T	reference:55:body	1	28	8	67
+T	reference:55:body	4	13	0	77
+T	reference:55:body	5	0	0	80
+T	reference:55:body	5	0	0	81
+T	reference:55:body	1	9	9	82
+T	reference:55:body	4	13	0	88
+T	reference:55:body	1	1	10	91
+T	reference:55:body	6	0	0	95
+T	reference:55:body	1	47	11	97
+T	reference:55:body	5	0	0	102
+T	reference:55:body	1	27	12	103
+T	reference:55:body	4	13	0	113
+T	reference:55:body	1	41	13	116
+T	reference:55:body	4	13	0	122
+T	reference:55:body	1	0	14	125
+T	reference:55:body	6	0	0	130
+T	reference:55:body	6	0	0	131
+T	reference:55:body	6	0	0	132
+T	reference:55:body	6	0	0	133
+T	reference:55:body	6	0	0	134
+T	reference:55:body	1	4	15	136
+T	reference:55:body	5	0	0	142
+T	reference:55:body	1	1	16	143
+T	reference:55:body	5	0	0	148
+T	reference:55:body	1	24	17	149
+T	reference:55:body	4	15	0	157
+T	reference:55:body	1	78	18	162
+T	reference:55:body	6	0	0	175
+T	reference:55:body	5	0	0	177
+T	reference:55:body	1	1	19	178
+T	reference:55:body	1	2	20	183
+T	reference:55:body	5	0	0	188
+T	reference:55:body	5	0	0	189
+T	reference:55:body	1	27	21	190
+T	reference:55:body	4	13	0	200
+T	reference:55:body	1	7	22	203
+T	reference:55:body	4	13	0	210
+T	reference:55:body	1	78	23	213
+T	reference:55:body	4	13	0	227
+T	reference:55:body	1	1	24	230
+T	reference:55:body	6	0	0	234
+T	reference:55:body	1	4	25	236
+T	reference:55:body	5	0	0	242
+T	reference:55:body	1	28	26	243
+T	reference:55:body	4	13	0	253
+T	reference:55:body	5	0	0	256
+T	reference:55:body	5	0	0	257
+T	reference:55:body	1	9	27	258
+T	reference:55:body	4	13	0	264
+T	reference:55:body	1	1	28	267
+T	reference:55:body	6	0	0	271
+T	reference:55:body	1	47	29	273
+T	reference:55:body	5	0	0	278
+T	reference:55:body	1	27	30	279
+T	reference:55:body	4	13	0	289
+T	reference:55:body	1	41	31	292
+T	reference:55:body	4	13	0	298
+T	reference:55:body	1	0	32	301
+T	reference:55:body	6	0	0	306
+T	reference:55:body	6	0	0	307
+T	reference:55:body	6	0	0	308
+T	reference:55:body	6	0	0	309
+T	reference:55:body	6	0	0	310
+T	reference:55:body	6	0	0	311
+T	reference:55:body	6	0	0	312
+T	reference:55:body	1	47	33	314
+T	reference:55:body	1	0	34	319
+N	reference:55:body	1	1	0	0	0	left	0
+N	reference:55:body	2	2	0	0	0	plus	0
+N	reference:55:body	3	27	0	0	0	decrement	1
+N	reference:55:body	4	7	0	0	0	double	1
+N	reference:55:body	5	78	0	0	0	numpy.signbit	0
+N	reference:55:body	6	1	0	0	0	left	0
+N	reference:55:body	7	4	0	0	0	times	3
+N	reference:55:body	8	28	0	0	0	increment	1
+N	reference:55:body	9	9	0	0	0	tally	1
+N	reference:55:body	10	1	0	0	0	left	0
+N	reference:55:body	11	47	0	0	0	take	2
+N	reference:55:body	12	27	0	0	0	decrement	1
+N	reference:55:body	13	41	0	0	0	shape	1
+N	reference:55:body	14	0	0	0	0	right	0
+N	reference:55:body	15	4	0	0	0	times	3
+N	reference:55:body	16	1	0	0	0	left	0
+N	reference:55:body	17	24	0	0	0	unequal	0
+N	reference:55:body	18	78	0	0	0	numpy.signbit	0
+N	reference:55:body	19	1	0	0	0	left	0
+N	reference:55:body	20	2	0	0	0	plus	0
+N	reference:55:body	21	27	0	0	0	decrement	1
+N	reference:55:body	22	7	0	0	0	double	1
+N	reference:55:body	23	78	0	0	0	numpy.signbit	0
+N	reference:55:body	24	1	0	0	0	left	0
+N	reference:55:body	25	4	0	0	0	times	3
+N	reference:55:body	26	28	0	0	0	increment	1
+N	reference:55:body	27	9	0	0	0	tally	1
+N	reference:55:body	28	1	0	0	0	left	0
+N	reference:55:body	29	47	0	0	0	take	2
+N	reference:55:body	30	27	0	0	0	decrement	1
+N	reference:55:body	31	41	0	0	0	shape	1
+N	reference:55:body	32	0	0	0	0	right	0
+N	reference:55:body	33	47	0	0	0	take	2
+N	reference:55:body	34	0	0	0	0	right	0
+N	reference:55:body	35	13	30	31	0	of	0
+N	reference:55:body	36	13	35	32	0	of	0
+N	reference:55:body	37	13	27	28	0	of	0
+N	reference:55:body	38	17	37	29	36	of	0
+N	reference:55:body	39	13	26	38	0	of	0
+N	reference:55:body	40	13	21	22	0	of	0
+N	reference:55:body	41	13	40	23	0	of	0
+N	reference:55:body	42	13	41	24	0	of	0
+N	reference:55:body	43	17	42	25	39	of	0
+N	reference:55:body	44	17	19	20	43	left	0
+N	reference:55:body	45	39	17	18	0	bind	0
+N	reference:55:body	46	17	16	45	44	left	0
+N	reference:55:body	47	13	12	13	0	of	0
+N	reference:55:body	48	13	47	14	0	of	0
+N	reference:55:body	49	13	9	10	0	of	0
+N	reference:55:body	50	17	49	11	48	of	0
+N	reference:55:body	51	13	8	50	0	of	0
+N	reference:55:body	52	13	3	4	0	of	0
+N	reference:55:body	53	13	52	5	0	of	0
+N	reference:55:body	54	13	53	6	0	of	0
+N	reference:55:body	55	17	54	7	51	of	0
+N	reference:55:body	56	17	1	2	55	left	0
+N	reference:55:body	57	17	56	15	46	left	0
+N	reference:55:body	58	17	57	33	34	left	0
+R	56	M	behead	0	0	1 bind drop
 P	reference:56:target	1	1
-T	reference:56:target	1	50	1	0
-N	reference:56:target	1	50	0	0	0	curtail	0
+T	reference:56:target	1	49	1	0
+N	reference:56:target	1	49	0	0	0	behead	1
 P	reference:56:body	3	1
 T	reference:56:body	2	0	1	0
-T	reference:56:body	4	15	0	3
-T	reference:56:body	1	49	2	8
-N	reference:56:body	1	11	0	1	0	_1	0
+T	reference:56:body	4	15	0	2
+T	reference:56:body	1	49	2	7
+N	reference:56:body	1	11	0	1	0	1	0
 N	reference:56:body	2	49	0	0	0	drop	2
 N	reference:56:body	3	18	1	2	0	bind	0
-L	reference:56:body	0	1	-1	13830554455654793216
-R	57	M	laminate	0	0	((1 bind append) of shape) reshape ravel
+L	reference:56:body	0	0	1	4607182418800017408
+R	57	M	curtail	0	0	_1 bind drop
 P	reference:57:target	1	1
-T	reference:57:target	1	45	1	0
-N	reference:57:target	1	45	0	0	0	laminate	0
-P	reference:57:body	8	1
-T	reference:57:body	5	0	0	0
-T	reference:57:body	5	0	0	1
-T	reference:57:body	2	0	1	2
-T	reference:57:body	4	15	0	4
-T	reference:57:body	1	43	2	9
-T	reference:57:body	6	0	0	15
-T	reference:57:body	4	13	0	17
-T	reference:57:body	1	41	3	20
-T	reference:57:body	6	0	0	25
-T	reference:57:body	1	41	4	27
-T	reference:57:body	1	43	5	35
-N	reference:57:body	1	11	0	1	0	1	0
-N	reference:57:body	2	43	0	0	0	append	2
-N	reference:57:body	3	41	0	0	0	shape	1
-N	reference:57:body	4	41	0	0	0	reshape	2
-N	reference:57:body	5	43	0	0	0	ravel	1
-N	reference:57:body	6	18	1	2	0	bind	0
-N	reference:57:body	7	13	6	3	0	of	0
-N	reference:57:body	8	17	7	4	5	of	0
-L	reference:57:body	0	0	1	4607182418800017408
-R	58	M	stitch	0	0	(tally append ((times insert) of behead of shape)) reshape ravel
+T	reference:57:target	1	50	1	0
+N	reference:57:target	1	50	0	0	0	curtail	0
+P	reference:57:body	3	1
+T	reference:57:body	2	0	1	0
+T	reference:57:body	4	15	0	3
+T	reference:57:body	1	49	2	8
+N	reference:57:body	1	11	0	1	0	_1	0
+N	reference:57:body	2	49	0	0	0	drop	2
+N	reference:57:body	3	18	1	2	0	bind	0
+L	reference:57:body	0	1	-1	13830554455654793216
+R	58	M	laminate	0	0	((1 bind append) of shape) reshape ravel
 P	reference:58:target	1	1
-T	reference:58:target	1	44	1	0
-N	reference:58:target	1	44	0	0	0	stitch	0
-P	reference:58:body	12	1
+T	reference:58:target	1	45	1	0
+N	reference:58:target	1	45	0	0	0	laminate	0
+P	reference:58:body	8	1
 T	reference:58:body	5	0	0	0
-T	reference:58:body	1	9	1	1
-T	reference:58:body	1	43	2	7
-T	reference:58:body	5	0	0	14
-T	reference:58:body	5	0	0	15
-T	reference:58:body	1	4	3	16
-T	reference:58:body	3	12	0	22
-T	reference:58:body	6	0	0	28
-T	reference:58:body	4	13	0	30
-T	reference:58:body	1	49	4	33
-T	reference:58:body	4	13	0	40
-T	reference:58:body	1	41	5	43
-T	reference:58:body	6	0	0	48
-T	reference:58:body	6	0	0	49
-T	reference:58:body	1	41	6	51
-T	reference:58:body	1	43	7	59
-N	reference:58:body	1	9	0	0	0	tally	1
+T	reference:58:body	5	0	0	1
+T	reference:58:body	2	0	1	2
+T	reference:58:body	4	15	0	4
+T	reference:58:body	1	43	2	9
+T	reference:58:body	6	0	0	15
+T	reference:58:body	4	13	0	17
+T	reference:58:body	1	41	3	20
+T	reference:58:body	6	0	0	25
+T	reference:58:body	1	41	4	27
+T	reference:58:body	1	43	5	35
+N	reference:58:body	1	11	0	1	0	1	0
 N	reference:58:body	2	43	0	0	0	append	2
-N	reference:58:body	3	4	0	0	0	times	3
-N	reference:58:body	4	49	0	0	0	behead	1
-N	reference:58:body	5	41	0	0	0	shape	1
-N	reference:58:body	6	41	0	0	0	reshape	2
-N	reference:58:body	7	43	0	0	0	ravel	1
-N	reference:58:body	8	12	3	0	0	insert	0
-N	reference:58:body	9	13	8	4	0	of	0
-N	reference:58:body	10	13	9	5	0	of	0
-N	reference:58:body	11	17	1	2	10	tally	0
-N	reference:58:body	12	17	11	6	7	tally	0
-R	59	M	reverse	0	0	shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)
+N	reference:58:body	3	41	0	0	0	shape	1
+N	reference:58:body	4	41	0	0	0	reshape	2
+N	reference:58:body	5	43	0	0	0	ravel	1
+N	reference:58:body	6	18	1	2	0	bind	0
+N	reference:58:body	7	13	6	3	0	of	0
+N	reference:58:body	8	17	7	4	5	of	0
+L	reference:58:body	0	0	1	4607182418800017408
+R	59	M	stitch	0	0	(tally append ((times insert) of behead of shape)) reshape ravel
 P	reference:59:target	1	1
-T	reference:59:target	1	51	1	0
-N	reference:59:target	1	51	0	0	0	reverse	1
-P	reference:59:body	18	1
-T	reference:59:body	1	41	1	0
-T	reference:59:body	1	41	2	6
+T	reference:59:target	1	44	1	0
+N	reference:59:target	1	44	0	0	0	stitch	0
+P	reference:59:body	12	1
+T	reference:59:body	5	0	0	0
+T	reference:59:body	1	9	1	1
+T	reference:59:body	1	43	2	7
 T	reference:59:body	5	0	0	14
 T	reference:59:body	5	0	0	15
-T	reference:59:body	1	43	3	16
-T	reference:59:body	4	13	0	22
-T	reference:59:body	1	42	4	25
+T	reference:59:body	1	4	3	16
+T	reference:59:body	3	12	0	22
+T	reference:59:body	6	0	0	28
 T	reference:59:body	4	13	0	30
-T	reference:59:body	5	0	0	33
-T	reference:59:body	5	0	0	34
-T	reference:59:body	1	3	5	35
-T	reference:59:body	4	13	0	42
-T	reference:59:body	1	9	6	45
-T	reference:59:body	6	0	0	50
-T	reference:59:body	1	43	7	52
-T	reference:59:body	5	0	0	59
-T	reference:59:body	1	49	8	60
-T	reference:59:body	4	13	0	67
-T	reference:59:body	1	41	9	70
-T	reference:59:body	6	0	0	75
-T	reference:59:body	6	0	0	76
-T	reference:59:body	6	0	0	77
-T	reference:59:body	1	46	10	79
-T	reference:59:body	1	43	11	86
-T	reference:59:body	6	0	0	91
-N	reference:59:body	1	41	0	0	0	shape	1
-N	reference:59:body	2	41	0	0	0	reshape	2
-N	reference:59:body	3	43	0	0	0	ravel	1
-N	reference:59:body	4	42	0	0	0	iota	0
-N	reference:59:body	5	3	0	0	0	negate	1
-N	reference:59:body	6	9	0	0	0	tally	1
-N	reference:59:body	7	43	0	0	0	append	2
-N	reference:59:body	8	49	0	0	0	behead	1
-N	reference:59:body	9	41	0	0	0	shape	1
-N	reference:59:body	10	46	0	0	0	gather	0
-N	reference:59:body	11	43	0	0	0	ravel	1
-N	reference:59:body	12	13	8	9	0	of	0
-N	reference:59:body	13	13	5	6	0	of	0
-N	reference:59:body	14	17	13	7	12	of	0
-N	reference:59:body	15	13	3	4	0	of	0
-N	reference:59:body	16	13	15	14	0	of	0
-N	reference:59:body	17	17	16	10	11	of	0
-N	reference:59:body	18	17	1	2	17	shape	0
-R	60	M	numpy.flip	0	0	shape reshape (reverse of ravel)
+T	reference:59:body	1	49	4	33
+T	reference:59:body	4	13	0	40
+T	reference:59:body	1	41	5	43
+T	reference:59:body	6	0	0	48
+T	reference:59:body	6	0	0	49
+T	reference:59:body	1	41	6	51
+T	reference:59:body	1	43	7	59
+N	reference:59:body	1	9	0	0	0	tally	1
+N	reference:59:body	2	43	0	0	0	append	2
+N	reference:59:body	3	4	0	0	0	times	3
+N	reference:59:body	4	49	0	0	0	behead	1
+N	reference:59:body	5	41	0	0	0	shape	1
+N	reference:59:body	6	41	0	0	0	reshape	2
+N	reference:59:body	7	43	0	0	0	ravel	1
+N	reference:59:body	8	12	3	0	0	insert	0
+N	reference:59:body	9	13	8	4	0	of	0
+N	reference:59:body	10	13	9	5	0	of	0
+N	reference:59:body	11	17	1	2	10	tally	0
+N	reference:59:body	12	17	11	6	7	tally	0
+R	60	M	reverse	0	0	shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)
 P	reference:60:target	1	1
-T	reference:60:target	1	79	1	0
-N	reference:60:target	1	79	0	0	0	numpy.flip	0
-P	reference:60:body	6	1
+T	reference:60:target	1	51	1	0
+N	reference:60:target	1	51	0	0	0	reverse	1
+P	reference:60:body	18	1
 T	reference:60:body	1	41	1	0
 T	reference:60:body	1	41	2	6
 T	reference:60:body	5	0	0	14
-T	reference:60:body	1	51	3	15
-T	reference:60:body	4	13	0	23
-T	reference:60:body	1	43	4	26
-T	reference:60:body	6	0	0	31
+T	reference:60:body	5	0	0	15
+T	reference:60:body	1	43	3	16
+T	reference:60:body	4	13	0	22
+T	reference:60:body	1	42	4	25
+T	reference:60:body	4	13	0	30
+T	reference:60:body	5	0	0	33
+T	reference:60:body	5	0	0	34
+T	reference:60:body	1	3	5	35
+T	reference:60:body	4	13	0	42
+T	reference:60:body	1	9	6	45
+T	reference:60:body	6	0	0	50
+T	reference:60:body	1	43	7	52
+T	reference:60:body	5	0	0	59
+T	reference:60:body	1	49	8	60
+T	reference:60:body	4	13	0	67
+T	reference:60:body	1	41	9	70
+T	reference:60:body	6	0	0	75
+T	reference:60:body	6	0	0	76
+T	reference:60:body	6	0	0	77
+T	reference:60:body	1	46	10	79
+T	reference:60:body	1	43	11	86
+T	reference:60:body	6	0	0	91
 N	reference:60:body	1	41	0	0	0	shape	1
 N	reference:60:body	2	41	0	0	0	reshape	2
-N	reference:60:body	3	51	0	0	0	reverse	1
-N	reference:60:body	4	43	0	0	0	ravel	1
-N	reference:60:body	5	13	3	4	0	of	0
-N	reference:60:body	6	17	1	2	5	shape	0
-R	61	D	stitch	0	0	append rank _1
+N	reference:60:body	3	43	0	0	0	ravel	1
+N	reference:60:body	4	42	0	0	0	iota	0
+N	reference:60:body	5	3	0	0	0	negate	1
+N	reference:60:body	6	9	0	0	0	tally	1
+N	reference:60:body	7	43	0	0	0	append	2
+N	reference:60:body	8	49	0	0	0	behead	1
+N	reference:60:body	9	41	0	0	0	shape	1
+N	reference:60:body	10	46	0	0	0	gather	0
+N	reference:60:body	11	43	0	0	0	ravel	1
+N	reference:60:body	12	13	8	9	0	of	0
+N	reference:60:body	13	13	5	6	0	of	0
+N	reference:60:body	14	17	13	7	12	of	0
+N	reference:60:body	15	13	3	4	0	of	0
+N	reference:60:body	16	13	15	14	0	of	0
+N	reference:60:body	17	17	16	10	11	of	0
+N	reference:60:body	18	17	1	2	17	shape	0
+R	61	M	numpy.flip	0	0	shape reshape (reverse of ravel)
 P	reference:61:target	1	1
-T	reference:61:target	1	44	1	0
-N	reference:61:target	1	44	0	0	0	stitch	0
-P	reference:61:body	3	1
-T	reference:61:body	1	43	1	0
-T	reference:61:body	4	53	0	7
-T	reference:61:body	2	0	2	12
-N	reference:61:body	1	43	0	0	0	append	2
-N	reference:61:body	2	11	0	1	0	_1	0
-N	reference:61:body	3	53	1	2	0	rank	0
-L	reference:61:body	0	1	-1	13830554455654793216
-R	62	D	laminate	0	0	append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)
+T	reference:61:target	1	79	1	0
+N	reference:61:target	1	79	0	0	0	numpy.flip	0
+P	reference:61:body	6	1
+T	reference:61:body	1	41	1	0
+T	reference:61:body	1	41	2	6
+T	reference:61:body	5	0	0	14
+T	reference:61:body	1	51	3	15
+T	reference:61:body	4	13	0	23
+T	reference:61:body	1	43	4	26
+T	reference:61:body	6	0	0	31
+N	reference:61:body	1	41	0	0	0	shape	1
+N	reference:61:body	2	41	0	0	0	reshape	2
+N	reference:61:body	3	51	0	0	0	reverse	1
+N	reference:61:body	4	43	0	0	0	ravel	1
+N	reference:61:body	5	13	3	4	0	of	0
+N	reference:61:body	6	17	1	2	5	shape	0
+R	62	D	stitch	0	0	append rank _1
 P	reference:62:target	1	1
-T	reference:62:target	1	45	1	0
-N	reference:62:target	1	45	0	0	0	laminate	0
-P	reference:62:body	19	1
+T	reference:62:target	1	44	1	0
+N	reference:62:target	1	44	0	0	0	stitch	0
+P	reference:62:body	3	1
 T	reference:62:body	1	43	1	0
-T	reference:62:body	4	15	0	7
-T	reference:62:body	5	0	0	12
-T	reference:62:body	5	0	0	13
-T	reference:62:body	5	0	0	14
-T	reference:62:body	5	0	0	15
-T	reference:62:body	1	41	2	16
-T	reference:62:body	4	15	0	24
-T	reference:62:body	2	0	3	29
-T	reference:62:body	6	0	0	30
-T	reference:62:body	4	13	0	32
-T	reference:62:body	5	0	0	35
-T	reference:62:body	2	0	4	36
-T	reference:62:body	4	15	0	38
-T	reference:62:body	1	25	5	43
-T	reference:62:body	6	0	0	47
-T	reference:62:body	4	13	0	49
-T	reference:62:body	1	9	6	52
-T	reference:62:body	4	13	0	58
-T	reference:62:body	1	41	7	61
-T	reference:62:body	6	0	0	66
-T	reference:62:body	1	43	8	68
-T	reference:62:body	1	41	9	75
-T	reference:62:body	6	0	0	80
-T	reference:62:body	1	41	10	82
-T	reference:62:body	1	43	11	90
-T	reference:62:body	6	0	0	95
+T	reference:62:body	4	53	0	7
+T	reference:62:body	2	0	2	12
 N	reference:62:body	1	43	0	0	0	append	2
-N	reference:62:body	2	41	0	0	0	reshape	2
-N	reference:62:body	3	11	0	1	0	1	0
-N	reference:62:body	4	11	1	1	0	0	0
-N	reference:62:body	5	25	0	0	0	less	0
-N	reference:62:body	6	9	0	0	0	tally	1
-N	reference:62:body	7	41	0	0	0	shape	1
-N	reference:62:body	8	43	0	0	0	append	2
-N	reference:62:body	9	41	0	0	0	shape	1
-N	reference:62:body	10	41	0	0	0	reshape	2
-N	reference:62:body	11	43	0	0	0	ravel	1
-N	reference:62:body	12	18	4	5	0	bind	0
-N	reference:62:body	13	19	2	3	0	bind	0
-N	reference:62:body	14	13	13	12	0	of	0
-N	reference:62:body	15	13	14	6	0	of	0
-N	reference:62:body	16	13	15	7	0	of	0
-N	reference:62:body	17	17	16	8	9	of	0
-N	reference:62:body	18	17	17	10	11	of	0
-N	reference:62:body	19	39	1	18	0	bind	0
-L	reference:62:body	0	0	1	4607182418800017408
-L	reference:62:body	1	0	0	0
-R	63	M	numpy.transpose	0	0	transpose
+N	reference:62:body	2	11	0	1	0	_1	0
+N	reference:62:body	3	53	1	2	0	rank	0
+L	reference:62:body	0	1	-1	13830554455654793216
+R	63	D	laminate	0	0	append bind ((((reshape bind 1) of (0 bind less) of tally of shape) append shape) reshape ravel)
 P	reference:63:target	1	1
-T	reference:63:target	1	93	1	0
-N	reference:63:target	1	93	0	0	0	numpy.transpose	0
-P	reference:63:body	1	1
-T	reference:63:body	1	52	1	0
-N	reference:63:body	1	52	0	0	0	transpose	0
-R	64	M	numpy.flipud	0	0	reverse
+T	reference:63:target	1	45	1	0
+N	reference:63:target	1	45	0	0	0	laminate	0
+P	reference:63:body	19	1
+T	reference:63:body	1	43	1	0
+T	reference:63:body	4	15	0	7
+T	reference:63:body	5	0	0	12
+T	reference:63:body	5	0	0	13
+T	reference:63:body	5	0	0	14
+T	reference:63:body	5	0	0	15
+T	reference:63:body	1	41	2	16
+T	reference:63:body	4	15	0	24
+T	reference:63:body	2	0	3	29
+T	reference:63:body	6	0	0	30
+T	reference:63:body	4	13	0	32
+T	reference:63:body	5	0	0	35
+T	reference:63:body	2	0	4	36
+T	reference:63:body	4	15	0	38
+T	reference:63:body	1	25	5	43
+T	reference:63:body	6	0	0	47
+T	reference:63:body	4	13	0	49
+T	reference:63:body	1	9	6	52
+T	reference:63:body	4	13	0	58
+T	reference:63:body	1	41	7	61
+T	reference:63:body	6	0	0	66
+T	reference:63:body	1	43	8	68
+T	reference:63:body	1	41	9	75
+T	reference:63:body	6	0	0	80
+T	reference:63:body	1	41	10	82
+T	reference:63:body	1	43	11	90
+T	reference:63:body	6	0	0	95
+N	reference:63:body	1	43	0	0	0	append	2
+N	reference:63:body	2	41	0	0	0	reshape	2
+N	reference:63:body	3	11	0	1	0	1	0
+N	reference:63:body	4	11	1	1	0	0	0
+N	reference:63:body	5	25	0	0	0	less	0
+N	reference:63:body	6	9	0	0	0	tally	1
+N	reference:63:body	7	41	0	0	0	shape	1
+N	reference:63:body	8	43	0	0	0	append	2
+N	reference:63:body	9	41	0	0	0	shape	1
+N	reference:63:body	10	41	0	0	0	reshape	2
+N	reference:63:body	11	43	0	0	0	ravel	1
+N	reference:63:body	12	18	4	5	0	bind	0
+N	reference:63:body	13	19	2	3	0	bind	0
+N	reference:63:body	14	13	13	12	0	of	0
+N	reference:63:body	15	13	14	6	0	of	0
+N	reference:63:body	16	13	15	7	0	of	0
+N	reference:63:body	17	17	16	8	9	of	0
+N	reference:63:body	18	17	17	10	11	of	0
+N	reference:63:body	19	39	1	18	0	bind	0
+L	reference:63:body	0	0	1	4607182418800017408
+L	reference:63:body	1	0	0	0
+R	64	M	numpy.transpose	0	0	transpose
 P	reference:64:target	1	1
-T	reference:64:target	1	91	1	0
-N	reference:64:target	1	91	0	0	0	numpy.flipud	0
+T	reference:64:target	1	93	1	0
+N	reference:64:target	1	93	0	0	0	numpy.transpose	0
 P	reference:64:body	1	1
-T	reference:64:body	1	51	1	0
-N	reference:64:body	1	51	0	0	0	reverse	1
-R	65	M	numpy.fliplr	0	0	reverse rank _1
+T	reference:64:body	1	52	1	0
+N	reference:64:body	1	52	0	0	0	transpose	0
+R	65	M	numpy.flipud	0	0	reverse
 P	reference:65:target	1	1
-T	reference:65:target	1	92	1	0
-N	reference:65:target	1	92	0	0	0	numpy.fliplr	0
-P	reference:65:body	3	1
+T	reference:65:target	1	91	1	0
+N	reference:65:target	1	91	0	0	0	numpy.flipud	0
+P	reference:65:body	1	1
 T	reference:65:body	1	51	1	0
-T	reference:65:body	4	53	0	8
-T	reference:65:body	2	0	2	13
 N	reference:65:body	1	51	0	0	0	reverse	1
-N	reference:65:body	2	11	0	1	0	_1	0
-N	reference:65:body	3	53	1	2	0	rank	0
-L	reference:65:body	0	1	-1	13830554455654793216
-R	66	M	numpy.sign	0	0	((numpy.isnan or numpy.logical_not) gather (sign append right)) rank 0	sign
+R	66	M	numpy.fliplr	0	0	reverse rank _1
 P	reference:66:target	1	1
-T	reference:66:target	1	70	1	0
-N	reference:66:target	1	70	0	0	0	numpy.sign	0
-P	reference:66:body	12	1
-T	reference:66:body	5	0	0	0
-T	reference:66:body	5	0	0	1
-T	reference:66:body	1	78	1	2
-T	reference:66:body	1	31	2	14
-T	reference:66:body	1	78	3	17
-T	reference:66:body	6	0	0	34
-T	reference:66:body	1	46	4	36
-T	reference:66:body	5	0	0	43
-T	reference:66:body	1	4	5	44
-T	reference:66:body	1	43	6	49
-T	reference:66:body	1	0	7	56
-T	reference:66:body	6	0	0	61
-T	reference:66:body	6	0	0	62
-T	reference:66:body	4	53	0	64
-T	reference:66:body	2	0	8	69
-N	reference:66:body	1	78	0	0	0	numpy.isnan	0
-N	reference:66:body	2	31	0	0	0	or	0
-N	reference:66:body	3	78	0	0	0	numpy.logical_not	0
-N	reference:66:body	4	46	0	0	0	gather	0
-N	reference:66:body	5	4	0	0	0	sign	1
-N	reference:66:body	6	43	0	0	0	append	2
-N	reference:66:body	7	0	0	0	0	right	0
-N	reference:66:body	8	11	0	1	0	0	0
-N	reference:66:body	9	17	5	6	7	sign	0
-N	reference:66:body	10	17	1	2	3	numpy.isnan	0
-N	reference:66:body	11	17	10	4	9	numpy.isnan	0
-N	reference:66:body	12	53	11	8	0	rank	0
-L	reference:66:body	0	0	0	0
-P	reference:66:integral	1	1
-T	reference:66:integral	1	4	1	0
-N	reference:66:integral	1	4	0	0	0	sign	1
-R	67	M	numpy.angle	0	0	(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0
+T	reference:66:target	1	92	1	0
+N	reference:66:target	1	92	0	0	0	numpy.fliplr	0
+P	reference:66:body	3	1
+T	reference:66:body	1	51	1	0
+T	reference:66:body	4	53	0	8
+T	reference:66:body	2	0	2	13
+N	reference:66:body	1	51	0	0	0	reverse	1
+N	reference:66:body	2	11	0	1	0	_1	0
+N	reference:66:body	3	53	1	2	0	rank	0
+L	reference:66:body	0	1	-1	13830554455654793216
+R	67	M	numpy.sign	0	0	((numpy.isnan or numpy.logical_not) gather (sign append right)) rank 0	sign
 P	reference:67:target	1	1
 T	reference:67:target	1	70	1	0
-N	reference:67:target	1	70	0	0	0	numpy.angle	0
-P	reference:67:body	13	1
+N	reference:67:target	1	70	0	0	0	numpy.sign	0
+P	reference:67:body	12	1
 T	reference:67:body	5	0	0	0
-T	reference:67:body	1	78	1	1
-T	reference:67:body	1	46	2	13
-T	reference:67:body	5	0	0	20
-T	reference:67:body	5	0	0	21
-T	reference:67:body	5	0	0	22
-T	reference:67:body	1	46	3	23
-T	reference:67:body	4	15	0	30
-T	reference:67:body	2	0	4	35
-T	reference:67:body	6	0	0	56
-T	reference:67:body	4	13	0	58
-T	reference:67:body	1	78	5	61
-T	reference:67:body	6	0	0	74
-T	reference:67:body	1	43	6	76
-T	reference:67:body	1	0	7	83
-T	reference:67:body	6	0	0	88
-T	reference:67:body	6	0	0	89
-T	reference:67:body	4	53	0	91
-T	reference:67:body	2	0	8	96
+T	reference:67:body	5	0	0	1
+T	reference:67:body	1	78	1	2
+T	reference:67:body	1	31	2	14
+T	reference:67:body	1	78	3	17
+T	reference:67:body	6	0	0	34
+T	reference:67:body	1	46	4	36
+T	reference:67:body	5	0	0	43
+T	reference:67:body	1	4	5	44
+T	reference:67:body	1	43	6	49
+T	reference:67:body	1	0	7	56
+T	reference:67:body	6	0	0	61
+T	reference:67:body	6	0	0	62
+T	reference:67:body	4	53	0	64
+T	reference:67:body	2	0	8	69
 N	reference:67:body	1	78	0	0	0	numpy.isnan	0
-N	reference:67:body	2	46	0	0	0	gather	0
-N	reference:67:body	3	46	0	0	0	gather	0
-N	reference:67:body	4	11	0	2	0	0	0
-N	reference:67:body	5	78	0	0	0	numpy.signbit	0
+N	reference:67:body	2	31	0	0	0	or	0
+N	reference:67:body	3	78	0	0	0	numpy.logical_not	0
+N	reference:67:body	4	46	0	0	0	gather	0
+N	reference:67:body	5	4	0	0	0	sign	1
 N	reference:67:body	6	43	0	0	0	append	2
 N	reference:67:body	7	0	0	0	0	right	0
-N	reference:67:body	8	11	2	1	0	0	0
-N	reference:67:body	9	19	3	4	0	bind	0
-N	reference:67:body	10	13	9	5	0	of	0
-N	reference:67:body	11	17	10	6	7	of	0
-N	reference:67:body	12	17	1	2	11	numpy.isnan	0
-N	reference:67:body	13	53	12	8	0	rank	0
-L	reference:67:body	0	2	0	0
-L	reference:67:body	1	2	0	4614256656552045848
-L	reference:67:body	2	0	0	0
-R	68	M	numpy.imag	0	0	shape reshape (head of (0 bind take) of ravel)
+N	reference:67:body	8	11	0	1	0	0	0
+N	reference:67:body	9	17	5	6	7	sign	0
+N	reference:67:body	10	17	1	2	3	numpy.isnan	0
+N	reference:67:body	11	17	10	4	9	numpy.isnan	0
+N	reference:67:body	12	53	11	8	0	rank	0
+L	reference:67:body	0	0	0	0
+P	reference:67:integral	1	1
+T	reference:67:integral	1	4	1	0
+N	reference:67:integral	1	4	0	0	0	sign	1
+R	68	M	numpy.angle	0	0	(numpy.isnan gather (((gather bind 0.0 3.141592653589793) of numpy.signbit) append right)) rank 0
 P	reference:68:target	1	1
 T	reference:68:target	1	70	1	0
-N	reference:68:target	1	70	0	0	0	numpy.imag	0
-P	reference:68:body	10	1
-T	reference:68:body	1	41	1	0
-T	reference:68:body	1	41	2	6
-T	reference:68:body	5	0	0	14
-T	reference:68:body	1	47	3	15
-T	reference:68:body	4	13	0	20
-T	reference:68:body	5	0	0	23
-T	reference:68:body	2	0	4	24
-T	reference:68:body	4	15	0	26
-T	reference:68:body	1	47	5	31
-T	reference:68:body	6	0	0	35
-T	reference:68:body	4	13	0	37
-T	reference:68:body	1	43	6	40
-T	reference:68:body	6	0	0	45
-N	reference:68:body	1	41	0	0	0	shape	1
-N	reference:68:body	2	41	0	0	0	reshape	2
-N	reference:68:body	3	47	0	0	0	head	1
-N	reference:68:body	4	11	0	1	0	0	0
-N	reference:68:body	5	47	0	0	0	take	2
-N	reference:68:body	6	43	0	0	0	ravel	1
-N	reference:68:body	7	18	4	5	0	bind	0
-N	reference:68:body	8	13	3	7	0	of	0
-N	reference:68:body	9	13	8	6	0	of	0
-N	reference:68:body	10	17	1	2	9	shape	0
-L	reference:68:body	0	0	0	0
-R	69	M	plus	0	0	right
+N	reference:68:target	1	70	0	0	0	numpy.angle	0
+P	reference:68:body	13	1
+T	reference:68:body	5	0	0	0
+T	reference:68:body	1	78	1	1
+T	reference:68:body	1	46	2	13
+T	reference:68:body	5	0	0	20
+T	reference:68:body	5	0	0	21
+T	reference:68:body	5	0	0	22
+T	reference:68:body	1	46	3	23
+T	reference:68:body	4	15	0	30
+T	reference:68:body	2	0	4	35
+T	reference:68:body	6	0	0	56
+T	reference:68:body	4	13	0	58
+T	reference:68:body	1	78	5	61
+T	reference:68:body	6	0	0	74
+T	reference:68:body	1	43	6	76
+T	reference:68:body	1	0	7	83
+T	reference:68:body	6	0	0	88
+T	reference:68:body	6	0	0	89
+T	reference:68:body	4	53	0	91
+T	reference:68:body	2	0	8	96
+N	reference:68:body	1	78	0	0	0	numpy.isnan	0
+N	reference:68:body	2	46	0	0	0	gather	0
+N	reference:68:body	3	46	0	0	0	gather	0
+N	reference:68:body	4	11	0	2	0	0	0
+N	reference:68:body	5	78	0	0	0	numpy.signbit	0
+N	reference:68:body	6	43	0	0	0	append	2
+N	reference:68:body	7	0	0	0	0	right	0
+N	reference:68:body	8	11	2	1	0	0	0
+N	reference:68:body	9	19	3	4	0	bind	0
+N	reference:68:body	10	13	9	5	0	of	0
+N	reference:68:body	11	17	10	6	7	of	0
+N	reference:68:body	12	17	1	2	11	numpy.isnan	0
+N	reference:68:body	13	53	12	8	0	rank	0
+L	reference:68:body	0	2	0	0
+L	reference:68:body	1	2	0	4614256656552045848
+L	reference:68:body	2	0	0	0
+R	69	M	numpy.imag	0	0	shape reshape (head of (0 bind take) of ravel)
 P	reference:69:target	1	1
-T	reference:69:target	1	2	1	0
-N	reference:69:target	1	2	0	0	0	plus	0
-P	reference:69:body	1	1
-T	reference:69:body	1	0	1	0
-N	reference:69:body	1	0	0	0	0	right	0
-R	70	M	numpy.real	0	0	right
+T	reference:69:target	1	70	1	0
+N	reference:69:target	1	70	0	0	0	numpy.imag	0
+P	reference:69:body	10	1
+T	reference:69:body	1	41	1	0
+T	reference:69:body	1	41	2	6
+T	reference:69:body	5	0	0	14
+T	reference:69:body	1	47	3	15
+T	reference:69:body	4	13	0	20
+T	reference:69:body	5	0	0	23
+T	reference:69:body	2	0	4	24
+T	reference:69:body	4	15	0	26
+T	reference:69:body	1	47	5	31
+T	reference:69:body	6	0	0	35
+T	reference:69:body	4	13	0	37
+T	reference:69:body	1	43	6	40
+T	reference:69:body	6	0	0	45
+N	reference:69:body	1	41	0	0	0	shape	1
+N	reference:69:body	2	41	0	0	0	reshape	2
+N	reference:69:body	3	47	0	0	0	head	1
+N	reference:69:body	4	11	0	1	0	0	0
+N	reference:69:body	5	47	0	0	0	take	2
+N	reference:69:body	6	43	0	0	0	ravel	1
+N	reference:69:body	7	18	4	5	0	bind	0
+N	reference:69:body	8	13	3	7	0	of	0
+N	reference:69:body	9	13	8	6	0	of	0
+N	reference:69:body	10	17	1	2	9	shape	0
+L	reference:69:body	0	0	0	0
+R	70	M	plus	0	0	right
 P	reference:70:target	1	1
-T	reference:70:target	1	70	1	0
-N	reference:70:target	1	70	0	0	0	numpy.real	0
+T	reference:70:target	1	2	1	0
+N	reference:70:target	1	2	0	0	0	plus	0
 P	reference:70:body	1	1
 T	reference:70:body	1	0	1	0
 N	reference:70:body	1	0	0	0	0	right	0
-R	71	M	numpy.positive	0	0	right
+R	71	M	numpy.real	0	0	right
 P	reference:71:target	1	1
 T	reference:71:target	1	70	1	0
-N	reference:71:target	1	70	0	0	0	numpy.positive	0
+N	reference:71:target	1	70	0	0	0	numpy.real	0
 P	reference:71:body	1	1
 T	reference:71:body	1	0	1	0
 N	reference:71:body	1	0	0	0	0	right	0
-R	72	M	numpy.conjugate	0	0	right
+R	72	M	numpy.positive	0	0	right
 P	reference:72:target	1	1
 T	reference:72:target	1	70	1	0
-N	reference:72:target	1	70	0	0	0	numpy.conjugate	0
+N	reference:72:target	1	70	0	0	0	numpy.positive	0
 P	reference:72:body	1	1
 T	reference:72:body	1	0	1	0
 N	reference:72:body	1	0	0	0	0	right	0
-R	73	M	scipy.special.cbrt	0	0	numpy.cbrt
+R	73	M	numpy.conjugate	0	0	right
 P	reference:73:target	1	1
 T	reference:73:target	1	70	1	0
-N	reference:73:target	1	70	0	0	0	scipy.special.cbrt	0
+N	reference:73:target	1	70	0	0	0	numpy.conjugate	0
 P	reference:73:body	1	1
-T	reference:73:body	1	70	1	0
-N	reference:73:body	1	70	0	0	0	numpy.cbrt	0
-R	74	M	scipy.special.log1p	0	0	numpy.log1p
+T	reference:73:body	1	0	1	0
+N	reference:73:body	1	0	0	0	0	right	0
+R	74	M	scipy.special.cbrt	0	0	numpy.cbrt
 P	reference:74:target	1	1
 T	reference:74:target	1	70	1	0
-N	reference:74:target	1	70	0	0	0	scipy.special.log1p	0
+N	reference:74:target	1	70	0	0	0	scipy.special.cbrt	0
 P	reference:74:body	1	1
 T	reference:74:body	1	70	1	0
-N	reference:74:body	1	70	0	0	0	numpy.log1p	0
-R	75	M	scipy.special.i0	0	0	numpy.i0
+N	reference:74:body	1	70	0	0	0	numpy.cbrt	0
+R	75	M	scipy.special.log1p	0	0	numpy.log1p
 P	reference:75:target	1	1
 T	reference:75:target	1	70	1	0
-N	reference:75:target	1	70	0	0	0	scipy.special.i0	0
+N	reference:75:target	1	70	0	0	0	scipy.special.log1p	0
 P	reference:75:body	1	1
 T	reference:75:body	1	70	1	0
-N	reference:75:body	1	70	0	0	0	numpy.i0	0
-R	76	M	numpy.trapezoid	0	0	(numpy.sum of (halve of (behead plus curtail))) rank 1
+N	reference:75:body	1	70	0	0	0	numpy.log1p	0
+R	76	M	scipy.special.i0	0	0	numpy.i0
 P	reference:76:target	1	1
-T	reference:76:target	1	98	1	0
-N	reference:76:target	1	98	0	0	0	numpy.trapezoid	0
-P	reference:76:body	10	1
-T	reference:76:body	5	0	0	0
-T	reference:76:body	1	64	1	1
-T	reference:76:body	4	13	0	11
-T	reference:76:body	5	0	0	14
-T	reference:76:body	1	29	2	15
-T	reference:76:body	4	13	0	21
-T	reference:76:body	5	0	0	24
-T	reference:76:body	1	49	3	25
-T	reference:76:body	1	2	4	32
-T	reference:76:body	1	50	5	37
-T	reference:76:body	6	0	0	44
-T	reference:76:body	6	0	0	45
-T	reference:76:body	6	0	0	46
-T	reference:76:body	4	53	0	48
-T	reference:76:body	2	0	6	53
-N	reference:76:body	1	64	0	0	0	numpy.sum	0
-N	reference:76:body	2	29	0	0	0	halve	1
-N	reference:76:body	3	49	0	0	0	behead	1
-N	reference:76:body	4	2	0	0	0	plus	0
-N	reference:76:body	5	50	0	0	0	curtail	0
-N	reference:76:body	6	11	0	1	0	1	0
-N	reference:76:body	7	17	3	4	5	behead	0
-N	reference:76:body	8	13	2	7	0	of	0
-N	reference:76:body	9	13	1	8	0	of	0
-N	reference:76:body	10	53	9	6	0	rank	0
-L	reference:76:body	0	0	1	4607182418800017408
-R	77	M	scipy.integrate.trapezoid	1	0	numpy.trapezoid
+T	reference:76:target	1	70	1	0
+N	reference:76:target	1	70	0	0	0	scipy.special.i0	0
+P	reference:76:body	1	1
+T	reference:76:body	1	70	1	0
+N	reference:76:body	1	70	0	0	0	numpy.i0	0
+R	77	M	numpy.trapezoid	0	0	(numpy.sum of (halve of (behead plus curtail))) rank 1
 P	reference:77:target	1	1
-T	reference:77:target	1	99	1	0
-N	reference:77:target	1	99	0	0	0	scipy.integrate.trapezoid	0
-P	reference:77:body	1	1
-T	reference:77:body	1	98	1	0
-N	reference:77:body	1	98	0	0	0	numpy.trapezoid	0
-R	78	M	numpy.diff	0	0	(behead minus curtail) rank 1	(behead minus curtail) rank 1	(behead unequal curtail) rank 1
+T	reference:77:target	1	98	1	0
+N	reference:77:target	1	98	0	0	0	numpy.trapezoid	0
+P	reference:77:body	10	1
+T	reference:77:body	5	0	0	0
+T	reference:77:body	1	64	1	1
+T	reference:77:body	4	13	0	11
+T	reference:77:body	5	0	0	14
+T	reference:77:body	1	29	2	15
+T	reference:77:body	4	13	0	21
+T	reference:77:body	5	0	0	24
+T	reference:77:body	1	49	3	25
+T	reference:77:body	1	2	4	32
+T	reference:77:body	1	50	5	37
+T	reference:77:body	6	0	0	44
+T	reference:77:body	6	0	0	45
+T	reference:77:body	6	0	0	46
+T	reference:77:body	4	53	0	48
+T	reference:77:body	2	0	6	53
+N	reference:77:body	1	64	0	0	0	numpy.sum	0
+N	reference:77:body	2	29	0	0	0	halve	1
+N	reference:77:body	3	49	0	0	0	behead	1
+N	reference:77:body	4	2	0	0	0	plus	0
+N	reference:77:body	5	50	0	0	0	curtail	0
+N	reference:77:body	6	11	0	1	0	1	0
+N	reference:77:body	7	17	3	4	5	behead	0
+N	reference:77:body	8	13	2	7	0	of	0
+N	reference:77:body	9	13	1	8	0	of	0
+N	reference:77:body	10	53	9	6	0	rank	0
+L	reference:77:body	0	0	1	4607182418800017408
+R	78	M	scipy.integrate.trapezoid	1	0	numpy.trapezoid
 P	reference:78:target	1	1
-T	reference:78:target	1	63	1	0
-N	reference:78:target	1	63	0	0	0	numpy.diff	0
-P	reference:78:body	6	1
-T	reference:78:body	5	0	0	0
-T	reference:78:body	1	49	1	1
-T	reference:78:body	1	3	2	8
-T	reference:78:body	1	50	3	14
-T	reference:78:body	6	0	0	21
-T	reference:78:body	4	53	0	23
-T	reference:78:body	2	0	4	28
-N	reference:78:body	1	49	0	0	0	behead	1
-N	reference:78:body	2	3	0	0	0	minus	0
-N	reference:78:body	3	50	0	0	0	curtail	0
-N	reference:78:body	4	11	0	1	0	1	0
-N	reference:78:body	5	17	1	2	3	behead	0
-N	reference:78:body	6	53	5	4	0	rank	0
-L	reference:78:body	0	0	1	4607182418800017408
-P	reference:78:integral	6	1
-T	reference:78:integral	5	0	0	0
-T	reference:78:integral	1	49	1	1
-T	reference:78:integral	1	3	2	8
-T	reference:78:integral	1	50	3	14
-T	reference:78:integral	6	0	0	21
-T	reference:78:integral	4	53	0	23
-T	reference:78:integral	2	0	4	28
-N	reference:78:integral	1	49	0	0	0	behead	1
-N	reference:78:integral	2	3	0	0	0	minus	0
-N	reference:78:integral	3	50	0	0	0	curtail	0
-N	reference:78:integral	4	11	0	1	0	1	0
-N	reference:78:integral	5	17	1	2	3	behead	0
-N	reference:78:integral	6	53	5	4	0	rank	0
-L	reference:78:integral	0	0	1	4607182418800017408
-P	reference:78:boolean	6	1
-T	reference:78:boolean	5	0	0	0
-T	reference:78:boolean	1	49	1	1
-T	reference:78:boolean	1	24	2	8
-T	reference:78:boolean	1	50	3	16
-T	reference:78:boolean	6	0	0	23
-T	reference:78:boolean	4	53	0	25
-T	reference:78:boolean	2	0	4	30
-N	reference:78:boolean	1	49	0	0	0	behead	1
-N	reference:78:boolean	2	24	0	0	0	unequal	0
-N	reference:78:boolean	3	50	0	0	0	curtail	0
-N	reference:78:boolean	4	11	0	1	0	1	0
-N	reference:78:boolean	5	17	1	2	3	behead	0
-N	reference:78:boolean	6	53	5	4	0	rank	0
-L	reference:78:boolean	0	0	1	4607182418800017408
+T	reference:78:target	1	99	1	0
+N	reference:78:target	1	99	0	0	0	scipy.integrate.trapezoid	0
+P	reference:78:body	1	1
+T	reference:78:body	1	98	1	0
+N	reference:78:body	1	98	0	0	0	numpy.trapezoid	0
+R	79	M	numpy.diff	0	0	(behead minus curtail) rank 1	(behead minus curtail) rank 1	(behead unequal curtail) rank 1
+P	reference:79:target	1	1
+T	reference:79:target	1	63	1	0
+N	reference:79:target	1	63	0	0	0	numpy.diff	0
+P	reference:79:body	6	1
+T	reference:79:body	5	0	0	0
+T	reference:79:body	1	49	1	1
+T	reference:79:body	1	3	2	8
+T	reference:79:body	1	50	3	14
+T	reference:79:body	6	0	0	21
+T	reference:79:body	4	53	0	23
+T	reference:79:body	2	0	4	28
+N	reference:79:body	1	49	0	0	0	behead	1
+N	reference:79:body	2	3	0	0	0	minus	0
+N	reference:79:body	3	50	0	0	0	curtail	0
+N	reference:79:body	4	11	0	1	0	1	0
+N	reference:79:body	5	17	1	2	3	behead	0
+N	reference:79:body	6	53	5	4	0	rank	0
+L	reference:79:body	0	0	1	4607182418800017408
+P	reference:79:integral	6	1
+T	reference:79:integral	5	0	0	0
+T	reference:79:integral	1	49	1	1
+T	reference:79:integral	1	3	2	8
+T	reference:79:integral	1	50	3	14
+T	reference:79:integral	6	0	0	21
+T	reference:79:integral	4	53	0	23
+T	reference:79:integral	2	0	4	28
+N	reference:79:integral	1	49	0	0	0	behead	1
+N	reference:79:integral	2	3	0	0	0	minus	0
+N	reference:79:integral	3	50	0	0	0	curtail	0
+N	reference:79:integral	4	11	0	1	0	1	0
+N	reference:79:integral	5	17	1	2	3	behead	0
+N	reference:79:integral	6	53	5	4	0	rank	0
+L	reference:79:integral	0	0	1	4607182418800017408
+P	reference:79:boolean	6	1
+T	reference:79:boolean	5	0	0	0
+T	reference:79:boolean	1	49	1	1
+T	reference:79:boolean	1	24	2	8
+T	reference:79:boolean	1	50	3	16
+T	reference:79:boolean	6	0	0	23
+T	reference:79:boolean	4	53	0	25
+T	reference:79:boolean	2	0	4	30
+N	reference:79:boolean	1	49	0	0	0	behead	1
+N	reference:79:boolean	2	24	0	0	0	unequal	0
+N	reference:79:boolean	3	50	0	0	0	curtail	0
+N	reference:79:boolean	4	11	0	1	0	1	0
+N	reference:79:boolean	5	17	1	2	3	behead	0
+N	reference:79:boolean	6	53	5	4	0	rank	0
+L	reference:79:boolean	0	0	1	4607182418800017408

@@ -27,6 +27,13 @@ NEGATE_LINES = (
     "  negate is right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign)) for Float64\n"
     "  negate is 0 bind minus for other accepted inputs\n"
 )
+PLUS_LINES = NEGATE_LINES + (
+    "  Pair atoms by leading agreement. A Float64 operand promotes the other atom before addition.\n"
+    "  plus is left minus (negate of right) for finite Float64 pairs\n"
+    "  Nonfinite pairs use native addition.\n"
+    "  reflect is _1 bind minus\n"
+    "  plus is reflect of ((reflect of left) minus right) for Int64 and Bool pairs\n"
+)
 SIGN_LINES = (
     "  sign is (plus bind 0.0) of ((unequal bind 0) minus (double of (less bind 0))) for Float64\n"
     "  sign is (unequal bind 0) minus (double of (less bind 0)) for other accepted inputs\n"
@@ -38,7 +45,7 @@ MULTIPLY_LINES = (
     "  numpy.multiply is and for two masks\n"
     "  If an Int64 product overflows, retry the whole product with wraparound.\n"
 )
-ABSOLUTE_LINES = "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less bind 1) of equal\n" + MULTIPLY_LINES + SIGN_LINES + (
+ABSOLUTE_LINES = PLUS_LINES + "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less bind 1) of equal\n" + MULTIPLY_LINES + SIGN_LINES + (
     "  numpy.absolute is numpy.copysign bind 1.0 for Float64\n"
     "  numpy.absolute is right numpy.multiply sign for Int64\n"
     "  numpy.absolute is right for Bool\n"
@@ -55,7 +62,7 @@ MINIMUM_LINES = MIN_LINES + (
     "  numpy.minimum is broadcastLeft pairMin (broadcastLeft reflex)\n"
     "  A signaling NaN on the right selects native minimum to preserve exception flags.\n"
 )
-NUMPY_NEGATIVE_LINES = AND_LINE + NEGATE_LINES + MULTIPLY_LINES + (
+NUMPY_NEGATIVE_LINES = NEGATE_LINES + AND_LINE + MULTIPLY_LINES + (
     "  numpy.negative is negate for Float64\n"
     "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n"
 )
@@ -130,7 +137,9 @@ class ExplainTest(unittest.TestCase):
             self.assertEqual(self.body(name), expected)
             self.assertEqual(self.body(f"{name} samples"), expected)
         self.assertEqual(self.body("+"), self.body("plus"))
-        self.assertIn("No reference body", self.body("x + y"))
+        for source in ("x + y", "x plus y"):
+            self.assertEqual(self.body(source), "Reference definitions for two arguments\n"
+                             + PLUS_LINES + "  No input was evaluated.\n")
         self.assertIn("No reference body", self.body("right"))
 
     def test_body_separates_sign_from_multiplication_by_one(self):
@@ -174,11 +183,10 @@ class ExplainTest(unittest.TestCase):
                           self.body(f"scipy.special.{word}"))
         self.assertEqual(self.body("numpy.isfinite"), (
             "Reference definitions for one argument\n"
-            + EQUAL_LINES +
+            + NEGATE_LINES + EQUAL_LINES +
             "  unequal is (less bind 1) of equal\n"
             "  numpy.isnan is unequal reflex\n"
             "  numpy.isposinf is equal bind _\n"
-            + NEGATE_LINES +
             "  numpy.isneginf is equal bind (negate _)\n"
             "  numpy.isinf is numpy.isposinf or numpy.isneginf\n"
             "  numpy.isfinite is numpy.isinf nor numpy.isnan\n"
@@ -305,7 +313,8 @@ class ExplainTest(unittest.TestCase):
         any_body = "  numpy.any is numpy.logical_not of numpy.all of numpy.logical_not\n"
         end = "  No input was evaluated.\n"
         count_body = "  numpy.count_nonzero is (plus bind 0) of sum of (unequal bind 0) of ravel\n"
-        self.assertEqual(self.body("numpy.count_nonzero"), header + unequal + count_body + GATE_NOTE + end)
+        self.assertEqual(self.body("numpy.count_nonzero"), "Reference definitions for one argument\n"
+                         + PLUS_LINES + EQUAL_LINES + unequal + count_body + GATE_NOTE + end)
         self.assertEqual(self.body("numpy.all"), header + unequal + all_body + GATE_NOTE + end)
         self.assertEqual(self.body("numpy.any"),
                          header + unequal + negate + all_body + any_body + GATE_NOTE + end)

@@ -16,7 +16,7 @@ from mojj.predicates import And, Equal, Greater, GreaterEqual, LessEqual, Nand, 
 from mojj.arrays import Drop, Laminate, RavelAppend, Stitch
 from mojj.nouns import NounDType
 from mojj.strings import _Verb, _fits_stitch_cells
-from mojj.verbs import Doubled, Insert, Squared
+from mojj.verbs import Doubled, Insert, Plus, Squared
 
 
 def same_storage(actual: jj.Noun, expected: jj.Noun) raises:
@@ -132,6 +132,49 @@ def check_extrema_failure[word: StringLiteral](x: jj.Noun, y: jj.Noun, expected:
 def extrema_failure(x: jj.Noun, y: jj.Noun, expected: String) raises:
     check_extrema_failure["numpy.minimum"](x, y, expected)
     check_extrema_failure["numpy.maximum"](x, y, expected)
+
+
+def check_addition() raises:
+    comptime Ref = _Verb["+", jj.Expr["+"].ast.root, False, False]
+    comptime entry = _BODIES[Ref.dyadic_definition]
+    comptime assert entry.word == "plus" and entry.phrase == "left minus (negate of right)"
+    comptime assert entry.integral_phrase.value() == "(_1 bind minus) of (((_1 bind minus) of left) minus right)"
+    var overflow = "Int overflow in addition"
+    # Negating Int.MIN would fail even in a valid sum. Reflect around -1/2.
+    for x in [Int.MIN, Int.MIN + 1, -1, 0, 1, Int.MAX - 1, Int.MAX]:
+        for y in [Int.MIN, Int.MIN + 1, -1, 0, 1, Int.MAX - 1, Int.MAX]:
+            var total = Int128(x) + Int128(y)
+            if total < Int128(Int.MIN) or total > Int128(Int.MAX):
+                failure["plus", Plus](jj.Noun(x), jj.Noun(y), overflow)
+            else:
+                named["plus"](jj.Noun(x), jj.Noun(y), jj.Noun(Int(total)))
+        for y in [0., -0., -0.5, Float64(1 << 53)]:
+            check["plus", Plus](jj.Noun(x), jj.Noun(y))
+            check["+", Plus](jj.Noun(y), jj.Noun(x))
+    check["+", Plus](jj.Noun(Int.MAX), jj.Noun(Int.MIN))
+    var bits = jj.Noun(List[Bool]([False, True]))
+    named["plus"](bits, bits, jj.Noun(List[Int]([0, 2])))
+    check["plus", Plus](bits, jj.Noun(Int.MIN))
+    failure["+", Plus](jj.Noun(Int.MAX), bits, overflow)
+    var a = jj.Noun(List[Int]([Int.MIN, 0, -1, Int.MAX])).with_shape([2, 2])
+    # Leading agreement pairs a vector with rows. Only the last sum overflows.
+    failure["plus", Plus](a, bits, overflow)
+    check["plus", Plus](a, jj.Noun(List[Int]([1, -1])))
+    check["plus", Plus](bits, jj.Noun(List[Float64]([0., -0., 1., -1.])).with_shape([2, 2]))
+    var empty = jj.Noun(List[Int]()).with_shape([2, 0])
+    check["plus", Plus](empty, jj.Noun(Int.MIN))
+    check["plus", Plus](bits, empty)
+    check["plus", Plus](jj.Noun(-0.), empty)
+    failure["plus", Plus](bits, jj.Noun(List[Int]([Int.MIN])),
+                          "shape agreement failed: vector lengths 2 and 1 differ")
+    var unknown = jj.Noun(1)
+    unknown.dtype = NounDType(99)
+    failure["plus", Plus](unknown, bits, "Plus dyad received an unsupported noun dtype")
+    failure["plus", Plus](a, unknown, "Plus dyad received an unsupported noun dtype")
+    # Native arithmetic ignores inactive storage.
+    var extra = jj.Noun(Int.MIN)
+    extra.bool_values.append(False)
+    check["plus", Plus](jj.Noun(0), extra)
 
 
 def check_products() raises:
@@ -823,6 +866,7 @@ def check_flat_take_failures() raises:
 
 
 def main() raises:
+    check_addition()
     check_products()
     check_product_errors()
     check_flat_take()

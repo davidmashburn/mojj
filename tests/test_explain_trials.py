@@ -85,7 +85,7 @@ def explain(mode, source):
 
 
 class TrialRecipes(unittest.TestCase):
-    def helper_lines(self, filename, alias, word):
+    def helper_lines(self, filename, alias, word, *, field="phrase", valence=None):
         trial = TRIALS / filename
         lines = []
         for statement in compiled.expanded(trial, lambda _: True):
@@ -96,8 +96,15 @@ class TrialRecipes(unittest.TestCase):
         lines[-1] = lines[-1].replace(alias, word)
         ledger = TRIALS / "phrase-ledger" / "outputs" / "reference-bodies.json"
         rows = json.loads(ledger.read_text())["definitions"]
-        self.assertEqual(statement.source, next(row["phrase"] for row in rows if row["word"] == word))
+        matches = [row[field] for row in rows if row["word"] == word
+                   and (valence is None or row["valence"] == valence)]
+        self.assertEqual(matches, [statement.source])
         return "\n".join(lines) + "\n"
+
+    def test_integer_addition_expands_to_the_dyadic_body(self):
+        body = self.helper_lines("checked-addition.mojj", "addInts", "plus",
+                                 field="integral_phrase", valence="D")
+        self.assertIn(body.rstrip() + " for Int64 and Bool pairs\n", explain("--body", "x + y"))
 
     def test_panel_helpers_expand_to_the_last_axis_body(self):
         area = self.helper_lines("sampled.mojj", "rowArea", "numpy.trapezoid")

@@ -299,6 +299,12 @@ def explain_body(syntax: Syntax):
                 print(prefix + String(entry.phrase) + " for Float64 and Int64")
                 print(prefix + String(entry.boolean_phrase.value()) + " for Bool")
                 print("  Empty arrays and Int64 overflow use native numpy.diff. Int64 differences wrap.")
+            elif entry.word == "plus" and entry.call == Kind.DYAD:
+                print("  Pair atoms by leading agreement. A Float64 operand promotes the other atom before addition.")
+                print(prefix + String(entry.phrase) + " for finite Float64 pairs")
+                print("  Nonfinite pairs use native addition.")
+                print("  reflect is _1 bind minus")
+                print(prefix + "reflect of ((reflect of left) minus right) for Int64 and Bool pairs")
             elif entry.word == "numpy.multiply":
                 print("  Pair atoms by trailing-axis broadcasting. A mask paired with an integer supplies zero or one.")
                 print(prefix + String(entry.phrase) + " for numeric pairs")

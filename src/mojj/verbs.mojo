@@ -66,7 +66,10 @@ trait _NumericDyad(Verb):
         ...
 
 
-def _numeric_dyad[Op: _NumericDyad](
+def _numeric_dyad[
+    integer: def(Int, Int, String) raises thin -> Int,
+    floating: def(Float64, Float64) raises thin -> Float64,
+](
     x: Noun, y: Noun, context: String, operation: String,
 ) raises -> Noun:
     """Scalar extension and checked arithmetic shared by numeric dyads."""
@@ -75,20 +78,20 @@ def _numeric_dyad[Op: _NumericDyad](
     var output_length = agreement_length(x, y)
     if _is_integer_numeric(x.dtype) and _is_integer_numeric(y.dtype):
         if x.is_scalar() and y.is_scalar():
-            return Noun(Op._int_dyad(_numeric_int(x), _numeric_int(y), operation))
+            return Noun(integer(_numeric_int(x), _numeric_int(y), operation))
         var result = List[Int](length=output_length, fill=0)
         for index in range(output_length):
-            result[index] = Op._int_dyad(
+            result[index] = integer(
                 _numeric_int(agreed_atom(x, y, index)),
                 _numeric_int(agreed_atom(y, x, index)),
                 operation,
             )
         return _dyad_shape(Noun(result), x, y)
     if x.is_scalar() and y.is_scalar():
-        return Noun(Op.float64_dyad(x.as_float(), y.as_float()))
+        return Noun(floating(x.as_float(), y.as_float()))
     var result = List[Float64](length=output_length, fill=0.0)
     for index in range(output_length):
-        result[index] = Op.float64_dyad(
+        result[index] = floating(
             agreed_atom(x, y, index).as_float(),
             agreed_atom(y, x, index).as_float(),
         )
@@ -158,7 +161,7 @@ struct Plus(_NumericDyad):
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
-        return _numeric_dyad[Self](x, y, "Plus dyad", "addition")
+        return _numeric_dyad[Self._int_dyad, Self.float64_dyad](x, y, "Plus dyad", "addition")
 
     @staticmethod
     def describe() -> String:
@@ -224,7 +227,7 @@ struct Minus(_NumericDyad):
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
-        return _numeric_dyad[Self](x, y, "Minus dyad", "subtraction")
+        return _numeric_dyad[Self._int_dyad, Self.float64_dyad](x, y, "Minus dyad", "subtraction")
 
     @staticmethod
     def describe() -> String:
@@ -306,7 +309,7 @@ struct Times(_NumericDyad):
 
     @staticmethod
     def dyad(x: Noun, y: Noun) raises -> Noun:
-        return _numeric_dyad[Self](x, y, "Times dyad", "multiplication")
+        return _numeric_dyad[Self._int_dyad, Self.float64_dyad](x, y, "Times dyad", "multiplication")
 
     @staticmethod
     def describe() -> String:

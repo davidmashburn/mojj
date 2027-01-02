@@ -31,7 +31,9 @@ def check_definitions():
         comptime assert _definition_index(target, target.root, entry.call) == i
         comptime assert _ordered_body(body, i, entry.call)
         comptime if entry.integral_phrase:
-            comptime assert entry.call == Kind.MONAD or entry.word == "numpy.multiply"
+            comptime assert (
+                entry.call == Kind.MONAD or entry.word == "plus" or entry.word == "numpy.multiply"
+            ), String(entry.word)
             comptime integral = parse(String(entry.integral_phrase.value()))
             comptime assert _ordered_body(integral, i, entry.call)
         comptime if entry.boolean_phrase:

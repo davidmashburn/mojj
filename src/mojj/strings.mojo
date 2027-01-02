@@ -50,7 +50,7 @@ from .predicates import (
 )
 from .real_verbs import FloorMin, CeilingMax, MagnitudeResidue, Power, Logarithm
 from .verbs import (
-    Verb, Plus, Minus, Times, Divide, Squared, Doubled, Root,
+    Verb, Plus, Minus, Times, Divide, Squared, Doubled, Root, _numeric_dyad,
     Left, Right, Tally, Insert, Hook, Fork, ComposeAll, Atop,
     BindLeftNoun, BindRightNoun, ConstantNoun,
 )
@@ -58,6 +58,23 @@ from .verbs import (
 
 def _integer_pair[Op: Verb](left: Int, right: Int) raises -> Int:
     return Op.dyad(Noun(left), Noun(right)).as_int()
+
+
+def _add_integer[Body: Verb](left: Int, right: Int, operation: String) raises -> Int:
+    try:
+        return _integer_pair[Body](left, right)
+    except:
+        # Report the first overflowing pair as addition, not subtraction.
+        return Plus._int_dyad(left, right, operation)
+
+
+def _add_float[Body: Verb](left: Float64, right: Float64) raises -> Float64:
+    var x = Noun(left)
+    var y = Noun(right)
+    # Keep native NaN selection, including invalid infinity sums.
+    if not _all_finite(x) or not _all_finite(y):
+        return Plus.float64_dyad(left, right)
+    return Body.dyad(x, y).as_float()
 
 
 def _boolean_pair[Op: Verb](left: Bool, right: Bool) raises -> Bool:
@@ -799,6 +816,18 @@ struct _Verb[
             comptime if entry.paired_bits():
                 # An empty result never inspects an unpaired scalar.
                 return _BooleanBody[Body].dyad(x, y)
+            elif n.kind == Kind.PLUS:
+                comptime integral = entry.integral_phrase.value()
+                comptime ints = _Syntax[integral].ast
+                comptime assert ints.error == "" and ints.part == Part.VERB
+                comptime assert not ints.nodes[ints.root].bad_dyad
+                comptime assert _ordered_body(ints, Self.dyadic_definition, Kind.DYAD)
+                comptime Integers = _Verb[integral, ints.root, False, False]
+                # Use the same agreement and promotion as native addition.
+                # In particular, a mixed pair converts Int.MIN before negation.
+                return _numeric_dyad[_add_integer[Integers], _add_float[Body]](
+                    x, y, "Plus dyad", "addition",
+                )
             elif n.kind == Kind.NUMPY_MULTIPLY:
                 # Broadcast before applying the phrases. Ordinary times uses
                 # leading agreement and widens a pair of masks to Int64.

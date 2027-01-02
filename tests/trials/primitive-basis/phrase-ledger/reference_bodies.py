@@ -44,6 +44,20 @@ class Definition:
         return f"reference:{self.index}:{part}"
 
 
+def valid_alternatives(fields):
+    if len(fields) == 7:
+        return True
+    if not all(field.strip() for field in fields[7:]):
+        return False
+    if fields[2] == ledger.Valence.MONAD:
+        return True
+    if fields[2] != ledger.Valence.DYAD:
+        return False
+    if fields[3] == "plus":
+        return len(fields) == 8
+    return fields[3] == "numpy.multiply" and len(fields) == 9 and fields[6] == fields[7]
+
+
 def decode(raw):
     definitions = []
     ast_lines = []
@@ -56,10 +70,7 @@ def decode(raw):
             ast_lines.append(line)
             continue
         if (len(fields) not in (7, 8, 9) or not set(fields[4:6]) <= {"0", "1"}
-                or (len(fields) > 7 and fields[2] != ledger.Valence.MONAD
-                    and not (len(fields) == 9 and fields[2] == ledger.Valence.DYAD
-                             and fields[3] == "numpy.multiply" and fields[6] == fields[7]))
-                or not all(field.strip() for field in fields[7:])):
+                or not valid_alternatives(fields)):
             raise ValueError("Invalid reference metadata: " + line)
         _, index, arm, word, axis, paired, phrase = fields[:7]
         definitions.append(Definition(int(index), ledger.Valence(arm), word, axis == "1", paired == "1",
@@ -173,6 +184,10 @@ def markdown(data):
         "For `numpy.trapezoid`, [rowArea](../../sampled.mojj) sums the averages of adjacent "
         "pairs within each last-axis row. The name retains native validation. Empty inputs, "
         "nonfinite samples and selected or inherited axes use the native kernel.", "",
+        "For [addition](../checked-addition.mojj), leading agreement supplies each pair. "
+        "With a Float64 operand, promote the other atom before negation. Nonfinite pairs "
+        "use native addition. On integers, `_1 bind minus` reflects the whole signed range "
+        "onto itself, so only the middle subtraction can overflow.", "",
         "For `numpy.multiply`, trailing-axis broadcasting supplies the atom pairs. "
         "Two masks use `and`. A single mask contributes zero or one to an Int64 product. "
         "If checked integer multiplication overflows, the whole product retries with "
@@ -233,6 +248,8 @@ def markdown(data):
         body = f"`{row['phrase']}`"
         if row["word"] == "numpy.multiply":
             body = f"{body} for numeric pairs<br>`{row['boolean_phrase']}` for two masks"
+        elif row["id"] == "PLUS/D":
+            body = f"{body} for finite Float64 pairs<br>`{row['integral_phrase']}` for Int64 and Bool pairs"
         elif "boolean_phrase" in row:
             body = (f"{body} for Float64<br>`{row['integral_phrase']}` for Int64"
                     f"<br>`{row['boolean_phrase']}` for Bool")

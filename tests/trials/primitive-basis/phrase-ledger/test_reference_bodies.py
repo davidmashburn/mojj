@@ -59,8 +59,8 @@ class ReferenceBodies(unittest.TestCase):
         expected = sorted([*self.dyads["unequal"]["terminal_leaves"],
                            "RAVEL_APPEND/M", "modifier/INSERT/M"])
         count = self.monads["numpy.count_nonzero"]
-        self.assertEqual(count["reference_dependencies"], ["UNEQUAL/D"])
-        self.assertEqual(count["terminal_leaves"], sorted([*expected, "PLUS/D"]))
+        self.assertEqual(count["reference_dependencies"], ["PLUS/D", "UNEQUAL/D"])
+        self.assertEqual(count["terminal_leaves"], sorted(set(expected) | set(self.dyads["plus"]["terminal_leaves"])))
         self.assertEqual(whole["terminal_leaves"], expected)
         self.assertEqual(either["terminal_leaves"], expected)
         self.assertNotIn("numpy_all/M", {r["id"] for r in self.data["terminals"]})
@@ -72,8 +72,8 @@ class ReferenceBodies(unittest.TestCase):
                          area["terminal_leaves"])
         self.assertIn("NUMPY_SUM/M", area["terminal_leaves"])
         self.assertNotIn("NUMPY_TRAPEZOID/M", area["terminal_leaves"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 79)
-        self.assertEqual(self.data["counts"]["terminal_leaves"], 34)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 80)
+        self.assertEqual(self.data["counts"]["terminal_leaves"], 33)
 
     def test_whole_population_statistics_share_sum(self):
         mean = self.monads["numpy.mean"]
@@ -119,7 +119,7 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_halve_constructs_two_without_an_extra_literal(self):
         self.assertEqual(self.monads["halve"]["terminal_leaves"],
-                         ["DIVIDE/D", "PLUS/D", "literal/Bool/scalar/1"])
+                         sorted([*self.dyads["plus"]["terminal_leaves"], "DIVIDE/D", "literal/Bool/scalar/1"]))
         self.assertNotIn("literal/Float64/scalar/0x3fe0000000000000",
                          {row["id"] for row in self.data["terminals"]})
 
@@ -154,8 +154,16 @@ class ReferenceBodies(unittest.TestCase):
         ])
         self.assertEqual(signbit["terminal_leaves"], signbit["body_leaves"])
         self.assertEqual({row["word"] for row in self.data["definitions"] if "integral_phrase" in row},
-                         {"numpy.negative", "numpy.multiply", "numpy.signbit", "negate",
+                         {"numpy.negative", "numpy.multiply", "numpy.signbit", "negate", "plus",
                           "numpy.absolute", "numpy.ceil", "numpy.trunc", "sign", "numpy.sign", "numpy.diff"})
+
+    def test_addition_uses_checked_subtraction_on_both_paths(self):
+        add = self.dyads["plus"]
+        self.assertEqual(add["phrase"], "left minus (negate of right)")
+        self.assertEqual(add["integral_phrase"], "(_1 bind minus) of (((_1 bind minus) of left) minus right)")
+        self.assertEqual(add["body_leaves"], ["MINUS/D", "MINUS/M", "literal/Int64/scalar/-1"])
+        self.assertEqual(add["reference_dependencies"], ["MINUS/M"])
+        self.assertNotIn("PLUS/D", {row["id"] for row in self.data["terminals"]})
 
     def test_product_uses_numeric_and_boolean_pairs(self):
         product = self.dyads["numpy.multiply"]
@@ -234,8 +242,8 @@ class ReferenceBodies(unittest.TestCase):
             self.assertEqual(self.by_word[f"scipy.special.{name}"]["terminal_leaves"],
                              [f"numpy_{name}/M"])
         self.assertEqual(self.by_word["increment"]["terminal_leaves"],
-                         ["PLUS/D", "literal/Bool/scalar/1"])
-        self.assertEqual(self.by_word["double"]["terminal_leaves"], ["PLUS/D"])
+                         sorted([*self.dyads["plus"]["terminal_leaves"], "literal/Bool/scalar/1"]))
+        self.assertEqual(self.by_word["double"]["terminal_leaves"], self.dyads["plus"]["terminal_leaves"])
         self.assertEqual(self.by_word["square"]["terminal_leaves"], ["TIMES/D"])
         finite = self.by_word["numpy.isfinite"]
         self.assertEqual(finite["reference_dependencies"], ["DOUBLE/D", "numpy_isinf/M", "numpy_isnan/M"])
@@ -252,7 +260,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual(sign["id"], "SIGN/M")
         self.assertEqual(sign["integral_phrase"], "(unequal bind 0) minus (double of (less bind 0))")
         self.assertEqual(sign["phrase"], f"(plus bind 0.0) of ({sign['integral_phrase']})")
-        self.assertEqual(sign["reference_dependencies"], ["DOUBLE/M", "UNEQUAL/D"])
+        self.assertEqual(sign["reference_dependencies"], ["DOUBLE/M", "PLUS/D", "UNEQUAL/D"])
         self.assertEqual(times["id"], "TIMES/M")
         self.assertEqual(times["terminal_leaves"], ["TIMES/D", "literal/Bool/scalar/1"])
         self.assertEqual(self.dyads["laminate"]["reference_dependencies"], ["TALLY/M"])
@@ -273,6 +281,7 @@ class ReferenceBodies(unittest.TestCase):
         self.assertNotIn("numpy_minimum/D", {r["id"] for r in self.data["terminals"]})
         self.assertIn("numpy_minimum/D", self.dyads["numpy.maximum"]["reference_dependencies"])
         expected = {
+            "plus": sorted([*self.monads["negate"]["terminal_leaves"], "literal/Int64/scalar/-1"]),
             "and": bits, "nand": bits, "or": bits, "nor": bits,
             "equal": comparisons, "unequal": comparisons, "less_equal": comparisons,
             "greater": ["LESS/D"],
@@ -283,7 +292,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.maximum": sorted(set(self.monads["numpy.negative"]["terminal_leaves"]) | set(paired_min)),
             "drop": sorted(set(comparisons) | {
                 "HEAD/D", "GATHER/D", "SHAPE_RESHAPE/M", "RAVEL_APPEND/D", "TIMES/D",
-                "MINUS/D", "PLUS/D", "numpy_copysign/D", "literal/Bool/scalar/0",
+                "MINUS/D", "literal/Int64/scalar/-1", "numpy_copysign/D", "literal/Bool/scalar/0",
                 "literal/Float64/scalar/0x0000000000000000",
                 "literal/Float64/scalar/0x3ff0000000000000",
             }),
@@ -296,7 +305,7 @@ class ReferenceBodies(unittest.TestCase):
         }
         self.assertEqual(
             {word: row["terminal_leaves"] for word, row in self.dyads.items()}, expected)
-        self.assertEqual(self.monads.keys() & self.dyads.keys(), {"stitch", "laminate"})
+        self.assertEqual(self.monads.keys() & self.dyads.keys(), {"stitch", "laminate", "plus"})
         self.assertEqual(len(self.monads) + len(self.dyads), len(self.data["definitions"]))
         self.assertEqual(self.by_word["greater_equal"]["id"], "GREATER_EQUAL/D")
 
@@ -317,7 +326,9 @@ class ReferenceBodies(unittest.TestCase):
         self.assertIn("literal/Float64/vector[2]/0x0000000000000000,0x400921fb54442d18", angle)
         self.assertTrue({"GATHER/D", "modifier/RANK/M"} <= set(sign) & set(angle))
         self.assertIn("numpy_signbit/M", self.monads["numpy.angle"]["reference_dependencies"])
-        self.assertNotIn("numpy_copysign/D", sign)
+        # Sign uses double and plus. Their Float64 addition negates via copysign.
+        self.assertNotIn("numpy_copysign/D", self.monads["numpy.sign"]["body_leaves"])
+        self.assertIn("numpy_copysign/D", sign)
         self.assertEqual(self.by_word["numpy.imag"]["reference_dependencies"], ["HEAD/M"])
 
     def test_log_sigmoid_shares_the_softplus_correction(self):
@@ -528,7 +539,10 @@ class ReferenceBodies(unittest.TestCase):
         product = "R\t0\tD\tnumpy.multiply\t0\t0\ttimes"
         definitions, _ = references.decode(product + "\ttimes\tand\n")
         self.assertEqual(definitions[0].boolean_phrase, "and")
-        for malformed in (product + "\ttimes", product + "\tplus\tand",
+        addition = "R\t0\tD\tplus\t0\t0\tfloats\tintegers"
+        definitions, _ = references.decode(addition + "\n")
+        self.assertEqual(definitions[0].integral_phrase, "integers")
+        for malformed in (addition + "\tbits", product + "\ttimes", product + "\tplus\tand",
                           raw + "\t", raw + "\t ", raw + "\tx\ty\tz",
                           raw + "\t\tright", raw + "\tx\t ",
                           raw.replace("\tM\t", "\tD\t") + "\tx"):

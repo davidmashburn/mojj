@@ -64,9 +64,9 @@ Both use native reductions for empty arrays and selected axes.
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 79 definitions, 63 for one argument and 16 for two. Expand each
+contains 80 definitions, 63 for one argument and 17 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **22 operations, 3 modifier forms and 9 typed literals**.
+once for calls without a selected axis. That leaves **21 operations, 3 modifier forms and 9 typed literals**.
 This count covers the written phrases. The evaluator still checks inputs,
 pairs broadcast atoms and handles cases such as integer overflow.
 
@@ -76,11 +76,11 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 79.
+evaluation. Those two spellings add nothing to the 80.
 
 | Family | Operations left after expansion |
 | --- | --- |
-| Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less`, `min` with two arguments |
+| Arithmetic and order | `minus`, `times`, `divide`, `less`, `min` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
 | NumPy reduction | `sum` |
@@ -92,6 +92,28 @@ lookup table for angles. For example, `1` and `1.0` count separately because the
 have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
 let us connect inputs and outputs freely with projections, composition,
 binding, argument reuse or exchange, and trains such as `sum divide tally`.
+
+## How can subtraction give us addition?
+
+```mojj
+reflect is _1 bind minus
+addInts is reflect of ((reflect of left) minus right)
+addFloats is left minus (negate of right)
+```
+
+To add 7 and 4, reflect 7 to get −8, subtract 4 to get −12, then
+reflect again to get 11. Why reflect around the gap between −1 and 0?
+Negating the smallest Int64 would overflow. Subtracting it from −1
+gives the largest Int64, and vice versa. [Lean checks](../tests/trials/lean-rewrite-checks/ComplementAddition.lean)
+that the middle subtraction overflows exactly when the sum does.
+
+If either atom is floating point, promote both to Float64 first.
+For finite pairs we can now subtract the opposite of the right atom.
+Nonfinite pairs use native addition to preserve NaN bits and exception
+flags. The [trial](../tests/trials/primitive-basis/checked-addition.mojj)
+compares the two formulas with `plus`, which uses native addition by default.
+
+## What else can we build?
 
 A fixed argument can itself be a calculation. For example,
 `halve` is `divide bind (1 plus 1)`. Both ones and the addition

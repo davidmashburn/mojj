@@ -1,0 +1,35 @@
+reflect is _1 bind minus
+addInts is reflect of ((reflect of left) minus right)
+addFloats is left minus (negate of right)
+
+source is _9223372036854775808
+0 addInts source
+0 plus source
+
+source is 9223372036854775807
+_9223372036854775808 addInts source
+_9223372036854775808 plus source
+
+source is _9223372036854775808 _1 0 1 9223372036854775807
+source addInts 9223372036854775807 1 0 _1 _9223372036854775808
+source plus 9223372036854775807 1 0 _1 _9223372036854775808
+
+source is 0 1 1 0
+source addInts source
+source plus source
+
+source is 2 3 reshape iota 6
+10 _20 addInts source
+10 _20 plus source
+
+source is 2 0 reshape 2
+source addInts _9223372036854775808
+source plus _9223372036854775808
+
+source is 0.0 _0.0 _0.0 0.0
+source addFloats 0.0 _0.0 0.0 _0.0
+source plus 0.0 _0.0 0.0 _0.0
+
+source is 4.0 _7.0 1.0e308 _1.0e308
+source addFloats _4.0 8.5 1.0e308 1.0e308
+source plus _4.0 8.5 1.0e308 1.0e308

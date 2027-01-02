@@ -259,7 +259,16 @@ comptime _RECIPES = List[_Recipe]([
 
 def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     var result = List[_Body]()
-    # Put increment here so the expit body can use it.
+    result.append(_Body(
+        "negate", "right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))",
+        Kind.MINUS, integral_phrase=StringSlice("0 bind minus"),
+    ))
+    # The integer reflection c(x) = -1 - x maps both endpoints into range.
+    # c(c(x) - y) therefore checks overflow exactly where x + y would.
+    result.append(_Body(
+        "plus", "left minus (negate of right)", Kind.PLUS, call=Kind.DYAD,
+        integral_phrase=StringSlice("(_1 bind minus) of (((_1 bind minus) of left) minus right)"),
+    ))
     result.append(_Body("increment", "plus bind 1", Kind.GREATER_EQUAL))
     result.append(_Body("decrement", "minus bind 1", Kind.LESS_EQUAL))
     result.append(_Body("double", "plus reflex", Kind.DOUBLE))
@@ -279,10 +288,6 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_IS_ZERO)
     result.append(_POS_INF)
     result.append(_Body("divide", "1 bind divide", Kind.DIVIDE))
-    result.append(_Body(
-        "negate", "right numpy.copysign ((0 bind minus) of (1.0 bind numpy.copysign))",
-        Kind.MINUS, integral_phrase=StringSlice("0 bind minus"),
-    ))
     result.append(_NEG_INF)
     result.append(_IS_INF)
     result.append(_Body("numpy.reciprocal", "divide"))
