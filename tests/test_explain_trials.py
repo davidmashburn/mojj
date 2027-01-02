@@ -53,6 +53,8 @@ EXAMPLES = (
     ("scan-reductions", "numericDiff source", "numpy.diff"),
     ("sampled", "totalArea source", "numpy.trapezoid"),
     ("sampled", "rowArea source", "numpy.trapezoid"),
+    ("centered", "rawMean source", "numpy.mean"),
+    ("centered", "spread source", "numpy.var"),
     ("sampled", "cumulativeArea source", "scipy.integrate.cumulative_trapezoid"),
     ("insertion", "orderedInts integerInsertion source", "numpy.searchsorted"),
     ("pair-min", "source minimumByPairs 0.0", "numpy.minimum"),

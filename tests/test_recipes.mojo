@@ -37,6 +37,8 @@ comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
+comptime WHOLE_MEAN = "numpy.sum divide (tally of ravel)"
+comptime POPULATION_VARIANCE = "numpy.mean of square of (right minus numpy.mean)"
 comptime ROW_AREA = "(numpy.sum of (halve of (behead plus curtail))) rank 1"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
@@ -176,6 +178,8 @@ def check_calls() raises:
     check_call["numpy.negative (scipy.special.log_expit of numpy.negative) samples", 28]()
     check_call["numpy.reciprocal increment numpy.exp numpy.negative samples", 3]()
     check_call["numpy.sqrt numpy.var axis _1 samples", 4]()
+    check_call["numpy.mean square (right minus numpy.mean) samples", 55]()
+    check_call["(numpy.mean of square) (right minus numpy.mean) samples", 55]()
     check_call["numpy.logical_not numpy.all axis 0 numpy.logical_not samples", 5]()
     check_call["numpy.logical_not numpy.any numpy.logical_not samples", 6]()
     check_call["numpy.sum axis _1 numpy.logical_not numpy.logical_not samples", 7]()
@@ -550,7 +554,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 54
+    comptime assert len(_RECIPES) == 56
     # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
@@ -573,6 +577,8 @@ def check_lookup():
     check_entry["numpy.negative of numpy.min of numpy.negative", 8]()
     check_entry[AREA, 9]()
     check_entry[ROW_AREA, 53]()
+    check_entry[WHOLE_MEAN, 54]()
+    check_entry[POPULATION_VARIANCE, 55]()
     check_entry[PREFIX_AREA, 10]()
     check_entry[FLIP_ALL, 15]()
     check_entry[INTEGER_SUM, 16]()
@@ -695,6 +701,14 @@ def check_lookup():
         "numpy.isfinite",
         "numpy.sqrt of numpy.std",
         "numpy.sqrt of numpy.mean axis 0",
+        "numpy.sum axis 0 divide (tally of ravel)",
+        "numpy.sum divide tally", "sum divide (tally of ravel)",
+        "numpy.sum times (tally of ravel)",
+        "numpy.mean axis 0 of square of (right minus numpy.mean)",
+        "numpy.mean of square of (right minus numpy.mean axis _1)",
+        "numpy.mean axis 0 of square of (right minus numpy.mean axis 0)",
+        "numpy.mean of square of (numpy.mean minus right)",
+        "numpy.mean of double of (right minus numpy.mean)",
         "numpy.square of numpy.var",
         "(numpy.sqrt of numpy.var) rank 0",
     ])
@@ -851,7 +865,7 @@ def check_softplus(data: jj.Noun) raises:
     compare_session_error["numpy.negative scipy.special.log_expit numpy.negative samples"](env, "Int64 or Float64")
 
 
-def check_panel_fallback[phrase: StringLiteral](y: jj.Noun) raises:
+def check_monad_fallback[phrase: StringLiteral](y: jj.Noun) raises:
     if diagnostic[phrase, False, False](y, y):
         compare_error[phrase, False](y, y)
     else:
@@ -930,9 +944,9 @@ def check_panels(nonfinite: jj.Noun) raises:
     extra_shape._dimensions.append(2)
     for y in [malformed^, extra_shape^, jj.Noun(1.), jj.Noun(List[Bool]([False, True]))]:
         assert_equal(_panel_input(y, False), False)
-        check_panel_fallback[ROW_AREA](y)
-        check_panel_fallback[AREA](y)
-        check_panel_fallback[PREFIX_AREA](y)
+        check_monad_fallback[ROW_AREA](y)
+        check_monad_fallback[AREA](y)
+        check_monad_fallback[PREFIX_AREA](y)
 
 
 def check_dyadic_lookup[phrase: StringLiteral, index: Int]() raises:
@@ -1372,7 +1386,28 @@ def samples() -> jj.Noun:
     return jj.Noun(values^)
 
 
+def check_statistics() raises:
+    var matrix = jj.Noun(List[Float64]([1., 2., 3., 3., 4., 5.])).with_shape([2, 3])
+    assert_equal(jj.Expr[WHOLE_MEAN].monad(matrix).as_float(), 3.)
+    assert_equal(jj.Expr[POPULATION_VARIANCE].monad(matrix).as_float(), Float64(10.) / 6.)
+    var malformed = jj.Noun(List[Float64]([1., 2.]))
+    malformed.int_values.append(9)
+    var malformed_shape = jj.Noun(List[Float64]([1., 2.]))
+    malformed_shape._dimensions.append(3)
+    for y in [
+        matrix^, malformed^, malformed_shape^, samples(), jj.Noun(-0.),
+        jj.Noun(List[Float64]()).with_shape([0, 3]),
+        jj.Noun(List[Float64]([1.])).with_shape(List[Int](length=65, fill=1)),
+        jj.Noun(List[Int]([Int.MAX, 1])), jj.Noun(List[Bool]([True, False])),
+    ]:
+        check_monad_fallback[WHOLE_MEAN](y)
+        check_monad_fallback[POPULATION_VARIANCE](y)
+    var integers = jj.Noun(List[Int]([1, 2]))
+    assert_equal(jj.Expr[WHOLE_MEAN].monad(integers).as_float(), 1.5)
+
+
 def check_reductions() raises:
+    check_statistics()
     var data = samples()
     var empty = jj.Noun(List[Float64]()).with_shape([2, 0, 3])
     for y in [data.copy(), data.with_shape([2, 7]), empty^]:

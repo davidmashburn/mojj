@@ -252,6 +252,8 @@ comptime _RECIPES = List[_Recipe]([
     _NEG_INF.recipe(),
     _EQUAL.recipe(),
     _TRAPEZOID.recipe(),
+    _MEAN.recipe(),
+    _VAR.recipe(),
 ])
 
 
@@ -445,6 +447,8 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
         Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.RAVEL_APPEND, Kind.LAMINATE,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY,
         Kind.EQUAL, Kind.UNEQUAL, Kind.OR, Kind.GREATER, Kind.FLOOR_MIN,
+        # Both means in a centered variance must be unmodified.
+        Kind.DIVIDE, Kind.SQUARE, Kind.NUMPY_MEAN,
     ):
         return (
             actual.a == 0 and actual.b == 0 and actual.c == 0

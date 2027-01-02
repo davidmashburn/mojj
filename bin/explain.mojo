@@ -410,6 +410,10 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                     print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
+            elif target == Kind.NUMPY_MEAN:
+                print("  Divide the pairwise sum by the full atom count on nonempty finite Float64 inputs.")
+            elif target == Kind.NUMPY_VAR:
+                print("  Average squared deviations from the whole mean on nonempty finite Float64 inputs.")
             elif target == Kind.NUMPY_MIN:
                 print("  One nonempty Float64 array without NaNs. Other inputs keep the two written folds.")
             elif entry.word == "numpy.nanmin":

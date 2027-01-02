@@ -541,6 +541,17 @@ struct _Verb[
                 if not Self._can_classify(y):
                     return Self._generic_monad(y)
                 return _PredicateWord[PREDICATES[predicate]].monad(y)
+            elif entry.target_kind() in (Kind.NUMPY_MEAN, Kind.NUMPY_VAR):
+                # An integer ratio is valid even though numpy.mean rejects it.
+                # Zero counts and nonfinite inputs also need the exact
+                # operations written by the caller.
+                if y.is_float64() and y.length() > 0 and _all_finite(y):
+                    try:
+                        return NumpyVerb[entry.target_kind()].monad(y)
+                    except:
+                        # Keep the first error of the original phrase.
+                        pass
+                return Self._generic_monad(y)
             elif entry.target_kind() == Kind.NUMPY_MIN:
                 # The two strict folds give native minimum only on nonempty
                 # Float64 inputs without NaNs. Ravel may normalize bad shapes.

@@ -21,6 +21,14 @@ the named mean and variance keep their native behavior. The
 modes, including signaling NaNs and a finite input whose first pass
 overflows in both directions.
 
+The compiler also recognizes `rawMean` and `spread` in the trial below.
+It can evaluate either with the corresponding native word on nonempty
+finite Float64 inputs. The sum and both means must use the whole array.
+A different divisor, a selected axis, or the opposite subtraction order
+leaves the written operations in place. So does an integer input, for
+which the written sum divided by the count can succeed even though
+`numpy.mean` requires Float64.
+
 ## Extending the construction to empty inputs
 
 [centered.mojj](centered.mojj) constructs bare `numpy.mean`, `numpy.var`,
