@@ -25,6 +25,10 @@ from mojj.strings import _Verb
 comptime LOG_SUITE = "--log"
 comptime DIFF_SUITE = "--diff"
 comptime MIN_SUITE = "--min"
+comptime REDUCTION_SUITE = "--reductions"
+comptime WHOLE_MEAN = "numpy.sum divide (tally of ravel)"
+comptime VARIANCE = "numpy.mean of square of (right minus numpy.mean)"
+comptime AREA = "(numpy.sum of (halve of (behead plus curtail))) rank 1"
 comptime MINIMUM = "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel"
 comptime LOG = "(numpy.minimum bind (negate 0.0)) minus (numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)"
 comptime DIFF = "(behead minus curtail) rank 1"
@@ -131,8 +135,10 @@ def run[phrase: StringLiteral](name: String, var y: jj.Noun, timed: Bool) raises
     comptime V = _Verb[phrase, jj.Expr[phrase].ast.root]
     assert_true(V.recipe >= 0)  # Reject measurements of a missing root shortcut.
     var dims = y.dims()
-    comptime if phrase == MINIMUM:
+    comptime if phrase == MINIMUM or phrase == WHOLE_MEAN or phrase == VARIANCE:
         dims = List[Int]()
+    elif phrase == AREA:
+        _ = dims.pop()
     elif phrase != LOG:
         dims[len(dims) - 1] = max(0, dims[len(dims) - 1] - 1)
     var output_atoms = 1
@@ -208,20 +214,36 @@ def differences(name: String, dims: List[Int], timed: Bool) raises:
     run[DIFF]("checked_" + name, integers^, timed)
 
 
+def reductions(name: String, dims: List[Int], timed: Bool, last_nan: Bool = False) raises:
+    var y = source[False](dims, last_nan)
+    run[WHOLE_MEAN]("mean_" + name, y.copy(), timed)
+    run[VARIANCE]("variance_" + name, y.copy(), timed)
+    if len(dims):
+        run[AREA]("area_" + name, y^, timed)
+
+
 def main() raises:
     var suite = String(LOG_SUITE)
     var timed = True
     var args = argv()
     for i in range(1, len(args)):
-        if args[i] == DIFF_SUITE or args[i] == LOG_SUITE or args[i] == MIN_SUITE:
+        if (args[i] == DIFF_SUITE or args[i] == LOG_SUITE
+            or args[i] == MIN_SUITE or args[i] == REDUCTION_SUITE):
             suite = String(args[i])
         elif args[i] == "--check":
             timed = False
         else:
-            raise Error("usage: shortcuts [--log|--diff|--min] [--check]")
+            raise Error("usage: shortcuts [--log|--diff|--min|--reductions] [--check]")
     if timed:
         print("case,dtype,rank,input_atoms,method,block,initial_first,calls_per_path,root_bypass_ns,root_enabled_ns,target_met")
-    if suite == MIN_SUITE:
+    if suite == REDUCTION_SUITE:
+        reductions("scalar", List[Int](), timed)
+        for n in [0, 1, 8, 129, 1024, 65536]:
+            reductions("vector" + String(n), [n], timed)
+        reductions("rows4x128", [4, 128], timed)
+        reductions("rows512x128", [512, 128], timed)
+        reductions("last_nan1024", [1024], timed, True)
+    elif suite == MIN_SUITE:
         run[MINIMUM]("min_scalar", source[False](List[Int]()), timed)
         for n in [1, 8, 1024, 65536]:
             run[MINIMUM]("min_vector" + String(n), source[False]([n]), timed)

@@ -1178,3 +1178,33 @@ beside these samples for both builds. All 896 blocks agreed on source
 and output sizes, source depth, stage count and structural digest within
 each case. The timer excludes the compile-time work of deriving the
 lookup keys.
+
+## Whole-array statistics and row integrals
+
+Run `build/shortcuts --reductions --check` and then
+`build/shortcuts --reductions` using the [driver and build instructions](#log-sigmoid-and-adjacent-differences).
+Each case compares the written phrase with and without its root
+shortcut. Child optimizations stay on in both paths. These
+[baseline samples](whole_reductions.csv) use the library at
+`a403eef8` on a shared Apple M4 with contraction off. All 348 pairs
+met the 1 ms target per path. Each ratio is the median of six paired
+times, bypassed divided by enabled.
+
+| Phrase and input | Repeated | Alternating |
+| --- | ---: | ---: |
+| Mean, 8 values | 5.93× | 4.92× |
+| Mean, 65,536 values | 0.86× | 0.89× |
+| Mean, 1,024 values ending in NaN | 0.78× | 0.78× |
+| Population variance, 65,536 values | 13.45× | 13.52× |
+| Population variance, 512 rows of 128 | 14.42× | 13.55× |
+| Trapezoid, 65,536 values | 0.98× | 1.00× |
+| Trapezoid, 512 rows of 128 | 31.71× | 31.27× |
+
+For 65,536 values the median repeated variance call fell from 1.62 ms
+to 123 µs. A mean of the same vector took 60 µs with the root
+bypassed and 71 µs with it enabled. The shortcut checks the input for
+nonfinite values before computing a mean. A NaN in the last position
+costs a full scan followed by the written phrase. Empty inputs also
+fall back. For a vector, the inner trapezoid phrase already has a
+shortcut. Recognizing the outer rank saves much more on a matrix,
+where the written phrase visits each row separately.
