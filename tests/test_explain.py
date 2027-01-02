@@ -336,12 +336,19 @@ class ExplainTest(unittest.TestCase):
     def test_body_shares_trapezoid_and_forwards_the_selected_axis(self):
         for axis in (None, "0", "_1", "_2"):
             suffix = f" axis {axis}" if axis is not None else ""
-            expected = (
-                "Reference definitions for one argument\n"
-                "  scipy.integrate.trapezoid is numpy.trapezoid\n"
-                + (f"  Each reduction uses axis {axis}.\n" if axis is not None else "")
-                + "  No input was evaluated.\n"
-            )
+            if axis is None:
+                body = self.body("numpy.trapezoid")
+                self.assertIn("  numpy.trapezoid is totalArea rank 1\n", body)
+                note = "  Empty arrays and nonfinite samples use native numpy.trapezoid.\n"
+                self.assertIn(note, body)
+                expected = body.replace(note, note + "  scipy.integrate.trapezoid is numpy.trapezoid\n")
+            else:
+                expected = (
+                    "Reference definitions for one argument\n"
+                    "  scipy.integrate.trapezoid is numpy.trapezoid\n"
+                    f"  Each reduction uses axis {axis}.\n"
+                    "  No input was evaluated.\n"
+                )
             for source in (f"scipy.integrate.trapezoid{suffix}",
                            f"scipy.integrate.trapezoid{suffix} samples"):
                 self.assertEqual(self.body(source), expected, source)
@@ -350,7 +357,7 @@ class ExplainTest(unittest.TestCase):
 
     def test_body_does_not_invert_a_recipe_or_change_valence(self):
         for phrase in ("take", "copy", "filter", "x # y", "x {. y", "x |. y",
-                       "ravel", "numpy.all axis 0", "numpy.count_nonzero axis 0", "numpy.trapezoid",
+                       "ravel", "numpy.all axis 0", "numpy.count_nonzero axis 0", "numpy.trapezoid axis 0",
                        "numpy.sqrt of numpy.var", "mean", "tally of head", "42"):
             self.assertEqual(self.body(phrase), "No reference body for this verb or outer call.\n", phrase)
 

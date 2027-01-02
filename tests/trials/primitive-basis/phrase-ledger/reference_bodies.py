@@ -168,6 +168,9 @@ def markdown(data):
         "With no axis, `numpy.diff` compares neighbors in the last dimension. "
         "Empty inputs, Int64 overflow and selected axes use native differences. "
         "The name wraps Int64 differences even though written `minus` checks overflow.", "",
+        "For `numpy.trapezoid`, [rowArea](../../sampled.mojj) sums the averages of adjacent "
+        "pairs within each last-axis row. The name retains native validation. Empty inputs, "
+        "nonfinite samples and selected or inherited axes use the native kernel.", "",
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",

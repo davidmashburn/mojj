@@ -96,6 +96,12 @@ class TrialRecipes(unittest.TestCase):
         self.assertEqual(statement.source, next(row["phrase"] for row in rows if row["word"] == word))
         return "\n".join(lines) + "\n"
 
+    def test_panel_helpers_expand_to_the_last_axis_body(self):
+        area = self.helper_lines("sampled.mojj", "rowArea", "numpy.trapezoid")
+        for phrase in ("numpy.trapezoid", "scipy.integrate.trapezoid"):
+            self.assertIn(area, explain("--body", phrase))
+            self.assertNotIn(area, explain("--body", phrase + " axis 0"))
+
     def test_minimum_helpers_expand_to_the_reference_body(self):
         minimum = self.helper_lines("signed-minimum.mojj", "leastSigned", "numpy.min")
         for phrase in ("numpy.min", "numpy.max", "numpy.ptp", "x numpy.minimum y"):

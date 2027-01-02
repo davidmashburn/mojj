@@ -83,7 +83,8 @@ struct _Body(ImplicitlyCopyable):
         # These phrases require the default axis behavior of the name.
         return (self.word == _FLIP_ALL.word or self.word == _ALL.word
                 or self.word == _COUNT_NONZERO.word or self.word == _NANMIN.word
-                or self.word == _DIFF.word or self.word == _MIN.word)
+                or self.word == _DIFF.word or self.word == _MIN.word
+                or self.word == _TRAPEZOID.word)
 
     def paired_bits(self) -> Bool:
         return (self.call == Kind.DYAD and self.ordinary
@@ -122,6 +123,8 @@ comptime _LOG_EXPIT = _Body(
     + "(numpy.log1p of numpy.exp of numpy.negative of numpy.absolute)",
 )
 
+comptime _PANELS = "halve of (behead plus curtail)"
+comptime _TRAPEZOID = _Body("numpy.trapezoid", "(numpy.sum of (" + _PANELS + ")) rank 1")
 comptime _NUMERIC_DIFF = "(behead minus curtail) rank 1"
 comptime _DIFF = _Body(
     "numpy.diff", _NUMERIC_DIFF, integral_phrase=StringSlice(_NUMERIC_DIFF),
@@ -195,8 +198,8 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.MONAD, "numpy.all", "numpy.logical_not of numpy.any of numpy.logical_not"),
     _Recipe(Kind.MONAD, "numpy.count_nonzero", "numpy.sum of numpy.logical_not of numpy.logical_not"),
     _Recipe(Kind.MONAD, "numpy.max", "numpy.negative of numpy.min of numpy.negative", definition=True),
-    _Recipe(Kind.MONAD, "numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)"),
-    _Recipe(Kind.MONAD, "scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)"),
+    _Recipe(Kind.MONAD, _TRAPEZOID.word, "numpy.sum of " + _PANELS),
+    _Recipe(Kind.MONAD, "scipy.integrate.cumulative_trapezoid", "numpy.cumsum of " + _PANELS),
     _Recipe(Kind.DYAD, "numpy.searchsorted", "(plus insert) of (plus bind 0) of (less insert)"),
     _Recipe(Kind.DYAD, "numpy.maximum",
             "numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))", definition=True),
@@ -330,7 +333,8 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_Body("scipy.special.cbrt", "numpy.cbrt"))
     result.append(_Body("scipy.special.log1p", "numpy.log1p"))
     result.append(_Body("scipy.special.i0", "numpy.i0"))
-    result.append(_Body("scipy.integrate.trapezoid", "numpy.trapezoid"))
+    result.append(_TRAPEZOID)
+    result.append(_Body("scipy.integrate.trapezoid", _TRAPEZOID.word))
     result.append(_DIFF)
     return result^
 
@@ -680,7 +684,7 @@ def _definition_index(
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
         Kind.NUMPY_STD, Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
-        Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE, Kind.NUMPY_DIFF,
+        Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE, Kind.NUMPY_DIFF,
     ):
         name = ast.name_at(node.position)
     comptime for i in range(len(_BODIES)):

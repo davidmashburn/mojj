@@ -6,7 +6,7 @@ from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
 from mojj._recipes import (
-    _BODIES, _BROADCAST_LEFT, _DROP_DIRECTION, _DROP_WIDTHS, _PAIR_MIN, _RECIPES,
+    _BODIES, _BROADCAST_LEFT, _DROP_DIRECTION, _DROP_WIDTHS, _PAIR_MIN, _PANELS, _RECIPES,
     _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction,
 )
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
@@ -284,6 +284,11 @@ def explain_body(syntax: Syntax):
                 print("  pairMin is " + String(_PAIR_MIN))
                 print(prefix + "broadcastLeft pairMin (broadcastLeft reflex)")
                 print("  A signaling NaN on the right selects native minimum to preserve exception flags.")
+            elif entry.word == "numpy.trapezoid":
+                print("  panels is " + String(_PANELS))
+                print("  totalArea is numpy.sum of panels")
+                print(prefix + "totalArea rank 1")
+                print("  Empty arrays and nonfinite samples use native numpy.trapezoid.")
             elif entry.word == "numpy.diff":
                 print(prefix + String(entry.phrase) + " for Float64 and Int64")
                 print(prefix + String(entry.boolean_phrase.value()) + " for Bool")

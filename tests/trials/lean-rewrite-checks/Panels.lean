@@ -1,7 +1,7 @@
-import Init
+import Difference
 
 /-!
-Unit-spaced trapezoids on one Float64 vector. The carrier may be raw bits.
+Unit-spaced trapezoids on Float64 vectors and last-axis rows. The carrier may be raw bits.
 All operations include their own rounding. Only adjacent input samples have
 to be finite. A panel or a running sum may overflow or become NaN.
 -/
@@ -96,6 +96,57 @@ theorem prefix_eq (laws : Laws ops) (left : F) (rest : List F)
   intro r l hr hl
   rw [prefixPanel, laws.unit r l hr hl]
 
+section Rows
+
+variable {G : Type} (arith : Ops G)
+
+/-- The kernel presents one panel stream per contiguous row to its consumer. -/
+def rowTotals (consume : List G → G) (rows width : Nat) (read : Nat → G) : List G :=
+  (List.range rows).map fun row =>
+    consume ((List.range (width - 1)).map fun col =>
+      totalPanel arith (read (width * row + col + 1)) (read (width * row + col)))
+
+/-- Rank one extracts each row before applying the written area phrase. -/
+def rankedTotals (consume : List G → G) (rows width : Nat) (read : Nat → G) : List G :=
+  (List.range rows).map fun row =>
+    consume (written arith (Difference.lane width row read))
+
+theorem row_bounds {rows width row col : Nat} (hr : row < rows) (hc : col < width - 1) :
+    width * row + col + 1 < width * (row + 1) ∧ width * (row + 1) ≤ rows * width := by
+  constructor
+  · rw [Nat.mul_succ]
+    omega
+  · rw [Nat.mul_comm rows]
+    exact Nat.mul_le_mul_left width hr
+
+-- The same consumer sees exactly the same panel sequence, including
+-- overflowed panels, without bringing a sample from the next row into play.
+theorem row_totals_eq (laws : Laws arith) (consume : List G → G)
+    (rows width : Nat) (read : Nat → G)
+    (valid : ∀ i, i < rows * width → arith.finite (read i)) :
+    rowTotals arith consume rows width read = rankedTotals arith consume rows width read := by
+  unfold rowTotals rankedTotals
+  apply List.map_congr_left
+  intro row hr
+  apply congrArg consume
+  change _ = (Difference.adjacent arith.add (Difference.lane width row read)).map arith.halve
+  rw [Difference.lane_adjacent, List.map_map]
+  apply List.map_congr_left
+  intro col hc
+  have bounds := row_bounds (List.mem_range.mp hr) (List.mem_range.mp hc)
+  have right := valid _ (Nat.lt_of_lt_of_le bounds.1 bounds.2)
+  have left := valid (width * row + col) (by omega)
+  simp only [Function.comp_apply, totalPanel, laws.unit _ _ right left, laws.half _ _ right left]
+
+theorem frame_length (consume : List G → G) (rows width : Nat) (read : Nat → G) :
+    (rankedTotals arith consume rows width read).length = rows := by
+  simp [rankedTotals]
+
+end Rows
+
+#print axioms row_bounds
+#print axioms row_totals_eq
+#print axioms frame_length
 #print axioms total_eq
 #print axioms prefix_eq
 

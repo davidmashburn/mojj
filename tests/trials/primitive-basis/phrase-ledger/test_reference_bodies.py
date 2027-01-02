@@ -33,7 +33,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.absolute", "numpy.ceil", "numpy.trunc",
             "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr", "numpy.diff",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
-            "scipy.integrate.trapezoid",
+            "numpy.trapezoid", "scipy.integrate.trapezoid",
             "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.minimum", "numpy.maximum", "numpy.take",
             "drop", "behead", "curtail", "head", "tail", "tally", "laminate", "stitch", "reverse",
         })
@@ -67,9 +67,12 @@ class ReferenceBodies(unittest.TestCase):
         self.assertEqual({word for word, row in self.by_word.items() if row["forwards_axis"]},
                          {"numpy.any", "numpy.std", "numpy.ptp", "numpy.max", "numpy.nanmax",
                           "scipy.integrate.trapezoid"})
-        self.assertEqual(self.by_word["scipy.integrate.trapezoid"]["terminal_leaves"],
-                         ["NUMPY_TRAPEZOID/M"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 75)
+        area = self.monads["numpy.trapezoid"]
+        self.assertEqual(self.monads["scipy.integrate.trapezoid"]["terminal_leaves"],
+                         area["terminal_leaves"])
+        self.assertIn("NUMPY_SUM/M", area["terminal_leaves"])
+        self.assertNotIn("NUMPY_TRAPEZOID/M", area["terminal_leaves"])
+        self.assertEqual(self.data["counts"]["reference_bodies"], 76)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 36)
 
     def test_reading_order_covers_each_valence_after_its_dependencies(self):
@@ -353,6 +356,7 @@ class ReferenceBodies(unittest.TestCase):
             "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
             "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M", "NUMPY_DIFF/M",
+            "NUMPY_TRAPEZOID/M", "SCIPY_INTEGRATE_TRAPEZOID/M",
         })
         self.assertTrue({"numpy_signbit/M", "numpy_angle/M", "MINUS/M",
                          "numpy_negative/M", "REVERSE_ROTATE/M"} <= reverse["numpy_copysign/D"])

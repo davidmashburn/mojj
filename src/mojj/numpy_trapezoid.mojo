@@ -33,6 +33,11 @@ struct _Trapezoid[S: _Float64Source & ImplicitlyCopyable & Deinitable](_Reductio
         return total
 
 
+def _validate_trapezoid_input(y: Noun) raises:
+    _validate_float64(y)
+    _ = _numpy_shape_size["numpy_trapezoid"](y.dims(), size_of[Float64]())
+
+
 def numpy_trapezoid(y: Noun, axis: Int = -1) raises -> Noun:
     """Integrate with unit spacing along the selected axis."""
     return numpy_trapezoid(y, axis, dx=1.0)
@@ -44,8 +49,7 @@ def numpy_trapezoid(y: Noun, axis: Int = -1, *, dx: Float64) raises -> Noun:
     Each panel rounds dx * (right + left) / 2 before summation. The result
     owns its storage. Defaults select the last axis and unit spacing.
     """
-    _validate_float64(y)
-    _ = _numpy_shape_size["numpy_trapezoid"](y.dims(), size_of[Float64]())
+    _validate_trapezoid_input(y)
     return _reduce(_Trapezoid(_UniformSpacing(dx)), y, axis, False)
 
 
@@ -57,8 +61,7 @@ def numpy_trapezoid(y: Noun, axis: Int = -1, *, x: Noun) raises -> Noun:
     (x[i+1] - x[i]) * (y[i+1] + y[i]) / 2 before summation. No broadcasting of
     other x shapes is supported. x and dx are separate, exclusive overloads.
     """
-    _validate_float64(y)
-    _ = _numpy_shape_size["numpy_trapezoid"](y.dims(), size_of[Float64]())
+    _validate_trapezoid_input(y)
     var selected = _axis(y.rank, axis)
     _validate_float64(x)
     _ = _numpy_shape_size["numpy_trapezoid x"](x.dims(), size_of[Float64]())

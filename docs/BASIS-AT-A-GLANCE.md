@@ -40,7 +40,7 @@ Gathering position zero then returns that row. The appended one in
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 75 definitions, 60 for one argument and 15 for two. Expand each
+contains 76 definitions, 61 for one argument and 15 for two. Expand each
 name until no further definition applies and count each distinct dependency
 once for calls without a selected axis. That leaves **24 operations, 3 modifier forms and 9 typed literals**.
 The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
@@ -49,14 +49,14 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 75.
+evaluation. Those two spellings add nothing to the 76.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less`, `min` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
-| NumPy reductions and integration | `var`, `trapezoid` |
+| NumPy reductions | `var`, `sum` |
 
 The three modifier forms are reduction (`insert`) and applying a word
 at a chosen cell rank (`rank` with one or two arguments). The literals
@@ -69,6 +69,19 @@ binding, argument reuse or exchange, and trains such as `sum divide tally`.
 A fixed argument can itself be a calculation. For example,
 `halve` is `divide bind (1 plus 1)`. Both ones and the addition
 are already available, so we need no extra constant for one half.
+
+Trapezoidal integration builds on that average. At unit spacing, each
+interval contributes the average of its two samples. Apply the same
+[three steps](../tests/trials/primitive-basis/sampled.md) to each row.
+
+```mojj
+panels is halve of (behead plus curtail)
+totalArea is numpy.sum of panels
+rowArea is totalArea rank 1
+```
+
+The choice of `numpy.sum` fixes how panel areas are grouped. A different
+grouping can change the answer when large terms cancel.
 
 `drop` uses `take` from the opposite end. Drop two items
 from the front of a five-item list and the last three remain. Drop two

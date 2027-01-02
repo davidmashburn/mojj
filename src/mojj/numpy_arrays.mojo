@@ -147,6 +147,17 @@ def _has_nan[signaling_only: Bool = False](y: Noun) -> Bool:
     return False
 
 
+def _all_finite(y: Noun) -> Bool:
+    """Inspect validated Float64 storage without evaluating a signaling NaN."""
+    comptime exponent = UInt64(0x7ff0000000000000)
+    if y.is_scalar():
+        return (bitcast[DType.uint64](y.float_value) & exponent) != exponent
+    for value in y.float_values:
+        if (bitcast[DType.uint64](value) & exponent) == exponent:
+            return False
+    return True
+
+
 def _has_signaling_nan(y: Noun) -> Bool:
     return _has_nan[True](y)
 

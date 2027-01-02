@@ -1,6 +1,6 @@
 """Compile literal J phrases into the same typed verbs used by Mojo callers."""
 from std.collections import List
-from std.math import isfinite, isnan
+from std.math import isnan
 from std.sys import size_of
 from ._adjacent_sum import _adjacent_sum, _adjacent_terms
 from ._optimizer import (
@@ -12,7 +12,8 @@ from ._mapped_numpy_truth import (
     _can_count_mask_axis, _composed_truth_kind, _mapped_numpy_truth, _supports_truth_axis,
 )
 from .numpy_predicates import _validate_predicate_input
-from .numpy_arrays import _has_nan, _has_signaling_nan, _validate_diff_input
+from .numpy_trapezoid import _validate_trapezoid_input
+from .numpy_arrays import _all_finite, _has_nan, _has_signaling_nan, _validate_diff_input
 from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
 from ._recipes import _BODIES, _LOG_EXPIT, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
@@ -132,10 +133,7 @@ def _panel_input(y: Noun, cumulative: Bool) -> Bool:
     if len(y._dimensions) or len(y.int_values) or len(y.bool_values):
         return False
     # Preserve operand-dependent NaN bits and invalid infinity operations.
-    for value in y.float_values:
-        if not isfinite(value):
-            return False
-    return True
+    return _all_finite(y)
 
 
 struct _Value[source: StringSlice[ImmStaticOrigin], node: Int, session: Bool = False, optimize: Bool = True](NounProvider):
@@ -451,6 +449,12 @@ struct _Verb[
                     # Subtracting a NaN can select a different payload or sign.
                     if _has_nan(y):
                         return Self._generic_monad(y)
+            elif n.kind == Kind.NUMPY_TRAPEZOID:
+                _validate_trapezoid_input(y)
+                # Scalars lack an integration axis. Empty frames may have an
+                # enormous cell prototype. Preserve native nonfinite handling.
+                if y.is_scalar() or y.length() == 0 or not _all_finite(y):
+                    return Self._generic_monad(y)
             elif n.kind == Kind.NUMPY_DIFF:
                 _validate_diff_input(y)
                 # Rank can materialize a huge prototype even with no rows.

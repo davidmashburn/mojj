@@ -760,8 +760,9 @@ pixi run mojo run --fp-mode contract=off -I src tests/numpy/ptp/replay.mojo
 
 ## Neighboring samples
 
-Run `lean Panels.lean` from this directory. [Panels.lean](Panels.lean)
-models the [two area phrases](../primitive-basis/sampled.md) on one
+[Panels.lean](Panels.lean) imports [Difference](Difference.lean). Run
+`python3 check_models.py` to build the import first. The panel model
+starts with the [two area phrases](../primitive-basis/sampled.md) on one
 finite Float64 vector. It proves that pairing each sample with its
 predecessor gives the same panel sequence as zipping behead and curtail,
 then adding and halving. The total can pass that sequence to any shared
@@ -770,6 +771,12 @@ empty result. The running integral instead fuses each panel with the
 next left-to-right addition. Its first result keeps the panel's own
 sign of zero. This proof requires a nonempty input for the running
 integral because the kernel rejects an empty one.
+
+For the last-axis total, `row_totals_eq` compares the native reader's
+two flat indices with the pairs from `rank 1` on extracted rows.
+`row_bounds` keeps both samples inside their own row. `frame_length`
+counts one result per row, even for an empty lane. The name retains the
+native path on empty arrays, where rank could allocate a wide prototype.
 
 Two arithmetic assumptions apply only to the sum of adjacent finite
 inputs, which may itself overflow. Multiplication by one preserves the

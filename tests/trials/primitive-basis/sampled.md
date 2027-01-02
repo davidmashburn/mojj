@@ -53,6 +53,26 @@ addition starts with the first panel and has no positive-zero seed.
 `_0.0 _0.0` therefore has cumulative area `_0.0`, although its total
 area is `0.0`.
 
+## Integrate each row
+
+```mojj
+rowArea is totalArea rank 1
+```
+
+With no selected axis, `numpy.trapezoid` uses this definition and
+`scipy.integrate.trapezoid` calls it. Rank one keeps each row separate.
+The rows `0.0 1.0 4.0` and `9.0 16.0 25.0` give `3.0 33.0`. Without
+rank, the first sample of the second row would pair with the first
+sample of the first row.
+
+The named word validates Float64 storage and NumPy layout first. Scalars
+lack an integration axis. With an explicit or inherited axis, nonfinite
+samples or an empty array, it uses the native kernel. In particular, a
+shape of `0 3` gives an empty result, whereas `2 0` gives two positive
+zeros. Even a very wide empty frame needs no row prototype.
+[Status checks](predicate-status/panels.mojo) compare result bits and
+floating-point flags with flags initially clear and preset.
+
 ## Coordinate lists and initial values
 
 [The typed trial](sampled-list.mojo) wraps each list as a Float64 vector.
@@ -100,8 +120,8 @@ forward differences would stay finite and change the result.
 The phrases cover the default monads on the table's finite-vector
 domains. They do not establish coordinates, other spacing, explicit
 axes, a prepended cumulative initial value, or second-order edges.
-NaN payloads, signaling NaNs, malformed storage, exception text, and
-equal resource limits are unverified. These constructions materialize
+The vector trials alone leave NaN payloads, signaling NaNs, malformed
+storage, exception text and resource limits unverified. The phrases materialize
 intermediate vectors.
 
 ## Rerun the comparisons
