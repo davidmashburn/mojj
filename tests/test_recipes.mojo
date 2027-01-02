@@ -37,6 +37,7 @@ comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
 comptime INSERTION = "(plus insert) of (plus bind 0) of (less insert)"
 comptime AREA = "numpy.sum of halve of (behead plus curtail)"
+comptime ROW_AREA = "(numpy.sum of (halve of (behead plus curtail))) rank 1"
 comptime PREFIX_AREA = "numpy.cumsum of halve of (behead plus curtail)"
 comptime SIGMOID = "numpy.reciprocal of increment of numpy.exp of numpy.negative"
 comptime CHECKED_DIFF = "(behead minus curtail) rank 1"
@@ -549,7 +550,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 53
+    comptime assert len(_RECIPES) == 54
     # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
@@ -571,6 +572,7 @@ def check_lookup():
     check_entry["numpy.sum of numpy.logical_not of numpy.logical_not", 7]()
     check_entry["numpy.negative of numpy.min of numpy.negative", 8]()
     check_entry[AREA, 9]()
+    check_entry[ROW_AREA, 53]()
     check_entry[PREFIX_AREA, 10]()
     check_entry[FLIP_ALL, 15]()
     check_entry[INTEGER_SUM, 16]()
@@ -637,6 +639,10 @@ def check_lookup():
         "((numpy.all of numpy.isnan) gather ((numpy.min of ((numpy.isnan gather (append bind _)) rank 0)) append (numpy.min axis 0))) of ravel",
         "times reflex", "numpy.add reflex", "numpy.multiply insert", "numpy.multiply reflex reflex",
         "numpy.sum axis 0 of halve of (behead plus curtail)",
+        "(numpy.sum axis 0 of (halve of (behead plus curtail))) rank 1",
+        "(numpy.sum of (halve of (behead plus curtail))) rank 2",
+        "(numpy.sum of (halve of (curtail plus behead))) rank 1",
+        "(numpy.cumsum of (halve of (behead plus curtail))) rank 1",
         "numpy.cumsum axis _1 of halve of (behead plus curtail)",
         "sum of halve of (behead plus curtail)",
         "numpy.sum of halve of (curtail plus behead)",
@@ -889,6 +895,7 @@ def check_panels(nonfinite: jj.Noun) raises:
         assert_equal(_panel_input(samples, False), True)
         assert_equal(_panel_input(samples, True), n > 0)
         compare[AREA](samples)
+        compare[ROW_AREA](samples)
         compare[PREFIX_AREA](samples)
     var cancellation = jj.Noun(List[Float64]([2e16, 0., 2., 0., 2., 0., 2., 0., -2e16]))
     assert_equal(jj.Expr[AREA].monad(cancellation).as_float(), 4.)
@@ -906,12 +913,24 @@ def check_panels(nonfinite: jj.Noun) raises:
         assert_equal(_panel_input(y, False), False)
         compare[AREA](y)
         compare[PREFIX_AREA](y)
+    for y in [
+        nonfinite.copy(), jj.Noun(List[Int]([1, 2, 3])),
+        jj.Noun(List[Float64]()).with_shape([2, 0]),
+        jj.Noun(List[Float64]()).with_shape([0, 3]),
+        jj.Noun(List[Float64]([1., 2., 4., 8., 16., 32.])).with_shape([1, 2, 3]),
+        jj.Noun(List[Float64]([1.])).with_shape(List[Int](length=65, fill=1)),
+    ]:
+        compare[ROW_AREA](y)
+    var matrix = jj.Noun(List[Float64]([0., 1., 4., 9., 16., 25.])).with_shape([2, 3])
+    assert_equal(jj.Expr[ROW_AREA].monad(matrix).float_values, List[Float64]([3., 33.]))
+    assert_equal(jj.Expr[AREA].monad(matrix).as_float(), 27.5)
     var malformed = jj.Noun(List[Float64]([1., 2.]))
     malformed.int_values.append(0)
     var extra_shape = jj.Noun(List[Float64]([2., 3.]))
     extra_shape._dimensions.append(2)
     for y in [malformed^, extra_shape^, jj.Noun(1.), jj.Noun(List[Bool]([False, True]))]:
         assert_equal(_panel_input(y, False), False)
+        check_panel_fallback[ROW_AREA](y)
         check_panel_fallback[AREA](y)
         check_panel_fallback[PREFIX_AREA](y)
 

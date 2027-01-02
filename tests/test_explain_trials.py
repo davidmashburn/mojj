@@ -52,6 +52,7 @@ EXAMPLES = (
     ("scan-reductions", "booleanDiff source", "numpy.diff"),
     ("scan-reductions", "numericDiff source", "numpy.diff"),
     ("sampled", "totalArea source", "numpy.trapezoid"),
+    ("sampled", "rowArea source", "numpy.trapezoid"),
     ("sampled", "cumulativeArea source", "scipy.integrate.cumulative_trapezoid"),
     ("insertion", "orderedInts integerInsertion source", "numpy.searchsorted"),
     ("pair-min", "source minimumByPairs 0.0", "numpy.minimum"),

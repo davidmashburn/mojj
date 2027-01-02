@@ -248,6 +248,7 @@ comptime _RECIPES = List[_Recipe]([
     _MIN.recipe(),
     _NEG_INF.recipe(),
     _EQUAL.recipe(),
+    _TRAPEZOID.recipe(),
 ])
 
 
@@ -535,8 +536,10 @@ struct _RecipeKey[index: Int]:
 
 
 def _admits_stage(entry: _Recipe, pattern: Syntax, ast: Syntax, first: Int) -> Bool:
-    # Panels always use adjacent items, independent of the reduction axis.
-    return pattern.error == "" and (not ast.nodes[first].a or not entry.uses_panels())
+    # An exposed panel reduction must have no axis. A rank node's first
+    # child is its verb, whose nested reductions are checked structurally.
+    var node = ast.nodes[first]
+    return pattern.error == "" and not (node.kind.accepts_axis() and node.a and entry.uses_panels())
 
 
 struct _Pattern:

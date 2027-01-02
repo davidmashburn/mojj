@@ -646,8 +646,19 @@ struct _Verb[
                     return Self._generic_monad(y)
             elif entry.uses_panels():
                 comptime target = entry.target_kind()
-                if _panel_input(y, target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID):
-                    return NumpyVerb[target].monad(y)
+                comptime if Self.current.kind == Kind.RANK:
+                    comptime assert target == Kind.NUMPY_TRAPEZOID
+                    # Rank isolates each row. An unranked fork pairs leading
+                    # items instead, so its vector guard must stay separate.
+                    if y.is_float64() and y.rank > 0 and y.length() > 0 and _all_finite(y):
+                        try:
+                            return NumpyVerb[target].monad(y)
+                        except:
+                            # Preserve the phrase's own layout rules and errors.
+                            pass
+                else:
+                    if _panel_input(y, target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID):
+                        return NumpyVerb[target].monad(y)
                 return Self._generic_monad(y)
             elif entry.target_kind() == Kind.NUMPY_STD:
                 comptime assert Self.B.current.kind == Kind.NUMPY_VAR

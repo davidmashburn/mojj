@@ -401,7 +401,10 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 comptime if entry.word == "numpy.minimum":
                     print("  A signaling NaN on the right keeps the written pair reduction.")
             elif target == Kind.NUMPY_TRAPEZOID:
-                print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
+                comptime if entry.whole_input_only:
+                    print("  Sum panels within each last-axis row of a nonempty finite Float64 array.")
+                else:
+                    print("  One finite Float64 vector. Add panel areas with a pairwise sum.")
             elif target == Kind.SCIPY_INTEGRATE_CUMULATIVE_TRAPEZOID:
                 print("  One nonempty finite Float64 vector. Accumulate panel areas from left to right.")
             elif target == Kind.NUMPY_MIN:

@@ -430,8 +430,6 @@ class ExplainTest(unittest.TestCase):
              "Reverse leading items using one signed iota index per atom."),
             ("numpy.flip", "shape reshape (reverse of ravel)",
              "Reverse all axes by reversing the flattened atoms and restoring the shape."),
-            ("numpy.trapezoid", "numpy.sum of halve of (behead plus curtail)",
-             "One finite Float64 vector. Add panel areas with a pairwise sum."),
             ("scipy.integrate.cumulative_trapezoid", "numpy.cumsum of halve of (behead plus curtail)",
              "One nonempty finite Float64 vector. Accumulate panel areas from left to right."),
             ("numpy.min", "((min insert) numpy.copysign ((min insert) of (1.0 bind numpy.copysign))) of ravel",
@@ -468,6 +466,22 @@ class ExplainTest(unittest.TestCase):
                     text=True, capture_output=True, check=True, timeout=60,
                 )
                 self.assertEqual(result.stdout, expected)
+
+    def test_trapezoid_distinguishes_vectors_and_rows(self):
+        expected = ""
+        for phrase, domain in [
+            ("numpy.sum of halve of (behead plus curtail)",
+             "One finite Float64 vector. Add panel areas with a pairwise sum."),
+            ("(numpy.sum of (halve of (behead plus curtail))) rank 1",
+             "Sum panels within each last-axis row of a nonempty finite Float64 array."),
+        ]:
+            message = f"numpy.trapezoid can evaluate\n  {phrase}\n  {domain}\n  No input was evaluated.\n"
+            expected += message
+            self.assertEqual(self.recipes(phrase), message)
+            self.assertEqual(self.recipes(f"({phrase}) samples"), message)
+        result = subprocess.run([CLI, "explain", "--recipe", "numpy.trapezoid"],
+                                text=True, capture_output=True, check=True, timeout=60)
+        self.assertEqual(result.stdout, expected)
 
     def test_signed_minimum_requires_the_whole_array(self):
         for axis in ("0", "_1"):

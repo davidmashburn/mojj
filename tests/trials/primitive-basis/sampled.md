@@ -65,6 +65,12 @@ The rows `0.0 1.0 4.0` and `9.0 16.0 25.0` give `3.0 33.0`. Without
 rank, the first sample of the second row would pair with the first
 sample of the first row.
 
+When the compiler recognizes `rowArea`, it can call the native total on
+a nonempty finite Float64 array. The shorter `totalArea` qualifies on
+vectors only. On the matrix above its three panels span the two rows
+and reduce to the single value `27.5`. An explicit axis on the inner
+sum changes the phrase and prevents that substitution.
+
 The named word validates Float64 storage and NumPy layout first. Scalars
 lack an integration axis. With an explicit or inherited axis, nonfinite
 samples or an empty array, it uses the native kernel. In particular, a
