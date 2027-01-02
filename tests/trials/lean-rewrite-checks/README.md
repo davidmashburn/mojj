@@ -785,6 +785,31 @@ The model leaves these machine operations, the concrete pairwise tree,
 array validation and compiler dispatch to the
 [native checks](../../test_recipes.mojo).
 
+## Whole-array mean and population variance
+
+[PairwiseSum.lean](PairwiseSum.lean) models the [contiguous reduction](../../../src/mojj/_pairwise_sum.mojo)
+as an explicit tree. Short runs start at negative zero. Runs of 8 through
+128 atoms accumulate in eight lanes, combine adjacent pairs, then add
+any tail. Longer runs split near the middle at a multiple of eight.
+The whole sum adds positive zero at the root. Every read is in bounds.
+Mapping a function over the input first gives exactly the same tree
+as applying it at each read, even with unrelated out-of-bounds defaults.
+
+[CenteredStatistics.lean](CenteredStatistics.lean) applies that result to
+the [centered variance phrase](../primitive-basis/centered.md). For a
+nonempty contiguous array, the mean divides the sum by the full atom
+count. At zero degrees of freedom the native variance divisor is that
+same count when it fits in a signed machine integer. If square agrees
+with the separately rounded product of a deviation with itself, averaging
+those squares agrees with the native second pass. The proof works with
+nonassociative addition and keeps both signs of zero distinct.
+
+These models assume the same input order and arithmetic operations.
+They leave machine rounding, exception flags, validation and compiler
+dispatch to executable tests. Scalar mean has a separate division-by-one
+condition. The scalar variance fast path, empty inputs, axis selection
+and other degrees of freedom are outside the variance theorem.
+
 ## Ordering binary64 encodings
 
 [FloatOrder.lean](FloatOrder.lean) connects the
