@@ -126,6 +126,13 @@ It assumes aligned broadcast indices, ordered append and the modeled numeric
 minimum. Exception flags are outside the model. A reduction can stop at a left
 NaN before a right signaling NaN raises invalid.
 
+[StrictMaximum.lean](StrictMaximum.lean) proves that reversing the order
+before and after ordinary minimum gives ordinary maximum. Subtracting
+from −1 keeps every intermediate in Int64 range. Flipping the Float64
+sign bit preserves the right operand on ties and unordered comparisons,
+including the full bits of a signaling NaN. The model starts after type
+promotion and excludes exception flags and array agreement.
+
 [SignedMinimum.lean](SignedMinimum.lean) proves that [two right folds](../primitive-basis/signed-minimum.mojj)
 give the bit pattern of the native minimum model for every nonempty list
 of binary64 values without NaNs. One fold selects the least value, the
