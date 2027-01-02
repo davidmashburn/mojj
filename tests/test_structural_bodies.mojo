@@ -8,10 +8,12 @@ behavior and record where direct body execution needs a guard.
 from std.collections import List
 from std.math import inf
 from std.memory import bitcast
+from std.sys import size_of
 from std.testing import assert_equal, assert_true
 
 import mojj as jj
 from mojj._numpy_verbs import NumpyVerb
+from mojj._optimizer import _Syntax
 from mojj._recipes import _IOTA
 from mojj._syntax import Kind
 from mojj._verb_base import Verb
@@ -312,7 +314,13 @@ comptime FOLD_AXES = "((((iota of left) (plus table) times) insert) of ((append 
 def check_iota() raises:
     comptime V = _Verb["iota", jj.Expr["iota"].ast.root, False, False]
     comptime assert has_body["iota"]() and has_body["i."]()
+    comptime Fast = _Verb[_IOTA.phrase, _Syntax[_IOTA.phrase].ast.root]
+    comptime assert Fast.recipe >= 0
     assert_true(_fits_iota_fold([256, -16]))
+    assert_true(_fits_iota_fold[False]([257, -17]))
+    for extent in [Int.MIN, Int.MAX, 0]:
+        assert_true(not _fits_iota_fold[False]([extent]))
+    assert_true(not _fits_iota_fold[False]([2, Int.MAX // size_of[jj.Noun]()]))
     for extent in [257, -257, 0, Int.MIN]:
         assert_true(not _fits_iota_fold([extent]))
     assert_true(not _fits_iota_fold([256, 17]))
@@ -331,6 +339,7 @@ def check_iota() raises:
             var native = Iota.monad(y)
             same_storage(jj.Expr["iota", optimize=False].monad(y), native)
             same_storage(V._evaluate_body[_IOTA.phrase](y), native)
+            same_storage(Fast.monad(y), native)
         cases *= 7
     for y in [
         jj.Noun(True), jj.Noun(False), jj.Noun(-4), jj.Noun(256), jj.Noun(-257),

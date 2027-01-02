@@ -33,6 +33,12 @@ comptime INTEGER_CUMPROD = "(((numpy.multiply insert) of (append bind 1) of ((pl
 comptime RADIANS = "times bind 0.017453292519943295"
 comptime DEGREES = "times bind 57.29577951308232"
 comptime RAVEL_ITEM = "ravel of laminate"
+comptime SIGNED_GRID = (
+    "(numpy.absolute of ravel) reshape (((ravel of ((((numpy.absolute of behead of "
+    + "((right append (increment of tail of right)) insert) of (((reshape bind 0) of numpy.absolute)"
+    + " append (min bind _1))) of left) times (tally of right)) (plus table) right)) insert)"
+    + " of (append bind 0) of ravel)"
+)
 comptime FOLD_AXES = "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel"
 comptime FLIP_ALL = "shape reshape (reverse of ravel)"
 comptime FLAT_TAKE = "right gather (ravel of left)"
@@ -555,7 +561,7 @@ def check_mask_expansions() raises:
 
 
 def check_lookup():
-    comptime assert len(_RECIPES) == 59
+    comptime assert len(_RECIPES) == 60
     # Each registered phrase must yield a usable key and fit the search bound.
     comptime for i in range(len(_RECIPES)):
         comptime entry = _RECIPES[i]
@@ -583,6 +589,7 @@ def check_lookup():
     check_entry[PREFIX_AREA, 10]()
     check_entry[FLIP_ALL, 15]()
     check_entry[FOLD_AXES, 58]()
+    check_entry[SIGNED_GRID, 59]()
     check_entry[INTEGER_SUM, 16]()
     check_entry[INTEGER_PRODUCT, 17]()
     check_entry[INTEGER_CUMSUM, 18]()
@@ -1315,6 +1322,33 @@ def check_ravel_item(data: jj.Noun) raises:
         compare_error[RAVEL_ITEM, False](rows, rows)
 
 
+def check_signed_grid() raises:
+    for other in [
+        String(SIGNED_GRID).replace("tail", "head"),
+        String(SIGNED_GRID).replace("min bind _1", "min bind 0"),
+        String(SIGNED_GRID).replace("plus table", "times table"),
+        String(SIGNED_GRID).replace("behead", "curtail"),
+    ]:
+        var ast = parse(other)
+        assert_equal(ast.error, "")
+        assert_equal(_recipe_index(ast, ast.root), -1)
+    var grid = parse(String(SIGNED_GRID))
+    assert_equal(_recipe_index(grid, grid.root, Kind.DYAD), -1)
+    var env = Session()
+    env.assign("data", jj.Noun(List[Int]([2, -3, 4])))
+    compare_session["(" + SIGNED_GRID + ") data"](env)
+    for y in [
+        jj.Noun(257), jj.Noun(List[Int]([64, -65])), jj.Noun(List[Int]([0, 2, -3])),
+        jj.Noun(List[Int]([2, 1, -1, 2])).with_shape([2, 2]),
+        jj.Noun(True), jj.Noun(List[Bool]()), jj.Noun(List[Float64]([-2., 3.])),
+        jj.Noun(1.5), jj.Noun(Int.MIN),
+    ]:
+        check_monad_fallback[SIGNED_GRID](y)
+    var malformed = jj.Noun(List[Int]([2, 3]))
+    malformed.bool_values.append(False)
+    check_monad_fallback[SIGNED_GRID](malformed)
+
+
 def check_axis_fold(data: jj.Noun) raises:
     for other in [
         "((((iota of left) (times table) plus) insert) of ((append bind 0) of reverse of shape)) gather ravel",
@@ -1635,6 +1669,7 @@ def main() raises:
         check_integer_recipes()
         check_softplus(data)
         check_flip_all(data)
+        check_signed_grid()
         check_axis_fold(data)
         check_ravel_item(data)
         check_angles(data)

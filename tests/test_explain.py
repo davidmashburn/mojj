@@ -467,6 +467,11 @@ class ExplainTest(unittest.TestCase):
              "Flatten a nonscalar array directly. A leading axis of length one keeps every atom in order."),
             ("reverse", "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)",
              "Reverse leading items using one signed iota index per atom."),
+            ("iota", "(numpy.absolute of ravel) reshape (((ravel of ((((numpy.absolute of behead of "
+             "((right append (increment of tail of right)) insert) of (((reshape bind 0) of numpy.absolute)"
+             " append (min bind _1))) of left) times (tally of right)) (plus table) right)) insert)"
+             " of (append bind 0) of ravel)",
+             "Count directly for an Int64 atom or list with nonzero widths and a representable intermediate grid."),
             ("transpose", "((((iota of left) (plus table) times) insert) of ((append bind 0) of reverse of shape)) gather ravel",
              "Reverse the axis order directly for nonempty arrays of rank two or higher with a representable address grid."),
             ("numpy.flip", "shape reshape (reverse of ravel)",

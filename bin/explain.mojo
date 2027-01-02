@@ -434,6 +434,8 @@ def show_recipe(syntax: Syntax, root: Int, call: Kind, include_native: Bool) -> 
                 print("  Select the last item. Fill one item if the leading axis is empty.")
             elif target == Kind.REVERSE_ROTATE:
                 print("  Reverse leading items using one signed iota index per atom.")
+            elif target == Kind.IOTA:
+                print("  Count directly for an Int64 atom or list with nonzero widths and a representable intermediate grid.")
             elif target == Kind.TRANSPOSE:
                 print("  Reverse the axis order directly for nonempty arrays of rank two or higher with a representable address grid.")
             elif target == Kind.NUMPY_FLIP:

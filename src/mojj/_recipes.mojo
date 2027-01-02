@@ -287,6 +287,7 @@ comptime _RECIPES = List[_Recipe]([
     _Recipe(Kind.DYAD, _PLUS.word, _PLUS.integral_phrase.value()),
     _PLUS.recipe(),
     _TRANSPOSE.recipe(),
+    _IOTA.recipe(),
 ])
 
 
@@ -489,7 +490,7 @@ def _matches_recipe(ast: Syntax, index: Int, pattern: Syntax, root: Int) -> Bool
     if expected.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.GREATER_EQUAL, Kind.DOUBLE, Kind.AND, Kind.MINUS,
         Kind.MATCH_HALVE, Kind.DROP, Kind.PLUS, Kind.TIMES, Kind.CURTAIL, Kind.LESS, Kind.LESS_EQUAL, Kind.IOTA,
-        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.RAVEL_APPEND, Kind.LAMINATE,
+        Kind.LEFT, Kind.RIGHT, Kind.SCIENTIFIC_DYAD, Kind.GATHER, Kind.HEAD, Kind.TAIL, Kind.RAVEL_APPEND, Kind.LAMINATE,
         Kind.SHAPE_RESHAPE, Kind.REVERSE_ROTATE, Kind.TALLY, Kind.NUMPY_ADD, Kind.NUMPY_SUBTRACT, Kind.NUMPY_MULTIPLY,
         Kind.EQUAL, Kind.UNEQUAL, Kind.OR, Kind.GREATER, Kind.FLOOR_MIN,
         # Both means in a centered variance must be unmodified.

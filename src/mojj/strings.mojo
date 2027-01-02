@@ -86,19 +86,21 @@ def _fits_reverse_indices(atoms: Int) -> Bool:
     return atoms <= Int.MAX // size_of[Int]()
 
 
-def _fits_iota_fold(extents: List[Int]) -> Bool:
+def _fits_iota_fold[reference: Bool = True](extents: List[Int]) -> Bool:
     # Repeated append copies each partial digit vector. Bound this work
     # and the Cartesian table in reference mode, even for skinny grids.
-    comptime MAX_WIDTH = 256
-    comptime MAX_CELLS = 4096
+    # The shortcut can skip larger folds when their intermediates fit.
+    comptime MAX_CELLS = 4096 if reference else Int.MAX // size_of[Noun]()
+    comptime MAX_WIDTH = 256 if reference else MAX_CELLS
     var cells = 1
     for extent in extents:
         # A zero can conceal a huge suffix. Check before abs(Int.MIN).
         if extent == 0 or extent < -MAX_WIDTH or extent > MAX_WIDTH:
             return False
-        cells *= abs(extent)
-        if cells > MAX_CELLS:
+        var width = abs(extent)
+        if cells > MAX_CELLS // width:
             return False
+        cells *= width
     return True
 
 
@@ -720,6 +722,17 @@ struct _Verb[
                     try:
                         _validate_owned(y)
                         return ReverseRotate.monad(y)
+                    except:
+                        pass
+                return Self._generic_monad(y)
+            elif entry.target_kind() == Kind.IOTA:
+                # The written fold ravels frames, and does not normalize
+                # Bool or Float64 controls before constructing the digits.
+                if y.is_int() and y.rank <= VECTOR_RANK:
+                    try:
+                        _validate_int64(y)
+                        if _fits_iota_fold[False](_control(y, "iota")):
+                            return Iota.monad(y)
                     except:
                         pass
                 return Self._generic_monad(y)

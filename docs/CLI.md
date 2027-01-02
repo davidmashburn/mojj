@@ -295,6 +295,13 @@ number on the left. That restriction matters for `0.0 plus _9223372036854775808`
 The sum is representable, but the written phrase negates the right integer
 before the subtraction can promote it.
 
+Try `bin/mojj explain --recipe iota` for the
+[fold that counts in either direction](BASIS-AT-A-GLANCE.md#how-do-we-count-without-a-counting-primitive).
+The shortcut needs an Int64 atom or vector. The written fold ravels
+its input, while native `iota` treats each row of a matrix separately.
+A zero width also keeps the written path because a trailing grid can
+overflow before the fold reaches that width.
+
 Try `bin/mojj explain --recipe transpose` for the
 [address grid](BASIS-AT-A-GLANCE.md#how-do-we-transpose-any-number-of-axes)
 built by folding axis widths. For a nonempty matrix the compiler can
