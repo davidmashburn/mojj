@@ -330,6 +330,18 @@ overflows. Zero-sized outputs read no pairs. The model uses natural
 indices and assumes valid inputs. Floating-point machine behavior and
 the correspondence to the Mojo evaluator remain separate checks.
 
+[WrapLinear](WrapLinear.lean) applies the same retry rule to addition
+and subtraction. Checked addition uses the complement construction.
+Subtraction reuses [Difference](Difference.lean). A single overflow
+discards the entire checked prefix, even when only one input is an
+integer array and the other is a mask. Two masks add by OR, expressed
+as NAND of their negations. Subtracting two masks is an error.
+
+[BroadcastLinearPaths](BroadcastLinearPaths.lean) lifts these results to
+compatible shapes with valid buffers and unbounded indices. Both sides
+use the same floating-point operation, so the proof covers which pairs
+reach that operation. Machine rounding and status flags need separate tests.
+
 ## Binary64 classification
 
 [ComparisonBodies](ComparisonBodies.lean) derives inclusive order,
