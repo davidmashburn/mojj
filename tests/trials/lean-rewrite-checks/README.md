@@ -288,11 +288,31 @@ apply to the 128-bit loop and the high-bit test.
   work=$(mktemp -d)
   export LEAN_PATH="$work"
   lean -DwarningAsError=true -o "$work/RunProduct.olean" RunProduct.lean
-  lean -DwarningAsError=true CheckedProduct.lean
+  lean -DwarningAsError=true -o "$work/CheckedProduct.olean" CheckedProduct.lean
+  lean -DwarningAsError=true WrapProduct.lean
+  unlink "$work/CheckedProduct.olean"
   unlink "$work/RunProduct.olean"
   rmdir "$work"
 )
 ```
+
+### Multiplying broadcast pairs
+
+[WrapProduct.lean](WrapProduct.lean) begins with the pairs of atoms
+that broadcasting supplies. For Int64, a checked product either fits
+the signed range or fails. The proof connects that range test to
+`CheckedProduct` above. If any pair fails, retrying **all** pairs with
+64-bit wraparound gives the same list as wrapping from the start.
+This covers overflow at any position, including after a successful
+prefix.
+
+A mask contributes zero or one in mixed products. Multiplying by either
+always fits, even at the smallest signed integer. Two masks keep their
+Boolean type and use `and`, built from `less` and one. The theorem
+`typed_reference_eq_native` checks these cases for every finite list of
+pairs. Float64 uses a single shared atom operation in both evaluations.
+Its machine behavior, the generation of broadcast offsets, validation
+and the correspondence to the Mojo evaluator remain separate checks.
 
 ## Binary64 classification
 
