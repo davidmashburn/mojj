@@ -13,7 +13,10 @@ from ._mapped_numpy_truth import (
 )
 from .numpy_predicates import _validate_predicate_input
 from .numpy_trapezoid import _validate_trapezoid_input
-from .numpy_arrays import _all_finite, _has_nan, _has_signaling_nan, _validate_diff_input
+from .numpy_arrays import (
+    _all_finite, _has_nan, _has_signaling_nan, _validate_diff_input,
+    _boolean_broadcast, _numeric_broadcast,
+)
 from .numpy_take import NumpyTakeMode, _take_shapes
 from .numpy_truth import _Truth, _validate_truth_input
 from ._recipes import _BODIES, _LOG_EXPIT, _RECIPES, _definition_index, _ordered_body, _recipe_axis, _recipe_index, _recipe_predicate
@@ -51,6 +54,14 @@ from .verbs import (
     Left, Right, Tally, Insert, Hook, Fork, ComposeAll, Atop,
     BindLeftNoun, BindRightNoun, ConstantNoun,
 )
+
+
+def _integer_pair[Op: Verb](left: Int, right: Int) raises -> Int:
+    return Op.dyad(Noun(left), Noun(right)).as_int()
+
+
+def _boolean_pair[Op: Verb](left: Bool, right: Bool) raises -> Bool:
+    return Op.dyad(Noun(left), Noun(right)).as_bool()
 
 
 def _fits_reverse_indices(atoms: Int) -> Bool:
@@ -788,6 +799,26 @@ struct _Verb[
             comptime if entry.paired_bits():
                 # An empty result never inspects an unpaired scalar.
                 return _BooleanBody[Body].dyad(x, y)
+            elif n.kind == Kind.NUMPY_MULTIPLY:
+                # Broadcast before applying the phrases. Ordinary times uses
+                # leading agreement and widens a pair of masks to Int64.
+                comptime assert entry.integral_phrase.value() == entry.phrase
+                comptime mask = entry.boolean_phrase.value()
+                comptime bits = _Syntax[mask].ast
+                comptime assert bits.error == "" and bits.part == Part.VERB
+                comptime assert not bits.nodes[bits.root].bad_dyad
+                comptime assert _ordered_body(bits, Self.dyadic_definition, Kind.DYAD)
+                comptime Masks = _Verb[mask, bits.root, False, False]
+                if x.is_bool() and y.is_bool():
+                    return _boolean_broadcast[_boolean_pair[Masks]](x, y)
+                if x.is_int() and y.is_int():
+                    try:
+                        return _numeric_broadcast[Body, _integer_pair[Body]](x, y)
+                    except:
+                        # On checked overflow, retry the whole wrapping product.
+                        return Self.Implementation.dyad(x, y)
+                # A mixed integer pair multiplies by zero or one and always fits.
+                return _numeric_broadcast[Body, _integer_pair[Body]](x, y)
             elif n.kind == Kind.NUMPY_TAKE:
                 # Flat output has the index shape and at most its byte width.
                 # Gather accepts more controls and reports different bounds errors.

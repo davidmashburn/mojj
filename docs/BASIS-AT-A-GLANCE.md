@@ -64,22 +64,25 @@ Both use native reductions for empty arrays and selected axes.
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 78 definitions, 63 for one argument and 15 for two. Expand each
+contains 79 definitions, 63 for one argument and 16 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **23 operations, 3 modifier forms and 9 typed literals**.
+once for calls without a selected axis. That leaves **22 operations, 3 modifier forms and 9 typed literals**.
+This count covers the written phrases. The evaluator still checks inputs,
+pairs broadcast atoms and handles cases such as integer overflow.
+
 The [reading order](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md#reading-order)
 groups the definitions by the earlier words they need. For example,
 `head` uses the basis directly, `tally` uses `head`, and `reverse` uses
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 78.
+evaluation. Those two spellings add nothing to the 79.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `plus`, `minus`, `times`, `divide`, `less`, `min` with two arguments |
 | Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
-| Numerical operations in the NumPy vocabulary | `multiply`, `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
+| Numerical operations in the NumPy vocabulary | `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
 | NumPy reduction | `sum` |
 
 The three modifier forms are reduction (`insert`) and applying a word
@@ -209,6 +212,14 @@ twice its negative bit. For `_8 0 5`, that gives `_1 0 1`. Multiply the
 original numbers by those signs to get `8 0 5`. This is the Int64 body
 of `numpy.absolute`, written `right numpy.multiply sign`. The smallest
 Int64 wraps back to itself.
+
+For `numpy.multiply`, first line up the axes from the right. A vector
+of two numbers scales the two columns of a matrix. For each pair of
+numbers use `times`. A single mask contributes zero or one to an
+integer product. Two masks use `and`, so their result is still a mask.
+If any integer product overflows, the name retries the whole operation
+with [wrapping arithmetic](../tests/trials/lean-rewrite-checks/README.md#multiplying-broadcast-pairs).
+This also explains `numpy.square`, which uses `numpy.multiply reflex`.
 
 For a whole array, [`numpy.all`](../tests/trials/primitive-basis/truth-reductions.mojj)
 is `(and insert) of (unequal bind 0) of ravel`. Flatten the array,

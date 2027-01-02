@@ -66,8 +66,8 @@ struct _Body(ImplicitlyCopyable):
     """One valence's reference meaning, independent of any reverse substitution."""
     var word: StringSlice[ImmStaticOrigin]
     var phrase: StringSlice[ImmStaticOrigin]
-    # When present, the main phrase handles Float64. The named validator
-    # decides which other inputs can reach the integral phrase.
+    # With typed alternatives the main phrase handles Float64. The named
+    # word supplies validation and, for arithmetic pairs, broadcasting.
     var integral_phrase: Optional[StringSlice[ImmStaticOrigin]]
     # A separate Bool phrase can avoid widening a Boolean mask to Int64.
     var boolean_phrase: Optional[StringSlice[ImmStaticOrigin]]
@@ -286,6 +286,10 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_NEG_INF)
     result.append(_IS_INF)
     result.append(_Body("numpy.reciprocal", "divide"))
+    result.append(_Body(
+        "numpy.multiply", "times", call=Kind.DYAD,
+        integral_phrase=StringSlice("times"), boolean_phrase=StringSlice("and"),
+    ))
     result.append(_Body("numpy.negative", "negate", integral_phrase=StringSlice("numpy.multiply bind _1")))
     comptime sign = "(unequal bind 0) minus (double of (less bind 0))"
     result.append(_Body(
@@ -695,7 +699,7 @@ def _definition_index(
     var name = String()
     if node.kind in (
         Kind.SCIENTIFIC_PREDICATE, Kind.SCIENTIFIC_UNARY, Kind.SCIENTIFIC_DYAD,
-        Kind.NUMPY_MEAN, Kind.NUMPY_VAR, Kind.NUMPY_STD,
+        Kind.NUMPY_MEAN, Kind.NUMPY_VAR, Kind.NUMPY_STD, Kind.NUMPY_MULTIPLY,
         Kind.NUMPY_MIN, Kind.NUMPY_MAX, Kind.SCIENTIFIC_REDUCTION,
         Kind.NUMPY_TRANSPOSE, Kind.NUMPY_FLIP, Kind.NUMPY_FLIPUD, Kind.NUMPY_FLIPLR,
         Kind.NUMPY_TRAPEZOID, Kind.SCIPY_INTEGRATE_TRAPEZOID, Kind.NUMPY_TAKE, Kind.NUMPY_DIFF,

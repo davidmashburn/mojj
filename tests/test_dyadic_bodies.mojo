@@ -134,6 +134,74 @@ def extrema_failure(x: jj.Noun, y: jj.Noun, expected: String) raises:
     check_extrema_failure["numpy.maximum"](x, y, expected)
 
 
+def check_products() raises:
+    comptime Native = NumpyVerb[Kind.NUMPY_MULTIPLY]
+    comptime Ref = _Verb["numpy.multiply", jj.Expr["numpy.multiply"].ast.root, False, False]
+    comptime entry = _BODIES[Ref.dyadic_definition]
+    comptime assert entry.phrase == "times" and entry.integral_phrase.value() == "times"
+    comptime assert entry.boolean_phrase.value() == "and"
+    for left in [False, True]:
+        for right in [False, True]:
+            check["numpy.multiply", Native](jj.Noun(left), jj.Noun(right))
+        for n in [Int.MIN, -1, 0, 1, Int.MAX]:
+            check["numpy.multiply", Native](jj.Noun(left), jj.Noun(n))
+            check["numpy.multiply", Native](jj.Noun(n), jj.Noun(left))
+    check["numpy.multiply", Native](jj.Noun(Int.MIN), jj.Noun(-1))
+    check["numpy.multiply", Native](jj.Noun(Int.MAX), jj.Noun(2))
+    check["numpy.multiply", Native](jj.Noun(-0.), jj.Noun(-2.))
+
+    # The length-two argument pairs with columns, even for a square array.
+    var a = jj.Noun(List[Int]([1, 2, 3, Int.MAX])).with_shape([2, 2])
+    var b = jj.Noun(List[Int]([3, 2]))
+    var mask = jj.Noun(List[Bool]([False, True]))
+    var col = jj.Noun(List[Bool]([True, False])).with_shape([2, 1])
+    check["numpy.multiply", Native](a, b)
+    check["numpy.multiply", Native](b, a)
+    check["numpy.multiply", Native](mask, a)
+    check["numpy.multiply", Native](a, mask)
+    check["numpy.multiply", Native](col, mask)
+    check["numpy.multiply", Native](col, b)
+    var result = jj.Expr["numpy.multiply", optimize=False].dyad(a, b)
+    same_storage(result, jj.Noun(List[Int]([3, 4, 9, -2])).with_shape([2, 2]))
+    result.int_values[0] = 0
+    assert_equal(a.int_values[0], 1)
+    assert_equal(b.int_values[0], 3)
+    var large = jj.Noun(List[Int]([Int.MAX, Int.MIN, 0]))
+    check["numpy.multiply", Native](large, jj.Noun(-1))
+    check["numpy.multiply", Native](jj.Noun(2), large)
+    var empty = jj.Noun(List[Bool]()).with_shape([0, 2])
+    check["numpy.multiply", Native](empty, mask)
+    check["numpy.multiply", Native](b, empty)
+    check["numpy.multiply", Native](empty, b)
+    check["numpy.multiply", Native](jj.Noun(List[Int]()), jj.Noun(Int.MIN))
+    check["numpy.multiply", Native](jj.Noun(List[Float64]()), jj.Noun(-0.))
+
+
+def check_product_errors() raises:
+    comptime Native = NumpyVerb[Kind.NUMPY_MULTIPLY]
+    var dtype = (
+        "NumPy arithmetic operands require Float64 or Int64 nouns of the same dtype"
+        " or one Bool and one Int64 noun"
+    )
+    var floats = jj.Noun(List[Float64]())
+    for x in [jj.Noun(2), jj.Noun(True)]:
+        failure["numpy.multiply", Native](x, floats, dtype)
+        failure["numpy.multiply", Native](floats, x, dtype)
+    var table = jj.Noun(List[Int]([1, 2, 3, 4, 5, 6])).with_shape([2, 3])
+    for y in [jj.Noun(List[Int]([2, 3])), jj.Noun(List[Bool]([False, True]))]:
+        failure["numpy.multiply", Native](table, y, "numpy broadcast shape mismatch")
+    var mask = jj.Noun(False)
+    mask.int_values.append(0)
+    table._dimensions[0] = 3
+    # Mixed broadcasting validates the mask first in either order.
+    failure["numpy.multiply", Native](table, mask, "malformed Bool noun storage")
+    failure["numpy.multiply", Native](mask, table, "malformed Bool noun storage")
+    failure["numpy.multiply", Native](table, jj.Noun(0), "malformed Int64 noun shape")
+    failure["numpy.multiply", Native](table, floats, dtype)
+    assert_equal(diagnostic["numpy.multiply", False, True](mask, table), "numpy_multiply requires two arguments")
+    assert_equal(diagnostic["numpy.multiply", True, True](mask, table), "numpy_multiply requires two arguments")
+
+
 def check_booleans() raises:
     for left in [False, True]:
         for right in [False, True]:
@@ -755,6 +823,8 @@ def check_flat_take_failures() raises:
 
 
 def main() raises:
+    check_products()
+    check_product_errors()
     check_flat_take()
     check_flat_take_failures()
     check_drop_counts()

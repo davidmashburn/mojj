@@ -238,12 +238,13 @@ and flags of the names and their [floor formulas](rounding.mojj) against
 direct calls to libm `ceil` and `trunc`. It also checks `halve`, `sign` and
 `numpy.sign` against their native implementations, including signaling
 NaNs. The [pairwise probe](predicate-status/minimum.mojo)
-compares both named extrema with their native calls. It also checks the
+compares both named extrema and `numpy.multiply` with their native calls,
+including Cartesian pairs of exceptional values. It also checks the
 raw minimum phrase's result bits and compares its flags with and without
 optimization, including when a right signaling NaN may be skipped.
 The [log sigmoid probe](predicate-status/log_expit.mojo) checks the negative
 zero tail, underflow boundaries and native fallback for NaN payloads.
-All four probes run with default
+The probes run with default
 contraction and with contraction disabled. They start with clear flags
 and repeat with invalid and inexact already raised.
 

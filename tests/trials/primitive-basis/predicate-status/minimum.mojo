@@ -1,4 +1,4 @@
-"""Compare minimum phrases with native extrema, including fenv."""
+"""Compare pairwise extrema and products with native calls, including fenv."""
 
 from std.benchmark import keep
 from std.ffi import external_call
@@ -26,7 +26,9 @@ def retain(y: jj.Noun):
 def check[word: StringLiteral, optimize: Bool](x: jj.Noun, y: jj.Noun, raised: Int32) raises:
     var native_before = external_call["prepare_flags", Int32](raised)
     var expected: jj.Noun
-    comptime if word == "numpy.maximum":
+    comptime if word == "numpy.multiply":
+        expected = jj.numpy_multiply(x, y)
+    elif word == "numpy.maximum":
         expected = jj.numpy_maximum(x, y)
     else:
         expected = jj.numpy_minimum(x, y)
@@ -66,6 +68,7 @@ def observe(x: jj.Noun, y: jj.Noun) raises:
             check[PAIRS, optimize](x, y, raised)
             check["numpy.minimum", optimize](x, y, raised)
             check["numpy.maximum", optimize](x, y, raised)
+            check["numpy.multiply", optimize](x, y, raised)
 
 
 @no_inline
@@ -143,6 +146,7 @@ def main() raises:
     observe_reduction(row)
     observe_reduction(jj.Noun(List[Float64]([atoms[14], 0., atoms[12], -0.])))
     observe(column, row)
+    observe(row, column)
     observe(jj.Noun(List[Float64]()).with_shape([0, n]), row)
     # No pairs participate, even for a signaling NaN scalar.
     observe(jj.Noun(atoms[12]), jj.Noun(List[Float64]()))

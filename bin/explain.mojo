@@ -299,6 +299,11 @@ def explain_body(syntax: Syntax):
                 print(prefix + String(entry.phrase) + " for Float64 and Int64")
                 print(prefix + String(entry.boolean_phrase.value()) + " for Bool")
                 print("  Empty arrays and Int64 overflow use native numpy.diff. Int64 differences wrap.")
+            elif entry.word == "numpy.multiply":
+                print("  Pair atoms by trailing-axis broadcasting. A mask paired with an integer supplies zero or one.")
+                print(prefix + String(entry.phrase) + " for numeric pairs")
+                print(prefix + String(entry.boolean_phrase.value()) + " for two masks")
+                print("  If an Int64 product overflows, retry the whole product with wraparound.")
             elif entry.integral_phrase:
                 print(prefix + String(entry.phrase) + " for Float64")
                 comptime if entry.boolean_phrase:

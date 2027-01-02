@@ -56,7 +56,9 @@ def decode(raw):
             ast_lines.append(line)
             continue
         if (len(fields) not in (7, 8, 9) or not set(fields[4:6]) <= {"0", "1"}
-                or (len(fields) > 7 and fields[2] != ledger.Valence.MONAD)
+                or (len(fields) > 7 and fields[2] != ledger.Valence.MONAD
+                    and not (len(fields) == 9 and fields[2] == ledger.Valence.DYAD
+                             and fields[3] == "numpy.multiply" and fields[6] == fields[7]))
                 or not all(field.strip() for field in fields[7:])):
             raise ValueError("Invalid reference metadata: " + line)
         _, index, arm, word, axis, paired, phrase = fields[:7]
@@ -171,6 +173,10 @@ def markdown(data):
         "For `numpy.trapezoid`, [rowArea](../../sampled.mojj) sums the averages of adjacent "
         "pairs within each last-axis row. The name retains native validation. Empty inputs, "
         "nonfinite samples and selected or inherited axes use the native kernel.", "",
+        "For `numpy.multiply`, trailing-axis broadcasting supplies the atom pairs. "
+        "Two masks use `and`. A single mask contributes zero or one to an Int64 product. "
+        "If checked integer multiplication overflows, the whole product retries with "
+        "[wrapping arithmetic](../../../lean-rewrite-checks/README.md#multiplying-broadcast-pairs).", "",
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",
@@ -225,7 +231,9 @@ def markdown(data):
         axis = "yes" if row["forwards_axis"] else "no"
         paired = "yes" if row["paired_bits"] else "no"
         body = f"`{row['phrase']}`"
-        if "boolean_phrase" in row:
+        if row["word"] == "numpy.multiply":
+            body = f"{body} for numeric pairs<br>`{row['boolean_phrase']}` for two masks"
+        elif "boolean_phrase" in row:
             body = (f"{body} for Float64<br>`{row['integral_phrase']}` for Int64"
                     f"<br>`{row['boolean_phrase']}` for Bool")
         elif "integral_phrase" in row:

@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 CLI = Path(__file__).resolve().parents[1] / "bin" / "mojj"
 
-GATE_LINES = (
-    "  and is ((less bind 1) of left) less right\n"
+AND_LINE = "  and is ((less bind 1) of left) less right\n"
+GATE_LINES = AND_LINE + (
     "  nand is (less bind 1) of and\n"
     "  or is nand bind (less bind 1)\n"
     "  nor is (less bind 1) of or\n"
@@ -32,7 +32,13 @@ SIGN_LINES = (
     "  sign is (unequal bind 0) minus (double of (less bind 0)) for other accepted inputs\n"
     "  A signaling NaN selects native sign to preserve exception flags.\n"
 )
-ABSOLUTE_LINES = "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less bind 1) of equal\n" + SIGN_LINES + (
+MULTIPLY_LINES = (
+    "  Pair atoms by trailing-axis broadcasting. A mask paired with an integer supplies zero or one.\n"
+    "  numpy.multiply is times for numeric pairs\n"
+    "  numpy.multiply is and for two masks\n"
+    "  If an Int64 product overflows, retry the whole product with wraparound.\n"
+)
+ABSOLUTE_LINES = "  double is plus reflex\n" + EQUAL_LINES + "  unequal is (less bind 1) of equal\n" + MULTIPLY_LINES + SIGN_LINES + (
     "  numpy.absolute is numpy.copysign bind 1.0 for Float64\n"
     "  numpy.absolute is right numpy.multiply sign for Int64\n"
     "  numpy.absolute is right for Bool\n"
@@ -49,7 +55,7 @@ MINIMUM_LINES = MIN_LINES + (
     "  numpy.minimum is broadcastLeft pairMin (broadcastLeft reflex)\n"
     "  A signaling NaN on the right selects native minimum to preserve exception flags.\n"
 )
-NUMPY_NEGATIVE_LINES = NEGATE_LINES + (
+NUMPY_NEGATIVE_LINES = AND_LINE + NEGATE_LINES + MULTIPLY_LINES + (
     "  numpy.negative is negate for Float64\n"
     "  numpy.negative is numpy.multiply bind _1 for other accepted inputs\n"
 )
@@ -196,7 +202,7 @@ class ExplainTest(unittest.TestCase):
             ("minus", NEGATE_LINES),
             ("-", NEGATE_LINES),
         ):
-            note = GATE_NOTE if word in ("numpy.absolute", "numpy.trunc") else ""
+            note = GATE_NOTE if word in ("numpy.absolute", "numpy.trunc", "numpy.negative") else ""
             expected = (f"Reference definitions for one argument\n{lines}{note}"
                         "  No input was evaluated.\n")
             self.assertEqual(self.body(word), expected)
@@ -219,8 +225,10 @@ class ExplainTest(unittest.TestCase):
             ("greater", ">", "  greater is less reflex\n"),
             ("numpy.take", "numpy.take", "  numpy.take is right gather (ravel of left)\n"),
             ("numpy.minimum", "numpy.minimum", MINIMUM_LINES),
+            ("numpy.multiply", "numpy.multiply", AND_LINE + MULTIPLY_LINES + GATE_NOTE),
             ("numpy.maximum", "numpy.maximum", NUMPY_NEGATIVE_LINES + MINIMUM_LINES +
-             "  numpy.maximum is numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))\n"),
+             "  numpy.maximum is numpy.negative of ((numpy.negative of left) numpy.minimum (numpy.negative of right))\n"
+             + GATE_NOTE),
         ):
             expected = (f"Reference definitions for two arguments\n{lines}"
                         "  No input was evaluated.\n")
@@ -268,7 +276,7 @@ class ExplainTest(unittest.TestCase):
                 f"{NUMPY_NEGATIVE_LINES}"
                 "  numpy.max is numpy.negative of numpy.min of numpy.negative\n"
                 "  numpy.ptp is numpy.max minus numpy.min\n"
-                f"  Each reduction uses axis {axis}.\n"
+                f"{GATE_NOTE}  Each reduction uses axis {axis}.\n"
                 "  No input was evaluated.\n"
             ))
         self.assertNotIn("axis", self.body("numpy.std"))
