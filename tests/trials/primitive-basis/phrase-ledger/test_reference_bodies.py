@@ -32,7 +32,7 @@ class ReferenceBodies(unittest.TestCase):
             "numpy.add", "numpy.subtract", "numpy.divide",
             "numpy.square", "numpy.multiply", "numpy.reciprocal", "numpy.negative", "numpy.signbit",
             "numpy.absolute", "numpy.ceil", "numpy.trunc",
-            "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr", "numpy.diff",
+            "transpose", "numpy.transpose", "numpy.flip", "numpy.flipud", "numpy.fliplr", "numpy.diff",
             "scipy.special.cbrt", "scipy.special.log1p", "scipy.special.i0",
             "numpy.trapezoid", "scipy.integrate.trapezoid",
             "and", "nand", "or", "nor", "equal", "unequal", "less_equal", "greater", "greater_equal", "numpy.minimum", "numpy.maximum", "numpy.take",
@@ -73,7 +73,7 @@ class ReferenceBodies(unittest.TestCase):
                          area["terminal_leaves"])
         self.assertIn("NUMPY_SUM/M", area["terminal_leaves"])
         self.assertNotIn("NUMPY_TRAPEZOID/M", area["terminal_leaves"])
-        self.assertEqual(self.data["counts"]["reference_bodies"], 83)
+        self.assertEqual(self.data["counts"]["reference_bodies"], 84)
         self.assertEqual(self.data["counts"]["terminal_leaves"], 33)
 
     def test_whole_population_statistics_share_sum(self):
@@ -383,8 +383,17 @@ class ReferenceBodies(unittest.TestCase):
         self.assertTrue({"MINUS/D", "IOTA/M", "GATHER/D"}.issubset(reverse["terminal_leaves"]))
         self.assertNotIn("REVERSE_ROTATE/M", reverse["terminal_leaves"])
 
+    def test_transpose_builds_the_address_grid(self):
+        transpose = self.monads["transpose"]
+        numpy = self.monads["numpy.transpose"]
+        self.assertEqual(numpy["reference_dependencies"], ["TRANSPOSE/M"])
+        self.assertEqual(transpose["reference_dependencies"], ["PLUS/D", "REVERSE_ROTATE/M"])
+        self.assertEqual(numpy["terminal_leaves"], transpose["terminal_leaves"])
+        self.assertNotIn("TRANSPOSE/M", transpose["terminal_leaves"])
+        self.assertEqual(set(transpose["terminal_leaves"]), set(self.monads["reverse"]["terminal_leaves"])
+                         | set(self.dyads["plus"]["terminal_leaves"]) | {"modifier/INSERT/D", "modifier/INSERT/M"})
+
     def test_axis_flips_share_the_leading_reverse_body(self):
-        self.assertEqual(self.by_word["numpy.transpose"]["terminal_leaves"], ["TRANSPOSE/M"])
         reverse = self.by_word["reverse"]["terminal_leaves"]
         for word in ("numpy.flip", "numpy.flipud", "numpy.fliplr"):
             self.assertEqual(self.by_word[word]["reference_dependencies"], ["REVERSE_ROTATE/M"])
@@ -396,13 +405,16 @@ class ReferenceBodies(unittest.TestCase):
 
     def test_reverse_dependencies_reconcile_with_terminal_union(self):
         reverse = {row["id"]: set(row["used_by"]) for row in self.data["terminals"]}
+        self.assertEqual(reverse["modifier/INSERT/D"], {"TRANSPOSE/M", "NUMPY_TRANSPOSE/M"})
         self.assertEqual(reverse["modifier/INSERT/M"], {
+            "TRANSPOSE/M", "NUMPY_TRANSPOSE/M",
             "STITCH/M", "numpy_all/M", "numpy_any/M", "numpy_count_nonzero/M",
             "numpy_nanmin/M", "numpy_nanmax/M", "NUMPY_MIN/M", "NUMPY_MAX/M",
             "numpy_minimum/D", "numpy_maximum/D", "numpy_ptp/M",
             "scipy_special_log_expit/M", "scipy_special_softplus/M",
         })
         self.assertEqual(reverse["TIMES/D"], {
+            "TRANSPOSE/M", "NUMPY_TRANSPOSE/M",
             "SQUARE/M", "STITCH/M", "TIMES/M", "numpy_deg2rad/M", "numpy_rad2deg/M",
             "DROP/D", "DROP/M", "CURTAIL/M", "REVERSE_ROTATE/M",
             "NUMPY_FLIP/M", "NUMPY_FLIPUD/M", "NUMPY_FLIPLR/M", "NUMPY_DIFF/M",

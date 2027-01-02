@@ -1,0 +1,44 @@
+addAxis is (iota of left) (plus table) times
+widths is (append bind 0) of reverse of shape
+addresses is (addAxis insert) of widths
+swapAxes is addresses gather ravel
+
+source is 7
+swapAxes source
+transpose source
+numpy.transpose source
+
+source is _0.0 2.0 3.5
+swapAxes source
+transpose source
+numpy.transpose source
+
+source is 2 3 reshape iota 6
+swapAxes source
+transpose source
+numpy.transpose source
+
+source is 2 3 4 reshape iota 24
+swapAxes source
+transpose source
+numpy.transpose source
+
+source is 3 1 2 2 reshape 0 0 1 1 0 1
+swapAxes source
+transpose source
+numpy.transpose source
+
+source is 0 3 reshape 2
+swapAxes source
+transpose source
+numpy.transpose source
+
+source is 2 0 3 reshape 2.0
+swapAxes source
+transpose source
+numpy.transpose source
+
+source is 2 3 0 reshape 0
+swapAxes source
+transpose source
+numpy.transpose source

@@ -6,7 +6,7 @@ from mojj._mapped_numpy_truth import _composed_truth_kind
 from mojj.numpy_truth import _Truth
 from mojj._scientific_names import scientific_name
 from mojj._recipes import (
-    _BODIES, _BROADCAST_LEFT, _DROP_DIRECTION, _DROP_WIDTHS, _PAIR_MIN, _PANELS, _RECIPES,
+    _ADD_AXIS, _WIDTHS, _BODIES, _BROADCAST_LEFT, _DROP_DIRECTION, _DROP_WIDTHS, _PAIR_MIN, _PANELS, _RECIPES,
     _collect_body, _definition_index, _recipe_index, _recipe_axis, _recipe_reduction,
 )
 from mojj._optimizer import _FoldPlan, _fold_plan, _lower
@@ -274,6 +274,12 @@ def explain_body(syntax: Syntax):
                 print("  crossed is left (unequal bind numpy.signbit) shifted")
                 print("  retained is shifted times crossed")
                 print(prefix + "retained take right")
+            elif entry.word == "transpose":
+                print("  addAxis is " + String(_ADD_AXIS))
+                print("  widths is " + String(_WIDTHS))
+                print("  addresses is (addAxis insert) of widths")
+                print(prefix + "addresses gather ravel")
+                print("  Use native transpose for identity permutations, empty arrays or oversized grids.")
             elif entry.word == "numpy.min":
                 print("  least is min insert")
                 print("  signs is 1.0 bind numpy.copysign")

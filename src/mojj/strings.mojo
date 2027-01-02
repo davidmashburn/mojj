@@ -86,6 +86,12 @@ def _fits_reverse_indices(atoms: Int) -> Bool:
     return atoms <= Int.MAX // size_of[Int]()
 
 
+def _fits_transpose_grid(atoms: Int) -> Bool:
+    # Each table collects at most one cell per atom. A zero extent can
+    # hide an arbitrarily large earlier grid, even with no output atoms.
+    return atoms > 0 and atoms <= Int.MAX // size_of[Noun]()
+
+
 def _fits_stitch_cells(x: Noun, y: Noun) -> Bool:
     # Rank constructs prototype rows or iterates empty cells where the
     # native kernel only computes a shape. Preserve its diagnostics too.
@@ -525,6 +531,10 @@ struct _Verb[
             elif entry.ordinary:
                 comptime if n.kind == Kind.REVERSE_ROTATE:
                     if not _fits_reverse_indices(y.length()):
+                        return Self._generic_monad(y)
+                elif n.kind == Kind.TRANSPOSE:
+                    # Identity permutations copy even the inactive scalar slots.
+                    if y.rank <= VECTOR_RANK or not _fits_transpose_grid(y.length()):
                         return Self._generic_monad(y)
                 elif n.kind == Kind.STITCH:
                     # The tail can contain a zero to the left of a product

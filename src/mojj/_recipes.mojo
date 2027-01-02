@@ -198,6 +198,15 @@ comptime _LEADING_REVERSE = _Body(
 )
 
 
+# A new axis of width w puts digit d at source address d + w * old.
+comptime _ADD_AXIS = "(iota of left) (plus table) times"
+comptime _WIDTHS = "(append bind 0) of reverse of shape"
+comptime _TRANSPOSE = _Body(
+    "transpose", "(((" + _ADD_AXIS + ") insert) of (" + _WIDTHS + ")) gather ravel",
+    Kind.TRANSPOSE,
+)
+
+
 # Each entry covers one call form. The other valence and a verb's ranks
 # still come from its written phrase.
 comptime _RECIPES = List[_Recipe]([
@@ -346,6 +355,7 @@ def _bodies(recipes: List[_Recipe]) -> List[_Body]:
     result.append(_FLIP_ALL)
     result.append(_JOIN_ROWS)
     result.append(_STACK)
+    result.append(_TRANSPOSE)
     result.append(_Body("numpy.transpose", "transpose"))
     result.append(_Body("numpy.flipud", "reverse"))
     result.append(_Body("numpy.fliplr", "reverse rank _1"))

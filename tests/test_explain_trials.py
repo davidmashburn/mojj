@@ -103,6 +103,14 @@ class TrialRecipes(unittest.TestCase):
         self.assertEqual(matches, [statement.source])
         return "\n".join(lines) + "\n"
 
+    def test_axis_fold_builds_the_monadic_transpose(self):
+        body = self.helper_lines("transpose-fold.mojj", "swapAxes", "transpose")
+        for phrase in ("transpose", "|: data", "numpy.transpose"):
+            output = explain("--body", phrase)
+            self.assertIn(body, output)
+            self.assertIn("empty arrays or oversized grids", output)
+        self.assertIn("No reference body", explain("--body", "axes transpose data"))
+
     def test_integer_addition_expands_to_the_dyadic_body(self):
         body = self.helper_lines("checked-addition.mojj", "addInts", "plus",
                                  field="integral_phrase", valence="D")

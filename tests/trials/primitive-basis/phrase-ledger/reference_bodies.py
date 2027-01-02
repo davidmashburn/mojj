@@ -200,6 +200,10 @@ def markdown(data):
         "For paired bits, the named word checks shape agreement first, then converts "
         "each participating pair to two bits. Empty results need no bit conversions. "
         "The four Boolean phrases reduce to less-than and one only after this conversion.", "",
+        "For [`transpose`](../../transpose-fold.mojj), each axis prepends one dimension to "
+        "the address grid. The table uses the dyadic form of `insert`. Identity permutations, "
+        "empty arrays and oversized grids use native transpose. The [fold proof](../../../lean-rewrite-checks/TransposeFold.lean) "
+        "covers every valid output coordinate.", "",
         "For `drop`, the name applies cell ranks and converts the counts to an Int64 list. "
         "The [trial](../../drop-take.mojj) names the repeated parts of its phrase.", "",
         "For `numpy.mean` and `numpy.var`, the [whole-array definitions](../../centered.md) "

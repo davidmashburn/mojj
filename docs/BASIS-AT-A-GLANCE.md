@@ -58,9 +58,9 @@ Both use native reductions for empty arrays and selected axes.
 ## What do the definitions use?
 
 The [executable reference table](../tests/trials/primitive-basis/phrase-ledger/outputs/reference-bodies.md)
-contains 83 definitions, 63 for one argument and 20 for two. Expand each
+contains 84 definitions, 64 for one argument and 20 for two. Expand each
 name until no further definition applies and count each distinct dependency
-once for calls without a selected axis. That leaves **21 operations, 3 modifier forms and 9 typed literals**.
+once for calls without a selected axis. That leaves **20 operations, 4 modifier forms and 9 typed literals**.
 This count covers the written phrases. The evaluator still checks inputs,
 pairs broadcast atoms and handles cases such as integer overflow.
 
@@ -70,22 +70,50 @@ groups the definitions by the earlier words they need. For example,
 both `tally` and `behead`.
 
 The parser also expands familiar shorthand such as `sum` and `mean` before
-evaluation. Those two spellings add nothing to the 83.
+evaluation. Those two spellings add nothing to the 84.
 
 | Family | Operations left after expansion |
 | --- | --- |
 | Arithmetic and order | `minus`, `times`, `divide`, `less`, `min` with two arguments |
-| Array structure | `shape`, `ravel`, `iota`, `transpose` with one argument, and `reshape`, `append`, `take`, `gather` with two |
+| Array structure | `shape`, `ravel`, `iota` with one argument, and `reshape`, `append`, `take`, `gather` with two |
 | Numerical operations in the NumPy vocabulary | `copysign`, `floor`, `sqrt`, `cbrt`, `exp`, `log1p`, `i0` |
 | NumPy reduction | `sum` |
 
-The three modifier forms are reduction (`insert`) and applying a word
-at a chosen cell rank (`rank` with one or two arguments). The literals
+The four modifier forms are reduction (`insert`), pairing every item on
+the left with every item on the right (`table`), and applying a word at
+a chosen cell rank (`rank` with one or two arguments). The literals
 include the bits, minus one, floating-point constants and a two-entry
 lookup table for angles. For example, `1` and `1.0` count separately because they
 have different types. The [counting rules](PRIMITIVE-BASIS-COUNTING.md)
 let us connect inputs and outputs freely with projections, composition,
 binding, argument reuse or exchange, and trains such as `sum divide tally`.
+
+## How do we transpose any number of axes?
+
+Build a grid of addresses, then read the flattened input at those addresses.
+
+<pre data-mojj="mojj"><code><em>addAxis</em> <em>is</em> (<strong>iota</strong> <ins>of</ins> <strong>left</strong>) (<strong>plus</strong> <ins>table</ins>) <strong>times</strong>
+<em>widths</em> <em>is</em> (<strong>append</strong> <ins>bind</ins> <em>0</em>) <ins>of</ins> <strong>reverse</strong> <ins>of</ins> <strong>shape</strong>
+<em>addresses</em> <em>is</em> (<em>addAxis</em> <ins>insert</ins>) <ins>of</ins> <em>widths</em>
+<em>swapAxes</em> <em>is</em> <em>addresses</em> <strong>gather</strong> <strong>ravel</strong></code></pre>
+
+For two rows of three, `widths` gives `3 2 0`. The last zero is the
+starting address. Read the fold from the right. First, `2 addAxis 0`
+gives `0 1`. Next, `3 addAxis 0 1` multiplies those addresses by three
+to get `0 3`. The table adds each digit from `iota 3` to both addresses.
+
+| Digit | First column | Second column |
+| --- | --- | --- |
+| 0 | 0 | 3 |
+| 1 | 1 | 4 |
+| 2 | 2 | 5 |
+
+The grid already has the transposed shape. Each additional axis repeats
+the same step, multiplying by its width and adding a digit. The
+[Lean proof](../tests/trials/lean-rewrite-checks/TransposeFold.lean)
+checks the address calculation. The [runnable phrase](../tests/trials/primitive-basis/transpose-fold.mojj)
+also covers empty arrays. The named word handles empty arrays directly
+because a zero width can appear after a very large intermediate grid.
 
 ## How can subtraction give us addition?
 

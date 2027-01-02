@@ -14,9 +14,9 @@ import mojj as jj
 from mojj._numpy_verbs import NumpyVerb
 from mojj._syntax import Kind
 from mojj._verb_base import Verb
-from mojj.arrays import Curtail, Drop, Head, Tail, Laminate, ReverseRotate, Stitch
+from mojj.arrays import Curtail, Drop, Head, Tail, Laminate, ReverseRotate, Stitch, Transpose
 from mojj.nouns import NounDType
-from mojj.strings import _Verb, _fits_reverse_indices
+from mojj.strings import _Verb, _fits_reverse_indices, _fits_transpose_grid
 from mojj.verbs import Tally
 from test_reference_expr import same
 from test_composed_folds import compare_error
@@ -305,7 +305,22 @@ def check_roles_and_aliases() raises:
 comptime LEADING = "shape reshape ((ravel of iota of ((negate of tally) append (behead of shape))) gather ravel)"
 
 
-def check_reverse(y: jj.Noun) raises:
+comptime FOLD_AXES = "((((iota of left) (plus table) times) insert) of (append bind 0) of reverse of shape) gather ravel"
+
+
+def check_axis_order(y: jj.Noun, bounded: Bool = True) raises:
+    var native = Transpose.monad(y)
+    same_storage(jj.Expr["transpose", optimize=False].monad(y), native)
+    same_storage(jj.Expr["|:", optimize=False].monad(y), native)
+    if bounded:
+        same_storage(jj.Expr["numpy.transpose", optimize=False].monad(y), native)
+        var written = jj.Expr[FOLD_AXES, optimize=False].monad(y)
+        same_storage(written, native)
+        same_storage(jj.Expr[FOLD_AXES, optimize=False].monad(written), y)
+
+
+def check_rearrangements(y: jj.Noun, bounded: Bool = True) raises:
+    check_axis_order(y, bounded)
     var native = ReverseRotate.monad(y)
     var written = jj.Expr[LEADING, optimize=False].monad(y)
     same_storage(written, native)
@@ -315,12 +330,15 @@ def check_reverse(y: jj.Noun) raises:
     same_storage(jj.Expr[LEADING, optimize=False].monad(written), y)
 
 
-def check_reverse_shapes() raises:
+def check_permutation_shapes() raises:
     comptime assert _Verb[LEADING, jj.Expr[LEADING].ast.root].recipe >= 0
     comptime assert _Verb["reverse", jj.Expr["reverse"].ast.root, False, False].definition >= 0
     comptime assert _Verb["rotate", jj.Expr["rotate"].ast.root, False, False].definition == -1
     comptime assert _fits_reverse_indices(Int.MAX // 8)
     comptime assert not _fits_reverse_indices(Int.MAX // 8 + 1)
+    comptime assert has_body["transpose"]()
+    comptime assert not _fits_transpose_grid(0) and not _fits_transpose_grid(Int.MAX)
+    comptime assert _fits_transpose_grid(1)
     # Enumerate ranks zero through four, with each axis in 0...3.
     for rank in range(5):
         for code in range(1 << (2 * rank)):
@@ -337,12 +355,12 @@ def check_reverse_shapes() raises:
                 ints.append(Int.MAX - i if i % 2 else Int.MIN + i)
                 floats.append(-0. if i % 3 == 0 else bitcast[DType.float64](UInt64(0x7ff8000000000000) + UInt64(i)))
                 bools.append(i % 3 == 1)
-            check_reverse(jj.Noun(ints^).with_shape(dims))
-            check_reverse(jj.Noun(floats^).with_shape(dims))
-            check_reverse(jj.Noun(bools^).with_shape(dims))
-    check_reverse(jj.Noun(List[Int]()).with_shape([Int.MAX, 2, 0]))
-    check_reverse(jj.Noun(List[Bool]()).with_shape([0, Int.MAX, Int.MAX, 0]))
-    check_reverse(jj.Noun(List[Float64]()).with_shape([Int.MAX, 0]))
+            check_rearrangements(jj.Noun(ints^).with_shape(dims))
+            check_rearrangements(jj.Noun(floats^).with_shape(dims))
+            check_rearrangements(jj.Noun(bools^).with_shape(dims))
+    check_rearrangements(jj.Noun(List[Int]()).with_shape([Int.MAX, 2, 0]), False)
+    check_rearrangements(jj.Noun(List[Bool]()).with_shape([0, Int.MAX, Int.MAX, 0]), False)
+    check_rearrangements(jj.Noun(List[Float64]()).with_shape([Int.MAX, 0]), False)
     var stale = jj.Noun(List[Int]()).with_shape([0, 3])
     stale._dimensions = [0, -1]
     # The empty native operation copies these dimensions. The written
@@ -351,6 +369,13 @@ def check_reverse_shapes() raises:
     compare_error[LEADING, False](stale, stale)
     var rows = jj.Noun(List[Int]([0, 1, 2, 3])).with_shape([2, 2])
     var one = jj.Noun(1)
+    same_storage(jj.Expr["|:", optimize=False].dyad(one, rows), Transpose.dyad(one, rows))
+    var vector = jj.Noun(List[Int]([4, 8]))
+    vector.int_value = 73
+    check_axis_order(vector, False)
+    rows._dimensions[0] = 3
+    named_failure["transpose", Transpose](rows, "malformed Int64 noun shape")
+    rows._dimensions[0] = 2
     same_storage(jj.Expr["|.", optimize=False].dyad(one, rows), ReverseRotate.dyad(one, rows))
     same_storage(jj.Expr["rotate", optimize=False].dyad(one, rows), ReverseRotate.dyad(one, rows))
 
@@ -654,7 +679,7 @@ def check_differences() raises:
 def main() raises:
     check_differences()
     check_reshape_storage()
-    check_reverse_shapes()
+    check_permutation_shapes()
     check_valid_inputs()
     check_malformed_inputs()
     check_roles_and_aliases()
