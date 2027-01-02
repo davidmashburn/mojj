@@ -566,6 +566,12 @@ the result is `i` for a forward axis or `width - 1 - i` for a reversed
 one. Width zero leaves no digits. Every intermediate integer fits
 between the negative and positive of any bound covering the width and 1.
 
+[SignedGridFold](SignedGridFold.lean) uses those digits to build a whole
+grid. Each axis takes the number of offsets already built as its stride.
+The proof shows that this count is the product of the trailing widths
+and that every offset agrees in order with the native walk. An empty
+list of axes gives one offset, zero. Any zero width gives no offsets.
+
 These are models of the index calculations with valid controls and
 representable sizes. The rotation proof starts after matching controls
 to axes. Scalar extension, rank checks, allocation, reduction of the

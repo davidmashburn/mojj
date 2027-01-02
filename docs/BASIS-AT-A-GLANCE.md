@@ -119,7 +119,12 @@ to each. For `2 _3`, the two rows are `2 1 0` and `5 4 3`.
 
 The [runnable definition](../tests/trials/primitive-basis/iota-digits.mojj)
 starts with signed integer controls. [Lean](../tests/trials/lean-rewrite-checks/AxisDigits.lean)
-checks the digit rule for any width. Repeated append copies a growing list,
+checks the digit rule for any width. The
+[whole-grid proof](../tests/trials/lean-rewrite-checks/SignedGridFold.lean)
+shows that the fold produces the same offsets in the same order as
+the native walk for any number of axes. It models unbounded integers.
+
+Repeated append copies a growing list,
 so even in reference mode `iota` uses its native loop for widths above 256
 or more than 4,096 output atoms. Framed controls and zero widths also use
 the native path. A zero width can hide an enormous trailing grid.
